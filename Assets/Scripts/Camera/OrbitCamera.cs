@@ -18,6 +18,8 @@ public sealed class OrbitCamera : MonoBehaviour
     {
         if (!target) return;
         ReadLook();
+        pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+
         Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
         Vector3 focus = target.position + offset;
         Vector3 desired = focus - rotation * Vector3.forward * distance;
@@ -55,6 +57,5 @@ public sealed class OrbitCamera : MonoBehaviour
             else { yaw += t.deltaPosition.x * sensitivity; pitch -= t.deltaPosition.y * sensitivity; }
             break;
         }
-        pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
     }
 }

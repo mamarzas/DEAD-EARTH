@@ -10,6 +10,7 @@ public sealed class AdventureSaveData
     public float[] playerPosition = new float[3];
     public int storyChapter;
     public string[] completedQuestIds = Array.Empty<string>();
+    public string[] discoveredTraceIds = Array.Empty<string>();
     public long savedAtUtcTicks;
 }
 
@@ -36,6 +37,25 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         Vector3 p = player.position;
         Current.playerPosition = new[] { p.x, p.y, p.z };
         Current.lastScene = string.IsNullOrWhiteSpace(sceneName) ? "Island" : sceneName;
+    }
+
+    public bool HasDiscoveredTrace(string traceId)
+    {
+        if (string.IsNullOrWhiteSpace(traceId) || Current.discoveredTraceIds == null) return false;
+        for (int i = 0; i < Current.discoveredTraceIds.Length; i++)
+            if (Current.discoveredTraceIds[i] == traceId) return true;
+        return false;
+    }
+
+    public bool TryDiscoverTrace(string traceId)
+    {
+        if (string.IsNullOrWhiteSpace(traceId) || HasDiscoveredTrace(traceId)) return false;
+        string[] oldIds = Current.discoveredTraceIds ?? Array.Empty<string>();
+        string[] updated = new string[oldIds.Length + 1];
+        Array.Copy(oldIds, updated, oldIds.Length);
+        updated[updated.Length - 1] = traceId;
+        Current.discoveredTraceIds = updated;
+        return true;
     }
 
     public Vector3 GetSavedPosition()
@@ -65,14 +85,8 @@ public sealed class AdventureSaveSystem : MonoBehaviour
                 if (File.Exists(backup)) File.Delete(backup);
                 File.Replace(temp, SavePath, backup);
             }
-            catch (PlatformNotSupportedException)
-            {
-                ReplaceWithRollback(temp, backup);
-            }
-            catch (NotSupportedException)
-            {
-                ReplaceWithRollback(temp, backup);
-            }
+            catch (PlatformNotSupportedException) { ReplaceWithRollback(temp, backup); }
+            catch (NotSupportedException) { ReplaceWithRollback(temp, backup); }
         }
         catch (Exception e)
         {
@@ -116,6 +130,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
             if (loaded.playerPosition == null || loaded.playerPosition.Length != 3)
                 loaded.playerPosition = new float[3];
             if (loaded.completedQuestIds == null) loaded.completedQuestIds = Array.Empty<string>();
+            if (loaded.discoveredTraceIds == null) loaded.discoveredTraceIds = Array.Empty<string>();
             if (string.IsNullOrWhiteSpace(loaded.lastScene)) loaded.lastScene = "Island";
             Current = loaded;
             return true;
@@ -132,14 +147,23 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         if (Instance != null) Instance.Save();
     }
 
-    public static void DeleteSave()
+    public static bool DeleteSave()
     {
-        if (Instance != null)
+        if (Instance == null) return false;
+        string[] paths = { Instance.SavePath, Instance.SavePath + BackupSuffix, Instance.SavePath + ".tmp" };
+        bool allDeleted = true;
+        for (int i = 0; i < paths.Length; i++)
         {
-            try { if (File.Exists(Instance.SavePath)) File.Delete(Instance.SavePath); }
-            catch (Exception e) { Debug.LogWarning("Save delete failed: " + e.Message); }
-            Instance.Current = new AdventureSaveData();
+            try { if (File.Exists(paths[i])) File.Delete(paths[i]); }
+            catch (Exception e)
+            {
+                allDeleted = false;
+                Debug.LogWarning("Save cleanup failed for " + paths[i] + ": " + e.Message);
+            }
         }
+        if (allDeleted) Instance.Current = new AdventureSaveData();
+        else Debug.LogError("New game requested, but one or more old save files could not be removed.");
+        return allDeleted;
     }
 
     void OnApplicationPause(bool paused) { if (paused) Save(); }

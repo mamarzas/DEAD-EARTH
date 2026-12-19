@@ -1,21 +1,22 @@
 # DEAD EARTH — Runtime Architecture
 
 ## Runtime modules
-- Core: persistent game phase and pause/time-scale ownership.
+- App: the persistent GameFlowController is the single owner of app phase, scene transitions and pause/time-scale ownership.
 - Input: shared mobile input adapter with desktop keyboard/mouse fallback.
-- Player: reads shared movement and sprint state; retains legacy touch fallback when the service is absent.
+- Player: reads shared movement, sprint and jump actions; retains keyboard fallback when the service is absent.
 - Camera: consumes look deltas from the shared input adapter; retains legacy input fallback.
 - Interaction: ray probe exposes a prompt and consumes the shared interact action.
 - Inventory: ScriptableObject item definitions and bounded stack storage.
 - Quests: ScriptableObject quest definitions and objective progress.
 - Dialogue: data-authored dialogue nodes and branching choices.
+- Story: Echo Trace definitions and replayable environmental-memory interactions.
 - Characters: NavMesh-based abstract pursuit/return state machine.
 - World: normalized day/night cycle.
 - Utilities: bounded reusable GameObject pool.
 - Save: versioned JSON data with a backup recovery path.
 
 ## Required scene wiring
-1. Create one persistent systems GameObject and add GameState, MobileInputService, AdventureSaveSystem, InventoryService, QuestJournal, and DialogueRunner as needed. Do not add duplicate singleton instances.
+1. Create one persistent systems GameObject and add GameFlowController, MobileInputService, AdventureSaveSystem, InventoryService, QuestJournal, and DialogueRunner as needed. Do not add a second pause/time-scale owner. Do not add duplicate singleton instances.
 2. Add ThirdPersonExplorer and CharacterController to the player. Assign the gameplay camera transform.
 3. Add OrbitCamera to the gameplay camera and assign the player as its target.
 4. Add InteractionProbe to the player (or a dedicated interaction object), assign the gameplay Camera, and connect the UI interact button to MobileInputService.PressInteract.

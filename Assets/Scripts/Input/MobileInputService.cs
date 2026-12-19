@@ -2,15 +2,34 @@ using UnityEngine;
 
 namespace DeadEarth.Input
 {
-    /// <summary>UI-friendly input adapter. Hook virtual joystick/buttons to these public methods.</summary>
+    /// <summary>Unified touch and desktop input facade. UI button states are kept separate from fallback input.</summary>
+    [DefaultExecutionOrder(-100)]
     public sealed class MobileInputService : MonoBehaviour
     {
         public static MobileInputService Instance { get; private set; }
+
+        [Header("Touch layout")]
+        [SerializeField, Range(0.25f, 0.6f)] private float leftZoneWidth = 0.48f;
+        [SerializeField, Range(0.25f, 0.7f)] private float stickZoneHeight = 0.62f;
+        [SerializeField, Min(30f)] private float stickRadius = 110f;
+        [SerializeField, Min(0f)] private float moveDeadZone = 0.12f;
+
         public Vector2 Move { get; private set; }
         public Vector2 LookDelta { get; private set; }
-        public bool SprintHeld { get; private set; }
+        public bool SprintHeld => uiSprintHeld || desktopSprintHeld;
         public bool InteractPressed { get; private set; }
         public bool JumpPressed { get; private set; }
+        public bool FireHeld => uiFireHeld || desktopFireHeld;
+        public bool AimHeld => uiAimHeld || desktopAimHeld;
+        public bool ReloadPressed { get; private set; }
+
+        private int moveFinger = -1;
+        private int lookFinger = -1;
+        private Vector2 moveOrigin;
+        private bool uiOwnsMove;
+        private bool uiOwnsLook;
+        private bool uiSprintHeld, uiFireHeld, uiAimHeld;
+        private bool desktopSprintHeld, desktopFireHeld, desktopAimHeld;
 
         private void Awake()
         {
@@ -21,34 +40,90 @@ namespace DeadEarth.Input
         private void Update()
         {
 #if UNITY_EDITOR || UNITY_STANDALONE
-            Move = Vector2.ClampMagnitude(new Vector2(UnityEngine.Input.GetAxisRaw("Horizontal"), UnityEngine.Input.GetAxisRaw("Vertical")), 1f);
-            SprintHeld = UnityEngine.Input.GetKey(KeyCode.LeftShift);
-            if (UnityEngine.Input.GetKeyDown(KeyCode.E)) InteractPressed = true;
-            if (UnityEngine.Input.GetKeyDown(KeyCode.Space)) JumpPressed = true;
-            if (UnityEngine.Input.GetMouseButton(1))
-                LookDelta += new Vector2(UnityEngine.Input.GetAxis("Mouse X"), UnityEngine.Input.GetAxis("Mouse Y"));
+            if (!uiOwnsMove)
+                Move = Vector2.ClampMagnitude(new Vector2(UnityEngine.Input.GetAxisRaw("Horizontal"),
+                    UnityEngine.Input.GetAxisRaw("Vertical")), 1f);
+            desktopSprintHeld = UnityEngine.Input.GetKey(KeyCode.LeftShift);
+            desktopFireHeld = UnityEngine.Input.GetMouseButton(0);
+            desktopAimHeld = UnityEngine.Input.GetMouseButton(1);
+            if (UnityEngine.Input.GetKeyDown(KeyCode.E)) PressInteract();
+            if (UnityEngine.Input.GetKeyDown(KeyCode.Space)) PressJump();
+            if (UnityEngine.Input.GetKeyDown(KeyCode.R)) PressReload();
+            if (desktopAimHeld)
+                LookDelta += new Vector2(UnityEngine.Input.GetAxis("Mouse X"), UnityEngine.Input.GetAxis("Mouse Y")) * 8f;
+#else
+            desktopSprintHeld = desktopFireHeld = desktopAimHeld = false;
 #endif
+            if (Application.isMobilePlatform || UnityEngine.Input.touchCount > 0) ReadTouches();
         }
 
-        public void SetMove(Vector2 value) { Move = Vector2.ClampMagnitude(value, 1f); }
-        public void AddLookDelta(Vector2 value) { LookDelta += value; }
-        public void SetSprint(bool held) { SprintHeld = held; }
-        public void PressInteract() { InteractPressed = true; }
-        public void PressJump() { JumpPressed = true; }
+        private void ReadTouches()
+        {
+            for (int i = 0; i < UnityEngine.Input.touchCount; i++)
+            {
+                Touch touch = UnityEngine.Input.GetTouch(i);
+                if (touch.phase == TouchPhase.Began)
+                {
+                    if (!uiOwnsMove && moveFinger == -1 &&
+                        touch.position.x <= Screen.width * leftZoneWidth &&
+                        touch.position.y <= Screen.height * stickZoneHeight)
+                    {
+                        moveFinger = touch.fingerId;
+                        moveOrigin = touch.position;
+                    }
+                    else if (!uiOwnsLook && lookFinger == -1 && touch.position.x > Screen.width * leftZoneWidth)
+                        lookFinger = touch.fingerId;
+                }
 
+                if (touch.fingerId == moveFinger)
+                {
+                    if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
+                    {
+                        moveFinger = -1;
+                        if (!uiOwnsMove) Move = Vector2.zero;
+                    }
+                    else if (!uiOwnsMove)
+                    {
+                        Vector2 raw = (touch.position - moveOrigin) / stickRadius;
+                        Move = Vector2.ClampMagnitude(raw, 1f);
+                        if (Move.magnitude < moveDeadZone) Move = Vector2.zero;
+                    }
+                }
+
+                if (touch.fingerId == lookFinger)
+                {
+                    if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled) lookFinger = -1;
+                    else if (!uiOwnsLook) LookDelta += touch.deltaPosition;
+                }
+            }
+        }
+
+        public void SetMove(Vector2 value) { uiOwnsMove = true; Move = Vector2.ClampMagnitude(value, 1f); }
+        public void ReleaseMoveControl() { uiOwnsMove = false; Move = Vector2.zero; moveFinger = -1; }
+        public void AddLookDelta(Vector2 value) { uiOwnsLook = true; LookDelta += value; }
+        public void ReleaseLookControl() { uiOwnsLook = false; lookFinger = -1; }
+        public void SetSprint(bool held) => uiSprintHeld = held;
+        public void SetFire(bool held) => uiFireHeld = held;
+        public void SetAim(bool held) => uiAimHeld = held;
+        public void PressInteract() => InteractPressed = true;
+        public void PressJump() => JumpPressed = true;
+        public void PressReload() => ReloadPressed = true;
+        public bool ConsumeReload() { bool value = ReloadPressed; ReloadPressed = false; return value; }
         public bool ConsumeInteract() { bool value = InteractPressed; InteractPressed = false; return value; }
         public bool ConsumeJump() { bool value = JumpPressed; JumpPressed = false; return value; }
         public Vector2 ConsumeLookDelta() { Vector2 value = LookDelta; LookDelta = Vector2.zero; return value; }
 
         private void OnDisable()
         {
-            Move = Vector2.zero; LookDelta = Vector2.zero;
-            SprintHeld = false; InteractPressed = false; JumpPressed = false;
+            Move = Vector2.zero;
+            LookDelta = Vector2.zero;
+            uiOwnsMove = uiOwnsLook = false;
+            uiSprintHeld = uiFireHeld = uiAimHeld = false;
+            desktopSprintHeld = desktopFireHeld = desktopAimHeld = false;
+            InteractPressed = JumpPressed = ReloadPressed = false;
+            moveFinger = lookFinger = -1;
         }
 
-        private void OnDestroy()
-        {
-            if (Instance == this) Instance = null;
-        }
+        private void OnDestroy() { if (Instance == this) Instance = null; }
     }
 }
