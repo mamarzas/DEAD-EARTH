@@ -8,6 +8,11 @@ public sealed class AdventureSaveData
     public int schemaVersion = 1;
     public string lastScene = "Island";
     public float[] playerPosition = new float[3];
+    public bool hasPlayerPosition;
+    public string checkpointId = "";
+    public bool hasCheckpoint;
+    public string checkpointScene = "";
+    public float[] checkpointPosition = new float[3];
     public int storyChapter;
     public int campaignChapter = 1;
     public string campaignMissionId = "01-01";
@@ -50,8 +55,31 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     {
         if (!player) return;
         Vector3 p = player.position;
+        if (!IsFinite(p.x) || !IsFinite(p.y) || !IsFinite(p.z)) return;
         Current.playerPosition = new[] { p.x, p.y, p.z };
+        Current.hasPlayerPosition = true;
         Current.lastScene = string.IsNullOrWhiteSpace(sceneName) ? "Island" : sceneName;
+    }
+
+    public void SetCheckpoint(Transform player, string sceneName, string stableId)
+    {
+        if (!player || string.IsNullOrWhiteSpace(stableId)) return;
+        Vector3 position = player.position;
+        if (!IsFinite(position.x) || !IsFinite(position.y) || !IsFinite(position.z)) return;
+        CapturePlayer(player, sceneName);
+        Current.checkpointId = stableId;
+        Current.hasCheckpoint = true;
+        Current.checkpointScene = string.IsNullOrWhiteSpace(sceneName) ? "Island" : sceneName;
+        Current.checkpointPosition = new[] { position.x, position.y, position.z };
+    }
+
+    public Vector3 GetCheckpointPosition()
+    {
+        float[] p = Current.checkpointPosition;
+        if (!Current.hasCheckpoint || p == null || p.Length != 3 ||
+            !IsFinite(p[0]) || !IsFinite(p[1]) || !IsFinite(p[2]))
+            return Vector3.zero;
+        return new Vector3(p[0], p[1], p[2]);
     }
 
     public bool HasDiscoveredTrace(string traceId)
@@ -76,7 +104,10 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     public Vector3 GetSavedPosition()
     {
         float[] p = Current.playerPosition;
-        return p == null || p.Length != 3 ? Vector3.zero : new Vector3(p[0], p[1], p[2]);
+        if (!Current.hasPlayerPosition || p == null || p.Length != 3 ||
+            !IsFinite(p[0]) || !IsFinite(p[1]) || !IsFinite(p[2]))
+            return Vector3.zero;
+        return new Vector3(p[0], p[1], p[2]);
     }
 
     public void Save()
@@ -154,7 +185,26 @@ public sealed class AdventureSaveSystem : MonoBehaviour
             if (loaded.campaignEvidenceIds == null) loaded.campaignEvidenceIds = Array.Empty<string>();
             if (loaded.campaignEnding == null) loaded.campaignEnding = string.Empty;
             if (loaded.discoveredTraceIds == null) loaded.discoveredTraceIds = Array.Empty<string>();
-            if (string.IsNullOrWhiteSpace(loaded.lastScene)) loaded.lastScene = "Island";
+            if (loaded.lastScene == null) loaded.lastScene = "Island";
+            if (loaded.checkpointId == null) loaded.checkpointId = string.Empty;
+            if (loaded.checkpointScene == null) loaded.checkpointScene = string.Empty;
+            if (loaded.checkpointPosition == null || loaded.checkpointPosition.Length != 3)
+                loaded.checkpointPosition = new float[3];
+            if (loaded.hasPlayerPosition &&
+                (!IsFinite(loaded.playerPosition[0]) || !IsFinite(loaded.playerPosition[1]) ||
+                 !IsFinite(loaded.playerPosition[2])))
+            {
+                loaded.hasPlayerPosition = false;
+                loaded.playerPosition = new float[3];
+            }
+            if (loaded.hasCheckpoint &&
+                (!IsFinite(loaded.checkpointPosition[0]) || !IsFinite(loaded.checkpointPosition[1]) ||
+                 !IsFinite(loaded.checkpointPosition[2]) || string.IsNullOrWhiteSpace(loaded.checkpointScene)))
+            {
+                loaded.hasCheckpoint = false;
+                loaded.checkpointId = string.Empty;
+                loaded.checkpointPosition = new float[3];
+            }
             Current = loaded;
             return true;
         }
@@ -191,6 +241,8 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
     void OnApplicationPause(bool paused) { if (paused) Save(); }
     void OnApplicationQuit() => Save();
+
+    static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
     void OnDestroy()
     {
