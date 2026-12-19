@@ -38,6 +38,8 @@ This checklist is an integration gate for the Unity 6 vertical slice. It is not 
 | Area | Test | Expected result |
 |---|---|---|
 | Input lifecycle | Disable and re-enable the input service while a UI pointer is held | No stuck movement/look ownership or held fire/aim/sprint state |
+| Focus/pause ordering | Pause app, regain focus while still paused, then resume; repeat with reverse callback order | Input remains suspended until both focus is regained and pause is cleared |
+| Left-handed fallback | Toggle left-handed mode with UI-driven controls disabled; touch both sides | Movement and look ownership mirror with the HUD; no invisible right-handed zone remains |
 | Touch movement | Move, release, cancel and re-touch the left zone | Movement returns to zero and the next touch is accepted |
 | Touch look | Drag, cancel, then drag again on the right zone | Camera input resumes without stale finger ownership |
 | Multi-touch | Move with left finger while aiming/firing with right-side controls | Independent inputs do not steal one another |
@@ -59,6 +61,9 @@ This checklist is an integration gate for the Unity 6 vertical slice. It is not 
 
 ## Current implementation notes
 - UI input ownership is cleared in `OnDisable` to avoid stale ownership after lifecycle interruption.
+- Focus loss and app pause are tracked independently; regaining focus alone must not resume input while the app remains paused.
+- Legacy fallback touch zones mirror movement/look ownership when the saved left-handed layout setting is enabled.
+- Settings quality preset is only reapplied when the preset changes, not for every slider update.
 - Reserve-ammo addition is clamped without integer overflow.
 - A first-time Echo Trace discovery is saved immediately.
 - These source changes still require Unity compilation, Play Mode testing and physical-device validation.

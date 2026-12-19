@@ -1,4 +1,5 @@
 using UnityEngine;
+using DeadEarth.Settings;
 
 namespace DeadEarth.Input
 {
@@ -30,15 +31,21 @@ namespace DeadEarth.Input
         private bool uiOwnsLook;
         private bool uiSprintHeld, uiFireHeld, uiAimHeld;
         private bool desktopSprintHeld, desktopFireHeld, desktopAimHeld;
+        private bool hasApplicationFocus = true;
+        private bool applicationPaused;
+        private bool componentDisabled;
+        private bool inputSuspended => !hasApplicationFocus || applicationPaused || componentDisabled;
 
         private void Awake()
         {
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
+            hasApplicationFocus = Application.isFocused;
         }
 
         private void Update()
         {
+            if (inputSuspended) return;
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (!uiOwnsMove)
                 Move = Vector2.ClampMagnitude(new Vector2(UnityEngine.Input.GetAxisRaw("Horizontal"),
@@ -64,14 +71,12 @@ namespace DeadEarth.Input
                 Touch touch = UnityEngine.Input.GetTouch(i);
                 if (touch.phase == TouchPhase.Began)
                 {
-                    if (!uiOwnsMove && moveFinger == -1 &&
-                        touch.position.x <= Screen.width * leftZoneWidth &&
-                        touch.position.y <= Screen.height * stickZoneHeight)
+                    if (!uiOwnsMove && moveFinger == -1 && IsMoveZone(touch.position))
                     {
                         moveFinger = touch.fingerId;
                         moveOrigin = touch.position;
                     }
-                    else if (!uiOwnsLook && lookFinger == -1 && touch.position.x > Screen.width * leftZoneWidth)
+                    else if (!uiOwnsLook && lookFinger == -1 && IsLookZone(touch.position))
                         lookFinger = touch.fingerId;
                 }
 
@@ -86,7 +91,8 @@ namespace DeadEarth.Input
                     {
                         Vector2 raw = (touch.position - moveOrigin) / stickRadius;
                         Move = Vector2.ClampMagnitude(raw, 1f);
-                        if (Move.magnitude < moveDeadZone) Move = Vector2.zero;
+                        float configuredDeadZone = GameSettingsService.Instance ? GameSettingsService.Instance.Current.joystickDeadZone : moveDeadZone;
+                        if (Move.magnitude < configuredDeadZone) Move = Vector2.zero;
                     }
                 }
 
@@ -96,6 +102,23 @@ namespace DeadEarth.Input
                     else if (!uiOwnsLook) LookDelta += touch.deltaPosition;
                 }
             }
+        }
+
+        private bool IsMoveZone(Vector2 position)
+        {
+            bool leftHanded = GameSettingsService.Instance && GameSettingsService.Instance.Current.leftHandedLayout;
+            bool inMovementSide = leftHanded
+                ? position.x >= Screen.width * (1f - leftZoneWidth)
+                : position.x <= Screen.width * leftZoneWidth;
+            return inMovementSide && position.y <= Screen.height * stickZoneHeight;
+        }
+
+        private bool IsLookZone(Vector2 position)
+        {
+            bool leftHanded = GameSettingsService.Instance && GameSettingsService.Instance.Current.leftHandedLayout;
+            return leftHanded
+                ? position.x < Screen.width * (1f - leftZoneWidth)
+                : position.x > Screen.width * leftZoneWidth;
         }
 
         public void SetMove(Vector2 value) { uiOwnsMove = true; Move = Vector2.ClampMagnitude(value, 1f); }
@@ -113,7 +136,19 @@ namespace DeadEarth.Input
         public bool ConsumeJump() { bool value = JumpPressed; JumpPressed = false; return value; }
         public Vector2 ConsumeLookDelta() { Vector2 value = LookDelta; LookDelta = Vector2.zero; return value; }
 
-        private void OnDisable()
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            hasApplicationFocus = hasFocus;
+            if (!hasFocus) ReleaseAllInputs();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            applicationPaused = paused;
+            if (paused) ReleaseAllInputs();
+        }
+
+        private void ReleaseAllInputs()
         {
             Move = Vector2.zero;
             LookDelta = Vector2.zero;
@@ -123,6 +158,14 @@ namespace DeadEarth.Input
             InteractPressed = JumpPressed = ReloadPressed = false;
             moveFinger = lookFinger = -1;
         }
+
+        private void OnDisable()
+        {
+            componentDisabled = true;
+            ReleaseAllInputs();
+        }
+
+        private void OnEnable() { componentDisabled = false; }
 
         private void OnDestroy() { if (Instance == this) Instance = null; }
     }

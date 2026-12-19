@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "project": "DEAD-EARTH",
+  "unityEditor": "6000.7.1f1",
+  "target": "Android / URP / offline single-player",
+  "protagonistExcluded": true,
+  "assets": [
+    {
+      "id": "MAT-WET-BASALT-SOURCE-001",
+      "name": "M_WetBasalt source image",
+      "kind": "material-source-image",
+      "status": "generated-source-only",
+      "generator": "Magnific Auto",
+      "resolution": "1024x1024",
+      "creationIdentifier": "w45CpGv7EI",
+      "requestedPbrMaps": [
+        "basecolor",
+        "normal",
+        "roughness",
+        "metalness"
+      ],
+      "pbrMaps": [],
+      "pbrStatus": "not-generated-plan-gated",
+      "unityImportStatus": "not-imported",
+      "licenseReview": "verify provider terms before redistribution",
+      "libraryId": 2601139,
+      "libraryUrl": "https://www.magnific.com/app/library/elements/2601139"
+    },
+    {
+      "id": "MAT-FADED-CORDURA-SOURCE-001",
+      "name": "M_FadedCordura source image",
+      "kind": "material-source-image",
+      "status": "generated-source-only",
+      "generator": "Magnific Auto",
+      "resolution": "1024x1024",
+      "creationIdentifier": "LwutcDvswO",
+      "requestedPbrMaps": [
+        "basecolor",
+        "normal",
+        "roughness",
+        "metalness"
+      ],
+      "pbrMaps": [],
+      "pbrStatus": "not-generated-plan-gated",
+      "unityImportStatus": "not-imported",
+      "licenseReview": "verify provider terms before redistribution",
+      "libraryId": 2601140,
+      "libraryUrl": "https://www.magnific.com/app/library/elements/2601140"
+    },
+    {
+      "id": "MAT-WET-BASALT-SOURCE-002",
+      "name": "M_WetBasalt seamless source image",
+      "kind": "material-source-image",
+      "status": "generated-source-only",
+      "generator": "Magnific Auto / P-Image Ideogram",
+      "resolution": "1024x1024",
+      "creationIdentifier": "u5X0GopQLD",
+      "creationUrl": "https://www.magnific.com/app/creation/u5X0GopQLD?utm_source=mcp&utm_medium=ai_connector",
+      "generationDate": "2026-12-19",
+      "requestedPbrMaps": [
+        "basecolor",
+        "normal",
+        "roughness",
+        "metalness",
+        "height"
+      ],
+      "pbrMaps": [],
+      "pbrStatus": "extraction-attempt-failed-no-maps-returned",
+      "pbrFailureNote": "Magnific Patina extraction was attempted; the operation failed. Do not treat this source as a completed PBR material.",
+      "unityImportStatus": "not-imported",
+      "seamInspection": "not-verified",
+      "licenseReview": "verify provider terms before redistribution",
+      "materialHandoffNote": "Material space note: DEAD-EARTH Production / M_WetBasalt source texture handoff"
+    },
+    {
+      "id": "AUD-CH01-STORM-COAST-A",
+      "name": "Chapter 01 Storm Coast Ambience — Candidate A",
+      "kind": "instrumental-environmental-score",
+      "status": "generated-candidate-not-integrated",
+      "generator": "Suno v6-mini",
+      "durationSeconds": 60,
+      "sourceUrl": "https://suno.com/song/71293bee-776d-4f6d-b618-b15d99538a2e",
+      "generationDate": "2026-12-19",
+      "workspace": "DEAD-EARTH",
+      "downloadStatus": "not-downloaded",
+      "unityImportStatus": "not-imported",
+      "reviewStatus": "audio-analysis-complete-human-listening-pending",
+      "analysis": {
+        "bpm": 74.8,
+        "key": "D minor",
+        "tags": [
+          "dark ambient",
+          "dreamy ethereal",
+          "synthesizer",
+          "bass instrument",
+          "no voice"
+        ]
+      }
+    },
+    {
+      "id": "AUD-CH01-STORM-COAST-B",
+      "name": "Chapter 01 Storm Coast Ambience — Candidate B",
+      "kind": "instrumental-environmental-score",
+      "status": "generated-candidate-not-integrated",
+      "generator": "Suno v6-mini",
+      "durationSeconds": 54.36,
+      "sourceUrl": "https://suno.com/song/71db2208-7900-4bdf-a80e-ad7a9dbcf8f6",
+      "generationDate": "2026-12-19",
+      "workspace": "DEAD-EARTH",
+      "downloadStatus": "not-downloaded",
+      "unityImportStatus": "not-imported",
+      "reviewStatus": "audio-analysis-complete-human-listening-pending",
+      "analysis": {
+        "bpm": 65.6,
+        "key": "C minor",
+        "tags": [
+          "ambient",
+          "dark ominous",
+          "dreamy ethereal",
+          "epic",
+          "no voice"
+        ]
+      }
+    },
+    {
+      "id": "ENM-BT-SCOUT-001",
+      "name": "BLACKTIDE Scout",
+      "kind": "rigged-humanoid-candidate",
+      "status": "unapproved-candidate",
+      "generator": "Creative Claw / Hyper3D",
+      "inspection": "not-inspected: skeleton, weights, UV, PBR channels, scale and deformation pending"
+    }
+  ],
+  "rules": [
+    "Never label a source image as a complete PBR texture set.",
+    "Never admit an uninspected GLB into production.",
+    "Never generate or replace the canonical Ajax protagonist in this asset batch.",
+    "Keep failed or unreviewed outputs quarantined outside production folders.",
+    "Audio candidates are not integrated until downloaded, reviewed, loop-tested and checked in Unity on Android."
+  ]
+}

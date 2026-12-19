@@ -1,0 +1,261 @@
+using System;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Audio;
+
+namespace DeadEarth.Settings
+{
+    public enum GameDifficulty { Story, Standard, Tactical }
+    public enum GraphicsPreset { Performance, Balanced, Quality }
+
+    [Serializable]
+    public sealed class GameSettingsData
+    {
+        public int schemaVersion = 2;
+        public float lookSensitivity = 0.16f;
+        public float aimSensitivityMultiplier = 0.62f;
+        public bool invertLookY;
+        public bool leftHandedLayout;
+        public float joystickScale = 1f;
+        public float joystickDeadZone = 0.12f;
+        public GraphicsPreset graphicsPreset = GraphicsPreset.Balanced;
+        public int targetFrameRate = 60;
+        public float masterVolume = 1f, musicVolume = 0.8f, sfxVolume = 1f, ambienceVolume = 0.8f, dialogueVolume = 1f;
+        public bool subtitlesEnabled = true;
+        public int subtitleSize = 1;
+        public float uiScale = 1f;
+        public bool reducedMotion;
+        public float cameraShake = 0.5f;
+        public bool tutorialHints = true;
+        public bool vibrationEnabled = true;
+        public GameDifficulty difficulty = GameDifficulty.Standard;
+    }
+
+    /// <summary>Single offline settings owner with versioned JSON persistence and optional AudioMixer routing.</summary>
+    [DefaultExecutionOrder(-900)]
+    [DisallowMultipleComponent]
+    public sealed class GameSettingsService : MonoBehaviour
+    {
+        private const int CurrentSchemaVersion = 2;
+        private const string FileName = "dead-earth-settings.json";
+        private const string BackupSuffix = ".bak";
+
+        public static GameSettingsService Instance { get; private set; }
+        public GameSettingsData Current { get; private set; } = new GameSettingsData();
+        public event Action<GameSettingsData> Changed;
+
+        [Header("Optional audio routing")]
+        [SerializeField] private AudioMixer audioMixer;
+        [SerializeField] private string musicParameter = "MusicVolume";
+        [SerializeField] private string sfxParameter = "SfxVolume";
+        [SerializeField] private string ambienceParameter = "AmbienceVolume";
+        [SerializeField] private string dialogueParameter = "DialogueVolume";
+
+        [Header("Quality level mapping (Project Settings > Quality)")]
+        [SerializeField, Min(0)] private int performanceQualityIndex;
+        [SerializeField, Min(0)] private int balancedQualityIndex = 1;
+        [SerializeField, Min(0)] private int qualityQualityIndex = 2;
+
+        private GraphicsPreset lastAppliedGraphicsPreset;
+        private int lastAppliedTargetFrameRate = -1;
+        private bool runtimeSettingsInitialized;
+
+        private string SavePath => Path.Combine(Application.persistentDataPath, FileName);
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+            Load();
+        }
+
+        private void Start() { ApplyRuntimeSettings(); }
+
+        public void SetLookSensitivity(float v) => Mutate(() => Current.lookSensitivity = Mathf.Clamp(v, 0.04f, 0.5f));
+        public void SetAimSensitivityMultiplier(float v) => Mutate(() => Current.aimSensitivityMultiplier = Mathf.Clamp(v, 0.2f, 1.5f));
+        public void SetInvertLookY(bool v) => Mutate(() => Current.invertLookY = v);
+        public void SetLeftHandedLayout(bool v) => Mutate(() => Current.leftHandedLayout = v);
+        public void SetJoystickScale(float v) => Mutate(() => Current.joystickScale = Mathf.Clamp(v, 0.8f, 1.2f));
+        public void SetJoystickDeadZone(float v) => Mutate(() => Current.joystickDeadZone = Mathf.Clamp(v, 0.05f, 0.25f));
+        public void SetGraphicsPreset(GraphicsPreset v) => Mutate(() => Current.graphicsPreset = v);
+        public void SetTargetFrameRate(int v) => Mutate(() => Current.targetFrameRate = v == 30 || v == 45 ? v : 60);
+        public void SetMasterVolume(float v) => Mutate(() => Current.masterVolume = Mathf.Clamp01(v));
+        public void SetMusicVolume(float v) => Mutate(() => Current.musicVolume = Mathf.Clamp01(v));
+        public void SetSfxVolume(float v) => Mutate(() => Current.sfxVolume = Mathf.Clamp01(v));
+        public void SetAmbienceVolume(float v) => Mutate(() => Current.ambienceVolume = Mathf.Clamp01(v));
+        public void SetDialogueVolume(float v) => Mutate(() => Current.dialogueVolume = Mathf.Clamp01(v));
+        public void SetSubtitlesEnabled(bool v) => Mutate(() => Current.subtitlesEnabled = v);
+        public void SetSubtitleSize(int v) => Mutate(() => Current.subtitleSize = Mathf.Clamp(v, 0, 2));
+        public void SetUiScale(float v) => Mutate(() => Current.uiScale = Mathf.Clamp(v, 0.9f, 1.25f));
+        public void SetReducedMotion(bool v) => Mutate(() => Current.reducedMotion = v);
+        public void SetCameraShake(float v) => Mutate(() => Current.cameraShake = Mathf.Clamp01(v));
+        public void SetTutorialHints(bool v) => Mutate(() => Current.tutorialHints = v);
+        public void SetVibrationEnabled(bool v) => Mutate(() => Current.vibrationEnabled = v);
+        public void SetDifficulty(GameDifficulty v) => Mutate(() => Current.difficulty = v);
+
+        private void Mutate(Action mutation)
+        {
+            mutation?.Invoke();
+            ApplyRuntimeSettings();
+            ScheduleSave();
+            Changed?.Invoke(Current);
+        }
+
+        public void ResetToDefaults()
+        {
+            Current = new GameSettingsData();
+            ApplyRuntimeSettings();
+            ScheduleSave();
+            Changed?.Invoke(Current);
+        }
+
+        public void ApplyRuntimeSettings()
+        {
+            if (Current == null) Current = new GameSettingsData();
+            AudioListener.volume = Mathf.Clamp01(Current.masterVolume);
+            SetMixerVolume(musicParameter, Current.musicVolume);
+            SetMixerVolume(sfxParameter, Current.sfxVolume);
+            SetMixerVolume(ambienceParameter, Current.ambienceVolume);
+            SetMixerVolume(dialogueParameter, Current.dialogueVolume);
+
+            // Quality changes can rebuild render-pipeline state. Do not reapply them for
+            // every sensitivity/audio slider event; only touch graphics when the preset changes.
+            if (!runtimeSettingsInitialized || lastAppliedGraphicsPreset != Current.graphicsPreset)
+            {
+                int index = Current.graphicsPreset == GraphicsPreset.Performance ? performanceQualityIndex :
+                    Current.graphicsPreset == GraphicsPreset.Quality ? qualityQualityIndex : balancedQualityIndex;
+                if (QualitySettings.names != null && QualitySettings.names.Length > 0)
+                    QualitySettings.SetQualityLevel(Mathf.Clamp(index, 0, QualitySettings.names.Length - 1), true);
+                lastAppliedGraphicsPreset = Current.graphicsPreset;
+            }
+
+            if (!runtimeSettingsInitialized || lastAppliedTargetFrameRate != Current.targetFrameRate)
+            {
+                Application.targetFrameRate = Current.targetFrameRate;
+                lastAppliedTargetFrameRate = Current.targetFrameRate;
+            }
+
+            if (!runtimeSettingsInitialized) QualitySettings.vSyncCount = 0;
+            runtimeSettingsInitialized = true;
+        }
+
+        private void SetMixerVolume(string parameter, float linear)
+        {
+            if (!audioMixer || string.IsNullOrWhiteSpace(parameter)) return;
+            float db = linear <= 0.0001f ? -80f : Mathf.Clamp(20f * Mathf.Log10(linear), -80f, 0f);
+            audioMixer.SetFloat(parameter, db);
+        }
+
+        private void ScheduleSave()
+        {
+            CancelInvoke(nameof(Save));
+            Invoke(nameof(Save), 0.35f);
+        }
+
+        public void Save()
+        {
+            CancelInvoke(nameof(Save));
+            string temp = SavePath + ".tmp", backup = SavePath + BackupSuffix;
+            try
+            {
+                Current.schemaVersion = CurrentSchemaVersion;
+                File.WriteAllText(temp, JsonUtility.ToJson(Current, true));
+                if (!File.Exists(SavePath)) { File.Move(temp, SavePath); return; }
+                try
+                {
+                    if (File.Exists(backup)) File.Delete(backup);
+                    File.Replace(temp, SavePath, backup);
+                }
+                catch (PlatformNotSupportedException) { ReplaceWithRollback(temp, backup); }
+                catch (NotSupportedException) { ReplaceWithRollback(temp, backup); }
+                catch (IOException) { ReplaceWithRollback(temp, backup); }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Settings save failed; existing settings were preserved where possible. " + e.Message);
+                try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+            }
+        }
+
+        private void ReplaceWithRollback(string temp, string backup)
+        {
+            if (File.Exists(backup)) File.Delete(backup);
+            File.Copy(SavePath, backup);
+            File.Delete(SavePath);
+            try { File.Move(temp, SavePath); }
+            catch
+            {
+                if (!File.Exists(SavePath) && File.Exists(backup)) File.Copy(backup, SavePath);
+                throw;
+            }
+        }
+
+        public void Load()
+        {
+            if (TryLoad(SavePath)) return;
+            if (TryLoad(SavePath + BackupSuffix))
+            {
+                Debug.LogWarning("Primary settings file was invalid; recovered the backup.");
+                return;
+            }
+            Current = new GameSettingsData();
+        }
+
+        private bool TryLoad(string path)
+        {
+            try
+            {
+                if (!File.Exists(path)) return false;
+                GameSettingsData loaded = JsonUtility.FromJson<GameSettingsData>(File.ReadAllText(path));
+                if (loaded == null || loaded.schemaVersion < 1 || loaded.schemaVersion > CurrentSchemaVersion) return false;
+                if (loaded.schemaVersion == 1)
+                {
+                    loaded.aimSensitivityMultiplier = 0.62f;
+                    loaded.joystickScale = 1f;
+                    loaded.joystickDeadZone = 0.12f;
+                    loaded.graphicsPreset = GraphicsPreset.Balanced;
+                    loaded.targetFrameRate = 60;
+                    loaded.masterVolume = 1f;
+                    loaded.musicVolume = 0.8f;
+                    loaded.sfxVolume = 1f;
+                    loaded.ambienceVolume = 0.8f;
+                    loaded.dialogueVolume = 1f;
+                    loaded.subtitlesEnabled = true;
+                    loaded.subtitleSize = 1;
+                    loaded.uiScale = 1f;
+                    loaded.cameraShake = 0.5f;
+                    loaded.tutorialHints = true;
+                    loaded.vibrationEnabled = true;
+                    loaded.difficulty = GameDifficulty.Standard;
+                }
+                Normalize(loaded);
+                Current = loaded;
+                return true;
+            }
+            catch (Exception e) { Debug.LogWarning("Settings file could not be read: " + e.Message); return false; }
+        }
+
+        private static void Normalize(GameSettingsData d)
+        {
+            d.lookSensitivity = Mathf.Clamp(d.lookSensitivity, 0.04f, 0.5f);
+            d.aimSensitivityMultiplier = Mathf.Clamp(d.aimSensitivityMultiplier, 0.2f, 1.5f);
+            d.joystickScale = Mathf.Clamp(d.joystickScale, 0.8f, 1.2f);
+            d.joystickDeadZone = Mathf.Clamp(d.joystickDeadZone, 0.05f, 0.25f);
+            d.masterVolume = Mathf.Clamp01(d.masterVolume); d.musicVolume = Mathf.Clamp01(d.musicVolume);
+            d.sfxVolume = Mathf.Clamp01(d.sfxVolume); d.ambienceVolume = Mathf.Clamp01(d.ambienceVolume);
+            d.dialogueVolume = Mathf.Clamp01(d.dialogueVolume);
+            d.subtitleSize = Mathf.Clamp(d.subtitleSize, 0, 2);
+            d.uiScale = Mathf.Clamp(d.uiScale, 0.9f, 1.25f);
+            d.cameraShake = Mathf.Clamp01(d.cameraShake);
+            if (d.targetFrameRate != 30 && d.targetFrameRate != 45 && d.targetFrameRate != 60) d.targetFrameRate = 60;
+            if (!Enum.IsDefined(typeof(GraphicsPreset), d.graphicsPreset)) d.graphicsPreset = GraphicsPreset.Balanced;
+            if (!Enum.IsDefined(typeof(GameDifficulty), d.difficulty)) d.difficulty = GameDifficulty.Standard;
+            d.schemaVersion = CurrentSchemaVersion;
+        }
+
+        private void OnApplicationPause(bool paused) { if (paused) Save(); }
+        private void OnApplicationQuit() => Save();
+        private void OnDestroy() { if (Instance == this) Instance = null; }
+    }
+}

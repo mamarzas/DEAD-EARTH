@@ -1,5 +1,6 @@
 using UnityEngine;
 using DeadEarth.Input;
+using DeadEarth.Settings;
 
 public sealed class OrbitCamera : MonoBehaviour
 {
@@ -37,8 +38,12 @@ public sealed class OrbitCamera : MonoBehaviour
         if (mobile)
         {
             Vector2 delta = mobile.ConsumeLookDelta();
-            yaw += delta.x * sensitivity;
-            pitch -= delta.y * sensitivity;
+            GameSettingsService settings = GameSettingsService.Instance;
+            float effectiveSensitivity = settings ? settings.Current.lookSensitivity : sensitivity;
+            float aimMultiplier = mobile.AimHeld && settings ? settings.Current.aimSensitivityMultiplier : 1f;
+            float invertY = settings && settings.Current.invertLookY ? -1f : 1f;
+            yaw += delta.x * effectiveSensitivity * aimMultiplier;
+            pitch -= delta.y * effectiveSensitivity * aimMultiplier * invertY;
             return;
         }
 #if UNITY_EDITOR || UNITY_STANDALONE
