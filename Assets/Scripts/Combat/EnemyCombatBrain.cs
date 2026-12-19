@@ -8,22 +8,43 @@ namespace DeadEarth.Combat
     public sealed class EnemyCombatBrain : MonoBehaviour
     {
         private enum BrainState { Patrol, Investigate, Engage, Dead }
+
+        [Header("Target & patrol")]
         [SerializeField] private Transform target;
         [SerializeField] private Transform[] patrolPoints;
-        [SerializeField, Min(1f)] private float sightRange = 18f;
-        [SerializeField, Range(10f, 180f)] private float fieldOfView = 105f;
-        [SerializeField, Min(0.1f)] private float attackRange = 10f;
-        [SerializeField, Min(0.1f)] private float attackInterval = 1.1f;
-        [SerializeField, Min(1f)] private float damage = 8f;
+
+        [Header("Perception")]
+        [SerializeField, Min(1f)] private float sightRange = 24f;
+        [SerializeField, Range(10f, 180f)] private float fieldOfView = 110f;
+        [SerializeField, Min(0.1f)] private float memorySeconds = 5f;
         [SerializeField] private float eyeHeight = 1.55f;
         [SerializeField] private LayerMask lineOfSightMask = ~0;
+
+        [Header("Combat pacing")]
+        [SerializeField, Min(1f)] private float attackRange = 17f;
+        [SerializeField, Min(0.1f)] private float attackInterval = 1.35f;
+        [SerializeField, Min(0f)] private float shotWindup = 0.32f;
+        [SerializeField, Min(1f)] private float damage = 8f;
+        [SerializeField, Range(0f, 12f)] private float shotSpreadDegrees = 2.4f;
+        [SerializeField, Min(0.1f)] private float repathInterval = 0.3f;
+
+        [Header("Weapon feedback")]
         [SerializeField] private Transform muzzle;
+        [SerializeField] private ParticleSystem muzzleFlash;
+        [SerializeField] private AudioSource shotAudio;
+        [SerializeField] private LineRenderer tracer;
+        [SerializeField, Min(0.01f)] private float tracerDuration = 0.05f;
+
         private NavMeshAgent agent;
         private HealthComponent health;
         private BrainState state;
         private int patrolIndex;
         private float nextAttack;
         private float nextRepath;
+        private float lastSeenTime;
+        private float windupEndsAt;
+        private float tracerHideAt;
+        private bool windingUp;
         private Vector3 lastKnownPosition;
 
         private void Awake()
@@ -31,48 +52,87 @@ namespace DeadEarth.Combat
             agent = GetComponent<NavMeshAgent>();
             health = GetComponent<HealthComponent>();
             health.Died += OnDeath;
+            if (tracer) tracer.enabled = false;
             if (patrolPoints != null && patrolPoints.Length > 0) SetPatrolDestination();
         }
 
         private void Update()
         {
             if (state == BrainState.Dead || !agent.enabled || !agent.isOnNavMesh) return;
+            if (tracer && tracer.enabled && Time.time >= tracerHideAt) tracer.enabled = false;
+
             bool seesTarget = CanSeeTarget();
             if (seesTarget)
             {
                 lastKnownPosition = target.position;
+                lastSeenTime = Time.time;
                 state = BrainState.Engage;
             }
             else if (state == BrainState.Engage)
             {
                 state = BrainState.Investigate;
+                windingUp = false;
                 agent.isStopped = false;
                 agent.SetDestination(lastKnownPosition);
             }
 
             if (state == BrainState.Engage && target)
+                UpdateEngagement();
+            else if (state == BrainState.Investigate)
+                UpdateInvestigation();
+            else if (state == BrainState.Patrol)
+                UpdatePatrol();
+        }
+
+        private void UpdateEngagement()
+        {
+            float distance = Vector3.Distance(transform.position, target.position);
+            FaceTarget();
+
+            if (distance > attackRange)
             {
-                float distance = Vector3.Distance(transform.position, target.position);
-                if (distance > attackRange)
+                windingUp = false;
+                agent.isStopped = false;
+                if (Time.time >= nextRepath)
                 {
-                    agent.isStopped = false;
-                    if (Time.time >= nextRepath) { agent.SetDestination(target.position); nextRepath = Time.time + 0.35f; }
+                    agent.SetDestination(target.position);
+                    nextRepath = Time.time + repathInterval;
                 }
-                else
+                return;
+            }
+
+            agent.isStopped = true;
+            if (windingUp)
+            {
+                if (Time.time >= windupEndsAt)
                 {
-                    agent.isStopped = true;
-                    FaceTarget();
-                    if (Time.time >= nextAttack) Attack();
+                    windingUp = false;
+                    FireAtTarget();
+                    nextAttack = Time.time + attackInterval;
                 }
             }
-            else if (state == BrainState.Investigate && !agent.pathPending &&
-                agent.remainingDistance <= agent.stoppingDistance + 0.2f)
+            else if (Time.time >= nextAttack)
+            {
+                windingUp = true;
+                windupEndsAt = Time.time + shotWindup;
+            }
+        }
+
+        private void UpdateInvestigation()
+        {
+            if (Time.time - lastSeenTime > memorySeconds ||
+                (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.25f))
             {
                 state = BrainState.Patrol;
+                windingUp = false;
                 SetPatrolDestination();
             }
-            else if (state == BrainState.Patrol && patrolPoints != null && patrolPoints.Length > 0 &&
-                !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.2f)
+        }
+
+        private void UpdatePatrol()
+        {
+            if (patrolPoints == null || patrolPoints.Length == 0 || agent.pathPending) return;
+            if (agent.remainingDistance <= agent.stoppingDistance + 0.25f)
             {
                 patrolIndex = (patrolIndex + 1) % patrolPoints.Length;
                 SetPatrolDestination();
@@ -83,35 +143,58 @@ namespace DeadEarth.Combat
         {
             if (!target) return false;
             Vector3 origin = transform.position + Vector3.up * eyeHeight;
-            Vector3 destination = target.position + Vector3.up;
+            Vector3 destination = target.position + Vector3.up * 1.1f;
             Vector3 toTarget = destination - origin;
             if (toTarget.sqrMagnitude > sightRange * sightRange) return false;
             if (Vector3.Angle(transform.forward, toTarget) > fieldOfView * 0.5f) return false;
+
             if (Physics.Raycast(origin, toTarget.normalized, out RaycastHit hit, sightRange,
                 lineOfSightMask, QueryTriggerInteraction.Ignore))
                 return hit.transform == target || hit.transform.IsChildOf(target);
             return false;
         }
 
-        private void Attack()
+        private void FireAtTarget()
         {
-            nextAttack = Time.time + attackInterval;
-            if (!target) return;
-            IDamageable damageable = target.GetComponentInParent<IDamageable>();
-            if (damageable != null && damageable.IsAlive)
+            if (!target || !CanSeeTarget()) return;
+
+            Vector3 origin = muzzle ? muzzle.position : transform.position + Vector3.up * eyeHeight;
+            Vector3 aimPoint = target.position + Vector3.up * 1.1f;
+            Vector3 direction = (aimPoint - origin).normalized;
+            direction = Quaternion.Euler(Random.Range(-shotSpreadDegrees, shotSpreadDegrees),
+                Random.Range(-shotSpreadDegrees, shotSpreadDegrees), 0f) * direction;
+
+            Vector3 endPoint = origin + direction * attackRange;
+            if (Physics.Raycast(origin, direction, out RaycastHit hit, attackRange,
+                lineOfSightMask, QueryTriggerInteraction.Ignore))
             {
-                Vector3 point = target.position + Vector3.up;
-                Vector3 origin = muzzle ? muzzle.position : transform.position + Vector3.up * eyeHeight;
-                damageable.ApplyDamage(new DamageInfo(damage, point, (point - origin).normalized, gameObject));
+                endPoint = hit.point;
+                IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
+                if (damageable != null && damageable.IsAlive &&
+                    (hit.transform == target || hit.transform.IsChildOf(target)))
+                    damageable.ApplyDamage(new DamageInfo(damage, hit.point, direction, gameObject));
+            }
+
+            if (muzzleFlash) muzzleFlash.Play();
+            if (shotAudio) shotAudio.Play();
+            if (tracer && muzzle)
+            {
+                tracer.enabled = true;
+                tracer.positionCount = 2;
+                tracer.SetPosition(0, muzzle.position);
+                tracer.SetPosition(1, endPoint);
+                tracerHideAt = Time.time + tracerDuration;
             }
         }
 
         private void FaceTarget()
         {
+            if (!target) return;
             Vector3 direction = target.position - transform.position;
             direction.y = 0f;
             if (direction.sqrMagnitude > 0.001f)
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), 8f * Time.deltaTime);
+                transform.rotation = Quaternion.Slerp(transform.rotation,
+                    Quaternion.LookRotation(direction), 10f * Time.deltaTime);
         }
 
         private void SetPatrolDestination()
@@ -121,12 +204,22 @@ namespace DeadEarth.Combat
             if (patrolPoints[patrolIndex]) agent.SetDestination(patrolPoints[patrolIndex].position);
         }
 
-        public void SetTarget(Transform value) => target = value;
+        public void SetTarget(Transform value)
+        {
+            target = value;
+            windingUp = false;
+        }
 
         private void OnDeath()
         {
             state = BrainState.Dead;
-            if (agent && agent.enabled && agent.isOnNavMesh) { agent.isStopped = true; agent.ResetPath(); }
+            windingUp = false;
+            if (agent && agent.enabled && agent.isOnNavMesh)
+            {
+                agent.isStopped = true;
+                agent.ResetPath();
+            }
+            if (tracer) tracer.enabled = false;
             enabled = false;
         }
 
