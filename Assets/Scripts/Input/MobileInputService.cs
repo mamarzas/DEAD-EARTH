@@ -1,4 +1,5 @@
 using UnityEngine;
+using DeadEarth.Settings;
 
 namespace DeadEarth.Input
 {
@@ -88,7 +89,8 @@ namespace DeadEarth.Input
                     {
                         Vector2 raw = (touch.position - moveOrigin) / stickRadius;
                         Move = Vector2.ClampMagnitude(raw, 1f);
-                        if (Move.magnitude < moveDeadZone) Move = Vector2.zero;
+                        float configuredDeadZone = GameSettingsService.Instance ? GameSettingsService.Instance.Current.joystickDeadZone : moveDeadZone;
+                        if (Move.magnitude < configuredDeadZone) Move = Vector2.zero;
                     }
                 }
 
