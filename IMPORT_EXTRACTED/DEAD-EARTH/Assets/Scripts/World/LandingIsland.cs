@@ -1,0 +1,118 @@
+using System.Collections.Generic;
+using System;
+using UnityEngine;
+using UnityEngine.AI;
+using Object = UnityEngine.Object;
+
+namespace DeadEarth.World
+{
+    public sealed class LandingIsland : IDisposable
+    {
+        public readonly FieldModels Models = new FieldModels();
+        readonly List<NavMeshBuildSource> sources=new List<NavMeshBuildSource>();
+        readonly Dictionary<int,Transform> sectors=new Dictionary<int,Transform>();
+        readonly List<Mesh> surfaces = new List<Mesh>();
+        readonly Transform root;
+        NavMeshData navigation;
+        NavMeshDataInstance active;
+        int current=-100;
+        const int Span=24;
+
+        public LandingIsland(Transform parent,LandingData level)
+        {
+            root=parent;
+            RenderSettings.fog=true;
+            RenderSettings.fogColor=new Color(.42f,.53f,.59f);
+            RenderSettings.fogMode=FogMode.ExponentialSquared;
+            RenderSettings.fogDensity=.021f;
+            Floor(level);
+            Box(new Vector3(0,-.25f,139),new Vector3(36,.5f,288),0);
+            Box(new Vector3(-18.4f,2,139),new Vector3(.8f,5,290));
+            Box(new Vector3(18.4f,2,139),new Vector3(.8f,5,290));
+            Box(new Vector3(-14,2,26),new Vector3(9,5,62));
+            Box(new Vector3(0,2,-5.5f),new Vector3(37,5,1));
+            Box(new Vector3(0,2,283.5f),new Vector3(37,5,1));
+            foreach (var p in level.props)
+            {
+                var group=Sector(p.z);
+                var go=Models.Spawn(p.kind,group);
+                go.transform.SetPositionAndRotation(new Vector3(p.x,p.y,p.z),Quaternion.Euler(0,p.a,0));
+                go.transform.localScale=Vector3.one*p.s;
+                if (p.r>0)
+                {
+                    float width=p.r*1.62f;
+                    Box(p.Location+Vector3.up*p.h*.5f,new Vector3(width,p.h,width));
+                }
+            }
+            if (NavMesh.GetSettingsCount()==0) throw new InvalidOperationException("No navigation settings in project.");
+            var settings=NavMesh.GetSettingsByIndex(0);
+            navigation=NavMeshBuilder.BuildNavMeshData(settings,sources,new Bounds(new Vector3(0,2,139),new Vector3(40,12,294)),Vector3.zero,Quaternion.identity);
+            if (!navigation) throw new InvalidOperationException("Red Bay navigation build failed.");
+            active=NavMesh.AddNavMeshData(navigation);
+        }
+
+        Transform Sector(float z)
+        {
+            int n=Mathf.FloorToInt(z/Span);
+            if(!sectors.TryGetValue(n,out var item))
+            {
+                sectors[n]=item=new GameObject("Island sector "+n).transform;
+                item.SetParent(root,false);
+            }
+            return item;
+        }
+
+        public void Show(float z)
+        {
+            int n=Mathf.FloorToInt(z/Span);
+            if(n==current)return;
+            current=n;
+            foreach(var pair in sectors) pair.Value.gameObject.SetActive(Mathf.Abs(pair.Key-current)<=3);
+        }
+
+        void Box(Vector3 center, Vector3 size,int area=1)
+        {
+            var col=root.gameObject.AddComponent<BoxCollider>();col.size=size;col.center=center;
+            sources.Add(new NavMeshBuildSource {shape=NavMeshBuildSourceShape.Box,size=size,area=area,
+                transform=Matrix4x4.TRS(center,Quaternion.identity,Vector3.one)});
+        }
+
+        void Floor(LandingData map)
+        {
+            const int cols=86,rows=333;
+            var points=new Vector3[cols*rows]; var colors=new Color[points.Length];
+            var faces=new int[(cols-1)*(rows-1)*6]; int at=0;
+            for(int r=0;r<rows;r++)for(int c=0;c<cols;c++)
+            {
+                int i=r*cols+c;float z=r-21,x=c-54;
+                float shadow=Mathf.PerlinNoise(x*.21f,z*.21f);
+                float coast=-9-Mathf.Max(0,z-47)*.81f+shadow;
+                float height=x<coast||z< -4 ? -.12f : 0;
+                points[i]=new Vector3(x,height,z);
+                int k=1;
+                while(k<map.targets.Length-1&&z>map.targets[k].z)k++;
+                var a=map.targets[k-1];var b=map.targets[k];
+                float trail=Mathf.Lerp(a.x,b.x,Mathf.InverseLerp(a.z,b.z,z));
+                var vegetation=Color.Lerp(new Color(.18f,.129f,.09f),new Color(.08f,.1f,.047f),Mathf.Abs(x-trail)*.24f);
+                var land=Color.Lerp(new Color(.44f,.375f,.26f),vegetation,Mathf.InverseLerp(47,70,z));
+                colors[i]=height<0 ? new Color(.045f,.15f,.22f) : land*(.62f+shadow*.84f);
+                if(c==0||r==0)continue;
+                faces[at++]=i-cols-1;faces[at++]=i-1;faces[at++]=i;
+                faces[at++]=i;faces[at++]=i-cols;faces[at++]=i-cols-1;
+            }
+            var mesh=new Mesh{name="Red Bay shore and trail",vertices=points,colors=colors,triangles=faces};
+            mesh.RecalculateNormals();mesh.RecalculateBounds();mesh.UploadMeshData(true);surfaces.Add(mesh);
+            var go=new GameObject(mesh.name);go.transform.SetParent(root,false);
+            go.AddComponent<MeshFilter>().sharedMesh=mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial=Models.Surface;
+        }
+
+        public void Dispose()
+        {
+            if(active.valid)active.Remove();
+            if(navigation)Object.Destroy(navigation);
+            foreach(var mesh in surfaces) Object.Destroy(mesh);
+            Models.Dispose();
+        }
+    }
+}

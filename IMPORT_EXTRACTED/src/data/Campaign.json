@@ -1,0 +1,503 @@
+{
+  "targets": [
+    {
+      "id": "shore.radio",
+      "x": 0,
+      "z": 7,
+      "model": "Radio",
+      "en": "Recover the field radio",
+      "fa": "بازیابی رادیوی صحرایی",
+      "action": "Recover radio",
+      "command": "برداشتن رادیو"
+    },
+    {
+      "id": "shore.medkit",
+      "x": 5,
+      "z": 17,
+      "model": "Medic",
+      "en": "Find the trauma kit",
+      "fa": "پیدا کردن کیت درمان",
+      "action": "Take field kit",
+      "command": "برداشتن کیت"
+    },
+    {
+      "id": "shore.cache",
+      "x": -1,
+      "z": 30,
+      "model": "Cache",
+      "en": "Collect weapons from the cache",
+      "fa": "برداشتن سلاح از صندوق",
+      "action": "Equip weapons",
+      "command": "مسلح شدن"
+    },
+    {
+      "id": "shore.reach_relay",
+      "x": 3,
+      "z": 73,
+      "model": "Airman",
+      "en": "Reach the injured airman at the relay",
+      "fa": "رسیدن به خلبان زخمی در ایستگاه رله",
+      "action": "Investigate signal",
+      "command": "بررسی سیگنال"
+    },
+    {
+      "id": "forest.map",
+      "x": -9,
+      "z": 91,
+      "model": "Map",
+      "en": "Collect the forest map",
+      "fa": "برداشتن نقشه جنگل",
+      "action": "Take route map",
+      "command": "برداشتن نقشه"
+    },
+    {
+      "id": "forest.patrol",
+      "x": 6,
+      "z": 117,
+      "model": "Radio",
+      "en": "Observe the outpost patrol",
+      "fa": "زیر نظر گرفتن گشت پایگاه",
+      "action": "Intercept patrol",
+      "command": "شنود گشت"
+    },
+    {
+      "id": "forest.disruptor",
+      "x": -6,
+      "z": 147,
+      "model": "Jammer",
+      "en": "Disable the communications jammer",
+      "fa": "از کار انداختن مختل‌کننده",
+      "action": "Shut down",
+      "command": "خاموش کردن"
+    },
+    {
+      "id": "forest.free_eldraski",
+      "x": 8,
+      "z": 164,
+      "model": "Eldraski",
+      "en": "Free Dr. Eldraski",
+      "fa": "آزاد کردن دکتر الدراسکی",
+      "action": "Release restraints",
+      "command": "باز کردن دست‌بند"
+    },
+    {
+      "id": "forest.trace",
+      "x": 2,
+      "z": 176,
+      "model": "Radio",
+      "en": "Reconstruct the erased transmission",
+      "fa": "بازسازی پیام حذف‌شده",
+      "action": "Echo Trace",
+      "command": "پژواک"
+    },
+    {
+      "id": "escape.smoke",
+      "x": -5,
+      "z": 196,
+      "model": "Flare",
+      "en": "Deploy smoke at the river path",
+      "fa": "ایجاد پوشش دود در مسیر رودخانه",
+      "action": "Deploy smoke",
+      "command": "پرتاب دودزا"
+    },
+    {
+      "id": "escape.cave",
+      "x": 0,
+      "z": 224,
+      "model": "Map",
+      "en": "Navigate the river cave",
+      "fa": "گذر از غار رودخانه",
+      "action": "Mark exit",
+      "command": "علامت خروج"
+    },
+    {
+      "id": "escape.scout",
+      "x": 7,
+      "z": 247,
+      "model": "Tracker",
+      "en": "Disable the scout beacon",
+      "fa": "غیرفعال کردن ردیاب دیده‌بان",
+      "action": "Cut signal",
+      "command": "قطع سیگنال"
+    },
+    {
+      "id": "escape.extract",
+      "x": -4,
+      "z": 278,
+      "model": "Flare",
+      "en": "Signal extraction at the river",
+      "fa": "ارسال علامت خروج کنار رودخانه",
+      "action": "Light flare",
+      "command": "روشن کردن منور"
+    }
+  ],
+  "enemies": [
+    {
+      "id": "beach.a",
+      "x": -4,
+      "z": 46,
+      "x2": 6,
+      "z2": 43,
+      "model": "Sentry"
+    },
+    {
+      "id": "beach.b",
+      "x": 11,
+      "z": 60,
+      "x2": 1,
+      "z2": 64,
+      "model": "Sentry"
+    },
+    {
+      "id": "ridge.a",
+      "x": -12,
+      "z": 107,
+      "x2": -3,
+      "z2": 102,
+      "model": "Sentry"
+    },
+    {
+      "id": "station.a",
+      "x": 9,
+      "z": 137,
+      "x2": 1,
+      "z2": 131,
+      "model": "Sentry"
+    },
+    {
+      "id": "station.b",
+      "x": -8,
+      "z": 153,
+      "x2": 0,
+      "z2": 143,
+      "model": "Warden"
+    },
+    {
+      "id": "station.c",
+      "x": 14,
+      "z": 161,
+      "x2": 0,
+      "z2": 157,
+      "model": "Sentry"
+    },
+    {
+      "id": "river.a",
+      "x": 4,
+      "z": 203,
+      "x2": -6,
+      "z2": 209,
+      "model": "Sentry"
+    },
+    {
+      "id": "river.b",
+      "x": 1,
+      "z": 234,
+      "x2": -5,
+      "z2": 236,
+      "model": "Warden"
+    },
+    {
+      "id": "river.c",
+      "x": -11,
+      "z": 256,
+      "x2": 7,
+      "z2": 262,
+      "model": "Sentry"
+    },
+    {
+      "id": "river.d",
+      "x": 11,
+      "z": 267,
+      "x2": 2,
+      "z2": 272,
+      "model": "Sentry"
+    }
+  ],
+  "missions": [
+    {
+      "id": "01-01",
+      "chapter": 1,
+      "en": "Shore Landing",
+      "fa": "ساحل فرود",
+      "premise": "آژاکس پس از سقوط هلیکوپتر در خلیج سرخ به هوش می‌آید؛ باید پیش از گشت بعدی تجهیزات و مسیر امن را پیدا کند.",
+      "location": "خلیج سرخ / ساحل جنوبی",
+      "ids": [
+        "shore.radio",
+        "shore.medkit",
+        "shore.cache",
+        "shore.reach_relay"
+      ]
+    },
+    {
+      "id": "01-02",
+      "chapter": 1,
+      "en": "Fog Forest",
+      "fa": "جنگل مه‌آلود",
+      "premise": "رد سیگنال به کلبه ارتباطی و دانشمند اسیر می‌رسد. سایفر دستور جمع‌آوری داده می‌دهد، اما یک پیام بازیابی‌شده هدف دیگری را نشان می‌دهد.",
+      "location": "جنگل جنوبی / کلبه مخابراتی",
+      "ids": [
+        "forest.map",
+        "forest.patrol",
+        "forest.disruptor",
+        "forest.free_eldraski",
+        "forest.trace"
+      ]
+    },
+    {
+      "id": "01-03",
+      "chapter": 1,
+      "en": "Forest Escape",
+      "fa": "فرار از جنگل",
+      "premise": "پاکسازی خودکار جزیره شروع شده است. آژاکس باید الدراسکی را از مسیر رودخانه به نقطه استخراج برساند.",
+      "location": "دره مه / غار رودخانه",
+      "ids": [
+        "escape.smoke",
+        "escape.cave",
+        "escape.scout",
+        "escape.extract"
+      ]
+    },
+    {
+      "id": "02-01",
+      "chapter": 2,
+      "en": "Ridge Rally",
+      "fa": "خط مه",
+      "premise": "تیم در ارتفاعات دوباره سازمان می‌گیرد. سایه مسیر گشت‌ها را شناسایی می‌کند و اولین تناقض در گزارش او ثبت می‌شود.",
+      "location": "خط‌الرأس شمالی",
+      "ids": [
+        "fogline.rally",
+        "fogline.patrols",
+        "fogline.signal_cache"
+      ]
+    },
+    {
+      "id": "02-02",
+      "chapter": 2,
+      "en": "Silent Convoy",
+      "fa": "کاروان خاموش",
+      "premise": "کاروان تدارکات دشمن حامل قطعات آزمایش است. بازیکن می‌تواند مسیر را مخفیانه منحرف کند یا با درگیری مستقیم راه را باز کند.",
+      "location": "جاده جنگلی شمال",
+      "ids": [
+        "convoy.observe",
+        "convoy.disable",
+        "convoy.rescue"
+      ]
+    },
+    {
+      "id": "02-03",
+      "chapter": 2,
+      "en": "Relay Station",
+      "fa": "ایستگاه تکرارگر",
+      "premise": "ایستگاه ارتباطی امکان شنود فرکانس‌های فرماندهی را می‌دهد؛ یک بسته رمزگذاری‌شده با شناسه سایه پیدا می‌شود.",
+      "location": "ایستگاه تکرارگر",
+      "ids": [
+        "relay.infiltrate",
+        "relay.copy",
+        "relay.escape"
+      ]
+    },
+    {
+      "id": "03-01",
+      "chapter": 3,
+      "en": "Perimeter",
+      "fa": "حریم سیاه",
+      "premise": "ورود به تأسیسات با سه راه ممکن است: تونل خدمات، مسیر مرتفع یا دروازه پرخطر. انتخاب مسیر منابع و هشدار دشمن را تغییر می‌دهد.",
+      "location": "پیرامون پایگاه سیاه",
+      "ids": [
+        "blacksite.route",
+        "blacksite.security",
+        "blacksite.enter"
+      ]
+    },
+    {
+      "id": "03-02",
+      "chapter": 3,
+      "en": "Ash Archive",
+      "fa": "آرشیو خاکستر",
+      "premise": "آژاکس و الدراسکی باید سوابق آزمایش را کنار هم بگذارند. حقیقت: پروژه Dead Earth شبکه‌ای برای انتشار عامل نانوییِ مختل‌کننده زیست‌پذیری است، نه یک سلاح انفجاری ساده.",
+      "location": "آرشیو زیرزمینی",
+      "ids": [
+        "archive.power",
+        "archive.echo",
+        "archive.records",
+        "archive.transmit"
+      ]
+    },
+    {
+      "id": "03-03",
+      "chapter": 3,
+      "en": "The Witness",
+      "fa": "شاهد",
+      "premise": "دکتر الدراسکی برای رمزگشایی کامل لازم است؛ بازیکن باید او را در برابر تیم بازیابی ژنرال کرو حفظ کند.",
+      "location": "آزمایشگاه ایزوله",
+      "ids": [
+        "witness.secure",
+        "witness.decrypt",
+        "witness.evacuate"
+      ]
+    },
+    {
+      "id": "04-01",
+      "chapter": 4,
+      "en": "Broken Command",
+      "fa": "فرمان شکسته",
+      "premise": "سایفر دستور نابودی آرشیو را می‌دهد، اما مدارک نشان می‌دهد این دستور پاک‌کردن ردپاست. آژاکس می‌تواند اطاعت کند یا فرمان را به چالش بکشد.",
+      "location": "مرکز فرماندهی",
+      "ids": [
+        "command.compare",
+        "command.challenge",
+        "command.route"
+      ]
+    },
+    {
+      "id": "04-02",
+      "chapter": 4,
+      "en": "Shadow Signal",
+      "fa": "سیگنال سایه",
+      "premise": "ردیابی فرستنده پنهان، سایه را در ارتباط با نیروهای کرو نشان می‌دهد. او اطلاعات را فروخته تا جان گروگان‌ها حفظ شود؛ اما بخشی از اطلاعات باعث لو رفتن تیم شده است.",
+      "location": "دره راداری",
+      "ids": [
+        "shadow.track",
+        "shadow.confront",
+        "shadow.choose"
+      ]
+    },
+    {
+      "id": "04-03",
+      "chapter": 4,
+      "en": "Crow's Tribunal",
+      "fa": "دادگاه کرو",
+      "premise": "ژنرال کرو فرمانده عملیات میدانی است؛ دکتر مارلو معمار علمی و سیاسی پروژه است. آن‌ها هم‌پیمان‌اند، نه یک هویت واحد. بازیکن باید مسیر فرماندهی را قطع کند.",
+      "location": "دژ ساحلی",
+      "ids": [
+        "crow.disable",
+        "crow.capture_or_escape",
+        "crow.obtain_key"
+      ]
+    },
+    {
+      "id": "05-01",
+      "chapter": 5,
+      "en": "Core Descent",
+      "fa": "نزول به هسته",
+      "premise": "آژاکس وارد هسته انتشار می‌شود. دریچه‌ها با داده‌های Echo Trace باز می‌شوند و زمان باقی‌مانده از طریق هشدارهای محیطی نمایش داده می‌شود.",
+      "location": "هسته جزیره",
+      "ids": [
+        "core.restore_power",
+        "core.align",
+        "core.open"
+      ]
+    },
+    {
+      "id": "05-02",
+      "chapter": 5,
+      "en": "Last Transmission",
+      "fa": "آخرین مخابره",
+      "premise": "تیم باید هم‌زمان داده را ارسال و مسیر خروج را آماده کند. انتخاب کانال، میزان حقیقتی را که به جهان می‌رسد تعیین می‌کند.",
+      "location": "مرکز مخابره",
+      "ids": [
+        "signal.choose_channel",
+        "signal.upload",
+        "signal.hold_line"
+      ]
+    },
+    {
+      "id": "05-03",
+      "chapter": 5,
+      "en": "Last Signal",
+      "fa": "آخرین سیگنال",
+      "premise": "آژاکس تصمیم نهایی را می‌گیرد: توقف کامل با فداکاری، افشای عمومی با مدارک کافی، یا خروج فوری و واگذاری جزیره به سرنوشت نامعلوم.",
+      "location": "هسته انتشار / سکوی خروج",
+      "ids": [
+        "final.protocol",
+        "final.resolve"
+      ]
+    }
+  ],
+  "choices": [
+    {
+      "id": "choice.medkit",
+      "question": "در ساحل، تنها کیت درمان را چگونه مصرف می‌کنی؟",
+      "a": "درمان بازمانده زخمی",
+      "b": "ذخیره برای ادامه مسیر",
+      "trustA": 1,
+      "trustB": 0,
+      "evidenceA": 0,
+      "evidenceB": 0,
+      "survivorA": 1,
+      "survivorB": 0,
+      "stealthA": false,
+      "stealthB": true
+    },
+    {
+      "id": "choice.eldraski",
+      "question": "الدراسکی می‌خواهد فایل خام آزمایش را همراه ببرد؛ سایفر دستور حذف آن را می‌دهد.",
+      "a": "به دانشمند اعتماد کن و نسخه را نگه دار",
+      "b": "طبق دستور، نسخه را تحویل بده",
+      "trustA": 1,
+      "trustB": -1,
+      "evidenceA": 2,
+      "evidenceB": 0,
+      "survivorA": 1,
+      "survivorB": 0,
+      "stealthA": true,
+      "stealthB": false
+    },
+    {
+      "id": "choice.convoy",
+      "question": "کاروان متوقف شده و یک اسیر در محفظه پشتی است؛ فرصت هر دو کار را نداری.",
+      "a": "اسیر را آزاد کن",
+      "b": "قطعات آزمایش را بردار",
+      "trustA": 1,
+      "trustB": 0,
+      "evidenceA": 0,
+      "evidenceB": 2,
+      "survivorA": 1,
+      "survivorB": 0,
+      "stealthA": false,
+      "stealthB": true
+    },
+    {
+      "id": "choice.cypher",
+      "question": "سایفر دستور نابودی آرشیو را صادر می‌کند؛ شواهد خلاف روایت رسمی‌اند.",
+      "a": "فرمان را به چالش بکش",
+      "b": "فعلاً اطاعت کن",
+      "trustA": 1,
+      "trustB": -1,
+      "evidenceA": 2,
+      "evidenceB": 0,
+      "survivorA": 0,
+      "survivorB": 0,
+      "stealthA": true,
+      "stealthB": false
+    },
+    {
+      "id": "choice.shadow",
+      "question": "سایه می‌گوید برای نجات گروگان‌ها اطلاعات داده؛ اما افشای او جان تیم را به خطر انداخته است.",
+      "a": "او را نجات بده و بازجویی کن",
+      "b": "او را رها کن و مسیر را ادامه بده",
+      "trustA": 1,
+      "trustB": -1,
+      "evidenceA": 1,
+      "evidenceB": 0,
+      "survivorA": 1,
+      "survivorB": 0,
+      "stealthA": false,
+      "stealthB": true
+    },
+    {
+      "id": "choice.evidence",
+      "question": "پیش از ورود به هسته، کدام اولویت را انتخاب می‌کنی؟",
+      "a": "ارسال مدارک به جهان",
+      "b": "تمرکز بر توقف فیزیکی هسته",
+      "trustA": 0,
+      "trustB": 0,
+      "evidenceA": 2,
+      "evidenceB": 0,
+      "survivorA": 0,
+      "survivorB": 1,
+      "stealthA": true,
+      "stealthB": false
+    }
+  ]
+}

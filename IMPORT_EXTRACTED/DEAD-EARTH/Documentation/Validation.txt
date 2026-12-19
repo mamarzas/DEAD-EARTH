@@ -1,0 +1,31 @@
+DEAD-EARTH / 0.1.0 / THE QUIET LANDING
+Local test record, 2026-12-19 (build host clock)
+Base e2b296808296794e2feebc38490dd5ed011aad3f
+Branch development/quiet-landing. Player source e8ec4b9.
+
+SCOPE
+Playable field edition: Chapter 01, 3 missions, 13 objectives.
+The APK runs the alternate WebGL field player in Android WebView, not Unity.
+Unity 6000.7.1f1 source is included. No Editor build, license or physical device was available.
+Chapters 02-05 are campaign data, not playable levels. This is a test build, not a release candidate.
+
+EXECUTED / PASSED
+* Repository validator and source asset audit: 270 unique metadata IDs and 27 resolved serialized references. Not a Unity import test.
+* GNU/Linux, Mono and Roslyn 4.12: runtime compiled with UNITY_ANDROID and UNITY_STANDALONE defines using UnityEngine 6000.7.1 reference modules and uGUI 6000.7 sources. Test sources also compiled with NUnit and Unity test attribute references. Editor-only code, packages, shader and runtime serialization were NOT compiled by this check.
+* One engine-independent catalog test executed with NUnitLite 3.13.3: 1/1 passed. This is not an EditMode run.
+* Khronos glTF validator 2.0.0-dev.3.10: 43 GLB assets, zero errors, zero warnings. 11 characters, five reduced meshes, 25 environment models, two weapons.
+* 85 Ogg Vorbis streams probed with ffprobe. 41 synthetic English voice lines paired with English and Persian captions. The later chapter cues are not part of the playable scope. No perceptual listening review claimed.
+* Clean npm ci, TypeScript --noEmit, Vite production build, 11/11 Node tests passed. See QA/field-tests.txt.
+* Chromium 156 / SwiftShader: operator viewer, navigation, language change, intro, WebGL movement, field pickup, pause, journal, saved position reload, emulated touch joystick, pickup and pause. No captured page/HTTP errors.
+* Rendered browser run: test-only driver steered the ordinary game stick and sprint input, used E, tuned two signals, cancelled and retried the first, treated the pilot, surrendered the file, reached extraction and replayed an archived signal. Enemies and collision stayed active. 13/13 objectives completed. Final health 13. 63 seconds of simulated active movement including sprint, excluding movies and menus. This is not a 15-20 minute human playtime result.
+* Standalone HTML loaded from file:// with HTTP blocked. Extracted APK assets separately loaded in Chromium on an intercepted local asset origin. Both reached the scene and passed simulated blur, pause and resume. This does not run the Java Activity or validate Android WebView.
+* Test APK compiled and packaged: OpenJDK 17, Android 35, D8/R8 8.3.37, AAPT2 2.19-12006047. API 26 minimum, target 35, com.mamarzas.deadearth.field. No permissions requested. All 166 manifest-listed assets matched the built field resources. zipalign check and APK v2 and v3 signatures passed. Ephemeral test signer. Not Play Store signing.
+
+NOT EXECUTED / NO PASS CLAIM
+Unity Package Manager import or generated lock, Editor compile, EditMode, PlayMode, URP rendering, native scene traversal, IL2CPP Android player or signed AAB. APK install, Android launch, input on actual touch hardware, orientation, cutouts, audio focus, thermal, battery, memory and sustained 30 or 60 FPS. No human playthrough duration measurement. No upload to GitHub.
+
+SHA-256
+540f17642bc4347ae41fac11f32be87e7da2aa1900b670c4e75b1f22020137f9  DEAD-EARTH-field.apk
+4ca3766047b9739ade20169ef50eac3bec9a0d34ab68c8c3d355c575829dbc7a  DEAD-EARTH.html
+
+For tooling, limitations, integration status and license notes see Documentation/FIELD_BUILD.md, Documentation/FIELD_PRODUCTION.md, Documentation/QUIET_LANDING_AUDIT.md, Documentation/ASSET_INVENTORY.csv and Documentation/Notices/ in the project archive.
