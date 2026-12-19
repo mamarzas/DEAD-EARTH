@@ -65,14 +65,8 @@ public sealed class AdventureSaveSystem : MonoBehaviour
                 if (File.Exists(backup)) File.Delete(backup);
                 File.Replace(temp, SavePath, backup);
             }
-            catch (PlatformNotSupportedException)
-            {
-                ReplaceWithRollback(temp, backup);
-            }
-            catch (NotSupportedException)
-            {
-                ReplaceWithRollback(temp, backup);
-            }
+            catch (PlatformNotSupportedException) { ReplaceWithRollback(temp, backup); }
+            catch (NotSupportedException) { ReplaceWithRollback(temp, backup); }
         }
         catch (Exception e)
         {
@@ -134,12 +128,20 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
     public static void DeleteSave()
     {
-        if (Instance != null)
+        if (Instance == null) return;
+        string[] paths = { Instance.SavePath, Instance.SavePath + BackupSuffix, Instance.SavePath + ".tmp" };
+        bool allDeleted = true;
+        for (int i = 0; i < paths.Length; i++)
         {
-            try { if (File.Exists(Instance.SavePath)) File.Delete(Instance.SavePath); }
-            catch (Exception e) { Debug.LogWarning("Save delete failed: " + e.Message); }
-            Instance.Current = new AdventureSaveData();
+            try { if (File.Exists(paths[i])) File.Delete(paths[i]); }
+            catch (Exception e)
+            {
+                allDeleted = false;
+                Debug.LogWarning("Save cleanup failed for " + paths[i] + ": " + e.Message);
+            }
         }
+        if (allDeleted) Instance.Current = new AdventureSaveData();
+        else Debug.LogError("New game requested, but one or more old save files could not be removed.");
     }
 
     void OnApplicationPause(bool paused) { if (paused) Save(); }
