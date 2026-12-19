@@ -39,22 +39,45 @@ namespace DeadEarth.Quests
             if (!definitions.TryGetValue(id, out QuestDefinition definition) || progress.ContainsKey(id)) return false;
             QuestProgress state = new QuestProgress(id);
             if (definition.objectives != null)
+            {
                 for (int i = 0; i < definition.objectives.Length; i++)
-                    if (definition.objectives[i] != null) state.objectives.Add(new ObjectiveProgress(definition.objectives[i].id));
-            progress.Add(id, state); Changed?.Invoke(); return true;
+                {
+                    QuestDefinition.Objective objective = definition.objectives[i];
+                    state.objectives.Add(new ObjectiveProgress(objective == null ? string.Empty : objective.id));
+                }
+            }
+            progress.Add(id, state);
+            Changed?.Invoke();
+            return true;
         }
 
         public bool AddObjectiveProgress(string questId, string objectiveId, int amount = 1)
         {
-            if (amount <= 0 || !progress.TryGetValue(questId, out QuestProgress state) || state.completed ||
+            if (amount <= 0 || string.IsNullOrWhiteSpace(objectiveId) ||
+                !progress.TryGetValue(questId, out QuestProgress state) || state.completed ||
                 !definitions.TryGetValue(questId, out QuestDefinition definition)) return false;
-            int index = state.objectives.FindIndex(x => x.objectiveId == objectiveId);
-            if (index < 0 || index >= definition.objectives.Length) return false;
-            state.objectives[index].count = Mathf.Min(definition.objectives[index].requiredCount, state.objectives[index].count + amount);
+
+            int index = state.objectives.FindIndex(x => x != null && x.objectiveId == objectiveId);
+            if (index < 0 || definition.objectives == null || index >= definition.objectives.Length) return false;
+            QuestDefinition.Objective objective = definition.objectives[index];
+            if (objective == null) return false;
+
+            state.objectives[index].count = Mathf.Min(Mathf.Max(1, objective.requiredCount),
+                state.objectives[index].count + amount);
             bool done = true;
-            for (int i = 0; i < state.objectives.Count; i++)
-                if (state.objectives[i].count < definition.objectives[i].requiredCount) { done = false; break; }
-            state.completed = done; Changed?.Invoke(); return true;
+            for (int i = 0; i < definition.objectives.Length; i++)
+            {
+                QuestDefinition.Objective required = definition.objectives[i];
+                if (required != null && (i >= state.objectives.Count || state.objectives[i] == null ||
+                    state.objectives[i].count < Mathf.Max(1, required.requiredCount)))
+                {
+                    done = false;
+                    break;
+                }
+            }
+            state.completed = done;
+            Changed?.Invoke();
+            return true;
         }
     }
 }
