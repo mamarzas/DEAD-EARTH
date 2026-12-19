@@ -19,7 +19,7 @@ require(manifest_file.is_file(), "Missing Packages/manifest.json")
 
 if version_file.is_file():
     version = version_file.read_text(encoding="utf-8")
-    require("m_EditorVersion: 6000.7.0f1" in version, "Editor must stay pinned to Unity 6.7.0f1 LTS.")
+    require("m_EditorVersion: 6000.7.1f1" in version, "Editor must stay pinned to Unity 6.7.1f1 LTS.")
 
 if manifest_file.is_file():
     try:
