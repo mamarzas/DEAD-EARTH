@@ -79,3 +79,33 @@ Caveat: this is a project-specific report, not Unity platform documentation. It 
 - No public community response has yet arrived on DEAD-EARTH issue #15:
   https://github.com/mamarzas/DEAD-EARTH/issues/15
 - External GitHub issue advice is not treated as an approval or substitute for tests.
+
+## 7. A comparable Unity survival-shooter implementation diary
+
+### Community reference
+- Sergey2313-arch/Dead-Sector, issue 6, long-running Unity survival project implementation and QA log:
+  https://github.com/Sergey2313-arch/Dead-Sector/issues/6
+- Tactical Canvas UI pass with minimap, compass and icon family:
+  https://github.com/Sergey2313-arch/Dead-Sector/issues/6#issuecomment-6083217128
+- Title/pause/settings flow and persistent options:
+  https://github.com/Sergey2313-arch/Dead-Sector/issues/6#issuecomment-6083487354
+- Screenshot-driven QA and explicit separation of static checks vs Unity runtime evidence:
+  https://github.com/Sergey2313-arch/Dead-Sector/issues/6#issuecomment-6084905702
+- EditMode test evidence and remaining PlayMode/device gates:
+  https://github.com/Sergey2313-arch/Dead-Sector/issues/6#issuecomment-6088893764
+
+Useful lessons from the developer's public implementation diary:
+- Build the modern Canvas HUD as a coherent facade over existing gameplay systems rather than rewriting the whole game at once.
+- Treat title, pause and settings as one navigation system with explicit modal/Escape precedence, input blocking, pause-time behavior and pointer restoration.
+- Reuse stable item IDs and save schemas while improving display names and iconography; keep presentation changes separate from save compatibility.
+- Use EditMode tests for pure rules (menu precedence, save profiles, magazine rules, inventory operations, view masks) and retain a manual PlayMode checklist for real scene interactions.
+- A screenshot, structural check or EditMode pass is evidence only for that exact build/copy; do not extend it to untested PlayMode, Android or later commits.
+- Their own logs show why screenshot-driven iteration matters: gray/glossy terrain, camera proximity, invisible actors, rain artifacts and missing prefab assets were discovered only after opening the project in Unity and inspecting runtime screenshots.
+
+Caveat: this is another developer's project log, not a Unity best-practice standard. We borrow the QA discipline and UI integration pattern, not its code or game-specific content.
+
+### Application to DEAD-EARTH
+- Keep the existing Figma screen direction, but implement it in Unity uGUI/Canvas with a single menu/pause/settings navigation owner.
+- Add testable pure rules for menu stack, settings normalization/migration, ammo/reload, AI perception memory and save recovery once runtime assemblies exist.
+- Add a screenshot capture gate for title, HUD, pause, settings, combat and interruption recovery after Unity scenes are wired.
+- Do not claim a visual or gameplay pass based on source files alone.
