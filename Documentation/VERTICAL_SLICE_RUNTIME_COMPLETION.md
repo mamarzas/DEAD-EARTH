@@ -21,6 +21,14 @@ This milestone hardens the source runtime for the approved offline coastal-to-fo
 - Chapter changes clear stale position/checkpoint snapshots; mission changes within the same chapter preserve the current scene and checkpoint.
 - The player prefab must include HealthComponent, CharacterController, ThirdPersonExplorer, and PlayerCheckpointController. HealthComponent must have destroyOnDeath disabled for this recovery path.
 
+## Tactical stealth and enemy perception
+
+- Added a lightweight local noise-event bus with finite-value and radius validation.
+- Player weapon fire emits an authored per-weapon audible radius.
+- Walking and sprinting emit separate footstep radii on a cadence rather than every frame.
+- Enemies can hear these stimuli, reduce effective range behind an obstruction, cancel a telegraphed attack, and investigate the last known noise position.
+- This is a first perception layer, not a finished stealth simulation: animation-driven footsteps, crouch, surface materials, enemy alert sharing, and audio occlusion tuning remain future work.
+
 ## Campaign integrity
 
 - Re-entering the current mission no longer clears its completed objective IDs.
