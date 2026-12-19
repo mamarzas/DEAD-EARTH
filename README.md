@@ -4,15 +4,17 @@ Offline single-player third-person Android game foundation built for Unity 6 LTS
 
 ## Current development direction
 
-`feature/nextgen-vertical-slice`
-
 The next milestone is a premium 10–15 minute playable chapter built around the signature **Echo Trace** mechanic, a hybrid adaptive/diegetic combat HUD, touch-native controls, cinematic coastal-island atmosphere, offline save/resume, accessibility and measured Android performance.
 
-See [Product Direction 2026](Documentation/PRODUCT_DIRECTION_2026.md) for the approved product thesis, visual direction, vertical-slice scope and quality gates.
+See [Product Direction 2026](Documentation/PRODUCT_DIRECTION_2026.md) for the product thesis, visual direction, vertical-slice scope and quality gates.
+
+## Campaign narrative
+
+The five-chapter cinematic campaign, director-style mission flow, character arcs, unlock progression, branching endings, gameplay inspirations and implementation mapping are documented in [Cinematic Campaign Narrative](Documentation/CINEMATIC_CAMPAIGN_NARRATIVE.md).
 
 ## Existing combat foundation
 
-The source-level combat and mobile-control foundation is in [PR #5](https://github.com/mamarzas/DEAD-EARTH/pull/5) and remains a draft pending Unity validation.
+The source-level combat and mobile-control foundation was merged through [PR #5](https://github.com/mamarzas/DEAD-EARTH/pull/5). It remains a source-level foundation pending Unity validation.
 
 See [Combat foundation](Documentation/COMBAT_FOUNDATION.md) for setup, controls, assumptions and known integration work.
 
@@ -42,6 +44,7 @@ Changes have been reviewed at source level only. They have not been compiled or 
 
 ## Production documentation
 
+- [Cinematic Campaign Narrative](Documentation/CINEMATIC_CAMPAIGN_NARRATIVE.md)
 - [Product Direction 2026](Documentation/PRODUCT_DIRECTION_2026.md)
 - [Quality and innovation audit](Documentation/QUALITY_AND_INNOVATION_AUDIT.md)
 - [Product experience](Documentation/PRODUCT_EXPERIENCE.md)
