@@ -140,6 +140,7 @@ namespace DeadEarth.Story
             CampaignDialogueBeat beat=CampaignContent.FindDialogue(dialogueId);
             AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
             if(beat==null || d==null || Contains(d.campaignDialogueBeatIds,dialogueId)) return;
+            if(CurrentMission!=null && beat.missionId!=CurrentMission.id) return;
             d.campaignDialogueBeatIds=Append(d.campaignDialogueBeatIds,dialogueId);
             AdventureSaveSystem.SaveCurrent();
             DialogueRequested?.Invoke(beat);
