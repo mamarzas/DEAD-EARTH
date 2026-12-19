@@ -34,10 +34,7 @@ namespace DeadEarth.Characters
                 else if (state == State.Pursue && distance > Mathf.Max(detectionRange, loseRange))
                     SetState(State.Return);
             }
-            else if (state == State.Pursue)
-            {
-                SetState(State.Return);
-            }
+            else if (state == State.Pursue) SetState(State.Return);
 
             if (Time.time < nextPathTime) return;
             nextPathTime = Time.time + Mathf.Max(0.1f, repathInterval);
@@ -63,8 +60,9 @@ namespace DeadEarth.Characters
             if (state == next) return;
             state = next;
             nextPathTime = Time.time + Mathf.Max(0.1f, repathInterval);
-            if (state == State.Return && agent != null && agent.enabled && agent.isOnNavMesh)
-                agent.SetDestination(home);
+            if (agent == null || !agent.enabled || !agent.isOnNavMesh) return;
+            if (state == State.Return) agent.SetDestination(home);
+            else if (state == State.Pursue && target != null) agent.SetDestination(target.position);
         }
 
         private void OnDrawGizmosSelected()
