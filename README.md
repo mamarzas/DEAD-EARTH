@@ -1,51 +1,28 @@
 # DEAD-EARTH
 
-Offline single-player third-person Android game foundation built for Unity 6 LTS.
+Offline, single-player, third-person cinematic exploration/adventure for Android, built with Unity 6 (pin exact Editor/package versions in the complete project).
 
-## Current development direction
+## Current product direction
+The approved target is **story-led exploration and environmental puzzles, not a shooter**. Players explore a storm-isolated island, reconstruct authored memories with Echo Trace, investigate evidence, help survivors and make consequential choices. No firearms, ammunition, player/enemy combat, combat HUD or multiplayer are in the approved vertical slice.
 
-`feature/nextgen-vertical-slice`
+Read:
+- [Product Direction Lock](Documentation/PRODUCT_DIRECTION_LOCK.md)
+- [Vertical Slice Execution & Quality Plan](Documentation/VERTICAL_SLICE_EXECUTION_PLAN.md)
+- [Product Experience](Documentation/PRODUCT_EXPERIENCE.md)
+- [Runtime Architecture](Documentation/ARCHITECTURE.md)
+- [Quality & Innovation Audit](Documentation/QUALITY_AND_INNOVATION_AUDIT.md)
 
-The next milestone is a premium 10–15 minute playable chapter built around the signature **Echo Trace** mechanic, a hybrid adaptive/diegetic combat HUD, touch-native controls, cinematic coastal-island atmosphere, offline save/resume, accessibility and measured Android performance.
+## Runtime foundations visible in source
+Third-person movement/camera; mobile input; contextual interaction; local JSON save; app flow; quest journal; branching dialogue; inventory; Echo Trace discovery; utility pool; local settings.
 
-See [Product Direction 2026](Documentation/PRODUCT_DIRECTION_2026.md) for the approved product thesis, visual direction, vertical-slice scope and quality gates.
+## Scope correction
+A combat prototype was merged into main by PR #5 before the current exploration-first direction was locked. Combat files remain pending a full-project reference audit. They are not approved gameplay scope and must not be wired into the exploration slice. Do not remove them until scene/prefab serialized references are checked in the complete Unity project.
 
-## Existing combat foundation
+## Project completeness and validation
+The current Git tree does **not** contain a complete Unity project: Packages/manifest.json, ProjectSettings/ProjectVersion.txt, authored scenes/prefabs, test assemblies and build pipeline are absent. Unity compilation, PlayMode validation, Android packaging and physical-device profiling have not been completed. Do not describe this repository as a bug-free playable game.
 
-The source-level combat and mobile-control foundation is in [PR #5](https://github.com/mamarzas/DEAD-EARTH/pull/5) and remains a draft pending Unity validation.
-
-See [Combat foundation](Documentation/COMBAT_FOUNDATION.md) for setup, controls, assumptions and known integration work.
-
-## Runtime foundations
-
-- Third-person explorer movement and orbit camera.
-- Touch virtual-stick and right-side camera-drag input fallback, plus UI-callable input actions.
-- Contextual interaction interface and probe.
-- Local JSON save foundation with backup/rollback behavior.
-- App flow state/controller and chapter navigation.
-- Data-driven quest/objective model and journal progress.
-- Branching, data-driven dialogue nodes and runner.
-- Persistent Echo Trace discovery interactions for environmental storytelling.
-- Data-driven inventory service with bounded, atomic stack additions.
-- Data-driven weapon definitions and hitscan weapon controller.
-- Health/damage contracts with damage/heal/death events.
-- Basic enemy NavMesh patrol, field-of-view/line-of-sight detection, investigation and attack loop.
-- Reusable object pool foundation and offline settings model.
-
-## Project status
-
-This repository contains C# runtime foundations and production documentation, not a finished playable build. Unity scenes, prefabs, ScriptableObject assets, UI wiring, animations, VFX, audio, localization, NavMesh baking, Android configuration, builds and physical-device QA still need to be created and validated in Unity Editor.
+## Vertical slice
+Chapter 01 — The Quiet Coast (15–20 min): arrival → evidence discovery → first Echo Trace → environmental power-routing puzzle → survivor choice → weather-driven route choice → relay activation → chapter save and mystery hook.
 
 ## Validation boundary
-
-Changes have been reviewed at source level only. They have not been compiled or run in Unity Editor, and no Android device/build test has been performed. Do not treat the prototype as production-ready until those checks pass.
-
-## Production documentation
-
-- [Product Direction 2026](Documentation/PRODUCT_DIRECTION_2026.md)
-- [Quality and innovation audit](Documentation/QUALITY_AND_INNOVATION_AUDIT.md)
-- [Product experience](Documentation/PRODUCT_EXPERIENCE.md)
-- [Screen flow](Documentation/SCREEN_FLOW.md)
-- [Implementation plan](Documentation/IMPLEMENTATION_PLAN.md)
-- [Android checklist](Documentation/ANDROID_RELEASE_CHECKLIST.md)
-- [Android notes](Documentation/ANDROID.md)
+Source/design changes require Unity Editor compile, EditMode/PlayMode tests, Android build and real-device QA before release claims.
