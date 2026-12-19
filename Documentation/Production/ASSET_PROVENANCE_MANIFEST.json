@@ -73,6 +73,34 @@
       "materialHandoffNote": "Material space note: DEAD-EARTH Production / M_WetBasalt source texture handoff"
     },
     {
+      "id": "AUD-CH01-STORM-COAST-A",
+      "name": "Chapter 01 Storm Coast Ambience — Candidate A",
+      "kind": "instrumental-environmental-score",
+      "status": "generated-candidate-not-integrated",
+      "generator": "Suno v6-mini",
+      "durationSeconds": 60,
+      "sourceUrl": "https://suno.com/song/71293bee-776d-4f6d-b618-b15d99538a2e",
+      "generationDate": "2026-12-19",
+      "workspace": "DEAD-EARTH",
+      "downloadStatus": "not-downloaded",
+      "unityImportStatus": "not-imported",
+      "reviewStatus": "audio-analysis-pending"
+    },
+    {
+      "id": "AUD-CH01-STORM-COAST-B",
+      "name": "Chapter 01 Storm Coast Ambience — Candidate B",
+      "kind": "instrumental-environmental-score",
+      "status": "generated-candidate-not-integrated",
+      "generator": "Suno v6-mini",
+      "durationSeconds": 54.36,
+      "sourceUrl": "https://suno.com/song/71db2208-7900-4bdf-a80e-ad7a9dbcf8f6",
+      "generationDate": "2026-12-19",
+      "workspace": "DEAD-EARTH",
+      "downloadStatus": "not-downloaded",
+      "unityImportStatus": "not-imported",
+      "reviewStatus": "audio-analysis-pending"
+    },
+    {
       "id": "ENM-BT-SCOUT-001",
       "name": "BLACKTIDE Scout",
       "kind": "rigged-humanoid-candidate",
@@ -85,6 +113,7 @@
     "Never label a source image as a complete PBR texture set.",
     "Never admit an uninspected GLB into production.",
     "Never generate or replace the canonical Ajax protagonist in this asset batch.",
-    "Keep failed or unreviewed outputs quarantined outside production folders."
+    "Keep failed or unreviewed outputs quarantined outside production folders.",
+    "Audio candidates are not integrated until downloaded, reviewed, loop-tested and checked in Unity on Android."
   ]
 }
