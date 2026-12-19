@@ -13,12 +13,13 @@
       "generator": "Magnific Auto",
       "resolution": "1024x1024",
       "creationIdentifier": "w45CpGv7EI",
-      "pbrMaps": [
+      "requestedPbrMaps": [
         "basecolor",
         "normal",
         "roughness",
         "metalness"
       ],
+      "pbrMaps": [],
       "pbrStatus": "not-generated-plan-gated",
       "unityImportStatus": "not-imported",
       "licenseReview": "verify provider terms before redistribution",
@@ -33,17 +34,43 @@
       "generator": "Magnific Auto",
       "resolution": "1024x1024",
       "creationIdentifier": "LwutcDvswO",
-      "pbrMaps": [
+      "requestedPbrMaps": [
         "basecolor",
         "normal",
         "roughness",
         "metalness"
       ],
+      "pbrMaps": [],
       "pbrStatus": "not-generated-plan-gated",
       "unityImportStatus": "not-imported",
       "licenseReview": "verify provider terms before redistribution",
       "libraryId": 2601140,
       "libraryUrl": "https://www.magnific.com/app/library/elements/2601140"
+    },
+    {
+      "id": "MAT-WET-BASALT-SOURCE-002",
+      "name": "M_WetBasalt seamless source image",
+      "kind": "material-source-image",
+      "status": "generated-source-only",
+      "generator": "Magnific Auto / P-Image Ideogram",
+      "resolution": "1024x1024",
+      "creationIdentifier": "u5X0GopQLD",
+      "creationUrl": "https://www.magnific.com/app/creation/u5X0GopQLD?utm_source=mcp&utm_medium=ai_connector",
+      "generationDate": "2026-12-19",
+      "requestedPbrMaps": [
+        "basecolor",
+        "normal",
+        "roughness",
+        "metalness",
+        "height"
+      ],
+      "pbrMaps": [],
+      "pbrStatus": "extraction-attempt-failed-no-maps-returned",
+      "pbrFailureNote": "Magnific Patina extraction was attempted; the operation failed. Do not treat this source as a completed PBR material.",
+      "unityImportStatus": "not-imported",
+      "seamInspection": "not-verified",
+      "licenseReview": "verify provider terms before redistribution",
+      "materialHandoffNote": "Material space note: DEAD-EARTH Production / M_WetBasalt source texture handoff"
     },
     {
       "id": "ENM-BT-SCOUT-001",
