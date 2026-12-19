@@ -29,8 +29,7 @@ public sealed class CheckpointInteractable : MonoBehaviour, IInteractable
         AdventureSaveSystem save = AdventureSaveSystem.Instance;
         if (save == null) return;
 
-        save.CapturePlayer(actor.transform, SceneManager.GetActiveScene().name);
-        save.Current.checkpointId = checkpointId;
+        save.SetCheckpoint(actor.transform, SceneManager.GetActiveScene().name, checkpointId);
         save.Save();
         Activated?.Invoke(checkpointId);
     }
