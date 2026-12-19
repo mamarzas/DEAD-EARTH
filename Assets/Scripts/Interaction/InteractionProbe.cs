@@ -1,4 +1,5 @@
 using UnityEngine;
+using DeadEarth.Input;
 
 public sealed class InteractionProbe : MonoBehaviour
 {
@@ -13,14 +14,20 @@ public sealed class InteractionProbe : MonoBehaviour
         current = null;
         CurrentPrompt = "";
         if (!viewCamera) return;
-        var ray = new Ray(viewCamera.transform.position, viewCamera.transform.forward);
-        if (!Physics.Raycast(ray, out RaycastHit hit, range, interactionMask,
-            QueryTriggerInteraction.Ignore)) return;
-        current = hit.collider.GetComponentInParent<IInteractable>();
-        if (current != null) CurrentPrompt = current.GetPrompt();
+        Ray ray = new Ray(viewCamera.transform.position, viewCamera.transform.forward);
+        if (Physics.Raycast(ray, out RaycastHit hit, range, interactionMask,
+            QueryTriggerInteraction.Ignore))
+        {
+            current = hit.collider.GetComponentInParent<IInteractable>();
+            if (current != null) CurrentPrompt = current.GetPrompt();
+        }
+
+        MobileInputService mobile = MobileInputService.Instance;
+        bool pressed = mobile ? mobile.ConsumeInteract() : false;
 #if UNITY_EDITOR || UNITY_STANDALONE
-        if (current != null && Input.GetKeyDown(KeyCode.E)) InteractNow();
+        if (!mobile && Input.GetKeyDown(KeyCode.E)) pressed = true;
 #endif
+        if (pressed && current != null) InteractNow();
     }
 
     public void InteractNow()

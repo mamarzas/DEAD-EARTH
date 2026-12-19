@@ -1,24 +1,27 @@
 # Roadmap
 
-## Foundation
-- [x] Third-person CharacterController movement
-- [x] Follow/orbit camera with basic obstruction handling
-- [x] World interaction contract and ray probe
-- [x] JSON save/load data model
-- [ ] Unity scene and prefab wiring
+## Runtime foundation
+- [x] Third-person CharacterController movement and camera-relative steering
+- [x] Orbit camera with basic obstruction handling
+- [x] World interaction probe and interface
+- [x] Shared mobile input service connected to player, camera, and interaction
+- [x] Inventory, quest, dialogue, day/night, pooling, and abstract character runtime modules
+- [x] Versioned JSON save data with backup recovery path
+- [ ] Unity scene, prefab, UI, and ScriptableObject asset wiring
 
-## Vertical slice
-- [ ] Island graybox and environmental landmarks
-- [ ] Player animations and camera tuning
+## Playable vertical slice
+- [ ] Island graybox, landmarks, lighting, and navigation bake
+- [ ] Player animations, camera tuning, and mobile HUD/virtual controls
 - [ ] Interactable notes, doors, and story objects
-- [ ] Quest journal and objective tracker
-- [ ] Dialogue data and branching choices
-- [ ] Non-combat companion follow/navigation
+- [ ] Inventory and quest UI with persistence integration
+- [ ] Dialogue UI, subtitles, and branching narrative content
+- [ ] Non-combat companion navigation and authored encounters
 
-## Content and quality
+## Content and release quality
 - [ ] Five narrative chapters and environmental storytelling
 - [ ] Music, ambience, voice, subtitles, and accessibility
 - [ ] EditMode/PlayMode tests and save migration tests
-- [ ] Device profiling and Android build validation
+- [ ] Unity Editor compilation and scene validation
+- [ ] Android device profiling, build validation, and release signing
 
-This is a starter codebase, not a completed or device-tested release.
+Status: runtime code modules are present, but this repository is not yet a playable game build. Unity scenes, assets, UI wiring, automated tests, and Android validation remain outstanding.
