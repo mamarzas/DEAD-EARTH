@@ -69,5 +69,8 @@ jobs:
           if ! gh pr list --head import/unzipped-source-archive --base main --json number --jq '.[0].number' | grep -q .; then
             gh pr create --base main --head import/unzipped-source-archive \
               --title "Extract uploaded project ZIP for review" \
-              --body "Extracts the uploaded ZIP under IMPORT_EXTRACTED/ without overwriting the existing Unity project. Review the archive structure and file count before moving assets into final project locations."
+              --body "Extracts the uploaded ZIP under IMPORT_EXTRACTED/ without overwriting the existing Unity project. Review the archive structure and file count before moving assets into final project locations." \
+              || echo "Branch pushed successfully. Create the pull request manually if repository settings block Actions from opening PRs."
+          else
+            echo "A pull request for import/unzipped-source-archive already exists."
           fi
