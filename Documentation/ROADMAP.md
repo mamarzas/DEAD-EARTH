@@ -1,11 +1,11 @@
 # Roadmap
 
 ## Reproducible Unity project
-- [x] Pin Unity 6.7.0f1 LTS editor version
+- [x] Pin Unity 6.7.1f1 LTS editor version
 - [x] Add Package Manager manifest shell
 - [x] Add license-free GitHub repository invariant audit
 - [x] Add gated GameCI EditMode/PlayMode and Android build workflow
-- [ ] Open project in Unity 6.7.0f1 and commit Editor-generated ProjectSettings
+- [ ] Open project in Unity 6.7.1f1 and commit Editor-generated ProjectSettings
 - [ ] Install URP through Package Manager and commit exact manifest + packages-lock
 - [ ] Install Android Build Support and verify a local development build
 
