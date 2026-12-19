@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,8 +8,8 @@ namespace DeadEarth.App
     {
         public static GameFlowController Instance { get; private set; }
         public GameFlowState State { get; private set; } = GameFlowState.Boot;
-        public event Action<GameFlowState> StateChanged;
         [SerializeField] private string firstChapterScene = "Chapter01";
+        private GameFlowState stateBeforeSettings = GameFlowState.MainMenu;
 
         private void Awake()
         {
@@ -23,7 +22,6 @@ namespace DeadEarth.App
         {
             if (State == next) return;
             State = next;
-            StateChanged?.Invoke(State);
             Time.timeScale = next == GameFlowState.Pause || next == GameFlowState.Settings ? 0f : 1f;
         }
 
@@ -35,8 +33,10 @@ namespace DeadEarth.App
 
         public void ContinueGame()
         {
-            var save = AdventureSaveSystem.Load();
-            LoadChapter(string.IsNullOrWhiteSpace(save.sceneName) ? firstChapterScene : save.sceneName);
+            var save = AdventureSaveSystem.Instance;
+            if (save != null) save.Load();
+            string scene = save != null ? save.Current.lastScene : firstChapterScene;
+            LoadChapter(string.IsNullOrWhiteSpace(scene) ? firstChapterScene : scene);
         }
 
         public void LoadChapter(string sceneName)
@@ -48,9 +48,22 @@ namespace DeadEarth.App
         }
 
         public void OpenPause() { if (State == GameFlowState.Gameplay) GoTo(GameFlowState.Pause); }
-        public void Resume() { if (State == GameFlowState.Pause || State == GameFlowState.Settings) GoTo(GameFlowState.Gameplay); }
-        public void OpenSettings() { GoTo(GameFlowState.Settings); }
-        public void ReturnToMenu() { Time.timeScale = 1f; GoTo(GameFlowState.MainMenu); SceneManager.LoadScene("MainMenu"); }
+        public void Resume()
+        {
+            if (State == GameFlowState.Settings) GoTo(stateBeforeSettings);
+            else if (State == GameFlowState.Pause) GoTo(GameFlowState.Gameplay);
+        }
+        public void OpenSettings()
+        {
+            stateBeforeSettings = State;
+            GoTo(GameFlowState.Settings);
+        }
+        public void ReturnToMenu()
+        {
+            Time.timeScale = 1f;
+            GoTo(GameFlowState.MainMenu);
+            SceneManager.LoadScene("MainMenu");
+        }
 
         private void OnApplicationPause(bool paused)
         {

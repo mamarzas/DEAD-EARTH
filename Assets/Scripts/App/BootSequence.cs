@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using DeadEarth.Settings;
 
 namespace DeadEarth.App
 {

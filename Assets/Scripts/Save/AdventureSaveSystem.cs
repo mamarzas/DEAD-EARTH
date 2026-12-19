@@ -74,6 +74,21 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         }
     }
 
+    public static void SaveCurrent()
+    {
+        if (Instance != null) Instance.Save();
+    }
+
+    public static void DeleteSave()
+    {
+        if (Instance != null)
+        {
+            try { if (File.Exists(Instance.SavePath)) File.Delete(Instance.SavePath); }
+            catch (Exception e) { Debug.LogWarning("Save delete failed: " + e.Message); }
+            Instance.Current = new AdventureSaveData();
+        }
+    }
+
     void OnApplicationPause(bool paused) { if (paused) Save(); }
     void OnApplicationQuit() => Save();
 }
