@@ -30,6 +30,10 @@ public sealed class EchoTraceInteractable : MonoBehaviour, IInteractable
         AdventureSaveSystem save = AdventureSaveSystem.Instance;
         bool isNewDiscovery = save != null && save.TryDiscoverTrace(definition.TraceId);
 
+        // Echo Trace is a persistent story collectible: commit a first discovery immediately
+        // so an app interruption cannot erase the player's narrative progress.
+        if (isNewDiscovery) save.Save();
+
         if (playbackSource && definition.AudioFragment)
         {
             playbackSource.Stop();
