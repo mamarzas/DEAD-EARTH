@@ -31,6 +31,8 @@ namespace DeadEarth.Combat
         [Header("Weapon feedback")]
         [SerializeField] private Transform muzzle;
         [SerializeField] private ParticleSystem muzzleFlash;
+        [SerializeField] private ParticleSystem attackChargeEffect;
+        [SerializeField] private AudioSource chargeAudio;
         [SerializeField] private AudioSource shotAudio;
         [SerializeField] private LineRenderer tracer;
         [SerializeField, Min(0.01f)] private float tracerDuration = 0.05f;
@@ -71,7 +73,7 @@ namespace DeadEarth.Combat
             else if (state == BrainState.Engage)
             {
                 state = BrainState.Investigate;
-                windingUp = false;
+                CancelWindup();
                 agent.isStopped = false;
                 agent.SetDestination(lastKnownPosition);
             }
@@ -115,6 +117,8 @@ namespace DeadEarth.Combat
             {
                 windingUp = true;
                 windupEndsAt = Time.time + shotWindup;
+                if (attackChargeEffect) attackChargeEffect.Play();
+                if (chargeAudio) chargeAudio.Play();
             }
         }
 
@@ -156,6 +160,8 @@ namespace DeadEarth.Combat
 
         private void FireAtTarget()
         {
+            if (attackChargeEffect) attackChargeEffect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            if (chargeAudio && chargeAudio.isPlaying) chargeAudio.Stop();
             if (!target || !CanSeeTarget()) return;
 
             Vector3 origin = muzzle ? muzzle.position : transform.position + Vector3.up * eyeHeight;
@@ -207,13 +213,20 @@ namespace DeadEarth.Combat
         public void SetTarget(Transform value)
         {
             target = value;
+            CancelWindup();
+        }
+
+        private void CancelWindup()
+        {
             windingUp = false;
+            if (attackChargeEffect) attackChargeEffect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            if (chargeAudio && chargeAudio.isPlaying) chargeAudio.Stop();
         }
 
         private void OnDeath()
         {
             state = BrainState.Dead;
-            windingUp = false;
+            CancelWindup();
             if (agent && agent.enabled && agent.isOnNavMesh)
             {
                 agent.isStopped = true;
