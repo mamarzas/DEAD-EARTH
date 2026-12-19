@@ -36,7 +36,7 @@ namespace DeadEarth.Story
             if (save == null) return;
             AdventureSaveData d = save.Current;
             d.campaignChapter=1; d.campaignMissionId="01-01"; d.campaignObjectiveIds=Array.Empty<string>();
-            d.campaignChoiceIds=Array.Empty<string>(); d.campaignRadioBeatIds=Array.Empty<string>();
+            d.campaignChoiceIds=Array.Empty<string>(); d.campaignRadioBeatIds=Array.Empty<string>(); d.campaignDialogueBeatIds=Array.Empty<string>();
             d.campaignEvidenceIds=Array.Empty<string>(); d.campaignEvidenceScore=0; d.campaignSquadTrust=0;
             d.campaignSurvivorsSaved=0; d.campaignShadowRescued=false; d.campaignStealthEvidence=false;
             d.campaignEldraskiAlive=true; d.campaignCypherTrust=0; d.campaignEnding=string.Empty; d.storyChapter=1;
@@ -138,7 +138,11 @@ namespace DeadEarth.Story
         public void RequestDialogueBeat(string dialogueId)
         {
             CampaignDialogueBeat beat=CampaignContent.FindDialogue(dialogueId);
-            if(beat!=null) DialogueRequested?.Invoke(beat);
+            AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
+            if(beat==null || d==null || Contains(d.campaignDialogueBeatIds,dialogueId)) return;
+            d.campaignDialogueBeatIds=Append(d.campaignDialogueBeatIds,dialogueId);
+            AdventureSaveSystem.SaveCurrent();
+            DialogueRequested?.Invoke(beat);
         }
 
         public string ResolveEnding()
@@ -184,6 +188,7 @@ namespace DeadEarth.Story
             if(d.campaignObjectiveIds==null) d.campaignObjectiveIds=Array.Empty<string>();
             if(d.campaignChoiceIds==null) d.campaignChoiceIds=Array.Empty<string>();
             if(d.campaignRadioBeatIds==null) d.campaignRadioBeatIds=Array.Empty<string>();
+            if(d.campaignDialogueBeatIds==null) d.campaignDialogueBeatIds=Array.Empty<string>();
             if(d.campaignEvidenceIds==null) d.campaignEvidenceIds=Array.Empty<string>();
         }
         private static bool Contains(string[] values,string value)
