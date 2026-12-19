@@ -15,7 +15,9 @@ public sealed class AdventureSaveData
 
 public sealed class AdventureSaveSystem : MonoBehaviour
 {
+    const int CurrentSchemaVersion = 1;
     const string FileName = "adventure-save.json";
+    const string BackupSuffix = ".bak";
     public static AdventureSaveSystem Instance { get; private set; }
     public AdventureSaveData Current { get; private set; } = new AdventureSaveData();
     public string SavePath => Path.Combine(Application.persistentDataPath, FileName);
@@ -38,42 +40,98 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
     public Vector3 GetSavedPosition()
     {
-        var p = Current.playerPosition;
+        float[] p = Current.playerPosition;
         return p == null || p.Length != 3 ? Vector3.zero : new Vector3(p[0], p[1], p[2]);
     }
 
     public void Save()
     {
+        string temp = SavePath + ".tmp";
+        string backup = SavePath + BackupSuffix;
         try
         {
-            Current.schemaVersion = 1;
+            Current.schemaVersion = CurrentSchemaVersion;
             Current.savedAtUtcTicks = DateTime.UtcNow.Ticks;
-            string temp = SavePath + ".tmp";
             File.WriteAllText(temp, JsonUtility.ToJson(Current, true));
-            if (File.Exists(SavePath)) File.Delete(SavePath);
-            File.Move(temp, SavePath);
+
+            if (!File.Exists(SavePath))
+            {
+                File.Move(temp, SavePath);
+                return;
+            }
+
+            try
+            {
+                if (File.Exists(backup)) File.Delete(backup);
+                File.Replace(temp, SavePath, backup);
+            }
+            catch (PlatformNotSupportedException)
+            {
+                ReplaceWithRollback(temp, backup);
+            }
+            catch (NotSupportedException)
+            {
+                ReplaceWithRollback(temp, backup);
+            }
         }
-        catch (Exception e) { Debug.LogError("Save failed: " + e.Message); }
+        catch (Exception e)
+        {
+            Debug.LogError("Save failed; previous save was preserved where possible. " + e.Message);
+            try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+        }
+    }
+
+    void ReplaceWithRollback(string temp, string backup)
+    {
+        if (File.Exists(backup)) File.Delete(backup);
+        File.Copy(SavePath, backup);
+        File.Delete(SavePath);
+        try { File.Move(temp, SavePath); }
+        catch
+        {
+            if (!File.Exists(SavePath) && File.Exists(backup)) File.Copy(backup, SavePath);
+            throw;
+        }
     }
 
     public void Load()
     {
+        if (TryLoadFile(SavePath)) return;
+        if (TryLoadFile(SavePath + BackupSuffix))
+        {
+            Debug.LogWarning("Primary save was unavailable; restored data from backup.");
+            return;
+        }
+        Current = new AdventureSaveData();
+    }
+
+    bool TryLoadFile(string path)
+    {
         try
         {
-            if (!File.Exists(SavePath)) { Current = new AdventureSaveData(); return; }
-            Current = JsonUtility.FromJson<AdventureSaveData>(File.ReadAllText(SavePath))
-                      ?? new AdventureSaveData();
-            if (Current.playerPosition == null || Current.playerPosition.Length != 3)
-                Current.playerPosition = new float[3];
-            if (Current.completedQuestIds == null) Current.completedQuestIds = Array.Empty<string>();
+            if (!File.Exists(path)) return false;
+            AdventureSaveData loaded = JsonUtility.FromJson<AdventureSaveData>(File.ReadAllText(path));
+            if (loaded == null || loaded.schemaVersion < 1 ||
+                loaded.schemaVersion > CurrentSchemaVersion) return false;
+            if (loaded.playerPosition == null || loaded.playerPosition.Length != 3)
+                loaded.playerPosition = new float[3];
+            if (loaded.completedQuestIds == null) loaded.completedQuestIds = Array.Empty<string>();
+            if (string.IsNullOrWhiteSpace(loaded.lastScene)) loaded.lastScene = "Island";
+            Current = loaded;
+            return true;
         }
         catch (Exception e)
         {
-            Debug.LogWarning("Save unreadable; defaults restored. " + e.Message);
-            Current = new AdventureSaveData();
+            Debug.LogWarning("Save file could not be read: " + e.Message);
+            return false;
         }
     }
 
     void OnApplicationPause(bool paused) { if (paused) Save(); }
     void OnApplicationQuit() => Save();
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
 }
