@@ -25,7 +25,7 @@
 10. Add CampaignDirector once to the persistent systems root. Wire mission, objective, radio, dialogue, choice, and ending events to presentation adapters; UI must not mutate campaign save data directly.
 
 ## Production technology baseline
-See PRODUCTION_TECHNOLOGY_2026.md. The project is pinned to Unity 6.7.0f1 LTS. URP and other packages must be installed via that Editor's Package Manager so the exact compatible versions and lock file are generated rather than guessed.
+See PRODUCTION_TECHNOLOGY_2026.md. The project is pinned to Unity 6.7.1f1 LTS. URP and other packages must be installed via that Editor's Package Manager so the exact compatible versions and lock file are generated rather than guessed.
 
 ## Save compatibility
 Current campaign save schema is v2. Schema v1 data is normalized on load; future unknown schema versions are rejected rather than overwritten. Preserve backup recovery. Add migration tests before changing schema.
