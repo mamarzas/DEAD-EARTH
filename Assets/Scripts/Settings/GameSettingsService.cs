@@ -56,6 +56,10 @@ namespace DeadEarth.Settings
         [SerializeField, Min(0)] private int balancedQualityIndex = 1;
         [SerializeField, Min(0)] private int qualityQualityIndex = 2;
 
+        private GraphicsPreset lastAppliedGraphicsPreset;
+        private int lastAppliedTargetFrameRate = -1;
+        private bool runtimeSettingsInitialized;
+
         private string SavePath => Path.Combine(Application.persistentDataPath, FileName);
 
         private void Awake()
@@ -115,12 +119,25 @@ namespace DeadEarth.Settings
             SetMixerVolume(ambienceParameter, Current.ambienceVolume);
             SetMixerVolume(dialogueParameter, Current.dialogueVolume);
 
-            int index = Current.graphicsPreset == GraphicsPreset.Performance ? performanceQualityIndex :
-                Current.graphicsPreset == GraphicsPreset.Quality ? qualityQualityIndex : balancedQualityIndex;
-            if (QualitySettings.names != null && QualitySettings.names.Length > 0)
-                QualitySettings.SetQualityLevel(Mathf.Clamp(index, 0, QualitySettings.names.Length - 1), true);
-            Application.targetFrameRate = Current.targetFrameRate;
-            QualitySettings.vSyncCount = 0;
+            // Quality changes can rebuild render-pipeline state. Do not reapply them for
+            // every sensitivity/audio slider event; only touch graphics when the preset changes.
+            if (!runtimeSettingsInitialized || lastAppliedGraphicsPreset != Current.graphicsPreset)
+            {
+                int index = Current.graphicsPreset == GraphicsPreset.Performance ? performanceQualityIndex :
+                    Current.graphicsPreset == GraphicsPreset.Quality ? qualityQualityIndex : balancedQualityIndex;
+                if (QualitySettings.names != null && QualitySettings.names.Length > 0)
+                    QualitySettings.SetQualityLevel(Mathf.Clamp(index, 0, QualitySettings.names.Length - 1), true);
+                lastAppliedGraphicsPreset = Current.graphicsPreset;
+            }
+
+            if (!runtimeSettingsInitialized || lastAppliedTargetFrameRate != Current.targetFrameRate)
+            {
+                Application.targetFrameRate = Current.targetFrameRate;
+                lastAppliedTargetFrameRate = Current.targetFrameRate;
+            }
+
+            if (!runtimeSettingsInitialized) QualitySettings.vSyncCount = 0;
+            runtimeSettingsInitialized = true;
         }
 
         private void SetMixerVolume(string parameter, float linear)
