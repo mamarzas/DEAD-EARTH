@@ -1,0 +1,45 @@
+# DEAD-EARTH — Campaign runtime integration
+
+**Status:** authored campaign runtime contract and code modules. Not a claim that the Unity project is a playable, scene-wired campaign.
+
+## Canonical narrative resolution
+- General Crow is the public military commander and field authority.
+- Dr. Marlowe is the hidden scientific/political architect of Project Dead Earth. They are separate collaborators, not alternate names.
+- Project Dead Earth is a networked nanochemical dispersal experiment designed to render contested regions biologically uninhabitable while disguising the result as environmental collapse.
+- Shadow is compromised under coercion: he traded limited route intelligence to protect hostages. His actions still expose the squad, so the player may rescue and confront him or leave him. At least three earlier clues must foreshadow the choice.
+- Cypher is a real command officer whose channel is selectively spoofed and constrained. He is neither a secret villain nor automatically innocent; the player judges him from authenticated evidence.
+
+## Five chapters / fifteen missions
+1. **The Quiet Landing** — 01-01 Shore Landing; 01-02 Fog Forest; 01-03 Forest Escape.
+2. **The Fog Line** — 02-01 Ridge Rally; 02-02 Silent Convoy; 02-03 Relay Station.
+3. **Black Site** — 03-01 Perimeter; 03-02 Ash Archive; 03-03 The Witness.
+4. **Broken Command** — 04-01 Broken Command; 04-02 Shadow Signal; 04-03 Crow's Tribunal.
+5. **Last Signal** — 05-01 Core Descent; 05-02 Last Transmission; 05-03 Last Signal.
+
+The full campaign catalog, stable mission/objective IDs, radio lines and choice IDs are authored in `Assets/Scripts/Story/CampaignContent.cs`. Runtime progress is coordinated by `CampaignDirector`; world objects use `CampaignObjectiveInteractable`, `CampaignChoiceInteractable`, `CampaignRadioBeat` and `CampaignDialogueTrigger`.
+
+## Player-facing loop
+Briefing/radio cue → traverse and scout → optional stealth or combat → interact with mission prop → collect and compare evidence → resolve an explicit choice → update journal/checkpoint → advance mission. A mission advances only after every objective ID in its authored list is completed. Duplicate objective, choice, evidence and radio-beat IDs are idempotent.
+
+## Choices and endings
+Choice results are saved as stable IDs and update three readable narrative dimensions: evidence score, squad trust and survivor outcomes. A separate stealth-evidence flag tracks the exposed-truth route. Ending resolution is deterministic:
+- **Truth:** evidence score ≥ 5, stealth evidence present and Eldraski alive.
+- **Sacrifice:** evidence score ≥ 3, squad trust ≥ 2, Eldraski alive and Shadow rescued.
+- **Escape:** fallback when neither of the above is earned.
+
+These are transparent gates, not a hidden morality score. A production UI must explain choice consequences before confirmation and show the resulting journal change afterward.
+
+## Scene wiring required
+1. Put one `AdventureSaveSystem` and one `CampaignDirector` on the persistent bootstrap object.
+2. Subscribe HUD/journal/dialogue presentation to `MissionChanged`, `ObjectiveCompleted`, `MissionReadyToAdvance`, `ChoiceRequested`, `ChoiceResolved`, `RadioRequested`, `DialogueRequested` and `EndingResolved`.
+3. Place `CampaignObjectiveInteractable` on objective props and set its stable objective ID exactly as listed in CampaignContent.
+4. Place `CampaignChoiceInteractable` at choice locations; UI must call `ResolveChoice(choiceId, true/false)` after explicit player confirmation.
+5. Place `CampaignRadioBeat` and `CampaignDialogueTrigger` on trigger volumes; configure collider as trigger and use the Player tag. Dialogue beat IDs must match the current mission and are persisted once per campaign.
+6. Assign EchoTraceDefinition assets with globally unique IDs. For narrative evidence, call `CampaignDirector.DiscoverEvidence` after the trace is reconstructed, not merely when the prop is visible.
+7. Wire mission debrief to `AdvanceMission` only after `MissionReadyToAdvance`; do not auto-advance during active combat.
+
+## Save compatibility
+Save schema v2 adds campaign mission, objective, choice, radio-beat, dialogue-beat, evidence, trust, survivor, ally and ending state. Schema v1 files remain loadable; absent v2 arrays and values are initialized safely. Unknown future schemas remain rejected and backup recovery remains enabled.
+
+## Known integration boundary
+The repository is a source-only Unity code foundation. It has no Unity `Packages/manifest.json`, `ProjectSettings/ProjectVersion.txt`, scenes, prefabs, serialized ScriptableObject assets, UI prefabs, audio/art assets or automated Unity test assemblies. This commit provides the campaign runtime and integration contracts, but cannot truthfully claim all 15 missions are built as playable levels. Unity Editor compile, serialized scene wiring, PlayMode tests, Android build and device profiling remain mandatory gates.
