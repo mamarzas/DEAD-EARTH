@@ -49,9 +49,20 @@ namespace DeadEarth.Story
             if (mission==null || AdventureSaveSystem.Instance==null || !IsMissionUnlocked(mission)) return;
             AdventureSaveData d=AdventureSaveSystem.Instance.Current;
             bool changingMission = d.campaignMissionId != mission.id;
+            string nextScene = "Chapter" + mission.chapter.ToString("00");
+            bool changingScene = !string.Equals(d.lastScene, nextScene, StringComparison.Ordinal);
             d.campaignMissionId=mission.id; d.campaignChapter=mission.chapter; d.storyChapter=mission.chapter;
             if (changingMission) d.campaignObjectiveIds=Array.Empty<string>();
-            d.lastScene="Chapter"+mission.chapter.ToString("00");
+            if (changingScene)
+            {
+                d.hasPlayerPosition = false;
+                d.playerPosition = new float[3];
+                d.hasCheckpoint = false;
+                d.checkpointId = string.Empty;
+                d.checkpointScene = string.Empty;
+                d.checkpointPosition = new float[3];
+            }
+            d.lastScene=nextScene;
             AdventureSaveSystem.SaveCurrent(); CurrentMission=mission; MissionChanged?.Invoke(mission);
         }
 
