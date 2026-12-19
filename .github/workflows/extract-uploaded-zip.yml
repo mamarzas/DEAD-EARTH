@@ -1,0 +1,72 @@
+name: Extract uploaded project ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/extract-uploaded-zip.yml"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract ZIP into a folder
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile
+
+          archive = Path("dead-earth-game-development (1).zip")
+          if not archive.is_file():
+              raise SystemExit(f"ZIP not found at repository root: {archive}")
+
+          destination = Path("IMPORT_EXTRACTED")
+          destination.mkdir(exist_ok=True)
+
+          with zipfile.ZipFile(archive) as zf:
+              bad = zf.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity check failed at: {bad}")
+              for item in zf.infolist():
+                  name = item.filename.replace("\\", "/")
+                  parts = Path(name).parts
+                  if name.startswith("/") or ".." in parts:
+                      raise SystemExit(f"Unsafe archive path: {name}")
+              zf.extractall(destination)
+
+          files = [p for p in destination.rglob("*") if p.is_file()]
+          print(f"Extracted {len(files)} files into {destination}/")
+          if not files:
+              raise SystemExit("Archive extracted no files.")
+          PY
+
+      - name: Commit extracted folder and open pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b import/unzipped-source-archive
+          git add IMPORT_EXTRACTED
+          if git diff --cached --quiet; then
+            echo "No extracted files to commit."
+            exit 0
+          fi
+          git commit -m "Extract uploaded season-one ZIP into folder"
+          git push --force-with-lease origin import/unzipped-source-archive
+          if ! gh pr list --head import/unzipped-source-archive --base main --json number --jq '.[0].number' | grep -q .; then
+            gh pr create --base main --head import/unzipped-source-archive \
+              --title "Extract uploaded season-one ZIP" \
+              --body "Adds the full contents of the uploaded 22 MB ZIP under IMPORT_EXTRACTED/, preserving its internal folder structure. This is the extraction-only first step; no project files are moved into their final locations yet."
+          fi
