@@ -14,12 +14,17 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     [SerializeField, Min(0f)] float jumpHeight = 1.15f;
     [SerializeField, Min(0f)] float jumpBufferSeconds = 0.15f;
     [SerializeField, Min(0f)] float coyoteTimeSeconds = 0.12f;
+    [Header("Stealth movement")]
+    [SerializeField, Min(0.1f)] float footstepInterval = 0.48f;
+    [SerializeField, Min(0f)] float walkingNoiseRadius = 7f;
+    [SerializeField, Min(0f)] float sprintNoiseRadius = 15f;
     [SerializeField] Transform cameraTransform;
 
     private CharacterController controller;
     private float verticalSpeed;
     private float jumpBufferRemaining;
     private float coyoteTimeRemaining;
+    private float footstepTimer;
     private Vector3 planarVelocity;
     public Vector2 MoveInput { get; private set; }
 
@@ -76,6 +81,20 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         }
 
         controller.Move((planarVelocity + Vector3.up * verticalSpeed) * Time.deltaTime);
+        if (controller.isGrounded && inputDirection.sqrMagnitude > 0.05f)
+        {
+            footstepTimer += Time.deltaTime;
+            if (footstepTimer >= footstepInterval)
+            {
+                footstepTimer = 0f;
+                CombatNoiseBus.Emit(transform.position,
+                    sprinting ? sprintNoiseRadius : walkingNoiseRadius, gameObject);
+            }
+        }
+        else
+        {
+            footstepTimer = 0f;
+        }
     }
 
     private Vector2 ReadLegacyInput()
@@ -114,6 +133,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         verticalSpeed = -2f;
         jumpBufferRemaining = 0f;
         coyoteTimeRemaining = 0f;
+        footstepTimer = 0f;
         MoveInput = Vector2.zero;
     }
 }
