@@ -1,0 +1,175 @@
+using System;
+using UnityEngine;
+
+namespace DeadEarth.Story
+{
+    /// <summary>Single source of truth for authored campaign progress, choices, evidence and endings.</summary>
+    [DefaultExecutionOrder(-50)]
+    public sealed class CampaignDirector : MonoBehaviour
+    {
+        public static CampaignDirector Instance { get; private set; }
+        public CampaignMission CurrentMission { get; private set; }
+        public event Action<CampaignMission> MissionChanged;
+        public event Action<string> ObjectiveCompleted;
+        public event Action<CampaignMission> MissionReadyToAdvance;
+        public event Action<CampaignChoice> ChoiceRequested;
+        public event Action<string, bool> ChoiceResolved;
+        public event Action<string> RadioRequested;
+        public event Action<string> EndingResolved;
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+            Instance = this; DontDestroyOnLoad(gameObject); EnsureState(); ResolveCurrentMission();
+        }
+
+        public void StartCampaign()
+        {
+            AdventureSaveSystem save = AdventureSaveSystem.Instance;
+            if (save == null) return;
+            AdventureSaveData d = save.Current;
+            d.campaignChapter=1; d.campaignMissionId="01-01"; d.campaignObjectiveIds=Array.Empty<string>();
+            d.campaignChoiceIds=Array.Empty<string>(); d.campaignRadioBeatIds=Array.Empty<string>();
+            d.campaignEvidenceIds=Array.Empty<string>(); d.campaignEvidenceScore=0; d.campaignSquadTrust=0;
+            d.campaignSurvivorsSaved=0; d.campaignShadowRescued=false; d.campaignStealthEvidence=false;
+            d.campaignEldraskiAlive=true; d.campaignCypherTrust=0; d.campaignEnding=string.Empty; d.storyChapter=1;
+            save.Save(); ResolveCurrentMission();
+        }
+
+        public void BeginMission(string missionId)
+        {
+            CampaignMission mission=FindMission(missionId);
+            if (mission==null || AdventureSaveSystem.Instance==null || !IsMissionUnlocked(mission)) return;
+            AdventureSaveData d=AdventureSaveSystem.Instance.Current;
+            d.campaignMissionId=mission.id; d.campaignChapter=mission.chapter; d.storyChapter=mission.chapter;
+            d.campaignObjectiveIds=Array.Empty<string>(); d.lastScene="Chapter"+mission.chapter.ToString("00");
+            AdventureSaveSystem.SaveCurrent(); CurrentMission=mission; MissionChanged?.Invoke(mission);
+        }
+
+        public bool CompleteObjective(string objectiveId)
+        {
+            if (string.IsNullOrWhiteSpace(objectiveId) || CurrentMission==null ||
+                Array.IndexOf(CurrentMission.objectiveIds,objectiveId)<0) return false;
+            AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
+            if (d==null || Contains(d.campaignObjectiveIds,objectiveId)) return false;
+            d.campaignObjectiveIds=Append(d.campaignObjectiveIds,objectiveId);
+            ObjectiveCompleted?.Invoke(objectiveId); AdventureSaveSystem.SaveCurrent();
+            if (AreObjectivesComplete(CurrentMission)) MissionReadyToAdvance?.Invoke(CurrentMission);
+            return true;
+        }
+
+        public bool AdvanceMission()
+        {
+            if (CurrentMission==null || !AreObjectivesComplete(CurrentMission)) return false;
+            int index=Array.IndexOf(CampaignContent.Missions,CurrentMission);
+            if (index<0) return false;
+            if (index+1>=CampaignContent.Missions.Length)
+            {
+                string ending=ResolveEnding(); EndingResolved?.Invoke(ending); return true;
+            }
+            BeginMission(CampaignContent.Missions[index+1].id); return true;
+        }
+
+        public bool AreObjectivesComplete(CampaignMission mission)
+        {
+            AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
+            if (mission==null || d==null || mission.objectiveIds==null || mission.objectiveIds.Length==0) return false;
+            for(int i=0;i<mission.objectiveIds.Length;i++) if(!Contains(d.campaignObjectiveIds,mission.objectiveIds[i])) return false;
+            return true;
+        }
+
+        public bool IsObjectiveComplete(string id)
+        {
+            AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
+            return d!=null && Contains(d.campaignObjectiveIds,id);
+        }
+
+        public void RequestChoice(string choiceId)
+        {
+            CampaignChoice choice=FindChoice(choiceId);
+            AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
+            if(choice!=null && d!=null && !Contains(d.campaignChoiceIds,choiceId)) ChoiceRequested?.Invoke(choice);
+        }
+
+        public bool ResolveChoice(string choiceId,bool chooseA)
+        {
+            CampaignChoice c=FindChoice(choiceId);
+            AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
+            if(c==null || d==null || Contains(d.campaignChoiceIds,choiceId)) return false;
+            d.campaignChoiceIds=Append(d.campaignChoiceIds,choiceId);
+            d.campaignSquadTrust=Mathf.Clamp(d.campaignSquadTrust+(chooseA?c.trustA:c.trustB),-5,10);
+            d.campaignEvidenceScore=Mathf.Clamp(d.campaignEvidenceScore+(chooseA?c.evidenceA:c.evidenceB),0,20);
+            d.campaignSurvivorsSaved=Mathf.Clamp(d.campaignSurvivorsSaved+(chooseA?c.survivorA:c.survivorB),0,20);
+            if(chooseA?c.stealthA:c.stealthB) d.campaignStealthEvidence=true;
+            if(choiceId=="choice.shadow") d.campaignShadowRescued=chooseA;
+            if(choiceId=="choice.cypher") d.campaignCypherTrust+=chooseA?1:-1;
+            AdventureSaveSystem.SaveCurrent(); ChoiceResolved?.Invoke(choiceId,chooseA); return true;
+        }
+
+        public bool DiscoverEvidence(string evidenceId,int score=1)
+        {
+            AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
+            if(d==null || string.IsNullOrWhiteSpace(evidenceId) || Contains(d.campaignEvidenceIds,evidenceId)) return false;
+            d.campaignEvidenceIds=Append(d.campaignEvidenceIds,evidenceId);
+            d.campaignEvidenceScore=Mathf.Clamp(d.campaignEvidenceScore+Mathf.Max(0,score),0,20);
+            AdventureSaveSystem.SaveCurrent(); return true;
+        }
+
+        public void RequestRadio(string radioId)
+        {
+            string line=CampaignContent.RadioLine(radioId);
+            if(!string.IsNullOrEmpty(line)) RadioRequested?.Invoke(line);
+        }
+
+        public string ResolveEnding()
+        {
+            AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
+            if(d==null) return "ending.escape";
+            if(d.campaignEvidenceScore>=5 && d.campaignStealthEvidence && d.campaignEldraskiAlive)
+                d.campaignEnding="ending.truth";
+            else if(d.campaignEvidenceScore>=3 && d.campaignSquadTrust>=2 && d.campaignEldraskiAlive && d.campaignShadowRescued)
+                d.campaignEnding="ending.sacrifice";
+            else d.campaignEnding="ending.escape";
+            AdventureSaveSystem.SaveCurrent(); return d.campaignEnding;
+        }
+
+        public static CampaignMission FindMission(string id)
+        { for(int i=0;i<CampaignContent.Missions.Length;i++) if(CampaignContent.Missions[i].id==id) return CampaignContent.Missions[i]; return null; }
+        public static CampaignChoice FindChoice(string id)
+        { for(int i=0;i<CampaignContent.Choices.Length;i++) if(CampaignContent.Choices[i].id==id) return CampaignContent.Choices[i]; return null; }
+
+        private bool IsMissionUnlocked(CampaignMission mission)
+        {
+            AdventureSaveData d=AdventureSaveSystem.Instance.Current;
+            if(mission.id=="01-01") return true;
+            int index=Array.IndexOf(CampaignContent.Missions,mission);
+            if(index<=0) return false;
+            CampaignMission previous=CampaignContent.Missions[index-1];
+            return d.campaignChapter>mission.chapter || d.campaignMissionId==mission.id ||
+                (d.campaignMissionId==previous.id && AreObjectivesComplete(previous));
+        }
+        private void ResolveCurrentMission()
+        {
+            AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
+            if(d==null) return;
+            CurrentMission=FindMission(d.campaignMissionId);
+            if(CurrentMission==null) { CurrentMission=CampaignContent.Missions[0]; d.campaignMissionId=CurrentMission.id; }
+            MissionChanged?.Invoke(CurrentMission);
+        }
+        private void EnsureState()
+        {
+            AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
+            if(d==null) return;
+            if(string.IsNullOrEmpty(d.campaignMissionId)) d.campaignMissionId="01-01";
+            if(d.campaignObjectiveIds==null) d.campaignObjectiveIds=Array.Empty<string>();
+            if(d.campaignChoiceIds==null) d.campaignChoiceIds=Array.Empty<string>();
+            if(d.campaignRadioBeatIds==null) d.campaignRadioBeatIds=Array.Empty<string>();
+            if(d.campaignEvidenceIds==null) d.campaignEvidenceIds=Array.Empty<string>();
+        }
+        private static bool Contains(string[] values,string value)
+        { if(values==null) return false; for(int i=0;i<values.Length;i++) if(values[i]==value) return true; return false; }
+        private static string[] Append(string[] values,string value)
+        { values=values??Array.Empty<string>(); string[] next=new string[values.Length+1]; Array.Copy(values,next,values.Length); next[next.Length-1]=value; return next; }
+        private void OnDestroy() { if(Instance==this) Instance=null; }
+    }
+}
