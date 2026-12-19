@@ -1,76 +1,87 @@
 # DEAD-EARTH — Product Direction Lock (2026)
 
-**Decision for review:** the approved playable target is an offline, single-player, third-person cinematic exploration/adventure for Android—not a shooter. The merged combat prototype in PR #5 is a historical source artifact, not approved gameplay scope.
+**Approved direction:** offline, single-player, third-person cinematic tactical action / survival shooter for Android. This supersedes the exploration-only direction previously recorded here. Echo Trace remains the signature narrative-investigation system, now integrated with combat, squad trust and mission decisions.
 
 ## Product promise
-A lone field operative reaches a storm-isolated island to find a missing research team and understand a repeating emergency signal. The island is a physical mystery. Players read weather, sound, landmarks, damaged infrastructure, human traces and reconstructed memories; solve environmental puzzles; help survivors; and make choices that change later dialogue and the ending.
+You are Ajax, a special-operations operative deployed to a storm-isolated island after a military operation collapses. Guided over radio by Cypher, Ajax must survive hostile patrols, locate Dr. Eldraski and uncover why command signals and battlefield identities cannot be trusted. Combat is deliberate and readable; stealth, traversal, investigation and Echo Trace create alternatives and context rather than replacing the action identity.
 
-**Pillars**
-1. Curiosity before combat: tension through isolation, weather, uncertainty and environmental hazards; no player firearms, enemy combat or PvP.
-2. Echo Trace / پژواک: find signal residue → tune a handheld recorder → reconstruct an authored memory → compare it with physical evidence → add a journal fact → unlock a route or dialogue interpretation.
-3. Human-scale story: survivors have needs, conflicting accounts and remembered consequences.
-4. Fair exploration: puzzles teach their visual language before testing it; no tiny hit targets or timed irreversible choices.
-5. Offline integrity: all narrative, audio, saves and progression work without login, network or runtime AI.
-6. Mobile-first craft: generous touch targets, safe-area-aware UI, low-cost rendering and graceful thermal fallback.
+## Core pillars
+1. **Cinematic third-person action:** responsive movement, aiming, firing, reload, cover-aware encounters and authored set-pieces; every combat space must communicate threats, cover and exits clearly on a phone.
+2. **Squad under pressure:** Shadow, Medix and Blaze have distinct battlefield roles, readable status and authored trust moments. Squad commands remain small, contextual and optional for the first slice.
+3. **Echo Trace / پژواک:** discover signal residue → scan/tune → reconstruct a short authored event → compare it with physical evidence → add a journal record → reveal a tactical clue, route or dialogue interpretation. It must never interrupt combat without player control or fabricate an unavoidable instruction.
+4. **Meaningful choices:** trust, evidence and survivor outcomes persist and affect later dialogue, mission support and ending; no opaque morality meter.
+5. **Mobile-first control:** separate movement/look touch ownership, generous aim/fire/reload/interact targets, adjustable sensitivity, left-handed layout, safe-area-aware HUD and scalable subtitles.
+6. **Offline integrity:** campaign, AI, save, dialogue and progression work without login, network or runtime AI.
 
-## Vertical slice — Chapter 01: The Quiet Coast (15–20 min)
-| Time | Beat | Player does | New mechanic / payoff |
-|---|---|---|---|
-| 0–1 | Cold open | Press Start; storm audio over black; distant beacon emerges | Establish tone; skip on replay |
-| 1–3 | Arrival | Walk from damaged landing site to shelter, follow a cable and warm light | Teach movement/camera/contextual interaction organically |
-| 3–5 | Evidence | Inspect a field recorder and marked photograph | Journal; physical fact vs testimony |
-| 5–7 | First Echo Trace | Tune a simple two-band signal indoors | Teach signature system safely |
-| 7–10 | Relay puzzle | Find fuse, trace cable, reroute power around flooded junction | Environmental reasoning and optional safer route |
-| 10–13 | Survivor | Meet injured radio technician; share medical pack, ask about signal, or inspect log first | Untimed choice changes trust and later dialogue |
-| 13–16 | Weather escalation | Choose cliff path or maintenance tunnel as wind and visibility change | Two viable routes; distinct optional evidence |
-| 16–18 | Climax | Activate relay; reconstructed signal reveals a second voice contradicting official log | Mystery escalation, not a boss fight |
-| 18–20 | Resolution | Return to shelter, review evidence, autosave; inland lights answer the signal | Chapter summary and next-chapter hook |
+## Canonical cast and story
+- **Ajax:** playable special-operations operative; capable but not invulnerable.
+- **Cypher:** radio commander / mission support; useful but not automatically trustworthy.
+- **Shadow:** reconnaissance and stealth specialist; possible betrayal must be foreshadowed by evidence, not a random twist.
+- **Medix:** combat medic; supports recovery and survivor decisions.
+- **Blaze:** assault / breaching specialist; direct, high-pressure field support.
+- **Dr. Eldraski:** scientist whose research connects the island incident to the central conspiracy.
+- **General Crow / Dr. Marlowe:** antagonist identity is intentionally unresolved in this lock; narrative production must choose one canonical principal antagonist and document the other role before scripting final scenes.
 
-Acceptance: every objective is touch-completable; both routes complete; puzzle state survives save/load; Echo Trace supports cancel/retry/replay without duplicate rewards; no softlock after app pause or scene exit; Persian RTL and English fallback are tested with long strings.
+## Vertical slice — Chapter 01: The Quiet Landing (target 15–20 min)
+1. **Cinematic insertion (0–2 min):** helicopter approach through storm, radio exchange with Cypher, signal anomaly, crash / forced landing. Keep player agency in short controllable beats; all long camera sequences skippable on replay.
+2. **Survival tutorial (2–5):** Ajax reaches shore, recovers kit and learns movement, camera, contextual interaction, pickup and basic health feedback.
+3. **First contact (5–9):** one readable patrol encounter teaches aim, fire, reload, cover and disengagement. Optional flank or stealth route avoids making a single combat tactic mandatory.
+4. **Echo Trace (9–12):** scan damaged radio / crash evidence; reconstructed transmission contradicts Cypher's briefing and points toward the forest.
+5. **Squad / survivor beat (12–16):** locate one injured ally or survivor; Medix-style triage and one untimed trust choice establish consequences.
+6. **Exit pressure (16–20):** short forest escape with a bounded enemy search, one optional cache and a checkpoint / chapter hook.
 
-## Five-chapter arc
-1. The Quiet Coast — arrival, first survivor, first trace, relay activation.
-2. The Green Silence — forest maintenance lines, overlapping memories, weather station, staged evacuation discovery.
-3. The Drowned Array — half-submerged research complex, power routing, bounded air-pocket hazard, archive choice.
-4. The Long Night — storm blackout, sound/light navigation, missing team's final hours, deliberate signal loop revealed.
-5. The Last Transmission — inland transmitter, contradictory evidence, human truth, choice of what message leaves the island.
+## MVP scope (must stay small)
+- One polished coastal-to-forest mission slice; one playable character (Ajax).
+- One primary firearm (AR) and one sidearm only if both can be fully supported; no weapon progression tree in MVP.
+- Two basic enemy archetypes at most: patrol rifleman and a heavier / alert variant, with clear telegraphs and fair detection.
+- Basic health, reload, ammo, checkpoint, pause, save/load, objective and subtitle systems.
+- One Echo Trace interaction, one meaningful choice, one short radio exchange and one exit sequence.
+- Touch controls and Android performance are first-class requirements.
 
-Endings use visible, understandable variables: evidence completeness, survivor trust and archive preserved. Avoid hidden morality points.
+## Deferred until after slice validation
+Full five-chapter campaign, complete squad command system, multiple weapon classes, thermal optics, grenade variants, elaborate boss fights, branching cinematic endings, shrinking safe-zone mechanics and extensive side missions. Do not promise these as implemented by a documentation change.
 
-## Non-combat unlocks
-- Ch.1: field recorder, journal, basic tuning, flashlight.
-- Ch.2: directional antenna (trace detection range), annotated field map.
-- Ch.3: insulated gloves, portable power bridge (new interaction affordances).
-- Ch.4: acoustic filter (separates layered channels), emergency flare for light/navigation only.
-- Ch.5: full-spectrum recorder, optional alternate memory interpretation and replayable epilogue.
-Upgrades improve access/clarity, never gate mandatory puzzles behind grind.
+## Campaign arc (high-level)
+1. **The Quiet Landing:** crash, first contact, initial signal contradiction.
+2. **The Fog Line:** forest patrols, squad reunification, Shadow's unexplained absence.
+3. **Black Site:** infiltration of the research facility and Dr. Eldraski's rescue.
+4. **Broken Command:** Cypher's account is challenged; betrayal and antagonist reveal.
+5. **Last Signal:** final choice concerning the evidence, survivors and the island's fate.
 
-## Difficulty
-Story / Standard / Expert alter clue density, signal noise and hazard windows—not enemy HP or touch precision. Story gives stronger landmarks and optional hints; Expert reduces explicit prompts but preserves accessibility equivalents.
+Ending variables should be explicit and player-readable: evidence recovered, squad trust, and survivor outcome.
 
-## Art & audio
-Rain-dark basalt, salt-stained concrete, wet pine, oxidized metal, old safety paint, distant relay mast, deep sea fog. Slate/blue-grey and desaturated green; signal-cyan only for Echo Trace; warm amber for human shelter. Avoid generic neon sci-fi and copied franchise layouts. Sound is navigational information; every critical cue has a visual/subtitle equivalent.
+## Combat and encounter fairness
+- Enemies telegraph detection and attacks; no instant hitscan damage without readable feedback.
+- Every mandatory encounter has viable cover, retreat or flank affordances; stealth may fail forward into combat rather than hard-fail the mission.
+- Avoid spawning enemies behind the camera or inside the player's safe space.
+- Aim assist is configurable; touch controls must not require pixel-perfect headshots.
+- Health / ammo feedback must be legible without obscuring threats; damage, reload and low-ammo states need audio + visual cues.
+- Grenades, thermal optics, heavy gunners and robots are later-phase systems, not MVP assumptions.
+
+## Echo Trace rules
+- Echo Trace is an authored clue system, not real-time generative AI.
+- Scanner states: Idle → Detecting → Tuning → Stabilized → Reconstructed → Archived; cancel, pause and scene exit safely restore control.
+- It may reveal enemy routes, false radio orders or environmental history, but must never silently change mission objectives.
+- Reconstructed content has subtitle / visual equivalents and can be replayed from journal.
 
 ## Technical direction
-- One owner each for app flow, input, save, inventory, quests and dialogue.
-- EchoTraceController states: Idle → Detecting → Tuning → Stabilized → Reconstructed → Archived; cancellation safely returns to Idle.
-- Puzzle logic is data-driven, not scene-name string branching.
-- Versioned save validates chapter/checkpoint, puzzle flags, evidence IDs, survivor flags, settings and trace IDs.
-- Atomic writes; preserve a known-good backup until the new primary is verified.
-- Symmetric event subscribe/unsubscribe; no static event leaks or duplicate listeners.
-- Pool only repeated transient effects; do not prematurely jobify trivial logic.
-- Bake lighting; use LOD/culling/compressed textures/bounded particles; profile before post-processing.
-- Never claim 60fps, low memory or multi-hour battery without physical-device measurements.
+- One owner each for app flow, input, camera, combat, health, save, inventory, quests and dialogue.
+- One authoritative damage pipeline; avoid duplicate health/damage ownership across player, enemy and UI.
+- Separate world input from scanner, pause and dialogue input; pointer ownership releases on cancel, focus loss and disable.
+- AI uses explicit states, perception ranges, cooldowns and deterministic alert transitions; avoid per-frame allocations.
+- Versioned save includes checkpoint, health, ammo, weapon IDs, objective flags, evidence IDs, squad trust, survivor outcomes and settings.
+- Atomic writes and backup recovery; idempotent mission/evidence completion.
+- Pool repeated transient effects; profile before adding expensive post-processing, ragdolls or dynamic shadows.
 
 ## Combat prototype disposition
-PR #5 was merged into main before the current no-combat direction was locked. Combat scripts remain in source but are **not approved scope**. Do not wire WeaponController, EnemyCombatBrain, HealthComponent, DamageInfo, weapon definitions or combat HUD into the new slice. Do not delete files blindly: search all code, scene/prefab references and serialized dependencies in the complete Unity project first; then isolate/remove in a reviewed change with compile/migration checks. Retain movement, camera, interaction, dialogue, journal, save and Echo Trace foundations.
+Earlier combat prototype code may exist in the repository. Treat it as unverified source, not automatically production-ready. Preserve reusable movement/camera/input foundations. Before wiring or removing WeaponController, EnemyCombatBrain, HealthComponent, DamageInfo, weapon data or HUD, inspect all code references and serialized scene/prefab dependencies in the complete Unity project. No blind deletion or blind activation.
 
-## Release gates
-P0: complete Unity project supplied (Assets, Packages/manifest, ProjectSettings, scenes, meta); pinned Editor/packages; zero compile/missing-script errors; EditMode save/inventory/puzzle/journal tests; PlayMode app lifecycle/interaction/scene/save tests; Android install/launch; real-device touch/safe-area/thermal/frame-time profiling.
-P1: all Chapter 1 branches, Persian RTL and subtitle accessibility, reduced motion, no critical crash/save corruption/softlock in repeatable 30-minute soak.
+## Project integrity and release gates
+The repository has previously been documented as a partial Unity source tree. Confirm actual contents before changing that assessment. Required P0 gates: complete Unity project and pinned Editor/packages; zero compile/missing-script errors; EditMode tests for save/combat data/mission progression; PlayMode tests for input ownership, combat, AI, checkpoint and app lifecycle; Android install/launch; real-device touch, thermal, memory and frame-time profiling.
+30 FPS sustained on an agreed mid-range Android device is a target until measured. Never claim a bug-free build or device performance without evidence.
 
 ## Production order
-Product/architecture lock → Chapter 1 greybox → input/camera/interaction/save contract → Echo Trace + journal → survivor branch → art/audio → localization/accessibility → tests/build/device QA → Chapter 2.
+Direction/cast lock → inspect Unity project and combat foundations → input/camera/combat contracts → one enemy + one weapon greybox → first mission flow → Echo Trace + journal → checkpoint/save → squad trust beat → art/audio → localization/accessibility → tests/build/device QA.
 
 ## Inspiration principles (never copy assets, layouts or story)
-The Last of Us: environmental storytelling and human stakes. Firewatch: dialogue-led character development and landscape navigation. INSIDE: visual teaching and authored puzzle pacing. Outer Wilds: curiosity and knowledge as progression. Journey: minimal UI and emotional sound/space.
+The Last of Us: human stakes and environmental storytelling. Metal Gear Solid V: readable tactical spaces and player-authored approaches. Resident Evil 4: encounter pacing and resource pressure. Uncharted: controllable cinematic set-pieces. Use principles only; all characters, levels, dialogue and visual identity remain original.
