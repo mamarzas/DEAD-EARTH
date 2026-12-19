@@ -13,7 +13,6 @@ namespace DeadEarth.Input
         [SerializeField, Range(0.25f, 0.7f)] private float stickZoneHeight = 0.62f;
         [SerializeField, Min(30f)] private float stickRadius = 110f;
         [SerializeField, Min(0f)] private float moveDeadZone = 0.12f;
-        [SerializeField, Min(0.01f)] private float lookSensitivity = 0.16f;
 
         public Vector2 Move { get; private set; }
         public Vector2 LookDelta { get; private set; }
@@ -94,7 +93,7 @@ namespace DeadEarth.Input
                 if (touch.fingerId == lookFinger)
                 {
                     if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled) lookFinger = -1;
-                    else if (!uiOwnsLook) LookDelta += touch.deltaPosition * lookSensitivity;
+                    else if (!uiOwnsLook) LookDelta += touch.deltaPosition;
                 }
             }
         }
