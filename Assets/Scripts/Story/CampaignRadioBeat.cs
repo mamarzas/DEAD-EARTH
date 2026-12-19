@@ -16,7 +16,7 @@ namespace DeadEarth.Story
         private void OnTriggerEnter(Collider other) { if(triggerOnEnter && other.CompareTag(playerTag)) Fire(); }
         public void Fire()
         {
-            if(fired) return;
+            if(fired || CampaignDirector.Instance==null) return;
             AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
             if(!string.IsNullOrEmpty(persistentBeatId) && d!=null)
             {
