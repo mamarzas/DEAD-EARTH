@@ -50,10 +50,11 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
                 1f - Mathf.Exp(-turnSpeed * Time.deltaTime));
         }
 
+        bool jumpPressed = mobile && mobile.ConsumeJump();
         if (controller.isGrounded)
         {
             if (verticalSpeed < 0f) verticalSpeed = -2f;
-            if (mobile && mobile.ConsumeJump())
+            if (jumpPressed)
                 verticalSpeed = Mathf.Sqrt(2f * gravity * jumpHeight);
         }
         else verticalSpeed -= gravity * Time.deltaTime;
