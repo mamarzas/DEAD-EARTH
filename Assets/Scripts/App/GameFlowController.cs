@@ -3,7 +3,7 @@ using UnityEngine.SceneManagement;
 
 namespace DeadEarth.App
 {
-    /// <summary>Single owner of high-level app navigation. Attach to a bootstrap object.</summary>
+    /// <summary>Single owner of high-level app navigation. Attach to one persistent bootstrap object.</summary>
     public sealed class GameFlowController : MonoBehaviour
     {
         public static GameFlowController Instance { get; private set; }
@@ -16,6 +16,7 @@ namespace DeadEarth.App
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            SceneManager.sceneLoaded += HandleSceneLoaded;
         }
 
         public void GoTo(GameFlowState next)
@@ -27,13 +28,17 @@ namespace DeadEarth.App
 
         public void StartNewGame()
         {
-            AdventureSaveSystem.DeleteSave();
+            if (!AdventureSaveSystem.DeleteSave())
+            {
+                Debug.LogError("New game was not started because existing save files could not be safely removed.");
+                return;
+            }
             LoadChapter(firstChapterScene);
         }
 
         public void ContinueGame()
         {
-            var save = AdventureSaveSystem.Instance;
+            AdventureSaveSystem save = AdventureSaveSystem.Instance;
             if (save != null) save.Load();
             string scene = save != null ? save.Current.lastScene : firstChapterScene;
             LoadChapter(string.IsNullOrWhiteSpace(scene) ? firstChapterScene : scene);
@@ -42,33 +47,72 @@ namespace DeadEarth.App
         public void LoadChapter(string sceneName)
         {
             if (string.IsNullOrWhiteSpace(sceneName)) return;
-            GoTo(GameFlowState.Loading);
             Time.timeScale = 1f;
-            SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+            GoTo(GameFlowState.Loading);
+            try
+            {
+                AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+                if (operation == null)
+                {
+                    GoTo(GameFlowState.MainMenu);
+                    Debug.LogError("Scene load returned no operation. Is the scene in Build Settings? " + sceneName);
+                }
+            }
+            catch (System.Exception exception)
+            {
+                GoTo(GameFlowState.MainMenu);
+                Debug.LogException(exception);
+            }
+        }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            Time.timeScale = 1f;
+            switch (scene.name)
+            {
+                case "Boot": GoTo(GameFlowState.Boot); break;
+                case "Intro": GoTo(GameFlowState.Intro); break;
+                case "MainMenu": GoTo(GameFlowState.MainMenu); break;
+                case "Credits": GoTo(GameFlowState.Credits); break;
+                default: GoTo(GameFlowState.Gameplay); break;
+            }
         }
 
         public void OpenPause() { if (State == GameFlowState.Gameplay) GoTo(GameFlowState.Pause); }
+
         public void Resume()
         {
             if (State == GameFlowState.Settings) GoTo(stateBeforeSettings);
             else if (State == GameFlowState.Pause) GoTo(GameFlowState.Gameplay);
         }
+
         public void OpenSettings()
         {
             stateBeforeSettings = State;
             GoTo(GameFlowState.Settings);
         }
+
         public void ReturnToMenu()
         {
             Time.timeScale = 1f;
-            GoTo(GameFlowState.MainMenu);
-            SceneManager.LoadScene("MainMenu");
+            LoadChapter("MainMenu");
         }
 
         private void OnApplicationPause(bool paused)
         {
             if (paused) AdventureSaveSystem.SaveCurrent();
         }
+
         private void OnApplicationQuit() => AdventureSaveSystem.SaveCurrent();
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                SceneManager.sceneLoaded -= HandleSceneLoaded;
+                Time.timeScale = 1f;
+                Instance = null;
+            }
+        }
     }
 }
