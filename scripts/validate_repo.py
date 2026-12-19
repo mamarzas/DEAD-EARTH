@@ -58,6 +58,9 @@ movement = read_source("Assets/Scripts/Player/ThirdPersonExplorer.cs")
 checkpoint = read_source("Assets/Scripts/Save/PlayerCheckpointController.cs")
 checkpoint_interaction = read_source("Assets/Scripts/Save/CheckpointInteractable.cs")
 campaign = read_source("Assets/Scripts/Story/CampaignDirector.cs")
+noise_bus = read_source("Assets/Scripts/Combat/CombatNoiseBus.cs")
+enemy_ai = read_source("Assets/Scripts/Combat/EnemyCombatBrain.cs")
+weapon = read_source("Assets/Scripts/Combat/WeaponController.cs")
 
 if content:
     missions = len(re.findall(r"new CampaignMission\(", content))
@@ -98,6 +101,8 @@ if movement:
             "Player movement must buffer jumps and support a short coyote-time window.")
     require("public void ResetMotion()" in movement,
             "Player movement must expose a deterministic reset for checkpoint respawn.")
+    require("CombatNoiseBus.Emit" in movement,
+            "Walking and sprinting must emit local sound stimuli for stealth AI.")
 
 if checkpoint:
     require("HealthComponent" in checkpoint and "RespawnRoutine" in checkpoint,
@@ -116,6 +121,18 @@ if campaign:
             "Campaign choices must be restricted to their authored mission.")
     require("GameFlowController.Instance.LoadChapter(nextScene)" in campaign,
             "Chapter scene transitions must go through the app flow controller.")
+
+if noise_bus:
+    require("NoiseEmitted" in noise_bus and "audibleRadius" in noise_bus,
+            "Combat noise bus must publish validated local sound stimuli.")
+
+if enemy_ai:
+    require("OnNoiseEmitted" in enemy_ai and "BrainState.Investigate" in enemy_ai,
+            "Enemy AI must investigate audible player noise.")
+
+if weapon:
+    require("CombatNoiseBus.Emit" in weapon,
+            "Weapon fire must alert nearby enemies through the noise bus.")
 
 if errors:
     print("DEAD-EARTH repository validation FAILED:")
