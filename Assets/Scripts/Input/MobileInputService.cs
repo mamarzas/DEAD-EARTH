@@ -30,6 +30,7 @@ namespace DeadEarth.Input
         private bool uiOwnsLook;
         private bool uiSprintHeld, uiFireHeld, uiAimHeld;
         private bool desktopSprintHeld, desktopFireHeld, desktopAimHeld;
+        private bool inputSuspended;
 
         private void Awake()
         {
@@ -39,6 +40,7 @@ namespace DeadEarth.Input
 
         private void Update()
         {
+            if (inputSuspended) return;
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (!uiOwnsMove)
                 Move = Vector2.ClampMagnitude(new Vector2(UnityEngine.Input.GetAxisRaw("Horizontal"),
@@ -113,7 +115,19 @@ namespace DeadEarth.Input
         public bool ConsumeJump() { bool value = JumpPressed; JumpPressed = false; return value; }
         public Vector2 ConsumeLookDelta() { Vector2 value = LookDelta; LookDelta = Vector2.zero; return value; }
 
-        private void OnDisable()
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            inputSuspended = !hasFocus;
+            if (!hasFocus) ReleaseAllInputs();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            inputSuspended = paused;
+            if (paused) ReleaseAllInputs();
+        }
+
+        private void ReleaseAllInputs()
         {
             Move = Vector2.zero;
             LookDelta = Vector2.zero;
@@ -123,6 +137,14 @@ namespace DeadEarth.Input
             InteractPressed = JumpPressed = ReloadPressed = false;
             moveFinger = lookFinger = -1;
         }
+
+        private void OnDisable()
+        {
+            inputSuspended = true;
+            ReleaseAllInputs();
+        }
+
+        private void OnEnable() { inputSuspended = false; }
 
         private void OnDestroy() { if (Instance == this) Instance = null; }
     }
