@@ -8,18 +8,15 @@ namespace DeadEarth.Combat
     public sealed class EnemyCombatBrain : MonoBehaviour
     {
         private enum BrainState { Patrol, Investigate, Engage, Dead }
-
         [Header("Target & patrol")]
         [SerializeField] private Transform target;
         [SerializeField] private Transform[] patrolPoints;
-
         [Header("Perception")]
         [SerializeField, Min(1f)] private float sightRange = 24f;
         [SerializeField, Range(10f, 180f)] private float fieldOfView = 110f;
         [SerializeField, Min(0.1f)] private float memorySeconds = 5f;
         [SerializeField] private float eyeHeight = 1.55f;
         [SerializeField] private LayerMask lineOfSightMask = ~0;
-
         [Header("Combat pacing")]
         [SerializeField, Min(1f)] private float attackRange = 17f;
         [SerializeField, Min(0.1f)] private float attackInterval = 1.35f;
@@ -27,7 +24,6 @@ namespace DeadEarth.Combat
         [SerializeField, Min(1f)] private float damage = 8f;
         [SerializeField, Range(0f, 12f)] private float shotSpreadDegrees = 2.4f;
         [SerializeField, Min(0.1f)] private float repathInterval = 0.3f;
-
         [Header("Weapon feedback")]
         [SerializeField] private Transform muzzle;
         [SerializeField] private ParticleSystem muzzleFlash;
@@ -41,11 +37,7 @@ namespace DeadEarth.Combat
         private HealthComponent health;
         private BrainState state;
         private int patrolIndex;
-        private float nextAttack;
-        private float nextRepath;
-        private float lastSeenTime;
-        private float windupEndsAt;
-        private float tracerHideAt;
+        private float nextAttack, nextRepath, lastSeenTime, windupEndsAt, tracerHideAt;
         private bool windingUp;
         private Vector3 lastKnownPosition;
 
@@ -78,22 +70,18 @@ namespace DeadEarth.Combat
                 agent.SetDestination(lastKnownPosition);
             }
 
-            if (state == BrainState.Engage && target)
-                UpdateEngagement();
-            else if (state == BrainState.Investigate)
-                UpdateInvestigation();
-            else if (state == BrainState.Patrol)
-                UpdatePatrol();
+            if (state == BrainState.Engage && target) UpdateEngagement();
+            else if (state == BrainState.Investigate) UpdateInvestigation();
+            else if (state == BrainState.Patrol) UpdatePatrol();
         }
 
         private void UpdateEngagement()
         {
             float distance = Vector3.Distance(transform.position, target.position);
             FaceTarget();
-
             if (distance > attackRange)
             {
-                windingUp = false;
+                CancelWindup();
                 agent.isStopped = false;
                 if (Time.time >= nextRepath)
                 {
@@ -128,7 +116,7 @@ namespace DeadEarth.Combat
                 (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.25f))
             {
                 state = BrainState.Patrol;
-                windingUp = false;
+                CancelWindup();
                 SetPatrolDestination();
             }
         }
@@ -151,7 +139,6 @@ namespace DeadEarth.Combat
             Vector3 toTarget = destination - origin;
             if (toTarget.sqrMagnitude > sightRange * sightRange) return false;
             if (Vector3.Angle(transform.forward, toTarget) > fieldOfView * 0.5f) return false;
-
             if (Physics.Raycast(origin, toTarget.normalized, out RaycastHit hit, sightRange,
                 lineOfSightMask, QueryTriggerInteraction.Ignore))
                 return hit.transform == target || hit.transform.IsChildOf(target);
@@ -163,13 +150,11 @@ namespace DeadEarth.Combat
             if (attackChargeEffect) attackChargeEffect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             if (chargeAudio && chargeAudio.isPlaying) chargeAudio.Stop();
             if (!target || !CanSeeTarget()) return;
-
             Vector3 origin = muzzle ? muzzle.position : transform.position + Vector3.up * eyeHeight;
             Vector3 aimPoint = target.position + Vector3.up * 1.1f;
             Vector3 direction = (aimPoint - origin).normalized;
             direction = Quaternion.Euler(Random.Range(-shotSpreadDegrees, shotSpreadDegrees),
                 Random.Range(-shotSpreadDegrees, shotSpreadDegrees), 0f) * direction;
-
             Vector3 endPoint = origin + direction * attackRange;
             if (Physics.Raycast(origin, direction, out RaycastHit hit, attackRange,
                 lineOfSightMask, QueryTriggerInteraction.Ignore))
@@ -180,7 +165,6 @@ namespace DeadEarth.Combat
                     (hit.transform == target || hit.transform.IsChildOf(target)))
                     damageable.ApplyDamage(new DamageInfo(damage, hit.point, direction, gameObject));
             }
-
             if (muzzleFlash) muzzleFlash.Play();
             if (shotAudio) shotAudio.Play();
             if (tracer && muzzle)
