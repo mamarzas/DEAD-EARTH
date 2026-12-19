@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 953a736141dc5342a0e807ccd4954160, type: 3}
+  m_Name: K9
+  weaponId: K9
+  fireMode: 0
+  damage: 40
+  roundsPerMinute: 255
+  range: 48
+  noiseRadius: 19
+  magazineSize: 12
+  reloadSeconds: 1.25
+  hipSpreadDegrees: 1.8
+  aimSpreadDegrees: 0.45
+  spreadBloomPerShot: 0.22
+  maximumSpreadBloom: 1.4
+  spreadRecoverySeconds: 0.42
+  recoilDegrees: 1.1
+  maximumRecoil: 5
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295

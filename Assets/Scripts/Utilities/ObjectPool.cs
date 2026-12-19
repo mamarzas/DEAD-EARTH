@@ -13,7 +13,11 @@ namespace DeadEarth.Utilities
 
         private void Awake()
         {
-            for (int i = 0; i < prewarm && i < maxSize; i++) Create();
+            for (int i = 0; i < prewarm && i < maxSize; i++)
+            {
+                var instance = Create();
+                if (instance != null) available.Enqueue(instance);
+            }
         }
 
         private GameObject Create()

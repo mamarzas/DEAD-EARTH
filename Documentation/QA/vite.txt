@@ -1,0 +1,14 @@
+> react-vite-tailwind@0.0.0 build
+> vite build
+
+vite v7.3.7 building client environment for production...
+transforming...
+✓ 2260 modules transformed.
+rendering chunks...
+[plugin vite:singlefile]
+
+[plugin vite:singlefile] Inlining: index-BxNbA0RT.js
+[plugin vite:singlefile] Inlining: style-BQ-RqGEH.css
+computing gzip size...
+dist/index.html  1,462.52 kB │ gzip: 651.78 kB
+✓ built in 6.48s
