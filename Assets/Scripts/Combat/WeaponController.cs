@@ -25,6 +25,7 @@ namespace DeadEarth.Combat
         [SerializeField, Min(0.01f)] private float tracerDuration = 0.045f;
         [SerializeField, Min(0f)] private float recoilReturnSpeed = 18f;
 
+        private readonly RaycastHit[] raycastBuffer = new RaycastHit[32];
         private int magazineAmmo;
         private float nextShotTime;
         private float currentSpreadBloom;
@@ -144,18 +145,14 @@ namespace DeadEarth.Combat
                 UnityEngine.Random.Range(-spread, spread), 0f) * aimCamera.transform.forward;
 
             Vector3 endPoint = origin + direction * weapon.Range;
-            if (Physics.Raycast(origin, direction, out RaycastHit hit, weapon.Range,
-                weapon.HitMask, QueryTriggerInteraction.Ignore))
+            if (TryGetNonOwnerHit(origin, direction, out RaycastHit hit))
             {
                 endPoint = hit.point;
-                if (!IsInOwnerHierarchy(hit.collider.transform))
-                {
-                    IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
-                    if (damageable != null)
-                        damageable.ApplyDamage(new DamageInfo(weapon.Damage, hit.point, direction, gameObject));
-                    HitConfirmed?.Invoke(hit);
-                    SpawnImpact(hit);
-                }
+                IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
+                if (damageable != null && damageable.IsAlive)
+                    damageable.ApplyDamage(new DamageInfo(weapon.Damage, hit.point, direction, gameObject));
+                HitConfirmed?.Invoke(hit);
+                SpawnImpact(hit);
             }
 
             ShowTracer(endPoint);
@@ -166,6 +163,25 @@ namespace DeadEarth.Combat
                 currentSpreadBloom + weapon.SpreadBloomPerShot);
             Fired?.Invoke();
             PublishAmmo();
+        }
+
+        private bool TryGetNonOwnerHit(Vector3 origin, Vector3 direction, out RaycastHit nearest)
+        {
+            nearest = default;
+            int count = Physics.RaycastNonAlloc(origin, direction, raycastBuffer, weapon.Range,
+                weapon.HitMask, QueryTriggerInteraction.Ignore);
+            float nearestDistance = float.PositiveInfinity;
+            bool found = false;
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit candidate = raycastBuffer[i];
+                if (candidate.collider == null || IsInOwnerHierarchy(candidate.collider.transform)) continue;
+                if (candidate.distance >= nearestDistance) continue;
+                nearestDistance = candidate.distance;
+                nearest = candidate;
+                found = true;
+            }
+            return found;
         }
 
         private void ApplyRecoil()
