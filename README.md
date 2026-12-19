@@ -2,11 +2,19 @@
 
 Offline single-player third-person Android game foundation built for Unity 6 LTS.
 
-## Current development branch
+## Current development direction
 
-`feature/modern-combat-foundation`
+`feature/nextgen-vertical-slice`
 
-This branch layers a modular combat prototype over the existing exploration, story and progression foundation. The main branch remains unchanged; review and merge this branch only after importing it into the target Unity project and running the validation checklist.
+The next milestone is a premium 10–15 minute playable chapter built around the signature **Echo Trace** mechanic, a hybrid adaptive/diegetic combat HUD, touch-native controls, cinematic coastal-island atmosphere, offline save/resume, accessibility and measured Android performance.
+
+See [Product Direction 2026](Documentation/PRODUCT_DIRECTION_2026.md) for the approved product thesis, visual direction, vertical-slice scope and quality gates.
+
+## Existing combat foundation
+
+The source-level combat and mobile-control foundation is in [PR #5](https://github.com/mamarzas/DEAD-EARTH/pull/5) and remains a draft pending Unity validation.
+
+See [Combat foundation](Documentation/COMBAT_FOUNDATION.md) for setup, controls, assumptions and known integration work.
 
 ## Runtime foundations
 
@@ -24,19 +32,17 @@ This branch layers a modular combat prototype over the existing exploration, sto
 - Basic enemy NavMesh patrol, field-of-view/line-of-sight detection, investigation and attack loop.
 - Reusable object pool foundation and offline settings model.
 
-## Combat prototype
-
-See [Combat foundation](Documentation/COMBAT_FOUNDATION.md) for setup, controls, assumptions and known integration work.
-
 ## Project status
 
 This repository contains C# runtime foundations and production documentation, not a finished playable build. Unity scenes, prefabs, ScriptableObject assets, UI wiring, animations, VFX, audio, localization, NavMesh baking, Android configuration, builds and physical-device QA still need to be created and validated in Unity Editor.
 
 ## Validation boundary
 
-Changes in this branch have been reviewed at source level only. They have not been compiled or run in Unity Editor, and no Android device/build test has been performed. Do not treat the prototype as production-ready until those checks pass.
+Changes have been reviewed at source level only. They have not been compiled or run in Unity Editor, and no Android device/build test has been performed. Do not treat the prototype as production-ready until those checks pass.
 
-See:
+## Production documentation
+
+- [Product Direction 2026](Documentation/PRODUCT_DIRECTION_2026.md)
 - [Quality and innovation audit](Documentation/QUALITY_AND_INNOVATION_AUDIT.md)
 - [Product experience](Documentation/PRODUCT_EXPERIENCE.md)
 - [Screen flow](Documentation/SCREEN_FLOW.md)
