@@ -37,6 +37,13 @@ namespace DeadEarth.Inventory
         public bool Add(string id, int amount)
         {
             if (amount <= 0 || !definitions.TryGetValue(id, out ItemDefinition item)) return false;
+            int existingCapacity = 0;
+            for (int i = 0; i < slots.Count; i++)
+                if (slots[i].itemId == id)
+                    existingCapacity += Mathf.Max(0, item.MaxStack - slots[i].quantity);
+            int freeSlots = Mathf.Max(0, capacity - slots.Count);
+            if (existingCapacity + freeSlots * item.MaxStack < amount) return false;
+
             int remaining = amount;
             for (int i = 0; i < slots.Count && remaining > 0; i++)
             {
@@ -50,8 +57,8 @@ namespace DeadEarth.Inventory
                 int moved = Mathf.Min(remaining, item.MaxStack);
                 slots.Add(new InventorySlot(id, moved)); remaining -= moved;
             }
-            if (remaining != amount) Changed?.Invoke();
-            return remaining == 0;
+            Changed?.Invoke();
+            return true;
         }
 
         public bool Remove(string id, int amount)
