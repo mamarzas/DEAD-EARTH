@@ -14,6 +14,7 @@ public sealed class AdventureSaveData
     public string[] campaignObjectiveIds = Array.Empty<string>();
     public string[] campaignChoiceIds = Array.Empty<string>();
     public string[] campaignRadioBeatIds = Array.Empty<string>();
+    public string[] campaignDialogueBeatIds = Array.Empty<string>();
     public string[] campaignEvidenceIds = Array.Empty<string>();
     public int campaignEvidenceScore;
     public int campaignSquadTrust;
@@ -149,6 +150,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
             if (loaded.campaignObjectiveIds == null) loaded.campaignObjectiveIds = Array.Empty<string>();
             if (loaded.campaignChoiceIds == null) loaded.campaignChoiceIds = Array.Empty<string>();
             if (loaded.campaignRadioBeatIds == null) loaded.campaignRadioBeatIds = Array.Empty<string>();
+            if (loaded.campaignDialogueBeatIds == null) loaded.campaignDialogueBeatIds = Array.Empty<string>();
             if (loaded.campaignEvidenceIds == null) loaded.campaignEvidenceIds = Array.Empty<string>();
             if (loaded.campaignEnding == null) loaded.campaignEnding = string.Empty;
             if (loaded.discoveredTraceIds == null) loaded.discoveredTraceIds = Array.Empty<string>();
