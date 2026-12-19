@@ -9,6 +9,7 @@ Play as Ajax, an operative stranded on a hostile island. Fight, investigate and 
 - [Product Direction Lock](Documentation/PRODUCT_DIRECTION_LOCK.md)
 - [Product Direction 2026](Documentation/PRODUCT_DIRECTION_2026.md)
 - [Campaign Narrative & Cinematic Gameplay Blueprint](Documentation/CAMPAIGN_NARRATIVE_BLUEPRINT.md)
+- [Complete Campaign Story Bible](Documentation/CAMPAIGN_STORY_BIBLE.md)
 - [Campaign Runtime Integration](Documentation/CAMPAIGN_RUNTIME_INTEGRATION.md)
 - [Vertical Slice Execution & Quality Plan](Documentation/VERTICAL_SLICE_EXECUTION_PLAN.md)
 - [Product Experience](Documentation/PRODUCT_EXPERIENCE.md)
