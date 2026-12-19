@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "project": "DEAD-EARTH",
+  "unityEditor": "6000.7.1f1",
+  "target": "Android / URP / offline single-player",
+  "protagonistExcluded": true,
+  "assets": [
+    {
+      "id": "MAT-WET-BASALT-SOURCE-001",
+      "name": "M_WetBasalt source image",
+      "kind": "material-source-image",
+      "status": "generated-source-only",
+      "generator": "Magnific Auto",
+      "resolution": "1024x1024",
+      "creationIdentifier": "w45CpGv7EI",
+      "sourceUrl": "https://pikaso.cdnpk.net/private/production/6427814560/render.png?token=exp=1798070400~hmac=bf77a914b85103fe7304cda8d6b639882a9844fc21d59c631903b938ba49c15a",
+      "pbrMaps": ["basecolor", "normal", "roughness", "metalness"],
+      "pbrStatus": "not-generated-plan-gated",
+      "unityImportStatus": "not-imported",
+      "licenseReview": "verify provider terms before redistribution"
+    },
+    {
+      "id": "MAT-FADED-CORDURA-SOURCE-001",
+      "name": "M_FadedCordura source image",
+      "kind": "material-source-image",
+      "status": "generated-source-only",
+      "generator": "Magnific Auto",
+      "resolution": "1024x1024",
+      "creationIdentifier": "LwutcDvswO",
+      "sourceUrl": "https://pikaso.cdnpk.net/private/production/6427817256/render.png?token=exp=1798070400~hmac=6900a2140442a9a96fae9ccf1e0dada9f463550f36d2c47103450b46dfb40a94",
+      "pbrMaps": ["basecolor", "normal", "roughness", "metalness"],
+      "pbrStatus": "not-generated-plan-gated",
+      "unityImportStatus": "not-imported",
+      "licenseReview": "verify provider terms before redistribution"
+    },
+    {
+      "id": "ENM-BT-SCOUT-001",
+      "name": "BLACKTIDE Scout",
+      "kind": "rigged-humanoid-candidate",
+      "status": "unapproved-candidate",
+      "generator": "Creative Claw / Hyper3D",
+      "inspection": "not-inspected: skeleton, weights, UV, PBR channels, scale and deformation pending"
+    }
+  ],
+  "rules": [
+    "Never label a source image as a complete PBR texture set.",
+    "Never admit an uninspected GLB into production.",
+    "Never generate or replace the canonical Ajax protagonist in this asset batch.",
+    "Keep failed or unreviewed outputs quarantined outside production folders."
+  ]
+}
