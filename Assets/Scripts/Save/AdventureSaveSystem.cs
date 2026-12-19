@@ -126,9 +126,9 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         if (Instance != null) Instance.Save();
     }
 
-    public static void DeleteSave()
+    public static bool DeleteSave()
     {
-        if (Instance == null) return;
+        if (Instance == null) return false;
         string[] paths = { Instance.SavePath, Instance.SavePath + BackupSuffix, Instance.SavePath + ".tmp" };
         bool allDeleted = true;
         for (int i = 0; i < paths.Length; i++)
@@ -142,6 +142,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         }
         if (allDeleted) Instance.Current = new AdventureSaveData();
         else Debug.LogError("New game requested, but one or more old save files could not be removed.");
+        return allDeleted;
     }
 
     void OnApplicationPause(bool paused) { if (paused) Save(); }
