@@ -140,6 +140,7 @@ namespace DeadEarth.Combat
 
             nextShotTime = Time.time + weapon.SecondsPerShot;
             magazineAmmo--;
+            CombatNoiseBus.Emit(transform.position, weapon.NoiseRadius, gameObject);
             float spread = (IsAiming ? weapon.AimSpread : weapon.HipSpread) + currentSpreadBloom;
             Vector3 origin = aimCamera.transform.position;
             Vector3 direction = Quaternion.Euler(UnityEngine.Random.Range(-spread, spread),
