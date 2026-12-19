@@ -28,6 +28,15 @@ namespace DeadEarth.Story
         { this.id=id; this.prompt=prompt; optionA=a; optionB=b; this.trustA=trustA; this.trustB=trustB; this.evidenceA=evidenceA; this.evidenceB=evidenceB; this.survivorA=survivorA; this.survivorB=survivorB; this.stealthA=stealthA; this.stealthB=stealthB; }
     }
 
+    [Serializable]
+    public sealed class CampaignDialogueBeat
+    {
+        public string id, missionId, speaker;
+        [TextArea(2, 5)] public string text;
+        public CampaignDialogueBeat(string id,string missionId,string speaker,string text)
+        { this.id=id; this.missionId=missionId; this.speaker=speaker; this.text=text; }
+    }
+
     /// <summary>Canonical offline campaign content. IDs are stable save-contract identifiers.</summary>
     public static class CampaignContent
     {
@@ -50,6 +59,34 @@ namespace DeadEarth.Story
             new CampaignMission("05-03",5,"آخرین سیگنال","آژاکس تصمیم نهایی را می‌گیرد: توقف کامل با فداکاری، افشای عمومی با مدارک کافی، یا خروج فوری و واگذاری جزیره به سرنوشت نامعلوم.","هسته انتشار / سکوی خروج",new[]{"final.protocol","final.resolve"},"یکی از سه پایان رسمی")
         };
 
+        public static readonly CampaignDialogueBeat[] Dialogues =
+        {
+            new CampaignDialogueBeat("dlg.open.01","01-01","Cypher","Ajax, signal check. Your insertion window is collapsing. Keep your beacon dark until you reach cover."),
+            new CampaignDialogueBeat("dlg.open.02","01-01","Ajax","Beacon is dead. I have wreckage, salt water and no visual on the rest of the team."),
+            new CampaignDialogueBeat("dlg.shore.01","01-01","Cypher","Follow the wreck markers. Find the field kit, then report from the relay shack."),
+            new CampaignDialogueBeat("dlg.contact.01","01-01","Shadow","Two patrols crossing the beach. One watches the open sand; the other keeps looking toward the treeline."),
+            new CampaignDialogueBeat("dlg.contact.02","01-01","Ajax","They are not searching for survivors. They are guarding something."),
+            new CampaignDialogueBeat("dlg.trace.01","01-02","Unknown recording","Containment test seven. The coastal grid is not a weapon perimeter. It is a dispersal boundary."),
+            new CampaignDialogueBeat("dlg.trace.02","01-02","Cypher","That recording is not in my mission packet. Preserve it. Do not transmit on the open channel."),
+            new CampaignDialogueBeat("dlg.eldraski.01","01-02","Dr. Eldraski","You were sent for a data core. That is the cover story. They are testing a system that can make an entire region impossible to inhabit."),
+            new CampaignDialogueBeat("dlg.eldraski.02","01-02","Ajax","Who is they?"),
+            new CampaignDialogueBeat("dlg.eldraski.03","01-02","Dr. Eldraski","General Crow controls the island. Marlowe designed the system. Crow wants leverage; Marlowe wants proof that the world can be engineered through fear."),
+            new CampaignDialogueBeat("dlg.escape.01","01-03","Cypher","The purge grid is moving. River route, now. I can buy you one smoke screen, not a second chance."),
+            new CampaignDialogueBeat("dlg.fogline.01","02-01","Medix","I can patch a wound. I cannot patch a missing squad. Tell me who did not make the rally."),
+            new CampaignDialogueBeat("dlg.convoy.01","02-02","Blaze","The transport has a live passenger compartment. We can take the crate or open the cage. Pick before the patrol loops back."),
+            new CampaignDialogueBeat("dlg.relay.01","02-03","Ajax","This access key is signed with Shadow's old field certificate. He told us he lost it weeks ago."),
+            new CampaignDialogueBeat("dlg.archive.01","03-02","Dr. Eldraski","The traces are not recordings of the past. They are signal imprints left by the control network. Useful, but they can be edited."),
+            new CampaignDialogueBeat("dlg.archive.02","03-02","Ajax","Then we verify every fragment against a physical log. No more trusting a voice because it knows our names."),
+            new CampaignDialogueBeat("dlg.command.01","04-01","Cypher","Destroy the archive. That is a direct order."),
+            new CampaignDialogueBeat("dlg.command.02","04-01","Ajax","Your command key was revoked before insertion. Either you are compromised, or someone is speaking through you."),
+            new CampaignDialogueBeat("dlg.shadow.01","04-02","Shadow","I gave them a route. They had the hostages. I thought I could trade one path for their lives."),
+            new CampaignDialogueBeat("dlg.shadow.02","04-02","Ajax","You did not get to choose who paid for that trade. I am choosing what happens next."),
+            new CampaignDialogueBeat("dlg.crow.01","04-03","General Crow","You think this island is an accident. It is a demonstration. The world only listens when the cost is visible."),
+            new CampaignDialogueBeat("dlg.marlowe.01","04-03","Dr. Marlowe","Crow wanted a weapon. I built a condition. A weapon ends a battle; a condition decides who is allowed to live there."),
+            new CampaignDialogueBeat("dlg.final.01","05-03","Cypher","The uplink is open. If you send the archive, there is no taking it back."),
+            new CampaignDialogueBeat("dlg.final.02","05-03","Ajax","Good. The truth should not need permission.")
+        };
+
         public static readonly CampaignChoice[] Choices =
         {
             new CampaignChoice("choice.medkit","در ساحل، تنها کیت درمان را چگونه مصرف می‌کنی؟","درمان بازمانده زخمی","ذخیره برای ادامه مسیر",1,0,0,0,1,0,false,true),
@@ -59,6 +96,12 @@ namespace DeadEarth.Story
             new CampaignChoice("choice.shadow","سایه می‌گوید برای نجات گروگان‌ها اطلاعات داده؛ اما افشای او جان تیم را به خطر انداخته است.","او را نجات بده و بازجویی کن","او را رها کن و مسیر را ادامه بده",1,-1,1,0,1,0,false,true),
             new CampaignChoice("choice.evidence","پیش از ورود به هسته، کدام اولویت را انتخاب می‌کنی؟","ارسال مدارک به جهان","تمرکز بر توقف فیزیکی هسته",0,0,2,0,0,1,true,false)
         };
+
+        public static CampaignDialogueBeat FindDialogue(string id)
+        {
+            for (int i=0;i<Dialogues.Length;i++) if (Dialogues[i].id==id) return Dialogues[i];
+            return null;
+        }
 
         public static string RadioLine(string id)
         {
