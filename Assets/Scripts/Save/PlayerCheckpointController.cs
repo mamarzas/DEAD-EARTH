@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using DeadEarth.App;
 using DeadEarth.Combat;
 
 /// <summary>Owns player checkpoint restoration and death recovery for the offline slice.</summary>
@@ -64,7 +65,7 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         AdventureSaveSystem save = AdventureSaveSystem.Instance;
         if (save == null)
         {
-            respawning = false;
+            RestoreControlAfterRecoveryFailure();
             yield break;
         }
 
@@ -74,7 +75,7 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         bool hasDestination = useCheckpoint || save.Current.hasPlayerPosition;
         if (!hasDestination)
         {
-            respawning = false;
+            RestoreControlAfterRecoveryFailure();
             yield break;
         }
 
@@ -86,12 +87,34 @@ public sealed class PlayerCheckpointController : MonoBehaviour
             save.Current.hasPlayerPosition = true;
             save.Current.lastScene = destinationScene;
             save.Save();
-            SceneManager.LoadScene(destinationScene, LoadSceneMode.Single);
-            yield break; // The replacement player instance restores itself in Start().
+
+            // Keep all high-level scene changes behind the app flow owner.
+            if (GameFlowController.Instance != null)
+            {
+                GameFlowController.Instance.LoadChapter(destinationScene);
+                yield break; // The replacement player instance restores itself in Start().
+            }
+
+            Debug.LogError("Cannot respawn into another scene because GameFlowController is missing.", this);
+            RestoreControlAfterRecoveryFailure();
+            yield break;
         }
 
         RestorePosition(destination);
         if (health != null) health.RestoreFull();
+        RestorePlayerControls();
+        respawning = false;
+    }
+
+    private void RestoreControlAfterRecoveryFailure()
+    {
+        if (health != null) health.RestoreFull();
+        RestorePlayerControls();
+        respawning = false;
+    }
+
+    private void RestorePlayerControls()
+    {
         if (movement != null)
         {
             movement.ResetMotion();
@@ -99,7 +122,6 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         }
         if (weapon != null) weapon.enabled = true;
         if (interaction != null) interaction.enabled = true;
-        respawning = false;
     }
 
     private void RestorePosition(Vector3 position)
