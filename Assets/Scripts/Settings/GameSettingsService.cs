@@ -64,8 +64,9 @@ namespace DeadEarth.Settings
             Instance = this;
             DontDestroyOnLoad(gameObject);
             Load();
-            ApplyRuntimeSettings();
         }
+
+        private void Start() { ApplyRuntimeSettings(); }
 
         public void SetLookSensitivity(float v) => Mutate(() => Current.lookSensitivity = Mathf.Clamp(v, 0.04f, 0.5f));
         public void SetAimSensitivityMultiplier(float v) => Mutate(() => Current.aimSensitivityMultiplier = Mathf.Clamp(v, 0.2f, 1.5f));
@@ -101,7 +102,7 @@ namespace DeadEarth.Settings
         {
             Current = new GameSettingsData();
             ApplyRuntimeSettings();
-            Save();
+            ScheduleSave();
             Changed?.Invoke(Current);
         }
 
@@ -191,6 +192,26 @@ namespace DeadEarth.Settings
                 if (!File.Exists(path)) return false;
                 GameSettingsData loaded = JsonUtility.FromJson<GameSettingsData>(File.ReadAllText(path));
                 if (loaded == null || loaded.schemaVersion < 1 || loaded.schemaVersion > CurrentSchemaVersion) return false;
+                if (loaded.schemaVersion == 1)
+                {
+                    loaded.aimSensitivityMultiplier = 0.62f;
+                    loaded.joystickScale = 1f;
+                    loaded.joystickDeadZone = 0.12f;
+                    loaded.graphicsPreset = GraphicsPreset.Balanced;
+                    loaded.targetFrameRate = 60;
+                    loaded.masterVolume = 1f;
+                    loaded.musicVolume = 0.8f;
+                    loaded.sfxVolume = 1f;
+                    loaded.ambienceVolume = 0.8f;
+                    loaded.dialogueVolume = 1f;
+                    loaded.subtitlesEnabled = true;
+                    loaded.subtitleSize = 1;
+                    loaded.uiScale = 1f;
+                    loaded.cameraShake = 0.5f;
+                    loaded.tutorialHints = true;
+                    loaded.vibrationEnabled = true;
+                    loaded.difficulty = GameDifficulty.Standard;
+                }
                 Normalize(loaded);
                 Current = loaded;
                 return true;
