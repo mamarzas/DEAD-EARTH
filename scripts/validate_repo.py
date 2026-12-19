@@ -56,9 +56,9 @@ damage = read_source("Assets/Scripts/Combat/DamageInfo.cs")
 settings = read_source("Assets/Scripts/Settings/GameSettings.cs")
 
 if content:
-    missions = len(re.findall(r"new CampaignMission\\(", content))
-    dialogues = len(re.findall(r"new CampaignDialogueBeat\\(", content))
-    choices = len(re.findall(r"new CampaignChoice\\(", content))
+    missions = len(re.findall(r"new CampaignMission\(", content))
+    dialogues = len(re.findall(r"new CampaignDialogueBeat\(", content))
+    choices = len(re.findall(r"new CampaignChoice\(", content))
     require(missions == 15, f"Expected 15 authored missions, found {missions}.")
     require(dialogues == 24, f"Expected 24 authored dialogue beats, found {dialogues}.")
     require(choices == 6, f"Expected 6 authored campaign choices, found {choices}.")
