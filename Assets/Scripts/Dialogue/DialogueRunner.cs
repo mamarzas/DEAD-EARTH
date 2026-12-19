@@ -13,32 +13,39 @@ namespace DeadEarth.Dialogue
         public void Begin(DialogueNode first)
         {
             if (first == null) { End(); return; }
-            Current = first; NodeChanged?.Invoke(Current);
+            Current = first;
+            NodeChanged?.Invoke(Current);
         }
 
         public void Continue()
         {
-            if (Current == null) return;
-            if (Current.choices != null && Current.choices.Length > 0) return;
+            if (Current == null || (Current.choices != null && Current.choices.Length > 0)) return;
             MoveTo(Current.next);
         }
 
         public bool Choose(int index)
         {
-            if (Current == null || Current.choices == null || index < 0 || index >= Current.choices.Length) return false;
-            MoveTo(Current.choices[index].next); return true;
+            if (Current == null || Current.choices == null ||
+                index < 0 || index >= Current.choices.Length) return false;
+            DialogueNode.Choice choice = Current.choices[index];
+            if (choice == null) return false;
+            MoveTo(choice.next);
+            return true;
         }
 
         public void End()
         {
             if (Current == null) return;
-            Current = null; NodeChanged?.Invoke(null); Ended?.Invoke();
+            Current = null;
+            NodeChanged?.Invoke(null);
+            Ended?.Invoke();
         }
 
         private void MoveTo(DialogueNode next)
         {
             if (next == null) { End(); return; }
-            Current = next; NodeChanged?.Invoke(Current);
+            Current = next;
+            NodeChanged?.Invoke(Current);
         }
     }
 }
