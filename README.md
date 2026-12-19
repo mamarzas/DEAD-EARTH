@@ -1,5 +1,16 @@
 # DEAD-EARTH
 
+## Development branch: The Quiet Landing
+
+This branch includes a playable offline field edition of Chapter 01 and a separate Unity implementation using the original campaign runtime. These are **different executables and save slots**. The field edition is tested in Chromium. The Unity scene and Android hardware gates are still open. This is not a full campaign or a Unity release build.
+
+- Archive: open `Play/DEAD-EARTH.html` in a recent WebGL 2 browser, or use `Play/DEAD-EARTH-field.apk` for the experimental Android WebView host. No server or login is needed for the HTML.
+- On the title screen, choose **New Game**, or select the **AJAX** insignia to inspect the original models, poses and reference sheets. The globe toggles Persian or English. H shows controls.
+- Development: [Build and packaging](Documentation/FIELD_BUILD.md), [project record and limitations](Documentation/FIELD_PRODUCTION.md), [asset inventory](Documentation/ASSET_INVENTORY.csv), [test results](Documentation/Validation.txt).
+- Native scenes: `Assets/Scenes/MainMenu.unity` and `Assets/Scenes/Chapter01.unity`. Load MainMenu after the URP preparation step. The scene entry points construct the play area at runtime.
+
+The original production direction follows. Historical roadmap statements refer to the upstream baseline, not test results for this branch.
+
 Offline, single-player, third-person cinematic tactical action / survival shooter for Android, built with Unity.
 
 ## Current product direction
@@ -35,7 +46,7 @@ Read Documentation/PRODUCTION_TECHNOLOGY_2026.md before adding packages or chang
 ## Scope and implementation truth
 The approved MVP is one 15–20 minute coastal-to-forest mission with Ajax, a tightly bounded weapon/enemy set, one Echo Trace sequence, one meaningful trust choice and checkpoint/save/load. Full campaign, advanced squad systems and large arsenal are later milestones.
 
-This repository now includes a Unity 6.7.1f1 version pin, Package Manager manifest shell, and GitHub Actions validation workflow. It is not yet a playable game build: scenes, prefabs, serialized assets, UI wiring, dialogue/audio presentation, test assemblies, Unity license configuration and Android device validation remain outstanding.
+At the upstream baseline the repository included the Unity version pin, an empty Package Manager manifest and GitHub Actions validation. The development branch has since added project content and an alternate playable build. See the branch record above for the current verification boundary.
 
 Documentation does not prove a feature is implemented. Do not claim bug-free status, Unity compilation, PlayMode success, Android packaging or sustained 30 FPS without recorded validation.
 
