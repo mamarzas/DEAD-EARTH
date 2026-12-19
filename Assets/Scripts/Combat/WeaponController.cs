@@ -163,7 +163,7 @@ namespace DeadEarth.Combat
             ApplyRecoil();
             currentSpreadBloom = Mathf.Min(weapon.MaximumSpreadBloom,
                 currentSpreadBloom + weapon.SpreadBloomPerShot);
-            PerceptionNoiseBus.Emit(transform.position, weapon.NoiseRadius, transform);
+            PerceptionNoiseBus.Emit(muzzle ? muzzle.position : transform.position, weapon.NoiseRadius, transform);
             Fired?.Invoke();
             PublishAmmo();
         }
