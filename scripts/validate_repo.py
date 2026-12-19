@@ -36,9 +36,9 @@ for path in (content_path, director_path, save_path):
 
 if content_path.is_file():
     source = content_path.read_text(encoding="utf-8")
-    missions = len(re.findall(r"new CampaignMission\\(", source))
-    dialogues = len(re.findall(r"new CampaignDialogueBeat\\(", source))
-    choices = len(re.findall(r"new CampaignChoice\\(", source))
+    missions = len(re.findall(r"new CampaignMission\(", source))
+    dialogues = len(re.findall(r"new CampaignDialogueBeat\(", source))
+    choices = len(re.findall(r"new CampaignChoice\(", source))
     require(missions == 15, f"Expected 15 authored missions, found {missions}.")
     require(dialogues == 24, f"Expected 24 authored dialogue beats, found {dialogues}.")
     require(choices == 6, f"Expected 6 authored campaign choices, found {choices}.")
