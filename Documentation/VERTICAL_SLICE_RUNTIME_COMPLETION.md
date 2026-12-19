@@ -14,10 +14,11 @@ This milestone hardens the source runtime for the approved offline coastal-to-fo
 
 ## Checkpoint and recovery
 
-- Extended the existing v2 save payload additively with a validity flag for player position and a stable checkpoint ID. The new fields are optional in old JSON; schema v1/v2 data remains readable.
+- Extended the existing v2 save payload additively with separate resume-position and checkpoint snapshots, validity flags, scene IDs, and a stable checkpoint ID. The new fields are optional in old JSON; schema v1/v2 data remains readable.
 - Added a checkpoint interaction using the existing IInteractable contract.
 - Added player checkpoint restoration, app background/quit capture, and same-scene death respawn.
-- If the stored checkpoint belongs to another scene, the controller loads that scene and lets the replacement player restore from the persistent save.
+- Cross-scene respawn writes the chosen checkpoint as the explicit resume destination before loading the scene, preventing a stale autosave position from overriding the checkpoint.
+- Chapter changes clear stale position/checkpoint snapshots; mission changes within the same chapter preserve the current scene and checkpoint.
 - The player prefab must include HealthComponent, CharacterController, ThirdPersonExplorer, and PlayerCheckpointController. HealthComponent must have destroyOnDeath disabled for this recovery path.
 
 ## Campaign integrity
