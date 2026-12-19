@@ -76,9 +76,9 @@ for path in (content_path, director_path, save_path):
 
 if content_path.is_file():
     source = content_path.read_text(encoding="utf-8")
-    missions = len(re.findall(r"new CampaignMission\\(", source))
-    dialogues = len(re.findall(r"new CampaignDialogueBeat\\(", source))
-    choices = len(re.findall(r"new CampaignChoice\\(", source))
+    missions = len(re.findall(r"new CampaignMission\(", source))
+    dialogues = len(re.findall(r"new CampaignDialogueBeat\(", source))
+    choices = len(re.findall(r"new CampaignChoice\(", source))
     require(missions == 15, f"Expected 15 authored missions, found {missions}.")
     require(dialogues == 24, f"Expected 24 authored dialogue beats, found {dialogues}.")
     require(choices == 6, f"Expected 6 authored campaign choices, found {choices}.")
@@ -164,17 +164,17 @@ else:
 
 if args.github_output:
     with open(args.github_output, "a", encoding="utf-8") as output:
-        output.write(f"unity_tests_ready={str(unity_tests_ready).lower()}\\n")
-        output.write(f"android_build_ready={str(android_build_ready).lower()}\\n")
+        output.write(f"unity_tests_ready={str(unity_tests_ready).lower()}\n")
+        output.write(f"android_build_ready={str(android_build_ready).lower()}\n")
 
 summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
 if summary_path:
     with open(summary_path, "a", encoding="utf-8") as summary:
-        summary.write("## DEAD-EARTH production readiness\\n\\n")
-        summary.write(f"- Unity tests prerequisites: **{'ready' if unity_tests_ready else 'blocked'}**\\n")
-        summary.write(f"- Android build prerequisites: **{'ready' if android_build_ready else 'blocked'}**\\n")
+        summary.write("## DEAD-EARTH production readiness\n\n")
+        summary.write(f"- Unity tests prerequisites: **{'ready' if unity_tests_ready else 'blocked'}**\n")
+        summary.write(f"- Android build prerequisites: **{'ready' if android_build_ready else 'blocked'}**\n")
         for name, action in blockers:
-            summary.write(f"- [ ] **{name}:** {action}\\n")
+            summary.write(f"- [ ] **{name}:** {action}\n")
 
 if args.strict_production and blockers:
     print("Strict production gate failed; resolve the blockers above.")
