@@ -1,0 +1,112 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using DeadEarth.Combat;
+
+/// <summary>Owns player checkpoint restoration and death recovery for the offline slice.</summary>
+[DisallowMultipleComponent]
+[RequireComponent(typeof(HealthComponent))]
+public sealed class PlayerCheckpointController : MonoBehaviour
+{
+    [SerializeField, Min(0f)] private float respawnDelay = 2f;
+    private HealthComponent health;
+    private CharacterController characterController;
+    private ThirdPersonExplorer movement;
+    private bool respawning;
+
+    private void Awake()
+    {
+        health = GetComponent<HealthComponent>();
+        characterController = GetComponent<CharacterController>();
+        movement = GetComponent<ThirdPersonExplorer>();
+    }
+
+    private void OnEnable()
+    {
+        if (health != null) health.Died += HandleDeath;
+    }
+
+    private IEnumerator Start()
+    {
+        for (int i = 0; i < 120 && AdventureSaveSystem.Instance == null; i++) yield return null;
+        AdventureSaveSystem save = AdventureSaveSystem.Instance;
+        if (save == null) yield break;
+
+        string scene = SceneManager.GetActiveScene().name;
+        if (save.Current.hasPlayerPosition && save.Current.lastScene == scene)
+            RestorePosition(save.GetSavedPosition());
+        else if (!save.Current.hasPlayerPosition)
+        {
+            save.CapturePlayer(transform, scene);
+            save.Save();
+        }
+    }
+
+    private void HandleDeath()
+    {
+        if (!respawning && isActiveAndEnabled) StartCoroutine(RespawnRoutine());
+    }
+
+    private IEnumerator RespawnRoutine()
+    {
+        respawning = true;
+        yield return new WaitForSecondsRealtime(respawnDelay);
+        AdventureSaveSystem save = AdventureSaveSystem.Instance;
+        if (save == null || !save.Current.hasPlayerPosition)
+        {
+            respawning = false;
+            yield break;
+        }
+
+        string checkpointScene = save.Current.lastScene;
+        if (!string.IsNullOrWhiteSpace(checkpointScene) &&
+            checkpointScene != SceneManager.GetActiveScene().name)
+        {
+            SceneManager.LoadScene(checkpointScene, LoadSceneMode.Single);
+            yield break; // The replacement player instance restores itself in Start().
+        }
+
+        RestorePosition(save.GetSavedPosition());
+        if (health != null) health.RestoreFull();
+        if (movement != null) movement.ResetMotion();
+        respawning = false;
+    }
+
+    private void RestorePosition(Vector3 position)
+    {
+        if (!IsFinite(position.x) || !IsFinite(position.y) || !IsFinite(position.z))
+        {
+            Debug.LogError("Saved player position is invalid; keeping the scene spawn point.", this);
+            return;
+        }
+
+        bool wasEnabled = characterController != null && characterController.enabled;
+        if (wasEnabled) characterController.enabled = false;
+        transform.position = position;
+        if (wasEnabled) characterController.enabled = true;
+        if (movement != null) movement.ResetMotion();
+    }
+
+    private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) CaptureCurrentPosition();
+    }
+
+    private void OnApplicationQuit() => CaptureCurrentPosition();
+
+    private void CaptureCurrentPosition()
+    {
+        if (health != null && !health.IsAlive) return;
+        AdventureSaveSystem save = AdventureSaveSystem.Instance;
+        if (save == null) return;
+        save.CapturePlayer(transform, SceneManager.GetActiveScene().name);
+        save.Save();
+    }
+
+    private void OnDisable()
+    {
+        if (health != null) health.Died -= HandleDeath;
+    }
+}
