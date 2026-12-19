@@ -31,7 +31,7 @@ These are transparent gates, not a hidden morality score. A production UI must e
 
 ## Scene wiring required
 1. Put one `AdventureSaveSystem` and one `CampaignDirector` on the persistent bootstrap object.
-2. Subscribe HUD/journal/dialogue presentation to `MissionChanged`, `ObjectiveCompleted`, `MissionReadyToAdvance`, `ChoiceRequested`, `ChoiceResolved`, `RadioRequested` and `EndingResolved`.
+2. Subscribe HUD/journal/dialogue presentation to `MissionChanged`, `ObjectiveCompleted`, `MissionReadyToAdvance`, `ChoiceRequested`, `ChoiceResolved`, `RadioRequested`, `DialogueRequested` and `EndingResolved`.
 3. Place `CampaignObjectiveInteractable` on objective props and set its stable objective ID exactly as listed in CampaignContent.
 4. Place `CampaignChoiceInteractable` at choice locations; UI must call `ResolveChoice(choiceId, true/false)` after explicit player confirmation.
 5. Place `CampaignRadioBeat` on trigger volumes; configure collider as trigger and use the Player tag.
