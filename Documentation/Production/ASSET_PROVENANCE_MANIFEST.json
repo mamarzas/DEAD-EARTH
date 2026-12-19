@@ -13,11 +13,17 @@
       "generator": "Magnific Auto",
       "resolution": "1024x1024",
       "creationIdentifier": "w45CpGv7EI",
-      "sourceUrl": "https://pikaso.cdnpk.net/private/production/6427814560/render.png?token=exp=1798070400~hmac=bf77a914b85103fe7304cda8d6b639882a9844fc21d59c631903b938ba49c15a",
-      "pbrMaps": ["basecolor", "normal", "roughness", "metalness"],
+      "pbrMaps": [
+        "basecolor",
+        "normal",
+        "roughness",
+        "metalness"
+      ],
       "pbrStatus": "not-generated-plan-gated",
       "unityImportStatus": "not-imported",
-      "licenseReview": "verify provider terms before redistribution"
+      "licenseReview": "verify provider terms before redistribution",
+      "libraryId": 2601139,
+      "libraryUrl": "https://www.magnific.com/app/library/elements/2601139"
     },
     {
       "id": "MAT-FADED-CORDURA-SOURCE-001",
@@ -27,11 +33,17 @@
       "generator": "Magnific Auto",
       "resolution": "1024x1024",
       "creationIdentifier": "LwutcDvswO",
-      "sourceUrl": "https://pikaso.cdnpk.net/private/production/6427817256/render.png?token=exp=1798070400~hmac=6900a2140442a9a96fae9ccf1e0dada9f463550f36d2c47103450b46dfb40a94",
-      "pbrMaps": ["basecolor", "normal", "roughness", "metalness"],
+      "pbrMaps": [
+        "basecolor",
+        "normal",
+        "roughness",
+        "metalness"
+      ],
       "pbrStatus": "not-generated-plan-gated",
       "unityImportStatus": "not-imported",
-      "licenseReview": "verify provider terms before redistribution"
+      "licenseReview": "verify provider terms before redistribution",
+      "libraryId": 2601140,
+      "libraryUrl": "https://www.magnific.com/app/library/elements/2601140"
     },
     {
       "id": "ENM-BT-SCOUT-001",
