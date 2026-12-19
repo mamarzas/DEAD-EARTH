@@ -54,14 +54,14 @@ namespace DeadEarth.Input
 #else
             desktopSprintHeld = desktopFireHeld = desktopAimHeld = false;
 #endif
-            if (Application.isMobilePlatform || Input.touchCount > 0) ReadTouches();
+            if (Application.isMobilePlatform || UnityEngine.Input.touchCount > 0) ReadTouches();
         }
 
         private void ReadTouches()
         {
-            for (int i = 0; i < Input.touchCount; i++)
+            for (int i = 0; i < UnityEngine.Input.touchCount; i++)
             {
-                Touch touch = Input.GetTouch(i);
+                Touch touch = UnityEngine.Input.GetTouch(i);
                 if (touch.phase == TouchPhase.Began)
                 {
                     if (!uiOwnsMove && moveFinger == -1 &&
@@ -117,6 +117,7 @@ namespace DeadEarth.Input
         {
             Move = Vector2.zero;
             LookDelta = Vector2.zero;
+            uiOwnsMove = uiOwnsLook = false;
             uiSprintHeld = uiFireHeld = uiAimHeld = false;
             desktopSprintHeld = desktopFireHeld = desktopAimHeld = false;
             InteractPressed = JumpPressed = ReloadPressed = false;
