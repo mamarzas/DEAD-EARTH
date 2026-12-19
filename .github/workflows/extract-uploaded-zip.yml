@@ -1,6 +1,7 @@
 name: Extract uploaded project ZIP
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
@@ -19,7 +20,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Extract ZIP into a folder
+      - name: Validate and extract ZIP safely
         shell: bash
         run: |
           python3 - <<'PY'
@@ -50,23 +51,23 @@ jobs:
               raise SystemExit("Archive extracted no files.")
           PY
 
-      - name: Commit extracted folder and open pull request
+      - name: Commit extracted files on a review branch
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -b import/unzipped-source-archive
+          git checkout -B import/unzipped-source-archive
           git add IMPORT_EXTRACTED
           if git diff --cached --quiet; then
             echo "No extracted files to commit."
             exit 0
           fi
-          git commit -m "Extract uploaded season-one ZIP into folder"
-          git push --force-with-lease origin import/unzipped-source-archive
+          git commit -m "Extract uploaded project ZIP for review"
+          git push --force origin import/unzipped-source-archive
           if ! gh pr list --head import/unzipped-source-archive --base main --json number --jq '.[0].number' | grep -q .; then
             gh pr create --base main --head import/unzipped-source-archive \
-              --title "Extract uploaded season-one ZIP" \
-              --body "Adds the full contents of the uploaded 22 MB ZIP under IMPORT_EXTRACTED/, preserving its internal folder structure. This is the extraction-only first step; no project files are moved into their final locations yet."
+              --title "Extract uploaded project ZIP for review" \
+              --body "Extracts the uploaded ZIP under IMPORT_EXTRACTED/ without overwriting the existing Unity project. Review the archive structure and file count before moving assets into final project locations."
           fi
