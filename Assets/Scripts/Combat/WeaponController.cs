@@ -51,6 +51,7 @@ namespace DeadEarth.Combat
 
         private void Awake()
         {
+            reserveAmmo = Mathf.Clamp(reserveAmmo, 0, 9999);
             if (!aimCamera) aimCamera = Camera.main;
             if (weapon) magazineAmmo = weapon.MagazineSize;
             if (recoilPivot) recoilBaseRotation = recoilPivot.localRotation;
@@ -104,7 +105,7 @@ namespace DeadEarth.Combat
         public bool AddReserveAmmo(int amount)
         {
             if (amount <= 0) return false;
-            reserveAmmo = Mathf.Min(9999, reserveAmmo + amount);
+            reserveAmmo = Mathf.Min(9999, reserveAmmo + Mathf.Min(amount, 9999));
             PublishAmmo();
             return true;
         }
