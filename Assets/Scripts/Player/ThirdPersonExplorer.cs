@@ -12,10 +12,14 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     [SerializeField, Min(0f)] float turnSpeed = 12f;
     [SerializeField, Min(0.1f)] float gravity = 20f;
     [SerializeField, Min(0f)] float jumpHeight = 1.15f;
+    [SerializeField, Min(0f)] float jumpBufferSeconds = 0.15f;
+    [SerializeField, Min(0f)] float coyoteTimeSeconds = 0.12f;
     [SerializeField] Transform cameraTransform;
 
     private CharacterController controller;
     private float verticalSpeed;
+    private float jumpBufferRemaining;
+    private float coyoteTimeRemaining;
     private Vector3 planarVelocity;
     public Vector2 MoveInput { get; private set; }
 
@@ -38,7 +42,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         right.Normalize();
 
         Vector3 inputDirection = Vector3.ClampMagnitude(forward * MoveInput.y + right * MoveInput.x, 1f);
-        bool sprinting = mobile && mobile.SprintHeld;
+        bool sprinting = mobile ? mobile.SprintHeld : ReadLegacySprint();
         Vector3 desiredVelocity = inputDirection * moveSpeed * (sprinting ? sprintMultiplier : 1f);
         float rate = inputDirection.sqrMagnitude > 0.001f ? acceleration : deceleration;
         planarVelocity = Vector3.MoveTowards(planarVelocity, desiredVelocity, rate * Time.deltaTime);
@@ -50,14 +54,26 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
                 1f - Mathf.Exp(-turnSpeed * Time.deltaTime));
         }
 
-        bool jumpPressed = mobile && mobile.ConsumeJump();
-        if (controller.isGrounded)
+        bool jumpPressed = mobile ? mobile.ConsumeJump() : ReadLegacyJump();
+        jumpBufferRemaining = jumpPressed ? jumpBufferSeconds :
+            Mathf.Max(0f, jumpBufferRemaining - Time.deltaTime);
+        coyoteTimeRemaining = controller.isGrounded ? coyoteTimeSeconds :
+            Mathf.Max(0f, coyoteTimeRemaining - Time.deltaTime);
+
+        if (jumpBufferRemaining > 0f && coyoteTimeRemaining > 0f)
         {
-            if (verticalSpeed < 0f) verticalSpeed = -2f;
-            if (jumpPressed)
-                verticalSpeed = Mathf.Sqrt(2f * gravity * jumpHeight);
+            verticalSpeed = Mathf.Sqrt(2f * gravity * jumpHeight);
+            jumpBufferRemaining = 0f;
+            coyoteTimeRemaining = 0f;
         }
-        else verticalSpeed -= gravity * Time.deltaTime;
+        else if (controller.isGrounded && verticalSpeed < 0f)
+        {
+            verticalSpeed = -2f;
+        }
+        else
+        {
+            verticalSpeed -= gravity * Time.deltaTime;
+        }
 
         controller.Move((planarVelocity + Vector3.up * verticalSpeed) * Time.deltaTime);
     }
@@ -65,11 +81,39 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     private Vector2 ReadLegacyInput()
     {
 #if UNITY_EDITOR || UNITY_STANDALONE
-        Vector2 keys = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
-        if (keys.sqrMagnitude > 0.01f) return Vector2.ClampMagnitude(keys, 1f);
-#endif
+        return Vector2.ClampMagnitude(new Vector2(Input.GetAxisRaw("Horizontal"),
+            Input.GetAxisRaw("Vertical")), 1f);
+#else
         return Vector2.zero;
+#endif
+    }
+
+    private bool ReadLegacySprint()
+    {
+#if UNITY_EDITOR || UNITY_STANDALONE
+        return Input.GetKey(KeyCode.LeftShift);
+#else
+        return false;
+#endif
+    }
+
+    private bool ReadLegacyJump()
+    {
+#if UNITY_EDITOR || UNITY_STANDALONE
+        return Input.GetKeyDown(KeyCode.Space);
+#else
+        return false;
+#endif
     }
 
     public void SetCamera(Transform value) => cameraTransform = value;
+
+    public void ResetMotion()
+    {
+        planarVelocity = Vector3.zero;
+        verticalSpeed = -2f;
+        jumpBufferRemaining = 0f;
+        coyoteTimeRemaining = 0f;
+        MoveInput = Vector2.zero;
+    }
 }
