@@ -54,6 +54,10 @@ save = read_source("Assets/Scripts/Save/AdventureSaveSystem.cs")
 health = read_source("Assets/Scripts/Combat/HealthComponent.cs")
 damage = read_source("Assets/Scripts/Combat/DamageInfo.cs")
 settings = read_source("Assets/Scripts/Settings/GameSettings.cs")
+movement = read_source("Assets/Scripts/Player/ThirdPersonExplorer.cs")
+checkpoint = read_source("Assets/Scripts/Save/PlayerCheckpointController.cs")
+checkpoint_interaction = read_source("Assets/Scripts/Save/CheckpointInteractable.cs")
+campaign = read_source("Assets/Scripts/Story/CampaignDirector.cs")
 
 if content:
     missions = len(re.findall(r"new CampaignMission\(", content))
@@ -68,6 +72,8 @@ if save:
         "CurrentSchemaVersion = 2" in save,
         "Campaign save schema v2 contract changed; review migration before updating this gate.",
     )
+    require("hasPlayerPosition" in save and "checkpointId" in save,
+            "Save data must preserve player position validity and active checkpoint identity.")
 
 # Guard against regressions in the defensive runtime fixes. These are source
 # contracts, not substitutes for compiling or exercising the C# in Unity.
@@ -85,6 +91,28 @@ if settings:
             "GameSettings must sanitize loaded and saved preferences.")
     require("Saved settings were invalid" in settings,
             "GameSettings must recover safely from corrupt local preferences.")
+
+if movement:
+    require("jumpBufferRemaining" in movement and "coyoteTimeRemaining" in movement,
+            "Player movement must buffer jumps and support a short coyote-time window.")
+    require("public void ResetMotion()" in movement,
+            "Player movement must expose a deterministic reset for checkpoint respawn.")
+
+if checkpoint:
+    require("HealthComponent" in checkpoint and "RespawnRoutine" in checkpoint,
+            "Player checkpoint controller must restore health and recover after death.")
+    require("CaptureCurrentPosition" in checkpoint,
+            "Player checkpoint controller must save position on app background/quit.")
+
+if checkpoint_interaction:
+    require("IInteractable" in checkpoint_interaction and "checkpointId" in checkpoint_interaction,
+            "Checkpoint interaction must use a stable ID and the common interaction contract.")
+
+if campaign:
+    require("bool changingMission" in campaign,
+            "Re-entering the current mission must preserve completed objectives.")
+    require("IsChoiceAvailable(choiceId)" in campaign,
+            "Campaign choices must be restricted to their authored mission.")
 
 if errors:
     print("DEAD-EARTH repository validation FAILED:")
