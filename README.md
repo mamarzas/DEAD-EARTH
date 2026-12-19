@@ -16,8 +16,9 @@ This branch layers a modular combat prototype over the existing exploration, sto
 - Local JSON save foundation with backup/rollback behavior.
 - App flow state/controller and chapter navigation.
 - Data-driven quest/objective model and journal progress.
-- Data-driven dialogue sequence/player.
-- Non-combat inventory model.
+- Branching, data-driven dialogue nodes and runner.
+- Persistent Echo Trace discovery interactions for environmental storytelling.
+- Data-driven inventory service with bounded, atomic stack additions.
 - Data-driven weapon definitions and hitscan weapon controller.
 - Health/damage contracts with damage/heal/death events.
 - Basic enemy NavMesh patrol, field-of-view/line-of-sight detection, investigation and attack loop.
