@@ -73,7 +73,7 @@ if save:
         "Campaign save schema v2 contract changed; review migration before updating this gate.",
     )
     require("hasPlayerPosition" in save and "checkpointId" in save and
-            "checkpointPosition" in save and "checkpointScene" in save,
+            "checkpointPosition" in save and "checkpointScene" in save and "hasCheckpoint" in save,
             "Save data must preserve resume position and independent checkpoint snapshots.")
 
 # Guard against regressions in the defensive runtime fixes. These are source
@@ -114,6 +114,8 @@ if campaign:
             "Re-entering the current mission must preserve completed objectives.")
     require("IsChoiceAvailable(choiceId)" in campaign,
             "Campaign choices must be restricted to their authored mission.")
+    require("GameFlowController.Instance.LoadChapter(nextScene)" in campaign,
+            "Chapter scene transitions must go through the app flow controller.")
 
 if errors:
     print("DEAD-EARTH repository validation FAILED:")
