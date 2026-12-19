@@ -10,25 +10,46 @@ namespace DeadEarth.Combat
         [SerializeField] private string weaponId = "weapon_rifle";
         [SerializeField] private FireMode fireMode = FireMode.Automatic;
         [SerializeField, Min(1f)] private float damage = 24f;
-        [SerializeField, Min(1f)] private float roundsPerMinute = 600f;
+        [SerializeField, Range(60f, 1200f)] private float roundsPerMinute = 600f;
         [SerializeField, Min(1f)] private float range = 120f;
         [SerializeField, Min(1)] private int magazineSize = 30;
         [SerializeField, Min(0f)] private float reloadSeconds = 1.8f;
+
+        [Header("Accuracy")]
         [SerializeField, Range(0f, 12f)] private float hipSpreadDegrees = 2.2f;
         [SerializeField, Range(0f, 8f)] private float aimSpreadDegrees = 0.45f;
+        [SerializeField, Range(0f, 3f)] private float spreadBloomPerShot = 0.18f;
+        [SerializeField, Range(0f, 6f)] private float maximumSpreadBloom = 1.25f;
+        [SerializeField, Min(0.03f)] private float spreadRecoverySeconds = 0.42f;
+
+        [Header("Recoil")]
         [SerializeField, Min(0f)] private float recoilDegrees = 0.8f;
+        [SerializeField, Range(0f, 15f)] private float maximumRecoil = 5f;
         [SerializeField] private LayerMask hitMask = ~0;
 
         public string Id => weaponId;
         public FireMode Mode => fireMode;
         public float Damage => damage;
-        public float SecondsPerShot => 60f / roundsPerMinute;
+        public float SecondsPerShot => 60f / Mathf.Max(60f, roundsPerMinute);
         public float Range => range;
         public int MagazineSize => magazineSize;
         public float ReloadSeconds => reloadSeconds;
         public float HipSpread => hipSpreadDegrees;
         public float AimSpread => aimSpreadDegrees;
+        public float SpreadBloomPerShot => spreadBloomPerShot;
+        public float MaximumSpreadBloom => maximumSpreadBloom;
+        public float SpreadRecoverySeconds => spreadRecoverySeconds;
         public float Recoil => recoilDegrees;
+        public float MaximumRecoil => maximumRecoil;
         public LayerMask HitMask => hitMask;
+
+        private void OnValidate()
+        {
+            roundsPerMinute = Mathf.Clamp(roundsPerMinute, 60f, 1200f);
+            magazineSize = Mathf.Max(1, magazineSize);
+            reloadSeconds = Mathf.Max(0f, reloadSeconds);
+            aimSpreadDegrees = Mathf.Min(aimSpreadDegrees, hipSpreadDegrees);
+            maximumRecoil = Mathf.Max(recoilDegrees, maximumRecoil);
+        }
     }
 }
