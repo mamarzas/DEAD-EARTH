@@ -1,25 +1,30 @@
-# DEAD EARTH — Exploration Adventure Foundation
+# DEAD-EARTH
 
-Unity-based offline third-person cinematic exploration project.
+A single-player offline third-person cinematic exploration and survival-adventure prototype for Android.
 
-## Included foundation
-- Third-person CharacterController movement
-- Orbit follow camera with touch/mouse look
-- World interaction interface
-- JSON save/load
-- Android profiling checklist
+## Current direction
+The game focuses on exploration, environmental puzzles, helping survivors, repairing locations, collecting records, narrative choices and chapter-based storytelling. It intentionally does not implement weapon, shooting or armed-combat mechanics.
 
-This foundation intentionally focuses on exploration, story, and non-combat gameplay.
+## Current branch
+`feature/exploration-adventure-foundation`
 
-## Setup
-1. Open a Unity 6 LTS 3D project.
-2. Copy this repository's Assets folder into the project.
-3. Create a Player GameObject with CharacterController and ThirdPersonExplorer.
-4. Add OrbitCamera to the Main Camera and assign the Player as target.
-5. Add AdventureSaveSystem to a persistent scene object.
+## Implemented code foundation
+- Third-person explorer movement and orbit camera.
+- Contextual interaction interface/probe.
+- Local JSON save foundation.
+- App flow state/controller and first-launch boot sequence.
+- Offline local settings model.
+- Data-driven quest/objective model and journal progress.
+- Data-driven dialogue sequence/player.
+- Non-combat inventory model.
+- Inspector-wirable menu actions.
 
-Desktop movement uses Horizontal/Vertical axes; touch movement uses the lower-left screen region. Right mouse drag or right-side touch rotates the camera.
+## Important status
+This repository contains runtime scripts and production documentation, not a finished playable game. Unity scenes, prefabs, art, animation, audio, localization assets, Android configuration, builds and physical-device QA still need to be created and validated in Unity Editor.
 
-## Status
-This is a code foundation, not a finished game build. Scene wiring, art, animation, audio, narrative content, testing, and Android packaging remain.
-See Documentation/ROADMAP.md and Documentation/ANDROID.md.
+See:
+- [Product experience](Documentation/PRODUCT_EXPERIENCE.md)
+- [Screen flow](Documentation/SCREEN_FLOW.md)
+- [Implementation plan](Documentation/IMPLEMENTATION_PLAN.md)
+- [Android checklist](Documentation/ANDROID_RELEASE_CHECKLIST.md)
+- [Android notes](Documentation/ANDROID.md)
