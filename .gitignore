@@ -13,3 +13,13 @@
 *.user
 .DS_Store
 Thumbs.db
+node_modules/
+dist/
+__pycache__/
+*.keystore
+*.jks
+*.apk
+*.aab
+FieldPlayer/public/game/
+FieldPlayer/public/downloads/
+FieldPlayer/proofs/

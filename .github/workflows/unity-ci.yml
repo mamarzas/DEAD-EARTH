@@ -25,7 +25,20 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate Unity bootstrap and campaign contracts
-        run: python scripts/validate_repo.py
+        run: |
+          python scripts/validate_repo.py
+          python scripts/inventory.py --check
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build and test field player
+        run: |
+          python scripts/export_player.py
+          cd FieldPlayer
+          npm ci
+          npx tsc --noEmit
+          node --import tsx --test tests/field.test.mjs
+          npm run build
       - name: Check whitespace errors
         run: git diff --check
 
@@ -78,6 +91,7 @@ jobs:
           projectPath: .
           unityVersion: 6000.7.1f1
           targetPlatform: Android
+          buildMethod: DeadEarth.Editor.FieldBuild.Development
           buildsPath: build
           buildName: DEAD-EARTH-Android
       - name: Upload Android build
