@@ -45,9 +45,6 @@ namespace DeadEarth.Combat
         public void RestoreFull()
         {
             CurrentHealth = maximumHealth;
-            Damaged = null;
-            Died = null;
-            Healed = null;
         }
     }
 }
