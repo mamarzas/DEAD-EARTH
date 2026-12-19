@@ -41,6 +41,10 @@ namespace DeadEarth.Combat
         private bool windingUp;
         private Vector3 lastKnownPosition;
 
+        private void OnEnable() => CombatNoiseBus.NoiseEmitted += OnNoiseEmitted;
+
+        private void OnDisable() => CombatNoiseBus.NoiseEmitted -= OnNoiseEmitted;
+
         private void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
@@ -48,6 +52,34 @@ namespace DeadEarth.Combat
             health.Died += OnDeath;
             if (tracer) tracer.enabled = false;
             if (patrolPoints != null && patrolPoints.Length > 0) SetPatrolDestination();
+        }
+
+        private void OnNoiseEmitted(Vector3 position, float audibleRadius, GameObject source)
+        {
+            if (state == BrainState.Dead || (source && (source == gameObject || source.transform.IsChildOf(transform))))
+                return;
+            if (state == BrainState.Engage && target && CanSeeTarget()) return;
+            if (!agent || !agent.enabled || !agent.isOnNavMesh) return;
+
+            Vector3 origin = transform.position + Vector3.up * eyeHeight;
+            float distance = Vector3.Distance(origin, position);
+            float effectiveRadius = audibleRadius;
+            Vector3 direction = position - origin;
+            if (distance > 0.01f && Physics.Raycast(origin, direction.normalized, out RaycastHit obstruction,
+                distance, lineOfSightMask, QueryTriggerInteraction.Ignore))
+            {
+                bool sourceHit = source && (obstruction.transform == source.transform ||
+                    obstruction.transform.IsChildOf(source.transform));
+                if (!sourceHit) effectiveRadius *= 0.55f;
+            }
+            if (distance > effectiveRadius) return;
+
+            lastKnownPosition = position;
+            lastSeenTime = Time.time;
+            state = BrainState.Investigate;
+            CancelWindup();
+            agent.isStopped = false;
+            agent.SetDestination(lastKnownPosition);
         }
 
         private void Update()
