@@ -1,0 +1,80 @@
+name: Unity CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unity-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository-audit:
+    name: Repository invariants
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Unity bootstrap and campaign contracts
+        run: python scripts/validate_repo.py
+      - name: Check whitespace errors
+        run: git diff --check
+
+  unity-validation:
+    name: Unity EditMode / PlayMode and Android build
+    runs-on: ubuntu-latest
+    needs: repository-audit
+    env:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Explain skipped Unity validation
+        if: ${{ env.UNITY_LICENSE == '' }}
+        run: |
+          echo "::notice::Unity tests/build are not run because UNITY_LICENSE is not configured."
+          echo "Add the Unity license as a repository Actions secret to enable licensed validation."
+      - name: Run EditMode and PlayMode tests
+        if: ${{ env.UNITY_LICENSE != '' }}
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: 6000.7.1f1
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          testMode: all
+      - name: Build Android development player
+        if: ${{ env.UNITY_LICENSE != '' && hashFiles('Assets/Scenes/Chapter01.unity') != '' }}
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: 6000.7.1f1
+          targetPlatform: Android
+          buildsPath: build
+          buildName: DEAD-EARTH-Android
+      - name: Upload Android build
+        if: ${{ success() && env.UNITY_LICENSE != '' && hashFiles('Assets/Scenes/Chapter01.unity') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEAD-EARTH-Android-development
+          path: build
+          if-no-files-found: error
+          retention-days: 7
