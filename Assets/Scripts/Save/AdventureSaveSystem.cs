@@ -9,6 +9,19 @@ public sealed class AdventureSaveData
     public string lastScene = "Island";
     public float[] playerPosition = new float[3];
     public int storyChapter;
+    public int campaignChapter = 1;
+    public string campaignMissionId = "01-01";
+    public string[] campaignObjectiveIds = Array.Empty<string>();
+    public string[] campaignChoiceIds = Array.Empty<string>();
+    public string[] campaignRadioBeatIds = Array.Empty<string>();
+    public int campaignEvidenceScore;
+    public int campaignSquadTrust;
+    public int campaignSurvivorsSaved;
+    public bool campaignShadowRescued;
+    public bool campaignStealthEvidence;
+    public bool campaignEldraskiAlive = true;
+    public int campaignCypherTrust;
+    public string campaignEnding = string.Empty;
     public string[] completedQuestIds = Array.Empty<string>();
     public string[] discoveredTraceIds = Array.Empty<string>();
     public long savedAtUtcTicks;
@@ -16,7 +29,7 @@ public sealed class AdventureSaveData
 
 public sealed class AdventureSaveSystem : MonoBehaviour
 {
-    const int CurrentSchemaVersion = 1;
+    const int CurrentSchemaVersion = 2;
     const string FileName = "adventure-save.json";
     const string BackupSuffix = ".bak";
     public static AdventureSaveSystem Instance { get; private set; }
@@ -130,6 +143,12 @@ public sealed class AdventureSaveSystem : MonoBehaviour
             if (loaded.playerPosition == null || loaded.playerPosition.Length != 3)
                 loaded.playerPosition = new float[3];
             if (loaded.completedQuestIds == null) loaded.completedQuestIds = Array.Empty<string>();
+            if (loaded.campaignChapter < 1) loaded.campaignChapter = Mathf.Max(1, loaded.storyChapter);
+            if (string.IsNullOrEmpty(loaded.campaignMissionId)) loaded.campaignMissionId = "01-01";
+            if (loaded.campaignObjectiveIds == null) loaded.campaignObjectiveIds = Array.Empty<string>();
+            if (loaded.campaignChoiceIds == null) loaded.campaignChoiceIds = Array.Empty<string>();
+            if (loaded.campaignRadioBeatIds == null) loaded.campaignRadioBeatIds = Array.Empty<string>();
+            if (loaded.campaignEnding == null) loaded.campaignEnding = string.Empty;
             if (loaded.discoveredTraceIds == null) loaded.discoveredTraceIds = Array.Empty<string>();
             if (string.IsNullOrWhiteSpace(loaded.lastScene)) loaded.lastScene = "Island";
             Current = loaded;
