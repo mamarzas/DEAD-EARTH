@@ -93,7 +93,7 @@ namespace DeadEarth.Settings
         {
             mutation?.Invoke();
             ApplyRuntimeSettings();
-            Save();
+            ScheduleSave();
             Changed?.Invoke(Current);
         }
 
@@ -129,8 +129,15 @@ namespace DeadEarth.Settings
             audioMixer.SetFloat(parameter, db);
         }
 
+        private void ScheduleSave()
+        {
+            CancelInvoke(nameof(Save));
+            Invoke(nameof(Save), 0.35f);
+        }
+
         public void Save()
         {
+            CancelInvoke(nameof(Save));
             string temp = SavePath + ".tmp", backup = SavePath + BackupSuffix;
             try
             {
