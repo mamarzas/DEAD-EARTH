@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using DeadEarth.App;
 
 namespace DeadEarth.Story
 {
@@ -63,7 +64,12 @@ namespace DeadEarth.Story
                 d.checkpointPosition = new float[3];
             }
             d.lastScene=nextScene;
-            AdventureSaveSystem.SaveCurrent(); CurrentMission=mission; MissionChanged?.Invoke(mission);
+            AdventureSaveSystem.SaveCurrent();
+            CurrentMission=mission;
+            MissionChanged?.Invoke(mission);
+            // GameFlowController remains the single owner of scene transitions.
+            if (changingScene && GameFlowController.Instance != null)
+                GameFlowController.Instance.LoadChapter(nextScene);
         }
 
         public bool CompleteObjective(string objectiveId)
