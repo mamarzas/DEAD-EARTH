@@ -35,6 +35,8 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         string scene = SceneManager.GetActiveScene().name;
         if (save.Current.hasPlayerPosition && save.Current.lastScene == scene)
             RestorePosition(save.GetSavedPosition());
+        else if (save.Current.hasCheckpoint && save.Current.checkpointScene == scene)
+            RestorePosition(save.GetCheckpointPosition());
         else if (!save.Current.hasPlayerPosition)
         {
             save.CapturePlayer(transform, scene);
@@ -52,21 +54,30 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         respawning = true;
         yield return new WaitForSecondsRealtime(respawnDelay);
         AdventureSaveSystem save = AdventureSaveSystem.Instance;
-        if (save == null || !save.Current.hasPlayerPosition)
+        if (save == null)
         {
             respawning = false;
             yield break;
         }
 
-        string checkpointScene = save.Current.lastScene;
-        if (!string.IsNullOrWhiteSpace(checkpointScene) &&
-            checkpointScene != SceneManager.GetActiveScene().name)
+        bool useCheckpoint = save.Current.hasCheckpoint;
+        string destinationScene = useCheckpoint ? save.Current.checkpointScene : save.Current.lastScene;
+        Vector3 destination = useCheckpoint ? save.GetCheckpointPosition() : save.GetSavedPosition();
+        bool hasDestination = useCheckpoint || save.Current.hasPlayerPosition;
+        if (!hasDestination)
         {
-            SceneManager.LoadScene(checkpointScene, LoadSceneMode.Single);
+            respawning = false;
+            yield break;
+        }
+
+        if (!string.IsNullOrWhiteSpace(destinationScene) &&
+            destinationScene != SceneManager.GetActiveScene().name)
+        {
+            SceneManager.LoadScene(destinationScene, LoadSceneMode.Single);
             yield break; // The replacement player instance restores itself in Start().
         }
 
-        RestorePosition(save.GetSavedPosition());
+        RestorePosition(destination);
         if (health != null) health.RestoreFull();
         if (movement != null) movement.ResetMotion();
         respawning = false;
