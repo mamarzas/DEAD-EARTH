@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace DeadEarth.Story
 {
@@ -21,8 +22,13 @@ namespace DeadEarth.Story
         private void Awake()
         {
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
-            Instance = this; DontDestroyOnLoad(gameObject); EnsureState(); ResolveCurrentMission();
+            Instance = this; DontDestroyOnLoad(gameObject); EnsureState();
+            SceneManager.sceneLoaded += HandleSceneLoaded;
         }
+
+        private void Start() { EnsureState(); ResolveCurrentMission(); }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode) { ResolveCurrentMission(); }
 
         public void StartCampaign()
         {
@@ -184,6 +190,6 @@ namespace DeadEarth.Story
         { if(values==null) return false; for(int i=0;i<values.Length;i++) if(values[i]==value) return true; return false; }
         private static string[] Append(string[] values,string value)
         { values=values??Array.Empty<string>(); string[] next=new string[values.Length+1]; Array.Copy(values,next,values.Length); next[next.Length-1]=value; return next; }
-        private void OnDestroy() { if(Instance==this) Instance=null; }
+        private void OnDestroy() { if(Instance==this) { SceneManager.sceneLoaded -= HandleSceneLoaded; Instance=null; } }
     }
 }
