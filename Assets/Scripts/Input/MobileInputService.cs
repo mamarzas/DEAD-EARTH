@@ -11,6 +11,9 @@ namespace DeadEarth.Input
         public bool SprintHeld { get; private set; }
         public bool InteractPressed { get; private set; }
         public bool JumpPressed { get; private set; }
+        public bool FireHeld { get; private set; }
+        public bool AimHeld { get; private set; }
+        public bool ReloadPressed { get; private set; }
 
         private void Awake()
         {
@@ -25,6 +28,9 @@ namespace DeadEarth.Input
             SprintHeld = UnityEngine.Input.GetKey(KeyCode.LeftShift);
             if (UnityEngine.Input.GetKeyDown(KeyCode.E)) InteractPressed = true;
             if (UnityEngine.Input.GetKeyDown(KeyCode.Space)) JumpPressed = true;
+            FireHeld = UnityEngine.Input.GetMouseButton(0);
+            AimHeld = UnityEngine.Input.GetMouseButton(1);
+            if (UnityEngine.Input.GetKeyDown(KeyCode.R)) ReloadPressed = true;
             if (UnityEngine.Input.GetMouseButton(1))
                 LookDelta += new Vector2(UnityEngine.Input.GetAxis("Mouse X"), UnityEngine.Input.GetAxis("Mouse Y"));
 #endif
@@ -33,6 +39,10 @@ namespace DeadEarth.Input
         public void SetMove(Vector2 value) { Move = Vector2.ClampMagnitude(value, 1f); }
         public void AddLookDelta(Vector2 value) { LookDelta += value; }
         public void SetSprint(bool held) { SprintHeld = held; }
+        public void SetFire(bool held) { FireHeld = held; }
+        public void SetAim(bool held) { AimHeld = held; }
+        public void PressReload() { ReloadPressed = true; }
+        public bool ConsumeReload() { bool value = ReloadPressed; ReloadPressed = false; return value; }
         public void PressInteract() { InteractPressed = true; }
         public void PressJump() { JumpPressed = true; }
 
@@ -44,6 +54,7 @@ namespace DeadEarth.Input
         {
             Move = Vector2.zero; LookDelta = Vector2.zero;
             SprintHeld = false; InteractPressed = false; JumpPressed = false;
+            FireHeld = false; AimHeld = false; ReloadPressed = false;
         }
 
         private void OnDestroy()
