@@ -4,66 +4,70 @@ using DeadEarth.Input;
 [RequireComponent(typeof(CharacterController))]
 public sealed class ThirdPersonExplorer : MonoBehaviour
 {
-    [SerializeField] float moveSpeed = 4.2f;
-    [SerializeField] float sprintMultiplier = 1.5f;
-    [SerializeField] float turnSpeed = 12f;
-    [SerializeField] float gravity = -20f;
+    [Header("Movement")]
+    [SerializeField, Min(0f)] float moveSpeed = 4.2f;
+    [SerializeField, Min(1f)] float sprintMultiplier = 1.5f;
+    [SerializeField, Min(0.1f)] float acceleration = 18f;
+    [SerializeField, Min(0.1f)] float deceleration = 24f;
+    [SerializeField, Min(0f)] float turnSpeed = 12f;
+    [SerializeField, Min(0.1f)] float gravity = 20f;
+    [SerializeField, Min(0f)] float jumpHeight = 1.15f;
     [SerializeField] Transform cameraTransform;
-    [SerializeField, Range(0.1f, 0.8f)] float touchZoneWidth = 0.42f;
-    [SerializeField, Range(20f, 180f)] float joystickRadius = 95f;
 
-    CharacterController controller;
-    float verticalSpeed;
-    int moveFinger = -1;
-    Vector2 touchMove;
+    private CharacterController controller;
+    private float verticalSpeed;
+    private Vector3 planarVelocity;
     public Vector2 MoveInput { get; private set; }
 
-    void Awake()
+    private void Awake()
     {
         controller = GetComponent<CharacterController>();
         if (!cameraTransform && Camera.main) cameraTransform = Camera.main.transform;
     }
 
-    void Update()
+    private void Update()
     {
         MobileInputService mobile = MobileInputService.Instance;
         MoveInput = mobile ? mobile.Move : ReadLegacyInput();
+
         Vector3 forward = cameraTransform ? cameraTransform.forward : transform.forward;
         Vector3 right = cameraTransform ? cameraTransform.right : transform.right;
-        forward.y = right.y = 0f;
-        forward.Normalize(); right.Normalize();
-        Vector3 planar = Vector3.ClampMagnitude(forward * MoveInput.y + right * MoveInput.x, 1f);
+        forward.y = 0f;
+        right.y = 0f;
+        forward.Normalize();
+        right.Normalize();
 
-        if (planar.sqrMagnitude > 0.001f)
+        Vector3 inputDirection = Vector3.ClampMagnitude(forward * MoveInput.y + right * MoveInput.x, 1f);
+        bool sprinting = mobile && mobile.SprintHeld;
+        Vector3 desiredVelocity = inputDirection * moveSpeed * (sprinting ? sprintMultiplier : 1f);
+        float rate = inputDirection.sqrMagnitude > 0.001f ? acceleration : deceleration;
+        planarVelocity = Vector3.MoveTowards(planarVelocity, desiredVelocity, rate * Time.deltaTime);
+
+        if (inputDirection.sqrMagnitude > 0.001f)
         {
-            Quaternion wanted = Quaternion.LookRotation(planar, Vector3.up);
-            transform.rotation = Quaternion.Slerp(transform.rotation, wanted, turnSpeed * Time.deltaTime);
+            Quaternion wanted = Quaternion.LookRotation(inputDirection, Vector3.up);
+            transform.rotation = Quaternion.Slerp(transform.rotation, wanted,
+                1f - Mathf.Exp(-turnSpeed * Time.deltaTime));
         }
 
-        if (controller.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
-        verticalSpeed += gravity * Time.deltaTime;
-        float speed = moveSpeed * (mobile && mobile.SprintHeld ? sprintMultiplier : 1f);
-        controller.Move((planar * speed + Vector3.up * verticalSpeed) * Time.deltaTime);
+        if (controller.isGrounded)
+        {
+            if (verticalSpeed < 0f) verticalSpeed = -2f;
+            if (mobile && mobile.ConsumeJump())
+                verticalSpeed = Mathf.Sqrt(2f * gravity * jumpHeight);
+        }
+        else verticalSpeed -= gravity * Time.deltaTime;
+
+        controller.Move((planarVelocity + Vector3.up * verticalSpeed) * Time.deltaTime);
     }
 
-    Vector2 ReadLegacyInput()
+    private Vector2 ReadLegacyInput()
     {
 #if UNITY_EDITOR || UNITY_STANDALONE
         Vector2 keys = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
         if (keys.sqrMagnitude > 0.01f) return Vector2.ClampMagnitude(keys, 1f);
 #endif
-        touchMove = Vector2.zero;
-        foreach (Touch t in Input.touches)
-        {
-            if (t.phase == TouchPhase.Began && moveFinger == -1 &&
-                t.position.x < Screen.width * touchZoneWidth && t.position.y < Screen.height * 0.55f)
-                moveFinger = t.fingerId;
-            if (t.fingerId != moveFinger) continue;
-            if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) moveFinger = -1;
-            else touchMove = Vector2.ClampMagnitude(t.deltaPosition / Mathf.Max(joystickRadius, 1f), 1f);
-            break;
-        }
-        return touchMove;
+        return Vector2.zero;
     }
 
     public void SetCamera(Transform value) => cameraTransform = value;
