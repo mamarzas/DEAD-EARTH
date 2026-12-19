@@ -61,6 +61,7 @@ campaign = read_source("Assets/Scripts/Story/CampaignDirector.cs")
 noise_bus = read_source("Assets/Scripts/Combat/CombatNoiseBus.cs")
 enemy_ai = read_source("Assets/Scripts/Combat/EnemyCombatBrain.cs")
 weapon = read_source("Assets/Scripts/Combat/WeaponController.cs")
+game_flow = read_source("Assets/Scripts/App/GameFlowController.cs")
 
 if content:
     missions = len(re.findall(r"new CampaignMission\(", content))
@@ -109,6 +110,12 @@ if checkpoint:
             "Player checkpoint controller must restore health and recover after death.")
     require("CaptureCurrentPosition" in checkpoint,
             "Player checkpoint controller must save position on app background/quit.")
+    require("GameFlowController.Instance.LoadChapter(destinationScene)" in checkpoint,
+            "Cross-scene respawn must route through the single app flow controller.")
+    require("SceneManager.LoadScene" not in checkpoint and "SceneManager.LoadSceneAsync" not in checkpoint,
+            "Player checkpoint controller must not bypass the app flow controller for scene transitions.")
+    require("RestoreControlAfterRecoveryFailure" in checkpoint,
+            "Checkpoint recovery must restore player control if a cross-scene transition cannot be started.")
 
 if checkpoint_interaction:
     require("IInteractable" in checkpoint_interaction and "checkpointId" in checkpoint_interaction,
@@ -121,6 +128,10 @@ if campaign:
             "Campaign choices must be restricted to their authored mission.")
     require("GameFlowController.Instance.LoadChapter(nextScene)" in campaign,
             "Chapter scene transitions must go through the app flow controller.")
+
+if game_flow:
+    require("SceneManager.LoadSceneAsync" in game_flow,
+            "GameFlowController must remain the sole high-level scene transition owner.")
 
 if noise_bus:
     require("NoiseEmitted" in noise_bus and "audibleRadius" in noise_bus,
