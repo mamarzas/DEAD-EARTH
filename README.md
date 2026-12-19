@@ -6,7 +6,7 @@ Offline, single-player, third-person cinematic tactical action / survival shoote
 Play as Ajax, an operative stranded on a hostile island. Fight, investigate and survive while questioning radio guidance, rebuilding squad trust and uncovering the truth behind Dr. Eldraski's research. Echo Trace reconstructs authored signal memories and turns evidence into tactical and narrative insight.
 
 ## Production baseline
-- Unity 6.7.0f1 LTS editor pin.
+- Unity 6.7.1f1 LTS editor pin.
 - URP mobile rendering target; install the exact compatible package through Package Manager and commit its lock file.
 - Device-agnostic input architecture: touch first, with keyboard/gamepad using the same action maps.
 - Modular C# runtime and data-authored campaign with stable IDs.
@@ -35,7 +35,7 @@ Read Documentation/PRODUCTION_TECHNOLOGY_2026.md before adding packages or chang
 ## Scope and implementation truth
 The approved MVP is one 15–20 minute coastal-to-forest mission with Ajax, a tightly bounded weapon/enemy set, one Echo Trace sequence, one meaningful trust choice and checkpoint/save/load. Full campaign, advanced squad systems and large arsenal are later milestones.
 
-This repository now includes a Unity 6.7.0f1 version pin, Package Manager manifest shell, and GitHub Actions validation workflow. It is not yet a playable game build: scenes, prefabs, serialized assets, UI wiring, dialogue/audio presentation, test assemblies, Unity license configuration and Android device validation remain outstanding.
+This repository now includes a Unity 6.7.1f1 version pin, Package Manager manifest shell, and GitHub Actions validation workflow. It is not yet a playable game build: scenes, prefabs, serialized assets, UI wiring, dialogue/audio presentation, test assemblies, Unity license configuration and Android device validation remain outstanding.
 
 Documentation does not prove a feature is implemented. Do not claim bug-free status, Unity compilation, PlayMode success, Android packaging or sustained 30 FPS without recorded validation.
 
