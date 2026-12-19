@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DeadEarth.Story
 {
     /// <summary>Single source of truth for authored campaign progress, choices, evidence and endings.</summary>
-    [DefaultExecutionOrder(-50)]
+    [DefaultExecutionOrder(50)]
     public sealed class CampaignDirector : MonoBehaviour
     {
         public static CampaignDirector Instance { get; private set; }
@@ -104,6 +104,13 @@ namespace DeadEarth.Story
             if(choiceId=="choice.shadow") d.campaignShadowRescued=chooseA;
             if(choiceId=="choice.cypher") d.campaignCypherTrust+=chooseA?1:-1;
             AdventureSaveSystem.SaveCurrent(); ChoiceResolved?.Invoke(choiceId,chooseA); return true;
+        }
+
+        public void SetEldraskiAlive(bool alive)
+        {
+            if (AdventureSaveSystem.Instance == null) return;
+            AdventureSaveSystem.Instance.Current.campaignEldraskiAlive = alive;
+            AdventureSaveSystem.SaveCurrent();
         }
 
         public bool DiscoverEvidence(string evidenceId,int score=1)
