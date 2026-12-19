@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class AdventureSaveData
 {
     public int schemaVersion = 1;
-    public string lastScene = "Island";
+    public string lastScene = "Chapter01";
     public float[] playerPosition = new float[3];
     public bool hasPlayerPosition;
     public string checkpointId = "";
@@ -18,6 +18,7 @@ public sealed class AdventureSaveData
     public string campaignMissionId = "01-01";
     public string[] campaignObjectiveIds = Array.Empty<string>();
     public string[] campaignChoiceIds = Array.Empty<string>();
+    public string[] campaignOptionAIds = Array.Empty<string>();
     public string[] campaignRadioBeatIds = Array.Empty<string>();
     public string[] campaignDialogueBeatIds = Array.Empty<string>();
     public string[] campaignEvidenceIds = Array.Empty<string>();
@@ -31,6 +32,10 @@ public sealed class AdventureSaveData
     public string campaignEnding = string.Empty;
     public string[] completedQuestIds = Array.Empty<string>();
     public string[] discoveredTraceIds = Array.Empty<string>();
+    public bool hasLoadout, rifleEquipped, medicalUsed;
+    public float vitality;
+    public int rifleClip, rifleReserve, pistolClip, pistolReserve;
+    public string[] clearedPatrolIds = Array.Empty<string>();
     public long savedAtUtcTicks;
 }
 
@@ -42,6 +47,9 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     public static AdventureSaveSystem Instance { get; private set; }
     public AdventureSaveData Current { get; private set; } = new AdventureSaveData();
     public string SavePath => Path.Combine(Application.persistentDataPath, FileName);
+    public bool NewerSavePresent { get; private set; }
+    public bool CanContinue => !NewerSavePresent && (Current.savedAtUtcTicks > 0 || Current.hasPlayerPosition);
+    bool usingBackup;
 
     void Awake()
     {
@@ -58,7 +66,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         if (!IsFinite(p.x) || !IsFinite(p.y) || !IsFinite(p.z)) return;
         Current.playerPosition = new[] { p.x, p.y, p.z };
         Current.hasPlayerPosition = true;
-        Current.lastScene = string.IsNullOrWhiteSpace(sceneName) ? "Island" : sceneName;
+        Current.lastScene = string.IsNullOrWhiteSpace(sceneName) ? "Chapter01" : sceneName;
     }
 
     public void SetCheckpoint(Transform player, string sceneName, string stableId)
@@ -69,7 +77,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         CapturePlayer(player, sceneName);
         Current.checkpointId = stableId;
         Current.hasCheckpoint = true;
-        Current.checkpointScene = string.IsNullOrWhiteSpace(sceneName) ? "Island" : sceneName;
+        Current.checkpointScene = Current.lastScene;
         Current.checkpointPosition = new[] { position.x, position.y, position.z };
     }
 
@@ -112,17 +120,27 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
     public void Save()
     {
+        if (NewerSavePresent) return;
         string temp = SavePath + ".tmp";
         string backup = SavePath + BackupSuffix;
         try
         {
             Current.schemaVersion = CurrentSchemaVersion;
             Current.savedAtUtcTicks = DateTime.UtcNow.Ticks;
-            File.WriteAllText(temp, JsonUtility.ToJson(Current, true));
+            using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                var bytes = System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(Current, true));
+                file.Write(bytes, 0, bytes.Length);
+                file.Flush(true);
+            }
+
+            // Never rotate a known corrupt primary over the only good backup.
+            if (usingBackup && File.Exists(SavePath)) File.Delete(SavePath);
 
             if (!File.Exists(SavePath))
             {
                 File.Move(temp, SavePath);
+                usingBackup = false;
                 return;
             }
 
@@ -156,9 +174,12 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
     public void Load()
     {
+        NewerSavePresent = false;
+        usingBackup = false;
         if (TryLoadFile(SavePath)) return;
-        if (TryLoadFile(SavePath + BackupSuffix))
+        if (!NewerSavePresent && TryLoadFile(SavePath + BackupSuffix))
         {
+            usingBackup = true;
             Debug.LogWarning("Primary save was unavailable; restored data from backup.");
             return;
         }
@@ -170,26 +191,63 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         try
         {
             if (!File.Exists(path)) return false;
-            AdventureSaveData loaded = JsonUtility.FromJson<AdventureSaveData>(File.ReadAllText(path));
-            if (loaded == null || loaded.schemaVersion < 1 ||
-                loaded.schemaVersion > CurrentSchemaVersion) return false;
+            string json = File.ReadAllText(path);
+            var version = JsonUtility.FromJson<Envelope>(json);
+            if (version != null && version.schemaVersion > CurrentSchemaVersion)
+            {
+                NewerSavePresent = true;
+                return false;
+            }
+            AdventureSaveData loaded;
+            if (!TryDecode(json, out loaded)) return false;
+            Current = loaded;
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("Save file could not be read: " + e.Message);
+            return false;
+        }
+    }
+
+    [Serializable] sealed class Envelope { public int schemaVersion = 0; }
+
+    public static bool TryDecode(string json, out AdventureSaveData loaded)
+    {
+        loaded = null;
+        if (string.IsNullOrWhiteSpace(json)) return false;
+        try
+        {
+            var version = JsonUtility.FromJson<Envelope>(json);
+            if (version == null || version.schemaVersion < 1 || version.schemaVersion > CurrentSchemaVersion) return false;
+            loaded = new AdventureSaveData();
+            JsonUtility.FromJsonOverwrite(json, loaded);
             if (loaded.playerPosition == null || loaded.playerPosition.Length != 3)
+            {
+                loaded.hasPlayerPosition = false;
                 loaded.playerPosition = new float[3];
+            }
             if (loaded.completedQuestIds == null) loaded.completedQuestIds = Array.Empty<string>();
             if (loaded.campaignChapter < 1) loaded.campaignChapter = Mathf.Max(1, loaded.storyChapter);
             if (string.IsNullOrEmpty(loaded.campaignMissionId)) loaded.campaignMissionId = "01-01";
             if (loaded.campaignObjectiveIds == null) loaded.campaignObjectiveIds = Array.Empty<string>();
             if (loaded.campaignChoiceIds == null) loaded.campaignChoiceIds = Array.Empty<string>();
+            if (loaded.campaignOptionAIds == null) loaded.campaignOptionAIds = Array.Empty<string>();
+            if (loaded.clearedPatrolIds == null) loaded.clearedPatrolIds = Array.Empty<string>();
             if (loaded.campaignRadioBeatIds == null) loaded.campaignRadioBeatIds = Array.Empty<string>();
             if (loaded.campaignDialogueBeatIds == null) loaded.campaignDialogueBeatIds = Array.Empty<string>();
             if (loaded.campaignEvidenceIds == null) loaded.campaignEvidenceIds = Array.Empty<string>();
             if (loaded.campaignEnding == null) loaded.campaignEnding = string.Empty;
             if (loaded.discoveredTraceIds == null) loaded.discoveredTraceIds = Array.Empty<string>();
-            if (loaded.lastScene == null) loaded.lastScene = "Island";
+            if (string.IsNullOrWhiteSpace(loaded.lastScene) || loaded.lastScene == "Island") loaded.lastScene = "Chapter01";
             if (loaded.checkpointId == null) loaded.checkpointId = string.Empty;
             if (loaded.checkpointScene == null) loaded.checkpointScene = string.Empty;
+            if (loaded.checkpointScene == "Island") loaded.checkpointScene = "Chapter01";
             if (loaded.checkpointPosition == null || loaded.checkpointPosition.Length != 3)
+            {
+                loaded.hasCheckpoint = false;
                 loaded.checkpointPosition = new float[3];
+            }
             if (loaded.hasPlayerPosition &&
                 (!IsFinite(loaded.playerPosition[0]) || !IsFinite(loaded.playerPosition[1]) ||
                  !IsFinite(loaded.playerPosition[2])))
@@ -205,12 +263,13 @@ public sealed class AdventureSaveSystem : MonoBehaviour
                 loaded.checkpointId = string.Empty;
                 loaded.checkpointPosition = new float[3];
             }
-            Current = loaded;
+            if (!IsFinite(loaded.vitality) || loaded.vitality <= 0) loaded.vitality = 100;
+            loaded.schemaVersion = CurrentSchemaVersion;
             return true;
         }
-        catch (Exception e)
+        catch (ArgumentException)
         {
-            Debug.LogWarning("Save file could not be read: " + e.Message);
+            loaded = null;
             return false;
         }
     }
@@ -222,7 +281,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
     public static bool DeleteSave()
     {
-        if (Instance == null) return false;
+        if (Instance == null || Instance.NewerSavePresent) return false;
         string[] paths = { Instance.SavePath, Instance.SavePath + BackupSuffix, Instance.SavePath + ".tmp" };
         bool allDeleted = true;
         for (int i = 0; i < paths.Length; i++)
@@ -238,9 +297,6 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         else Debug.LogError("New game requested, but one or more old save files could not be removed.");
         return allDeleted;
     }
-
-    void OnApplicationPause(bool paused) { if (paused) Save(); }
-    void OnApplicationQuit() => Save();
 
     static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 

@@ -7,18 +7,26 @@ public sealed class InteractionProbe : MonoBehaviour
     [SerializeField, Min(0.5f)] float range = 2.8f;
     [SerializeField] LayerMask interactionMask = ~0;
     IInteractable current;
+    public IInteractable Nearby { get; set; }
+    public void SetView(Camera view) => viewCamera = view;
     public string CurrentPrompt { get; private set; } = "";
 
     void Update()
     {
         current = null;
         CurrentPrompt = "";
-        if (!viewCamera) return;
+        if (!viewCamera || Time.timeScale == 0f) return;
         Ray ray = new Ray(viewCamera.transform.position, viewCamera.transform.forward);
-        if (Physics.Raycast(ray, out RaycastHit hit, range, interactionMask,
+        if (Nearby != null)
+        {
+            current = Nearby;
+            CurrentPrompt = current.GetPrompt();
+        }
+        else if (Physics.Raycast(ray, out RaycastHit hit, range + Vector3.Distance(transform.position, ray.origin), interactionMask,
             QueryTriggerInteraction.Ignore))
         {
-            current = hit.collider.GetComponentInParent<IInteractable>();
+            if (Vector3.Distance(hit.point, transform.position) < range)
+                current = hit.collider.GetComponentInParent<IInteractable>();
             if (current != null) CurrentPrompt = current.GetPrompt();
         }
 

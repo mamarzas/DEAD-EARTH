@@ -1,0 +1,36 @@
+{
+  "AR4": {
+    "m_ObjectHideFlags": 0.0,
+    "fireMode": 1.0,
+    "damage": 28.0,
+    "roundsPerMinute": 540.0,
+    "range": 85.0,
+    "noiseRadius": 34.0,
+    "magazineSize": 30.0,
+    "reloadSeconds": 1.7,
+    "hipSpreadDegrees": 1.7,
+    "aimSpreadDegrees": 0.35,
+    "spreadBloomPerShot": 0.15,
+    "maximumSpreadBloom": 1.15,
+    "spreadRecoverySeconds": 0.35,
+    "recoilDegrees": 0.72,
+    "maximumRecoil": 4.0
+  },
+  "K9": {
+    "m_ObjectHideFlags": 0.0,
+    "fireMode": 0.0,
+    "damage": 40.0,
+    "roundsPerMinute": 255.0,
+    "range": 48.0,
+    "noiseRadius": 19.0,
+    "magazineSize": 12.0,
+    "reloadSeconds": 1.25,
+    "hipSpreadDegrees": 1.8,
+    "aimSpreadDegrees": 0.45,
+    "spreadBloomPerShot": 0.22,
+    "maximumSpreadBloom": 1.4,
+    "spreadRecoverySeconds": 0.42,
+    "recoilDegrees": 1.1,
+    "maximumRecoil": 5.0
+  }
+}

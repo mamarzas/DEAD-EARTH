@@ -36,6 +36,12 @@ namespace DeadEarth.Story
             AdventureSaveSystem save = AdventureSaveSystem.Instance;
             if (save == null) return;
             AdventureSaveData d = save.Current;
+            d.lastScene = "Chapter01";
+            d.campaignOptionAIds = Array.Empty<string>();
+            d.hasPlayerPosition = d.hasCheckpoint = d.hasLoadout = d.medicalUsed = false;
+            d.checkpointId = d.checkpointScene = string.Empty;
+            d.playerPosition = new float[3]; d.checkpointPosition = new float[3];
+            d.clearedPatrolIds = d.discoveredTraceIds = Array.Empty<string>();
             d.campaignChapter=1; d.campaignMissionId="01-01"; d.campaignObjectiveIds=Array.Empty<string>();
             d.campaignChoiceIds=Array.Empty<string>(); d.campaignRadioBeatIds=Array.Empty<string>(); d.campaignDialogueBeatIds=Array.Empty<string>();
             d.campaignEvidenceIds=Array.Empty<string>(); d.campaignEvidenceScore=0; d.campaignSquadTrust=0;
@@ -127,6 +133,7 @@ namespace DeadEarth.Story
             if(c==null || d==null || Contains(d.campaignChoiceIds,choiceId) ||
                 !IsChoiceAvailable(choiceId)) return false;
             d.campaignChoiceIds=Append(d.campaignChoiceIds,choiceId);
+            if (chooseA) d.campaignOptionAIds=Append(d.campaignOptionAIds,choiceId);
             d.campaignSquadTrust=Mathf.Clamp(d.campaignSquadTrust+(chooseA?c.trustA:c.trustB),-5,10);
             d.campaignEvidenceScore=Mathf.Clamp(d.campaignEvidenceScore+(chooseA?c.evidenceA:c.evidenceB),0,20);
             d.campaignSurvivorsSaved=Mathf.Clamp(d.campaignSurvivorsSaved+(chooseA?c.survivorA:c.survivorB),0,20);
