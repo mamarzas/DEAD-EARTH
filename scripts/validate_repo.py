@@ -72,8 +72,9 @@ if save:
         "CurrentSchemaVersion = 2" in save,
         "Campaign save schema v2 contract changed; review migration before updating this gate.",
     )
-    require("hasPlayerPosition" in save and "checkpointId" in save,
-            "Save data must preserve player position validity and active checkpoint identity.")
+    require("hasPlayerPosition" in save and "checkpointId" in save and
+            "checkpointPosition" in save and "checkpointScene" in save,
+            "Save data must preserve resume position and independent checkpoint snapshots.")
 
 # Guard against regressions in the defensive runtime fixes. These are source
 # contracts, not substitutes for compiling or exercising the C# in Unity.
