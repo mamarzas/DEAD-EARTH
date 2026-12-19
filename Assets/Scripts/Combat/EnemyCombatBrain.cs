@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
+using DeadEarth.Characters;
 
 namespace DeadEarth.Combat
 {
@@ -41,6 +42,8 @@ namespace DeadEarth.Combat
         private bool windingUp;
         private Vector3 lastKnownPosition;
 
+        private void OnEnable() { PerceptionNoiseBus.Emitted += OnNoiseHeard; }
+
         private void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
@@ -48,6 +51,23 @@ namespace DeadEarth.Combat
             health.Died += OnDeath;
             if (tracer) tracer.enabled = false;
             if (patrolPoints != null && patrolPoints.Length > 0) SetPatrolDestination();
+        }
+
+        private void OnNoiseHeard(PerceptionNoiseBus.Stimulus stimulus)
+        {
+            if (state == BrainState.Dead || !agent || !agent.enabled || !agent.isOnNavMesh) return;
+            if (stimulus.Source && (stimulus.Source == transform || stimulus.Source.IsChildOf(transform))) return;
+            if (target && stimulus.Source && (stimulus.Source == target || stimulus.Source.IsChildOf(target)))
+            {
+                if (CanSeeTarget()) return;
+            }
+            if ((stimulus.Position - transform.position).sqrMagnitude > stimulus.Radius * stimulus.Radius) return;
+            lastKnownPosition = stimulus.Position;
+            lastSeenTime = Time.time;
+            if (state != BrainState.Engage) state = BrainState.Investigate;
+            CancelWindup();
+            agent.isStopped = false;
+            agent.SetDestination(lastKnownPosition);
         }
 
         private void Update()
@@ -219,6 +239,8 @@ namespace DeadEarth.Combat
             if (tracer) tracer.enabled = false;
             enabled = false;
         }
+
+        private void OnDisable() { PerceptionNoiseBus.Emitted -= OnNoiseHeard; }
 
         private void OnDestroy()
         {
