@@ -45,5 +45,10 @@ namespace DeadEarth.Input
             Move = Vector2.zero; LookDelta = Vector2.zero;
             SprintHeld = false; InteractPressed = false; JumpPressed = false;
         }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
     }
 }
