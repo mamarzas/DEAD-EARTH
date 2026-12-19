@@ -105,30 +105,33 @@ namespace DeadEarth.World
             source.volume = 0f;
             source.Play();
 
-            float inDuration = Mathf.Min(fadeInSeconds, clip.length);
+            float fadeOutDuration = Mathf.Min(fadeOutSeconds, clip.length * 0.5f);
+            float fadeInDuration = Mathf.Min(fadeInSeconds, clip.length - fadeOutDuration);
             float elapsed = 0f;
-            while (elapsed < inDuration && source.isPlaying)
+
+            while (elapsed < fadeInDuration && source.isPlaying)
             {
-                elapsed += Time.unscaledDeltaTime;
-                source.volume = CurrentAmbienceVolume() * (inDuration <= 0f ? 1f : Mathf.Clamp01(elapsed / inDuration));
+                elapsed += Time.deltaTime;
+                source.volume = CurrentAmbienceVolume() *
+                    (fadeInDuration <= 0f ? 1f : Mathf.Clamp01(elapsed / fadeInDuration));
                 yield return null;
             }
 
-            float fadeDuration = Mathf.Min(fadeOutSeconds, clip.length);
-            float fadeStart = Mathf.Max(0f, clip.length - fadeDuration);
-            while (source.isPlaying && source.time < fadeStart)
+            float holdDuration = Mathf.Max(0f, clip.length - fadeInDuration - fadeOutDuration);
+            elapsed = 0f;
+            while (elapsed < holdDuration && source.isPlaying)
             {
+                elapsed += Time.deltaTime;
                 source.volume = CurrentAmbienceVolume();
                 yield return null;
             }
 
-            float startVolume = source.volume;
             elapsed = 0f;
-            while (elapsed < fadeDuration && source.isPlaying)
+            while (elapsed < fadeOutDuration && source.isPlaying)
             {
-                elapsed += Time.unscaledDeltaTime;
-                float fade = fadeDuration <= 0f ? 0f : 1f - Mathf.Clamp01(elapsed / fadeDuration);
-                source.volume = CurrentAmbienceVolume() * startVolume * fade;
+                elapsed += Time.deltaTime;
+                float fade = fadeOutDuration <= 0f ? 0f : 1f - Mathf.Clamp01(elapsed / fadeOutDuration);
+                source.volume = CurrentAmbienceVolume() * fade;
                 yield return null;
             }
 
