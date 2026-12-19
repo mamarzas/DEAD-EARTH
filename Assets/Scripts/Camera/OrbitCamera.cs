@@ -38,12 +38,12 @@ public sealed class OrbitCamera : MonoBehaviour
         if (mobile)
         {
             Vector2 delta = mobile.ConsumeLookDelta();
-            yaw += delta.x * sensitivity;
-            float configuredSensitivity = GameSettingsService.Instance ? GameSettingsService.Instance.Current.lookSensitivity : sensitivity;
-            float aimMultiplier = mobile.AimHeld && GameSettingsService.Instance ? GameSettingsService.Instance.Current.aimSensitivityMultiplier : 1f;
-            float invertY = GameSettingsService.Instance && GameSettingsService.Instance.Current.invertLookY ? -1f : 1f;
-            yaw += delta.x * (configuredSensitivity / Mathf.Max(0.01f, sensitivity)) * sensitivity * aimMultiplier;
-            pitch -= delta.y * (configuredSensitivity / Mathf.Max(0.01f, sensitivity)) * sensitivity * aimMultiplier * invertY;
+            GameSettingsService settings = GameSettingsService.Instance;
+            float effectiveSensitivity = settings ? settings.Current.lookSensitivity : sensitivity;
+            float aimMultiplier = mobile.AimHeld && settings ? settings.Current.aimSensitivityMultiplier : 1f;
+            float invertY = settings && settings.Current.invertLookY ? -1f : 1f;
+            yaw += delta.x * effectiveSensitivity * aimMultiplier;
+            pitch -= delta.y * effectiveSensitivity * aimMultiplier * invertY;
             return;
         }
 #if UNITY_EDITOR || UNITY_STANDALONE
