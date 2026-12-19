@@ -40,13 +40,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Explain skipped Unity validation
-        if: ${{ env.UNITY_LICENSE == '' }}
+      - name: Enforce real Unity validation prerequisites
+        shell: bash
         run: |
-          echo "::notice::Unity tests/build are not run because UNITY_LICENSE is not configured."
-          echo "Add the Unity license as a repository Actions secret to enable licensed validation."
+          missing=0
+          if [[ -z "$UNITY_LICENSE" ]]; then
+            echo "::error::UNITY_LICENSE is not configured. Unity validation cannot be reported as passed."
+            missing=1
+          fi
+          if [[ ! -f "Assets/Scenes/Chapter01.unity" ]]; then
+            echo "::error::Assets/Scenes/Chapter01.unity is missing; the Android vertical-slice build cannot run."
+            missing=1
+          fi
+          if ! find Assets -type f -name '*.asmdef' -print -quit | grep -q .; then
+            echo "::error::No Unity assembly definition found; add runtime/test assembly definitions before claiming EditMode/PlayMode validation."
+            missing=1
+          fi
+          exit "$missing"
       - name: Run EditMode and PlayMode tests
-        if: ${{ env.UNITY_LICENSE != '' }}
         uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -58,7 +69,6 @@ jobs:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           testMode: all
       - name: Build Android development player
-        if: ${{ env.UNITY_LICENSE != '' && hashFiles('Assets/Scenes/Chapter01.unity') != '' }}
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -71,7 +81,6 @@ jobs:
           buildsPath: build
           buildName: DEAD-EARTH-Android
       - name: Upload Android build
-        if: ${{ success() && env.UNITY_LICENSE != '' && hashFiles('Assets/Scenes/Chapter01.unity') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: DEAD-EARTH-Android-development
