@@ -15,6 +15,7 @@ namespace DeadEarth.Story
         public event Action<CampaignChoice> ChoiceRequested;
         public event Action<string, bool> ChoiceResolved;
         public event Action<string> RadioRequested;
+        public event Action<CampaignDialogueBeat> DialogueRequested;
         public event Action<string> EndingResolved;
 
         private void Awake()
@@ -126,6 +127,12 @@ namespace DeadEarth.Story
         {
             string line=CampaignContent.RadioLine(radioId);
             if(!string.IsNullOrEmpty(line)) RadioRequested?.Invoke(line);
+        }
+
+        public void RequestDialogueBeat(string dialogueId)
+        {
+            CampaignDialogueBeat beat=CampaignContent.FindDialogue(dialogueId);
+            if(beat!=null) DialogueRequested?.Invoke(beat);
         }
 
         public string ResolveEnding()
