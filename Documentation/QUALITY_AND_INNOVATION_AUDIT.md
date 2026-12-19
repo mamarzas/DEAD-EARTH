@@ -21,9 +21,9 @@ The combat prototype and exploration foundation were developed as separate slice
 | Camera | The mobile input path returned before pitch clamping, allowing unbounded camera pitch. | P1 | Pitch is clamped after all input paths. |
 | Weapon raycast | A player-owned collider could be the first raycast hit and block a valid enemy/world hit behind it, even when self-damage was skipped. | P1 | Switched to a fixed-size `RaycastNonAlloc` buffer and selects the nearest non-owner collider. Test layer masks and high-collider scenes. |
 | Enemy telegraph | Leaving attack range cleared the wind-up boolean but did not stop the charge VFX/audio. | P2 | Range exit now uses the shared wind-up cancellation path. |
-| Inventory | Two inventory implementations existed. The legacy model is retained for compatibility but marked legacy; its add operation now preflights capacity and supports multiple stacks atomically. | P2 | Consolidate scene wiring on `InventoryService`; remove the legacy model only after reference search in the real Unity project. |
-| Quest systems | There are two quest models in different namespaces (`DeadEarth.Progression` and `DeadEarth.Quests`). They are not a C# duplicate-type conflict, but they split ownership and persistence responsibilities. | P1 | Choose one canonical quest service before authoring assets or UI; migrate save integration and tests together. |
-| Save integration | Save data exists, but player capture/restore, quest state, inventory state, and checkpoint ownership are not fully wired into a playable scene. | P0 | Implement one checkpoint contract and test cold launch, process death, corrupt primary, backup recovery, and new-game reset. |
+| Inventory | Two inventory implementations existed, and `InventoryService.Add` could partially mutate then return false. | P1 | Removed the unused legacy `InventoryModel`; `InventoryService` is canonical and now preflights capacity so additions are atomic. |
+| Quest systems | Two quest models existed in different namespaces, with incomplete objective completion behavior. | P1 | Removed the unused `DeadEarth.Quests` pair; `DeadEarth.Progression.QuestJournal` is canonical and now caps progress and completes objectives/quests deterministically. Save integration and tests remain. |
+| Duplicate ownership | Separate `GameState`, `DialogueSequence/DialoguePlayer`, and legacy quest/inventory models overlapped the app-flow, branching-dialogue, and service models. | P1 | Removed the unused duplicate files; `GameFlowController`, `DialogueRunner`, `Progression.QuestJournal`, and `InventoryService` are the intended owners. Confirm no external scene/prefab references in Unity. |\n| Save integration | Save data exists, and Echo Trace IDs are now stored in the save snapshot, but player capture/restore, quest state, inventory state, and checkpoint ownership are not fully wired into a playable scene. | P0 | Implement one checkpoint contract and test cold launch, process death, corrupt primary, backup recovery, and new-game reset. |
 | Runtime content | No Unity scenes, prefabs, ScriptableObject content, animation controllers, audio/VFX assets, or Android build configuration are present in the audited tree. | P0 | Create the vertical-slice project content in Unity; code alone cannot make the game playable. |
 | Validation | No Unity compile/test/build workflow has run for this branch. The repository does not yet include a complete Unity project manifest and test assemblies. | P0 | Add pinned project/package versions, EditMode/PlayMode tests, build validation and a physical-device test matrix. |
 
@@ -36,7 +36,7 @@ A handheld field recorder / signal scanner reveals fragments of the island's pas
 - Holding the scan reveals a short spatial reconstruction: a voice fragment, radio burst, machinery sequence or environmental silhouette.
 - The player connects evidence in a physical investigation board / journal; conflicting evidence can change a later dialogue choice.
 - Some traces are optional and can reveal safer routes, hidden caches, enemy routines or a different interpretation of a character.
-- Every trace is authored, replayable and available offline; no generative AI or network call is required at runtime.
+- Every trace is authored, replayable and available offline; no generative AI or network call is required at runtime. The first code slice now includes `EchoTraceDefinition`, `EchoTraceInteractable`, and persistent discovered-trace IDs; the actual waveform/transcript UI and authored assets remain to be built.
 
 This is the game's signature mechanic: exploration, narrative, navigation and tactical preparation use the same system rather than four disconnected HUD widgets.
 
@@ -80,7 +80,7 @@ This is the game's signature mechanic: exploration, narrative, navigation and ta
 - [x] Clamp camera pitch for touch and desktop input.
 - [x] Add smoothed player acceleration/deceleration and consume jump input.
 - [x] Skip player-owned colliders when resolving weapon hits.
-- [x] Stop enemy wind-up feedback when the target leaves range.
+- [x] Stop enemy wind-up feedback when the target leaves range.\n- [x] Add data-driven Echo Trace interaction and persistent discovery IDs.\n- [x] Remove duplicate/unused inventory, quest, dialogue and app-state runtime models.\n- [x] Make inventory additions atomic and quest objective completion deterministic.
 - [ ] Unity Editor compile with zero errors/warnings that affect runtime.
 - [ ] Add EditMode tests for save, inventory, settings, quest and dialogue invariants.
 
