@@ -13,19 +13,23 @@ Cold storm-battered northern coast after a crash; distant surf and wind, sparse 
 ## Runtime integration
 - `Chapter01AmbienceDirector` schedules candidate A in the morning window and candidate B in the later-day window using `DayNightCycle.TimeOfDay`.
 - Each bed plays once per in-game day and is intentionally non-looping.
-- The director fades in over 2 seconds and fades the final 7 seconds to silence. The fade is performed by the runtime AudioSource envelope, so the player never hears a hard file-end cutoff.
-- The director reads `GameSettingsService.Current.ambienceVolume`; master volume remains controlled by the existing settings service.
+- The fade envelope is driven by `AudioSettings.dspTime`, not frame delta.
+- Fade-in is 2 seconds. Tail fade begins exactly 7 seconds before the encoded clip end and reaches digital silence 1 second before the encoded end (a 6-second fade for clips longer than 7 seconds). AudioSource is stopped at that silence point; the last encoded second is never played.
+- If a clip is shorter than the fade lead, the envelope safely clamps to the available duration.
+- The director reads `GameSettingsService.Current.ambienceVolume`.
 - Inspector wiring required: one AudioSource, the Chapter 01 DayNightCycle, and the two imported AudioClips. Do not attach this director to Ajax or alter Ajax assets.
 
 ## Source and approval status
-- Both Suno generations are complete and private.
-- Suno currently reports 7 download credits remaining. Each MP3 export requires one credit; no download was authorized or performed in this pass.
-- Therefore the runtime director and schedule are committed as integration code, but the actual MP3 files are not yet in the repository and the AudioClip fields remain to be assigned after the user approves the two-credit export.
-- No human listening approval, final loudness normalization, Android loop/streaming test, Unity import, or device QA is claimed.
+- Both Suno generations were previously confirmed complete.
+- In this pass, candidate B could still be retrieved from Suno; candidate A returned `audio not found` / `invalid_asset`. A fresh MP3 URL was obtained for B, but the execution environment could not fetch the signed S3 URL (network DNS unavailable), so no binary audio file was imported or committed.
+- No Suno download credit was spent by the failed retrieval/download attempt.
+- The Unity runtime fade code and this handoff document are committed. The MP3s are not yet in the repository and AudioClip fields remain unassigned.
+- No Unity Editor compile, scene wiring, Play Mode, Android build, listening approval, loudness normalization, or device QA is claimed.
 
 ## Acceptance gates
-1. Authorize the two MP3 exports (one Suno download credit per candidate), then inspect and process both files.
-2. Import both as Unity AudioClips with Android-appropriate compression/load settings.
-3. Assign the clips and DayNightCycle in the Chapter 01 scene.
-4. Verify the 2-second fade-in, 7-second tail fade, morning/later-day scheduling, pause behavior, and ambience-volume setting in Unity.
-5. Check clipping, perceived loudness, masking against wind/radio/dialogue, memory footprint and playback on Android.
+1. Restore/export candidate A and export candidate B as MP3s, then place both files in `Assets/Audio/Ambience/Chapter01/`.
+2. Inspect both files and verify duration/codec; process any source-level tail if needed (runtime envelope already guarantees the final second is silent).
+3. Import both as Unity AudioClips with Android-appropriate compression/load settings.
+4. Assign the clips and DayNightCycle in the Chapter 01 scene.
+5. Verify the 2-second fade-in, fade beginning at T-7s, digital silence by T-1s, schedule windows, pause behavior, and ambience-volume setting in Unity.
+6. Check clipping, perceived loudness, masking against wind/radio/dialogue, memory footprint and playback on Android.
