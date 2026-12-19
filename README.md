@@ -37,6 +37,7 @@ This repository contains C# runtime foundations and production documentation, no
 Changes in this branch have been reviewed at source level only. They have not been compiled or run in Unity Editor, and no Android device/build test has been performed. Do not treat the prototype as production-ready until those checks pass.
 
 See:
+- [Quality and innovation audit](Documentation/QUALITY_AND_INNOVATION_AUDIT.md)
 - [Product experience](Documentation/PRODUCT_EXPERIENCE.md)
 - [Screen flow](Documentation/SCREEN_FLOW.md)
 - [Implementation plan](Documentation/IMPLEMENTATION_PLAN.md)
