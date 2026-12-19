@@ -2,14 +2,12 @@ using UnityEngine;
 
 namespace DeadEarth.Input
 {
-    /// <summary>
-    /// Single input facade for desktop and touch. UI controls can call the public setters;
-    /// touch fallback uses a left virtual stick and right-side camera drag.
-    /// </summary>
+    /// <summary>Unified touch and desktop input facade. UI button states are kept separate from fallback input.</summary>
     [DefaultExecutionOrder(-100)]
     public sealed class MobileInputService : MonoBehaviour
     {
         public static MobileInputService Instance { get; private set; }
+
         [Header("Touch layout")]
         [SerializeField, Range(0.25f, 0.6f)] private float leftZoneWidth = 0.48f;
         [SerializeField, Range(0.25f, 0.7f)] private float stickZoneHeight = 0.62f;
@@ -19,11 +17,11 @@ namespace DeadEarth.Input
 
         public Vector2 Move { get; private set; }
         public Vector2 LookDelta { get; private set; }
-        public bool SprintHeld { get; private set; }
+        public bool SprintHeld => uiSprintHeld || desktopSprintHeld;
         public bool InteractPressed { get; private set; }
         public bool JumpPressed { get; private set; }
-        public bool FireHeld { get; private set; }
-        public bool AimHeld { get; private set; }
+        public bool FireHeld => uiFireHeld || desktopFireHeld;
+        public bool AimHeld => uiAimHeld || desktopAimHeld;
         public bool ReloadPressed { get; private set; }
 
         private int moveFinger = -1;
@@ -31,6 +29,8 @@ namespace DeadEarth.Input
         private Vector2 moveOrigin;
         private bool uiOwnsMove;
         private bool uiOwnsLook;
+        private bool uiSprintHeld, uiFireHeld, uiAimHeld;
+        private bool desktopSprintHeld, desktopFireHeld, desktopAimHeld;
 
         private void Awake()
         {
@@ -44,14 +44,16 @@ namespace DeadEarth.Input
             if (!uiOwnsMove)
                 Move = Vector2.ClampMagnitude(new Vector2(UnityEngine.Input.GetAxisRaw("Horizontal"),
                     UnityEngine.Input.GetAxisRaw("Vertical")), 1f);
-            SprintHeld = UnityEngine.Input.GetKey(KeyCode.LeftShift) || SprintHeld;
+            desktopSprintHeld = UnityEngine.Input.GetKey(KeyCode.LeftShift);
+            desktopFireHeld = UnityEngine.Input.GetMouseButton(0);
+            desktopAimHeld = UnityEngine.Input.GetMouseButton(1);
             if (UnityEngine.Input.GetKeyDown(KeyCode.E)) PressInteract();
             if (UnityEngine.Input.GetKeyDown(KeyCode.Space)) PressJump();
-            FireHeld = UnityEngine.Input.GetMouseButton(0) || FireHeld;
-            AimHeld = UnityEngine.Input.GetMouseButton(1) || AimHeld;
             if (UnityEngine.Input.GetKeyDown(KeyCode.R)) PressReload();
-            if (UnityEngine.Input.GetMouseButton(1))
+            if (desktopAimHeld)
                 LookDelta += new Vector2(UnityEngine.Input.GetAxis("Mouse X"), UnityEngine.Input.GetAxis("Mouse Y")) * 8f;
+#else
+            desktopSprintHeld = desktopFireHeld = desktopAimHeld = false;
 #endif
             if (Application.isMobilePlatform || Input.touchCount > 0) ReadTouches();
         }
@@ -101,12 +103,12 @@ namespace DeadEarth.Input
         public void ReleaseMoveControl() { uiOwnsMove = false; Move = Vector2.zero; moveFinger = -1; }
         public void AddLookDelta(Vector2 value) { uiOwnsLook = true; LookDelta += value; }
         public void ReleaseLookControl() { uiOwnsLook = false; lookFinger = -1; }
-        public void SetSprint(bool held) { SprintHeld = held; }
-        public void SetFire(bool held) { FireHeld = held; }
-        public void SetAim(bool held) { AimHeld = held; }
-        public void PressInteract() { InteractPressed = true; }
-        public void PressJump() { JumpPressed = true; }
-        public void PressReload() { ReloadPressed = true; }
+        public void SetSprint(bool held) => uiSprintHeld = held;
+        public void SetFire(bool held) => uiFireHeld = held;
+        public void SetAim(bool held) => uiAimHeld = held;
+        public void PressInteract() => InteractPressed = true;
+        public void PressJump() => JumpPressed = true;
+        public void PressReload() => ReloadPressed = true;
         public bool ConsumeReload() { bool value = ReloadPressed; ReloadPressed = false; return value; }
         public bool ConsumeInteract() { bool value = InteractPressed; InteractPressed = false; return value; }
         public bool ConsumeJump() { bool value = JumpPressed; JumpPressed = false; return value; }
@@ -114,8 +116,11 @@ namespace DeadEarth.Input
 
         private void OnDisable()
         {
-            Move = Vector2.zero; LookDelta = Vector2.zero;
-            SprintHeld = InteractPressed = JumpPressed = FireHeld = AimHeld = ReloadPressed = false;
+            Move = Vector2.zero;
+            LookDelta = Vector2.zero;
+            uiSprintHeld = uiFireHeld = uiAimHeld = false;
+            desktopSprintHeld = desktopFireHeld = desktopAimHeld = false;
+            InteractPressed = JumpPressed = ReloadPressed = false;
             moveFinger = lookFinger = -1;
         }
 
