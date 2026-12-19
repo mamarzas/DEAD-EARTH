@@ -1,69 +1,55 @@
-# DEAD-EARTH — Product Experience & Direction
+# DEAD-EARTH — Vertical Slice Execution & Quality Plan
 
-Status: implementation blueprint + first runtime systems. This is not a claim that scenes, art, trailer, APK or device QA already exist.
+This is a dependency-ordered production plan. A mockup or document is not a playable feature.
 
-## Product promise
-A single-player, offline, third-person cinematic survival shooter with exploration, tactical combat, environmental puzzles and consequential narrative choices. The player explores a storm-damaged island, scavenges, helps survivors, uncovers evidence, prepares for hostile encounters and chooses when to fight, evade or investigate. Combat supports the story; it does not replace it.
+## 0. Repository/project integrity (P0)
+- Current Git tree is partial: no Packages/manifest.json, ProjectSettings/ProjectVersion.txt, authored scenes/prefabs, test assemblies or build workflow.
+- Obtain full Unity project; pin Editor/package versions; add Unity .gitattributes/.gitignore.
+- Add CI for whitespace, JSON/asmdef validation and static checks. Unity build requires a licensed Editor runner.
+- Audit merged combat scripts and all serialized references before quarantine/removal.
+- Keep feature branches and draft PRs until source review, Unity compile, EditMode/PlayMode tests, Android build and device checks pass.
 
-## End-to-end player journey
-1. Android launch: native OS splash -> Unity bootstrap -> load local settings -> lightweight studio/game mark -> optional skippable intro movie (first launch only) -> title menu.
-2. First run: language choice (Persian default), accessibility/subtitle confirmation, short control tutorial, privacy/offline notice. No account or network permission required for core play.
-3. Main menu: cinematic island background, logo/title, Continue (disabled without save), New Journey, Chapters (unlock-gated), Journal/Collection (optional), Settings, Credits, Exit. Keep one clear primary action.
-4. New journey: short narrative prologue -> chapter card -> loading screen with rotating world facts -> playable scene.
-5. Gameplay: minimal HUD (health, compact ammo/weapon state, one current objective, interaction hint); touch movement zone bottom-left; camera drag bottom-right; context actions appear only when relevant; pause button top corner. Avoid permanent clutter, floating damage numbers and decorative icon clutter.
-6. Pause: Resume, Journal, Objectives, Map (when available), Settings, Restart checkpoint, Return to title. Confirm destructive/restart actions.
-7. Story interaction: focus object/NPC -> contextual prompt -> dialogue panel -> next/choice -> consequence toast/journal update. Choices must be readable and never timed by default.
-8. Chapter end: cinematic transition -> summary of discoveries/helped characters -> next chapter unlock -> Continue.
-9. Return: autosave at safe checkpoints, chapter transitions and app background. Continue restores scene, checkpoint and progression.
-10. Credits/exit: credits scroll is skippable; exit asks confirmation on mobile then returns control to OS.
+## 1. Core runtime contracts (P0)
+- App flow: one persistent owner; guard duplicate scene loads; recover load failure; restore timeScale on every exit path.
+- Input: one action source; release pointer ownership on disable/cancel/focus loss; joystick/look zones never steal one another's touches.
+- Interaction: deterministic nearest valid target; clear prompt when target disappears or UI closes.
+- Save: versioned DTO, validated IDs, temp write + flush + atomic replace; preserve known-good backup until new primary verifies.
+- Inventory categories: evidence, provisions, tools, batteries; no ammo/weapon slots. Capacity additions are atomic.
+- Journal/quests: idempotent evidence insertion and deterministic objective completion.
 
-## Screen inventory and acceptance
-| Screen | Required elements | Acceptance |
-|---|---|---|
-| Boot | splash, settings init, safe fallback | no blank screen; menu reached after boot |
-| Intro | logo/title, skip | skip works immediately; shown once unless replayed |
-| Main menu | continue/new/chapter/settings/credits/exit | Continue reflects save validity |
-| Chapter select | chapter cards, lock state, synopsis | locked chapter cannot load |
-| Loading | progress/ambient hint | input blocked; no duplicate load |
-| Gameplay HUD | objective, interaction, pause | safe areas respected on 16:9 and tall screens |
-| Pause | resume, journal, settings, title | timeScale restored on every exit path |
-| Journal | discovered notes, quests, people | entries persist offline |
-| Inventory | item icon/name/count, capacity | story evidence, provisions, crafting resources and ammunition use clear categories and bounded stacks |
-| Settings | audio, graphics, controls, language, access | persists after process restart |
-| Dialogue | speaker, subtitle, choices | long Persian text wraps; choices have focus state |
-| Chapter summary | discoveries, story recap, next | repeat-safe; checkpoint saved |
-| Credits | names, acknowledgements, back | skippable and no soft lock |
+## 2. Echo Trace (P0 signature)
+- Explicit state machine: Idle/Detecting/Tuning/Stabilized/Reconstructed/Archived.
+- Scanner owns touch input while active; world movement/look cannot leak through.
+- Authored deterministic signal bands and tolerance windows; assist options for accessibility.
+- Persist trace + evidence + objective progress atomically; duplicate completion is a no-op.
+- Playback has transcript/subtitles and visual rhythm equivalent.
+- Test cancellation, pause, scene exit, repeated completion, corrupt save and replay at every state.
 
-## Main menu visual direction
-Use an original visual identity: desaturated coastal landscape, distant fog, restrained warm accent, large readable typography, subtle parallax, restrained motion. Avoid copying another game's exact layout, icon art, logo, typography or screenshots. Use consistent original line icons: play/continue, new page, map, journal, backpack, sliders, headphones, language/globe, accessibility, credits, exit. Pair every icon with a text label; do not rely on icon-only meaning.
+## 3. Chapter 01 greybox (P0)
+- One compact coastal route, 3 landmarks, 2 optional discovery pockets, shelter, relay room, flooded junction.
+- Navigation uses light, cable, silhouette, sound and framing; minimap is optional, not required.
+- Puzzle causal chain: find fuse → inspect cable route → reroute power → relay indicator changes.
+- Survivor offers 2–3 untimed choices; each persists a named variable and changes a later line.
+- Two viable routes to chapter exit; both complete, optional discoveries differ.
 
-## Settings specification
-- Audio: master/music/effects sliders; mute toggle.
-- Graphics: quality presets (Low/Medium/High), 30/60 FPS target, motion-effects toggle; show a warning that actual frame rate depends on device.
-- Controls: look sensitivity, invert Y, left/right-handed layout, vibration toggle, button scale.
-- Accessibility: subtitles on/off, subtitle size, high-contrast interaction prompt, camera shake toggle, hold/toggle options where applicable.
-- Language: Persian first; English fallback. Persian UI must use a tested RTL shaping solution and mirrored layout rules, not just right alignment.
-- Data: clear local save with confirmation; reset settings separately.
+## 4. UI/UX/accessibility (P0)
+Screens: main menu, chapter card, exploration HUD, contextual interaction, Echo Trace scanner, dialogue choice, journal/evidence board, pause/settings, chapter summary.
+Remove combat UI: health bar, ammo, weapon name, aim/fire buttons, enemy threat marker, reticle.
+Keep persistent HUD to pause + contextual objective/compass only when useful; scanner controls appear only during Echo Trace.
+Touch targets >=48dp; safe areas/notches; left-handed layout; sensitivity; scalable text; subtitle backgrounds; reduced shake/motion.
+Persian shaping/RTL must be tested with punctuation, mixed Latin, numbers and long dialogue; right alignment alone is not RTL.
 
-## UX rules
-- Touch targets >= 48 dp equivalent; leave Android gesture/navigation insets clear.
-- Every modal has visible close/back; Android Back maps to close -> pause -> menu in that order.
-- Loading and save operations show feedback; avoid blocking the main thread.
-- Destructive actions require confirmation.
-- Offline is the default: no login, telemetry or network dependency for progression.
-- Store only local preferences/progress. Explain any optional diagnostics before adding them.
+## 5. Art, animation and sound (P1)
+Greybox before detailed art. One scale/collision budget. Hero locomotion: idle, walk, jog, stop, turn-in-place, inspect, interact, carry/use tool, stumble.
+Environment kit: basalt, wet ground, pine, shelter, relay mast, cable/fuse props, fog cards and low-cost rain.
+Audio cues guide navigation but always have visual/subtitle equivalents.
+Track asset source/license/format/texture size/LOD/collision. Generated media is a concept until inspected, optimized, rights checked and approved.
 
-## Narrative and content direction
-Five chapters, each with a strong visual landmark, one central mystery, two optional discoveries, one survivor story, one environmental puzzle, tactical encounters with stealth/cover alternatives and a calm chapter resolution. A signature Echo Trace field-recorder mechanic lets players reconstruct authored fragments of the island's past and connect evidence to later choices. Story beats are authored as data, not hard-coded into scene scripts. Dialogue and objective text use localization keys.
+## 6. Test/performance (P0/P1)
+EditMode: save serialization/migration, inventory capacity, objective idempotency, trace transitions, localization key validation.
+PlayMode: boot/menu/new game/continue/pause/background/resume/force-close, target loss, scanner cancel/retry, route branches, checkpoint recovery.
+Android: install/launch, safe area, 30-minute soak, thermal/frame-time/memory/audio focus.
+30fps sustained is a target until measured; track steady-state GC, bounded particles and no synchronous asset loads in active play.
+Every run records device, OS, Unity version, build hash, preset, ambient temperature and duration.
 
-## Production pipeline
-Concept -> narrative beat sheet -> storyboard/animatic -> greybox level -> interaction pass -> lighting/audio pass -> accessibility pass -> device profiling -> QA sign-off -> release candidate. Trailer is a separate edited video deliverable; the runtime intro should be short, skippable and not block returning players.
-
-## Current implementation boundary
-Runtime code added in this milestone: app flow state/controller, boot sequence, local settings, quest data/progress, dialogue data/player, inventory foundations, menu button actions, health/damage, weapon handling and basic enemy combat. Existing movement/camera/interaction/save foundation remains.
-Still required in Unity Editor: actual scenes, Canvas/prefabs, original icons/art/audio/video, chapter data assets, localization/RTL package integration, scene wiring, Android build settings and device testing.
-
-
-## Engineering direction
-
-See [Quality and innovation audit](QUALITY_AND_INNOVATION_AUDIT.md) for the consolidated product direction, source audit, signature mechanic, quality gates and release acceptance criteria. That document supersedes any earlier exploration-only wording in this blueprint.
+Dependency gates: complete Unity project → core contracts → greybox → Echo Trace + journal → survivor branch → art/audio → localization/accessibility → tests/build/device QA.
