@@ -84,7 +84,18 @@
       "workspace": "DEAD-EARTH",
       "downloadStatus": "not-downloaded",
       "unityImportStatus": "not-imported",
-      "reviewStatus": "audio-analysis-pending"
+      "reviewStatus": "audio-analysis-complete-human-listening-pending",
+      "analysis": {
+        "bpm": 74.8,
+        "key": "D minor",
+        "tags": [
+          "dark ambient",
+          "dreamy ethereal",
+          "synthesizer",
+          "bass instrument",
+          "no voice"
+        ]
+      }
     },
     {
       "id": "AUD-CH01-STORM-COAST-B",
@@ -98,7 +109,18 @@
       "workspace": "DEAD-EARTH",
       "downloadStatus": "not-downloaded",
       "unityImportStatus": "not-imported",
-      "reviewStatus": "audio-analysis-pending"
+      "reviewStatus": "audio-analysis-complete-human-listening-pending",
+      "analysis": {
+        "bpm": 65.6,
+        "key": "C minor",
+        "tags": [
+          "ambient",
+          "dark ominous",
+          "dreamy ethereal",
+          "epic",
+          "no voice"
+        ]
+      }
     },
     {
       "id": "ENM-BT-SCOUT-001",
