@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using DeadEarth.Story;
 
 namespace DeadEarth.App
 {
@@ -33,6 +34,7 @@ namespace DeadEarth.App
                 Debug.LogError("New game was not started because existing save files could not be safely removed.");
                 return;
             }
+            if (CampaignDirector.Instance != null) CampaignDirector.Instance.StartCampaign();
             LoadChapter(firstChapterScene);
         }
 
