@@ -12,6 +12,8 @@ public sealed class PlayerCheckpointController : MonoBehaviour
     private HealthComponent health;
     private CharacterController characterController;
     private ThirdPersonExplorer movement;
+    private WeaponController weapon;
+    private InteractionProbe interaction;
     private bool respawning;
 
     private void Awake()
@@ -19,6 +21,8 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         health = GetComponent<HealthComponent>();
         characterController = GetComponent<CharacterController>();
         movement = GetComponent<ThirdPersonExplorer>();
+        weapon = GetComponent<WeaponController>();
+        interaction = GetComponent<InteractionProbe>();
     }
 
     private void OnEnable()
@@ -46,7 +50,11 @@ public sealed class PlayerCheckpointController : MonoBehaviour
 
     private void HandleDeath()
     {
-        if (!respawning && isActiveAndEnabled) StartCoroutine(RespawnRoutine());
+        if (respawning || !isActiveAndEnabled) return;
+        if (movement != null) movement.enabled = false;
+        if (weapon != null) weapon.enabled = false;
+        if (interaction != null) interaction.enabled = false;
+        StartCoroutine(RespawnRoutine());
     }
 
     private IEnumerator RespawnRoutine()
@@ -84,7 +92,13 @@ public sealed class PlayerCheckpointController : MonoBehaviour
 
         RestorePosition(destination);
         if (health != null) health.RestoreFull();
-        if (movement != null) movement.ResetMotion();
+        if (movement != null)
+        {
+            movement.ResetMotion();
+            movement.enabled = true;
+        }
+        if (weapon != null) weapon.enabled = true;
+        if (interaction != null) interaction.enabled = true;
         respawning = false;
     }
 
