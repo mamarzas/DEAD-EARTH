@@ -7,7 +7,7 @@ This branch contains a prototype combat layer. It is not yet a complete playable
 - `HealthComponent`: health, damage/heal events, death signal and normalized health value.
 - `WeaponDefinition`: per-weapon damage, fire cadence, magazine, reload, hip/aim spread, sustained-fire bloom, recovery and recoil tuning.
 - `WeaponController`: camera-origin hitscan, semi/automatic trigger behavior, ammo, reload, impact particles, optional tracer, muzzle/audio feedback and spring-return recoil.
-- `EnemyCombatBrain`: NavMesh patrol, FOV/LOS perception, memory/investigation, telegraphed ranged attacks, configurable accuracy/cadence and optional shot feedback.
+- `EnemyCombatBrain`: NavMesh patrol, FOV/LOS perception, memory/investigation, telegraphed ranged attacks, configurable accuracy/cadence, visible wind-up telegraph and optional shot feedback.
 - `MobileInputService`: touch fallback and UI-callable controls. UI and desktop held states are independent, preventing a released mouse/key from leaving a UI action stuck.
 
 ## Recommended baseline tuning
