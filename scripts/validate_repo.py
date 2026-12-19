@@ -128,6 +128,8 @@ if campaign:
             "Campaign choices must be restricted to their authored mission.")
     require("GameFlowController.Instance.LoadChapter(nextScene)" in campaign,
             "Chapter scene transitions must go through the app flow controller.")
+    require("if (changingScene && GameFlowController.Instance == null)" in campaign,
+            "Campaign progress must not mutate when a required cross-scene flow owner is missing.")
 
 if game_flow:
     require("SceneManager.LoadSceneAsync" in game_flow,
