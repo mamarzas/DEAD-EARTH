@@ -56,7 +56,7 @@ namespace DeadEarth.Combat
         private void OnNoiseHeard(PerceptionNoiseBus.Stimulus stimulus)
         {
             if (state == BrainState.Dead || !agent || !agent.enabled || !agent.isOnNavMesh) return;
-            if (stimulus.Source && (stimulus.Source == transform || stimulus.Source.IsChildOf(transform))) return;
+            if (stimulus.Source && IsSameHierarchy(stimulus.Source, transform)) return;
             if (target && stimulus.Source && (stimulus.Source == target || stimulus.Source.IsChildOf(target)))
             {
                 if (CanSeeTarget()) return;
@@ -68,6 +68,11 @@ namespace DeadEarth.Combat
             CancelWindup();
             agent.isStopped = false;
             agent.SetDestination(lastKnownPosition);
+        }
+
+        private static bool IsSameHierarchy(Transform a, Transform b)
+        {
+            return a == b || a.IsChildOf(b) || b.IsChildOf(a);
         }
 
         private void Update()
