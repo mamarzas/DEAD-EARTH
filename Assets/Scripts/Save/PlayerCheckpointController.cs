@@ -73,6 +73,11 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         if (!string.IsNullOrWhiteSpace(destinationScene) &&
             destinationScene != SceneManager.GetActiveScene().name)
         {
+            // Make the destination explicit so the new scene instance cannot prefer a stale resume position.
+            save.Current.playerPosition = new[] { destination.x, destination.y, destination.z };
+            save.Current.hasPlayerPosition = true;
+            save.Current.lastScene = destinationScene;
+            save.Save();
             SceneManager.LoadScene(destinationScene, LoadSceneMode.Single);
             yield break; // The replacement player instance restores itself in Start().
         }
