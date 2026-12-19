@@ -11,10 +11,22 @@ namespace DeadEarth.Combat
 
         public DamageInfo(float amount, Vector3 point, Vector3 direction, GameObject instigator)
         {
-            Amount = Mathf.Max(0f, amount);
-            Point = point;
-            Direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.zero;
+            Amount = float.IsNaN(amount) || float.IsInfinity(amount) ? 0f : Mathf.Max(0f, amount);
+            Point = IsFinite(point) ? point : Vector3.zero;
+            Direction = IsFinite(direction) && direction.sqrMagnitude > 0.0001f
+                ? direction.normalized
+                : Vector3.zero;
             Instigator = instigator;
+        }
+
+        private static bool IsFinite(Vector3 value)
+        {
+            return IsFinite(value.x) && IsFinite(value.y) && IsFinite(value.z);
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
     }
 
