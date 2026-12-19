@@ -1,4 +1,5 @@
 using UnityEngine;
+using DeadEarth.Input;
 
 public sealed class OrbitCamera : MonoBehaviour
 {
@@ -30,6 +31,14 @@ public sealed class OrbitCamera : MonoBehaviour
 
     void ReadLook()
     {
+        MobileInputService mobile = MobileInputService.Instance;
+        if (mobile)
+        {
+            Vector2 delta = mobile.ConsumeLookDelta();
+            yaw += delta.x * sensitivity;
+            pitch -= delta.y * sensitivity;
+            return;
+        }
 #if UNITY_EDITOR || UNITY_STANDALONE
         if (Input.GetMouseButton(1))
         {
