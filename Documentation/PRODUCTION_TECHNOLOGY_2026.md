@@ -4,7 +4,7 @@
 DEAD-EARTH is an offline, single-player, third-person Android action game. The right production strategy is a stable Unity LTS baseline, a small modular C# runtime, a tightly scoped vertical slice, and automated validation from the first real Unity project commit. Do not adopt a fashionable framework merely because it is new.
 
 ### Locked baseline
-- **Editor:** Unity 6.7.0f1 LTS (6000.7.0f1) pinned in ProjectSettings/ProjectVersion.txt.
+- **Editor:** Unity 6.7.1f1 LTS (6000.7.1f1) pinned in ProjectSettings/ProjectVersion.txt.
 - **Rendering:** Universal Render Pipeline (URP), with a mobile-first quality profile. Add the exact URP package version through this pinned Editor's Package Manager and commit the generated manifest/lock file; do not hand-type a guessed package version.
 - **Input:** Unity Input System. In Unity 6.7 it is part of the Editor's core package set; author action maps for Gameplay, UI, Vehicle (future), and Debug. Keep touch and keyboard/gamepad bindings on the same actions.
 - **Gameplay architecture:** plain C# services and focused MonoBehaviours; ScriptableObjects for authored definitions; stable string IDs for save-facing narrative content. Keep the existing runtime modules until a measured issue justifies replacing them.
@@ -14,9 +14,9 @@ DEAD-EARTH is an offline, single-player, third-person Android action game. The r
 - **Performance:** profile on the minimum supported Android device. Treat 30 FPS as the baseline target, not a proven result; use device tiers and adaptive quality only after profiling.
 
 ## Why this is the modern fit
-Unity's official release guidance recommends LTS for productions that need a stable release line. Unity 6.7 LTS is the current LTS release as of December 2026 and adds Project Auditor capabilities that help identify migration risks ahead of the Unity 7 CoreCLR transition. This makes 6.7 LTS a better production lock than chasing an Update release or prematurely migrating to Unity 7.
+Unity's official release guidance recommends LTS for productions that need a stable release line. Unity 6.7 LTS is the current LTS release as of December 2026; 6.7.1f1 is the latest patch available on December 19, 2026 and adds Project Auditor capabilities that help identify migration risks ahead of the Unity 7 CoreCLR transition. This makes 6.7 LTS a better production lock than chasing an Update release or prematurely migrating to Unity 7.
 
-GameCI documents the established GitHub Actions path for Unity: run EditMode/PlayMode tests and produce platform builds, with a Unity license supplied through repository secrets. The repository workflow now prepares those gates without pretending a build can pass before scenes, tests, and credentials exist.
+GameCI documents the established GitHub Actions path for Unity: run EditMode/PlayMode tests and produce platform builds, with a Unity license supplied through repository secrets. The repository workflow now prepares those gates without pretending a build can pass before scenes, tests, and credentials exist. Unity's own Unity Editor base image and Unity CLI are a newer headless-container option for teams with Build Server licensing; for this repository, GameCI remains the simpler first adoption path.
 
 ## Architecture guardrails
 1. Keep one owner for app state, scene transitions, pause, and time scale. Avoid duplicate persistent singleton objects.
@@ -29,13 +29,13 @@ GameCI documents the established GitHub Actions path for Unity: run EditMode/Pla
 8. Treat save migration, Android pause/resume, low-memory behavior, and scene reload as first-class test cases.
 
 ## Project bootstrap status
-This branch adds the pinned Editor version and a valid Package Manager manifest shell. The manifest intentionally has no manually guessed package versions. Open the project with Unity 6.7.0f1, install the Android Build Support module, add URP and any needed packages through Package Manager, then commit the generated Packages/manifest.json and Packages/packages-lock.json.
+This branch adds the pinned Editor version and a valid Package Manager manifest shell. The manifest intentionally has no manually guessed package versions. Open the project with Unity 6.7.1f1, install the Android Build Support module, add URP and any needed packages through Package Manager, then commit the generated Packages/manifest.json and Packages/packages-lock.json.
 
 The repository still needs Unity-generated ProjectSettings, actual scenes, prefabs, input-action assets, serialized content, and automated test assemblies. A package manifest alone does not make the game playable.
 
 ## Delivery sequence
 ### Gate 0 — reproducible project
-- Open with Unity 6.7.0f1 and allow project settings/package resolution to complete.
+- Open with Unity 6.7.1f1 and allow project settings/package resolution to complete.
 - Add URP using Package Manager; configure a mobile renderer and quality tiers.
 - Commit generated package lock and editor settings.
 - Install Android Build Support (SDK/NDK/OpenJDK via Unity Hub).
