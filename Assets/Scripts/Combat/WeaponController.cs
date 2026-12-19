@@ -8,20 +8,34 @@ namespace DeadEarth.Combat
     [DisallowMultipleComponent]
     public sealed class WeaponController : MonoBehaviour
     {
+        [Header("Weapon")]
         [SerializeField] private WeaponDefinition weapon;
         [SerializeField] private Camera aimCamera;
         [SerializeField] private Transform muzzle;
         [SerializeField, Min(0)] private int reserveAmmo = 120;
         [SerializeField] private LayerMask ownerLayers;
+
+        [Header("Feedback")]
+        [SerializeField] private Transform recoilPivot;
         [SerializeField] private ParticleSystem muzzleFlash;
+        [SerializeField] private ParticleSystem impactEffectPrefab;
         [SerializeField] private AudioSource shotAudio;
         [SerializeField] private AudioSource reloadAudio;
+        [SerializeField] private LineRenderer tracer;
+        [SerializeField, Min(0.01f)] private float tracerDuration = 0.045f;
+        [SerializeField, Min(0f)] private float recoilReturnSpeed = 18f;
 
         private int magazineAmmo;
         private float nextShotTime;
+        private float currentSpreadBloom;
+        private float spreadRecoveryVelocity;
+        private float nextTracerHideTime;
         private bool triggerWasHeld;
         private bool reloading;
         private Coroutine reloadRoutine;
+        private Quaternion recoilBaseRotation;
+        private Vector2 recoilOffset;
+        private Vector2 recoilVelocity;
 
         public int MagazineAmmo => magazineAmmo;
         public int ReserveAmmo => reserveAmmo;
@@ -38,6 +52,8 @@ namespace DeadEarth.Combat
         {
             if (!aimCamera) aimCamera = Camera.main;
             if (weapon) magazineAmmo = weapon.MagazineSize;
+            if (recoilPivot) recoilBaseRotation = recoilPivot.localRotation;
+            if (tracer) tracer.enabled = false;
             PublishAmmo();
         }
 
@@ -45,21 +61,42 @@ namespace DeadEarth.Combat
         {
             MobileInputService input = MobileInputService.Instance;
             if (!input || !weapon || !aimCamera) return;
+
             IsAiming = input.AimHeld;
             if (input.ConsumeReload()) BeginReload();
+
             bool held = input.FireHeld;
-            if (held && (!triggerWasHeld || weapon.Mode == FireMode.Automatic)) TryFire();
+            if (held && (!triggerWasHeld || weapon.Mode == FireMode.Automatic))
+                TryFire();
             triggerWasHeld = held;
+
+            currentSpreadBloom = Mathf.SmoothDamp(currentSpreadBloom, 0f,
+                ref spreadRecoveryVelocity, Mathf.Max(0.03f, weapon.SpreadRecoverySeconds));
+        }
+
+        private void LateUpdate()
+        {
+            if (tracer && tracer.enabled && Time.time >= nextTracerHideTime)
+                tracer.enabled = false;
+
+            if (!recoilPivot) return;
+            recoilOffset.x = Mathf.SmoothDamp(recoilOffset.x, 0f, ref recoilVelocity.x,
+                1f / Mathf.Max(1f, recoilReturnSpeed));
+            recoilOffset.y = Mathf.SmoothDamp(recoilOffset.y, 0f, ref recoilVelocity.y,
+                1f / Mathf.Max(1f, recoilReturnSpeed));
+            recoilPivot.localRotation = recoilBaseRotation * Quaternion.Euler(recoilOffset.x, recoilOffset.y, 0f);
         }
 
         public void Configure(WeaponDefinition definition, Camera cameraOverride = null)
         {
-            if (reloading && reloadRoutine != null) StopCoroutine(reloadRoutine);
+            if (reloadRoutine != null) StopCoroutine(reloadRoutine);
+            reloadRoutine = null;
             reloading = false;
             weapon = definition;
             if (cameraOverride) aimCamera = cameraOverride;
             magazineAmmo = weapon ? weapon.MagazineSize : 0;
             triggerWasHeld = false;
+            currentSpreadBloom = 0f;
             PublishAmmo();
         }
 
@@ -83,8 +120,9 @@ namespace DeadEarth.Combat
             ReloadStarted?.Invoke();
             if (reloadAudio) reloadAudio.Play();
             yield return new WaitForSeconds(weapon.ReloadSeconds);
-            int needed = weapon.MagazineSize - magazineAmmo;
-            int loaded = Mathf.Min(needed, reserveAmmo);
+
+            if (!weapon) { reloading = false; reloadRoutine = null; yield break; }
+            int loaded = Mathf.Min(weapon.MagazineSize - magazineAmmo, reserveAmmo);
             magazineAmmo += loaded;
             reserveAmmo -= loaded;
             reloading = false;
@@ -97,28 +135,65 @@ namespace DeadEarth.Combat
         {
             if (reloading || Time.time < nextShotTime) return;
             if (magazineAmmo <= 0) { BeginReload(); return; }
+
             nextShotTime = Time.time + weapon.SecondsPerShot;
             magazineAmmo--;
+            float spread = (IsAiming ? weapon.AimSpread : weapon.HipSpread) + currentSpreadBloom;
             Vector3 origin = aimCamera.transform.position;
-            Vector3 direction = aimCamera.transform.forward;
-            float spread = IsAiming ? weapon.AimSpread : weapon.HipSpread;
-            direction = Quaternion.Euler(UnityEngine.Random.Range(-spread, spread),
-                UnityEngine.Random.Range(-spread, spread), 0f) * direction;
+            Vector3 direction = Quaternion.Euler(UnityEngine.Random.Range(-spread, spread),
+                UnityEngine.Random.Range(-spread, spread), 0f) * aimCamera.transform.forward;
+
+            Vector3 endPoint = origin + direction * weapon.Range;
             if (Physics.Raycast(origin, direction, out RaycastHit hit, weapon.Range,
                 weapon.HitMask, QueryTriggerInteraction.Ignore))
             {
+                endPoint = hit.point;
                 if (!IsInOwnerHierarchy(hit.collider.transform))
                 {
                     IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
                     if (damageable != null)
                         damageable.ApplyDamage(new DamageInfo(weapon.Damage, hit.point, direction, gameObject));
                     HitConfirmed?.Invoke(hit);
+                    SpawnImpact(hit);
                 }
             }
+
+            ShowTracer(endPoint);
             if (muzzleFlash) muzzleFlash.Play();
             if (shotAudio) shotAudio.Play();
+            ApplyRecoil();
+            currentSpreadBloom = Mathf.Min(weapon.MaximumSpreadBloom,
+                currentSpreadBloom + weapon.SpreadBloomPerShot);
             Fired?.Invoke();
             PublishAmmo();
+        }
+
+        private void ApplyRecoil()
+        {
+            if (!recoilPivot) return;
+            float pitch = weapon.Recoil * UnityEngine.Random.Range(0.82f, 1.18f);
+            float yaw = weapon.Recoil * UnityEngine.Random.Range(-0.32f, 0.32f);
+            recoilOffset.x = Mathf.Clamp(recoilOffset.x - pitch, -weapon.MaximumRecoil, weapon.MaximumRecoil);
+            recoilOffset.y = Mathf.Clamp(recoilOffset.y + yaw, -weapon.MaximumRecoil, weapon.MaximumRecoil);
+        }
+
+        private void ShowTracer(Vector3 endPoint)
+        {
+            if (!tracer || !muzzle) return;
+            tracer.enabled = true;
+            tracer.positionCount = 2;
+            tracer.SetPosition(0, muzzle.position);
+            tracer.SetPosition(1, endPoint);
+            nextTracerHideTime = Time.time + tracerDuration;
+        }
+
+        private void SpawnImpact(RaycastHit hit)
+        {
+            if (!impactEffectPrefab) return;
+            Quaternion rotation = Quaternion.LookRotation(hit.normal);
+            ParticleSystem effect = Instantiate(impactEffectPrefab, hit.point + hit.normal * 0.015f, rotation);
+            float lifetime = effect.main.duration + effect.main.startLifetime.constantMax;
+            Destroy(effect.gameObject, Mathf.Max(1f, lifetime));
         }
 
         private bool IsInOwnerHierarchy(Transform candidate)
@@ -135,6 +210,7 @@ namespace DeadEarth.Combat
             reloadRoutine = null;
             reloading = false;
             triggerWasHeld = false;
+            if (tracer) tracer.enabled = false;
         }
     }
 }
