@@ -19,7 +19,9 @@ namespace DeadEarth.Characters
             Array.IndexOf(save.campaignOptionAIds,"choice.medkit")<0 && !save.medicalUsed;
         Animation rig;
         string playing;
-        float useUntil,hitUntil;
+        float useUntil,hitUntil,landUntil,swapUntil,fireUntil,stepDistance;
+        float footstepPan=.15f;
+        ThirdPersonExplorer movement;
         GameObject ar,handgun;
         CharacterController body;
         readonly Collider[] standCheckHits = new Collider[24];
@@ -58,11 +60,17 @@ namespace DeadEarth.Characters
             ar.SetActive(false);
             handgun=models.Spawn("K9",mount);handgun.SetActive(false);
             body=gameObject.AddComponent<CharacterController>();body.radius=.32f;body.height=1.87f;body.center=Vector3.up*.94f;
-            var movement=gameObject.AddComponent<ThirdPersonExplorer>();movement.SetCamera(camera.transform);
-            movement.Stepped+=()=>bus.Fx(transform.position.z<59?"Sand":transform.position.z>209&&transform.position.z<239?"Stone":"Leaves");
+            movement=gameObject.AddComponent<ThirdPersonExplorer>();movement.SetCamera(camera.transform);
+            movement.Stepped+=()=>{
+                footstepPan=-footstepPan;
+                MobileInputService input=MobileInputService.Instance;
+                bus.Footfall(transform.position,movement.GroundSpeed,input&&input.Crouch,footstepPan);
+            };
+            movement.Jumped+=()=>bus.Fx("Jump");
+            movement.Landed+=()=>{landUntil=Time.time+.24f;bus.Fx("Land");};
             Probe=gameObject.AddComponent<InteractionProbe>();Probe.SetView(view);
             Weapon=gameObject.AddComponent<WeaponController>();
-            Weapon.Fired+=()=>{bus.Fx(save.rifleEquipped?"Rifle":"Pistol");Snapshot();};
+            Weapon.Fired+=()=>{bus.Fx(save.rifleEquipped?"Rifle":"Pistol");fireUntil=Time.time+.16f;Snapshot();};
             Weapon.ReloadStarted+=()=>bus.Fx("Reload");
             Weapon.ReloadFinished+=Snapshot;
             gameObject.AddComponent<PlayerCheckpointController>();
@@ -83,7 +91,7 @@ namespace DeadEarth.Characters
             Equip(true);
         }
 
-        public void Switch(){if (save.hasLoadout&&Health.IsAlive) {Snapshot();Equip(!save.rifleEquipped);bus.Fx("Equip");}}
+        public void Switch(){if (save.hasLoadout&&Health.IsAlive&&Time.time>=swapUntil) {Snapshot();Equip(!save.rifleEquipped);swapUntil=Time.time+.38f;Weapon.BlockUntil(swapUntil);bus.Fx("Equip");}}
         void Equip(bool primary)
         {
             save.rifleEquipped=primary;ar.SetActive(primary);handgun.SetActive(!primary);
@@ -123,7 +131,7 @@ namespace DeadEarth.Characters
             Brain=gameObject.AddComponent<EnemyCombatBrain>();
             var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
             Brain.Configure(target,posts,barrel,modelName=="Warden");
-            Brain.Shot+=p=>{bus.Fx("Hostile");Line(p);};
+            Brain.Shot+=p=>{bus.Fx("Hostile");Line(p);fireUntil=Time.time+.16f;};
             Health.Died+=()=>{
                 hit.enabled=false; agent.enabled=false;
                 var ids=save.clearedPatrolIds;
@@ -137,27 +145,55 @@ namespace DeadEarth.Characters
             if (!rig || Time.timeScale==0) return;
             if (tracer.enabled&&Time.time>tracerOff)tracer.enabled=false;
             string next="Idle";
+            float speed=movement?movement.GroundSpeed:agent&&agent.enabled?agent.velocity.magnitude:0f;
+            if(agent&&Brain&&Brain.enabled&&speed>.1f&&Brain.PlayerDistance<11f)
+            {
+                stepDistance+=speed*Time.deltaTime;
+                if(stepDistance>.88f){stepDistance=0f;bus.Footfall(transform.position,speed,false,Brain.Pan,true);}
+            }
             if(!Health.IsAlive)next="Fall";
             else if (Time.time<hitUntil)next="Hit";
             else if (body)
             {
                 var control=MobileInputService.Instance;
-                bool moving=control.Move.sqrMagnitude>.02f;
+                bool moving=speed>.23f;
                 bool forcedCrouch = !control.CrouchToggle && body.height < 1.8f && !CanStand();
                 control.SetForcedCrouch(forcedCrouch);
                 bool crouched = control.Crouch;
                 body.height = crouched ? 1.23f : 1.87f;
                 body.center = Vector3.up * (body.height * .5f + .005f);
                 if(Weapon.IsReloading)next="Reload";
+                else if(Time.time<swapUntil)next="Swap";
                 else if(Time.time<useUntil)next="Use";
                 else if(!body.isGrounded && Mathf.Abs(body.velocity.y)>.36f)next="Jump";
+                else if(Time.time<landUntil)next="Land";
                 else if(crouched)next=moving?"Stalk":"Low";
+                else if(!moving&&Time.time<fireUntil)next="Fire";
                 else if(control.AimHeld||control.FireHeld)next=moving?"Strafe":"Aim";
                 else if(moving)next=control.SprintHeld?"Run":"Walk";
             }
             else if(Brain) next=Brain.Alerted?"Aim":agent.velocity.sqrMagnitude>.03f?"Walk":"Look";
-            if (playing==next) return;
-            rig.CrossFade(next,.14f);playing=next;
+            string animationName=next;
+            AnimationState state=rig[animationName];
+            if(state==null)
+            {
+                animationName=next=="Run"||next=="Stalk"||next=="Strafe" ? "Walk" :
+                    next=="Swap"||next=="Land" ? "Idle" :
+                    next=="Fire" ? "Aim" : "Idle";
+                state=rig[animationName];
+            }
+            if(state==null)return;
+            if(next=="Walk"||next=="Run"||next=="Stalk"||next=="Strafe")
+            {
+                float stride=movement?movement.Stride:.88f;
+                state.speed=Mathf.Clamp(state.length*speed/(stride*2f),.52f,1.6f);
+            }
+            if(next=="Reload"&&Weapon.CurrentWeapon)
+                state.speed=state.length/Mathf.Max(.1f,Weapon.CurrentWeapon.ReloadSeconds);
+            if(playing==animationName)return;
+            state.time=0f;
+            rig.CrossFade(animationName,next=="Fire"||next=="Land"?.05f:.14f);
+            playing=animationName;
         }
         bool CanStand()
         {

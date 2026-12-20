@@ -46,6 +46,7 @@ namespace DeadEarth.Combat
         public bool IsReloading => reloading;
         public bool IsAiming { get; private set; }
         public WeaponDefinition CurrentWeapon => weapon;
+        public void BlockUntil(float time) => nextShotTime = Mathf.Max(nextShotTime, time);
         public event Action<int, int> AmmoChanged;
         public event Action<RaycastHit> HitConfirmed;
         public event Action Fired;
