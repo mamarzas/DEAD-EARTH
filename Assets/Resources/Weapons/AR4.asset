@@ -11,6 +11,7 @@ MonoBehaviour:
   description: Standard issue automatic rifle for medium-range engagements.
   descriptionFa: تفنگ تهاجمی خودکار برای درگیری‌های میان‌برد؛ پاداش مأموریت نخست.
   slot: 0
+  progressionTier: 1
   unlockAfterMissionId: 01-01
   fireMode: 1
   damage: 28
