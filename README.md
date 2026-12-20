@@ -40,6 +40,13 @@ The authored campaign catalog contains 5 chapters and 15 missions, 6 meaningful 
 
 Chapter 01 runtime data is generated from `Assets/Resources/Landing.json` and currently describes 1,703 props, 13 objective targets, 10 enemies and 15 world sectors.
 
+## Current main-branch audit
+
+The current main baseline and prioritized remaining work are tracked in
+[Documentation/MAIN_BRANCH_AUDIT_2026-12-20.md](Documentation/MAIN_BRANCH_AUDIT_2026-12-20.md).
+That audit distinguishes source-level implementation from Unity Editor, Android and
+physical-device verification.
+
 ## Verification boundary — 2026-12-20
 
 - GitHub Actions repository invariant/readiness validation passes on the repair branch.
