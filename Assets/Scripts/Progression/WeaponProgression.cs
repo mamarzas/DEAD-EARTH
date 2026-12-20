@@ -23,7 +23,9 @@ namespace DeadEarth.Progression
                 if (a == null) return b == null ? 0 : 1;
                 if (b == null) return -1;
                 int slot = a.Slot.CompareTo(b.Slot);
-                return slot != 0 ? slot : string.Compare(a.Id, b.Id, StringComparison.Ordinal);
+                if (slot != 0) return slot;
+                int tier = a.ProgressionTier.CompareTo(b.ProgressionTier);
+                return tier != 0 ? tier : string.Compare(a.Id, b.Id, StringComparison.Ordinal);
             });
             return weapons;
         }
@@ -89,6 +91,20 @@ namespace DeadEarth.Progression
                 if (AddUnique(ref save.unlockedWeaponIds, weapon.Id))
                     newlyUnlocked.Add(weapon);
             }
+            // A newly unlocked primary with a higher tier becomes the selected field rifle.
+            // Sidearms and same-tier alternatives remain available to choose manually.
+            WeaponDefinition selected = Find(save.selectedPrimaryWeaponId);
+            int selectedTier = selected != null && selected.Slot == WeaponSlot.Primary &&
+                IsUnlocked(selected,save) ? selected.ProgressionTier : -1;
+            WeaponDefinition upgrade = null;
+            for (int i = 0; i < newlyUnlocked.Count; i++)
+            {
+                WeaponDefinition candidate = newlyUnlocked[i];
+                if (candidate.Slot == WeaponSlot.Primary && candidate.ProgressionTier > selectedTier &&
+                    (upgrade == null || candidate.ProgressionTier > upgrade.ProgressionTier))
+                    upgrade = candidate;
+            }
+            if (upgrade != null) save.selectedPrimaryWeaponId = upgrade.Id;
             return newlyUnlocked.ToArray();
         }
 
@@ -128,14 +144,21 @@ namespace DeadEarth.Progression
         public static WeaponDefinition GetNextPrimaryUnlock(AdventureSaveData save)
         {
             WeaponDefinition[] catalog = GetCatalog();
+            WeaponDefinition next = null;
             for (int i = 0; i < catalog.Length; i++)
             {
                 WeaponDefinition weapon = catalog[i];
-                if (weapon != null && weapon.Slot == WeaponSlot.Primary &&
-                    !IsUnlocked(weapon, save) && !string.IsNullOrWhiteSpace(weapon.UnlockAfterMissionId))
-                    return weapon;
+                if (weapon == null || weapon.Slot != WeaponSlot.Primary ||
+                    IsUnlocked(weapon, save) || string.IsNullOrWhiteSpace(weapon.UnlockAfterMissionId))
+                    continue;
+
+                if (next == null ||
+                    string.CompareOrdinal(weapon.UnlockAfterMissionId,next.UnlockAfterMissionId) < 0 ||
+                    (weapon.UnlockAfterMissionId == next.UnlockAfterMissionId &&
+                     weapon.ProgressionTier < next.ProgressionTier))
+                    next = weapon;
             }
-            return null;
+            return next;
         }
 
         private static bool Contains(string[] values, string value)
