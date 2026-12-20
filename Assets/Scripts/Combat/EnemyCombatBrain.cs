@@ -353,19 +353,25 @@ namespace DeadEarth.Combat
 
             if (state == BrainState.Engage)
             {
-                state = BrainState.Investigate;
                 Vector3 predictedPosition = lastKnownPosition + estimatedTargetVelocity * 0.45f;
                 if (NavMesh.SamplePosition(predictedPosition, out NavMeshHit predictedSample, 2.2f,
                     NavMesh.AllAreas))
                     lastKnownPosition = predictedSample.position;
                 lastKnownConfidence = Mathf.Min(Mathf.Max(lastKnownConfidence, 0.48f), 0.78f);
                 CancelWindup();
-                activeAction = EnemyTacticalAction.HoldAndFire;
-                if (squad) squad.ReleaseCover(this);
-                if (agent && agent.enabled && agent.isOnNavMesh)
+
+                // Do not cancel a committed flank/cover/reposition route just because its
+                // destination temporarily blocks sight. Keep the last-known evidence.
+                if (!MovingTactically)
                 {
-                    agent.isStopped = false;
-                    agent.SetDestination(lastKnownPosition);
+                    state = BrainState.Investigate;
+                    activeAction = EnemyTacticalAction.HoldAndFire;
+                    if (squad) squad.ReleaseCover(this);
+                    if (agent && agent.enabled && agent.isOnNavMesh)
+                    {
+                        agent.isStopped = false;
+                        agent.SetDestination(lastKnownPosition);
+                    }
                 }
             }
             else if (state == BrainState.Suspicious && awareness <= 0.02f)

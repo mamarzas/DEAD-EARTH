@@ -42,7 +42,7 @@ EnemyTacticalUtility scores only actions that have passed their availability che
 
 - Hold and fire: maintain a useful line and weapon range.
 - Move to cover: use a NavMesh-reachable point that blocks the known threat lane but has a plausible peek lane.
-- Flank: the Flanker role may seek a reachable lateral angle, avoiding close ally positions.
+- Flank: the Flanker role may seek a reachable lateral angle, avoiding close ally positions. A committed cover/flank route is not discarded merely because the maneuver temporarily blocks the enemy's direct sight; it finishes against last-known evidence.
 - Advance: close distance when the preferred engagement range is not reached.
 - Retreat: low-health enemies may break contact and seek distance or cover.
 

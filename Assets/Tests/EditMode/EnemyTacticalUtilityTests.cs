@@ -89,6 +89,26 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void FlankerCanChooseAnIntelLedFlankWithoutCurrentVisualContact()
+        {
+            var context = new EnemyTacticalContext
+            {
+                Role = EnemySquadRole.Flanker,
+                Health01 = 0.82f,
+                DistanceToThreat = 16f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.68f,
+                HasVisualContact = false,
+                UnderFire = false,
+                HasCoverOption = true,
+                HasFlankOption = true,
+                IsHeavy = false
+            };
+
+            Assert.AreEqual(EnemyTacticalAction.Flank, EnemyTacticalUtility.Choose(context));
+        }
+
+        [Test]
         public void TacticalChoiceIsDeterministicForTheSameEvidence()
         {
             var context = new EnemyTacticalContext
