@@ -64,31 +64,56 @@ public sealed class PlayerCheckpointController : MonoBehaviour
     {
         respawning = true;
         yield return new WaitForSecondsRealtime(respawnDelay);
+
         AdventureSaveSystem save = AdventureSaveSystem.Instance;
+        bool useCheckpoint = save != null && save.Current.hasCheckpoint;
+        string destinationScene = useCheckpoint
+            ? save.Current.checkpointScene
+            : save != null ? save.Current.lastScene : SceneManager.GetActiveScene().name;
+        Vector3 destination = useCheckpoint
+            ? save.GetCheckpointPosition()
+            : save != null && save.Current.hasPlayerPosition
+                ? save.GetSavedPosition()
+                : spawn;
 
-
-        if (!string.IsNullOrWhiteSpace(destinationScene) &&
-            destinationScene != SceneManager.GetActiveScene().name)
+        string activeScene = SceneManager.GetActiveScene().name;
+        if (!string.IsNullOrWhiteSpace(destinationScene) && destinationScene != activeScene)
         {
-            // Make the destination explicit so the new scene instance cannot prefer a stale resume position.
+            GameFlowController flow = GameFlowController.Instance;
+            if (save != null && Application.CanStreamedLevelBeLoaded(destinationScene) &&
+                flow != null && flow.State != GameFlowState.Loading)
+            {
+                save.Current.playerPosition = new[] { destination.x, destination.y, destination.z };
+                save.Current.hasPlayerPosition = true;
+                save.Current.lastScene = destinationScene;
+                save.Save();
 
+                flow.LoadChapter(destinationScene);
+                float elapsed = 0f;
+                while (elapsed < 8f && SceneManager.GetActiveScene().name == activeScene &&
+                       GameFlowController.Instance != null &&
+                       GameFlowController.Instance.State == GameFlowState.Loading)
+                {
+                    yield return null;
+                    elapsed += Time.unscaledDeltaTime;
+                }
+                if (SceneManager.GetActiveScene().name != activeScene) yield break;
+            }
+            destination = spawn;
         }
 
         RestorePosition(destination);
-        if (health != null) health.RestoreFull();
-        RestorePlayerControls();
-        respawning = false;
+        RestoreControlAfterRecoveryFailure();
+        if (save != null)
+        {
+            save.CapturePlayer(transform, SceneManager.GetActiveScene().name);
+            save.Save();
+        }
     }
 
     private void RestoreControlAfterRecoveryFailure()
     {
         if (health != null) health.RestoreFull();
-        RestorePlayerControls();
-        respawning = false;
-    }
-
-    private void RestorePlayerControls()
-    {
         if (movement != null)
         {
             movement.ResetMotion();
@@ -96,6 +121,7 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         }
         if (weapon != null) weapon.enabled = true;
         if (interaction != null) interaction.enabled = true;
+        respawning = false;
     }
 
     private void RestorePosition(Vector3 position)
