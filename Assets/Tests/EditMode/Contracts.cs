@@ -5,6 +5,7 @@ using UnityEngine;
 using DeadEarth.Story;
 using DeadEarth.World;
 using DeadEarth.Combat;
+using DeadEarth.Progression;
 
 namespace DeadEarth.Tests
 {
@@ -30,12 +31,41 @@ namespace DeadEarth.Tests
         {
             const string json="{\"schemaVersion\":1,\"hasPlayerPosition\":true,\"playerPosition\":[2,0,9],\"lastScene\":\"Island\"}";
             Assert.IsTrue(AdventureSaveSystem.TryDecode(json,out var save));
-            Assert.AreEqual(2,save.schemaVersion);Assert.AreEqual("Chapter01",save.lastScene);
+            Assert.AreEqual(3,save.schemaVersion);Assert.AreEqual("Chapter01",save.lastScene);
             Assert.AreEqual(9,save.playerPosition[2]);Assert.IsEmpty(save.campaignChoiceIds);Assert.IsEmpty(save.discoveredTraceIds);
+            CollectionAssert.AreEquivalent(new[]{"K9","AR4"},save.unlockedWeaponIds);
         }
 
         [TestCase("{}")][TestCase("{\"schemaVersion\":5}")][TestCase("  ")]
         public void UnknownAndInvalidSavesAreRejected(string json)=>Assert.IsFalse(AdventureSaveSystem.TryDecode(json,out _));
+
+        [Test] public void V2MigrationPreservesThePreviouslyIssuedRifle()
+        {
+            const string json="{\\"schemaVersion\\":2,\\"hasLoadout\\":true,\\"rifleEquipped\\":true,\\"rifleClip\\":9}";
+            Assert.IsTrue(AdventureSaveSystem.TryDecode(json,out var save));
+            CollectionAssert.Contains(save.unlockedWeaponIds,"AR4");
+            Assert.IsTrue(save.rifleEquipped);
+            Assert.AreEqual(9,save.rifleClip);
+        }
+
+        [Test] public void NewCampaignStartsWithSidearmAndUnlocksAr4AfterMissionOne()
+        {
+            var save=new AdventureSaveData();
+            WeaponDefinition pistol=Resources.Load<WeaponDefinition>("Weapons/K9");
+            WeaponDefinition rifle=Resources.Load<WeaponDefinition>("Weapons/AR4");
+            Assert.IsNotNull(pistol);Assert.IsNotNull(rifle);
+
+            WeaponProgression.ResetForNewCampaign(save);
+            Assert.IsTrue(WeaponProgression.IsUnlocked(pistol,save));
+            Assert.IsFalse(WeaponProgression.IsUnlocked(rifle,save));
+            Assert.IsNull(WeaponProgression.GetSelectedPrimary(save,rifle));
+
+            WeaponProgression.CompleteMission("01-01",save);
+            Assert.IsTrue(WeaponProgression.IsMissionCompleted("01-01",save));
+            Assert.IsTrue(WeaponProgression.IsUnlocked(rifle,save));
+            Assert.AreEqual(rifle,WeaponProgression.GetSelectedPrimary(save,null));
+            Assert.IsTrue(WeaponProgression.TrySelectPrimary("AR4",save));
+        }
 
         [Test] public void BadPositionDoesNotBecomeASpawnAtZero()
         {
@@ -51,11 +81,14 @@ namespace DeadEarth.Tests
             Assert.AreEqual(1,loaded.campaignEvidenceScore);
         }
 
-        [TestCase("AR4",30)][TestCase("K9",12)]
-        public void WeaponConfiguration(string name,int rounds)
+        [TestCase("AR4",30,WeaponSlot.Primary)][TestCase("K9",12,WeaponSlot.Sidearm)]
+        public void WeaponConfiguration(string name,int rounds,WeaponSlot slot)
         {
             var weapon=Resources.Load<WeaponDefinition>("Weapons/"+name);
+            Assert.IsNotNull(weapon);
             Assert.AreEqual(name,weapon.Id);Assert.AreEqual(rounds,weapon.MagazineSize);
+            Assert.AreEqual(slot,weapon.Slot);
+            Assert.IsNotEmpty(weapon.DisplayName);
             Assert.Greater(weapon.Range,0);Assert.Greater(weapon.SecondsPerShot,0);Assert.Greater(weapon.ReloadSeconds,0);
         }
 
