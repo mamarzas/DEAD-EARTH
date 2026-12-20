@@ -82,6 +82,11 @@ namespace DeadEarth.Tests
             Assert.AreEqual("Chapter01",SceneManager.GetActiveScene().name);
             Assert.IsNotNull(world);
             Assert.IsTrue(world.WorldReady);
+            Assert.IsTrue(world.IndustrialOutpostLoaded, "The Red Bay industrial outpost must load all authored modular pieces.");
+            Assert.Greater(world.IndustrialOutpostPlacementCount, 45);
+            Assert.Greater(world.IndustrialOutpostMeshCount, 0);
+            Assert.AreEqual(world.IndustrialOutpostMeshCount, world.IndustrialOutpostColliderCount,
+                "Every imported outpost mesh must receive a runtime collider.");
             Click("SKIP");yield return null;
             Assert.AreEqual(GameFlowState.Gameplay,GameFlowController.Instance.State);
             Assert.Greater(world.ActiveWorldPropCount, 0);

@@ -50,6 +50,10 @@ namespace DeadEarth.Story
         float Range => Vector3.Distance(player.transform.position,Target.Location);
         public int ActiveIndex => index;
         public bool WorldReady => ready;
+        public bool IndustrialOutpostLoaded => island != null && island.OutpostLoaded;
+        public int IndustrialOutpostPlacementCount => island != null ? island.OutpostPlacementCount : 0;
+        public int IndustrialOutpostMeshCount => island != null ? island.OutpostMeshCount : 0;
+        public int IndustrialOutpostColliderCount => island != null ? island.OutpostColliderCount : 0;
         public int ActiveWorldPropCount => island != null ? island.ActivePropCount : 0;
         public int TotalWorldPropCount => island != null ? island.TotalPropCount : 0;
         public int ActiveWorldSectorCount => island != null ? island.ActiveSectorCount : 0;
