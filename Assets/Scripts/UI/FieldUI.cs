@@ -288,7 +288,7 @@ namespace DeadEarth.UI
                 fillImage.raycastTarget = false;
 
                 RectTransform handleArea = ChildRect(trackRect, "Slider handle area",
-                    0, -5, cardWidth - 50, 28);
+                    0, 5, cardWidth - 50, 28);
                 RectTransform handleRect = ChildRect(handleArea, "Slider handle", 0, 0, 20, 0);
                 handleRect.anchorMin = Vector2.zero;
                 handleRect.anchorMax = Vector2.one;
