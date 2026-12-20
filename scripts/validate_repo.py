@@ -88,6 +88,24 @@ def main():
     require("services.AddComponent<GameSettingsService>()" in read_text("Assets/Scripts/UI/FieldUI.cs"),
             "GameSettingsService must be bootstrapped before gameplay/UI settings are read.")
 
+    settings_ui = read_text("Assets/Scripts/UI/FieldUI.cs")
+    glyph_source = read_text("Assets/Scripts/UI/MenuGlyph.cs")
+    hud_item = read_text("Assets/Scripts/Input/MobileHudLayoutItem.cs")
+    hud_controller = read_text("Assets/Scripts/Input/MobileHudLayoutController.cs")
+    require("AddSliderCard" in settings_ui and
+            "MenuGlyphKind.Accessibility" in settings_ui and
+            "Action editHud = null" in settings_ui,
+            "Player settings must expose categorized slider controls, category icons and the mobile HUD editor entry.")
+    require("MenuGlyphKind.Audio" in glyph_source and
+            "MenuGlyphKind.Controls" in glyph_source and
+            "MenuGlyphKind.Gameplay" in glyph_source,
+            "Settings category icons must be provided by the original vector glyph component.")
+    require("MakeHudEditable(" in settings_ui and
+            "Configure(MobileHudLayoutController owner, string id)" in hud_item and
+            "AdjustSelectedScale(" in hud_controller and
+            'ui.Settings(SettingsPage,Pause,BeginHudEdit)' in read_text("Assets/Scripts/Story/QuietLanding.cs"),
+            "The runtime mobile HUD must be connected to the player-facing drag/resize editor.")
+
     version_path = ROOT / "ProjectSettings/ProjectVersion.txt"
     manifest_path = ROOT / "Packages/manifest.json"
     require(version_path.is_file(), "Missing ProjectSettings/ProjectVersion.txt")
