@@ -262,6 +262,19 @@ def main():
             "FIELD DISPLAY UNAVAILABLE" in read_text("Assets/Scripts/UI/FieldUI.cs"),
             "Touch controls need pressed-state feedback and missing art must fail gracefully.")
 
+    hud_graphic = read_text("Assets/Scripts/UI/FieldHudGraphic.cs")
+    require("class FieldHudGraphic : Image" in hud_graphic and
+            "protected override void OnPopulateMesh" in hud_graphic and
+            "IconKind.Fire" in hud_graphic and "IconKind.Aim" in hud_graphic,
+            "The survival HUD must use a custom vector graphic and retain weapon action icons.")
+    require("HudPad(" in read_text("Assets/Scripts/UI/FieldUI.cs") and
+            "HudAction(" in read_text("Assets/Scripts/UI/FieldUI.cs") and
+            "MeterFill(" in read_text("Assets/Scripts/UI/FieldUI.cs") and
+            "UpdateHealthReadout()" in read_text("Assets/Scripts/Story/QuietLanding.cs") and
+            "SurvivalHudVectorIconsAndHealthMeterTrackLiveHealth" in
+                read_text("Assets/Tests/PlayMode/LandingIntegration.cs"),
+            "The live HUD must bind vector controls and health meter to gameplay state.")
+
     require("BindVisuals(" in read_text("Assets/Scripts/Characters/FieldActor.cs") and
             "FindMuzzle(" in read_text("Assets/Scripts/Combat/WeaponController.cs"),
             "Player weapon visuals must bind a muzzle and recoil pivot at equip time.")
