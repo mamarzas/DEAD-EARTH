@@ -287,11 +287,14 @@ namespace DeadEarth.UI
                 fillImage.color = Ember;
                 fillImage.raycastTarget = false;
 
-                RectTransform handleRect = ChildRect(trackRect, "Slider handle",
-                    0, 0, 20, 28);
-                handleRect.anchorMin = new Vector2(0f, .5f);
-                handleRect.anchorMax = new Vector2(1f, .5f);
+                RectTransform handleArea = ChildRect(trackRect, "Slider handle area",
+                    0, -5, cardWidth - 50, 28);
+                RectTransform handleRect = ChildRect(handleArea, "Slider handle", 0, 0, 20, 0);
+                handleRect.anchorMin = Vector2.zero;
+                handleRect.anchorMax = Vector2.one;
                 handleRect.pivot = new Vector2(.5f, .5f);
+                handleRect.sizeDelta = new Vector2(20, 0);
+                handleRect.anchoredPosition = Vector2.zero;
                 Image handleImage = handleRect.gameObject.AddComponent<Image>();
                 handleImage.color = Frost;
                 handleImage.raycastTarget = true;
