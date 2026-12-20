@@ -4,7 +4,7 @@ using DeadEarth.Inventory;
 using DeadEarth.UI;
 using UnityEngine;
 
-public sealed class WorldLootPickup : MonoBehaviour, IInteractable
+public sealed class WorldLootPickup : MonoBehaviour, IInteractable, IActorEmbodimentCue
 {
     [SerializeField] private string pickupId;
     [SerializeField] private string itemId;
@@ -17,6 +17,8 @@ public sealed class WorldLootPickup : MonoBehaviour, IInteractable
     public string PickupId => pickupId;
     public string ItemId => itemId;
     public int Quantity => Mathf.Max(1, quantity);
+    public ActorAction EmbodiedAction => ActorAction.Pickup;
+    public float EmbodiedDuration => 0.62f;
 
     public void Configure(string stablePickupId, string inventoryItemId,
         string englishName, string persianName, int amount = 1)
