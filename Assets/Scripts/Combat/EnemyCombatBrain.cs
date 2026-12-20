@@ -453,36 +453,49 @@ namespace DeadEarth.Combat
                 : info.Point;
 
             if (!IsFinite(evidence)) evidence = transform.position;
-            if (state != BrainState.Dead)
-            {
-                lastKnownPosition = evidence;
-                lastKnownAt = Time.time;
-                lastKnownConfidence = Mathf.Max(lastKnownConfidence, 0.78f);
-                awareness = Mathf.Max(awareness, 0.45f);
+            if (state == BrainState.Dead) return;
 
-                if (state != BrainState.Engage)
-                    SetInvestigatePoint(evidence, 0.78f);
+            awareness = Mathf.Max(awareness, 0.45f);
+            if (state != BrainState.Engage || !hasVisualContact)
+                SetInvestigatePoint(evidence, 0.78f);
+            else
+                RefreshLastKnown(evidence, 0.78f);
 
-                if (squad) squad.PublishObservation(this, evidence, 0.78f);
-            }
+            if (squad) squad.PublishObservation(this, evidence, 0.78f);
+        }
+
+        private void RefreshLastKnown(Vector3 position, float confidence)
+        {
+            float previousConfidence = CurrentMemoryConfidence();
+            bool sameArea = (position - lastKnownPosition).sqrMagnitude <= 4f * 4f;
+            lastKnownPosition = position;
+            lastKnownAt = Time.time;
+            float freshConfidence = Mathf.Clamp01(confidence);
+            lastKnownConfidence = sameArea
+                ? Mathf.Max(previousConfidence, freshConfidence)
+                : freshConfidence;
         }
 
         private void SetInvestigatePoint(Vector3 position, float confidence)
         {
-            lastKnownPosition = position;
-            lastKnownAt = Time.time;
-            lastKnownConfidence = Mathf.Max(lastKnownConfidence, Mathf.Clamp01(confidence));
+            RefreshLastKnown(position, confidence);
 
-            if (state == BrainState.Patrol || state == BrainState.Suspicious)
+            if (state == BrainState.Patrol || state == BrainState.Suspicious ||
+                state == BrainState.Search || (state == BrainState.Engage && !hasVisualContact))
                 state = BrainState.Investigate;
 
             CancelWindup();
             activeAction = EnemyTacticalAction.HoldAndFire;
-            agent.isStopped = false;
-            if (Time.time >= nextRepath)
+            if (squad) squad.ReleaseCover(this);
+
+            if (agent && agent.enabled && agent.isOnNavMesh)
             {
-                agent.SetDestination(lastKnownPosition);
-                nextRepath = Time.time + repathInterval;
+                agent.isStopped = false;
+                if (Time.time >= nextRepath)
+                {
+                    agent.SetDestination(lastKnownPosition);
+                    nextRepath = Time.time + repathInterval;
+                }
             }
         }
 
@@ -491,7 +504,10 @@ namespace DeadEarth.Combat
             if (!squad || state == BrainState.Dead) return;
             if (!squad.TryConsumeIntel(this, out Vector3 position, out float confidence))
                 return;
-            if (confidence <= lastKnownConfidence * 0.72f) return;
+
+            bool sameArea = (position - lastKnownPosition).sqrMagnitude <= 4f * 4f;
+            if (sameArea && confidence <= CurrentMemoryConfidence() * 0.72f)
+                return;
 
             SetInvestigatePoint(position, confidence);
         }
