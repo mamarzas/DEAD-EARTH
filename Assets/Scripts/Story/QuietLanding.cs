@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using DeadEarth.App;
 using DeadEarth.Characters;
+using DeadEarth.Combat;
 using DeadEarth.Input;
 using DeadEarth.Settings;
 using DeadEarth.UI;
@@ -38,6 +39,8 @@ namespace DeadEarth.Story
         string choice;
         RawImage caller;
         string lastVoice;
+        string weaponUnlockNotice;
+        float weaponUnlockUntil;
         Coroutine sequence;
         Action afterFilm;
         readonly Queue<string> calls=new Queue<string>();
@@ -213,6 +216,12 @@ namespace DeadEarth.Story
             alert=ui.Label("",w/2-171,29,342,55,30,true);alert.color=Ember;
             action=ui.Action(L(Target.action,Target.command),w/2-175,h*.62f,350,70,()=>Interact(player.gameObject),true);
             action.gameObject.SetActive(false);
+            if(Time.unscaledTime<weaponUnlockUntil)
+            {
+                ui.Fill(w/2-280,116,560,72,new Color(.02f,.075f,.085f,.94f));
+                ui.Fill(w/2-280,116,5,72,Ember);
+                ui.Label(weaponUnlockNotice,w/2-256,119,512,66,23,true);
+            }
             subtitle=ui.Label("",w/2-305,h-152,610,123,28,true);
             caller=ui.ImageAt(Resources.Load<Texture2D>("Art/Portraits/Ajax"),w/2-388,h-148,80,80);
             caller.enabled=false;lastVoice=null;
@@ -422,9 +431,20 @@ namespace DeadEarth.Story
         }
         void ContinueMission()
         {
-            if(Director.CurrentMission.id=="01-03"){Flow.ReturnToMenu();return;}
+            if(Director.CurrentMission.id=="01-03")
+            {
+                Director.RecordCurrentMissionCompletion();
+                player.RefreshUnlockedWeapons();
+                Flow.ReturnToMenu();
+                return;
+            }
             if(!Director.AdvanceMission())return;
-            player.RefreshUnlockedWeapons();
+            WeaponDefinition unlocked=player.RefreshUnlockedWeapons();
+            if(unlocked)
+            {
+                weaponUnlockNotice=L("NEW WEAPON UNLOCKED  /  ","سلاح جدید آزاد شد  /  ")+unlocked.DisplayName;
+                weaponUnlockUntil=Time.unscaledTime+6f;
+            }
             Play();
             if(Target.id=="forest.map")calls.Enqueue(player.HasKit?"leave":"rescue");
             if(Target.id=="escape.smoke")
