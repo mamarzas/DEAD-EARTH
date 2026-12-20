@@ -24,7 +24,7 @@ This is appropriate for the first 15–20 minute playable slice: predictable to 
 - Detection responds to distance and the player's crouch state.
 - Suspicion decays when visual evidence disappears.
 - Lost visual contact transitions into investigation of the last known position, then a short deterministic search.
-- Footsteps, weapon fire and impact stimuli are range checked and attenuated when blocked.
+- Player footsteps emit speed- and crouch-scaled local noise (quiet crouch 4.5 m, walk 7 m, jog 11.5 m, sprint 18 m); hard landings create a louder 13 m stimulus. Weapon fire uses the weapon's authored noise radius. All stimuli are range checked and attenuated by obstruction.
 - Damage supplies a directional clue rather than magically revealing the player to every enemy.
 - A saturated non-allocating raycast buffer fails closed: the enemy does not treat an ambiguous ray as a confirmed sight or firing lane.
 

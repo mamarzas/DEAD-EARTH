@@ -64,10 +64,14 @@ namespace DeadEarth.Characters
             movement.Stepped+=()=>{
                 footstepPan=-footstepPan;
                 MobileInputService input=MobileInputService.Instance;
-                bus.Footfall(transform.position,movement.GroundSpeed,input&&input.Crouch,footstepPan);
+                bool crouched=input&&input.Crouch;
+                float speed=movement.GroundSpeed;
+                bus.Footfall(transform.position,speed,crouched,footstepPan);
+                float audibleRadius=crouched?4.5f:speed>4.6f?18f:speed>2.35f?11.5f:7f;
+                PerceptionNoiseBus.Emit(transform.position,audibleRadius,transform);
             };
             movement.Jumped+=()=>bus.Fx("Jump");
-            movement.Landed+=()=>{landUntil=Time.time+.24f;bus.Fx("Land");};
+            movement.Landed+=()=>{landUntil=Time.time+.24f;bus.Fx("Land");PerceptionNoiseBus.Emit(transform.position,13f,transform);};
             Probe=gameObject.AddComponent<InteractionProbe>();Probe.SetView(view);
             Weapon=gameObject.AddComponent<WeaponController>();
             Weapon.Fired+=()=>{bus.Fx(save.rifleEquipped?"Rifle":"Pistol");fireUntil=Time.time+.16f;Snapshot();};
