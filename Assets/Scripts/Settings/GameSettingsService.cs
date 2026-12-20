@@ -11,7 +11,7 @@ namespace DeadEarth.Settings
     [Serializable]
     public sealed class GameSettingsData
     {
-        public int schemaVersion = 2;
+        public int schemaVersion = 3;
         public float lookSensitivity = 0.16f;
         public float aimSensitivityMultiplier = 0.62f;
         public bool invertLookY;
@@ -125,6 +125,7 @@ namespace DeadEarth.Settings
         public void ApplyRuntimeSettings()
         {
             if (Current == null) Current = new GameSettingsData();
+            Normalize(Current);
             AudioListener.volume = Mathf.Clamp01(Current.masterVolume);
             SetMixerVolume(musicParameter, Current.musicVolume);
             SetMixerVolume(sfxParameter, Current.sfxVolume);
@@ -290,18 +291,26 @@ namespace DeadEarth.Settings
             catch (Exception e) { Debug.LogWarning("Settings file could not be read: " + e.Message); return false; }
         }
 
+        private static float ClampFinite(float value, float fallback, float min, float max)
+        {
+            if (float.IsNaN(value) || float.IsInfinity(value)) value = fallback;
+            return Mathf.Clamp(value, min, max);
+        }
+
         private static void Normalize(GameSettingsData d)
         {
-            d.lookSensitivity = Mathf.Clamp(d.lookSensitivity, 0.04f, 0.5f);
-            d.aimSensitivityMultiplier = Mathf.Clamp(d.aimSensitivityMultiplier, 0.2f, 1.5f);
-            d.joystickScale = Mathf.Clamp(d.joystickScale, 0.8f, 1.2f);
-            d.joystickDeadZone = Mathf.Clamp(d.joystickDeadZone, 0.05f, 0.25f);
-            d.masterVolume = Mathf.Clamp01(d.masterVolume); d.musicVolume = Mathf.Clamp01(d.musicVolume);
-            d.sfxVolume = Mathf.Clamp01(d.sfxVolume); d.ambienceVolume = Mathf.Clamp01(d.ambienceVolume);
-            d.dialogueVolume = Mathf.Clamp01(d.dialogueVolume);
+            d.lookSensitivity = ClampFinite(d.lookSensitivity, 0.16f, 0.04f, 0.5f);
+            d.aimSensitivityMultiplier = ClampFinite(d.aimSensitivityMultiplier, 0.62f, 0.2f, 1.5f);
+            d.joystickScale = ClampFinite(d.joystickScale, 1f, 0.8f, 1.2f);
+            d.joystickDeadZone = ClampFinite(d.joystickDeadZone, 0.12f, 0.05f, 0.25f);
+            d.masterVolume = ClampFinite(d.masterVolume, 1f, 0f, 1f);
+            d.musicVolume = ClampFinite(d.musicVolume, 0.8f, 0f, 1f);
+            d.sfxVolume = ClampFinite(d.sfxVolume, 1f, 0f, 1f);
+            d.ambienceVolume = ClampFinite(d.ambienceVolume, 0.8f, 0f, 1f);
+            d.dialogueVolume = ClampFinite(d.dialogueVolume, 1f, 0f, 1f);
             d.subtitleSize = Mathf.Clamp(d.subtitleSize, 0, 2);
-            d.uiScale = Mathf.Clamp(d.uiScale, 0.9f, 1.25f);
-            d.cameraShake = Mathf.Clamp01(d.cameraShake);
+            d.uiScale = ClampFinite(d.uiScale, 1f, 0.9f, 1.25f);
+            d.cameraShake = ClampFinite(d.cameraShake, 0.5f, 0f, 1f);
             if (d.targetFrameRate != 30 && d.targetFrameRate != 45 && d.targetFrameRate != 60) d.targetFrameRate = 60;
             if (!Enum.IsDefined(typeof(GraphicsPreset), d.graphicsPreset)) d.graphicsPreset = GraphicsPreset.Balanced;
             if (!Enum.IsDefined(typeof(GameDifficulty), d.difficulty)) d.difficulty = GameDifficulty.Standard;

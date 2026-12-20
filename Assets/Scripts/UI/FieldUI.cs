@@ -128,7 +128,8 @@ namespace DeadEarth.UI
             label.text=Format(text);
             label.color=Frost;
             label.alignment=center ? TextAnchor.MiddleCenter : Fa ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
-            label.fontSize=Fa ? Mathf.RoundToInt(size*.83f) : size;
+            float uiScale = GameSettings.Current != null ? Mathf.Clamp(GameSettings.Current.uiScale,.9f,1.25f) : 1f;
+            label.fontSize=Mathf.RoundToInt((Fa ? size*.83f : size) * uiScale);
             label.resizeTextForBestFit=true; label.resizeTextMinSize=13; label.resizeTextMaxSize=label.fontSize;
             label.raycastTarget=false; label.supportRichText=false;
             return label;
@@ -163,25 +164,40 @@ namespace DeadEarth.UI
         public void Settings(Action redraw,Action back)
         {
             Clear(); Fill(0,0,Width,Height,Night);
-            Label(L("SETTINGS","تنظیمات"),88,31,600,77,56);
+            Label(L("SETTINGS","تنظیمات"),88,25,600,77,52);
             var p=GameSettings.Current;
             void Change(Action apply){ apply();GameSettings.Save();redraw(); }
             void Row(int i,string name,Action apply)
             {
-                float x=85+Mathf.FloorToInt(i/5f)*555;
-                Action(name,x,135+(i%5)*83,520,68,()=>Change(apply));
+                const int rowsPerColumn = 11;
+                float x = 65 + Mathf.FloorToInt(i / (float)rowsPerColumn) * 585;
+                float y = 112 + (i % rowsPerColumn) * 44;
+                Action(name,x,y,550,40,()=>Change(apply));
             }
+
             Row(0,L("Language: English","زبان: فارسی"),()=>p.language=Fa?"en":"fa");
-            Row(1,L("Master volume: ","صدای اصلی: ")+p.masterVolume.ToString("0.0"),()=>p.masterVolume=p.masterVolume>=.99f?0:p.masterVolume+.2f);
+            Row(1,L("Master: ","صدای اصلی: ")+p.masterVolume.ToString("0.0"),()=>p.masterVolume=p.masterVolume>=.99f?0:p.masterVolume+.2f);
             Row(2,L("Music: ","موسیقی: ")+p.musicVolume.ToString("0.0"),()=>p.musicVolume=p.musicVolume>=.99f?0:p.musicVolume+.2f);
             Row(3,L("Effects: ","افکت: ")+p.effectsVolume.ToString("0.0"),()=>p.effectsVolume=p.effectsVolume>=.99f?0:p.effectsVolume+.2f);
-            Row(4,L("Sensitivity: ","حساسیت: ")+p.lookSensitivity.ToString("0.0"),()=>p.lookSensitivity=p.lookSensitivity>=2? .5f:p.lookSensitivity+.25f);
-            Row(5,L("Frame cap: ","نرخ فریم: ")+p.targetFrameRate,()=>p.targetFrameRate=p.targetFrameRate==30?60:30);
-            Row(6,L("Quality: ","کیفیت: ")+p.qualityLevel,()=>p.qualityLevel=(p.qualityLevel+1)%3);
-            Row(7,p.leftHanded?L("Left handed","چپ دست"):L("Right handed","راست دست"),()=>p.leftHanded=!p.leftHanded);
-            Row(8,p.subtitles?L("Subtitles on","با زیرنویس"):L("Subtitles off","بدون زیرنویس"),()=>p.subtitles=!p.subtitles);
-            Row(9,p.invertLookY?L("Vertical: inverted","محور عمودی معکوس"):L("Vertical: normal","محور عمودی عادی"),()=>p.invertLookY=!p.invertLookY);
-            Action(L("BACK","بازگشت"),85,581,300,62,back,true);
+            Row(4,L("Dialogue: ","گفت‌وگو: ")+p.dialogueVolume.ToString("0.0"),()=>p.dialogueVolume=p.dialogueVolume>=.99f?0:p.dialogueVolume+.2f);
+            Row(5,L("Ambience: ","محیط: ")+p.ambienceVolume.ToString("0.0"),()=>p.ambienceVolume=p.ambienceVolume>=.99f?0:p.ambienceVolume+.2f);
+            Row(6,L("Look sensitivity: ","حساسیت دوربین: ")+p.lookSensitivity.ToString("0.00"),()=>p.lookSensitivity=p.lookSensitivity>=.45f?.08f:p.lookSensitivity+.08f);
+            Row(7,L("Aim sensitivity: ","حساسیت نشانه‌گیری: ")+p.aimSensitivityMultiplier.ToString("0.0"),()=>p.aimSensitivityMultiplier=p.aimSensitivityMultiplier>=1.4f?.2f:p.aimSensitivityMultiplier+.2f);
+            Row(8,L("Frame cap: ","نرخ فریم: ")+p.targetFrameRate,()=>p.targetFrameRate=p.targetFrameRate==30?45:p.targetFrameRate==45?60:30);
+            Row(9,L("Graphics: ","گرافیک: ")+p.graphicsPreset,()=>p.graphicsPreset=(GraphicsPreset)(((int)p.graphicsPreset+1)%3));
+            Row(10,p.leftHandedLayout?L("Left-handed layout","چیدمان چپ‌دست"):L("Right-handed layout","چیدمان راست‌دست"),()=>p.leftHandedLayout=!p.leftHandedLayout);
+            Row(11,p.subtitlesEnabled?L("Subtitles: ON","زیرنویس: روشن"):L("Subtitles: OFF","زیرنویس: خاموش"),()=>p.subtitlesEnabled=!p.subtitlesEnabled);
+            Row(12,L("Subtitle size: ","اندازه زیرنویس: ")+(p.subtitleSize+1),()=>p.subtitleSize=(p.subtitleSize+1)%3);
+            Row(13,p.invertLookY?L("Invert vertical look","معکوس‌کردن محور عمودی"):L("Normal vertical look","محور عمودی عادی"),()=>p.invertLookY=!p.invertLookY);
+            Row(14,L("UI scale: ","اندازه رابط: ")+p.uiScale.ToString("0.0"),()=>p.uiScale=p.uiScale>=1.2f?.9f:p.uiScale+.1f);
+            Row(15,L("Joystick size: ","اندازه دسته: ")+p.joystickScale.ToString("0.0"),()=>p.joystickScale=p.joystickScale>=1.15f?.8f:p.joystickScale+.1f);
+            Row(16,L("Joystick dead zone: ","ناحیه مرده دسته: ")+p.joystickDeadZone.ToString("0.00"),()=>p.joystickDeadZone=p.joystickDeadZone>=.23f?.05f:p.joystickDeadZone+.05f);
+            Row(17,p.reducedMotion?L("Reduced motion: ON","حرکت کمتر: روشن"):L("Reduced motion: OFF","حرکت کمتر: خاموش"),()=>p.reducedMotion=!p.reducedMotion);
+            Row(18,L("Camera shake: ","لرزش دوربین: ")+p.cameraShake.ToString("0.0"),()=>p.cameraShake=p.cameraShake>=.9f?0:p.cameraShake+.25f);
+            Row(19,L("Difficulty: ","درجه سختی: ")+p.difficulty,()=>p.difficulty=(GameDifficulty)(((int)p.difficulty+1)%3));
+            Row(20,p.vibrationEnabled?L("Vibration: ON","لرزش گوشی: روشن"):L("Vibration: OFF","لرزش گوشی: خاموش"),()=>p.vibrationEnabled=!p.vibrationEnabled);
+            Row(21,p.tutorialHints?L("Tutorial hints: ON","راهنمای بازی: روشن"):L("Tutorial hints: OFF","راهنمای بازی: خاموش"),()=>p.tutorialHints=!p.tutorialHints);
+            Action(L("BACK","بازگشت"),65,616,300,52,back,true);
         }
     }
 }
