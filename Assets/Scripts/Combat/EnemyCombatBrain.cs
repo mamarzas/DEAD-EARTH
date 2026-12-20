@@ -102,6 +102,9 @@ namespace DeadEarth.Combat
         private bool repathAttempted;
         private Vector3 lastKnownPosition;
         private Vector3 lastReportedPosition;
+        private Vector3 lastDirectObservationPosition;
+        private Vector3 estimatedTargetVelocity;
+        private float lastDirectObservationAt = -1f;
         private Vector3 activeDestination;
         private Vector3 lastProgressPosition;
 
@@ -131,6 +134,8 @@ namespace DeadEarth.Combat
             lastPerceptionAt = Time.time;
             nextPerceptionCheck = Time.time + 0.05f;
             hasVisualContact = false;
+            lastDirectObservationAt = -1f;
+            estimatedTargetVelocity = Vector3.zero;
 
             if (state == BrainState.Engage)
             {
@@ -280,6 +285,27 @@ namespace DeadEarth.Combat
 
             if (hasVisualContact)
             {
+                Vector3 observedPosition = target.position;
+                if (lastDirectObservationAt >= 0f)
+                {
+                    float sampleDelta = Time.time - lastDirectObservationAt;
+                    if (sampleDelta >= 0.05f && sampleDelta <= 0.75f)
+                    {
+                        Vector3 sampledVelocity = (observedPosition - lastDirectObservationPosition) / sampleDelta;
+                        sampledVelocity.y = 0f;
+                        sampledVelocity = Vector3.ClampMagnitude(sampledVelocity, 6f);
+                        estimatedTargetVelocity = Vector3.Lerp(
+                            estimatedTargetVelocity, sampledVelocity,
+                            1f - Mathf.Exp(-4f * sampleDelta));
+                    }
+                    else if (sampleDelta > 0.75f)
+                    {
+                        estimatedTargetVelocity = Vector3.zero;
+                    }
+                }
+                lastDirectObservationPosition = observedPosition;
+                lastDirectObservationAt = Time.time;
+
                 bool crouched = MobileInputService.Instance && MobileInputService.Instance.Crouch;
                 float distanceFactor = Mathf.Lerp(1.35f, 0.72f,
                     Mathf.Clamp01(distance / Mathf.Max(1f, sightRange)));
@@ -328,7 +354,11 @@ namespace DeadEarth.Combat
             if (state == BrainState.Engage)
             {
                 state = BrainState.Investigate;
-                lastKnownConfidence = Mathf.Max(lastKnownConfidence, 0.48f);
+                Vector3 predictedPosition = lastKnownPosition + estimatedTargetVelocity * 0.45f;
+                if (NavMesh.SamplePosition(predictedPosition, out NavMeshHit predictedSample, 2.2f,
+                    NavMesh.AllAreas))
+                    lastKnownPosition = predictedSample.position;
+                lastKnownConfidence = Mathf.Min(Mathf.Max(lastKnownConfidence, 0.48f), 0.78f);
                 CancelWindup();
                 activeAction = EnemyTacticalAction.HoldAndFire;
                 if (squad) squad.ReleaseCover(this);
@@ -601,6 +631,8 @@ namespace DeadEarth.Combat
             state = BrainState.Patrol;
             awareness = 0f;
             lastKnownConfidence = 0f;
+            estimatedTargetVelocity = Vector3.zero;
+            lastDirectObservationAt = -1f;
             activeAction = EnemyTacticalAction.HoldAndFire;
             CancelWindup();
             if (squad) squad.ReleaseCover(this);
@@ -1066,6 +1098,8 @@ namespace DeadEarth.Combat
             hasVisualContact = false;
             awareness = 0f;
             lastKnownConfidence = 0f;
+            estimatedTargetVelocity = Vector3.zero;
+            lastDirectObservationAt = -1f;
             activeAction = EnemyTacticalAction.HoldAndFire;
         }
 

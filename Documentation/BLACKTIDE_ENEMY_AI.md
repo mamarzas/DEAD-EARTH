@@ -23,9 +23,9 @@ This is appropriate for the first 15–20 minute playable slice: predictable to 
 - Awareness builds across several observation ticks instead of instantly locking on.
 - Detection responds to distance and the player's crouch state.
 - Suspicion decays when visual evidence disappears.
-- Lost visual contact transitions into investigation of the last known position, then a short deterministic search.
+- Lost visual contact transitions into investigation of a short-horizon, velocity-predicted last-known position projected back onto the NavMesh, then a short deterministic search.
 - Player footsteps use the existing movement noise bus (crouch 2 m, walk 7 m, sprint 15 m), with one stimulus per actual step; landings add an 8 m cue or 13 m for a hard fall. Weapon fire uses the weapon's authored noise radius. All stimuli are range checked and attenuated by obstruction.
-- Damage supplies a directional clue rather than magically revealing the player to every enemy.
+- Damage supplies a directional clue rather than magically revealing the player to every enemy. Target velocity is estimated only from recent direct observations and capped before a brief loss-of-sight prediction.
 - A saturated non-allocating raycast buffer fails closed: the enemy does not treat an ambiguous ray as a confirmed sight or firing lane.
 
 ### 2. Fire-team awareness without omniscience
