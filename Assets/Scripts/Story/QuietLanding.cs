@@ -28,7 +28,8 @@ namespace DeadEarth.Story
         LandingIsland island;
         FieldActor player;
         Camera view;
-        Text objective, marker, status, subtitle, alert;
+        Text objective, marker, status, subtitle, alert, subtitleSpeaker, hudProfileStatus;
+        Image subtitleBackdrop;
         Button action;
         readonly List<FieldActor> hostiles=new List<FieldActor>();
         readonly List<GameObject> objects=new List<GameObject>();
@@ -39,6 +40,7 @@ namespace DeadEarth.Story
         bool ready;
         string choice;
         string weaponUnlockNotice;
+        string hudEditStatus = "";
         float weaponUnlockUntil;
         RawImage caller;
         string lastVoice;
@@ -189,7 +191,16 @@ namespace DeadEarth.Story
                 if(key=="loop")audioBus.Fx("Interference");
                 if(key=="dlg.open.02")audioBus.Fx("Crash");
                 audioBus.Say(key);
-                if(GameSettings.Current.subtitlesEnabled)ui.Label(audioBus.Caption,102,ui.Height-77,ui.Width-204,74,29+GameSettings.Current.subtitleSize*4,true);
+                if(GameSettings.Current.subtitlesEnabled)
+                {
+                    float subtitleY=ui.Height-81;
+                    ui.Fill(102,subtitleY,ui.Width-204,74,
+                        new Color(.004f,.009f,.018f,GameSettings.Current.subtitleBackgroundOpacity));
+                    if(GameSettings.Current.subtitleSpeakerNames)
+                        ui.Label(Format(audioBus.Speaker),116,subtitleY+3,ui.Width-232,22,16,true);
+                    ui.Label(Format(audioBus.CaptionBody),116,subtitleY+24,ui.Width-232,47,
+                        29+GameSettings.Current.subtitleSize*4,true);
+                }
                 yield return new WaitForSecondsRealtime(Mathf.Max(1,audioBus.VoiceEnd-Time.unscaledTime));
             }
             sequence=null;afterFilm();
@@ -266,7 +277,11 @@ namespace DeadEarth.Story
                 ui.Fill(w/2-280,116,5,72,Ember);
                 ui.Label(weaponUnlockNotice,w/2-256,119,512,66,23,true);
             }
-            subtitle=ui.Label("",w/2-305,h-152,610,123,28,true);
+            subtitleBackdrop=ui.Fill(w/2-305,h-152,610,123,
+                new Color(.004f,.009f,.018f,GameSettings.Current.subtitleBackgroundOpacity));
+            subtitleSpeaker=ui.Label("",w/2-290,h-147,580,29,17,false);
+            subtitleSpeaker.color=Ember;
+            subtitle=ui.Label("",w/2-290,h-117,580,82,28,true);
             caller=ui.ImageAt(Resources.Load<Texture2D>("Art/Portraits/Ajax"),w/2-388,h-148,80,80);
             caller.enabled=false;lastVoice=null;
             warnings.Clear();
@@ -274,17 +289,32 @@ namespace DeadEarth.Story
 
             if(hudLayout && hudLayout.IsEditing)
             {
-                ui.Fill(25,139,630,104,new Color(.012f,.035f,.052f,.96f));
-                ui.Fill(25,139,5,104,Ember);
-                ui.Label(L("HUD EDIT MODE  /  DRAG A CONTROL TO MOVE IT",
-                    "ویرایش چیدمان  /  دکمه‌ها را برای جابه‌جایی بکشید"),
-                    43,145,590,34,18);
-                ui.Action(L("SIZE -","کوچک‌تر"),43,190,105,40,
+                ui.Fill(25,139,760,150,new Color(.012f,.035f,.052f,.97f));
+                ui.Fill(25,139,5,150,Ember);
+                ui.Label(L("HUD EDITOR  /  DRAG, RESIZE, ADJUST OPACITY OR LOAD A SAVED PROFILE",
+                    "ویرایش HUD  /  جابه‌جایی، تغییر اندازه، شفافیت یا بارگذاری چیدمان"),
+                    43,143,720,29,17);
+
+                ui.Action(L("SIZE -","کوچک‌تر"),43,178,94,35,
                     ()=>hudLayout.AdjustSelectedScale(-.1f));
-                ui.Action(L("SIZE +","بزرگ‌تر"),156,190,105,40,
+                ui.Action(L("SIZE +","بزرگ‌تر"),143,178,94,35,
                     ()=>hudLayout.AdjustSelectedScale(.1f));
-                ui.Action(L("RESET","بازنشانی"),269,190,105,40,ResetHudLayout);
-                ui.Action(L("DONE","پایان"),382,190,105,40,FinishHudEdit,true);
+                ui.Action(L("OPACITY -","شفاف‌تر"),243,178,94,35,
+                    ()=>hudLayout.AdjustSelectedOpacity(-.1f));
+                ui.Action(L("OPACITY +","پُررنگ‌تر"),343,178,94,35,
+                    ()=>hudLayout.AdjustSelectedOpacity(.1f));
+                ui.Action(L("RESET","بازنشانی"),443,178,94,35,ResetHudLayout);
+                ui.Action(L("DONE","پایان"),543,178,94,35,FinishHudEdit,true);
+
+                ui.Action(L("SAVE 1","ذخیره ۱"),43,221,90,31,()=>SaveHudProfile(1));
+                ui.Action(L("LOAD 1","بارگذاری ۱"),139,221,90,31,()=>LoadHudProfile(1));
+                ui.Action(L("SAVE 2","ذخیره ۲"),235,221,90,31,()=>SaveHudProfile(2));
+                ui.Action(L("LOAD 2","بارگذاری ۲"),331,221,90,31,()=>LoadHudProfile(2));
+                ui.Action(L("SAVE 3","ذخیره ۳"),427,221,90,31,()=>SaveHudProfile(3));
+                ui.Action(L("LOAD 3","بارگذاری ۳"),523,221,90,31,()=>LoadHudProfile(3));
+
+                hudProfileStatus=ui.Label(hudEditStatus,43,254,700,25,15);
+                hudProfileStatus.color=Ember;
             }
             nextUi=0;
         }
@@ -344,16 +374,31 @@ namespace DeadEarth.Story
                 if(Vector3.Distance(player.transform.position,callout.Position)<=callout.AudibleRange)
                 {audioBus.Fx("Radio");audioBus.SayCallout(callout);}
             }
-            string tutorial=GameSettings.Current.tutorialHints && Target.id=="shore.radio"?L("Move with stick or WASD. Drag to look. E: interact.","با دسته حرکت کنید و برای چرخش تصویر را بکشید."):"";
-            subtitle.fontSize=Mathf.RoundToInt((24+GameSettings.Current.subtitleSize*4)*Mathf.Clamp(GameSettings.Current.uiScale,.9f,1.05f));
-            subtitle.text=Format(Time.unscaledTime<audioBus.VoiceEnd&&GameSettings.Current.subtitlesEnabled?audioBus.Caption:tutorial);
+            GameSettingsData playerSettings=GameSettings.Current;
+            string tutorial=playerSettings.tutorialHints && Target.id=="shore.radio"
+                ? L("Move with stick or WASD. Drag to look. E: interact.",
+                    "با دسته حرکت کنید و برای چرخش تصویر را بکشید.")
+                : "";
+            bool voiceVisible=Time.unscaledTime<audioBus.VoiceEnd && playerSettings.subtitlesEnabled;
+            string subtitleBody=voiceVisible?audioBus.CaptionBody:tutorial;
+            bool subtitleVisible=!string.IsNullOrWhiteSpace(subtitleBody);
+            subtitle.fontSize=Mathf.RoundToInt(
+                (24+playerSettings.subtitleSize*4)*Mathf.Clamp(playerSettings.uiScale,.9f,1.25f));
+            subtitle.text=Format(subtitleBody);
+            subtitleBackdrop.enabled=subtitleVisible;
+            subtitleBackdrop.color=new Color(.004f,.009f,.018f,playerSettings.subtitleBackgroundOpacity);
+            bool showSpeaker=voiceVisible && playerSettings.subtitleSpeakerNames &&
+                !string.IsNullOrWhiteSpace(audioBus.Speaker);
+            subtitleSpeaker.text=showSpeaker?Format(audioBus.Speaker):"";
+            subtitleSpeaker.enabled=showSpeaker;
             if(lastVoice!=audioBus.Cue)
             {
                 lastVoice=audioBus.Cue;
                 string name=audioBus.Speaker;
-                caller.texture=string.IsNullOrEmpty(name)?null:Resources.Load<Texture2D>("Art/Portraits/"+audioBus.PortraitResource);
+                caller.texture=string.IsNullOrEmpty(name)?null:
+                    Resources.Load<Texture2D>("Art/Portraits/"+audioBus.PortraitResource);
             }
-            caller.enabled=caller.texture && Time.unscaledTime<audioBus.VoiceEnd;
+            caller.enabled=playerSettings.showCallerPortrait && caller.texture && voiceVisible;
             objective.text=Format(Director.CurrentMission.id+"    /    "+L(Target.en,Target.fa));
             var weapon=player.Weapon;
             string ammo=weapon.CurrentWeapon?weapon.CurrentWeapon.Id+"  "+weapon.MagazineAmmo+" / "+weapon.ReserveAmmo:"";
@@ -553,6 +598,24 @@ namespace DeadEarth.Story
         void ResetHudLayout()
         {
             if(hudLayout)hudLayout.ResetLayout();
+            Play();
+        }
+
+        void SaveHudProfile(int slot)
+        {
+            bool saved=hudLayout && hudLayout.SaveProfile(slot);
+            hudEditStatus=saved
+                ? L("PROFILE "+slot+" SAVED","چیدمان "+slot+" ذخیره شد")
+                : L("PROFILE COULD NOT BE SAVED","ذخیره چیدمان ناموفق بود");
+            if(hudProfileStatus)hudProfileStatus.text=Format(hudEditStatus);
+        }
+
+        void LoadHudProfile(int slot)
+        {
+            bool loaded=hudLayout && hudLayout.LoadProfile(slot);
+            hudEditStatus=loaded
+                ? L("PROFILE "+slot+" LOADED","چیدمان "+slot+" بارگذاری شد")
+                : L("PROFILE "+slot+" IS EMPTY OR INVALID","چیدمان "+slot+" خالی یا نامعتبر است");
             Play();
         }
         void Journal()
