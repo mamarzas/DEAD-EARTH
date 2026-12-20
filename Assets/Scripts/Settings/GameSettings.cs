@@ -12,8 +12,9 @@ namespace DeadEarth.Settings
         public bool invertLookY;
         public bool subtitles = true;
         public int qualityLevel = 1;
-        public int targetFrameRate = 60;
-        public string language = "fa";
+        public bool leftHanded, reducedMotion;
+        public int targetFrameRate = 30;
+        public string language = "en";
     }
 
     /// <summary>Local, offline settings. Corrupt or out-of-range preferences safely fall back to valid values.</summary>
