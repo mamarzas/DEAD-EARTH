@@ -442,7 +442,7 @@ namespace DeadEarth.Story
             WeaponDefinition unlocked=player.RefreshUnlockedWeapons();
             if(unlocked)
             {
-                weaponUnlockNotice=L("NEW WEAPON UNLOCKED  /  ","سلاح جدید آزاد شد  /  ")+unlocked.DisplayName;
+                weaponUnlockNotice=L("NEW WEAPON UNLOCKED  /  ","سلاح جدید آزاد شد  /  ")+L(unlocked.DisplayName,unlocked.DisplayNameFa);
                 weaponUnlockUntil=Time.unscaledTime+6f;
             }
             Play();
