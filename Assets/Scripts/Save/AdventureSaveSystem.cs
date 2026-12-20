@@ -39,6 +39,9 @@ public sealed class AdventureSaveData
     public float vitality;
     public int rifleClip, rifleReserve, pistolClip, pistolReserve;
     public string[] clearedPatrolIds = Array.Empty<string>();
+    public string[] inventoryItemIds = Array.Empty<string>();
+    public int[] inventoryQuantities = Array.Empty<int>();
+    public string[] collectedWorldLootIds = Array.Empty<string>();
     public long savedAtUtcTicks;
 }
 
@@ -109,6 +112,49 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         Array.Copy(oldIds, updated, oldIds.Length);
         updated[updated.Length - 1] = traceId;
         Current.discoveredTraceIds = updated;
+        return true;
+    }
+
+    public bool HasCollectedWorldLoot(string pickupId)
+    {
+        if (string.IsNullOrWhiteSpace(pickupId) || Current.collectedWorldLootIds == null)
+            return false;
+
+        for (int i = 0; i < Current.collectedWorldLootIds.Length; i++)
+            if (Current.collectedWorldLootIds[i] == pickupId) return true;
+
+        return false;
+    }
+
+    public bool TryCollectWorldLoot(string pickupId)
+    {
+        if (string.IsNullOrWhiteSpace(pickupId) || HasCollectedWorldLoot(pickupId))
+            return false;
+
+        string[] oldIds = Current.collectedWorldLootIds ?? Array.Empty<string>();
+        string[] updated = new string[oldIds.Length + 1];
+        Array.Copy(oldIds, updated, oldIds.Length);
+        updated[updated.Length - 1] = pickupId;
+        Current.collectedWorldLootIds = updated;
+        return true;
+    }
+
+    public bool RemoveCollectedWorldLoot(string pickupId)
+    {
+        if (string.IsNullOrWhiteSpace(pickupId) || Current.collectedWorldLootIds == null)
+            return false;
+
+        int index = Array.IndexOf(Current.collectedWorldLootIds, pickupId);
+        if (index < 0) return false;
+
+        string[] updated = new string[Current.collectedWorldLootIds.Length - 1];
+        if (index > 0)
+            Array.Copy(Current.collectedWorldLootIds, 0, updated, 0, index);
+        if (index < Current.collectedWorldLootIds.Length - 1)
+            Array.Copy(Current.collectedWorldLootIds, index + 1, updated, index,
+                Current.collectedWorldLootIds.Length - index - 1);
+
+        Current.collectedWorldLootIds = updated;
         return true;
     }
 
@@ -245,6 +291,17 @@ public sealed class AdventureSaveSystem : MonoBehaviour
             if (loaded.discoveredTraceIds == null) loaded.discoveredTraceIds = Array.Empty<string>();
             if (loaded.completedCampaignMissionIds == null)
                 loaded.completedCampaignMissionIds = Array.Empty<string>();
+            if (loaded.inventoryItemIds == null) loaded.inventoryItemIds = Array.Empty<string>();
+            if (loaded.inventoryQuantities == null) loaded.inventoryQuantities = Array.Empty<int>();
+            if (loaded.collectedWorldLootIds == null)
+                loaded.collectedWorldLootIds = Array.Empty<string>();
+
+            int inventoryEntries = Mathf.Min(
+                loaded.inventoryItemIds.Length, loaded.inventoryQuantities.Length);
+            if (loaded.inventoryItemIds.Length != inventoryEntries)
+                Array.Resize(ref loaded.inventoryItemIds, inventoryEntries);
+            if (loaded.inventoryQuantities.Length != inventoryEntries)
+                Array.Resize(ref loaded.inventoryQuantities, inventoryEntries);
             if (sourceVersion < 3)
             {
                 // Older builds granted the AR-4 from the first cache. Preserve existing

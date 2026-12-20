@@ -4,6 +4,7 @@ using DeadEarth.Combat;
 using DeadEarth.Input;
 using DeadEarth.World;
 using DeadEarth.Progression;
+using DeadEarth.Inventory;
 using System;
 
 namespace DeadEarth.Characters
@@ -16,8 +17,15 @@ namespace DeadEarth.Characters
         public WeaponController Weapon {get;private set;}
         public EnemyCombatBrain Brain {get;private set;}
         public InteractionProbe Probe {get;private set;}
-        public bool HasKit => save.campaignChoiceIds!=null && Array.IndexOf(save.campaignChoiceIds,"choice.medkit")>=0 &&
-            Array.IndexOf(save.campaignOptionAIds,"choice.medkit")<0 && !save.medicalUsed;
+        public InventoryService Inventory { get; private set; }
+
+        bool HasStoryMedicalKit => save.campaignChoiceIds != null &&
+            Array.IndexOf(save.campaignChoiceIds, "choice.medkit") >= 0 &&
+            Array.IndexOf(save.campaignOptionAIds, "choice.medkit") < 0 &&
+            !save.medicalUsed;
+
+        public bool HasKit => HasStoryMedicalKit ||
+            (Inventory != null && Inventory.Has("field-medkit", 1));
         Animation rig;
         string playing;
         float useUntil,hitUntil,landUntil,swapUntil,fireUntil,stepDistance;
@@ -82,6 +90,15 @@ namespace DeadEarth.Characters
             view=camera;gameObject.tag="Player";gameObject.layer=8;
             primaryWeapon=WeaponProgression.GetSelectedPrimary(save,rifle);
             Rig(models,sound,primaryWeapon);
+
+            Inventory = gameObject.AddComponent<InventoryService>();
+            Inventory.RegisterDefinition("field-medkit", 3);
+            Inventory.RegisterDefinition("water-ration", 6);
+            Inventory.RegisterDefinition("battery-cell", 6);
+            Inventory.RegisterDefinition("field-notes", 12);
+            Inventory.Restore(save.inventoryItemIds, save.inventoryQuantities);
+            Inventory.Changed += PersistInventory;
+
             ar.SetActive(false);
             handgun=models.Spawn(VisualName(sidearm),mount);ApplyVisualCalibration(handgun,sidearm);handgun.SetActive(false);
             body=gameObject.AddComponent<CharacterController>();body.radius=.32f;body.height=1.87f;body.center=Vector3.up*.94f;
@@ -195,6 +212,13 @@ namespace DeadEarth.Characters
             Weapon.BindVisuals(primary ? ar.transform : handgun.transform, tracer);
         }
 
+        void PersistInventory()
+        {
+            if (Inventory == null) return;
+            Inventory.Capture(out save.inventoryItemIds, out save.inventoryQuantities);
+            AdventureSaveSystem.SaveCurrent();
+        }
+
         public void Snapshot()
         {
             if(!Health.IsAlive)return;
@@ -205,8 +229,23 @@ namespace DeadEarth.Characters
         }
         public void Heal()
         {
-            if(!HasKit||!Health.IsAlive||Health.CurrentHealth>=Health.MaximumHealth)return;
-            Health.RestoreFull();save.medicalUsed=true;Use();Snapshot();bus.Fx("Health");AdventureSaveSystem.SaveCurrent();
+            if (!HasKit || !Health.IsAlive || Health.CurrentHealth >= Health.MaximumHealth)
+                return;
+
+            if (HasStoryMedicalKit)
+            {
+                save.medicalUsed = true;
+            }
+            else if (Inventory == null || !Inventory.Remove("field-medkit", 1))
+            {
+                return;
+            }
+
+            Health.RestoreFull();
+            Use();
+            Snapshot();
+            bus.Fx("Health");
+            AdventureSaveSystem.SaveCurrent();
         }
         public void Use()=>useUntil=Time.time+.86f;
 

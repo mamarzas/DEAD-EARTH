@@ -102,6 +102,9 @@ namespace DeadEarth.Story
                 if(p.model=="Eldraski")scientist=item;
                 objects.Add(item);
             }
+
+            SpawnFieldMedkitPickup();
+
             enemySquad = gameObject.AddComponent<EnemySquadCoordinator>();
             enemySquad.CalloutRaised += OnEnemyCalloutRaised;
             foreach(var a in level.enemies)
@@ -124,6 +127,28 @@ namespace DeadEarth.Story
             if (Director.AreObjectivesComplete(Director.CurrentMission)) Results();
             else if (intro) Film(new[]{"dlg.open.01","check","grid","loop","mayday","dlg.open.02"},Play);
             else Play();
+        }
+
+        void SpawnFieldMedkitPickup()
+        {
+            int targetIndex = Array.FindIndex(level.targets,
+                target => target.id == "shore.medkit");
+            if (targetIndex < 0) return;
+
+            LandingData.Task medicalSite = level.targets[targetIndex];
+            Vector3 position = medicalSite.Location + new Vector3(-1.15f, 0.25f, 0.85f);
+
+            if (Physics.Raycast(position + Vector3.up * 2f, Vector3.down,
+                out RaycastHit ground, 6f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                position = ground.point + Vector3.up * 0.015f;
+            }
+            else
+            {
+                position.y = medicalSite.Location.y + 0.015f;
+            }
+
+            RuntimeLootFactory.CreateFieldMedkit(transform, position);
         }
 
         void Resolve()
@@ -227,7 +252,8 @@ namespace DeadEarth.Story
             ui.Label("+",w/2-22,h/2-22,44,44,36,true);
             marker=ui.Label("",0,0,109,49,30,true);marker.color=Ember;
             alert=ui.Label("",w/2-171,29,342,55,30,true);alert.color=Ember;
-            action=ui.Action(L(Target.action,Target.command),w/2-175,h*.62f,350,70,()=>Interact(player.gameObject),true);
+            action=ui.Action(L(Target.action,Target.command),w/2-175,h*.62f,350,70,
+                ()=>player.Probe.InteractNow(),true);
             action.gameObject.SetActive(false);
             if(Time.unscaledTime<weaponUnlockUntil)
             {
@@ -314,7 +340,15 @@ namespace DeadEarth.Story
             status.text="+ "+Mathf.RoundToInt(player.Health.CurrentHealth)+"     "+(weapon.IsReloading?"...":ammo);
             marker.text="< "+Mathf.CeilToInt(Range)+" m >";
             PlaceLabel(marker,Target.Location+Vector3.up*2.25f);
-            action.gameObject.SetActive(Range<=3.25f);
+            string interactionPrompt = player.Probe.CurrentPrompt;
+            if (string.IsNullOrEmpty(interactionPrompt))
+                interactionPrompt = GetPrompt();
+
+            Text actionLabel = action.GetComponentInChildren<Text>();
+            if (actionLabel) actionLabel.text = Format(interactionPrompt);
+
+            action.gameObject.SetActive(
+                Range <= 3.25f || !string.IsNullOrEmpty(player.Probe.CurrentPrompt));
             if(Target.id=="shore.reach_relay" && pos.z>39)
             {
                 Director.RequestDialogueBeat("dlg.contact.02");

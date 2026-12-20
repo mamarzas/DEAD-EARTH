@@ -55,6 +55,10 @@ namespace DeadEarth.Input
 
             Instance = this;
             hasApplicationFocus = Application.isFocused;
+
+            // Do not let the platform collapse simultaneous HUD touches into one pointer.
+            if (Application.isMobilePlatform)
+                UnityEngine.Input.multiTouchEnabled = true;
         }
 
         private void OnEnable() => componentDisabled = false;
