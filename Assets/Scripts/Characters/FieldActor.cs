@@ -137,7 +137,8 @@ namespace DeadEarth.Characters
 
                 interactionIsPickup = bodyAction == ActorAction.Pickup;
                 interactionUntil = Time.time + duration;
-                embodiment.TriggerAction(bodyAction, duration);
+                Transform focusTarget = cue != null ? cue.EmbodiedFocusTarget : null;
+                embodiment.TriggerAction(bodyAction, duration, focusTarget);
             };
             Weapon=gameObject.AddComponent<WeaponController>();
             Weapon.Fired+=()=>{bus.Fx(save.rifleEquipped?"Rifle":"Pistol");fireUntil=Time.time+.16f;Snapshot();};
@@ -365,6 +366,16 @@ namespace DeadEarth.Characters
                     "Fall" => ActorAction.Dead,
                     _ => ActorAction.Idle
                 };
+                if (Brain)
+                {
+                    float awareness = Brain.Alerted ? 0.88f :
+                        Brain.Searching ? 0.68f :
+                        Brain.Suspicious ? 0.54f :
+                        Brain.Investigating ? 0.44f :
+                        Brain.InCover ? 0.3f : 0.12f;
+                    embodiment.SetNarrativeTone(awareness,
+                        Brain.Alerted ? 0.68f : 0.22f);
+                }
                 embodiment.SetAction(action);
             }
 
