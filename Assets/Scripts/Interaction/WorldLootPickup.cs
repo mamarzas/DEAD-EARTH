@@ -13,12 +13,14 @@ public sealed class WorldLootPickup : MonoBehaviour, IInteractable, IActorEmbodi
     [SerializeField, Min(1)] private int quantity = 1;
 
     private bool collected;
+    private bool collectedThisInteraction;
 
     public string PickupId => pickupId;
     public string ItemId => itemId;
     public int Quantity => Mathf.Max(1, quantity);
     public ActorAction EmbodiedAction => ActorAction.Pickup;
     public float EmbodiedDuration => 0.62f;
+    public bool EmbodiedCueValid => collectedThisInteraction;
 
     public void Configure(string stablePickupId, string inventoryItemId,
         string englishName, string persianName, int amount = 1)
@@ -59,6 +61,7 @@ public sealed class WorldLootPickup : MonoBehaviour, IInteractable, IActorEmbodi
 
     public void Interact(GameObject actor)
     {
+        collectedThisInteraction = false;
         if (collected || !actor || !AdventureSaveSystem.Instance) return;
 
         FieldActor owner = actor.GetComponent<FieldActor>();
@@ -93,6 +96,7 @@ public sealed class WorldLootPickup : MonoBehaviour, IInteractable, IActorEmbodi
 
         save.Save();
         MobileInputService.Instance?.HapticPulse();
+        collectedThisInteraction = true;
         collected = true;
         gameObject.SetActive(false);
     }
