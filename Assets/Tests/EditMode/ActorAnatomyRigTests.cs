@@ -120,6 +120,9 @@ namespace DeadEarth.Tests
             ActorEmbodiment body = root.AddComponent<ActorEmbodiment>();
 
             body.SetAction(ActorAction.Walk);
+            body.SetNarrativeTone(0.9f, 0.2f);
+            Assert.AreEqual(ActorAction.Walk, body.CurrentAction,
+                "Persistent narrative tone must not replace the locomotion action.");
             body.TriggerAction(ActorAction.Listen, 10f);
             Assert.AreEqual(ActorAction.Listen, body.CurrentAction);
 
