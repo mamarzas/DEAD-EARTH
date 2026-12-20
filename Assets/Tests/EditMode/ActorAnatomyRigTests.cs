@@ -136,6 +136,8 @@ namespace DeadEarth.Tests
 
             Assert.AreEqual(ActorAction.Pickup, pickup.EmbodiedAction);
             Assert.AreEqual(ActorAction.Inspect, trace.EmbodiedAction);
+            Assert.IsFalse(pickup.EmbodiedCueValid);
+            Assert.IsFalse(trace.EmbodiedCueValid);
             Assert.Greater(pickup.EmbodiedDuration, 0f);
             Assert.Greater(trace.EmbodiedDuration, pickup.EmbodiedDuration);
         }
