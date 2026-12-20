@@ -485,7 +485,7 @@ namespace DeadEarth.Characters
             Apply(ActorBone.RightFoot, new Vector3(Mathf.Max(0f, rightLeg) * 0.25f -
                 airWeight * 8f + landingPulse * 9f, 0f, side * 1.2f));
 
-undefined        }
+        }
 
         private void ApplyQuadrupedPose(
             float gait,
@@ -586,7 +586,7 @@ undefined        }
                     euler += new Vector3(
                         thumbOppositionEuler.x,
                         thumbOppositionEuler.y * side,
-                        thumbOppositionEuler.z);
+                        thumbOppositionEuler.z) * grip;
                 }
 
                 pair.Value.Apply(pair.Key, euler, Vector3.zero);
