@@ -213,8 +213,6 @@ namespace DeadEarth.UI
             float rightX = margin + cardWidth + gap;
             const float cardHeight = 106f;
             float[] rowY = { 176f, 294f, 412f };
-            float scale = Mathf.Clamp(p.uiScale, .9f, 1.05f);
-
             RectTransform ChildRect(Transform parent, string name, float x, float y, float w, float h)
             {
                 var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
@@ -248,7 +246,7 @@ namespace DeadEarth.UI
                 accentImage.raycastTarget = false;
 
                 AddGlyph(card, glyph, 15, 13, 30, Ember);
-                Label(L(titleEn, titleFa), 55, 8, w - 190, 36, 20, false, card);
+                Label(L(titleEn, titleFa), 55, 8, w - 220, 36, 20, false, card);
                 return card;
             }
 
@@ -276,7 +274,7 @@ namespace DeadEarth.UI
                 RectTransform trackRect = ChildRect(card, "Slider track", 25, 68, cardWidth - 50, 18);
                 Image trackImage = trackRect.gameObject.AddComponent<Image>();
                 trackImage.color = new Color(.009f, .024f, .034f, .98f);
-                trackImage.raycastTarget = false;
+                trackImage.raycastTarget = true;
 
                 RectTransform fillRect = ChildRect(trackRect, "Slider fill", 0, 0,
                     cardWidth - 50, 18);
@@ -290,7 +288,7 @@ namespace DeadEarth.UI
                 fillImage.raycastTarget = false;
 
                 RectTransform handleRect = ChildRect(trackRect, "Slider handle",
-                    0, -5, 20, 28);
+                    0, 0, 20, 28);
                 handleRect.anchorMin = new Vector2(0f, .5f);
                 handleRect.anchorMax = new Vector2(1f, .5f);
                 handleRect.pivot = new Vector2(.5f, .5f);
