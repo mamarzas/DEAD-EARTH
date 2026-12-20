@@ -29,6 +29,9 @@ namespace DeadEarth.Story
         FieldActor player;
         Camera view;
         Text objective, marker, status, subtitle, alert, subtitleSpeaker, hudProfileStatus;
+        Text healthReadout;
+        Image healthFill;
+        float healthFillWidth;
         Image subtitleBackdrop;
         Button action;
         readonly List<FieldActor> hostiles=new List<FieldActor>();
@@ -240,60 +243,86 @@ namespace DeadEarth.Story
             ui.Pad("",0,0,w,h,hold=>{if(!hold)Controls.ReleaseLookControl();},Controls.AddLookDelta,true).Look=true;
             if(Application.isMobilePlatform||UnityEngine.Input.touchSupported)
             {
-                bool left=GameSettings.Current.leftHanded;
-                float moveX=left?w-289:24,fireX=left?26:w-304;
+                bool left = GameSettings.Current.leftHanded;
+                float moveX = left ? w - 208f : 24f;
+                float actionX = left ? 24f : w - 208f;
                 hudLayout = ui.EnsureHudLayoutController();
 
-                FieldPad movePad = ui.Pad(L("MOVE","حرکت"),moveX,h-306,255,229,
-                    hold=>{if(!hold)Controls.ReleaseMoveControl();},Controls.SetMove);
+                FieldPad movePad = ui.HudPad(L("MOVE","حرکت"), FieldHudGraphic.IconKind.Move,
+                    moveX, h - 270f, 180f,
+                    hold => { if (!hold) Controls.ReleaseMoveControl(); },
+                    Controls.SetMove, true);
                 ui.MakeHudEditable(movePad, "move");
 
-                FieldPad sprintPad = ui.Pad(L("SPRINT","دویدن"),moveX,h-386,135,70,Controls.SetSprint);
+                FieldPad sprintPad = ui.HudPad(L("SPRINT","دویدن"), FieldHudGraphic.IconKind.Sprint,
+                    moveX, h - 366f, 78f, Controls.SetSprint);
                 ui.MakeHudEditable(sprintPad, "sprint");
 
-                Button crouchButton = ui.Action(L("LOW","خم"),moveX+145,h-386,110,70,Controls.ToggleCrouch);
+                Button crouchButton = ui.HudAction(L("CROUCH","نشستن"), FieldHudGraphic.IconKind.Crouch,
+                    moveX + 88f, h - 366f, 78f, Controls.ToggleCrouch);
                 ui.MakeHudEditable(crouchButton, "crouch");
 
-                FieldPad jumpPad = ui.Pad(L("JUMP","پرش"),fireX,h-153,130,74,Controls.SetJump);
+                FieldPad jumpPad = ui.HudPad(L("JUMP","پرش"), FieldHudGraphic.IconKind.Jump,
+                    actionX, h - 166f, 86f, Controls.SetJump);
                 ui.MakeHudEditable(jumpPad, "jump");
 
                 if(Save.Current.hasLoadout)
                 {
-                    FieldPad firePad = ui.Pad(L("FIRE","شلیک"),fireX+141,h-304,131,139,Controls.SetFire);
-                    ui.MakeHudEditable(firePad, "fire");
-
-                    FieldPad aimPad = ui.Pad(L("AIM","هدف"),fireX,h-304,130,74,Controls.SetAim);
+                    FieldPad aimPad = ui.HudPad(L("AIM","نشانه"), FieldHudGraphic.IconKind.Aim,
+                        actionX, h - 272f, 78f, Controls.SetAim);
                     ui.MakeHudEditable(aimPad, "aim");
 
-                    Button reloadButton = ui.Action(L("RELOAD","خشاب"),fireX+141,h-153,131,74,Controls.PressReload);
+                    FieldPad firePad = ui.HudPad(L("FIRE","شلیک"), FieldHudGraphic.IconKind.Fire,
+                        actionX + 92f, h - 272f, 94f, Controls.SetFire);
+                    ui.MakeHudEditable(firePad, "fire");
+
+                    Button reloadButton = ui.HudAction(L("RELOAD","خشاب"), FieldHudGraphic.IconKind.Reload,
+                        actionX + 92f, h - 166f, 78f, Controls.PressReload);
                     ui.MakeHudEditable(reloadButton, "reload");
 
-                    Button swapButton = ui.Action(L("SWAP","تغییر"),fireX+141,h-383,131,68,player.Switch);
+                    Button swapButton = ui.HudAction(L("SWAP","تعویض"), FieldHudGraphic.IconKind.Swap,
+                        actionX + 92f, h - 366f, 78f, player.Switch);
                     ui.MakeHudEditable(swapButton, "swap");
                 }
             }
             ui.Fill(25,23,637,103,Night);ui.Fill(25,23,5,103,Ember);
-            objective=ui.Label("",50,29,596,86,30);
-            Button journalButton = ui.Action(L("JOURNAL","دفتر"),w-326,23,152,67,Journal);
-            Button pauseButton = ui.Action(L("PAUSE","مکث"),w-161,23,136,67,Pause);
+            objective=ui.Label("",76,29,560,86,30);
+
+            Button journalButton = ui.HudAction(L("JOURNAL","دفتر"),
+                FieldHudGraphic.IconKind.Journal,w-174,24,66,Journal);
+            Button pauseButton = ui.HudAction(L("PAUSE","مکث"),
+                FieldHudGraphic.IconKind.Pause,w-94,24,66,Pause);
             if(Application.isMobilePlatform || UnityEngine.Input.touchSupported)
             {
                 ui.MakeHudEditable(journalButton, "journal");
                 ui.MakeHudEditable(pauseButton, "pause");
             }
+
             ui.Fill(24,h-69,323,61,Night);
-            status=ui.Label("",41,h-67,289,58,30);
+            status=ui.Label("",41,h-67,289,58,25);
+
+            float healthX = w * .5f - 182f;
+            float healthY = h - 82f;
+            ui.Fill(healthX,healthY,364,56,Night);
+            ui.HudIcon(FieldHudGraphic.IconKind.Health,healthX+10,healthY+9,38);
+            healthReadout=ui.Label("",healthX+54,healthY+8,82,40,22);
+            healthFill=ui.MeterFill(healthX+142,healthY+17,210,22,
+                new Color(.10f,.16f,.18f,.96f),new Color(.31f,.78f,.65f,1f),
+                out healthFillWidth);
+
             if(player.HasKit)
             {
-                Button healButton = ui.Action(L("HEAL","درمان"),360,h-69,120,60,player.Heal);
+                Button healButton = ui.HudAction(L("HEAL","درمان"),
+                    FieldHudGraphic.IconKind.Health,healthX-82,healthY-10,74,player.Heal);
                 if(Application.isMobilePlatform || UnityEngine.Input.touchSupported)
                     ui.MakeHudEditable(healButton, "heal");
             }
+
             ui.Label("+",w/2-22,h/2-22,44,44,36,true);
             marker=ui.Label("",0,0,109,49,30,true);marker.color=Ember;
             alert=ui.Label("",w/2-171,29,342,55,30,true);alert.color=Ember;
-            action=ui.Action(L(Target.action,Target.command),w/2-175,h*.62f,350,70,
-                ()=>player.Probe.InteractNow(),true);
+            action=ui.HudAction(L("INTERACT","تعامل"),FieldHudGraphic.IconKind.Interact,
+                w/2-48,h*.61f,96,()=>player.Probe.InteractNow(),true);
             action.gameObject.SetActive(false);
             if(Application.isMobilePlatform || UnityEngine.Input.touchSupported)
                 ui.MakeHudEditable(action, "interact");
@@ -358,6 +387,7 @@ namespace DeadEarth.Story
                 return;
             }
             if(page!=Page.Play)return;
+            UpdateHealthReadout();
             if(Flow.State==GameFlowState.Pause){Pause();return;}
             if(ui.Resize()){Play();return;}
             if(UnityEngine.Input.GetKeyDown(KeyCode.J)){Journal();return;}
@@ -428,7 +458,7 @@ namespace DeadEarth.Story
             objective.text=Format(Director.CurrentMission.id+"    /    "+L(Target.en,Target.fa));
             var weapon=player.Weapon;
             string ammo=weapon.CurrentWeapon?weapon.CurrentWeapon.Id+"  "+weapon.MagazineAmmo+" / "+weapon.ReserveAmmo:"";
-            status.text="+ "+Mathf.RoundToInt(player.Health.CurrentHealth)+"     "+(weapon.IsReloading?"...":ammo);
+            status.text=weapon.IsReloading ? L("RELOADING","در حال تعویض خشاب") : ammo;
             marker.text="< "+Mathf.CeilToInt(Range)+" m >";
             PlaceLabel(marker,Target.Location+Vector3.up*2.25f);
             string interactionPrompt = player.Probe.CurrentPrompt;
@@ -445,6 +475,23 @@ namespace DeadEarth.Story
                 Director.RequestDialogueBeat("dlg.contact.02");
                 Director.RequestDialogueBeat("dlg.ajax.memory.01");
             }
+        }
+
+        void UpdateHealthReadout()
+        {
+            if (!healthReadout || !healthFill || !player || !player.Health) return;
+
+            float normalized = Mathf.Clamp01(player.Health.Normalized);
+            int current = Mathf.RoundToInt(player.Health.CurrentHealth);
+            int maximum = Mathf.RoundToInt(player.Health.MaximumHealth);
+            healthReadout.text = Format(current + " / " + maximum);
+
+            RectTransform fillRect = healthFill.rectTransform;
+            fillRect.sizeDelta = new Vector2(healthFillWidth * normalized, fillRect.sizeDelta.y);
+            healthFill.color = normalized <= .22f
+                ? Ember
+                : normalized <= .5f ? new Color(1f,.66f,.22f,1f)
+                : new Color(.31f,.78f,.65f,1f);
         }
 
         void PlaceLabel(Text label,Vector3 position)
