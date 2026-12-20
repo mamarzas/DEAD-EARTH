@@ -18,6 +18,7 @@ public sealed class EchoTraceInteractable : MonoBehaviour, IInteractable, IActor
     public ActorAction EmbodiedAction => ActorAction.Inspect;
     public float EmbodiedDuration => 1.15f;
     public bool EmbodiedCueValid => revealedThisInteraction;
+    public Transform EmbodiedFocusTarget => transform;
 
     public string GetPrompt()
     {
