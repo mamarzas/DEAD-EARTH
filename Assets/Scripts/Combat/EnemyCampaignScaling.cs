@@ -63,8 +63,11 @@ namespace DeadEarth.Combat
                 value.AttackInterval*0.86f, value.Spread*0.84f);
         }
 
-        // Compatibility helper for code that still refers to a chapter baseline.
+        // Compatibility helpers map a chapter to its first authored mission stage.
         public static EnemyCampaignTuning ForChapter(int chapter) =>
-            ForStage(Mathf.Clamp(chapter,1,5));
+            ForStage((Mathf.Clamp(chapter,1,5)-1)*3+1);
+
+        public static EnemyCampaignTuning ForChapter(int chapter, bool boss) =>
+            ForStage((Mathf.Clamp(chapter,1,5)-1)*3+1, boss);
     }
 }

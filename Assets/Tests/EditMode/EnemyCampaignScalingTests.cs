@@ -6,6 +6,15 @@ namespace DeadEarth.Tests
     public sealed class EnemyCampaignScalingTests
     {
         [Test]
+        public void ChapterCompatibilityMapsToFirstMissionOfThatChapter()
+        {
+            Assert.AreEqual(EnemyCampaignScaling.ForStage(1).Health, EnemyCampaignScaling.ForChapter(1).Health);
+            Assert.AreEqual(EnemyCampaignScaling.ForStage(4).Health, EnemyCampaignScaling.ForChapter(2).Health);
+            Assert.AreEqual(EnemyCampaignScaling.ForStage(13).Health, EnemyCampaignScaling.ForChapter(5).Health);
+            Assert.Greater(EnemyCampaignScaling.ForChapter(5, true).Health, EnemyCampaignScaling.ForChapter(5).Health);
+        }
+
+        [Test]
         public void MissionIdsMapToSequentialDifficultyStages()
         {
             Assert.AreEqual(1, EnemyCampaignScaling.StageForMission("01-01"));
