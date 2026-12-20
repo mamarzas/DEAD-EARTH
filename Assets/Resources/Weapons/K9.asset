@@ -11,6 +11,7 @@ MonoBehaviour:
   description: Compact semi-automatic sidearm issued at the start of the operation.
   descriptionFa: تپانچه نیمه‌خودکار سبک که از آغاز عملیات در اختیار بازیکن قرار می‌گیرد.
   slot: 1
+  progressionTier: 0
   unlockAfterMissionId:
   fireMode: 0
   damage: 40
