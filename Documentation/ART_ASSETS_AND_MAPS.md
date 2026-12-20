@@ -80,6 +80,17 @@ Target footprint: approximately **220 m × 180 m**, split into streamed sectors 
 
 Three viable approaches should connect the zones: the fast exposed road, a slower covered alley, and the elevated catwalk flank. Enemies should own overlapping but imperfect sight lines rather than seeing the entire map from spawn. Add explicit cover points, patrol anchors, occlusion, and NavMesh connectivity during the playable-scene pass.
 
+
+## Chapter 02 visual blockout generator
+
+An Editor-only generator is included at `Assets/Editor/QuarantineDocksBlockoutBuilder.cs`. After the project has resolved glTFast and finished importing the GLB files, run:
+
+`DEAD-EARTH → Maps → Generate Chapter 02 - Quarantine Docks Blockout`
+
+It creates `Assets/Scenes/Chapter02_QuarantineDocks_Blockout.unity` as a separate visual scene with an insertion checkpoint, cargo cover lanes, two processing buildings, tanks/chimney silhouettes, an elevated catwalk route, vehicles, and objective/extraction markers. It asks before replacing an existing blockout scene.
+
+The generator does not alter Chapter 01, the campaign database, mission progression, or Android Build Settings. The generated scene is a **visual blockout only**: it does not yet include a playable character, enemy patrol logic, interaction objectives, baked NavMesh, complete building interiors, or cover-query metadata. Those systems must be implemented and play-tested before this can become a playable chapter.
+
 ## Mobile production checks still required
 
 The repository has not been opened in a local Unity Editor in this integration session. Therefore model import warnings, material appearance, weapon orientation, collisions, NavMesh baking, Android memory, and frame-time performance are **not yet verified**. On the first Unity open:
