@@ -1,5 +1,5 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
+using UnityEngine.EventSystems;\nusing DeadEarth.Input;
 
 /// <summary>
 /// Pointer-safe bridge for mobile HUD buttons. Attach to each UI button and select its action.
@@ -14,7 +14,7 @@ public sealed class MobileActionButton : MonoBehaviour, IPointerDownHandler, IPo
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        MobileInput.MobileInputService input = MobileInput.MobileInputService.Instance;
+        MobileInputService input = MobileInput.MobileInputService.Instance;
         if (!input) return;
 
         switch (action)
