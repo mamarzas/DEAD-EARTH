@@ -6,6 +6,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 953a736141dc5342a0e807ccd4954160, type: 3}
   m_Name: AR4
   weaponId: AR4
+  displayName: AR-4 Field Rifle
+  description: Standard issue automatic rifle for medium-range engagements.
+  slot: 0
+  unlockAfterMissionId: 01-01
   fireMode: 1
   damage: 28
   roundsPerMinute: 540
