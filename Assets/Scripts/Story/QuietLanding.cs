@@ -424,6 +424,7 @@ namespace DeadEarth.Story
         {
             if(Director.CurrentMission.id=="01-03"){Flow.ReturnToMenu();return;}
             if(!Director.AdvanceMission())return;
+            player.RefreshUnlockedWeapons();
             Play();
             if(Target.id=="forest.map")calls.Enqueue(player.HasKit?"leave":"rescue");
             if(Target.id=="escape.smoke")
