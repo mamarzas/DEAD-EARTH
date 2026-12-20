@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using DeadEarth.App;
+using DeadEarth.Progression;
 
 namespace DeadEarth.Story
 {
@@ -42,6 +43,7 @@ namespace DeadEarth.Story
             d.checkpointId = d.checkpointScene = string.Empty;
             d.playerPosition = new float[3]; d.checkpointPosition = new float[3];
             d.clearedPatrolIds = d.discoveredTraceIds = Array.Empty<string>();
+            WeaponProgression.ResetForNewCampaign(d);
             d.campaignChapter=1; d.campaignMissionId="01-01"; d.campaignObjectiveIds=Array.Empty<string>();
             d.campaignChoiceIds=Array.Empty<string>(); d.campaignRadioBeatIds=Array.Empty<string>(); d.campaignDialogueBeatIds=Array.Empty<string>();
             d.campaignEvidenceIds=Array.Empty<string>(); d.campaignEvidenceScore=0; d.campaignSquadTrust=0;
@@ -101,6 +103,8 @@ namespace DeadEarth.Story
             if (CurrentMission==null || !AreObjectivesComplete(CurrentMission)) return false;
             int index=Array.IndexOf(CampaignContent.Missions,CurrentMission);
             if (index<0) return false;
+            WeaponProgression.CompleteMission(CurrentMission.id, AdventureSaveSystem.Instance.Current);
+            AdventureSaveSystem.SaveCurrent();
             if (index+1>=CampaignContent.Missions.Length)
             {
                 string ending=ResolveEnding(); EndingResolved?.Invoke(ending); return true;
