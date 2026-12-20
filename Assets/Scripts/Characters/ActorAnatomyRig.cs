@@ -325,8 +325,11 @@ namespace DeadEarth.Characters
             bool digit = key.Contains("thumb") || key.Contains("index") ||
                 key.Contains("middle") || key.Contains("ring") ||
                 key.Contains("little") || key.Contains("pinky");
+            bool numberedSegment = key.EndsWith("1", StringComparison.Ordinal) ||
+                key.EndsWith("2", StringComparison.Ordinal) ||
+                key.EndsWith("3", StringComparison.Ordinal);
             bool segment = key.Contains("proximal") || key.Contains("intermediate") ||
-                key.Contains("distal") || key.Contains("finger");
+                key.Contains("distal") || key.Contains("finger") || numberedSegment;
             return digit && segment;
         }
 
