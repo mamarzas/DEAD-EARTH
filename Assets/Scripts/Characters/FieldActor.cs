@@ -130,7 +130,7 @@ namespace DeadEarth.Characters
             agent=gameObject.AddComponent<NavMeshAgent>();agent.speed=1.63f;agent.stoppingDistance=.45f;agent.radius=.35f;
             Brain=gameObject.AddComponent<EnemyCombatBrain>();
             var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
-            Brain.Configure(target,posts,barrel,modelName=="Warden",squad);
+            Brain.Configure(target,posts,barrel,modelName=="Warden",squad,setup.id);
             Brain.Shot+=p=>{bus.Fx("Hostile");Line(p);fireUntil=Time.time+.16f;};
             Health.Died+=()=>{
                 hit.enabled=false; agent.enabled=false;

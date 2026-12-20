@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using DeadEarth.Combat;
+using UnityEngine;
 
 namespace DeadEarth.Tests
 {
@@ -105,6 +106,44 @@ namespace DeadEarth.Tests
             };
 
             Assert.AreEqual(EnemyTacticalUtility.Choose(context), EnemyTacticalUtility.Choose(context));
+        }
+
+        [Test]
+        public void PatrolRolesAreAssignedPerAuthoredGroupNotAcrossTheWholeIsland()
+        {
+            var coordinatorObject = new GameObject("Squad coordinator test");
+            var coordinator = coordinatorObject.AddComponent<EnemySquadCoordinator>();
+            var beachAnchorObject = new GameObject("Beach anchor");
+            var beachFlankerObject = new GameObject("Beach flanker");
+            var stationAnchorObject = new GameObject("Station anchor");
+            var wardenObject = new GameObject("Station heavy");
+
+            try
+            {
+                var beachAnchor = beachAnchorObject.AddComponent<EnemyCombatBrain>();
+                var beachFlanker = beachFlankerObject.AddComponent<EnemyCombatBrain>();
+                var stationAnchor = stationAnchorObject.AddComponent<EnemyCombatBrain>();
+                var warden = wardenObject.AddComponent<EnemyCombatBrain>();
+
+                coordinator.Register(beachAnchor, "beach", false);
+                coordinator.Register(beachFlanker, "beach", false);
+                coordinator.Register(stationAnchor, "station", false);
+                coordinator.Register(warden, "station", true);
+
+                Assert.AreEqual(EnemySquadRole.Anchor, coordinator.RoleFor(beachAnchor, false));
+                Assert.AreEqual(EnemySquadRole.Flanker, coordinator.RoleFor(beachFlanker, false));
+                Assert.AreEqual(EnemySquadRole.Anchor, coordinator.RoleFor(stationAnchor, false));
+                Assert.AreEqual(EnemySquadRole.Heavy, coordinator.RoleFor(warden, true));
+                Assert.AreEqual(4, coordinator.MemberCount);
+            }
+            finally
+            {
+                Object.DestroyImmediate(beachAnchorObject);
+                Object.DestroyImmediate(beachFlankerObject);
+                Object.DestroyImmediate(stationAnchorObject);
+                Object.DestroyImmediate(wardenObject);
+                Object.DestroyImmediate(coordinatorObject);
+            }
         }
     }
 }

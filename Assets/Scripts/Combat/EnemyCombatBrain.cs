@@ -1036,7 +1036,8 @@ namespace DeadEarth.Combat
 
         public void Configure(
             Transform player, Transform[] points, Transform barrel, bool heavy,
-            EnemySquadCoordinator coordinator = null)
+            EnemySquadCoordinator coordinator = null,
+            string squadGroupId = null)
         {
             SetTarget(player);
             patrolPoints = points;
@@ -1057,7 +1058,7 @@ namespace DeadEarth.Combat
 
             if (squad)
             {
-                squad.Register(this);
+                squad.Register(this, squadGroupId, heavy);
                 role = squad.RoleFor(this, heavy);
             }
             else

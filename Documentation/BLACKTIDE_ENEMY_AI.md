@@ -30,7 +30,7 @@ This is appropriate for the first 15–20 minute playable slice: predictable to 
 
 ### 2. Fire-team awareness without omniscience
 
-EnemySquadCoordinator is scoped to the Chapter 01 runtime object. It assigns a compact role by roster position (Anchor, Flanker, Support, Reserve; Warden is Heavy), then sends short delayed reports containing position, confidence and expiry.
+EnemySquadCoordinator is scoped to the Chapter 01 runtime object. The patrol ID prefix (for example beach, station or river) defines a local fire team. Roles are assigned within each team (Anchor, Flanker, Support, Reserve; Warden is Heavy), so the first enemy on the entire island does not become the only Flanker. Intel is shared only inside that team as short delayed reports containing position, confidence and expiry.
 
 Recipients do not receive the player's Transform or continuously updated live position. Reports arrive after a short distance-based delay and their confidence expires. This lets a nearby guard investigate a colleague's last report without making the whole island instantly aware.
 
@@ -65,7 +65,7 @@ This is a focused vertical-slice upgrade, not a claim that every future enemy ar
 
 ## Tests added
 
-EnemyTacticalUtilityTests covers cover preference under fire, Flanker selection, low-health retreat, unavailable action rejection and deterministic scoring. Existing repository invariants continue to require Search, bounded raycasts, difficulty integration and spatial audio hooks.
+EnemyTacticalUtilityTests covers cover preference under fire, Flanker selection, low-health retreat, unavailable action rejection, deterministic scoring and role assignment per authored patrol group. Existing repository invariants continue to require Search, bounded raycasts, difficulty integration and spatial audio hooks.
 
 ## Validation still required
 

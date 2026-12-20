@@ -4,11 +4,18 @@ using UnityEngine;
 namespace DeadEarth.Combat
 {
     /// <summary>
-    /// Scene-local, delayed and confidence-weighted radio net for a small fire team.
-    /// It shares observations, never a live player Transform or omniscient target state.
+    /// Scene-local radio and spacing coordinator. Patrol groups share delayed evidence,
+    /// not a live player Transform or omniscient target state.
     /// </summary>
     public sealed class EnemySquadCoordinator : MonoBehaviour
     {
+        private sealed class Member
+        {
+            public EnemyCombatBrain Brain;
+            public string GroupId;
+            public EnemySquadRole Role;
+        }
+
         private sealed class IntelMessage
         {
             public int RecipientId;
@@ -31,22 +38,61 @@ namespace DeadEarth.Combat
         [SerializeField, Min(0.5f)] private float reportLifetime = 6.5f;
         [SerializeField, Min(0.5f)] private float coverClaimLifetime = 8f;
 
-        private readonly List<EnemyCombatBrain> members = new List<EnemyCombatBrain>(8);
-        private readonly List<IntelMessage> messages = new List<IntelMessage>(24);
-        private readonly List<CoverClaim> coverClaims = new List<CoverClaim>(8);
+        private readonly List<Member> members = new List<Member>(12);
+        private readonly List<IntelMessage> messages = new List<IntelMessage>(32);
+        private readonly List<CoverClaim> coverClaims = new List<CoverClaim>(12);
 
         public int MemberCount => members.Count;
 
-        public void Register(EnemyCombatBrain brain)
+        public void Register(EnemyCombatBrain brain, string groupId, bool isHeavy)
         {
-            if (!brain || members.Contains(brain)) return;
-            members.Add(brain);
+            if (!brain) return;
+
+            string normalizedGroup = NormalizeGroup(groupId);
+            Member existing = FindMember(brain);
+            int slot = 0;
+
+            for (int i = 0; i < members.Count; i++)
+            {
+                Member member = members[i];
+                if (!member.Brain || member.Brain == brain ||
+                    member.GroupId != normalizedGroup || member.Role == EnemySquadRole.Heavy)
+                    continue;
+                slot++;
+            }
+
+            EnemySquadRole assignedRole = isHeavy
+                ? EnemySquadRole.Heavy
+                : slot == 0 ? EnemySquadRole.Anchor
+                : slot == 1 ? EnemySquadRole.Flanker
+                : slot == 2 ? EnemySquadRole.Support
+                : EnemySquadRole.Reserve;
+
+            if (existing != null)
+            {
+                existing.GroupId = normalizedGroup;
+                existing.Role = assignedRole;
+            }
+            else
+            {
+                members.Add(new Member
+                {
+                    Brain = brain,
+                    GroupId = normalizedGroup,
+                    Role = assignedRole
+                });
+            }
         }
 
         public void Unregister(EnemyCombatBrain brain)
         {
             if (!brain) return;
-            members.Remove(brain);
+
+            for (int i = members.Count - 1; i >= 0; i--)
+            {
+                if (!members[i].Brain || members[i].Brain == brain)
+                    members.RemoveAt(i);
+            }
 
             for (int i = messages.Count - 1; i >= 0; i--)
             {
@@ -61,19 +107,16 @@ namespace DeadEarth.Combat
         public EnemySquadRole RoleFor(EnemyCombatBrain brain, bool isHeavy)
         {
             if (isHeavy) return EnemySquadRole.Heavy;
-            int slot = members.IndexOf(brain);
-            switch (slot)
-            {
-                case 0: return EnemySquadRole.Anchor;
-                case 1: return EnemySquadRole.Flanker;
-                case 2: return EnemySquadRole.Support;
-                default: return EnemySquadRole.Reserve;
-            }
+            Member member = FindMember(brain);
+            return member != null ? member.Role : EnemySquadRole.Reserve;
         }
 
         public void PublishObservation(EnemyCombatBrain source, Vector3 position, float confidence)
         {
             if (!source || !IsFinite(position)) return;
+            Member sourceMember = FindMember(source);
+            if (sourceMember == null) return;
+
             confidence = Mathf.Clamp01(confidence);
             if (confidence < 0.12f) return;
 
@@ -82,8 +125,11 @@ namespace DeadEarth.Combat
 
             for (int i = 0; i < members.Count; i++)
             {
-                EnemyCombatBrain recipient = members[i];
-                if (!recipient || recipient == source || !recipient.isActiveAndEnabled) continue;
+                Member member = members[i];
+                EnemyCombatBrain recipient = member.Brain;
+                if (!recipient || recipient == source || !recipient.isActiveAndEnabled ||
+                    member.GroupId != sourceMember.GroupId)
+                    continue;
 
                 float distance = Vector3.Distance(source.transform.position, recipient.transform.position);
                 if (distance > communicationRange) continue;
@@ -190,7 +236,7 @@ namespace DeadEarth.Combat
             float penalty = 0f;
             for (int i = 0; i < members.Count; i++)
             {
-                EnemyCombatBrain ally = members[i];
+                EnemyCombatBrain ally = members[i].Brain;
                 if (!ally || ally == owner || !ally.isActiveAndEnabled) continue;
 
                 float distance = Vector3.Distance(candidate, ally.transform.position);
@@ -199,6 +245,19 @@ namespace DeadEarth.Combat
             }
             return penalty;
         }
+
+        private Member FindMember(EnemyCombatBrain brain)
+        {
+            for (int i = 0; i < members.Count; i++)
+            {
+                if (members[i].Brain == brain)
+                    return members[i];
+            }
+            return null;
+        }
+
+        private static string NormalizeGroup(string groupId) =>
+            string.IsNullOrWhiteSpace(groupId) ? "default" : groupId.Trim();
 
         private void Update()
         {
@@ -217,7 +276,7 @@ namespace DeadEarth.Combat
 
             for (int i = members.Count - 1; i >= 0; i--)
             {
-                if (!members[i]) members.RemoveAt(i);
+                if (!members[i].Brain) members.RemoveAt(i);
             }
         }
 
