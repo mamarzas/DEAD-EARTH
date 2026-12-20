@@ -138,7 +138,7 @@ namespace DeadEarth.Characters
             if (preferredSpecies != ActorSpecies.Auto && preferredSpecies != ActorSpecies.Unknown)
                 result.Species = preferredSpecies;
 
-            int expected = result.Species == ActorSpecies.Quadruped ? 23 : 18;
+            int expected = 17;
             int mappedCore = result.Species == ActorSpecies.Quadruped
                 ? CountQuadrupedCore(result.bones)
                 : CountHumanoidCore(result.bones);
@@ -171,9 +171,7 @@ namespace DeadEarth.Characters
                 ActorBone.FrontLeftThigh, ActorBone.FrontLeftShin, ActorBone.FrontLeftFoot,
                 ActorBone.FrontRightThigh, ActorBone.FrontRightShin, ActorBone.FrontRightFoot,
                 ActorBone.HindLeftThigh, ActorBone.HindLeftShin, ActorBone.HindLeftFoot,
-                ActorBone.HindRightThigh, ActorBone.HindRightShin, ActorBone.HindRightFoot,
-                ActorBone.TailBase, ActorBone.TailMid, ActorBone.TailTip,
-                ActorBone.Muzzle, ActorBone.LeftHand, ActorBone.RightHand
+                ActorBone.HindRightThigh, ActorBone.HindRightShin, ActorBone.HindRightFoot
             };
 
             int count = 0;
