@@ -102,7 +102,7 @@ namespace DeadEarth.Story
             {
                 if(Array.IndexOf(Save.Current.clearedPatrolIds,a.id)>=0)continue;
                 var npc=Instantiate(a.model=="Sentry"?sentry:warden,a.Location,Quaternion.identity);
-                npc.Enemy(island.Models,audioBus,player.transform,a,enemySquad,enemyProfiles.Find(a.id),Director.CurrentMission.chapter);
+                npc.Enemy(island.Models,audioBus,player.transform,a,enemySquad,enemyProfiles.Find(a.id),EnemyCampaignScaling.StageForMission(Director.CurrentMission != null ? Director.CurrentMission.id : "01-01"));
                 hostiles.Add(npc);
             }
             Director.ChoiceRequested+=OnChoice;

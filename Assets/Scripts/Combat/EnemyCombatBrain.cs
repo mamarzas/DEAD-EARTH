@@ -502,6 +502,7 @@ namespace DeadEarth.Combat
 
             if (state != BrainState.Engage || !hasVisualContact)
                 SetInvestigatePoint(position, confidence);
+            if (announceSuspicion) RaiseCallout(EnemyCalloutKind.Suspicion);
 
             if (squad) squad.PublishObservation(this, position, confidence);
         }
@@ -824,7 +825,7 @@ namespace DeadEarth.Combat
 
                 case EnemyTacticalAction.MoveToCover:
                     if (hasCover && ReserveCover(coverPosition))
-                        BeginTacticalMove(EnemyTacticalAction.MoveToCover, coverPosition);
+                        CommitCover(coverPosition, peekPosition);
                     else
                         HoldPosition();
                     break;
@@ -889,6 +890,11 @@ namespace DeadEarth.Combat
             {
                 activeAction = EnemyTacticalAction.HoldAndFire;
                 agent.isStopped = true;
+                if (action == EnemyTacticalAction.MoveToCover)
+                {
+                    coverMode = peeking = false;
+                    if (squad) squad.ReleaseCover(this);
+                }
                 return;
             }
 
@@ -1218,7 +1224,7 @@ namespace DeadEarth.Combat
             EnemySquadCoordinator coordinator = null,
             string squadGroupId = null,
             EnemyCharacterProfile profile = null,
-            int chapter = 1)
+            int missionStage = 1)
         {
             SetTarget(player);
             patrolPoints = points;
@@ -1226,7 +1232,7 @@ namespace DeadEarth.Combat
             isHeavy = heavy;
             squad = coordinator;
             characterProfile = profile;
-            EnemyCampaignTuning campaign = EnemyCampaignScaling.ForChapter(chapter, profile != null && profile.isBoss);
+            EnemyCampaignTuning campaign = EnemyCampaignScaling.ForStage(missionStage, profile != null && profile.isBoss);
 
             shotWindup = heavy ? 0.72f : 0.48f;
             damage = heavy ? 15f : 10f;

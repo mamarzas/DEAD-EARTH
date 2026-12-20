@@ -121,7 +121,7 @@ namespace DeadEarth.Characters
         }
         public void Use()=>useUntil=Time.time+.86f;
 
-        public void Enemy(FieldModels models,FieldAudio sound,Transform target,LandingData.Patrol setup,EnemySquadCoordinator squad = null,EnemyCharacterProfile profile = null,int chapter = 1)
+        public void Enemy(FieldModels models,FieldAudio sound,Transform target,LandingData.Patrol setup,EnemySquadCoordinator squad = null,EnemyCharacterProfile profile = null,int missionStage = 1)
         {
             Rig(models,sound);
             var hit=gameObject.AddComponent<CapsuleCollider>();hit.height=1.86f;hit.radius=.38f;hit.center=Vector3.up*.93f;
@@ -137,7 +137,7 @@ namespace DeadEarth.Characters
             agent=gameObject.AddComponent<NavMeshAgent>();agent.speed=1.63f;agent.stoppingDistance=.45f;agent.radius=.35f;
             Brain=gameObject.AddComponent<EnemyCombatBrain>();
             var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
-            Brain.Configure(target,posts,barrel,modelName=="Warden",squad,setup.id,profile,chapter);
+            Brain.Configure(target,posts,barrel,modelName=="Warden",squad,setup.id,profile,missionStage);
             Brain.Shot+=p=>{bus.Fx("Hostile");Line(p);fireUntil=Time.time+.16f;};
             Health.Died+=()=>{
                 hit.enabled=false; agent.enabled=false;

@@ -3,6 +3,7 @@ namespace DeadEarth.Characters {
  public enum EnemyCalloutKind { Suspicion, Contact, Wounded, Lost }
  [Serializable] public sealed class EnemyCharacterProfile {
  public string id,callSign,displayNameEn,displayNameFa,biographyEn,biographyFa,taskEn,taskFa,behaviorStyle,portraitResource;
+        public bool isBoss;
  public float healthScale=1,damageScale=1,speedScale=1,sightScale=1,hearingScale=1,attackIntervalScale=1,spreadScale=1;
  public float coverBias,flankBias,advanceBias,retreatBias;
  public string suspiciousEn,suspiciousFa,contactEn,contactFa,woundedEn,woundedFa,lostEn,lostFa;
