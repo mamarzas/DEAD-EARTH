@@ -61,7 +61,7 @@ public sealed class OrbitCamera : MonoBehaviour
             }
 
             // Touch deltas are pixels, so retain the same gentle per-pixel response as desktop.
-            float touchScale = configuredSensitivity * 8f * aimScale;
+            float touchScale = configuredSensitivity * 4f * aimScale;
             yaw += delta.x * touchScale;
             pitch += delta.y * touchScale * invertY;
             return;
