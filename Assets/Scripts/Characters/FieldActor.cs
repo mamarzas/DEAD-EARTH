@@ -42,6 +42,7 @@ namespace DeadEarth.Characters
         WeaponDefinition primaryWeapon;
         LineRenderer tracer;
         EnemyHitZone enemyHitZone;
+        ActorEmbodiment embodiment;
         float tracerOff;
         AdventureSaveData save => AdventureSaveSystem.Instance.Current;
 
@@ -56,7 +57,11 @@ namespace DeadEarth.Characters
             ar=models.Spawn(playerPrimary ? VisualName(playerPrimary) : VisualName(rifle),mount);
             ApplyVisualCalibration(ar,playerPrimary ? playerPrimary : rifle);
             Health=gameObject.AddComponent<HealthComponent>();
-            Health.Damaged+=(_,__,___)=>{
+            embodiment=GetComponent<ActorEmbodiment>();
+            if(!embodiment) embodiment=gameObject.AddComponent<ActorEmbodiment>();
+            embodiment.Bind(rig.transform,null,null,null,Health,modelName);
+            Health.Damaged+=(_,__,damage)=>{
+                embodiment?.ApplyImpact(damage);
                 float duration = enemyHitZone ? enemyHitZone.LastHitRegion switch {
                     EnemyHitRegion.Head => .38f, EnemyHitRegion.Leg => .31f, EnemyHitRegion.Arm => .27f, _ => .22f
                 } : .22f;
@@ -103,6 +108,8 @@ namespace DeadEarth.Characters
             handgun=models.Spawn(VisualName(sidearm),mount);ApplyVisualCalibration(handgun,sidearm);handgun.SetActive(false);
             body=gameObject.AddComponent<CharacterController>();body.radius=.32f;body.height=1.87f;body.center=Vector3.up*.94f;
             movement=gameObject.AddComponent<ThirdPersonExplorer>();movement.SetCamera(camera.transform);
+            embodiment.Bind(rig.transform,body,null,movement,Health,modelName);
+            embodiment.SetLookTarget(view.transform);
             movement.Stepped+=()=>{
                 footstepPan=-footstepPan;
                 MobileInputService input=MobileInputService.Instance;
@@ -263,6 +270,8 @@ namespace DeadEarth.Characters
             var posts=new[]{ Point(setup.Location), Point(new Vector3(setup.x2,0,setup.z2)) };
             transform.position=posts[0].position;
             agent=gameObject.AddComponent<NavMeshAgent>();agent.speed=1.63f;agent.stoppingDistance=.45f;agent.radius=.35f;
+            embodiment.Bind(rig.transform,null,agent,null,Health,modelName);
+            embodiment.SetLookTarget(target);
             Brain=gameObject.AddComponent<EnemyCombatBrain>();
             var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
             Brain.Configure(target,posts,barrel,modelName=="Warden",squad,setup.id,profile,missionStage);
@@ -308,6 +317,27 @@ namespace DeadEarth.Characters
                 else if(moving)next=control.SprintHeld?"Run":"Walk";
             }
             else if(Brain) next=Brain.InCover&&!Brain.Peeking?(speed>.12f?"Stalk":"Low"):Brain.Alerted?(Brain.MovingTactically||speed>.12f?"Walk":"Aim"):speed>.03f?"Walk":"Look";
+
+            if(embodiment)
+            {
+                ActorAction action = next switch {
+                    "Run" => ActorAction.Run,
+                    "Walk" or "Strafe" => ActorAction.Walk,
+                    "Stalk" or "Low" => ActorAction.Crouch,
+                    "Aim" => ActorAction.Aim,
+                    "Fire" => ActorAction.Fire,
+                    "Reload" => ActorAction.Reload,
+                    "Swap" => ActorAction.Equip,
+                    "Use" => ActorAction.Interact,
+                    "Jump" => ActorAction.Jump,
+                    "Land" => ActorAction.Land,
+                    "Hit" => ActorAction.Hit,
+                    "Fall" => ActorAction.Dead,
+                    _ => ActorAction.Idle
+                };
+                embodiment.SetAction(action);
+            }
+
             string animationName=next;
             AnimationState state=rig[animationName];
             if(state==null)
