@@ -209,6 +209,29 @@ namespace DeadEarth.Tests
 
         }
 
+        [UnityTest] public IEnumerator SurvivalHudVectorIconsAndHealthMeterTrackLiveHealth()
+        {
+            yield return StartRun();
+
+            var graphics = UnityEngine.Object.FindObjectsByType<FieldHudGraphic>(
+                FindObjectsSortMode.None);
+            Assert.GreaterOrEqual(graphics.Length, 4,
+                "The gameplay HUD should create its vector icon family.");
+
+            var meterObject = GameObject.Find("Health meter fill");
+            Assert.IsNotNull(meterObject, "The live health meter fill should be present.");
+            var meter = meterObject.GetComponent<Image>();
+            Assert.IsNotNull(meter);
+
+            var actor = GameObject.FindWithTag("Player").GetComponent<FieldActor>();
+            float fullWidth = meter.rectTransform.sizeDelta.x;
+            actor.Health.ApplyDamage(new DamageInfo(20f, Vector3.zero, Vector3.forward, null));
+            yield return new WaitForSeconds(.16f);
+
+            Assert.Less(meter.rectTransform.sizeDelta.x, fullWidth,
+                "The HUD health fill must shrink when HealthComponent takes damage.");
+        }
+
         [UnityTest] public IEnumerator HealthAndDeathRespawnAtCheckpoint()
         {
             yield return StartRun();
