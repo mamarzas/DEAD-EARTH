@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using DeadEarth.App;
 using DeadEarth.Characters;
+using DeadEarth.Combat;
 using DeadEarth.Input;
 using DeadEarth.Settings;
 using DeadEarth.UI;
@@ -36,11 +37,16 @@ namespace DeadEarth.Story
         float nextUi,smokeUntil;
         bool ready;
         string choice;
+        string weaponUnlockNotice;
+        float weaponUnlockUntil;
         RawImage caller;
         string lastVoice;
         Coroutine sequence;
         Action afterFilm;
         readonly Queue<string> calls=new Queue<string>();
+        readonly Queue<EnemyCallout> enemyCalls=new Queue<EnemyCallout>();
+        EnemySquadCoordinator enemySquad;
+        EnemyCharacterProfileBook enemyProfiles;
         CampaignDirector Director => CampaignDirector.Instance;
         AdventureSaveSystem Save => AdventureSaveSystem.Instance;
         GameFlowController Flow => GameFlowController.Instance;
@@ -50,6 +56,10 @@ namespace DeadEarth.Story
         float Range => Vector3.Distance(player.transform.position,Target.Location);
         public int ActiveIndex => index;
         public bool WorldReady => ready;
+        public bool IndustrialOutpostLoaded => island != null && island.OutpostLoaded;
+        public int IndustrialOutpostPlacementCount => island != null ? island.OutpostPlacementCount : 0;
+        public int IndustrialOutpostMeshCount => island != null ? island.OutpostMeshCount : 0;
+        public int IndustrialOutpostColliderCount => island != null ? island.OutpostColliderCount : 0;
         public int ActiveWorldPropCount => island != null ? island.ActivePropCount : 0;
         public int TotalWorldPropCount => island != null ? island.TotalPropCount : 0;
         public int ActiveWorldSectorCount => island != null ? island.ActiveSectorCount : 0;
@@ -73,6 +83,8 @@ namespace DeadEarth.Story
         {
             yield return null;
             level=JsonUtility.FromJson<LandingData>(layout.text);
+            TextAsset profilesAsset=Resources.Load<TextAsset>("EnemyProfiles/Chapter01");
+            enemyProfiles=EnemyCharacterProfileBook.Parse(profilesAsset?profilesAsset.text:string.Empty);
             if(Director.CurrentMission==null||Director.CurrentMission.chapter!=1){Flow.ReturnToMenu();yield break;}
             bool intro=!Save.Current.hasPlayerPosition && Save.Current.campaignMissionId=="01-01";
             island=new LandingIsland(transform,level);
@@ -90,11 +102,13 @@ namespace DeadEarth.Story
                 if(p.model=="Eldraski")scientist=item;
                 objects.Add(item);
             }
+            enemySquad = gameObject.AddComponent<EnemySquadCoordinator>();
+            enemySquad.CalloutRaised += OnEnemyCalloutRaised;
             foreach(var a in level.enemies)
             {
                 if(Array.IndexOf(Save.Current.clearedPatrolIds,a.id)>=0)continue;
                 var npc=Instantiate(a.model=="Sentry"?sentry:warden,a.Location,Quaternion.identity);
-                npc.Enemy(island.Models,audioBus,player.transform,a);
+                npc.Enemy(island.Models,audioBus,player.transform,a,enemySquad,enemyProfiles.Find(a.id),EnemyCampaignScaling.StageForMission(Director.CurrentMission != null ? Director.CurrentMission.id : "01-01"));
                 hostiles.Add(npc);
             }
             Director.ChoiceRequested+=OnChoice;
@@ -121,6 +135,7 @@ namespace DeadEarth.Story
                 objects[i].SetActive(i>=index || level.targets[i].id=="shore.reach_relay" || level.targets[i].id=="forest.free_eldraski");
         }
         void OnDialogue(CampaignDialogueBeat beat) => calls.Enqueue(beat.id);
+        void OnEnemyCalloutRaised(EnemyCallout callout) => enemyCalls.Enqueue(callout);
         void OnComplete(CampaignMission mission)
         {
             if(mission.id=="01-03") Film(new[]{"evac","proof"},Results);
@@ -141,6 +156,7 @@ namespace DeadEarth.Story
                 Director.DialogueRequested-=OnDialogue;
                 Director.MissionReadyToAdvance-=OnComplete;
             }
+            if(enemySquad)enemySquad.CalloutRaised-=OnEnemyCalloutRaised;
             audioBus?.Dispose();
             island?.Dispose();
         }
@@ -213,6 +229,12 @@ namespace DeadEarth.Story
             alert=ui.Label("",w/2-171,29,342,55,30,true);alert.color=Ember;
             action=ui.Action(L(Target.action,Target.command),w/2-175,h*.62f,350,70,()=>Interact(player.gameObject),true);
             action.gameObject.SetActive(false);
+            if(Time.unscaledTime<weaponUnlockUntil)
+            {
+                ui.Fill(w/2-280,116,560,72,new Color(.02f,.075f,.085f,.94f));
+                ui.Fill(w/2-280,116,5,72,Ember);
+                ui.Label(weaponUnlockNotice,w/2-256,119,512,66,23,true);
+            }
             subtitle=ui.Label("",w/2-305,h-152,610,123,28,true);
             caller=ui.ImageAt(Resources.Load<Texture2D>("Art/Portraits/Ajax"),w/2-388,h-148,80,80);
             caller.enabled=false;lastVoice=null;
@@ -260,14 +282,22 @@ namespace DeadEarth.Story
                 bool combatUnlocked=Target.id=="shore.reach_relay" || Target.id.StartsWith("forest.",StringComparison.Ordinal) || Target.id.StartsWith("escape.",StringComparison.Ordinal);
                 bool enabledNow=Time.time>=smokeUntil && combatUnlocked && (pos-actor.transform.position).sqrMagnitude<2500;
                 if(alive&&actor.Brain.enabled!=enabledNow)actor.Brain.enabled=enabledNow;
-                bool visible=alive&&enabledNow&&actor.Brain.Alerted;spotted|=visible;
+                bool visible=alive&&enabledNow&&(actor.Brain.Alerted||actor.Brain.Suspicious||actor.Brain.Searching||actor.Brain.Investigating);spotted|=alive&&enabledNow&&actor.Brain.Alerted;
                 warnings[i].enabled=visible;
+                warnings[i].text=actor.Brain.Alerted?"!":"?";
+                warnings[i].color=actor.Brain.Alerted?Ember:new Color(1f,.72f,.22f);
                 if(visible)PlaceLabel(warnings[i],actor.transform.position+Vector3.up*2.12f);
             }
             audioBus.Score(spotted?"Combat":Controls.Crouch?"Stealth":Target.id.StartsWith("escape.",StringComparison.Ordinal)?"Escape":pos.z<62?"Shore":"Canopy",
                 pos.z>209&&pos.z<239?"Cave":pos.z<60?"Coast":"Jungle");
             alert.text=spotted?Format(L("CONTACT","شناسایی شدید")):"";
             if(Time.unscaledTime>=audioBus.VoiceEnd&&calls.Count>0){audioBus.Fx("Radio");audioBus.Say(calls.Dequeue());}
+            else if(Time.unscaledTime>=audioBus.VoiceEnd&&enemyCalls.Count>0)
+            {
+                EnemyCallout callout=enemyCalls.Dequeue();
+                if(Vector3.Distance(player.transform.position,callout.Position)<=callout.AudibleRange)
+                {audioBus.Fx("Radio");audioBus.SayCallout(callout);}
+            }
             string tutorial=GameSettings.Current.tutorialHints && Target.id=="shore.radio"?L("Move with stick or WASD. Drag to look. E: interact.","با دسته حرکت کنید و برای چرخش تصویر را بکشید."):"";
             subtitle.fontSize=Mathf.RoundToInt((24+GameSettings.Current.subtitleSize*4)*Mathf.Clamp(GameSettings.Current.uiScale,.9f,1.05f));
             subtitle.text=Format(Time.unscaledTime<audioBus.VoiceEnd&&GameSettings.Current.subtitlesEnabled?audioBus.Caption:tutorial);
@@ -275,7 +305,7 @@ namespace DeadEarth.Story
             {
                 lastVoice=audioBus.Cue;
                 string name=audioBus.Speaker;
-                caller.texture=string.IsNullOrEmpty(name)?null:Resources.Load<Texture2D>("Art/Portraits/"+name);
+                caller.texture=string.IsNullOrEmpty(name)?null:Resources.Load<Texture2D>("Art/Portraits/"+audioBus.PortraitResource);
             }
             caller.enabled=caller.texture && Time.unscaledTime<audioBus.VoiceEnd;
             objective.text=Format(Director.CurrentMission.id+"    /    "+L(Target.en,Target.fa));
@@ -422,8 +452,21 @@ namespace DeadEarth.Story
         }
         void ContinueMission()
         {
-            if(Director.CurrentMission.id=="01-03"){Flow.ReturnToMenu();return;}
+            if(Director.CurrentMission.id=="01-03")
+            {
+                Director.RecordCurrentMissionCompletion();
+                player.RefreshUnlockedWeapons();
+                Flow.ReturnToMenu();
+                return;
+            }
             if(!Director.AdvanceMission())return;
+            WeaponDefinition unlocked=player.RefreshUnlockedWeapons();
+            if(unlocked)
+            {
+                weaponUnlockNotice=L("NEW WEAPON UNLOCKED  /  ","سلاح جدید آزاد شد  /  ")+
+                    L(unlocked.DisplayName,unlocked.DisplayNameFa);
+                weaponUnlockUntil=Time.unscaledTime+6f;
+            }
             Play();
             if(Target.id=="forest.map")calls.Enqueue(player.HasKit?"leave":"rescue");
             if(Target.id=="escape.smoke")

@@ -22,6 +22,14 @@ The branch currently contains:
 - Expanded mobile settings/accessibility, touch press feedback and UI fallback behavior.
 - Static repository validation and corrected CI readiness gates.
 
+## Chapter 01 map content
+
+The Red Bay station sector now includes a modular industrial outpost assembled from CC0
+ModKit FBX assets. The runtime layout, mesh collision and NavMesh obstacle setup are
+documented in [Documentation/MAP_ASSETS.md](Documentation/MAP_ASSETS.md). The surrounding
+world continues to use streamed prop sectors; Unity Editor and Android device validation
+remain required before making performance or visual-quality claims.
+
 ## Campaign scope
 
 The authored campaign catalog contains 5 chapters and 15 missions, 6 meaningful choices, and 27 authored dialogue beats (24 with existing voice clips plus 3 new caption-only character beats). The currently wired Unity gameplay scene covers Chapter 01 missions 01-01 through 01-03. Chapters 02-05 do not yet have playable Unity scenes/content. Completing the campaign catalog is not the same as implementing every mission.

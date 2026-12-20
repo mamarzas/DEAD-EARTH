@@ -1,0 +1,5 @@
+using DeadEarth.Characters;using NUnit.Framework;
+namespace DeadEarth.Tests{public sealed class EnemyCharacterProfileTests{
+[Test]public void ChapterOneCatalogHasTenUniqueBilingualProfiles(){var asset=UnityEngine.Resources.Load<UnityEngine.TextAsset>("EnemyProfiles/Chapter01");Assert.IsNotNull(asset);var b=EnemyCharacterProfileBook.Parse(asset.text);Assert.AreEqual(10,b.profiles.Length);var ids=new System.Collections.Generic.HashSet<string>();foreach(var p in b.profiles){Assert.IsTrue(ids.Add(p.id));Assert.IsNotEmpty(p.biographyEn);Assert.IsNotEmpty(p.biographyFa);Assert.IsNotEmpty(p.taskEn);Assert.IsNotEmpty(p.taskFa);Assert.IsNotEmpty(p.suspiciousEn);Assert.IsNotEmpty(p.suspiciousFa);}}
+[Test]public void ProfileLookupIsStable(){var b=EnemyCharacterProfileBook.Parse(@"{""profiles"":[{""id"":""river.c"",""callSign"":""KITE""}]}");Assert.AreEqual("KITE",b.Find("river.c").callSign);Assert.IsNull(b.Find("missing"));}
+}}

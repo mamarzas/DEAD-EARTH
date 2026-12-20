@@ -82,12 +82,29 @@ namespace DeadEarth.Tests
             Assert.AreEqual("Chapter01",SceneManager.GetActiveScene().name);
             Assert.IsNotNull(world);
             Assert.IsTrue(world.WorldReady);
+            Assert.IsTrue(world.IndustrialOutpostLoaded, "The Red Bay industrial outpost must load all authored modular pieces.");
+            Assert.Greater(world.IndustrialOutpostPlacementCount, 45);
+            Assert.Greater(world.IndustrialOutpostMeshCount, 0);
+            Assert.AreEqual(world.IndustrialOutpostMeshCount, world.IndustrialOutpostColliderCount,
+                "Every imported outpost mesh must receive a runtime collider.");
             Click("SKIP");yield return null;
             Assert.AreEqual(GameFlowState.Gameplay,GameFlowController.Instance.State);
             Assert.Greater(world.ActiveWorldPropCount, 0);
             Assert.Less(world.ActiveWorldPropCount, world.TotalWorldPropCount);
             Assert.LessOrEqual(world.ActiveWorldSectorCount, 7);
         }
+        [UnityTest] public IEnumerator ArmoryOpensAndReturnsToCommandScreen()
+        {
+            Click("WEAPON ARMORY");
+            yield return null;
+            Assert.IsTrue(UnityEngine.Object.FindObjectsByType<Button>().Any(b => b.name == "BACK"),
+                "Armory must expose a working return action.");
+            Click("BACK");
+            yield return null;
+            Assert.IsTrue(UnityEngine.Object.FindObjectsByType<Button>().Any(b => b.name == "DEPLOY / NEW OPERATION"),
+                "Closing the armory must restore the command menu.");
+        }
+
         [UnityTest] public IEnumerator InputMovementCameraPauseAndSave()
         {
             yield return StartRun();

@@ -32,6 +32,9 @@ public sealed class AdventureSaveData
     public string campaignEnding = string.Empty;
     public string[] completedQuestIds = Array.Empty<string>();
     public string[] discoveredTraceIds = Array.Empty<string>();
+    public string[] completedCampaignMissionIds = Array.Empty<string>();
+    public string[] unlockedWeaponIds = new[] { "K9" };
+    public string selectedPrimaryWeaponId = "AR4";
     public bool hasLoadout, rifleEquipped, medicalUsed;
     public float vitality;
     public int rifleClip, rifleReserve, pistolClip, pistolReserve;
@@ -41,7 +44,7 @@ public sealed class AdventureSaveData
 
 public sealed class AdventureSaveSystem : MonoBehaviour
 {
-    const int CurrentSchemaVersion = 2;
+    const int CurrentSchemaVersion = 3;
     const string FileName = "adventure-save.json";
     const string BackupSuffix = ".bak";
     public static AdventureSaveSystem Instance { get; private set; }
@@ -220,6 +223,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         {
             var version = JsonUtility.FromJson<Envelope>(json);
             if (version == null || version.schemaVersion < 1 || version.schemaVersion > CurrentSchemaVersion) return false;
+            int sourceVersion = version.schemaVersion;
             loaded = new AdventureSaveData();
             JsonUtility.FromJsonOverwrite(json, loaded);
             if (loaded.playerPosition == null || loaded.playerPosition.Length != 3)
@@ -239,6 +243,23 @@ public sealed class AdventureSaveSystem : MonoBehaviour
             if (loaded.campaignEvidenceIds == null) loaded.campaignEvidenceIds = Array.Empty<string>();
             if (loaded.campaignEnding == null) loaded.campaignEnding = string.Empty;
             if (loaded.discoveredTraceIds == null) loaded.discoveredTraceIds = Array.Empty<string>();
+            if (loaded.completedCampaignMissionIds == null)
+                loaded.completedCampaignMissionIds = Array.Empty<string>();
+            if (sourceVersion < 3)
+            {
+                // Older builds granted the AR-4 from the first cache. Preserve existing
+                // player loadouts rather than retroactively relocking their equipped rifle.
+                loaded.unlockedWeaponIds = new[] { "K9", "AR4" };
+                if (string.IsNullOrWhiteSpace(loaded.selectedPrimaryWeaponId))
+                    loaded.selectedPrimaryWeaponId = "AR4";
+            }
+            else
+            {
+                if (loaded.unlockedWeaponIds == null || loaded.unlockedWeaponIds.Length == 0)
+                    loaded.unlockedWeaponIds = new[] { "K9" };
+                if (string.IsNullOrWhiteSpace(loaded.selectedPrimaryWeaponId))
+                    loaded.selectedPrimaryWeaponId = "AR4";
+            }
             if (string.IsNullOrWhiteSpace(loaded.lastScene) || loaded.lastScene == "Island") loaded.lastScene = "Chapter01";
             if (loaded.checkpointId == null) loaded.checkpointId = string.Empty;
             if (loaded.checkpointScene == null) loaded.checkpointScene = string.Empty;

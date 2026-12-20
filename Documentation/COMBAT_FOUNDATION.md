@@ -7,7 +7,7 @@ This branch contains a prototype combat layer. It is not yet a complete playable
 - `HealthComponent`: health, damage/heal events, death signal and normalized health value.
 - `WeaponDefinition`: per-weapon damage, fire cadence, magazine, reload, hip/aim spread, sustained-fire bloom, recovery and recoil tuning.
 - `WeaponController`: camera-origin hitscan, semi/automatic trigger behavior, ammo, reload, impact particles, optional tracer, muzzle/audio feedback and spring-return recoil.
-- `EnemyCombatBrain`: NavMesh patrol, FOV/LOS perception, memory/investigation, telegraphed ranged attacks, configurable accuracy/cadence, visible wind-up telegraph and optional shot feedback.
+- `EnemyCombatBrain`: finite-state patrol/suspicion/investigation/search/engagement lifecycle; gradual visual awareness; attenuated sound and damage clues; confidence-decaying last-known position; utility-selected cover/flank/advance/retreat; delayed patrol-group intel; bounded NavMesh recovery; telegraphed LOS-validated hitscan attacks.
 - `MobileInputService`: touch fallback and UI-callable controls. UI and desktop held states are independent, preventing a released mouse/key from leaving a UI action stuck.
 
 ## Recommended baseline tuning
@@ -37,7 +37,7 @@ The controller adds a small spread bloom per shot and recovers it over time, so 
 
 - No Unity Editor compile, Play Mode, automated test, Android build or physical-device profiling has been run in this environment.
 - Recoil requires a dedicated assigned pivot; tracers and particles are optional and require correctly configured assets/materials.
-- Enemy ranged AI is a simple telegraphed hitscan prototype, not cover-seeking, squad-aware or animation-driven combat.
+- BLACKTIDE adds prototype tactical navigation and patrol-group radio intelligence, but it does not yet include dedicated cover-enter/peek animation, authored cover-slot components, suppressive fire, grenade tactics, weapon-role loadouts or per-archetype ScriptableObject tuning.
 - No weapon switching UI, reload animation, hit reaction animation, armor, projectile simulation, inventory-ammo binding, save migration for combat state, or full scene/prefab wiring is included.
 - Confirm that the player and enemy colliders are on the intended raycast layers; test line of sight, damage ownership, reload interruption and mobile pointer cancellation in Unity before merging.
 - Profile on the target Android device. Particle instantiation currently uses short-lived runtime instances; replace with pooling if profiling shows allocation spikes.

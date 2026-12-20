@@ -3,6 +3,7 @@ using UnityEngine.AI;
 using DeadEarth.Combat;
 using DeadEarth.Input;
 using DeadEarth.World;
+using DeadEarth.Progression;
 using System;
 
 namespace DeadEarth.Characters
@@ -29,22 +30,45 @@ namespace DeadEarth.Characters
         Transform mount;
         FieldAudio bus;
         Camera view;
+        FieldModels modelLibrary;
+        WeaponDefinition primaryWeapon;
         LineRenderer tracer;
+        EnemyHitZone enemyHitZone;
         float tracerOff;
         AdventureSaveData save => AdventureSaveSystem.Instance.Current;
 
-        void Rig(FieldModels models, FieldAudio sound)
+        void Rig(FieldModels models, FieldAudio sound, WeaponDefinition playerPrimary = null)
         {
             bus=sound;
+            modelLibrary=models;
+            primaryWeapon=playerPrimary;
             string source=Settings.GameSettings.Current.qualityLevel==0?modelName+"Mobile":modelName;
             rig=models.Spawn(source,transform).GetComponent<Animation>();
             mount=rig.transform.Find("Hips/Spine/Arms/Mount");
-            ar=models.Spawn("AR4",mount);
+            ar=models.Spawn(playerPrimary ? VisualName(playerPrimary) : VisualName(rifle),mount);
+            ApplyVisualCalibration(ar,playerPrimary ? playerPrimary : rifle);
             Health=gameObject.AddComponent<HealthComponent>();
-            Health.Damaged+=(_,__,___)=>{hitUntil=Time.time+.22f;bus.Fx(body?"Hurt":"Impact");};
+            Health.Damaged+=(_,__,___)=>{
+                float duration = enemyHitZone ? enemyHitZone.LastHitRegion switch {
+                    EnemyHitRegion.Head => .38f, EnemyHitRegion.Leg => .31f, EnemyHitRegion.Arm => .27f, _ => .22f
+                } : .22f;
+                hitUntil=Time.time+duration;bus.Fx(body?"Hurt":"Impact");
+            };
             tracer=gameObject.AddComponent<LineRenderer>();
             tracer.sharedMaterial=models.Surface;tracer.positionCount=2;tracer.useWorldSpace=true;
             tracer.startColor=tracer.endColor=new Color(1,.45f,.08f);tracer.widthMultiplier=.018f;tracer.enabled=false;
+        }
+
+        static string VisualName(WeaponDefinition definition) =>
+            definition && !string.IsNullOrWhiteSpace(definition.VisualModelName)
+                ? definition.VisualModelName : definition ? definition.Id : string.Empty;
+
+        static void ApplyVisualCalibration(GameObject instance, WeaponDefinition definition)
+        {
+            if (!instance || !definition) return;
+            instance.transform.localPosition = definition.VisualLocalPosition;
+            instance.transform.localRotation = Quaternion.Euler(definition.VisualLocalEuler);
+            instance.transform.localScale = definition.VisualLocalScale;
         }
 
         void Line(Vector3 target)
@@ -56,9 +80,10 @@ namespace DeadEarth.Characters
         public void Player(FieldModels models,FieldAudio sound,Camera camera)
         {
             view=camera;gameObject.tag="Player";gameObject.layer=8;
-            Rig(models,sound);
+            primaryWeapon=WeaponProgression.GetSelectedPrimary(save,rifle);
+            Rig(models,sound,primaryWeapon);
             ar.SetActive(false);
-            handgun=models.Spawn("K9",mount);handgun.SetActive(false);
+            handgun=models.Spawn(VisualName(sidearm),mount);ApplyVisualCalibration(handgun,sidearm);handgun.SetActive(false);
             body=gameObject.AddComponent<CharacterController>();body.radius=.32f;body.height=1.87f;body.center=Vector3.up*.94f;
             movement=gameObject.AddComponent<ThirdPersonExplorer>();movement.SetCamera(camera.transform);
             movement.Stepped+=()=>{
@@ -76,7 +101,7 @@ namespace DeadEarth.Characters
             gameObject.AddComponent<PlayerCheckpointController>();
             if(save.hasLoadout)
             {
-                Equip(save.rifleEquipped);
+                Equip(save.rifleEquipped && primaryWeapon != null);
                 if(save.vitality>0 && save.vitality<Health.MaximumHealth)
                     Health.ApplyDamage(new DamageInfo(Health.MaximumHealth-save.vitality,Vector3.zero,Vector3.zero,null));
             }
@@ -86,16 +111,86 @@ namespace DeadEarth.Characters
         {
             if(save.hasLoadout)return;
             save.hasLoadout=true;
-            save.rifleClip=rifle.MagazineSize;save.rifleReserve=120;
             save.pistolClip=sidearm.MagazineSize;save.pistolReserve=48;
-            Equip(true);
+
+            // The first cache supplies the sidearm. Primary ammunition is granted only
+            // when a campaign reward has actually unlocked a primary weapon.
+            if(primaryWeapon != null)
+            {
+                save.rifleClip=primaryWeapon.MagazineSize;
+                save.rifleReserve=120;
+                Equip(true);
+            }
+            else
+            {
+                save.rifleClip=save.rifleReserve=0;
+                Equip(false);
+            }
+            AdventureSaveSystem.SaveCurrent();
         }
 
-        public void Switch(){if (save.hasLoadout&&Health.IsAlive&&Time.time>=swapUntil) {Snapshot();Equip(!save.rifleEquipped);swapUntil=Time.time+.38f;Weapon.BlockUntil(swapUntil);bus.Fx("Equip");}}
+        public void Switch()
+        {
+            if (!save.hasLoadout || !Health.IsAlive || Time.time < swapUntil) return;
+            bool nextPrimary = !save.rifleEquipped;
+            if (nextPrimary)
+            {
+                RefreshUnlockedWeapons();
+                if (primaryWeapon == null) return;
+            }
+            Snapshot();
+            Equip(nextPrimary);
+            swapUntil=Time.time+.38f;
+            Weapon.BlockUntil(swapUntil);
+            bus.Fx("Equip");
+        }
+
+        /// <summary>Refreshes the active primary after a mission reward or armory selection.</summary>
+        public WeaponDefinition RefreshUnlockedWeapons()
+        {
+            WeaponDefinition selected = WeaponProgression.GetSelectedPrimary(save,rifle);
+            bool primaryChanged = selected != primaryWeapon;
+            if (selected != primaryWeapon)
+            {
+                string selectedVisual = VisualName(selected);
+                if (selected != null && (!ar || ar.name != selectedVisual))
+                {
+                    if (ar) modelLibrary.Despawn(ar);
+                    ar = modelLibrary.Spawn(selectedVisual,mount);
+                }
+                ApplyVisualCalibration(ar,selected);
+                primaryWeapon = selected;
+                if (ar) ar.SetActive(false);
+            }
+
+            // A newly unlocked rifle is issued with one magazine and field reserve ammo.
+            // Existing ammunition is preserved when the player simply changes selection.
+            if (save.hasLoadout && primaryWeapon != null && (primaryChanged || !save.rifleEquipped))
+            {
+                if (primaryChanged)
+                {
+                    save.rifleClip=primaryWeapon.MagazineSize;
+                    save.rifleReserve=Mathf.Max(save.rifleReserve,120);
+                }
+                else if (save.rifleClip <= 0 && save.rifleReserve <= 0)
+                {
+                    save.rifleClip=primaryWeapon.MagazineSize;
+                    save.rifleReserve=120;
+                }
+                Equip(true);
+                AdventureSaveSystem.SaveCurrent();
+            }
+            return primaryChanged ? selected : null;
+        }
+
         void Equip(bool primary)
         {
-            save.rifleEquipped=primary;ar.SetActive(primary);handgun.SetActive(!primary);
-            if(primary)Weapon.Equip(rifle,view,save.rifleClip,save.rifleReserve);
+            primary = primary && primaryWeapon != null &&
+                WeaponProgression.IsUnlocked(primaryWeapon,save);
+            save.rifleEquipped=primary;
+            if (ar) ar.SetActive(primary);
+            if (handgun) handgun.SetActive(!primary);
+            if(primary)Weapon.Equip(primaryWeapon,view,save.rifleClip,save.rifleReserve);
             else Weapon.Equip(sidearm,view,save.pistolClip,save.pistolReserve);
             Weapon.BindVisuals(primary ? ar.transform : handgun.transform, tracer);
         }
@@ -115,10 +210,11 @@ namespace DeadEarth.Characters
         }
         public void Use()=>useUntil=Time.time+.86f;
 
-        public void Enemy(FieldModels models,FieldAudio sound,Transform target,LandingData.Patrol setup)
+        public void Enemy(FieldModels models,FieldAudio sound,Transform target,LandingData.Patrol setup,EnemySquadCoordinator squad = null,EnemyCharacterProfile profile = null,int missionStage = 1)
         {
             Rig(models,sound);
             var hit=gameObject.AddComponent<CapsuleCollider>();hit.height=1.86f;hit.radius=.38f;hit.center=Vector3.up*.93f;
+            enemyHitZone=gameObject.AddComponent<EnemyHitZone>();enemyHitZone.Configure(Health,hit);
             Transform Point(Vector3 pos)
             {
                 var p=new GameObject(setup.id+" post").transform;
@@ -130,7 +226,7 @@ namespace DeadEarth.Characters
             agent=gameObject.AddComponent<NavMeshAgent>();agent.speed=1.63f;agent.stoppingDistance=.45f;agent.radius=.35f;
             Brain=gameObject.AddComponent<EnemyCombatBrain>();
             var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
-            Brain.Configure(target,posts,barrel,modelName=="Warden");
+            Brain.Configure(target,posts,barrel,modelName=="Warden",squad,setup.id,profile,missionStage);
             Brain.Shot+=p=>{bus.Fx("Hostile");Line(p);fireUntil=Time.time+.16f;};
             Health.Died+=()=>{
                 hit.enabled=false; agent.enabled=false;
@@ -172,7 +268,7 @@ namespace DeadEarth.Characters
                 else if(control.AimHeld||control.FireHeld)next=moving?"Strafe":"Aim";
                 else if(moving)next=control.SprintHeld?"Run":"Walk";
             }
-            else if(Brain) next=Brain.Alerted?"Aim":agent.velocity.sqrMagnitude>.03f?"Walk":"Look";
+            else if(Brain) next=Brain.InCover&&!Brain.Peeking?(speed>.12f?"Stalk":"Low"):Brain.Alerted?(Brain.MovingTactically||speed>.12f?"Walk":"Aim"):speed>.03f?"Walk":"Look";
             string animationName=next;
             AnimationState state=rig[animationName];
             if(state==null)
