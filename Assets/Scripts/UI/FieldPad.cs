@@ -22,9 +22,14 @@ namespace DeadEarth.UI
             if (image) normalColor = image.color;
         }
 
-        private bool LayoutEditing =>
-            GetComponentInParent<MobileHudLayoutController>() &&
-            GetComponentInParent<MobileHudLayoutController>().IsEditing;
+        private bool LayoutEditing
+        {
+            get
+            {
+                MobileHudLayoutController controller = GetComponentInParent<MobileHudLayoutController>();
+                return controller && controller.IsEditing;
+            }
+        }
 
         public void OnPointerDown(PointerEventData e)
         {
