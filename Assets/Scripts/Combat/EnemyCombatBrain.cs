@@ -52,6 +52,8 @@ namespace DeadEarth.Combat
         private int patrolIndex;
         private float nextAttack, nextRepath, lastSeenTime, windupEndsAt, tracerHideAt, searchStartedAt;
         private int searchPointIndex;
+        private float baseSightRange, baseFieldOfView, baseMemorySeconds, baseAttackInterval, baseDamage, baseHealthMultiplier, baseHealthMaximum;
+        private bool difficultyBaselineCaptured, difficultyConfigured;
         private bool windingUp;
         private Vector3 lastKnownPosition;
 
@@ -64,16 +66,17 @@ namespace DeadEarth.Combat
         {
             PerceptionNoiseBus.Emitted += OnNoiseHeard;
             CombatNoiseBus.NoiseEmitted += OnCombatNoiseHeard;
+            if (GameSettingsService.Instance) GameSettingsService.Instance.Changed += OnSettingsChanged;
         }
 
         private void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
             health = GetComponent<HealthComponent>();
-            ApplyDifficulty();
+            baseHealthMaximum = health ? health.MaximumHealth : 100f;
             if (health)
             {
-                health.SetMaximumHealth(health.MaximumHealth * Mathf.Max(1f, healthMultiplier));
+                health.SetMaximumHealth(baseHealthMaximum * Mathf.Max(1f, healthMultiplier));
                 health.Died += OnDeath;
             }
 
@@ -83,30 +86,57 @@ namespace DeadEarth.Combat
             if (patrolPoints != null && patrolPoints.Length > 0) SetPatrolDestination();
         }
 
+        private void OnSettingsChanged(GameSettingsData settings)
+        {
+            if (difficultyConfigured) ApplyDifficulty();
+        }
+
         private void ApplyDifficulty()
         {
-            GameSettingsService service = GameSettingsService.Instance;
-            if (!service) return;
-
-            switch (service.Current.difficulty)
+            if (!difficultyBaselineCaptured)
             {
-                case GameDifficulty.Story:
-                    sightRange *= 0.82f;
-                    fieldOfView = Mathf.Max(10f, fieldOfView - 10f);
-                    memorySeconds *= 0.8f;
-                    attackInterval *= 1.25f;
-                    damage *= 0.75f;
-                    healthMultiplier *= 0.9f;
-                    break;
-                case GameDifficulty.Tactical:
-                    sightRange *= 1.12f;
-                    fieldOfView = Mathf.Min(180f, fieldOfView + 8f);
-                    memorySeconds *= 1.25f;
-                    attackInterval *= 0.88f;
-                    damage *= 1.2f;
-                    healthMultiplier *= 1.15f;
-                    break;
+                baseSightRange = sightRange;
+                baseFieldOfView = fieldOfView;
+                baseMemorySeconds = memorySeconds;
+                baseAttackInterval = attackInterval;
+                baseDamage = damage;
+                baseHealthMultiplier = healthMultiplier;
+                difficultyBaselineCaptured = true;
             }
+
+            sightRange = baseSightRange;
+            fieldOfView = baseFieldOfView;
+            memorySeconds = baseMemorySeconds;
+            attackInterval = baseAttackInterval;
+            damage = baseDamage;
+            healthMultiplier = baseHealthMultiplier;
+
+            GameSettingsService service = GameSettingsService.Instance;
+            if (service)
+            {
+                switch (service.Current.difficulty)
+                {
+                    case GameDifficulty.Story:
+                        sightRange *= 0.82f;
+                        fieldOfView = Mathf.Max(10f, fieldOfView - 10f);
+                        memorySeconds *= 0.8f;
+                        attackInterval *= 1.25f;
+                        damage *= 0.75f;
+                        healthMultiplier *= 0.9f;
+                        break;
+                    case GameDifficulty.Tactical:
+                        sightRange *= 1.12f;
+                        fieldOfView = Mathf.Min(180f, fieldOfView + 8f);
+                        memorySeconds *= 1.25f;
+                        attackInterval *= 0.88f;
+                        damage *= 1.2f;
+                        healthMultiplier *= 1.15f;
+                        break;
+                }
+            }
+
+            if (health && baseHealthMaximum > 0f)
+                health.SetMaximumHealth(baseHealthMaximum * Mathf.Max(1f, healthMultiplier), false);
         }
 
         private void Update()
@@ -396,6 +426,8 @@ namespace DeadEarth.Combat
             attackInterval = heavy ? 1.05f : 1.45f;
             sightRange = 20f;
             fieldOfView = 94f;
+            difficultyConfigured = true;
+            ApplyDifficulty();
             SetPatrolDestination();
         }
 
@@ -425,6 +457,7 @@ namespace DeadEarth.Combat
         {
             PerceptionNoiseBus.Emitted -= OnNoiseHeard;
             CombatNoiseBus.NoiseEmitted -= OnCombatNoiseHeard;
+            if (GameSettingsService.Instance) GameSettingsService.Instance.Changed -= OnSettingsChanged;
             CancelWindup();
         }
 

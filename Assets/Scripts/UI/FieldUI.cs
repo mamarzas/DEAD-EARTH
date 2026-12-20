@@ -82,6 +82,18 @@ namespace DeadEarth.UI
 
         RectTransform RectAt(string name,float x,float y,float w,float h,Transform parent=null)
         {
+            bool rootElement = !parent;
+            bool fullScreen = x <= 0.01f && y <= 0.01f &&
+                w >= Width - 1f && h >= Height - 1f;
+            if (rootElement && !fullScreen)
+            {
+                float scale = Mathf.Clamp(GameSettings.Current.uiScale, .9f, 1.2f);
+                x += w * (1f - scale) * .5f;
+                y += h * (1f - scale) * .5f;
+                w *= scale;
+                h *= scale;
+            }
+
             var view = new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
             view.SetParent(parent ? parent : root, false);
             view.anchorMin = view.anchorMax = view.pivot = Vector2.up;
@@ -128,8 +140,7 @@ namespace DeadEarth.UI
             label.text=Format(text);
             label.color=Frost;
             label.alignment=center ? TextAnchor.MiddleCenter : Fa ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
-            float uiScale = GameSettings.Current != null ? Mathf.Clamp(GameSettings.Current.uiScale,.9f,1.25f) : 1f;
-            label.fontSize=Mathf.RoundToInt((Fa ? size*.83f : size) * uiScale);
+            label.fontSize=Fa ? Mathf.RoundToInt(size*.83f) : size;
             label.resizeTextForBestFit=true; label.resizeTextMinSize=13; label.resizeTextMaxSize=label.fontSize;
             label.raycastTarget=false; label.supportRichText=false;
             return label;

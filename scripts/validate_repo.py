@@ -51,6 +51,13 @@ def main():
             "ApplyDifficulty()" in read_text("Assets/Scripts/Combat/EnemyCombatBrain.cs"),
             "Camera motion settings and difficulty must affect gameplay systems.")
 
+    require("difficultyBaselineCaptured" in read_text("Assets/Scripts/Combat/EnemyCombatBrain.cs") and
+            "Changed += OnSettingsChanged" in read_text("Assets/Scripts/Combat/EnemyCombatBrain.cs"),
+            "Difficulty changes must update already-spawned enemy behavior without compounding modifiers.")
+    require("Mathf.Clamp(GameSettings.Current.uiScale" in read_text("Assets/Scripts/UI/FieldUI.cs") and
+            "subtitle.fontSize=" in read_text("Assets/Scripts/Story/QuietLanding.cs"),
+            "UI scale and subtitle-size accessibility options must affect rendered UI.")
+
     settings_facade = read_text("Assets/Scripts/Settings/GameSettings.cs")
     settings_service = read_text("Assets/Scripts/Settings/GameSettingsService.cs")
     require("GameSettingsService.Instance.Current" in settings_facade and
