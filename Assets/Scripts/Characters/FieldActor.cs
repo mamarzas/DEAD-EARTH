@@ -108,6 +108,7 @@ namespace DeadEarth.Characters
             save.rifleEquipped=primary;ar.SetActive(primary);handgun.SetActive(!primary);
             if(primary)Weapon.Equip(rifle,view,save.rifleClip,save.rifleReserve);
             else Weapon.Equip(sidearm,view,save.pistolClip,save.pistolReserve);
+            Weapon.BindVisuals(primary ? ar.transform : handgun.transform, tracer);
         }
 
         public void Snapshot()
