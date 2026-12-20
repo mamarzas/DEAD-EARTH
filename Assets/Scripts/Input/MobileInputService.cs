@@ -1,15 +1,17 @@
 using UnityEngine;
-
+using UnityEngine.EventSystems;
+using DeadEarth.Settings;
 
 namespace DeadEarth.Input
 {
-    /// <summary>Unified touch and desktop input facade. UI button states are kept separate from fallback input.</summary>
+    /// <summary>Single source of truth for touch UI, fallback touch and desktop input.</summary>
     [DefaultExecutionOrder(-100)]
+    [DisallowMultipleComponent]
     public sealed class MobileInputService : MonoBehaviour
     {
         public static MobileInputService Instance { get; private set; }
 
-        [Header("Touch layout")]
+        [Header("Fallback touch zones")]
         [SerializeField, Range(0.25f, 0.6f)] private float leftZoneWidth = 0.48f;
         [SerializeField, Range(0.25f, 0.7f)] private float stickZoneHeight = 0.62f;
         [SerializeField, Min(30f)] private float stickRadius = 110f;
@@ -25,7 +27,6 @@ namespace DeadEarth.Input
         public bool ReloadPressed { get; private set; }
         public bool RoutedTouch { get; set; }
         public bool Crouch { get; private set; }
-        public void ToggleCrouch() => Crouch = !Crouch;
 
         private int moveFinger = -1;
         private int lookFinger = -1;
@@ -37,35 +38,57 @@ namespace DeadEarth.Input
         private bool hasApplicationFocus = true;
         private bool applicationPaused;
         private bool componentDisabled;
-        private bool inputSuspended => !hasApplicationFocus || applicationPaused || componentDisabled;
+        private bool InputSuspended => !hasApplicationFocus || applicationPaused || componentDisabled;
 
         private void Awake()
         {
-            if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             Instance = this;
             hasApplicationFocus = Application.isFocused;
         }
 
+        private void OnEnable() => componentDisabled = false;
+
         private void Update()
         {
+            if (InputSuspended)
+            {
+                ResetInputs();
+                return;
+            }
 
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (!uiOwnsMove)
-                Move = Vector2.ClampMagnitude(new Vector2(UnityEngine.Input.GetAxisRaw("Horizontal"),
+                Move = Vector2.ClampMagnitude(new Vector2(
+                    UnityEngine.Input.GetAxisRaw("Horizontal"),
                     UnityEngine.Input.GetAxisRaw("Vertical")), 1f);
+
             desktopSprintHeld = UnityEngine.Input.GetKey(KeyCode.LeftShift);
             desktopFireHeld = UnityEngine.Input.GetMouseButton(0);
             desktopAimHeld = UnityEngine.Input.GetMouseButton(1);
+
             if (UnityEngine.Input.GetKeyDown(KeyCode.E)) PressInteract();
             if (UnityEngine.Input.GetKeyDown(KeyCode.Space)) PressJump();
             if (UnityEngine.Input.GetKeyDown(KeyCode.R)) PressReload();
             if (UnityEngine.Input.GetKeyDown(KeyCode.C)) ToggleCrouch();
+
             if (desktopAimHeld || UnityEngine.Input.GetMouseButton(2))
-                LookDelta += new Vector2(UnityEngine.Input.GetAxis("Mouse X"), UnityEngine.Input.GetAxis("Mouse Y")) * 8f;
+                LookDelta += new Vector2(
+                    UnityEngine.Input.GetAxis("Mouse X"),
+                    UnityEngine.Input.GetAxis("Mouse Y")) * 8f;
 #else
             desktopSprintHeld = desktopFireHeld = desktopAimHeld = false;
 #endif
-            if (!RoutedTouch && (Application.isMobilePlatform || UnityEngine.Input.touchCount > 0)) ReadTouches();
+
+            // FieldUI routes mobile touches through EventSystem-backed FieldPad controls.
+            // Raw touch zones are only a fallback for scenes without routed UI controls.
+            if (!RoutedTouch && Application.isMobilePlatform)
+                ReadTouches();
         }
 
         private void ReadTouches()
@@ -73,15 +96,22 @@ namespace DeadEarth.Input
             for (int i = 0; i < UnityEngine.Input.touchCount; i++)
             {
                 Touch touch = UnityEngine.Input.GetTouch(i);
+
                 if (touch.phase == TouchPhase.Began)
                 {
+                    if (EventSystem.current != null &&
+                        EventSystem.current.IsPointerOverGameObject(touch.fingerId))
+                        continue;
 
+                    if (moveFinger < 0 && IsMoveZone(touch.position))
                     {
                         moveFinger = touch.fingerId;
                         moveOrigin = touch.position;
                     }
-
+                    else if (lookFinger < 0 && IsLookZone(touch.position))
+                    {
                         lookFinger = touch.fingerId;
+                    }
                 }
 
                 if (touch.fingerId == moveFinger)
@@ -93,54 +123,113 @@ namespace DeadEarth.Input
                     }
                     else if (!uiOwnsMove)
                     {
-                        Vector2 raw = (touch.position - moveOrigin) / stickRadius;
+                        Vector2 raw = (touch.position - moveOrigin) / Mathf.Max(30f, stickRadius);
                         Move = Vector2.ClampMagnitude(raw, 1f);
-                        float configuredDeadZone = GameSettingsService.Instance ? GameSettingsService.Instance.Current.joystickDeadZone : moveDeadZone;
-                        if (Move.magnitude < configuredDeadZone) Move = Vector2.zero;
+                        if (Move.magnitude < CurrentDeadZone()) Move = Vector2.zero;
                     }
                 }
 
                 if (touch.fingerId == lookFinger)
                 {
-                    if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled) lookFinger = -1;
-                    else if (!uiOwnsLook) LookDelta += touch.deltaPosition;
+                    if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled)
+                        lookFinger = -1;
+                    else if (!uiOwnsLook)
+                        LookDelta += touch.deltaPosition;
                 }
             }
         }
 
+        private float CurrentDeadZone()
+        {
+            GameSettingsService service = GameSettingsService.Instance;
+            return service ? service.Current.joystickDeadZone : moveDeadZone;
+        }
+
         private bool IsMoveZone(Vector2 position)
         {
-            bool leftHanded = GameSettingsService.Instance && GameSettingsService.Instance.Current.leftHandedLayout;
-            bool inMovementSide = leftHanded
+            bool leftHanded = GameSettingsService.Instance &&
+                              GameSettingsService.Instance.Current.leftHandedLayout;
+            bool movementSide = leftHanded
                 ? position.x >= Screen.width * (1f - leftZoneWidth)
                 : position.x <= Screen.width * leftZoneWidth;
-            return inMovementSide && position.y <= Screen.height * stickZoneHeight;
+            return movementSide && position.y <= Screen.height * stickZoneHeight;
         }
 
         private bool IsLookZone(Vector2 position)
         {
-            bool leftHanded = GameSettingsService.Instance && GameSettingsService.Instance.Current.leftHandedLayout;
+            bool leftHanded = GameSettingsService.Instance &&
+                              GameSettingsService.Instance.Current.leftHandedLayout;
             return leftHanded
                 ? position.x < Screen.width * (1f - leftZoneWidth)
                 : position.x > Screen.width * leftZoneWidth;
         }
 
-        public void SetMove(Vector2 value) { uiOwnsMove = true; Move = Vector2.ClampMagnitude(value, 1f); }
-        public void ReleaseMoveControl() { uiOwnsMove = false; Move = Vector2.zero; moveFinger = -1; }
-        public void AddLookDelta(Vector2 value) { uiOwnsLook = true; LookDelta += value; }
-        public void ReleaseLookControl() { uiOwnsLook = false; lookFinger = -1; }
-        public void SetSprint(bool held) => uiSprintHeld = held;
-        public void SetFire(bool held) => uiFireHeld = held;
-        public void SetAim(bool held) => uiAimHeld = held;
-        public void PressInteract() => InteractPressed = true;
-        public void PressJump() => JumpPressed = true;
-        public void PressReload() => ReloadPressed = true;
-        public bool ConsumeReload() { bool value = ReloadPressed; ReloadPressed = false; return value; }
-        public bool ConsumeInteract() { bool value = InteractPressed; InteractPressed = false; return value; }
-        public bool ConsumeJump() { bool value = JumpPressed; JumpPressed = false; return value; }
-        public Vector2 ConsumeLookDelta() { Vector2 value = LookDelta; LookDelta = Vector2.zero; return value; }
+        public void SetMove(Vector2 value)
+        {
+            if (InputSuspended) return;
+            uiOwnsMove = true;
+            Move = Vector2.ClampMagnitude(value, 1f);
+            if (Move.magnitude < CurrentDeadZone()) Move = Vector2.zero;
+        }
 
+        public void ReleaseMoveControl()
+        {
+            uiOwnsMove = false;
+            Move = Vector2.zero;
+            moveFinger = -1;
+        }
 
+        public void AddLookDelta(Vector2 value)
+        {
+            if (InputSuspended) return;
+            uiOwnsLook = true;
+            LookDelta += value;
+        }
+
+        public void ReleaseLookControl()
+        {
+            uiOwnsLook = false;
+            lookFinger = -1;
+        }
+
+        public void SetSprint(bool held) => uiSprintHeld = !InputSuspended && held;
+        public void SetFire(bool held) => uiFireHeld = !InputSuspended && held;
+        public void SetAim(bool held) => uiAimHeld = !InputSuspended && held;
+        public void ToggleCrouch() { if (!InputSuspended) Crouch = !Crouch; }
+        public void PressInteract() { if (!InputSuspended) InteractPressed = true; }
+        public void PressJump() { if (!InputSuspended) JumpPressed = true; }
+        public void PressReload() { if (!InputSuspended) ReloadPressed = true; }
+
+        public bool ConsumeReload()
+        {
+            bool value = ReloadPressed;
+            ReloadPressed = false;
+            return value;
+        }
+
+        public bool ConsumeInteract()
+        {
+            bool value = InteractPressed;
+            InteractPressed = false;
+            return value;
+        }
+
+        public bool ConsumeJump()
+        {
+            bool value = JumpPressed;
+            JumpPressed = false;
+            return value;
+        }
+
+        public Vector2 ConsumeLookDelta()
+        {
+            Vector2 value = LookDelta;
+            LookDelta = Vector2.zero;
+            return value;
+        }
+
+        /// <summary>Immediately releases every held input when changing state or losing focus.</summary>
+        public void ResetInputs()
         {
             Move = Vector2.zero;
             LookDelta = Vector2.zero;
@@ -148,11 +237,32 @@ namespace DeadEarth.Input
             uiSprintHeld = uiFireHeld = uiAimHeld = false;
             desktopSprintHeld = desktopFireHeld = desktopAimHeld = false;
             InteractPressed = JumpPressed = ReloadPressed = false;
+            Crouch = false;
             moveFinger = lookFinger = -1;
+            moveOrigin = Vector2.zero;
         }
 
+        private void OnApplicationFocus(bool focused)
+        {
+            hasApplicationFocus = focused;
+            if (!focused) ResetInputs();
+        }
 
+        private void OnApplicationPause(bool paused)
+        {
+            applicationPaused = paused;
+            if (paused) ResetInputs();
+        }
 
-        private void OnDestroy() { if (Instance == this) Instance = null; }
+        private void OnDisable()
+        {
+            componentDisabled = true;
+            ResetInputs();
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
     }
 }

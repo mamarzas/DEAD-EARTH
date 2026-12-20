@@ -51,7 +51,19 @@ public sealed class OrbitCamera : MonoBehaviour
         if (mobile)
         {
             Vector2 delta = mobile.ConsumeLookDelta();
+            float aimScale = 1f;
+            if (mobile.AimHeld)
+            {
+                GameSettingsService advancedSettings = GameSettingsService.Instance;
+                aimScale = advancedSettings
+                    ? Mathf.Clamp(advancedSettings.Current.aimSensitivityMultiplier, 0.2f, 1.5f)
+                    : 0.62f;
+            }
 
+            // Touch deltas are pixels, so retain the same gentle per-pixel response as desktop.
+            float touchScale = configuredSensitivity * 4f * aimScale;
+            yaw += delta.x * touchScale;
+            pitch += delta.y * touchScale * invertY;
             return;
         }
 #if UNITY_EDITOR || UNITY_STANDALONE

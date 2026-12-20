@@ -1,0 +1,158 @@
+name: Safe Archive Extraction Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix/unity-runtime-input-assets-2026-12
+    paths:
+      - .github/workflows/archive-audit-report.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Reconstruct and safely inspect archive
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile
+          import tempfile
+          import hashlib
+          import os
+          import stat
+          from collections import Counter
+
+          root = Path.cwd()
+
+          parts = [
+              "dead-earth-game-development-optimized.zip-1.part01",
+              "dead-earth-game-development-optimized.zip.part02",
+              "dead-earth-game-development-optimized.zip.part03",
+              "dead-earth-game-development-optimized.zip.part04",
+          ]
+
+          for name in parts:
+              if not (root / name).is_file():
+                  raise SystemExit(f"Missing archive part: {name}")
+
+          report_dir = root / "IMPORT_EXTRACTED" / "archive-audit"
+          report_dir.mkdir(parents=True, exist_ok=True)
+
+          with tempfile.TemporaryDirectory() as temp:
+              temp = Path(temp)
+              archive = temp / "reconstructed.zip"
+              extracted = temp / "extracted"
+              extracted.mkdir()
+
+              digest = hashlib.sha256()
+
+              with archive.open("wb") as output:
+                  for name in parts:
+                      with (root / name).open("rb") as source:
+                          while True:
+                              chunk = source.read(1024 * 1024)
+                              if not chunk:
+                                  break
+                              output.write(chunk)
+                              digest.update(chunk)
+
+              with zipfile.ZipFile(archive) as z:
+                  bad = z.testzip()
+                  if bad:
+                      raise SystemExit(f"ZIP integrity failure: {bad}")
+
+                  entries = z.infolist()
+                  files = []
+                  extensions = Counter()
+
+                  for item in entries:
+                      name = item.filename.replace("\\", "/")
+                      target = Path(name)
+
+                      if target.is_absolute() or ".." in target.parts:
+                          raise SystemExit(f"Unsafe archive path: {name}")
+
+                      mode = item.external_attr >> 16
+                      if stat.S_ISLNK(mode):
+                          raise SystemExit(f"Symlink rejected: {name}")
+
+                      if item.is_dir():
+                          continue
+
+                      files.append(name)
+                      extensions[Path(name).suffix.lower() or "[no extension]"] += 1
+
+                      destination = extracted.joinpath(*target.parts)
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+
+                      with z.open(item) as source, destination.open("wb") as output:
+                          while True:
+                              chunk = source.read(1024 * 1024)
+                              if not chunk:
+                                  break
+                              output.write(chunk)
+
+              model_files = [
+                  f for f in files
+                  if Path(f).suffix.lower() in (".bytes", ".glb", ".fbx", ".obj")
+                  or "models/" in f.lower()
+              ]
+
+              (report_dir / "file-list.txt").write_text(
+                  "\n".join(sorted(files)), encoding="utf-8"
+              )
+
+              (report_dir / "model-files.txt").write_text(
+                  "\n".join(sorted(model_files)), encoding="utf-8"
+              )
+
+              (report_dir / "extension-counts.txt").write_text(
+                  "\n".join(f"{k}: {v}" for k, v in sorted(extensions.items())),
+                  encoding="utf-8"
+              )
+
+              report = [
+                  "# Dead Earth Archive Audit",
+                  "",
+                  "Result: ZIP integrity check PASSED",
+                  f"Archive SHA256: {digest.hexdigest()}",
+                  f"Archive size: {archive.stat().st_size} bytes",
+                  f"Total entries: {len(entries)}",
+                  f"Files extracted to temporary storage: {len(files)}",
+                  f"Model-related files: {len(model_files)}",
+                  "",
+                  "IMPORTANT: Extracted files were NOT copied into the Unity project.",
+                  "Only audit reports are committed.",
+              ]
+
+              (report_dir / "archive-report.md").write_text(
+                  "\n".join(report), encoding="utf-8"
+              )
+
+          print("Archive audit completed successfully.")
+          print("Only report files were written to the repository.")
+          PY
+
+      - name: Commit audit reports only
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add IMPORT_EXTRACTED/archive-audit/
+
+          if git diff --cached --quiet; then
+            echo "No report changes to commit."
+          else
+            git commit -m "Add safe archive extraction audit report"
+            git push
+          fi

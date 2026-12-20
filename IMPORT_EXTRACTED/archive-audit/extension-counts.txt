@@ -1,0 +1,27 @@
+.asmdef: 5
+.asset: 5
+.cs: 56
+.css: 8
+.csv: 4
+.glb: 108
+.html: 2
+.java: 2
+.jpg: 231
+.json: 19
+.md: 28
+.meta: 369
+.mjs: 18
+.ogg: 339
+.png: 163
+.prefab: 3
+.py: 24
+.sh: 3
+.shader: 2
+.ts: 18
+.tsx: 22
+.ttf: 4
+.txt: 40
+.unity: 2
+.xml: 4
+.yml: 3
+[no extension]: 1
