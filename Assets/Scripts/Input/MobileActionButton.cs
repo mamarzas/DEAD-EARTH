@@ -37,7 +37,7 @@ public sealed class MobileActionButton : MonoBehaviour, IPointerDownHandler, IPo
     private void ReleaseHeld()
     {
         if (!held) return;
-        MobileInputService input = MobileInput.MobileInputService.Instance;
+        MobileInputService input = MobileInputService.Instance;
         if (input)
         {
             if (action == ActionType.Fire) input.SetFire(false);
