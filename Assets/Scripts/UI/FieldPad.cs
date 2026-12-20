@@ -22,9 +22,13 @@ namespace DeadEarth.UI
             if (image) normalColor = image.color;
         }
 
+        private bool LayoutEditing =>
+            GetComponentInParent<MobileHudLayoutController>() &&
+            GetComponentInParent<MobileHudLayoutController>().IsEditing;
+
         public void OnPointerDown(PointerEventData e)
         {
-            if (owner.HasValue) return;
+            if (LayoutEditing || owner.HasValue) return;
             owner=e.pointerId;
             origin=e.position;
             Press?.Invoke(true);
@@ -33,7 +37,7 @@ namespace DeadEarth.UI
 
         public void OnDrag(PointerEventData e)
         {
-            if (owner!=e.pointerId) return;
+            if (LayoutEditing || owner!=e.pointerId) return;
             Move?.Invoke(Look ? e.delta : Vector2.ClampMagnitude((e.position-origin)/Mathf.Max(48,Screen.height*.1f),1));
         }
 
