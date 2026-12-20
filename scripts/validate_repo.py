@@ -190,7 +190,24 @@ runtime_contracts = {
         "PerceptionNoiseBus.Emitted += OnNoiseHeard", "source.IsChildOf(transform)",
         "lastKnownPosition = position", "BrainState.Investigate",
     ],
-    "Assets/Scripts/Combat/WeaponController.cs": ["PerceptionNoiseBus.Emit", "weapon.NoiseRadius"],
+    "Assets/Scripts/Combat/WeaponController.cs": [
+        "PerceptionNoiseBus.Emit", "weapon.NoiseRadius",
+        "public void BlockUntil", "public void BindVisuals",
+    ],
+    "Assets/Scripts/Player/ThirdPersonExplorer.cs": [
+        "public float GroundSpeed", "public float Stride",
+        "public event System.Action Jumped", "public event System.Action Landed",
+        "Jumped?.Invoke()", "if (!wasGrounded && controller.isGrounded) Landed?.Invoke()",
+    ],
+    "Assets/Scripts/Combat/EnemyCombatBrain.cs": ["public float Pan =>"],
+    "Assets/Scripts/World/FieldData.cs": [
+        "warnedMissingBanks", "Debug.LogWarning", "clip=Load(\"SFX/\"+fallback)",
+    ],
+    "Assets/Scripts/UI/FieldUI.cs": ["private static string IconGlyph", "if (!image)", "if (!img.texture)"],
+    "Assets/Scripts/Online/Availability.cs": [
+        "namespace DeadEarth.Online", "public const string Entry",
+        "public const string Status", "public const string Detail",
+    ],
 }
 for relative, markers in runtime_contracts.items():
     path = ROOT / relative
@@ -213,6 +230,8 @@ if asset_manifest.is_file():
 
 require(exists("Documentation/Production/GITHUB_COMMUNITY_RESEARCH.md"),
         "Missing GitHub community research and decision log.")
+require(not exists(".github/workflows/archive-audit-report.ym1"),
+        "GitHub Actions workflow has an invalid .ym1 extension; use .yml or .yaml.")
 
 campaign_art_manifest = ROOT / "Documentation/Production/CAMPAIGN_ART_MANIFEST.json"
 require(campaign_art_manifest.is_file(), "Missing campaign art provenance manifest.")
