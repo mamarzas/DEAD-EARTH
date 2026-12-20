@@ -530,24 +530,48 @@ namespace DeadEarth.Characters
             float hindLeft = oppositeGait * stride;
             float hindRight = gait * stride;
 
-            Apply(ActorBone.Pelvis, new Vector3(-forward * 3f + Mathf.Sin(gaitPhase) * speed01 * 2f,
-                0f, -side * 2f));
-            Apply(ActorBone.Spine, new Vector3(-forward * 5f + Mathf.Sin(gaitPhase * 2f) * speed01 * 3f,
+            float crouch = Mathf.Clamp01(crouchWeight + sitWeight);
+            float ascent = Mathf.Clamp01(verticalSpeed / 6f);
+            float descent = Mathf.Clamp01(-verticalSpeed / 8f);
+            float frontFlex = crouch * 5f + sitWeight * 6f;
+            float hindFlex = crouch * 12f + sitWeight * 22f;
+
+            Apply(ActorBone.Pelvis, new Vector3(-forward * 3f +
+                Mathf.Sin(gaitPhase) * speed01 * 2f + crouch * 7f + sitWeight * 10f -
+                landingPulse * 3f, 0f, -side * 2f));
+            Apply(ActorBone.Spine, new Vector3(-forward * 5f +
+                Mathf.Sin(gaitPhase * 2f) * speed01 * 3f + crouch * 5f + sitWeight * 7f,
                 0f, -side * 3f));
-            Apply(ActorBone.Chest, new Vector3(forward * 2f, 0f, side * 1.5f));
+            Apply(ActorBone.Chest, new Vector3(forward * 2f - crouch * 2f,
+                0f, side * 1.5f));
             ApplyHeadPose(recoil, 0f);
-            Apply(ActorBone.FrontLeftThigh, new Vector3(frontLeft, 0f, 0f));
-            Apply(ActorBone.FrontRightThigh, new Vector3(frontRight, 0f, 0f));
-            Apply(ActorBone.HindLeftThigh, new Vector3(hindLeft, 0f, 0f));
-            Apply(ActorBone.HindRightThigh, new Vector3(hindRight, 0f, 0f));
-            Apply(ActorBone.FrontLeftShin, new Vector3(Mathf.Max(0f, -frontLeft) * 0.65f, 0f, 0f));
-            Apply(ActorBone.FrontRightShin, new Vector3(Mathf.Max(0f, -frontRight) * 0.65f, 0f, 0f));
-            Apply(ActorBone.HindLeftShin, new Vector3(Mathf.Max(0f, -hindLeft) * 0.72f, 0f, 0f));
-            Apply(ActorBone.HindRightShin, new Vector3(Mathf.Max(0f, -hindRight) * 0.72f, 0f, 0f));
-            Apply(ActorBone.FrontLeftFoot, new Vector3(Mathf.Max(0f, frontLeft) * 0.2f, 0f, 0f));
-            Apply(ActorBone.FrontRightFoot, new Vector3(Mathf.Max(0f, frontRight) * 0.2f, 0f, 0f));
-            Apply(ActorBone.HindLeftFoot, new Vector3(Mathf.Max(0f, hindLeft) * 0.2f, 0f, 0f));
-            Apply(ActorBone.HindRightFoot, new Vector3(Mathf.Max(0f, hindRight) * 0.2f, 0f, 0f));
+
+            Apply(ActorBone.FrontLeftThigh, new Vector3(frontLeft + frontFlex +
+                airWeight * (ascent * 4f - descent * 3f), 0f, 0f));
+            Apply(ActorBone.FrontRightThigh, new Vector3(frontRight + frontFlex +
+                airWeight * (ascent * 4f - descent * 3f), 0f, 0f));
+            Apply(ActorBone.HindLeftThigh, new Vector3(hindLeft + hindFlex +
+                airWeight * (ascent * 5f - descent * 4f), 0f, 0f));
+            Apply(ActorBone.HindRightThigh, new Vector3(hindRight + hindFlex +
+                airWeight * (ascent * 5f - descent * 4f), 0f, 0f));
+
+            Apply(ActorBone.FrontLeftShin, new Vector3(Mathf.Max(0f, -frontLeft) * 0.65f +
+                crouch * 7f + sitWeight * 10f + airWeight * ascent * 3f, 0f, 0f));
+            Apply(ActorBone.FrontRightShin, new Vector3(Mathf.Max(0f, -frontRight) * 0.65f +
+                crouch * 7f + sitWeight * 10f + airWeight * ascent * 3f, 0f, 0f));
+            Apply(ActorBone.HindLeftShin, new Vector3(Mathf.Max(0f, -hindLeft) * 0.72f +
+                crouch * 12f + sitWeight * 18f + airWeight * ascent * 4f, 0f, 0f));
+            Apply(ActorBone.HindRightShin, new Vector3(Mathf.Max(0f, -hindRight) * 0.72f +
+                crouch * 12f + sitWeight * 18f + airWeight * ascent * 4f, 0f, 0f));
+
+            Apply(ActorBone.FrontLeftFoot, new Vector3(Mathf.Max(0f, frontLeft) * 0.2f -
+                airWeight * 5f + landingPulse * 4f, 0f, 0f));
+            Apply(ActorBone.FrontRightFoot, new Vector3(Mathf.Max(0f, frontRight) * 0.2f -
+                airWeight * 5f + landingPulse * 4f, 0f, 0f));
+            Apply(ActorBone.HindLeftFoot, new Vector3(Mathf.Max(0f, hindLeft) * 0.2f -
+                airWeight * 6f + landingPulse * 5f, 0f, 0f));
+            Apply(ActorBone.HindRightFoot, new Vector3(Mathf.Max(0f, hindRight) * 0.2f -
+                airWeight * 6f + landingPulse * 5f, 0f, 0f));
 
             float tailSway = Mathf.Sin(gaitPhase - 0.65f) * secondaryMotion * (4f + speed01 * 8f);
             Apply(ActorBone.TailBase, new Vector3(0f, tailSway * 0.45f, side * 2f));
