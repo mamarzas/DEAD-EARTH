@@ -6,6 +6,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 953a736141dc5342a0e807ccd4954160, type: 3}
   m_Name: K9
   weaponId: K9
+  displayName: K9 Service Pistol
+  description: Compact semi-automatic sidearm issued at the start of the operation.
+  slot: 1
+  unlockAfterMissionId:
   fireMode: 0
   damage: 40
   roundsPerMinute: 255
