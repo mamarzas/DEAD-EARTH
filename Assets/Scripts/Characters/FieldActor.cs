@@ -1,0 +1,158 @@
+using UnityEngine;
+using UnityEngine.AI;
+using DeadEarth.Combat;
+using DeadEarth.Input;
+using DeadEarth.World;
+using System;
+
+namespace DeadEarth.Characters
+{
+    public sealed class FieldActor : MonoBehaviour
+    {
+        [SerializeField] string modelName;
+        [SerializeField] WeaponDefinition rifle,sidearm;
+        public HealthComponent Health {get;private set;}
+        public WeaponController Weapon {get;private set;}
+        public EnemyCombatBrain Brain {get;private set;}
+        public InteractionProbe Probe {get;private set;}
+        public bool HasKit => save.campaignChoiceIds!=null && Array.IndexOf(save.campaignChoiceIds,"choice.medkit")>=0 &&
+            Array.IndexOf(save.campaignOptionAIds,"choice.medkit")<0 && !save.medicalUsed;
+        Animation rig;
+        string playing;
+        float useUntil,hitUntil;
+        GameObject ar,handgun;
+        CharacterController body;
+        NavMeshAgent agent;
+        Transform mount;
+        FieldAudio bus;
+        Camera view;
+        LineRenderer tracer;
+        float tracerOff;
+        AdventureSaveData save => AdventureSaveSystem.Instance.Current;
+
+        void Rig(FieldModels models, FieldAudio sound)
+        {
+            bus=sound;
+            string source=Settings.GameSettings.Current.qualityLevel==0?modelName+"Mobile":modelName;
+            rig=models.Spawn(source,transform).GetComponent<Animation>();
+            mount=rig.transform.Find("Hips/Spine/Arms/Mount");
+            ar=models.Spawn("AR4",mount);
+            Health=gameObject.AddComponent<HealthComponent>();
+            Health.Damaged+=(_,__,___)=>{hitUntil=Time.time+.22f;bus.Fx(body?"Hurt":"Impact");};
+            tracer=gameObject.AddComponent<LineRenderer>();
+            tracer.sharedMaterial=models.Surface;tracer.positionCount=2;tracer.useWorldSpace=true;
+            tracer.startColor=tracer.endColor=new Color(1,.45f,.08f);tracer.widthMultiplier=.018f;tracer.enabled=false;
+        }
+
+        void Line(Vector3 target)
+        {
+            tracer.enabled=true;tracerOff=Time.time+.067f;
+            tracer.SetPosition(0,mount.position);tracer.SetPosition(1,target);
+        }
+
+        public void Player(FieldModels models,FieldAudio sound,Camera camera)
+        {
+            view=camera;gameObject.tag="Player";gameObject.layer=8;
+            Rig(models,sound);
+            ar.SetActive(false);
+            handgun=models.Spawn("K9",mount);handgun.SetActive(false);
+            body=gameObject.AddComponent<CharacterController>();body.radius=.32f;body.height=1.87f;body.center=Vector3.up*.94f;
+            var movement=gameObject.AddComponent<ThirdPersonExplorer>();movement.SetCamera(camera.transform);
+            movement.Stepped+=()=>bus.Fx(transform.position.z<59?"Sand":transform.position.z>209&&transform.position.z<239?"Stone":"Leaves");
+            Probe=gameObject.AddComponent<InteractionProbe>();Probe.SetView(view);
+            Weapon=gameObject.AddComponent<WeaponController>();
+            Weapon.Fired+=()=>{bus.Fx(save.rifleEquipped?"Rifle":"Pistol");Snapshot();};
+            Weapon.HitConfirmed+=hit=>Line(hit.point);
+            Weapon.ReloadStarted+=()=>bus.Fx("Reload");
+            Weapon.ReloadFinished+=Snapshot;
+            gameObject.AddComponent<PlayerCheckpointController>();
+            if(save.hasLoadout)
+            {
+                Equip(save.rifleEquipped);
+                if(save.vitality>0 && save.vitality<Health.MaximumHealth)
+                    Health.ApplyDamage(new DamageInfo(Health.MaximumHealth-save.vitality,Vector3.zero,Vector3.zero,null));
+            }
+        }
+
+        public void Collect()
+        {
+            if(save.hasLoadout)return;
+            save.hasLoadout=true;
+            save.rifleClip=rifle.MagazineSize;save.rifleReserve=120;
+            save.pistolClip=sidearm.MagazineSize;save.pistolReserve=48;
+            Equip(true);
+        }
+
+        public void Switch(){if (save.hasLoadout&&Health.IsAlive) {Snapshot();Equip(!save.rifleEquipped);bus.Fx("Equip");}}
+        void Equip(bool primary)
+        {
+            save.rifleEquipped=primary;ar.SetActive(primary);handgun.SetActive(!primary);
+            if(primary)Weapon.Equip(rifle,view,save.rifleClip,save.rifleReserve);
+            else Weapon.Equip(sidearm,view,save.pistolClip,save.pistolReserve);
+        }
+
+        public void Snapshot()
+        {
+            if(!Health.IsAlive)return;
+            save.vitality=Health.CurrentHealth;
+            if(!save.hasLoadout)return;
+            if(save.rifleEquipped){save.rifleClip=Weapon.MagazineAmmo;save.rifleReserve=Weapon.ReserveAmmo;}
+            else{save.pistolClip=Weapon.MagazineAmmo;save.pistolReserve=Weapon.ReserveAmmo;}
+        }
+        public void Heal()
+        {
+            if(!HasKit||!Health.IsAlive||Health.CurrentHealth>=Health.MaximumHealth)return;
+            Health.RestoreFull();save.medicalUsed=true;Use();Snapshot();bus.Fx("Health");AdventureSaveSystem.SaveCurrent();
+        }
+        public void Use()=>useUntil=Time.time+.86f;
+
+        public void Enemy(FieldModels models,FieldAudio sound,Transform target,LandingData.Patrol setup)
+        {
+            Rig(models,sound);
+            var hit=gameObject.AddComponent<CapsuleCollider>();hit.height=1.86f;hit.radius=.38f;hit.center=Vector3.up*.93f;
+            Transform Point(Vector3 pos)
+            {
+                var p=new GameObject(setup.id+" post").transform;
+                p.position=NavMesh.SamplePosition(pos,out var sample,4,NavMesh.AllAreas)?sample.position:pos;
+                return p;
+            }
+            var posts=new[]{ Point(setup.Location), Point(new Vector3(setup.x2,0,setup.z2)) };
+            transform.position=posts[0].position;
+            agent=gameObject.AddComponent<NavMeshAgent>();agent.speed=1.63f;agent.stoppingDistance=.45f;agent.radius=.35f;
+            Brain=gameObject.AddComponent<EnemyCombatBrain>();
+            var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
+            Brain.Configure(target,posts,barrel,modelName=="Warden");
+            Brain.Shot+=p=>{bus.Fx("Hostile");Line(p);};
+            Health.Died+=()=>{
+                hit.enabled=false; agent.enabled=false;
+                var ids=save.clearedPatrolIds;
+                Array.Resize(ref ids,ids.Length+1);ids[ids.Length-1]=setup.id;save.clearedPatrolIds=ids;
+                AdventureSaveSystem.SaveCurrent();
+            };
+        }
+
+        void Update()
+        {
+            if (!rig || Time.timeScale==0) return;
+            if (tracer.enabled&&Time.time>tracerOff)tracer.enabled=false;
+            string next="Idle";
+            if(!Health.IsAlive)next="Fall";
+            else if (Time.time<hitUntil)next="Hit";
+            else if (body)
+            {
+                var control=MobileInputService.Instance;
+                bool moving=control.Move.sqrMagnitude>.02f;
+                body.height=control.Crouch?1.23f:1.87f;body.center=Vector3.up*(body.height*.5f+.005f);
+                if(Weapon.IsReloading)next="Reload";
+                else if(Time.time<useUntil)next="Use";
+                else if(!body.isGrounded && Mathf.Abs(body.velocity.y)>.36f)next="Jump";
+                else if(control.Crouch)next=moving?"Stalk":"Low";
+                else if(control.AimHeld||control.FireHeld)next=moving?"Strafe":"Aim";
+                else if(moving)next=control.SprintHeld?"Run":"Walk";
+            }
+            else if(Brain) next=Brain.Alerted?"Aim":agent.velocity.sqrMagnitude>.03f?"Walk":"Look";
+            if (playing==next) return;
+            rig.CrossFade(next,.14f);playing=next;
+        }
+    }
+}

@@ -9,7 +9,7 @@ import {
   Download,
   FileArchive,
   Globe,
-  LockKeyhole,
+
   Maximize,
   Minimize,
   Play,
@@ -22,9 +22,7 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowRight,
-} from 'lucide-react'
-import { Mark, type Glyph } from './Mark'
-import { Online } from '../online/Online'
+
 import {
   art,
   asset,
@@ -33,7 +31,7 @@ import {
   missionOf,
   missions,
   native,
-  newerSlot,
+
   resume,
   starts,
   targets,
@@ -52,7 +50,7 @@ import { Dossier } from './Dossier'
 
 type Page =
   | 'menu'
-  | 'online'
+
   | 'chapters'
   | 'archive'
   | 'settings'
@@ -65,7 +63,7 @@ type Page =
   | 'continue'
   | 'dossier'
 type Props = { prefs: Settings; change: ChangeSettings; launch: (save: Save, intro: boolean) => void }
-type Route = [Page, Glyph, string]
+
 
 function Header({
   prefs,
@@ -105,7 +103,7 @@ function Header({
           <div className="micro">{t('Operator', 'مأمور')}</div>
           <div className="operator">AJAX</div>
         </div>
-        <ChevronDown className="profile-arrow" />
+
       </button>
       <div className="quick flex items-center">
         <div
@@ -320,7 +318,7 @@ function Credits({
 
 function Files({ t, back }: { t: TextFn; back: () => void }) {
   return (
-    <Frame title={t('Game files', 'فایل‌های بازی')} eyebrow="DEAD-EARTH  /  0.2.0" back={back} t={t}>
+
       <p className="note mt-0">
         {t(
           'Chapter 01 field build. The Android test package runs this offline WebGL edition in a WebView, not the Unity player. No physical device test has been run.',
@@ -328,10 +326,7 @@ function Files({ t, back }: { t: TextFn; back: () => void }) {
         )}
       </p>
       <div className="files">
-        <a href="./downloads/DEAD-EARTH.zip" download>
-          <FileArchive />
-          <span>
-            {t('Download project ZIP', 'دانلود آرشیو کامل پروژه')}
+
             <small>
               {t(
                 'Unity source, field player, assets, APK and QA',
@@ -341,14 +336,7 @@ function Files({ t, back }: { t: TextFn; back: () => void }) {
           </span>
           <Download />
         </a>
-        <a href="./downloads/DEAD-EARTH-field.apk" download>
-          <Smartphone />
-          <span>
-            {t('Android test build', 'نسخه آزمایشی اندروید')}
-            <small>APK / WebView / Android 8+</small>
-          </span>
-          <Download />
-        </a>
+
         <a href="./downloads/Validation.txt" target="_blank" rel="noreferrer">
           <ShieldCheck />
           <span>
@@ -373,44 +361,7 @@ export function Menu({ prefs, change, launch }: Props) {
   const [before, setBefore] = useState<Page>('menu')
   const [selected, select] = useState(0)
   const [save] = useState(resume)
-  const [locked] = useState(newerSlot)
-  const [echo, replay] = useState(-1)
-  const t = localize(prefs.fa)
-  const canPlay = !!save && save.step < targets.length
-  const [canDownload, canOffer] = useState(false)
-  useEffect(() => {
-    if (native || window.DE_ASSETS) return
-    const abort = new AbortController()
-    fetch('./downloads/DEAD-EARTH.zip', { method: 'HEAD', signal: abort.signal })
-      .then((r) => {
-        canOffer(r.ok && !r.headers.get('content-type')?.includes('text/html'))
-      })
-      .catch(() => {})
-    return () => abort.abort()
-  }, [])
-  const rows: Route[] = [
-    ['new', 'Start', t('New game', 'بازی جدید')],
-    ['chapters', 'Chapters', t('Chapter select', 'انتخاب فصل')],
-    ['online', 'Online', t('ONLINE MULTIPLAYER', 'چندنفره آنلاین')],
-    ['archive', 'Echo', t('Echo archive', 'آرشیو پژواک')],
-    ['settings', 'Settings', t('Settings', 'تنظیمات')],
-    ['credits', 'Credits', t('Credits', 'عوامل')],
-    ['quit', 'Exit', t('Exit game', 'خروج از بازی')],
-  ]
-  if (canPlay) rows.unshift(['continue', 'Resume', t('Continue', 'ادامه')])
-  useEffect(() => {
-    if (echo === -1)
-      sound.score(
-        page === 'sleep' ? '' : page === 'online' ? 'Suspense' : 'Menu',
-        page === 'sleep' ? '' : page === 'online' ? 'Static' : 'Coast',
-      )
-  }, [page, echo])
-  const start = () => launch(fresh(), true)
-  function go(to: Page) {
-    if (to === 'new' && locked) {
-      setPage('new')
-      return
-    }
+
     if (to === 'continue' && save) {
       launch(save, false)
       return
@@ -446,7 +397,7 @@ export function Menu({ prefs, change, launch }: Props) {
       return
     }
     if (page === 'quit' && k === 'Enter') exit()
-    if (page === 'new' && k === 'Enter' && !locked) start()
+
     if (page !== 'menu') return
     if (['ArrowUp', 'ArrowDown', 'w', 's'].includes(k)) {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
@@ -465,25 +416,13 @@ export function Menu({ prefs, change, launch }: Props) {
       </button>
     )
   return (
-    <div className={'menu-root section-' + page}>
+
       <Weather still={prefs.reduced || page !== 'menu'} />
       {page === 'menu' && (
         <>
           <Header t={t} prefs={prefs} change={change} inspect={() => go('dossier')} />
           <main className={'title-screen' + (canPlay ? ' returning' : '')}>
-            <div className="title-block">
-              <h1 className="wordmark">
-                <img src={asset('Art/DeadEarth.png')} draggable={false} alt="DEAD-EARTH" />
-              </h1>
-              <div className="chapter-caption">
-                <span className="slashes" />
-                <b>{t('Chapter 01', 'فصل اول')}</b>
-                <i />
-                {t('The Quiet Landing', 'فرود خاموش')}
-              </div>
-            </div>
-            <nav aria-label={t('Main menu', 'منوی اصلی')}>
-              {rows.map(([key, icon, name], i) => (
+
                 <button
                   key={key}
                   className={'navline ' + (selected === i ? 'chosen' : '')}
@@ -496,9 +435,7 @@ export function Menu({ prefs, change, launch }: Props) {
                   }}
                   onClick={() => go(key)}
                 >
-                  <Mark name={icon} className="nav-icon" />
-                  <span>{name}</span>
-                  {key === 'online' && <LockKeyhole aria-hidden className="online-lock" />}
+
                   <ChevronsRight className="forward" strokeWidth={2.6} />
                 </button>
               ))}
@@ -538,12 +475,12 @@ export function Menu({ prefs, change, launch }: Props) {
                 <i />
                 {t('Offline', 'آفلاین')}
               </span>
-              <b>v0.2.0</b>
+
             </div>
           </footer>
         </>
       )}
-      {page === 'online' && <Online t={t} back={back} />}
+
       {page === 'settings' && <SettingsView prefs={prefs} change={change} back={back} />}
       {page === 'chapters' && (
         <Chapters save={save} back={back} t={t} play={() => go(canPlay ? 'continue' : 'new')} />
@@ -567,17 +504,7 @@ export function Menu({ prefs, change, launch }: Props) {
       )}
       {page === 'dossier' && <Dossier t={t} back={back} prefs={prefs} />}
       {page === 'files' && <Files back={back} t={t} />}
-      {page === 'new' && locked && (
-        <Frame back={() => setPage('menu')} title={t('Newer save detected', 'نسخه ذخیره جدیدتر است')} t={t}>
-          <p className="note">
-            {t(
-              'Open this campaign with the newer game version. No changes were made.',
-              'بازی را با نسخه جدیدتر باز کنید. فایل ذخیره تغییر نکرد.',
-            )}
-          </p>
-        </Frame>
-      )}
-      {page === 'new' && !locked && (
+
         <Confirm
           t={t}
           heading={t('New game?', 'بازی جدید؟')}

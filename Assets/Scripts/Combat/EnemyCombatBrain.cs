@@ -47,6 +47,9 @@ namespace DeadEarth.Combat
         private int patrolIndex;
         private float nextAttack, nextRepath, lastSeenTime, windupEndsAt, tracerHideAt;
         private bool windingUp;
+        public bool Telegraphing => windingUp;
+        public bool Alerted => state == BrainState.Engage;
+        public event System.Action<Vector3> Shot;
         private Vector3 lastKnownPosition;
 
         private void OnEnable() => CombatNoiseBus.NoiseEmitted += OnNoiseEmitted;
@@ -93,7 +96,7 @@ namespace DeadEarth.Combat
 
         private void Update()
         {
-            if (state == BrainState.Dead || !agent || !agent.enabled || !agent.isOnNavMesh) return;
+
             if (tracer && tracer.enabled && Time.time >= tracerHideAt) tracer.enabled = false;
 
             bool seesTarget = CanSeeTarget();
@@ -265,6 +268,19 @@ namespace DeadEarth.Combat
         {
             target = value;
             CancelWindup();
+        }
+
+        public void Configure(Transform player, Transform[] points, Transform barrel, bool heavy)
+        {
+            SetTarget(player);
+            patrolPoints = points;
+            muzzle = barrel;
+            shotWindup = .72f;
+            damage = heavy ? 15f : 10f;
+            attackInterval = heavy ? 1.05f : 1.45f;
+            sightRange = 20f;
+            fieldOfView = 94f;
+            SetPatrolDestination();
         }
 
         private void CancelWindup()

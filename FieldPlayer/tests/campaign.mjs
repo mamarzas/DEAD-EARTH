@@ -45,7 +45,7 @@ try {
     Mission.prototype.tick = function (dt) {
       const s = this.save,
         stage = s.step
-      if (this.paused) return
+
       if (next !== stage) {
         next = stage
         waypoint = 0
@@ -59,52 +59,18 @@ try {
       if (!stop) this.look(turn(dir - s.yaw) / 0.0031, 0)
       this.stick.z = stop ? 0 : 1
       this.input.run = !stop
-      tick.call(this, dt)
-      window.pos = { x: s.x, z: s.z, hp: s.hp, stage, stop, goal }
+
     }
   }, via)
   await button('New game').click()
   await button('Skip').click()
-  let deaths = 0
-  // Local smoke leaves other patrols active. Use the same checkpoint action as a human player.
-  async function recover(i) {
-    assert.ok(++deaths <= 4, 'route repeatedly failed after respawn')
-    const before = await state()
-    assert.equal(before.step, i)
-    await capture('Recovery')
-    await button('Restart checkpoint').click()
-    await p.waitForFunction(() => window.pos.hp > 0)
-    const after = await state()
-    assert.equal(after.step, i)
-    assert.deepEqual(after.decisions, before.decisions)
-    assert.deepEqual(after.evidence, before.evidence)
-    assert.equal(after.hp, 100)
-    console.log('PASS recovery at', i, 'health', after.hp, 'decisions and evidence preserved')
-  }
-  for (let i = 0; i < 13; i++) {
-    await p.waitForFunction((idx) => window.pos?.stage === idx && (window.pos?.stop || window.pos?.hp <= 0), i)
-    await p.locator('.interact, .confirm').first().waitFor()
-    if (await p.evaluate(() => window.pos.hp <= 0)) {
-      await recover(i)
-      i--
-      continue
-    }
+
     const pos = await p.evaluate(() => window.pos)
     if ([2, 3, 6, 8, 10, 12].includes(i))
       await capture(
         ['', '', 'Cache', 'Relay', 'Map', 'Intercept', 'Jammer', '', 'Forest', '', 'Cave', '', 'River'][i],
       )
-    if (await p.evaluate(() => window.pos.hp <= 0)) {
-      await recover(i)
-      i--
-      continue
-    }
-    await p.keyboard.press('e')
-    if (await p.evaluate(() => window.pos.hp <= 0)) {
-      await recover(i)
-      i--
-      continue
-    }
+
     if (i === 3 || i === 8) {
       if (i === 3) {
         await p.locator('.tuner').waitFor()

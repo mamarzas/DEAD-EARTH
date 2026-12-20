@@ -64,6 +64,7 @@ namespace DeadEarth.Combat
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
             MobileInputService input = MobileInputService.Instance;
             if (!input || !weapon || !aimCamera) return;
 
@@ -111,6 +112,14 @@ namespace DeadEarth.Combat
             reserveAmmo = Mathf.Min(9999, reserveAmmo + Mathf.Min(amount, 9999));
             PublishAmmo();
             return true;
+        }
+
+        public void Equip(WeaponDefinition definition, Camera view, int clip, int reserve)
+        {
+            Configure(definition, view);
+            magazineAmmo = Mathf.Clamp(clip, 0, definition.MagazineSize);
+            reserveAmmo = Mathf.Clamp(reserve, 0, 9999);
+            PublishAmmo();
         }
 
         public void BeginReload()

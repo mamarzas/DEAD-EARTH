@@ -1,19 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ArrowLeft, Check, ChevronLeft, ChevronRight } from 'lucide-react'
-import { Mark } from './Mark'
-import { localize, type Settings, type ChangeSettings, type TextFn } from '../game/state'
-import { sound } from '../game/audio'
 
-export function Patch() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 66 52" className="patch" fill="currentColor">
-      <path d="M0 8h15l2 6H6zm7.5 9H18l2 5H12zm7.7 8h6l2.2 5h-4zM66 8H51l-2 6h11zm-7.5 9H48l-2 5h8zm-7.7 8h-6l-2.2 5h4z" />
-      <path fillRule="evenodd" d="M33 1 50 7l-7 24-10 10-10-10-7-24zM33 5 20 10l6 19 7 7 7-7 6-19z" />
-      <path
-        fillRule="evenodd"
-        d="M25 13.5 29 10h8l4 3.5-.9 8-3.2 2.7-.8 4.4-1.4 1.5v-4h-1v5h-1v-5h-1v4L30 28.6l-.8-4.4-3.2-2.7zm1.6 2.5 1.4 4 4 .5-.7-2.3zm12.8 0-1.4 4-4 .5.7-2.3zM33 21l-1.2 3h2.4z"
-      />
-      <path fill="var(--orange)" d="M21 33 33 44l12-11-2 7-10 10-10-10z" />
     </svg>
   )
 }
@@ -25,7 +11,7 @@ export function Frame({
   back,
   t,
   small = false,
-  screenClass = '',
+
 }: {
   title: string
   eyebrow?: string
@@ -33,10 +19,7 @@ export function Frame({
   back: () => void
   t: TextFn
   small?: boolean
-  screenClass?: string
-}) {
-  return (
-    <section className={`screen enter ${small ? 'narrow' : ''} ${screenClass}`} aria-label={title}>
+
       <div className="screen-content">
         <button onClick={back} className="back micro">
           <ArrowLeft size={17} />
@@ -172,22 +155,18 @@ export function SettingsView({
   const slider = (k: keyof Settings, label: string) => (
     <Slider
       label={label}
-      min={['sensitivity', 'ads', 'vertical'].includes(k) ? 1 : 0}
+
       value={Number(p[k])}
       onChange={(n) => change({ [k]: n })}
     />
   )
   return (
-    <Frame title={t('Settings', 'تنظیمات')} back={back} t={t} screenClass="settings-screen">
+
       <Tabs
         tab={tab}
         select={setTab}
         items={[
-          [<Mark name="Audio" />, t('Audio', 'صدا')],
-          [<Mark name="Graphics" />, t('Graphics', 'تصویر')],
-          [<Mark name="Controls" />, t('Controls', 'کنترل')],
-          [<Mark name="Language" />, t('Language', 'زبان')],
-          [<Mark name="Access" />, t('Accessibility', 'دسترسی')],
+
         ]}
       />
       <div className="tab-content enter" key={tab}>
@@ -197,8 +176,7 @@ export function SettingsView({
             {slider('volume', t('Master volume', 'صدای اصلی'))}
             {slider('music', t('Music', 'موسیقی'))}
             {slider('effects', t('Sound effects', 'جلوه‌های صوتی'))}
-            {slider('voice', t('Voice', 'گفتگو'))}
-            {slider('ambience', t('Ambient volume', 'صدای محیط'))}
+
           </>
         )}
         {tab === 1 && (
@@ -225,10 +203,7 @@ export function SettingsView({
         )}
         {tab === 2 && (
           <>
-            {slider('sensitivity', t('Camera sensitivity', 'حساسیت دوربین'))}
-            {slider('ads', t('ADS sensitivity', 'حساسیت نشانه‌گیری'))}
-            {slider('vertical', t('Vertical response', 'حساسیت عمودی'))}
-            {slider('smoothing', t('Camera smoothing', 'نرمی حرکت دوربین'))}
+
             {toggle('invert', t('Invert vertical look', 'معکوس کردن محور عمودی'))}
             {toggle('assist', t('Aim assist', 'کمک به نشانه‌گیری'))}
             {toggle('touch', t('Touch controls', 'کنترل لمسی'))}
@@ -263,7 +238,7 @@ export function SettingsView({
         )}
       </div>
       <p className="save-hint micro">
-        <Mark name="Save" />
+
         {t('Preferences save automatically', 'تنظیمات خودکار ذخیره می‌شود')}
       </p>
     </Frame>

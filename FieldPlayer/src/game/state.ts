@@ -37,11 +37,7 @@ export const defaults = {
   music: 55,
   effects: 76,
   voice: 94,
-  ambience: 68,
-  sensitivity: 50,
-  ads: 36,
-  vertical: 74,
-  smoothing: 38,
+
   invert: false,
   lefty: false,
   assist: true,
@@ -72,30 +68,7 @@ export type Save = Point & {
   savedAt: number
   seen: string[]
   extra: boolean
-  pitch?: number
-  recovery?: { gun: number; mag: number[]; stock: number[]; yaw: number; pitch: number; smoke: number }
-  pendingRadio?: string[]
-  smoke?: number
-}
-const slot = 'de.field.campaign.v2'
-const options = 'de.field.preferences'
-const knownEnemies = new Set(enemies.map(({ id }) => id))
-const inRange = (n: number, lo: number, hi: number) => Number.isFinite(n) && n >= lo && n <= hi
-const unique = (values: unknown, accept: (s: string) => boolean) =>
-  Array.isArray(values) &&
-  values.length <= 128 &&
-  new Set(values).size === values.length &&
-  values.every((v) => typeof v === 'string' && accept(v))
-function loadout(v: Pick<Save, 'mag' | 'stock' | 'gun' | 'yaw'>) {
-  return (
-    [0, 1].includes(v.gun) &&
-    Number.isFinite(v.yaw) &&
-    [v.mag, v.stock].every(
-      (a) => Array.isArray(a) && a.length === 2 && a.every((n) => Number.isInteger(n) && inRange(n, 0, 9999)),
-    ) &&
-    v.mag.every((n, i) => n <= guns[i].magazineSize)
-  )
-}
+
 const read = (k: string) => {
   try {
     return JSON.parse(localStorage.getItem(k) ?? 'null')
@@ -150,44 +123,13 @@ export function valid(v: Save | null): v is Save {
     v.hp > 0 &&
     v.hp <= 100 &&
     [v.hp, v.time, v.shots, v.yaw, v.savedAt].every(Number.isFinite) &&
-    v.time >= 0 &&
-    v.shots >= 0 &&
-    Number.isInteger(v.shots) &&
-    loadout(v) &&
-    (v.recovery === undefined ||
-      (!!v.recovery &&
-        loadout(v.recovery) &&
-        inRange(v.recovery.pitch, -0.57, 1.02) &&
-        inRange(v.recovery.smoke, 0, 15))) &&
-    (v.pitch === undefined || inRange(v.pitch, -0.57, 1.02)) &&
-    (v.smoke === undefined || inRange(v.smoke, 0, 15)) &&
-    typeof v.extra === 'boolean' &&
-    typeof v.medUsed === 'boolean' &&
-    unique(v.killed, (id) => knownEnemies.has(id)) &&
-    unique(v.evidence, (id) => traceIds.includes(id)) &&
-    unique(v.seen, (id) => id.length > 0 && id.length <= 72) &&
-    (v.pendingRadio === undefined || unique(v.pendingRadio, (id) => id.length > 0 && id.length <= 72)) &&
-    v.decisions != null &&
-    typeof v.decisions === 'object' &&
-    !Array.isArray(v.decisions) &&
-    Object.keys(v.decisions).every((id) => choices.slice(0, 2).some((c) => c.id === id)) &&
-    Object.values(v.decisions).every((n) => n === 'A' || n === 'B') &&
-    [3, 8].every(
-      (step, i) =>
-        !!v.decisions[choices[i].id] === v.step > step &&
-        (v.step === step || v.evidence.includes(traceIds[i]) === v.step > step),
-    )
-  )
-}
-export const newerSlot = () => read(slot)?.version > 2 || read(slot + '.prev')?.version > 2
-export function resume(): Save | null {
-  if (newerSlot()) return null
+
   const v = read(slot),
     backup = read(slot + '.prev')
   return valid(v) ? v : valid(backup) ? backup : null
 }
 export function store(s: Save, reset = false) {
-  if (!valid(s) || newerSlot()) return false
+
   const prev = read(slot)
   if (!reset && valid(prev)) write(slot + '.prev', prev)
   s.savedAt = Date.now()
@@ -196,9 +138,7 @@ export function store(s: Save, reset = false) {
   return ok
 }
 export function prefs(): Settings {
-  const primary = read(options)
-  const v =
-      primary && typeof primary === 'object' && !Array.isArray(primary) ? primary : read(options + '.prev'),
+
     out = { ...defaults }
   if (v)
     for (const [k, d] of Object.entries(defaults)) {
@@ -210,14 +150,7 @@ export function prefs(): Settings {
   out.quality = clamp(Math.round(out.quality), 0, 2)
   out.subtitleSize = clamp(Math.round(out.subtitleSize), 0, 2)
   out.fps = out.fps === 60 ? 60 : 30
-  for (const k of ['sensitivity', 'ads', 'vertical'] as const) out[k] = Math.max(1, out[k])
-  return out
-}
-export function savePrefs(s: Settings) {
-  if (!write(options, s)) return false
-  write(options + '.prev', s)
-  return true
-}
+
 export const fmtTime = (t: number) =>
   `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t) % 60).padStart(2, '0')}`
 export const hasKit = (s: Save) => s.decisions['choice.medkit'] === 'B' && !s.medUsed
@@ -254,27 +187,13 @@ export function finishObjective(s: Save, id: string, choice?: 'A' | 'B') {
     s.stock[0] += 12
   }
   s.checkpoint = { x: s.x, z: s.z }
-  s.recovery = {
-    mag: [...s.mag],
-    stock: [...s.stock],
-    gun: s.gun,
-    yaw: s.yaw,
-    pitch: s.pitch ?? 0.105,
-    smoke: s.smoke ?? 0,
-  }
+
   s.step++
   return true
 }
 
 export function restore(s: Save) {
   Object.assign(s, s.checkpoint, { hp: 100, yaw: 0 })
-  const snap = s.recovery
-  if (snap) {
-    s.mag = [...snap.mag]
-    s.stock = [...snap.stock]
-    s.gun = snap.gun
-    s.yaw = snap.yaw
-    s.pitch = snap.pitch
-    s.smoke = snap.smoke
+
   }
 }

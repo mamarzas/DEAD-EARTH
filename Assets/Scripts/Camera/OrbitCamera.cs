@@ -12,22 +12,26 @@ public sealed class OrbitCamera : MonoBehaviour
     [SerializeField] LayerMask obstructionMask = ~0;
     [SerializeField, Min(0.05f)] float obstructionRadius = 0.2f;
     [SerializeField, Min(0.05f)] float minObstructionDistance = 0.5f;
-    float yaw, pitch = 15f;
+    float yaw, pitch = 8f, aim;
 
     public void SetTarget(Transform value) => target = value;
+    public void Exclude(int layer) => obstructionMask = ~(1 << layer);
 
     void LateUpdate()
     {
-        if (!target) return;
+        if (!target || Time.timeScale == 0f) return;
         ReadLook();
         pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
 
         Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
-        Vector3 focus = target.position + offset;
-        Vector3 desired = focus - rotation * Vector3.forward * distance;
+        var input = MobileInputService.Instance;
+        aim = Mathf.MoveTowards(aim, input && input.AimHeld ? 1f : 0f, Time.deltaTime * 7f);
+        float length = Mathf.Lerp(distance, 1.85f, aim);
+        Vector3 focus = target.position + offset + rotation * Vector3.right * .59f;
+        Vector3 desired = focus - rotation * Vector3.forward * length;
         Vector3 ray = desired - focus;
         if (Physics.SphereCast(focus, obstructionRadius, ray.normalized, out RaycastHit hit,
-            distance, obstructionMask, QueryTriggerInteraction.Ignore))
+            length, obstructionMask, QueryTriggerInteraction.Ignore))
             desired = focus - rotation * Vector3.forward *
                 Mathf.Max(minObstructionDistance, hit.distance - 0.12f);
         transform.position = Vector3.Lerp(transform.position, desired,

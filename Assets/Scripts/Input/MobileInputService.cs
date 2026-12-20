@@ -23,6 +23,9 @@ namespace DeadEarth.Input
         public bool FireHeld => uiFireHeld || desktopFireHeld;
         public bool AimHeld => uiAimHeld || desktopAimHeld;
         public bool ReloadPressed { get; private set; }
+        public bool RoutedTouch { get; set; }
+        public bool Crouch { get; private set; }
+        public void ToggleCrouch() => Crouch = !Crouch;
 
         private int moveFinger = -1;
         private int lookFinger = -1;
@@ -40,6 +43,9 @@ namespace DeadEarth.Input
 
         private void Update()
         {
+            if (Time.timeScale == 0f) return;
+            var flow = DeadEarth.App.GameFlowController.Instance;
+            if (flow && flow.State != DeadEarth.App.GameFlowState.Gameplay) return;
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (!uiOwnsMove)
                 Move = Vector2.ClampMagnitude(new Vector2(UnityEngine.Input.GetAxisRaw("Horizontal"),
@@ -50,12 +56,13 @@ namespace DeadEarth.Input
             if (UnityEngine.Input.GetKeyDown(KeyCode.E)) PressInteract();
             if (UnityEngine.Input.GetKeyDown(KeyCode.Space)) PressJump();
             if (UnityEngine.Input.GetKeyDown(KeyCode.R)) PressReload();
-            if (desktopAimHeld)
+            if (UnityEngine.Input.GetKeyDown(KeyCode.C)) ToggleCrouch();
+            if (desktopAimHeld || UnityEngine.Input.GetMouseButton(2))
                 LookDelta += new Vector2(UnityEngine.Input.GetAxis("Mouse X"), UnityEngine.Input.GetAxis("Mouse Y")) * 8f;
 #else
             desktopSprintHeld = desktopFireHeld = desktopAimHeld = false;
 #endif
-            if (Application.isMobilePlatform || UnityEngine.Input.touchCount > 0) ReadTouches();
+            if (!RoutedTouch && (Application.isMobilePlatform || UnityEngine.Input.touchCount > 0)) ReadTouches();
         }
 
         private void ReadTouches()
@@ -115,10 +122,7 @@ namespace DeadEarth.Input
         public bool ConsumeJump() { bool value = JumpPressed; JumpPressed = false; return value; }
         public Vector2 ConsumeLookDelta() { Vector2 value = LookDelta; LookDelta = Vector2.zero; return value; }
 
-        private void OnApplicationFocus(bool hasFocus) { if (!hasFocus) ResetInputState(); }
-        private void OnApplicationPause(bool paused) { if (paused) ResetInputState(); }
 
-        private void ResetInputState()
         {
             Move = Vector2.zero;
             LookDelta = Vector2.zero;

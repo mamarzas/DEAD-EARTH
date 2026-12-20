@@ -408,6 +408,7 @@ a:active {
   font-family: 'Barlow', 'Vazirmatn', sans-serif;
   justify-content: space-between;
 }
+
 .menu-foot {
   bottom: max(4.3vh, env(safe-area-inset-bottom));
   font:

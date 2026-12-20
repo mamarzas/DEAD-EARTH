@@ -28,6 +28,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     private float footstepTimer;
     private Vector3 planarVelocity;
     public Vector2 MoveInput { get; private set; }
+    public event System.Action Stepped;
 
     private void Awake()
     {
@@ -37,6 +38,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f) return;
         MobileInputService mobile = MobileInputService.Instance;
         MoveInput = mobile ? mobile.Move : ReadLegacyInput();
 
@@ -48,17 +50,13 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         right.Normalize();
 
         Vector3 inputDirection = Vector3.ClampMagnitude(forward * MoveInput.y + right * MoveInput.x, 1f);
-        bool sprinting = mobile ? mobile.SprintHeld : ReadLegacySprint();
-        float stickAmount = Mathf.Clamp01(MoveInput.magnitude);
-        float speedFromStick = stickAmount <= 0.10f ? 0f :
-            Mathf.Lerp(minimumStickSpeed, 1f, Mathf.InverseLerp(0.10f, 1f, stickAmount));
-        Vector3 desiredVelocity = inputDirection * moveSpeed * speedFromStick * (sprinting ? sprintMultiplier : 1f);
+
         float rate = inputDirection.sqrMagnitude > 0.001f ? acceleration : deceleration;
         planarVelocity = Vector3.MoveTowards(planarVelocity, desiredVelocity, rate * Time.deltaTime);
 
-        if (inputDirection.sqrMagnitude > 0.001f)
+        if (aiming || inputDirection.sqrMagnitude > 0.001f)
         {
-            Quaternion wanted = Quaternion.LookRotation(inputDirection, Vector3.up);
+            Quaternion wanted = Quaternion.LookRotation(aiming ? forward : inputDirection, Vector3.up);
             transform.rotation = Quaternion.Slerp(transform.rotation, wanted,
                 1f - Mathf.Exp(-turnSpeed * Time.deltaTime));
         }
@@ -88,11 +86,12 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         if (controller.isGrounded && inputDirection.sqrMagnitude > 0.05f)
         {
             footstepTimer += Time.deltaTime;
-            if (footstepTimer >= footstepInterval)
+            if (footstepTimer >= footstepInterval * (sprinting ? .65f : 1f))
             {
                 footstepTimer = 0f;
+                Stepped?.Invoke();
                 CombatNoiseBus.Emit(transform.position,
-                    sprinting ? sprintNoiseRadius : walkingNoiseRadius, gameObject);
+                    crouch ? 2f : sprinting ? sprintNoiseRadius : walkingNoiseRadius, gameObject);
             }
         }
         else

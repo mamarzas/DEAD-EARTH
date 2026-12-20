@@ -16,9 +16,11 @@ public sealed class PlayerCheckpointController : MonoBehaviour
     private WeaponController weapon;
     private InteractionProbe interaction;
     private bool respawning;
+    private Vector3 spawn;
 
     private void Awake()
     {
+        spawn = transform.position;
         health = GetComponent<HealthComponent>();
         characterController = GetComponent<CharacterController>();
         movement = GetComponent<ThirdPersonExplorer>();
@@ -63,41 +65,13 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         respawning = true;
         yield return new WaitForSecondsRealtime(respawnDelay);
         AdventureSaveSystem save = AdventureSaveSystem.Instance;
-        if (save == null)
-        {
-            RestoreControlAfterRecoveryFailure();
-            yield break;
-        }
 
-        bool useCheckpoint = save.Current.hasCheckpoint;
-        string destinationScene = useCheckpoint ? save.Current.checkpointScene : save.Current.lastScene;
-        Vector3 destination = useCheckpoint ? save.GetCheckpointPosition() : save.GetSavedPosition();
-        bool hasDestination = useCheckpoint || save.Current.hasPlayerPosition;
-        if (!hasDestination)
-        {
-            RestoreControlAfterRecoveryFailure();
-            yield break;
-        }
 
         if (!string.IsNullOrWhiteSpace(destinationScene) &&
             destinationScene != SceneManager.GetActiveScene().name)
         {
             // Make the destination explicit so the new scene instance cannot prefer a stale resume position.
-            save.Current.playerPosition = new[] { destination.x, destination.y, destination.z };
-            save.Current.hasPlayerPosition = true;
-            save.Current.lastScene = destinationScene;
-            save.Save();
 
-            // Keep all high-level scene changes behind the app flow owner.
-            if (GameFlowController.Instance != null)
-            {
-                GameFlowController.Instance.LoadChapter(destinationScene);
-                yield break; // The replacement player instance restores itself in Start().
-            }
-
-            Debug.LogError("Cannot respawn into another scene because GameFlowController is missing.", this);
-            RestoreControlAfterRecoveryFailure();
-            yield break;
         }
 
         RestorePosition(destination);
