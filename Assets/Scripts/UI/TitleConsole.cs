@@ -165,13 +165,16 @@ namespace DeadEarth.UI
                     ()=>{audioBus.Fx("Confirm");if(canContinue)Flow.ContinueGame();else StartRunFromMenu();},true);
             }
 
-            NavAction(L("CAMPAIGN DOSSIER","پرونده مراحل"),MenuGlyphKind.Dossier,left,267,menuW,52,()=>{audioBus.Fx("Confirm");Draw("chapters");});
-            NavAction(L("WEAPON ARMORY","اسلحه‌خانه"),MenuGlyphKind.Rifle,left,328,menuW,52,()=>{audioBus.Fx("Confirm");Draw("armory");});
-            NavAction(L("SQUAD FILES","پرونده نیروها"),MenuGlyphKind.Signal,left,389,menuW,52,()=>{audioBus.Fx("Confirm");Draw("files");});
-            NavAction(L("ECHO ARCHIVE","آرشیو پژواک"),MenuGlyphKind.Dossier,left,450,menuW,52,()=>{audioBus.Fx("Confirm");Draw("archive");});
-            NavAction(L("SETTINGS","تنظیمات"),MenuGlyphKind.Settings,left,511,menuW,52,()=>{audioBus.Fx("Confirm");Draw("settings");});
-            NavAction(L("CREDITS","عوامل"),MenuGlyphKind.Dossier,left,572,menuW,52,()=>{audioBus.Fx("Confirm");Draw("credits");});
-            NavAction(L("EXIT GAME","خروج از بازی"),MenuGlyphKind.Exit,left,632,menuW,39,()=>{audioBus.Fx("Confirm");Draw("exit");});
+            if(canContinue)
+                ui.Action(L("START A NEW CAMPAIGN","شروع کمپین جدید"),left,263,menuW,32,()=>Draw("new"));
+            float row=canContinue?302:267;
+            NavAction(L("CAMPAIGN DOSSIER","پرونده مراحل"),MenuGlyphKind.Dossier,left,row,menuW,52,()=>{audioBus.Fx("Confirm");Draw("chapters");});
+            NavAction(L("WEAPON ARMORY","اسلحه‌خانه"),MenuGlyphKind.Rifle,left,row+61,menuW,52,()=>{audioBus.Fx("Confirm");Draw("armory");});
+            NavAction(L("SQUAD FILES","پرونده نیروها"),MenuGlyphKind.Signal,left,row+122,menuW,52,()=>{audioBus.Fx("Confirm");Draw("files");});
+            NavAction(L("ECHO ARCHIVE","آرشیو پژواک"),MenuGlyphKind.Dossier,left,row+183,menuW,52,()=>{audioBus.Fx("Confirm");Draw("archive");});
+            NavAction(L("SETTINGS","تنظیمات"),MenuGlyphKind.Settings,left,row+244,menuW,52,()=>{audioBus.Fx("Confirm");Draw("settings");});
+            NavAction(L("CREDITS","عوامل"),MenuGlyphKind.Dossier,left,row+305,menuW,52,()=>{audioBus.Fx("Confirm");Draw("credits");});
+            NavAction(L("EXIT GAME","خروج از بازی"),MenuGlyphKind.Exit,left,row+365,menuW,39,()=>{audioBus.Fx("Confirm");Draw("exit");});
 
             Texture2D ajax=Resources.Load<Texture2D>("Art/Dossiers/Ajax");
             ui.Fill(399,108,395,500,new Color(.015f,.035f,.052f,.58f));
