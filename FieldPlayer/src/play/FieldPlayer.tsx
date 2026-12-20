@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState, type PointerEvent as TouchEvent } from 'react'
 import {
   AudioLines,
-
   Check,
   ChevronRight,
   ChevronsRight,
   Disc3,
-
+  LifeBuoy,
+  Pause,
+  RotateCcw,
+  Shield,
+  Signal,
+} from 'lucide-react'
+import { Mission, type Action, type Signal as GameSignal } from '../game/mission'
+import { Mark } from '../menu/Mark'
 import { FieldView, type Projection } from '../game/view'
 import { sound } from '../game/audio'
 import {
@@ -104,7 +110,25 @@ function Film({
     if (line === 'loop') sound.fx('Interference')
     if (line === 'dlg.open.02') sound.fx('Crash')
     sound.speak(line)
-
+    // AudioContext time stops on focus loss. Do not let a background timer skip dialogue.
+    const endAt = sound.clock + call(line).seconds + 0.45
+    const timer = window.setInterval(() => {
+      if (sound.frozen || sound.clock < endAt) return
+      window.clearInterval(timer)
+      if (shot < seq.length - 1) cut(shot + 1)
+      else finish.current()
+    }, 65)
+    return () => {
+      window.clearInterval(timer)
+      sound.speak()
+    }
+  }, [line, img, seq, shot, kind])
+  return (
+    <section
+      className={'film ' + (img === 'Mayday' ? 'impact ' : '') + (line === 'loop' ? 'signal-break' : '')}
+    >
+      <div className="shot" key={img} style={{ backgroundImage: `url("${art(img)}")` }} />
+      {line === 'dlg.open.02' && <div className="crash-glare" />}
       <div className="shot-mask" />
       {shot === 0 && (
         <div className="film-title enter">
@@ -292,7 +316,10 @@ function Journal({
     <Frame t={t} title={t('Field journal', 'دفتر عملیات')} back={back}>
       <Tabs
         items={[
-
+          [<Mark name="Journal" />, t('Objectives', 'اهداف')],
+          [<Mark name="Echo" />, t('Evidence', 'مدارک')],
+          [<Mark name="Kit" />, t('Inventory', 'تجهیزات')],
+          [<Mark name="Radio" />, t('Radio', 'رادیو')],
         ]}
         tab={tab}
         select={set}
@@ -339,13 +366,13 @@ function Journal({
               </p>
             ) : (
               <p className="mission-line">
-
+                <Mark name="Radio" />
                 {t('Field radio', 'رادیوی صحرایی')}
               </p>
             )}
             {s.step > 1 && (
               <p className="mission-line">
-
+                <Mark name="Medic" />
                 {t('Trauma kit', 'کیت درمان')} / {s.step <= 3 || hasKit(s) ? 1 : 0}
               </p>
             )}
@@ -372,7 +399,8 @@ function Journal({
                   key={gun}
                   className="setting-row"
                   onClick={() => {
-
+                    m.equipFromInventory(i)
+                    back()
                   }}
                 >
                   <img className="gun-icon" alt="" src={asset(`Art/Portraits/${i ? 'AR4' : 'K9'}.png`)} />
@@ -384,7 +412,7 @@ function Journal({
               ))}
             {s.step >= 5 && (
               <p className="mission-line">
-
+                <Mark name="Chapters" />
                 {t('River route map', 'نقشه مسیر رودخانه')}
               </p>
             )}
@@ -457,7 +485,9 @@ export function FieldPlayer({ save, intro, prefs, change, leave }: Props) {
     sound.speak()
     setPanel(next)
     if (next === 'play') {
-
+      radio.current.id = ''
+      radio.current.until = 0
+      showLine('')
       score()
     } else if (next === 'pause' || next === 'journal' || next === 'gear') {
       sound.score('Suspense')
@@ -585,7 +615,7 @@ export function FieldPlayer({ save, intro, prefs, change, leave }: Props) {
         target = 1000 / m.prefs.fps
       if (elapsed > target - 0.6) {
         last = ms - Math.max(0, elapsed - target * 2 < 0 ? elapsed - target : 0)
-
+        const dt = Math.min(0.25, elapsed * 0.001)
         if (active.current === 'play') {
           if (lastHud) view.adapt(elapsed)
           const count = Math.ceil(dt * 60)
@@ -603,7 +633,7 @@ export function FieldPlayer({ save, intro, prefs, change, leave }: Props) {
                 showLine(next)
                 if (next) {
                   if (!save.seen.includes(next)) save.seen.push(next)
-
+                  m.commit()
                   sound.fx('Radio', 0.49)
                   sound.speak(next)
                   current.until = save.time + call(next).seconds + 0.34
@@ -694,7 +724,7 @@ export function FieldPlayer({ save, intro, prefs, change, leave }: Props) {
     if (drag.current || m.paused) return
     e.currentTarget.setPointerCapture(e.pointerId)
     const mouse = e.pointerType === 'mouse'
-
+    m.cameraDrag.begin()
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, distance: 0, button: e.button, mouse }
     if (mouse && e.button === 2) m.input.aim = true
     if (mouse && e.button === 0 && m.aim) {
@@ -705,7 +735,8 @@ export function FieldPlayer({ save, intro, prefs, change, leave }: Props) {
   function move(e: TouchEvent) {
     const d = drag.current
     if (!d) {
-
+      if (m.aimToggle && e.pointerType === 'mouse' && !m.paused)
+        m.cameraDrag.sample(e.movementX, e.movementY, false, innerHeight, prefs, true)
       return
     }
     if (d.id !== e.pointerId) return
@@ -714,12 +745,15 @@ export function FieldPlayer({ save, intro, prefs, change, leave }: Props) {
     d.x = e.clientX
     d.y = e.clientY
     d.distance += Math.abs(x) + Math.abs(y)
-
+    m.cameraDrag.sample(x, y, !d.mouse, Math.min(innerWidth, innerHeight), prefs, m.aim)
     if (d.mouse && e.buttons === 3 && !m.input.fire) {
       m.perform('fire')
       m.input.fire = true
     }
-
+    if (d.mouse) {
+      m.input.aim = !!(e.buttons & 2)
+      if (!(e.buttons & 1)) m.input.fire = false
+    }
   }
   function release(e: TouchEvent) {
     const d = drag.current
@@ -791,7 +825,7 @@ export function FieldPlayer({ save, intro, prefs, change, leave }: Props) {
           </p>
           <div className="pause-nav">
             <button className="solid" onClick={back}>
-
+              <Mark name="Resume" />
               {t('Resume', 'ادامه')}
             </button>
             <button onClick={() => open('journal')}>{t('Mission journal', 'دفتر مأموریت')}</button>

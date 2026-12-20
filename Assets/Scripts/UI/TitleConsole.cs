@@ -2,6 +2,7 @@ using UnityEngine;
 using DeadEarth.App;
 using DeadEarth.World;
 using DeadEarth.Story;
+using DeadEarth.Online;
 using static DeadEarth.UI.FieldUI;
 
 namespace DeadEarth.UI
@@ -38,7 +39,7 @@ namespace DeadEarth.UI
         {
             section=page; ui.Clear();audioBus.Stop();audioBus.UpdateVolume();audioBus.Score("Menu","Coast");
             Flow.GoTo(page=="settings"?GameFlowState.Settings:GameFlowState.MainMenu);
-            ui.Cover(keyArt);
+            ui.Cover(page=="online"?Resources.Load<Texture2D>("Art/Blackout"):keyArt);
             if (page=="settings") { ui.Settings(()=>Draw("settings"),()=>Draw("home"));return; }
             float x=ui.Width*.073f;
             void Entry(string title,float y,System.Action action,bool hot=false) => ui.Action(title,x,y,337,52,()=>{audioBus.Fx("Confirm");action();},hot);
@@ -46,20 +47,39 @@ namespace DeadEarth.UI
             void StartRun(){if (Save.CanContinue)New();else Flow.StartNewGame();}
             if (page=="home")
             {
-                ui.Action("//  AJAX",x,32,162,51,()=>Draw("files"));
-                ui.ImageAt(wordmark,x,116,525,100);
-                float y=262;
+                ui.MenuEntry("AJAX","Credits",x,17,184,55,()=>Draw("files"),false);
+                ui.ImageAt(wordmark,x,95,526,100);
+                ui.Label(L("///   CHAPTER 01     /     THE QUIET LANDING","فصل اول   /   فرود خاموش"),x,202,614,37,24).color=Ember;
+                float y=252;
+                void Item(string title,string icon, System.Action open)
+                {
+                    ui.MenuEntry(title,icon,x,y,401,53,()=>{audioBus.Fx("Confirm");open();},y==252);
+                    y+=56;
+                }
                 if (Save.CanContinue && Save.Current.campaignChapter==1)
                 {
-                    Entry(L("CONTINUE","ادامه"),y,Flow.ContinueGame,true); y+=58;
+                    Item(L("CONTINUE","ادامه"),"Resume",Flow.ContinueGame);
                 }
-                if (!Save.NewerSavePresent) Entry(L("NEW GAME","بازی جدید"),y,StartRun,y==262);
-                else ui.Label(L("Save requires a newer build.","نسخه جدیدتری لازم است."),x,y,540,48);
-                Entry(L("CHAPTER SELECT","انتخاب فصل"),y+58,()=>Draw("chapters"));
-                Entry(L("ECHO ARCHIVE","آرشیو پژواک"),y+116,()=>Draw("archive"));
-                Entry(L("SETTINGS","تنظیمات"),y+174,()=>Draw("settings"));
-                Entry(L("CREDITS","عوامل"),y+232,()=>Draw("credits"));
-                Entry(L("EXIT GAME","خروج"),y+290,()=>Draw("exit"));
+                if (!Save.NewerSavePresent) Item(L("NEW GAME","بازی جدید"),"Start",StartRun);
+                else {ui.Label(L("Save requires a newer build.","نسخه جدیدتری لازم است."),x,y,540,48);y+=56;}
+                Item(L("CHAPTER SELECT","انتخاب فصل"),"Chapters",()=>Draw("chapters"));
+                Item(L(Availability.Entry,"چندنفره آنلاین"),"Online",()=>Draw("online"));
+                Item(L("ECHO ARCHIVE","آرشیو پژواک"),"Echo",()=>Draw("archive"));
+                Item(L("SETTINGS","تنظیمات"),"Settings",()=>Draw("settings"));
+                Item(L("CREDITS","عوامل"),"Credits",()=>Draw("credits"));
+                Item(L("EXIT GAME","خروج"),"Exit",()=>Draw("exit"));
+                ui.Label(L("OFFLINE   /   0.2.0","آفلاین   /   ۰.۲.۰"),ui.Width-257,ui.Height-68,215,55,22,true);
+                return;
+            }
+            if(page=="online")
+            {
+                audioBus.Score("Suspense","Static");
+                ui.Fill(0,0,ui.Width*.52f,ui.Height,new Color(.02f,.05f,.07f,.47f));
+                Entry(L("MAIN MENU","منوی اصلی"),61,()=>Draw("home"));
+                ui.Mark("Online",x,215,42,Ember);
+                ui.Label(L(Availability.Status,"به زودی"),x+60,206,465,60,32).color=Ember;
+                ui.Label(L(Availability.Entry,"چندنفره آنلاین"),x,273,550,101,61);
+                ui.Label(L(Availability.Detail,"بازی آنلاین در این نسخه در دسترس نیست. بخش داستانی به حساب یا اینترنت نیاز ندارد."),x,384,542,155,29);
                 return;
             }
             ui.Fill(0,0,ui.Width,ui.Height,Night);

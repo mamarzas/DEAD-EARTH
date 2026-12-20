@@ -35,6 +35,10 @@ namespace DeadEarth.World
     public sealed class FieldAudio
     {
         readonly AudioSource music,weather,calls,effects;
+        readonly AudioSource[] movement=new AudioSource[6];
+        readonly Dictionary<string,int> lastTake=new Dictionary<string,int>();
+        readonly Dictionary<string,string[]> banks=new Dictionary<string,string[]>();
+        int footVoice;
         readonly Dictionary<string,AudioClip> cache=new Dictionary<string,AudioClip>();
         readonly RadioBook book;
         public string Caption { get; private set; }
@@ -48,14 +52,21 @@ namespace DeadEarth.World
             music=root.AddComponent<AudioSource>(); weather=root.AddComponent<AudioSource>();
             calls=root.AddComponent<AudioSource>(); effects=root.AddComponent<AudioSource>();
             music.loop=weather.loop=true;
+            for(int i=0;i<movement.Length;i++)movement[i]=root.AddComponent<AudioSource>();
+            foreach(var key in new[]{"Dune","Wash","Brush","Shale","Plank","Harness","Brass"})
+            {
+                banks[key]=new[]{key+"1",key+"2",key+"3",key+"4"};
+                lastTake[key]=-1;
+            }
             UpdateVolume();
         }
 
         public void UpdateVolume()
         {
             var cfg=GameSettings.Current;
-            music.volume=cfg.musicVolume*.65f;weather.volume=cfg.effectsVolume*.5f;
-            calls.volume=1;effects.volume=cfg.effectsVolume;
+            music.volume=cfg.musicVolume*.65f;weather.volume=cfg.ambientVolume*.58f;
+            calls.volume=cfg.voiceVolume;effects.volume=cfg.effectsVolume;
+            foreach(var source in movement)source.volume=cfg.effectsVolume;
         }
         AudioClip Load(string path)
         {
@@ -63,6 +74,31 @@ namespace DeadEarth.World
             return clip;
         }
         public void Fx(string name) => effects.PlayOneShot(Load("SFX/"+name));
+        public static string Ground(Vector3 p)
+        {
+            if(p.z<1.6f||(p.z<51&&p.x< -6.1f)||p.z>273)return "Wash";
+            if(p.z>209&&p.z<239)return "Shale";
+            if((p.z>70&&p.z<82&&Mathf.Abs(p.x-3)<2.4f)||(p.z>159&&p.z<171&&Mathf.Abs(p.x-8)<2.4f))return "Plank";
+            return p.z<59?"Dune":"Brush";
+        }
+        void Variant(string group,float gain,float side)
+        {
+            int last=lastTake[group];
+            int take=UnityEngine.Random.Range(0,last<0?4:3);
+            if(last>=0&&take>=last)take++;
+            lastTake[group]=take;
+            var speaker=movement[footVoice++%movement.Length];
+            speaker.pitch=UnityEngine.Random.Range(.942f,1.058f);
+            speaker.panStereo=Mathf.Clamp(side,-1,1);
+            speaker.PlayOneShot(Load("SFX/"+banks[group][take]),gain*UnityEngine.Random.Range(.87f,1f));
+        }
+        public void Case()=>Variant("Brass",.16f,.45f);
+        public void Footfall(Vector3 point,float speed,bool quiet,float side,bool enemy=false)
+        {
+            float gain=quiet?.27f:speed>4.6f?.8f:speed>2.35f?.63f:.49f;
+            Variant(Ground(point),enemy?.19f:gain,side);
+            if(!enemy && !quiet && speed>2.35f && side>0)Variant("Harness",gain*.32f,-side);
+        }
         public void Score(string name,string ambience)
         {
             if (!music.clip || music.clip.name!=name) { music.clip=Load("Music/"+name);music.Play(); }

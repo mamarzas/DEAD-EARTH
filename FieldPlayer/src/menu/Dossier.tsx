@@ -95,7 +95,40 @@ const cast = [
     'مدیر پژوهش‌های شبکه جزیره است. در گزارش رسمی عملیات نامی از او نیست.',
   ],
 ]
-
+const poses = [
+  'Idle',
+  'Walk',
+  'Run',
+  'Aim',
+  'Reload',
+  'Low',
+  'Radio',
+  'Look',
+  'Jog',
+  'Jump',
+  'Land',
+  'Fire',
+  'Swap',
+  'Stalk',
+  'Use',
+]
+const faPoses = [
+  'ایستادن',
+  'راه رفتن',
+  'دویدن',
+  'هدف',
+  'خشاب‌گذاری',
+  'نشستن',
+  'بی‌سیم',
+  'نگاه',
+  'دویدن آرام',
+  'پرش',
+  'فرود',
+  'شلیک',
+  'تعویض',
+  'حرکت خمیده',
+  'تعامل',
+]
 
 export function Dossier({ t, back, prefs }: { t: TextFn; back: () => void; prefs: Settings }) {
   const [index, set] = useState(0),

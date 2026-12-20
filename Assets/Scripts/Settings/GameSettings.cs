@@ -8,7 +8,13 @@ namespace DeadEarth.Settings
         public float masterVolume = 1f;
         public float musicVolume = 0.8f;
         public float effectsVolume = 1f;
+        public float ambientVolume = .68f;
+        public float voiceVolume = .94f;
         public float lookSensitivity = 1f;
+        public float adsSensitivity = .72f;
+        public float verticalSensitivity = .74f;
+        public float smoothing = .38f;
+        public int subtitleSize = 1;
         public bool invertLookY;
         public bool subtitles = true;
         public int qualityLevel = 1;
@@ -25,27 +31,37 @@ namespace DeadEarth.Settings
 
         public static void Load()
         {
-            string json = PlayerPrefs.GetString(Key, string.Empty);
+            Current = new GameSettingsData();
+            if(!TryOverlay(PlayerPrefs.GetString(Key, string.Empty)))
+            {
+                Current=new GameSettingsData();
+                TryOverlay(PlayerPrefs.GetString(Key+"_backup",string.Empty));
+            }
+            Apply();
+        }
+
+        private static bool TryOverlay(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json)) return false;
             try
             {
-                Current = string.IsNullOrWhiteSpace(json)
-                    ? new GameSettingsData()
-                    : JsonUtility.FromJson<GameSettingsData>(json) ?? new GameSettingsData();
+                JsonUtility.FromJsonOverwrite(json,Current);
+                return true;
             }
             catch (System.Exception exception)
             {
                 Debug.LogWarning("Saved settings were invalid; defaults have been restored. " + exception.Message);
                 Current = new GameSettingsData();
+                return false;
             }
-
-            Sanitize();
-            Apply();
         }
 
         public static void Save()
         {
             Sanitize();
-            PlayerPrefs.SetString(Key, JsonUtility.ToJson(Current));
+            string json=JsonUtility.ToJson(Current);
+            PlayerPrefs.SetString(Key,json);
+            PlayerPrefs.SetString(Key+"_backup",json);
             PlayerPrefs.Save();
             Apply();
         }
@@ -54,7 +70,7 @@ namespace DeadEarth.Settings
         {
             Sanitize();
             AudioListener.volume = Current.masterVolume;
-            if (QualitySettings.names.Length > 0)
+            if (QualitySettings.names.Length > 0 && QualitySettings.GetQualityLevel()!=Current.qualityLevel)
                 QualitySettings.SetQualityLevel(Current.qualityLevel, true);
             Application.targetFrameRate = Current.targetFrameRate;
         }
@@ -66,14 +82,17 @@ namespace DeadEarth.Settings
             Current.masterVolume = ClampFinite(Current.masterVolume, 1f, 0f, 1f);
             Current.musicVolume = ClampFinite(Current.musicVolume, 0.8f, 0f, 1f);
             Current.effectsVolume = ClampFinite(Current.effectsVolume, 1f, 0f, 1f);
+            Current.ambientVolume = ClampFinite(Current.ambientVolume,.68f,0,1);
+            Current.voiceVolume = ClampFinite(Current.voiceVolume,.94f,0,1);
             Current.lookSensitivity = ClampFinite(Current.lookSensitivity, 1f, 0.2f, 3f);
+            Current.adsSensitivity = ClampFinite(Current.adsSensitivity,.72f,.15f,2.5f);
+            Current.verticalSensitivity = ClampFinite(Current.verticalSensitivity,.74f,.2f,1.4f);
+            Current.smoothing = ClampFinite(Current.smoothing,.38f,0,1);
+            Current.subtitleSize = Mathf.Clamp(Current.subtitleSize,0,2);
             Current.qualityLevel = Mathf.Clamp(Current.qualityLevel, 0,
-                Mathf.Max(0, QualitySettings.names.Length - 1));
-            Current.targetFrameRate = Current.targetFrameRate == 30 ? 30 : 60;
-            if (string.IsNullOrWhiteSpace(Current.language))
-                Current.language = "fa";
-            else
-                Current.language = Current.language.Trim();
+                Mathf.Clamp(QualitySettings.names.Length - 1,0,2));
+            Current.targetFrameRate = Current.targetFrameRate == 60 ? 60 : 30;
+            Current.language = Current.language?.Trim()=="fa" ? "fa":"en";
         }
 
         private static float ClampFinite(float value, float fallback, float minimum, float maximum)
