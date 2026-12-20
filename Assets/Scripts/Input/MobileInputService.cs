@@ -39,6 +39,7 @@ namespace DeadEarth.Input
         private bool hasApplicationFocus = true;
         private bool applicationPaused;
         private bool componentDisabled;
+        private float nextHapticTime;
         private bool InputSuspended => !hasApplicationFocus || applicationPaused || componentDisabled;
 
         private void Awake()
@@ -125,7 +126,7 @@ namespace DeadEarth.Input
                     else if (!uiOwnsMove)
                     {
                         Vector2 raw = (touch.position - moveOrigin) / Mathf.Max(30f, stickRadius);
-                        Move = Vector2.ClampMagnitude(raw, 1f);
+                        Move = Vector2.ClampMagnitude(raw * CurrentJoystickScale(), 1f);
                         if (Move.magnitude < CurrentDeadZone()) Move = Vector2.zero;
                     }
                 }
@@ -144,6 +145,12 @@ namespace DeadEarth.Input
         {
             GameSettingsService service = GameSettingsService.Instance;
             return service ? service.Current.joystickDeadZone : moveDeadZone;
+        }
+
+        private float CurrentJoystickScale()
+        {
+            GameSettingsService service = GameSettingsService.Instance;
+            return service ? service.Current.joystickScale : 1f;
         }
 
         private bool IsMoveZone(Vector2 position)
@@ -169,7 +176,7 @@ namespace DeadEarth.Input
         {
             if (InputSuspended) return;
             uiOwnsMove = true;
-            Move = Vector2.ClampMagnitude(value, 1f);
+            Move = Vector2.ClampMagnitude(value * CurrentJoystickScale(), 1f);
             if (Move.magnitude < CurrentDeadZone()) Move = Vector2.zero;
         }
 
@@ -196,6 +203,16 @@ namespace DeadEarth.Input
         public void SetSprint(bool held) => uiSprintHeld = !InputSuspended && held;
         public void SetFire(bool held) => uiFireHeld = !InputSuspended && held;
         public void SetAim(bool held) => uiAimHeld = !InputSuspended && held;
+
+        public void HapticPulse()
+        {
+            GameSettingsService service = GameSettingsService.Instance;
+            if (!Application.isMobilePlatform || !service ||
+                !service.Current.vibrationEnabled || Time.unscaledTime < nextHapticTime)
+                return;
+            nextHapticTime = Time.unscaledTime + 0.25f;
+            Handheld.Vibrate();
+        }
 
         public void SetJump(bool held)
         {

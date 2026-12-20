@@ -44,6 +44,13 @@ def main():
         if not condition:
             errors.append(message)
 
+    require("HapticPulse()" in read_text("Assets/Scripts/Input/MobileInputService.cs") and
+            "CurrentJoystickScale()" in read_text("Assets/Scripts/Input/MobileInputService.cs"),
+            "Joystick scale and opt-in mobile haptics must be connected to runtime input.")
+    require("AddShake(float strength)" in read_text("Assets/Scripts/Camera/OrbitCamera.cs") and
+            "ApplyDifficulty()" in read_text("Assets/Scripts/Combat/EnemyCombatBrain.cs"),
+            "Camera motion settings and difficulty must affect gameplay systems.")
+
     settings_facade = read_text("Assets/Scripts/Settings/GameSettings.cs")
     settings_service = read_text("Assets/Scripts/Settings/GameSettingsService.cs")
     require("GameSettingsService.Instance.Current" in settings_facade and

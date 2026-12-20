@@ -13,6 +13,7 @@ public sealed class OrbitCamera : MonoBehaviour
     [SerializeField, Min(0.05f)] float obstructionRadius = 0.2f;
     [SerializeField, Min(0.05f)] float minObstructionDistance = 0.5f;
     float yaw, pitch = 8f, aim;
+    float shakeAmplitude, shakeRemaining;
 
     public void SetTarget(Transform value) => target = value;
     public void Exclude(int layer) => obstructionMask = ~(1 << layer);
@@ -34,9 +35,26 @@ public sealed class OrbitCamera : MonoBehaviour
             length, obstructionMask, QueryTriggerInteraction.Ignore))
             desired = focus - rotation * Vector3.forward *
                 Mathf.Max(minObstructionDistance, hit.distance - 0.12f);
-        transform.position = Vector3.Lerp(transform.position, desired,
+        Vector3 smoothedPosition = Vector3.Lerp(transform.position, desired,
             1f - Mathf.Exp(-14f * Time.deltaTime));
+        if (shakeRemaining > 0f)
+        {
+            shakeRemaining = Mathf.Max(0f, shakeRemaining - Time.unscaledDeltaTime);
+            if (!GameSettings.Current.reducedMotion && shakeAmplitude > 0f)
+                smoothedPosition += UnityEngine.Random.insideUnitSphere * shakeAmplitude;
+            shakeAmplitude = Mathf.MoveTowards(shakeAmplitude, 0f, Time.unscaledDeltaTime * 2f);
+        }
+        transform.position = smoothedPosition;
         transform.rotation = rotation;
+    }
+
+    public void AddShake(float strength)
+    {
+        GameSettingsData settings = GameSettings.Current;
+        if (settings == null || settings.reducedMotion) return;
+        float amount = Mathf.Clamp01(strength) * Mathf.Clamp01(settings.cameraShake);
+        shakeAmplitude = Mathf.Max(shakeAmplitude, amount);
+        shakeRemaining = Mathf.Max(shakeRemaining, 0.075f);
     }
 
     void ReadLook()

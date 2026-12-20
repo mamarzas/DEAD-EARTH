@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.AI;
 using DeadEarth.Characters;
+using DeadEarth.Settings;
 
 namespace DeadEarth.Combat
 {
@@ -69,6 +70,7 @@ namespace DeadEarth.Combat
         {
             agent = GetComponent<NavMeshAgent>();
             health = GetComponent<HealthComponent>();
+            ApplyDifficulty();
             if (health)
             {
                 health.SetMaximumHealth(health.MaximumHealth * Mathf.Max(1f, healthMultiplier));
@@ -79,6 +81,32 @@ namespace DeadEarth.Combat
             state = BrainState.Patrol;
             if (tracer) tracer.enabled = false;
             if (patrolPoints != null && patrolPoints.Length > 0) SetPatrolDestination();
+        }
+
+        private void ApplyDifficulty()
+        {
+            GameSettingsService service = GameSettingsService.Instance;
+            if (!service) return;
+
+            switch (service.Current.difficulty)
+            {
+                case GameDifficulty.Story:
+                    sightRange *= 0.82f;
+                    fieldOfView = Mathf.Max(10f, fieldOfView - 10f);
+                    memorySeconds *= 0.8f;
+                    attackInterval *= 1.25f;
+                    damage *= 0.75f;
+                    healthMultiplier *= 0.9f;
+                    break;
+                case GameDifficulty.Tactical:
+                    sightRange *= 1.12f;
+                    fieldOfView = Mathf.Min(180f, fieldOfView + 8f);
+                    memorySeconds *= 1.25f;
+                    attackInterval *= 0.88f;
+                    damage *= 1.2f;
+                    healthMultiplier *= 1.15f;
+                    break;
+            }
         }
 
         private void Update()

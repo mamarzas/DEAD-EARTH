@@ -210,12 +210,16 @@ namespace DeadEarth.Combat
                 endPoint = hit.point;
                 IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
                 if (damageable != null && damageable.IsAlive)
+                {
                     damageable.ApplyDamage(new DamageInfo(weapon.Damage, hit.point, direction, gameObject));
+                    MobileInputService.Instance?.HapticPulse();
+                }
                 HitConfirmed?.Invoke(hit);
                 SpawnImpact(hit);
             }
 
             ShowTracer(endPoint);
+            if (aimCamera) aimCamera.GetComponent<OrbitCamera>()?.AddShake(weapon.Recoil * 0.04f);
             if (muzzleFlash) muzzleFlash.Play();
             if (shotAudio) shotAudio.Play();
             ApplyRecoil();

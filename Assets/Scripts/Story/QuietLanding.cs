@@ -172,7 +172,7 @@ namespace DeadEarth.Story
                 if(key=="loop")audioBus.Fx("Interference");
                 if(key=="dlg.open.02")audioBus.Fx("Crash");
                 audioBus.Say(key);
-                if(GameSettings.Current.subtitles)ui.Label(audioBus.Caption,102,ui.Height-77,ui.Width-204,74,29,true);
+                if(GameSettings.Current.subtitlesEnabled)ui.Label(audioBus.Caption,102,ui.Height-77,ui.Width-204,74,29+GameSettings.Current.subtitleSize*4,true);
                 yield return new WaitForSecondsRealtime(Mathf.Max(1,audioBus.VoiceEnd-Time.unscaledTime));
             }
             sequence=null;afterFilm();
@@ -268,8 +268,8 @@ namespace DeadEarth.Story
                 pos.z>209&&pos.z<239?"Cave":pos.z<60?"Coast":"Jungle");
             alert.text=spotted?Format(L("CONTACT","شناسایی شدید")):"";
             if(Time.unscaledTime>=audioBus.VoiceEnd&&calls.Count>0){audioBus.Fx("Radio");audioBus.Say(calls.Dequeue());}
-            string tutorial=Target.id=="shore.radio"?L("Move with stick or WASD. Drag to look. E: interact.","با دسته حرکت کنید و برای چرخش تصویر را بکشید."):"";
-            subtitle.text=Format(Time.unscaledTime<audioBus.VoiceEnd&&GameSettings.Current.subtitles?audioBus.Caption:tutorial);
+            string tutorial=GameSettings.Current.tutorialHints && Target.id=="shore.radio"?L("Move with stick or WASD. Drag to look. E: interact.","با دسته حرکت کنید و برای چرخش تصویر را بکشید."):"";
+            subtitle.text=Format(Time.unscaledTime<audioBus.VoiceEnd&&GameSettings.Current.subtitlesEnabled?audioBus.Caption:tutorial);
             if(lastVoice!=audioBus.Cue)
             {
                 lastVoice=audioBus.Cue;
