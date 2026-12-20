@@ -43,7 +43,7 @@ This record describes source-level implementation in the canonical root Unity pr
 - `LandingIsland` groups 1,703 props into 24m sectors and instantiates only nearby visual props.
 - `FieldModels` pools prop instances with a per-model cap; collision/navmesh sources remain available for the full map.
 - NavMesh data is built asynchronously and activated before enemies/agents are spawned.
-- The custom vertex-colour field shader now reuses URP shadow/depth passes. This improves pipeline participation but still needs Editor visual inspection.
+- The custom vertex-colour field shader now provides explicit SRP-Batcher-compatible URP shadow/depth passes. This improves pipeline participation but still needs Editor visual inspection.
 - This reduces eager active render objects and startup blocking, but memory/frame-time/thermal impact has not been measured on Android hardware.
 
 ## Settings and UI

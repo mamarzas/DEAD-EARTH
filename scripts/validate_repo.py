@@ -64,11 +64,10 @@ def main():
             "UI scale and subtitle-size accessibility options must affect rendered UI.")
 
     field_shader = read_text("Assets/Resources/Field.shader")
-    for pass_name in ("Universal Render Pipeline/Lit/ShadowCaster",
-                      "Universal Render Pipeline/Lit/DepthOnly",
-                      "Universal Render Pipeline/Lit/DepthNormals"):
-        require(f'UsePass "{pass_name}"' in field_shader,
-                f"Field shader must reuse URP depth/shadow pass: {pass_name}")
+    require('Name "ShadowCaster"' in field_shader and 'Name "DepthOnly"' in field_shader,
+            "Field shader must provide explicit URP shadow-caster and depth-only passes.")
+    require("CBUFFER_START(UnityPerMaterial)" in field_shader and "UsePass " not in field_shader,
+            "Field shader passes must share an SRP-Batcher-compatible material buffer.")
 
     settings_facade = read_text("Assets/Scripts/Settings/GameSettings.cs")
     settings_service = read_text("Assets/Scripts/Settings/GameSettingsService.cs")

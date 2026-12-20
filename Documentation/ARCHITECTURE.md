@@ -13,7 +13,7 @@
 - **AI:** `EnemyCombatBrain` uses Patrol, Investigate, Search, Engage and Dead states, NavMesh guards, line-of-sight checks and bounded local search.
 - **Story:** `CampaignContent` contains the authored 5-chapter/15-mission catalog, choices and dialogue beats. `CampaignDirector` owns idempotent progress and consequences.
 - **Chapter 01 world:** `LandingIsland` reads `Landing.json`, creates collision/navmesh sources, builds NavMesh asynchronously, and streams visual props by 24m sectors using bounded per-model pooling.
-- **Models/rendering:** `FieldModels` parses the repository's GLB-derived `.bytes` TextAssets and caches templates/meshes. The vertex-colour field shader reuses URP shadow-caster, depth-only and depth-normal passes. Existing `.meta` GUIDs remain authoritative.
+- **Models/rendering:** `FieldModels` parses the repository's GLB-derived `.bytes` TextAssets and caches templates/meshes. The vertex-colour field shader provides explicit SRP-Batcher-compatible URP shadow-caster and depth-only passes. Existing `.meta` GUIDs remain authoritative.
 - **Audio/UI:** `FieldAudio` reacts to settings changes; `FieldUI` and `FieldPad` generate responsive UI at runtime.
 - **Save:** `AdventureSaveSystem` stores versioned JSON with validation and backup recovery. Checkpoint and resume positions are distinct.
 
