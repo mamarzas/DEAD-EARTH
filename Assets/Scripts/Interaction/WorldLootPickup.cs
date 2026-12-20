@@ -21,6 +21,7 @@ public sealed class WorldLootPickup : MonoBehaviour, IInteractable, IActorEmbodi
     public ActorAction EmbodiedAction => ActorAction.Pickup;
     public float EmbodiedDuration => 0.62f;
     public bool EmbodiedCueValid => collectedThisInteraction;
+    public Transform EmbodiedFocusTarget => transform;
 
     public void Configure(string stablePickupId, string inventoryItemId,
         string englishName, string persianName, int amount = 1)
