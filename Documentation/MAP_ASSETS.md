@@ -32,4 +32,4 @@ The imported pack does not include photorealistic 2K/4K surface maps. Future mat
 
 ## Verification status
 
-A PlayMode integration assertion checks that all layout placements load and each rendered mesh receives a collider. Unity Editor import, PlayMode execution, Android IL2CPP build, physical-device performance, visual QA and NavMesh traversal still require a configured Unity 6.0.7f1 environment and must not be treated as already passed.
+A PlayMode integration assertion checks that all layout placements load and each rendered mesh receives a collider. Unity Editor import, PlayMode execution, Android IL2CPP build, physical-device performance, visual QA and NavMesh traversal still require a configured Unity Editor 6000.7.1f1 environment and must not be treated as already passed.
