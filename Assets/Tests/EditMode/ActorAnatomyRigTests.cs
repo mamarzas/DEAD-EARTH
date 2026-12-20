@@ -40,6 +40,8 @@ namespace DeadEarth.Tests
             Add("RightFoot", "RightLeg");
             Add("LeftIndexProximal", "LeftHand");
             Add("RightThumbDistal", "RightHand");
+            Add("mixamorig:LeftHandIndex1", "LeftHand");
+            Add("mixamorig:RightHandThumb3", "RightHand");
 
             ActorAnatomyRig rig = ActorAnatomyRig.Build(root.transform);
 
@@ -48,7 +50,7 @@ namespace DeadEarth.Tests
             Assert.IsNotNull(rig.Get(ActorBone.LeftLowerArm));
             Assert.IsNotNull(rig.Get(ActorBone.RightFoot));
             Assert.AreEqual(1f, rig.Completeness, 0.0001f);
-            Assert.AreEqual(2, rig.FingerBones.Count);
+            Assert.AreEqual(4, rig.FingerBones.Count);
         }
 
         [Test]
