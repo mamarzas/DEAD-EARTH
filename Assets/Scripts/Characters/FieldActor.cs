@@ -12,6 +12,7 @@ namespace DeadEarth.Characters
     public sealed class FieldActor : MonoBehaviour
     {
         [SerializeField] string modelName;
+        [SerializeField] ActorSpecies actorSpecies = ActorSpecies.Auto;
         [SerializeField] WeaponDefinition rifle,sidearm;
         public HealthComponent Health {get;private set;}
         public WeaponController Weapon {get;private set;}
@@ -60,7 +61,7 @@ namespace DeadEarth.Characters
             Health=gameObject.AddComponent<HealthComponent>();
             embodiment=GetComponent<ActorEmbodiment>();
             if(!embodiment) embodiment=gameObject.AddComponent<ActorEmbodiment>();
-            embodiment.Bind(rig.transform,null,null,null,Health,modelName);
+            embodiment.Bind(rig.transform,null,null,null,Health,modelName,actorSpecies);
             Health.Damaged+=(_,__,damage)=>{
                 float duration = enemyHitZone ? enemyHitZone.LastHitRegion switch {
                     EnemyHitRegion.Head => .38f, EnemyHitRegion.Leg => .31f, EnemyHitRegion.Arm => .27f, _ => .22f
@@ -108,7 +109,7 @@ namespace DeadEarth.Characters
             handgun=models.Spawn(VisualName(sidearm),mount);ApplyVisualCalibration(handgun,sidearm);handgun.SetActive(false);
             body=gameObject.AddComponent<CharacterController>();body.radius=.32f;body.height=1.87f;body.center=Vector3.up*.94f;
             movement=gameObject.AddComponent<ThirdPersonExplorer>();movement.SetCamera(camera.transform);
-            embodiment.Bind(rig.transform,body,null,movement,Health,modelName);
+            embodiment.Bind(rig.transform,body,null,movement,Health,modelName,actorSpecies);
             embodiment.SetLookTarget(view.transform);
             movement.Stepped+=()=>{
                 footstepPan=-footstepPan;
@@ -274,7 +275,7 @@ namespace DeadEarth.Characters
             var posts=new[]{ Point(setup.Location), Point(new Vector3(setup.x2,0,setup.z2)) };
             transform.position=posts[0].position;
             agent=gameObject.AddComponent<NavMeshAgent>();agent.speed=1.63f;agent.stoppingDistance=.45f;agent.radius=.35f;
-            embodiment.Bind(rig.transform,null,agent,null,Health,modelName);
+            embodiment.Bind(rig.transform,null,agent,null,Health,modelName,actorSpecies);
             embodiment.SetLookTarget(target);
             Brain=gameObject.AddComponent<EnemyCombatBrain>();
             var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
