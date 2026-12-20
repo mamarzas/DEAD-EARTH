@@ -12,12 +12,20 @@ namespace DeadEarth.Characters
     public sealed class FieldActor : MonoBehaviour
     {
         [SerializeField] string modelName;
+        [SerializeField] ActorSpecies actorSpecies = ActorSpecies.Auto;
         [SerializeField] WeaponDefinition rifle,sidearm;
         public HealthComponent Health {get;private set;}
         public WeaponController Weapon {get;private set;}
         public EnemyCombatBrain Brain {get;private set;}
         public InteractionProbe Probe {get;private set;}
         public InventoryService Inventory { get; private set; }
+        public ActorEmbodiment Embodiment => embodiment;
+
+        public void TriggerBodyAction(ActorAction action, float duration)
+        {
+            if (embodiment)
+                embodiment.TriggerAction(action, duration);
+        }
 
         bool HasStoryMedicalKit => save.campaignChoiceIds != null &&
             Array.IndexOf(save.campaignChoiceIds, "choice.medkit") >= 0 &&
@@ -28,7 +36,8 @@ namespace DeadEarth.Characters
             (Inventory != null && Inventory.Has("field-medkit", 1));
         Animation rig;
         string playing;
-        float useUntil,hitUntil,landUntil,swapUntil,fireUntil,stepDistance;
+        float useUntil,hitUntil,landUntil,swapUntil,fireUntil,stepDistance,interactionUntil;
+        bool interactionIsPickup;
         float footstepPan=.15f;
         ThirdPersonExplorer movement;
         GameObject ar,handgun;
@@ -42,6 +51,7 @@ namespace DeadEarth.Characters
         WeaponDefinition primaryWeapon;
         LineRenderer tracer;
         EnemyHitZone enemyHitZone;
+        ActorEmbodiment embodiment;
         float tracerOff;
         AdventureSaveData save => AdventureSaveSystem.Instance.Current;
 
@@ -56,6 +66,9 @@ namespace DeadEarth.Characters
             ar=models.Spawn(playerPrimary ? VisualName(playerPrimary) : VisualName(rifle),mount);
             ApplyVisualCalibration(ar,playerPrimary ? playerPrimary : rifle);
             Health=gameObject.AddComponent<HealthComponent>();
+            embodiment=GetComponent<ActorEmbodiment>();
+            if(!embodiment) embodiment=gameObject.AddComponent<ActorEmbodiment>();
+            embodiment.Bind(rig.transform,null,null,null,Health,modelName,actorSpecies);
             Health.Damaged+=(_,__,___)=>{
                 float duration = enemyHitZone ? enemyHitZone.LastHitRegion switch {
                     EnemyHitRegion.Head => .38f, EnemyHitRegion.Leg => .31f, EnemyHitRegion.Arm => .27f, _ => .22f
@@ -103,6 +116,8 @@ namespace DeadEarth.Characters
             handgun=models.Spawn(VisualName(sidearm),mount);ApplyVisualCalibration(handgun,sidearm);handgun.SetActive(false);
             body=gameObject.AddComponent<CharacterController>();body.radius=.32f;body.height=1.87f;body.center=Vector3.up*.94f;
             movement=gameObject.AddComponent<ThirdPersonExplorer>();movement.SetCamera(camera.transform);
+            embodiment.Bind(rig.transform,body,null,movement,Health,modelName,actorSpecies);
+            embodiment.SetLookTarget(view.transform);
             movement.Stepped+=()=>{
                 footstepPan=-footstepPan;
                 MobileInputService input=MobileInputService.Instance;
@@ -111,6 +126,20 @@ namespace DeadEarth.Characters
             movement.Jumped+=()=>bus.Fx("Jump");
             movement.Landed+=()=>{landUntil=Time.time+.24f;bus.Fx("Land");};
             Probe=gameObject.AddComponent<InteractionProbe>();Probe.SetView(view);
+            Probe.Interacted += target => {
+                IActorEmbodimentCue cue = target as IActorEmbodimentCue;
+                if(cue != null && !cue.EmbodiedCueValid) return;
+
+                ActorAction bodyAction = cue != null ? cue.EmbodiedAction :
+                    target is WorldLootPickup ? ActorAction.Pickup : ActorAction.Interact;
+                float duration = cue != null ? cue.EmbodiedDuration :
+                    bodyAction == ActorAction.Pickup ? .52f : .38f;
+
+                interactionIsPickup = bodyAction == ActorAction.Pickup;
+                interactionUntil = Time.time + duration;
+                Transform focusTarget = cue != null ? cue.EmbodiedFocusTarget : null;
+                embodiment.TriggerAction(bodyAction, duration, focusTarget);
+            };
             Weapon=gameObject.AddComponent<WeaponController>();
             Weapon.Fired+=()=>{bus.Fx(save.rifleEquipped?"Rifle":"Pistol");fireUntil=Time.time+.16f;Snapshot();};
             Weapon.ReloadStarted+=()=>bus.Fx("Reload");
@@ -263,6 +292,8 @@ namespace DeadEarth.Characters
             var posts=new[]{ Point(setup.Location), Point(new Vector3(setup.x2,0,setup.z2)) };
             transform.position=posts[0].position;
             agent=gameObject.AddComponent<NavMeshAgent>();agent.speed=1.63f;agent.stoppingDistance=.45f;agent.radius=.35f;
+            embodiment.Bind(rig.transform,null,agent,null,Health,modelName,actorSpecies);
+            embodiment.SetLookTarget(target);
             Brain=gameObject.AddComponent<EnemyCombatBrain>();
             var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
             Brain.Configure(target,posts,barrel,modelName=="Warden",squad,setup.id,profile,missionStage);
@@ -300,6 +331,7 @@ namespace DeadEarth.Characters
                 if(Weapon.IsReloading)next="Reload";
                 else if(Time.time<swapUntil)next="Swap";
                 else if(Time.time<useUntil)next="Use";
+                else if(Time.time<interactionUntil)next=interactionIsPickup?"Pickup":"Use";
                 else if(!body.isGrounded && Mathf.Abs(body.velocity.y)>.36f)next="Jump";
                 else if(Time.time<landUntil)next="Land";
                 else if(crouched)next=moving?"Stalk":"Low";
@@ -307,18 +339,60 @@ namespace DeadEarth.Characters
                 else if(control.AimHeld||control.FireHeld)next=moving?"Strafe":"Aim";
                 else if(moving)next=control.SprintHeld?"Run":"Walk";
             }
-            else if(Brain) next=Brain.InCover&&!Brain.Peeking?(speed>.12f?"Stalk":"Low"):Brain.Alerted?(Brain.MovingTactically||speed>.12f?"Walk":"Aim"):speed>.03f?"Walk":"Look";
+            else if(Brain)
+            {
+                if(Brain.Searching) next="Search";
+                else if(Brain.Suspicious || Brain.Investigating) next="Listen";
+                else next=Brain.InCover&&!Brain.Peeking?(speed>.12f?"Stalk":"Low"):
+                    Brain.Alerted?(Brain.MovingTactically||speed>.12f?"Walk":"Aim"):
+                    speed>.03f?"Walk":"Look";
+            }
+
+            if(embodiment)
+            {
+                ActorAction action = next switch {
+                    "Run" => ActorAction.Run,
+                    "Walk" or "Strafe" => ActorAction.Walk,
+                    "Stalk" or "Low" => ActorAction.Crouch,
+                    "Aim" => ActorAction.Alert,
+                    "Listen" => ActorAction.Listen,
+                    "Search" => ActorAction.Search,
+                    "Fire" or "Reload" or "Swap" => ActorAction.Idle,
+                    "Pickup" => ActorAction.Pickup,
+                    "Use" => ActorAction.Interact,
+                    "Jump" => ActorAction.Jump,
+                    "Land" => ActorAction.Land,
+                    "Hit" => ActorAction.Hit,
+                    "Fall" => ActorAction.Dead,
+                    _ => ActorAction.Idle
+                };
+                if (Brain)
+                {
+                    float awareness = Brain.Alerted ? 0.88f :
+                        Brain.Searching ? 0.68f :
+                        Brain.Suspicious ? 0.54f :
+                        Brain.Investigating ? 0.44f :
+                        Brain.InCover ? 0.3f : 0.12f;
+                    embodiment.SetNarrativeTone(awareness,
+                        Brain.Alerted ? 0.68f : 0.22f);
+                }
+                embodiment.SetAction(action);
+            }
+
             string animationName=next;
             AnimationState state=rig[animationName];
             if(state==null)
             {
                 animationName=next=="Run"||next=="Stalk"||next=="Strafe" ? "Walk" :
+                    next=="Pickup" ? "Use" :
+                    next=="Listen"||next=="Search" ? (speed>.12f?"Walk":"Idle") :
                     next=="Swap"||next=="Land" ? "Idle" :
                     next=="Fire" ? "Aim" : "Idle";
                 state=rig[animationName];
             }
             if(state==null)return;
-            if(next=="Walk"||next=="Run"||next=="Stalk"||next=="Strafe")
+            if(next=="Walk"||next=="Run"||next=="Stalk"||next=="Strafe"||
+                ((next=="Listen"||next=="Search")&&speed>.12f))
             {
                 float stride=movement?movement.Stride:.88f;
                 state.speed=Mathf.Clamp(state.length*speed/(stride*2f),.52f,1.6f);

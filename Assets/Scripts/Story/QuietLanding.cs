@@ -14,7 +14,7 @@ using static DeadEarth.UI.FieldUI;
 
 namespace DeadEarth.Story
 {
-    public sealed class QuietLanding : MonoBehaviour, IInteractable
+    public sealed class QuietLanding : MonoBehaviour, IInteractable, IActorEmbodimentCue
     {
         [SerializeField] TextAsset layout, communications;
         [SerializeField] FieldActor ajax, sentry, warden;
@@ -38,6 +38,9 @@ namespace DeadEarth.Story
         readonly List<GameObject> objects=new List<GameObject>();
         readonly List<Text> warnings=new List<Text>();
         GameObject scientist;
+        ActorEmbodiment scientistBody;
+        bool embodiedCueValid;
+        Transform embodiedFocusTarget;
         int index,frequency;
         float nextUi,smokeUntil;
         bool ready;
@@ -60,6 +63,11 @@ namespace DeadEarth.Story
         LandingData.Task Target => level.targets[Mathf.Min(index,level.targets.Length-1)];
         EchoTraceDefinition Clip => Target.id == "shore.reach_relay" ? coastal : perimeter;
         float Range => Vector3.Distance(player.transform.position,Target.Location);
+        public ActorAction EmbodiedAction { get; private set; } = ActorAction.Interact;
+        public float EmbodiedDuration { get; private set; } = 1.1f;
+        public bool EmbodiedCueValid => embodiedCueValid;
+        public Transform EmbodiedFocusTarget => embodiedFocusTarget;
+
         public int ActiveIndex => index;
         public bool WorldReady => ready;
         public bool IndustrialOutpostLoaded => island != null && island.OutpostLoaded;
@@ -105,7 +113,15 @@ namespace DeadEarth.Story
                 var item=island.Models.Spawn(low?p.model+"Mobile":p.model,transform);
                 item.transform.position=p.Location;
                 if(item.TryGetComponent<Animation>(out var rig))rig.Play("Low");
-                if(p.model=="Eldraski")scientist=item;
+                if(p.model=="Eldraski")
+                {
+                    scientist=item;
+                    scientistBody=scientist.GetComponent<ActorEmbodiment>();
+                    if(!scientistBody) scientistBody=scientist.AddComponent<ActorEmbodiment>();
+                    scientistBody.Bind(scientist.transform,identity:"Eldraski",
+                        speciesOverride:ActorSpecies.Human);
+                    scientistBody.SetLookTarget(player.transform);
+                }
                 objects.Add(item);
             }
 
@@ -398,13 +414,43 @@ namespace DeadEarth.Story
             player.Probe.Nearby=Range<=3.25f?this:null;
             Vector3 pos=player.transform.position;
             island.Show(pos.z);
+
+            // Story pressure and companion confidence are a persistent undertone, not
+            // a replacement for movement or one-shot interaction gestures.
+            float teamTrust01 = Mathf.InverseLerp(-5f, 10f, Save.Current.campaignSquadTrust);
+            float narrativePressure = Target.id.StartsWith("escape.", StringComparison.Ordinal)
+                ? 0.78f : Target.id.StartsWith("forest.", StringComparison.Ordinal) ? 0.58f : 0.36f;
+            int evidenceCount = Save.Current.campaignEvidenceIds != null
+                ? Save.Current.campaignEvidenceIds.Length : 0;
+            narrativePressure = Mathf.Clamp01(narrativePressure + Mathf.Min(3, evidenceCount) * 0.04f);
+            if (player.Embodiment)
+                player.Embodiment.SetNarrativeTone(narrativePressure,
+                    Mathf.Lerp(0.28f, 0.76f, teamTrust01));
+            if (scientistBody)
+                scientistBody.SetNarrativeTone(Mathf.Lerp(0.82f, 0.24f, teamTrust01), teamTrust01);
+
             if(Target.id=="forest.trace" || Target.id.StartsWith("escape.",StringComparison.Ordinal))
             {
-                Vector3 point=pos-player.transform.forward*1.8f-player.transform.right*1.2f;
+                // Team trust changes only the companion's personal space, not objective
+                // timing or movement speed: earned trust makes the escort close ranks.
+                float trust01 = teamTrust01;
+                float followDistance=Mathf.Lerp(2.4f,1.35f,trust01);
+                float sideOffset=Mathf.Lerp(1.5f,.8f,trust01);
+                Vector3 point=pos-player.transform.forward*followDistance-
+                    player.transform.right*sideOffset;
                 var rig=scientist.GetComponent<Animation>();
-                rig.CrossFade(Vector3.Distance(point,scientist.transform.position)>.37f?"Walk":"Idle",.18f);
-                scientist.transform.position=Vector3.Lerp(scientist.transform.position,point,Time.deltaTime*3.5f);
+                bool following=Vector3.Distance(point,scientist.transform.position)>.37f;
+                rig.CrossFade(following?"Walk":"Idle",.18f);
+                scientist.transform.position=Vector3.Lerp(scientist.transform.position,point,
+                    Time.deltaTime*Mathf.Lerp(2.9f,3.7f,trust01));
                 scientist.transform.rotation=player.transform.rotation;
+                if(scientistBody)
+                    scientistBody.SetAction(following?ActorAction.Walk:
+                        trust01>=.4f?ActorAction.Escort:ActorAction.Listen);
+            }
+            else if(scientistBody)
+            {
+                scientistBody.SetAction(ActorAction.Idle);
             }
             if(Time.unscaledTime<nextUi)return;
             nextUi=Time.unscaledTime+.072f;
@@ -454,6 +500,27 @@ namespace DeadEarth.Story
                 string name=audioBus.Speaker;
                 caller.texture=string.IsNullOrEmpty(name)?null:
                     Resources.Load<Texture2D>("Art/Portraits/"+audioBus.PortraitResource);
+
+                if(!string.IsNullOrEmpty(audioBus.Cue) && Time.unscaledTime<audioBus.VoiceEnd)
+                {
+                    float remaining=Mathf.Clamp(audioBus.VoiceEnd-Time.unscaledTime,.65f,4.5f);
+                    if(!string.IsNullOrEmpty(name) &&
+                        name.IndexOf("Eldraski",StringComparison.OrdinalIgnoreCase)>=0)
+                    {
+                        if(scientistBody) scientistBody.TriggerAction(ActorAction.Signal,Mathf.Min(1.05f,remaining));
+                    }
+                    else if(!string.IsNullOrEmpty(name) &&
+                        name.IndexOf("Ajax",StringComparison.OrdinalIgnoreCase)>=0)
+                    {
+                        player.TriggerBodyAction(ActorAction.Reflect,Mathf.Min(1.1f,remaining));
+                    }
+                    else
+                    {
+                        player.TriggerBodyAction(ActorAction.Listen,remaining);
+                        if(scientistBody && Target.id.StartsWith("escape.",StringComparison.Ordinal))
+                            scientistBody.TriggerAction(ActorAction.Listen,remaining);
+                    }
+                }
             }
             caller.enabled=playerSettings.showCallerPortrait && caller.texture && voiceVisible;
             objective.text=Format(Director.CurrentMission.id+"    /    "+L(Target.en,Target.fa));
@@ -507,15 +574,30 @@ namespace DeadEarth.Story
         public string GetPrompt()=>L(Target.action,Target.command);
         public void Interact(GameObject actor)
         {
+            embodiedCueValid = false;
+            embodiedFocusTarget = null;
             if(page!=Page.Play||!player.Health.IsAlive||Range>3.25f||actor!=player.gameObject)return;
-            if(Target.id=="shore.reach_relay" || Target.id=="forest.trace")
+            embodiedCueValid = true;
+            if (index > -1 && index < objects.Count && objects[index])
+                embodiedFocusTarget = objects[index].transform;
+
+            // Cache the cue before the objective can advance and change Target.
+            string interactedObjectiveId = Target.id;
+            EmbodiedAction = interactedObjectiveId == "shore.reach_relay" ||
+                interactedObjectiveId == "forest.trace" ? ActorAction.Inspect :
+                interactedObjectiveId == "forest.free_eldraski" ? ActorAction.Listen :
+                ActorAction.Interact;
+            EmbodiedDuration = interactedObjectiveId == "shore.reach_relay" ||
+                interactedObjectiveId == "forest.trace" ? 1.35f : 0.85f;
+
+            if(interactedObjectiveId=="shore.reach_relay" || interactedObjectiveId=="forest.trace")
             {
-                bool coastalTrace=Target.id=="shore.reach_relay";
+                bool coastalTrace=interactedObjectiveId=="shore.reach_relay";
                 choice=coastalTrace?"choice.medkit":"choice.eldraski";
                 if(Save.HasDiscoveredTrace(Clip.TraceId))Ask();
                 else {frequency=coastalTrace?24:73;Trace();}
             }
-            else if(Target.id=="forest.free_eldraski")Film(new[]{"dlg.eldraski.01","dlg.eldraski.02","dlg.eldraski.03","dlg.cypher.doubt.01"},FinishTask);
+            else if(interactedObjectiveId=="forest.free_eldraski")Film(new[]{"dlg.eldraski.01","dlg.eldraski.02","dlg.eldraski.03","dlg.cypher.doubt.01"},FinishTask);
             else FinishTask();
         }
         void FinishTask()
@@ -579,6 +661,7 @@ namespace DeadEarth.Story
         }
         void Reconstruct()
         {
+            player.TriggerBodyAction(ActorAction.Reflect, 1.6f);
             Begin(Page.Evidence);audioBus.Fx("Found");audioBus.Say(Clip.TranscriptKey);
             ui.Fill(0,0,ui.Width,ui.Height,Night);
             ui.Label(Target.id=="shore.reach_relay"?"04:17:06   /   COASTAL RELAY":"04:21:13   /   FOREST",98,96,1064,77,41);

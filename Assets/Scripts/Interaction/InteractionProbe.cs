@@ -20,6 +20,7 @@ public sealed class InteractionProbe : MonoBehaviour
 
     public IInteractable Nearby { get; set; }
     public string CurrentPrompt { get; private set; } = "";
+    public event System.Action<IInteractable> Interacted;
 
     public void SetView(Camera view) => viewCamera = view;
 
@@ -62,8 +63,12 @@ public sealed class InteractionProbe : MonoBehaviour
 
     public void InteractNow()
     {
-        if (current is MonoBehaviour component && component)
-            current.Interact(gameObject);
+        IInteractable target = current;
+        if (target is MonoBehaviour component && component)
+        {
+            target.Interact(gameObject);
+            Interacted?.Invoke(target);
+        }
     }
 
     void SetFocus(IInteractable target)

@@ -4,7 +4,7 @@ using DeadEarth.Inventory;
 using DeadEarth.UI;
 using UnityEngine;
 
-public sealed class WorldLootPickup : MonoBehaviour, IInteractable
+public sealed class WorldLootPickup : MonoBehaviour, IInteractable, IActorEmbodimentCue
 {
     [SerializeField] private string pickupId;
     [SerializeField] private string itemId;
@@ -13,10 +13,15 @@ public sealed class WorldLootPickup : MonoBehaviour, IInteractable
     [SerializeField, Min(1)] private int quantity = 1;
 
     private bool collected;
+    private bool collectedThisInteraction;
 
     public string PickupId => pickupId;
     public string ItemId => itemId;
     public int Quantity => Mathf.Max(1, quantity);
+    public ActorAction EmbodiedAction => ActorAction.Pickup;
+    public float EmbodiedDuration => 0.62f;
+    public bool EmbodiedCueValid => collectedThisInteraction;
+    public Transform EmbodiedFocusTarget => transform;
 
     public void Configure(string stablePickupId, string inventoryItemId,
         string englishName, string persianName, int amount = 1)
@@ -57,6 +62,7 @@ public sealed class WorldLootPickup : MonoBehaviour, IInteractable
 
     public void Interact(GameObject actor)
     {
+        collectedThisInteraction = false;
         if (collected || !actor || !AdventureSaveSystem.Instance) return;
 
         FieldActor owner = actor.GetComponent<FieldActor>();
@@ -91,6 +97,7 @@ public sealed class WorldLootPickup : MonoBehaviour, IInteractable
 
         save.Save();
         MobileInputService.Instance?.HapticPulse();
+        collectedThisInteraction = true;
         collected = true;
         gameObject.SetActive(false);
     }
