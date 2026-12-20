@@ -139,7 +139,7 @@ def main():
         require(len(paths) == 1, f"Duplicate {name} declarations: " + ", ".join(paths))
 
     quiet_landing = read_text("Assets/Scripts/Story/QuietLanding.cs")
-    require(not re.search(r"\\bindex\\s*==", quiet_landing),
+    require(not re.search(r"\bindex\s*==", quiet_landing),
             "QuietLanding must route mission-specific behavior by stable objective IDs, not array positions.")
     for objective_id in ("shore.reach_relay", "shore.medkit", "shore.cache",
                          "forest.free_eldraski", "forest.trace", "escape.smoke"):
