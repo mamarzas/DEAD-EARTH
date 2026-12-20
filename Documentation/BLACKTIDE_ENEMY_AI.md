@@ -46,7 +46,7 @@ EnemyTacticalUtility scores only actions that have passed their availability che
 - Advance: close distance when the preferred engagement range is not reached.
 - Retreat: low-health enemies may break contact and seek distance or cover.
 
-A short decision interval and a minimum movement commitment prevent action flicker. Navigation is still owned by NavMeshAgent; this layer only selects a tactical destination.
+A short decision interval and a minimum movement commitment prevent action flicker. Navigation is still owned by NavMeshAgent; this layer only selects a tactical destination. QuietLanding suspends distant/locked brains and their NavMesh paths; reactivation resets the perception clock so disabled time cannot create an instant detection.
 
 ### 4. Combat fairness
 

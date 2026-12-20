@@ -126,6 +126,25 @@ namespace DeadEarth.Combat
             if (GameSettingsService.Instance)
                 GameSettingsService.Instance.Changed += OnSettingsChanged;
             if (difficultyConfigured) ApplyDifficulty();
+
+            // Re-entry into the active encounter must not accumulate disabled time as free detection.
+            lastPerceptionAt = Time.time;
+            nextPerceptionCheck = Time.time + 0.05f;
+            hasVisualContact = false;
+
+            if (state == BrainState.Engage)
+            {
+                state = BrainState.Investigate;
+                lastKnownConfidence = Mathf.Max(lastKnownConfidence, 0.35f);
+            }
+
+            if (agent && agent.enabled && agent.isOnNavMesh && state != BrainState.Dead)
+            {
+                agent.isStopped = false;
+                if (state == BrainState.Patrol) SetPatrolDestination();
+                else if (state == BrainState.Investigate) agent.SetDestination(lastKnownPosition);
+                else if (state == BrainState.Search) SetSearchDestination();
+            }
         }
 
         private void Awake()
@@ -1109,6 +1128,15 @@ namespace DeadEarth.Combat
             if (GameSettingsService.Instance)
                 GameSettingsService.Instance.Changed -= OnSettingsChanged;
             CancelWindup();
+
+            // QuietLanding suspends distant/locked patrol brains; stop their agents as well.
+            if (state != BrainState.Dead && agent && agent.enabled && agent.isOnNavMesh)
+            {
+                agent.isStopped = true;
+                agent.ResetPath();
+                hasVisualContact = false;
+            }
+            if (squad) squad.ReleaseCover(this);
         }
 
         private void OnDestroy()
