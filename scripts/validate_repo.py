@@ -63,6 +63,13 @@ def main():
             "subtitle.fontSize=" in read_text("Assets/Scripts/Story/QuietLanding.cs"),
             "UI scale and subtitle-size accessibility options must affect rendered UI.")
 
+    field_shader = read_text("Assets/Resources/Field.shader")
+    for pass_name in ("Universal Render Pipeline/Lit/ShadowCaster",
+                      "Universal Render Pipeline/Lit/DepthOnly",
+                      "Universal Render Pipeline/Lit/DepthNormals"):
+        require(f'UsePass "{pass_name}"' in field_shader,
+                f"Field shader must reuse URP depth/shadow pass: {pass_name}")
+
     settings_facade = read_text("Assets/Scripts/Settings/GameSettings.cs")
     settings_service = read_text("Assets/Scripts/Settings/GameSettingsService.cs")
     require("GameSettingsService.Instance.Current" in settings_facade and

@@ -39,5 +39,13 @@ Shader "DeadEarth/Field"
             }
             ENDHLSL
         }
+
+        // Reuse URP Lit's depth/shadow passes so the custom vertex-colour surface
+        // participates in shadow maps, depth prepasses and depth-normal effects.
+        UsePass "Universal Render Pipeline/Lit/ShadowCaster"
+        UsePass "Universal Render Pipeline/Lit/DepthOnly"
+        UsePass "Universal Render Pipeline/Lit/DepthNormals"
     }
+
+    Fallback "Universal Render Pipeline/Lit"
 }
