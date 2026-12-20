@@ -41,8 +41,14 @@ namespace DeadEarth.Tests
 
         [Test] public void V2MigrationPreservesThePreviouslyIssuedRifle()
         {
-            const string json="{\\"schemaVersion\\":2,\\"hasLoadout\\":true,\\"rifleEquipped\\":true,\\"rifleClip\\":9}";
-            Assert.IsTrue(AdventureSaveSystem.TryDecode(json,out var save));
+            var legacy = new AdventureSaveData
+            {
+                schemaVersion = 2,
+                hasLoadout = true,
+                rifleEquipped = true,
+                rifleClip = 9
+            };
+            Assert.IsTrue(AdventureSaveSystem.TryDecode(JsonUtility.ToJson(legacy),out var save));
             CollectionAssert.Contains(save.unlockedWeaponIds,"AR4");
             Assert.IsTrue(save.rifleEquipped);
             Assert.AreEqual(9,save.rifleClip);
@@ -75,7 +81,7 @@ namespace DeadEarth.Tests
 
         [Test] public void EvidenceSurvivesRoundTrip()
         {
-            var data=new AdventureSaveData{schemaVersion=2,discoveredTraceIds=new[]{"trace.coastal"},campaignEvidenceScore=1};
+            var data=new AdventureSaveData{schemaVersion=3,discoveredTraceIds=new[]{"trace.coastal"},campaignEvidenceScore=1};
             Assert.IsTrue(AdventureSaveSystem.TryDecode(JsonUtility.ToJson(data),out var loaded));
             CollectionAssert.AreEqual(data.discoveredTraceIds,loaded.discoveredTraceIds);
             Assert.AreEqual(1,loaded.campaignEvidenceScore);
