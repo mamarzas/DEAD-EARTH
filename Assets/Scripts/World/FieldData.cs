@@ -35,7 +35,9 @@ namespace DeadEarth.World
     public sealed class FieldAudio : IDisposable
     {
         readonly AudioSource music,weather,calls,effects;
+        readonly AudioSource[] movement=new AudioSource[4];
         readonly Dictionary<string,AudioClip> cache=new Dictionary<string,AudioClip>();
+        int footVoice;
         readonly RadioBook book;
         public string Caption { get; private set; }
         public string Cue { get; private set; }
@@ -47,6 +49,7 @@ namespace DeadEarth.World
             book=JsonUtility.FromJson<RadioBook>(collection.text);
             music=root.AddComponent<AudioSource>(); weather=root.AddComponent<AudioSource>();
             calls=root.AddComponent<AudioSource>(); effects=root.AddComponent<AudioSource>();
+            for(int i=0;i<movement.Length;i++) movement[i]=root.AddComponent<AudioSource>();
             music.loop=weather.loop=true;
             UpdateVolume();
             if (GameSettingsService.Instance) GameSettingsService.Instance.Changed += HandleSettingsChanged;
@@ -59,6 +62,7 @@ namespace DeadEarth.World
             weather.volume=cfg.ambienceVolume*.5f;
             calls.volume=cfg.dialogueVolume;
             effects.volume=cfg.sfxVolume;
+            foreach(var source in movement) source.volume=cfg.sfxVolume;
         }
         AudioClip Load(string path)
         {
@@ -66,6 +70,18 @@ namespace DeadEarth.World
             return clip;
         }
         public void Fx(string name) => effects.PlayOneShot(Load("SFX/"+name));
+        public void Footfall(Vector3 point,float speed,bool quiet,float pan,bool enemy=false)
+        {
+            string surface=point.z<59f ? "Sand" : point.z>209f&&point.z<239f ? "Stone" : "Leaves";
+            AudioClip clip=Load("SFX/"+surface);
+            if(!clip) clip=Load("SFX/Select");
+            if(!clip) return;
+            float gain=enemy ? .19f : quiet ? .27f : speed>4.6f ? .8f : speed>2.35f ? .63f : .49f;
+            AudioSource source=movement[footVoice++%movement.Length];
+            source.pitch=UnityEngine.Random.Range(.942f,1.058f);
+            source.panStereo=Mathf.Clamp(pan,-1f,1f);
+            source.PlayOneShot(clip,gain*UnityEngine.Random.Range(.87f,1f));
+        }
         public void Score(string name,string ambience)
         {
             if (!music.clip || music.clip.name!=name) { music.clip=Load("Music/"+name);music.Play(); }
