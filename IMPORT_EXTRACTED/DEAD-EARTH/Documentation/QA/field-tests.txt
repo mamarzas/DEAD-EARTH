@@ -1,0 +1,65 @@
+TAP version 13
+# Subtest: catalog has fifteen unique missions and Chapter 01 matches every authored objective
+ok 1 - catalog has fifteen unique missions and Chapter 01 matches every authored objective
+  ---
+  duration_ms: 1.251004
+  ...
+# Subtest: all imported meshes have finite positions and the animated rigs expose clips and sockets
+ok 2 - all imported meshes have finite positions and the animated rigs expose clips and sockets
+  ---
+  duration_ms: 386.66634
+  ...
+# Subtest: v2 saves reject invalid coordinates, ammo, and future revisions, and recover from backup
+ok 3 - v2 saves reject invalid coordinates, ammo, and future revisions, and recover from backup
+  ---
+  duration_ms: 0.682025
+  ...
+# Subtest: both decisions, evidence and the earned kit persist without repeating rewards
+ok 4 - both decisions, evidence and the earned kit persist without repeating rewards
+  ---
+  duration_ms: 0.59904
+  ...
+# Subtest: trace archive commits independently of making or canceling a choice
+ok 5 - trace archive commits independently of making or canceling a choice
+  ---
+  duration_ms: 0.162932
+  ...
+# Subtest: pause clears held touch and keyboard actions; recovery returns to the saved checkpoint
+ok 6 - pause clears held touch and keyboard actions; recovery returns to the saved checkpoint
+  ---
+  duration_ms: 2.000589
+  ...
+# Subtest: magazine, reserve and reload are independent across weapon changes
+ok 7 - magazine, reserve and reload are independent across weapon changes
+  ---
+  duration_ms: 31.217021
+  ...
+# Subtest: a close rifle engagement kills one guard once and persists it
+ok 8 - a close rifle engagement kills one guard once and persists it
+  ---
+  duration_ms: 9.767095
+  ...
+# Subtest: patrol, loud shots, occlusion, wind-up, injury, death and restart
+ok 9 - patrol, loud shots, occlusion, wind-up, injury, death and restart
+  ---
+  duration_ms: 32.906482
+  ...
+# Subtest: Crouching behind cover blocks sight. Alerted guards search then lose the player.
+ok 10 - Crouching behind cover blocks sight. Alerted guards search then lose the player.
+  ---
+  duration_ms: 13.490351
+  ...
+# Subtest: walk the complete island using movement and interaction; process both traces and extract
+ok 11 - walk the complete island using movement and interaction; process both traces and extract
+  ---
+  duration_ms: 264.888048
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1256.408587

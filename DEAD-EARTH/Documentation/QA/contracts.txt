@@ -1,0 +1,3 @@
+PASS: native contracts, inventory, campaign, online isolation, orientation, CI and build paths
+PASS: 245 Field assets and all story, cue and weapon exports
+PASS: CRC, byte-for-byte access to embedded assets, HTML and APK runtime parity

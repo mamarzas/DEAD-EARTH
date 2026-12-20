@@ -1,0 +1,14 @@
+PASS 1 hp 100 time 2 evidence 0
+PASS 2 hp 100 time 4 evidence 0
+PASS 3 hp 100 time 7 evidence 0
+PASS 4 hp 89 time 17 evidence 1
+PASS 5 hp 100 time 21 evidence 1
+PASS 6 hp 89 time 26 evidence 1
+PASS 7 hp 89 time 33 evidence 1
+PASS 8 hp 46 time 37 evidence 1
+PASS 9 hp 35 time 41 evidence 2
+PASS 10 hp 35 time 45 evidence 2
+PASS 11 hp 35 time 52 evidence 2
+PASS 12 hp 35 time 56 evidence 2
+PASS 13 hp 13 time 63 evidence 2
+PASS chapter exit and archived evidence replay; no page or HTTP errors

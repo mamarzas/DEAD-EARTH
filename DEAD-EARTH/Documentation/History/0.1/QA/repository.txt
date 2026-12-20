@@ -1,0 +1,4 @@
+DEAD-EARTH repository validation passed.
+Unity bootstrap, campaign content, save schema, and defensive source contracts are present.
+This check is not a substitute for Unity compilation, EditMode/PlayMode tests, or Android device validation.
+Unique .meta IDs: 270 Serialized links resolved: 27

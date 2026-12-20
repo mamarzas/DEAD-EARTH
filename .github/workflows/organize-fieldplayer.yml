@@ -1,0 +1,90 @@
+name: Organize imported FieldPlayer project
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/organize-fieldplayer.yml"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  organize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: import/optimized-archive
+          fetch-depth: 0
+      - name: Move FieldPlayer files into their documented project root
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+
+          root = Path(".")
+          destroot = root / "FieldPlayer"
+          destroot.mkdir(exist_ok=True)
+          roots = ["android", "artwork", "proofs", "public", "src", "tests", "tools"]
+          files = ["index.html", "package.json", "package-lock.json", "tsconfig.json", "vite.config.ts"]
+          moved = []
+          identical = []
+          conflicts = []
+
+          def transfer(src: Path, dst: Path):
+              if src.is_dir():
+                  for child in list(src.iterdir()):
+                      transfer(child, dst / child.name)
+                  try: src.rmdir()
+                  except OSError: pass
+                  return
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              if dst.exists():
+                  if dst.is_file() and src.is_file() and dst.read_bytes() == src.read_bytes():
+                      src.unlink()
+                      identical.append(str(src))
+                  else:
+                      conflicts.append(f"{src} -> {dst}")
+                  return
+              shutil.move(str(src), str(dst))
+              moved.append(str(dst))
+
+          for name in roots:
+              src = root / name
+              if src.exists():
+                  transfer(src, destroot / name)
+          for name in files:
+              src = root / name
+              if src.exists():
+                  transfer(src, destroot / name)
+
+          report = [
+              "FieldPlayer organization report",
+              f"Moved files: {len(moved)}",
+              f"Identical duplicates merged: {len(identical)}",
+              f"Unresolved differing collisions: {len(conflicts)}",
+              "",
+              "Moved paths:",
+              *moved,
+              "",
+              "Conflicts:",
+              *conflicts,
+          ]
+          (root / "IMPORT_EXTRACTED").mkdir(exist_ok=True)
+          (root / "IMPORT_EXTRACTED/fieldplayer-organization-report.txt").write_text("\n".join(report) + "\n")
+          PY
+      - name: Commit and update review PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git add -f FieldPlayer/public FieldPlayer/proofs || true
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Place FieldPlayer project files in documented directory"
+          git push origin HEAD:import/optimized-archive
+          gh pr view 27 >/dev/null 2>&1 || gh pr create --base main --head import/optimized-archive --title "Import reconstructed optimized archive contents" --body "Organizes the imported FieldPlayer project under FieldPlayer/ while retaining the Unity project under DEAD-EARTH/."

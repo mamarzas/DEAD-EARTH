@@ -1,0 +1,7 @@
+PASS: native contracts, inventory, campaign, online isolation, orientation, CI and build paths
+PASS: 245 Field assets and all story, cue and weapon exports
+PASS: CRC, byte-for-byte access to embedded assets, HTML and APK runtime parity
+DEAD-EARTH repository validation passed.
+Unity bootstrap, campaign content, save schema, and defensive source contracts are present.
+This check is not a substitute for Unity compilation, EditMode/PlayMode tests, or Android device validation.
+Unique .meta IDs: 369 Serialized links resolved: 27

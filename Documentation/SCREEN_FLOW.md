@@ -5,47 +5,60 @@ Android launch
   -> Boot (settings + save check)
   -> Intro (first launch, skippable) -> Main Menu
   -> Main Menu
-       -> Continue -> Loading -> Gameplay
-       -> New Journey -> Prologue -> Chapter Card -> Loading -> Gameplay
-       -> Chapters -> Chapter Select -> Loading -> Gameplay
+       -> Continue -> Loading -> Mission
+       -> New Operation -> Cinematic Insertion -> Mission
+       -> Chapters -> Chapter Select -> Loading -> Mission
        -> Settings -> Back to previous screen
+       -> Echo Archive -> Evidence / replay reconstructed traces
        -> Credits -> Back to Main Menu
        -> Exit -> OS
-Gameplay
-  -> Pause -> Resume / Journal / Objectives / Settings / Title
-  -> Interact -> Dialogue -> Choice/Next -> Gameplay
+Mission
+  -> Gameplay HUD (health / weapon / ammo / objective / pause)
+  -> Aim mode -> Fire / Reload -> Gameplay
+  -> Interact -> Dialogue -> Choice / Next -> Gameplay
+  -> Echo Trace -> Detect / Tune / Reconstruct -> Archive -> Gameplay
+  -> Pause -> Resume / Journal / Objectives / Settings / Restart Checkpoint / Title
   -> Checkpoint -> Autosave
-  -> Chapter End -> Summary -> Next Chapter or Main Menu
+  -> Mission End -> Debrief / Squad & evidence summary -> Next Mission or Main Menu
 ```
 
 ## Navigation invariants
 - Exactly one top-level flow state is active.
-- Pause/settings opened from gameplay preserve a return-to-gameplay path.
+- Pause, scanner and dialogue own input while active; no world firing or movement leaks through.
 - Scene changes always restore timeScale to 1.
-- Continue falls back to the first chapter if save data has no valid scene.
+- Continue falls back safely when save data has no valid checkpoint.
 - Back closes the topmost modal before changing the underlying screen.
-- Intro and credits are always skippable.
+- Intro and credits are skippable; cinematics are skippable on replay.
 - Save on checkpoint, app pause and quit; never depend on network availability.
 
-## UI component hierarchy (recommended)
+## Gameplay HUD hierarchy
+- Persistent: health, weapon/ammo, objective and pause.
+- Contextual: reload/interact prompts, damage feedback and optional threat cue.
+- Modal: Echo Trace, dialogue choice, inventory and mission summary.
+- Keep critical controls separated from subtitles and safe-area cutouts.
+
+## Touch layout
 Canvas
 - SafeAreaRoot
-  - BackgroundLayer (art/video)
-  - Header (logo, title, back)
-  - ContentPanel
-  - Footer (version/build, hints)
-  - ModalLayer (confirm, loading, toast)
-GameplayCanvas
-- SafeAreaRoot
-  - ObjectivePanel
-  - InteractionPrompt
-  - LeftMovePad
-  - RightLookPad
-  - ContextButton
-  - PauseButton
-PauseCanvas
-- Dimmer
-- Panel (Resume, Journal, Objectives, Settings, Restart checkpoint, Title)
+  - GameplayHUD
+    - HealthPanel
+    - WeaponAmmoPanel
+    - ObjectivePanel
+    - PauseButton
+    - LeftMoveZone
+    - RightLookZone
+    - AimButton
+    - FireButton
+    - ReloadButton
+    - InteractButton
+    - EchoTraceButton
+- ModalLayer
+  - EchoTraceScanner
+  - DialogueChoice
+  - PausePanel
+  - MissionSummary
+
+All touch controls need distinct hit regions, pressed/disabled feedback, sensitivity and left-handed layout support. Avoid icon-only unfamiliar controls; pair with Persian labels during onboarding.
 
 ## Icon language
-Use one coherent original outline family, 2 px visual stroke at 24 px baseline, rounded joins, consistent optical weight. Suggested metaphors: play triangle, bookmark/continue, folded map, open journal, backpack, sliders, speaker, globe, accessibility figure, film credits, door/exit. Always accompany unfamiliar icons with Persian labels and selected/disabled states.
+Use one coherent original outline family, consistent optical weight and clear selected/disabled states. Never rely on color alone for weapon, health, threat or objective state.

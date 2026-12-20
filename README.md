@@ -1,54 +1,41 @@
 # DEAD-EARTH
 
-Offline single-player third-person Android game foundation built for Unity 6 LTS.
+## Development branch: The Quiet Landing
 
-## Current development direction
+This branch includes a playable offline field edition of Chapter 01 and a separate Unity implementation using the original campaign runtime. These are **different executables and save slots**. The field edition is tested in Chromium. The Unity scene and Android hardware gates are still open. This is not a full campaign or a Unity release build.
 
-The next milestone is a premium 10–15 minute playable chapter built around the signature **Echo Trace** mechanic, a hybrid adaptive/diegetic combat HUD, touch-native controls, cinematic coastal-island atmosphere, offline save/resume, accessibility and measured Android performance.
 
-See [Product Direction 2026](Documentation/PRODUCT_DIRECTION_2026.md) for the product thesis, visual direction, vertical-slice scope and quality gates.
 
-## Campaign narrative
+## Current product direction
+Play as Ajax, an operative stranded on a hostile island. Fight, investigate and survive while questioning radio guidance, rebuilding squad trust and uncovering the truth behind Dr. Eldraski's research. Echo Trace reconstructs authored signal memories and turns evidence into tactical and narrative insight.
 
-The five-chapter cinematic campaign, director-style mission flow, character arcs, unlock progression, branching endings, gameplay inspirations and implementation mapping are documented in [Cinematic Campaign Narrative](Documentation/CINEMATIC_CAMPAIGN_NARRATIVE.md).
 
-## Existing combat foundation
 
-The source-level combat and mobile-control foundation was merged through [PR #5](https://github.com/mamarzas/DEAD-EARTH/pull/5). It remains a source-level foundation pending Unity validation.
+Read Documentation/PRODUCTION_TECHNOLOGY_2026.md before adding packages or changing the engine baseline.
 
-See [Combat foundation](Documentation/COMBAT_FOUNDATION.md) for setup, controls, assumptions and known integration work.
+## Canonical design documents
+- Product Direction Lock
+- Product Direction 2026
+- Campaign Narrative & Cinematic Gameplay Blueprint
+- Complete Campaign Story Bible
+- Campaign Runtime Integration
+- Vertical Slice Execution & Quality Plan
+- Product Experience
+- Runtime Architecture
+- Production Technology & Delivery Plan
+- Quality & Innovation Audit
 
-## Runtime foundations
+## Implemented campaign runtime foundations
+- Authored 5-chapter / 15-mission catalog with stable objective IDs and radio cue keys.
+- CampaignDirector for idempotent objective progress, choices, evidence scoring, squad trust and three deterministic ending routes.
+- World interaction components for mission objectives and story choices, plus persistent radio-beat and mission-scoped dialogue triggers.
+- Save schema v2 with v1 migration compatibility for campaign state.
 
-- Third-person explorer movement and orbit camera.
-- Touch virtual-stick and right-side camera-drag input fallback, plus UI-callable input actions.
-- Contextual interaction interface and probe.
-- Local JSON save foundation with backup/rollback behavior.
-- App flow state/controller and chapter navigation.
-- Data-driven quest/objective model and journal progress.
-- Branching, data-driven dialogue nodes and runner.
-- Persistent Echo Trace discovery interactions for environmental storytelling.
-- Data-driven inventory service with bounded, atomic stack additions.
-- Data-driven weapon definitions and hitscan weapon controller.
-- Health/damage contracts with damage/heal/death events.
-- Basic enemy NavMesh patrol, field-of-view/line-of-sight detection, investigation and attack loop.
-- Reusable object pool foundation and offline settings model.
+## Scope and implementation truth
+The approved MVP is one 15–20 minute coastal-to-forest mission with Ajax, a tightly bounded weapon/enemy set, one Echo Trace sequence, one meaningful trust choice and checkpoint/save/load. Full campaign, advanced squad systems and large arsenal are later milestones.
 
-## Project status
+At the upstream baseline the repository included the Unity version pin, an empty Package Manager manifest and GitHub Actions validation. The development branch has since added project content and an alternate playable build. See the branch record above for the current verification boundary.
 
-This repository contains C# runtime foundations and production documentation, not a finished playable build. Unity scenes, prefabs, ScriptableObject assets, UI wiring, animations, VFX, audio, localization, NavMesh baking, Android configuration, builds and physical-device QA still need to be created and validated in Unity Editor.
+Documentation does not prove a feature is implemented. Do not claim bug-free status, Unity compilation, PlayMode success, Android packaging or sustained 30 FPS without recorded validation.
 
-## Validation boundary
 
-Changes have been reviewed at source level only. They have not been compiled or run in Unity Editor, and no Android device/build test has been performed. Do not treat the prototype as production-ready until those checks pass.
-
-## Production documentation
-
-- [Cinematic Campaign Narrative](Documentation/CINEMATIC_CAMPAIGN_NARRATIVE.md)
-- [Product Direction 2026](Documentation/PRODUCT_DIRECTION_2026.md)
-- [Quality and innovation audit](Documentation/QUALITY_AND_INNOVATION_AUDIT.md)
-- [Product experience](Documentation/PRODUCT_EXPERIENCE.md)
-- [Screen flow](Documentation/SCREEN_FLOW.md)
-- [Implementation plan](Documentation/IMPLEMENTATION_PLAN.md)
-- [Android checklist](Documentation/ANDROID_RELEASE_CHECKLIST.md)
-- [Android notes](Documentation/ANDROID.md)
