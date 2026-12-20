@@ -18,6 +18,7 @@ namespace DeadEarth.UI
         Controls,
         Accessibility,
         Gameplay,
+        Interface,
         Reset
     }
 
@@ -178,6 +179,16 @@ namespace DeadEarth.UI
                     Poly(new float[,] { { 32, 6 }, { 52, 16 }, { 49, 39 }, { 32, 57 }, { 15, 39 }, { 12, 16 } }, true, 3.4f);
                     Circle(32, 30, 8, 3f, 20);
                     Line(P(32, 2), P(32, 13), 2.8f);
+                    break;
+
+                case MenuGlyphKind.Interface:
+                    Poly(new float[,] { { 8, 10 }, { 56, 10 }, { 56, 54 }, { 8, 54 } }, true, 3.4f);
+                    Line(P(8, 21), P(56, 21), 3f);
+                    Circle(15, 15.5f, 1.4f, 2.8f, 12);
+                    Circle(21, 15.5f, 1.4f, 2.8f, 12);
+                    Line(P(18, 31), P(46, 31), 3f);
+                    Line(P(18, 39), P(40, 39), 3f);
+                    Line(P(18, 47), P(34, 47), 3f);
                     break;
 
                 case MenuGlyphKind.Reset:
