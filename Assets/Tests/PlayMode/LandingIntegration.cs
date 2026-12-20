@@ -139,6 +139,7 @@ namespace DeadEarth.Tests
             ceiling.name = "Crouch clearance test ceiling";
             ceiling.transform.position = player.transform.position + Vector3.up * 1.55f;
             ceiling.transform.localScale = new Vector3(3f, .2f, 3f);
+            Physics.SyncTransforms();
 
             input.ToggleCrouch();
             yield return null;
