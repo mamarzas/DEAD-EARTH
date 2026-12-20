@@ -103,6 +103,6 @@ namespace DeadEarth.World
             Stop();
         }
 
-        public void Stop(){calls.Stop();VoiceEnd=0;Caption=Cue="";}
+        public void Stop(){calls.Stop();foreach(var source in movement)source.Stop();VoiceEnd=0;Caption=Cue="";}
     }
 }
