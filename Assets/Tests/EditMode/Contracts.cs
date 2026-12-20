@@ -88,7 +88,7 @@ namespace DeadEarth.Tests
             Assert.IsNotNull(weapon);
             Assert.AreEqual(name,weapon.Id);Assert.AreEqual(rounds,weapon.MagazineSize);
             Assert.AreEqual(slot,weapon.Slot);
-            Assert.IsNotEmpty(weapon.DisplayName);
+            Assert.IsNotEmpty(weapon.DisplayName);Assert.IsNotEmpty(weapon.DisplayNameFa);
             Assert.Greater(weapon.Range,0);Assert.Greater(weapon.SecondsPerShot,0);Assert.Greater(weapon.ReloadSeconds,0);
         }
 
