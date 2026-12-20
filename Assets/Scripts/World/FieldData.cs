@@ -38,6 +38,7 @@ namespace DeadEarth.World
         readonly AudioSource[] movement=new AudioSource[6];
         readonly Dictionary<string,int> lastTake=new Dictionary<string,int>();
         readonly Dictionary<string,string[]> banks=new Dictionary<string,string[]>();
+        readonly HashSet<string> warnedMissingBanks=new HashSet<string>();
         int footVoice;
         readonly Dictionary<string,AudioClip> cache=new Dictionary<string,AudioClip>();
         readonly RadioBook book;
@@ -87,10 +88,22 @@ namespace DeadEarth.World
             int take=UnityEngine.Random.Range(0,last<0?4:3);
             if(last>=0&&take>=last)take++;
             lastTake[group]=take;
+            AudioClip clip=Load("SFX/"+banks[group][take]);
+            if (!clip)
+            {
+                string fallback=group=="Dune"||group=="Wash" ? "Sand" :
+                    group=="Brush" ? "Leaves" :
+                    group=="Shale"||group=="Plank" ? "Stone" :
+                    group=="Harness" ? "Equip" : "Select";
+                clip=Load("SFX/"+fallback);
+                if (warnedMissingBanks.Add(group))
+                    Debug.LogWarning("Missing DEAD-EARTH foley bank '"+group+"'; using legacy fallback '"+fallback+"'.");
+            }
+            if (!clip) return;
             var speaker=movement[footVoice++%movement.Length];
             speaker.pitch=UnityEngine.Random.Range(.942f,1.058f);
             speaker.panStereo=Mathf.Clamp(side,-1,1);
-            speaker.PlayOneShot(Load("SFX/"+banks[group][take]),gain*UnityEngine.Random.Range(.87f,1f));
+            speaker.PlayOneShot(clip,gain*UnityEngine.Random.Range(.87f,1f));
         }
         public void Case()=>Variant("Brass",.16f,.45f);
         public void Footfall(Vector3 point,float speed,bool quiet,float side,bool enemy=false)
