@@ -30,11 +30,17 @@ namespace DeadEarth.UI
     // Positions are in an upper-left 720p safe-area coordinate system.
     public sealed class FieldUI
     {
-        public static readonly Color Night = new Color(.023f,.047f,.074f,.86f);
-        public static readonly Color Ember = new Color(.92f,.26f,.095f,.97f);
-        public static readonly Color Frost = new Color(.91f,.94f,.95f);
+        private static bool HighContrast => GameSettings.Current != null && GameSettings.Current.highContrastUI;
+        public static Color Night => HighContrast
+            ? new Color(.004f, .008f, .016f, .98f)
+            : new Color(.023f, .047f, .074f, .86f);
+        public static Color Ember => HighContrast
+            ? new Color(1f, .88f, .12f, 1f)
+            : new Color(.92f, .26f, .095f, .97f);
+        public static Color Frost => Color.white;
         readonly RectTransform root;
         readonly Canvas canvas;
+        readonly CanvasGroup rootGroup;
         readonly Font english, farsi;
         Rect safe;
         int settingsTab;
@@ -55,6 +61,8 @@ namespace DeadEarth.UI
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             root = new GameObject("Safe area",typeof(RectTransform)).GetComponent<RectTransform>();
             root.SetParent(go.transform,false);
+            rootGroup = root.gameObject.AddComponent<CanvasGroup>();
+            rootGroup.alpha = GameSettings.Current.uiOpacity;
             Resize();
         }
 
@@ -88,7 +96,7 @@ namespace DeadEarth.UI
             bool rootElement = !parent;
             bool fullScreen = x <= 0.01f && y <= 0.01f &&
                 w >= Width - 1f && h >= Height - 1f;
-            float scale = Mathf.Clamp(GameSettings.Current.uiScale, .9f, 1.05f);
+            float scale = Mathf.Clamp(GameSettings.Current.uiScale, .9f, 1.25f);
             if (!fullScreen)
             {
                 if (rootElement)
@@ -151,7 +159,7 @@ namespace DeadEarth.UI
             label.text=Format(text);
             label.color=Frost;
             label.alignment=center ? TextAnchor.MiddleCenter : Fa ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
-            float uiScale = Mathf.Clamp(GameSettings.Current.uiScale,.9f,1.05f);
+            float uiScale = Mathf.Clamp(GameSettings.Current.uiScale,.9f,1.25f);
             label.fontSize=Mathf.RoundToInt((Fa ? size*.83f : size) * uiScale);
             label.resizeTextForBestFit=true; label.resizeTextMinSize=13; label.resizeTextMaxSize=label.fontSize;
             label.raycastTarget=false; label.supportRichText=false;
@@ -180,7 +188,7 @@ namespace DeadEarth.UI
             if (!string.IsNullOrEmpty(title)) Label(title,3,0,w-6,h,23,true,image.transform);
             var pad=image.gameObject.AddComponent<FieldPad>();
             pad.Press=press; pad.Move=drag;
-            pad.VisualFeedback = !clear && !string.IsNullOrEmpty(title);
+            pad.VisualFeedback = !clear && !string.IsNullOrEmpty(title) && GameSettings.Current.touchFeedback;
             return pad;
         }
 
@@ -212,7 +220,7 @@ namespace DeadEarth.UI
             float cardWidth = (Width - margin * 2f - gap) * .5f;
             float rightX = margin + cardWidth + gap;
             const float cardHeight = 106f;
-            float[] rowY = { 176f, 294f, 412f };
+            float[] rowY = { 176f, 294f, 412f, 530f };
             RectTransform ChildRect(Transform parent, string name, float x, float y, float w, float h)
             {
                 var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
@@ -344,8 +352,9 @@ namespace DeadEarth.UI
 
             void Tab(int index, string titleEn, string titleFa, MenuGlyphKind glyph)
             {
-                float tabGap = 16f;
-                float tabWidth = (Width - margin * 2f - tabGap * 4f) / 5f;
+                float tabGap = 12f;
+                const int tabCount = 6;
+                float tabWidth = (Width - margin * 2f - tabGap * (tabCount - 1)) / tabCount;
                 float x = margin + index * (tabWidth + tabGap);
                 RectTransform tab = RectAt("Settings tab", x, 96, tabWidth, 58);
                 Image background = tab.gameObject.AddComponent<Image>();
@@ -375,8 +384,9 @@ namespace DeadEarth.UI
             Tab(0, "AUDIO", "صدا", MenuGlyphKind.Audio);
             Tab(1, "GRAPHICS", "گرافیک", MenuGlyphKind.Display);
             Tab(2, "CONTROLS", "کنترل", MenuGlyphKind.Controls);
-            Tab(3, "ACCESSIBILITY", "دسترسی‌پذیری", MenuGlyphKind.Accessibility);
-            Tab(4, "GAMEPLAY", "بازی", MenuGlyphKind.Gameplay);
+            Tab(3, "INTERFACE", "رابط کاربری", MenuGlyphKind.Interface);
+            Tab(4, "ACCESSIBILITY", "دسترسی‌پذیری", MenuGlyphKind.Accessibility);
+            Tab(5, "GAMEPLAY", "بازی", MenuGlyphKind.Gameplay);
 
             switch (settingsTab)
             {
@@ -407,30 +417,27 @@ namespace DeadEarth.UI
                     AddChoiceCard("Frame rate limit", "محدودیت فریم", MenuGlyphKind.Display, 1, 0,
                         p.targetFrameRate + " FPS",
                         () => { int next = p.targetFrameRate == 30 ? 45 : p.targetFrameRate == 45 ? 60 : 30; if (service) service.SetTargetFrameRate(next); else p.targetFrameRate = next; redraw(); });
-                    AddSliderCard("Interface scale", "اندازه رابط کاربری", MenuGlyphKind.Display, 0, 1,
-                        p.uiScale, .9f, 1.05f, v => Mathf.RoundToInt(v * 100f) + "%",
-                        v => { if (service) service.SetUiScale(v); else { p.uiScale = v; GameSettings.Save(); } });
                     break;
 
                 case 2:
                     AddSliderCard("Camera look sensitivity", "سرعت چرخش دوربین", MenuGlyphKind.Controls, 0, 0,
                         p.lookSensitivity, .04f, .5f, v => (v / .16f).ToString("0.00") + "x",
                         v => { if (service) service.SetLookSensitivity(v); else { p.lookSensitivity = v; GameSettings.Save(); } });
-                    AddSliderCard("Aim sensitivity", "حساسیت هنگام هدف‌گیری", MenuGlyphKind.Target, 1, 0,
-                        p.aimSensitivityMultiplier, .2f, 1.5f, v => v.ToString("0.00") + "x",
-                        v => { if (service) service.SetAimSensitivityMultiplier(v); else { p.aimSensitivityMultiplier = v; GameSettings.Save(); } });
-                    AddSliderCard("Movement stick size", "اندازه دسته حرکت", MenuGlyphKind.Controls, 0, 1,
+                    AddSliderCard("Movement stick size", "اندازه دسته حرکت", MenuGlyphKind.Controls, 1, 0,
                         p.joystickScale, .8f, 1.2f, v => Mathf.RoundToInt(v * 100f) + "%",
                         v => { if (service) service.SetJoystickScale(v); else { p.joystickScale = v; GameSettings.Save(); } });
-                    AddSliderCard("Joystick dead zone", "ناحیه مرده دسته", MenuGlyphKind.Controls, 1, 1,
+                    AddSliderCard("Joystick dead zone", "ناحیه مرده دسته", MenuGlyphKind.Controls, 0, 1,
                         p.joystickDeadZone, .05f, .25f, v => Mathf.RoundToInt(v * 100f) + "%",
                         v => { if (service) service.SetJoystickDeadZone(v); else { p.joystickDeadZone = v; GameSettings.Save(); } });
-                    AddStateCard("Invert vertical camera", "معکوس‌کردن محور عمودی", MenuGlyphKind.Target, 0, 2,
+                    AddStateCard("Invert vertical camera", "معکوس‌کردن محور عمودی", MenuGlyphKind.Controls, 1, 1,
                         p.invertLookY ? L("ON", "روشن") : L("OFF", "خاموش"),
                         () => { if (service) service.SetInvertLookY(!p.invertLookY); else { p.invertLookY = !p.invertLookY; GameSettings.Save(); } redraw(); });
-                    AddStateCard("Left-handed layout", "چیدمان چپ‌دست", MenuGlyphKind.Controls, 1, 2,
+                    AddStateCard("Left-handed layout", "چیدمان چپ‌دست", MenuGlyphKind.Controls, 0, 2,
                         p.leftHandedLayout ? L("LEFT", "چپ") : L("RIGHT", "راست"),
                         () => { if (service) service.SetLeftHandedLayout(!p.leftHandedLayout); else { p.leftHandedLayout = !p.leftHandedLayout; GameSettings.Save(); } redraw(); });
+                    AddStateCard("Touch press feedback", "بازخورد لمس دکمه‌ها", MenuGlyphKind.Controls, 1, 2,
+                        p.touchFeedback ? L("ON", "روشن") : L("OFF", "خاموش"),
+                        () => { if (service) service.SetTouchFeedback(!p.touchFeedback); else { p.touchFeedback = !p.touchFeedback; GameSettings.Save(); } redraw(); });
 
                     if (editHud != null && Application.isMobilePlatform)
                     {
@@ -441,6 +448,22 @@ namespace DeadEarth.UI
                     break;
 
                 case 3:
+                    AddSliderCard("Interface scale", "اندازه رابط کاربری", MenuGlyphKind.Interface, 0, 0,
+                        p.uiScale, .9f, 1.25f, v => Mathf.RoundToInt(v * 100f) + "%",
+                        v => { if (service) service.SetUiScale(v); else { p.uiScale = v; GameSettings.Save(); } });
+                    AddSliderCard("Interface opacity", "شفافیت رابط کاربری", MenuGlyphKind.Interface, 1, 0,
+                        p.uiOpacity, .55f, 1f, v => Mathf.RoundToInt(v * 100f) + "%",
+                        v => {
+                            if (service) service.SetUiOpacity(v);
+                            else { p.uiOpacity = v; GameSettings.Save(); }
+                            rootGroup.alpha = v;
+                        });
+                    AddStateCard("High-contrast interface", "رابط با کنتراست بالا", MenuGlyphKind.Accessibility, 0, 1,
+                        p.highContrastUI ? L("ON", "روشن") : L("OFF", "خاموش"),
+                        () => { if (service) service.SetHighContrastUI(!p.highContrastUI); else { p.highContrastUI = !p.highContrastUI; GameSettings.Save(); } redraw(); });
+                    break;
+
+                case 4:
                     AddStateCard("Subtitles", "زیرنویس", MenuGlyphKind.Dossier, 0, 0,
                         p.subtitlesEnabled ? L("ON", "روشن") : L("OFF", "خاموش"),
                         () => { if (service) service.SetSubtitlesEnabled(!p.subtitlesEnabled); else { p.subtitlesEnabled = !p.subtitlesEnabled; GameSettings.Save(); } redraw(); });
@@ -457,6 +480,15 @@ namespace DeadEarth.UI
                     AddStateCard("Controller vibration", "لرزش گوشی", MenuGlyphKind.Controls, 0, 2,
                         p.vibrationEnabled ? L("ON", "روشن") : L("OFF", "خاموش"),
                         () => { if (service) service.SetVibrationEnabled(!p.vibrationEnabled); else { p.vibrationEnabled = !p.vibrationEnabled; GameSettings.Save(); } redraw(); });
+                    AddStateCard("Speaker names", "نمایش نام گوینده", MenuGlyphKind.Dossier, 1, 2,
+                        p.subtitleSpeakerNames ? L("ON", "روشن") : L("OFF", "خاموش"),
+                        () => { if (service) service.SetSubtitleSpeakerNames(!p.subtitleSpeakerNames); else { p.subtitleSpeakerNames = !p.subtitleSpeakerNames; GameSettings.Save(); } redraw(); });
+                    AddStateCard("Character portraits", "نمایش تصویر شخصیت", MenuGlyphKind.Dossier, 0, 3,
+                        p.showCallerPortrait ? L("ON", "روشن") : L("OFF", "خاموش"),
+                        () => { if (service) service.SetShowCallerPortrait(!p.showCallerPortrait); else { p.showCallerPortrait = !p.showCallerPortrait; GameSettings.Save(); } redraw(); });
+                    AddSliderCard("Subtitle panel opacity", "شفافیت پس‌زمینه زیرنویس", MenuGlyphKind.Display, 1, 3,
+                        p.subtitleBackgroundOpacity, .15f, 1f, v => Mathf.RoundToInt(v * 100f) + "%",
+                        v => { if (service) service.SetSubtitleBackgroundOpacity(v); else { p.subtitleBackgroundOpacity = v; GameSettings.Save(); } });
                     break;
 
                 default:
@@ -492,6 +524,7 @@ namespace DeadEarth.UI
                 }
 
                 if (service) service.ResetToDefaults();
+                rootGroup.alpha = GameSettings.Current.uiOpacity;
                 confirmSettingsReset = false;
                 settingsTab = 0;
                 redraw();
