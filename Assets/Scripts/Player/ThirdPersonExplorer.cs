@@ -5,21 +5,22 @@ using DeadEarth.Input;
 public sealed class ThirdPersonExplorer : MonoBehaviour
 {
     [Header("Movement")]
-    [SerializeField, Min(0f)] float moveSpeed = 4.2f;
-    [SerializeField, Min(1f)] float sprintMultiplier = 1.25f;
-    [SerializeField, Range(0.1f, 0.8f)] float minimumStickSpeed = 0.24f;
-    [SerializeField, Min(0.1f)] float acceleration = 18f;
-    [SerializeField, Min(0.1f)] float deceleration = 24f;
-    [SerializeField, Min(0f)] float turnSpeed = 12f;
-    [SerializeField, Min(0.1f)] float gravity = 20f;
-    [SerializeField, Min(0f)] float jumpHeight = 1.15f;
-    [SerializeField, Min(0f)] float jumpBufferSeconds = 0.15f;
-    [SerializeField, Min(0f)] float coyoteTimeSeconds = 0.12f;
+    [SerializeField, Min(0f)] private float moveSpeed = 4.2f;
+    [SerializeField, Min(1f)] private float sprintMultiplier = 1.25f;
+    [SerializeField, Range(0.1f, 0.8f)] private float minimumStickSpeed = 0.24f;
+    [SerializeField, Min(0.1f)] private float acceleration = 18f;
+    [SerializeField, Min(0.1f)] private float deceleration = 24f;
+    [SerializeField, Min(0f)] private float turnSpeed = 12f;
+    [SerializeField, Min(0.1f)] private float gravity = 20f;
+    [SerializeField, Min(0f)] private float jumpHeight = 1.15f;
+    [SerializeField, Min(0f)] private float jumpBufferSeconds = 0.15f;
+    [SerializeField, Min(0f)] private float coyoteTimeSeconds = 0.12f;
+
     [Header("Stealth movement")]
-    [SerializeField, Min(0.1f)] float footstepInterval = 0.48f;
-    [SerializeField, Min(0f)] float walkingNoiseRadius = 7f;
-    [SerializeField, Min(0f)] float sprintNoiseRadius = 15f;
-    [SerializeField] Transform cameraTransform;
+    [SerializeField, Min(0.1f)] private float footstepInterval = 0.48f;
+    [SerializeField, Min(0f)] private float walkingNoiseRadius = 7f;
+    [SerializeField, Min(0f)] private float sprintNoiseRadius = 15f;
+    [SerializeField] private Transform cameraTransform;
 
     private CharacterController controller;
     private float verticalSpeed;
@@ -27,6 +28,11 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     private float coyoteTimeRemaining;
     private float footstepTimer;
     private Vector3 planarVelocity;
+    private Vector3 desiredVelocity;
+    private bool aiming;
+    private bool sprinting;
+    private bool crouch;
+
     public Vector2 MoveInput { get; private set; }
     public event System.Action Stepped;
 
@@ -39,19 +45,37 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     private void Update()
     {
         if (Time.timeScale == 0f) return;
+
         MobileInputService mobile = MobileInputService.Instance;
         MoveInput = mobile ? mobile.Move : ReadLegacyInput();
+        sprinting = mobile ? mobile.SprintHeld : ReadLegacySprint();
+        aiming = mobile ? mobile.AimHeld : ReadLegacyAim();
+        crouch = mobile && mobile.Crouch;
 
         Vector3 forward = cameraTransform ? cameraTransform.forward : transform.forward;
         Vector3 right = cameraTransform ? cameraTransform.right : transform.right;
         forward.y = 0f;
         right.y = 0f;
+        if (forward.sqrMagnitude < 0.001f) forward = transform.forward;
+        if (right.sqrMagnitude < 0.001f) right = transform.right;
         forward.Normalize();
         right.Normalize();
 
-        Vector3 inputDirection = Vector3.ClampMagnitude(forward * MoveInput.y + right * MoveInput.x, 1f);
+        Vector3 inputDirection = Vector3.ClampMagnitude(
+            forward * MoveInput.y + right * MoveInput.x, 1f);
 
-        float rate = inputDirection.sqrMagnitude > 0.001f ? acceleration : deceleration;
+        // A small stick tilt walks slowly; full travel reaches the configured top speed.
+        float stickAmount = Mathf.Clamp01(MoveInput.magnitude);
+        float analogScale = stickAmount <= 0.1f
+            ? 0f
+            : Mathf.Lerp(minimumStickSpeed, 1f, Mathf.InverseLerp(0.1f, 1f, stickAmount));
+        float stanceScale = crouch ? 0.48f : 1f;
+        float sprintScale = sprinting && !crouch ? sprintMultiplier : 1f;
+        desiredVelocity = inputDirection.sqrMagnitude > 0.001f
+            ? inputDirection.normalized * moveSpeed * analogScale * stanceScale * sprintScale
+            : Vector3.zero;
+
+        float rate = desiredVelocity.sqrMagnitude > 0.001f ? acceleration : deceleration;
         planarVelocity = Vector3.MoveTowards(planarVelocity, desiredVelocity, rate * Time.deltaTime);
 
         if (aiming || inputDirection.sqrMagnitude > 0.001f)
@@ -62,10 +86,12 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         }
 
         bool jumpPressed = mobile ? mobile.ConsumeJump() : ReadLegacyJump();
-        jumpBufferRemaining = jumpPressed ? jumpBufferSeconds :
-            Mathf.Max(0f, jumpBufferRemaining - Time.deltaTime);
-        coyoteTimeRemaining = controller.isGrounded ? coyoteTimeSeconds :
-            Mathf.Max(0f, coyoteTimeRemaining - Time.deltaTime);
+        jumpBufferRemaining = jumpPressed
+            ? jumpBufferSeconds
+            : Mathf.Max(0f, jumpBufferRemaining - Time.deltaTime);
+        coyoteTimeRemaining = controller.isGrounded
+            ? coyoteTimeSeconds
+            : Mathf.Max(0f, coyoteTimeRemaining - Time.deltaTime);
 
         if (jumpBufferRemaining > 0f && coyoteTimeRemaining > 0f)
         {
@@ -83,10 +109,11 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         }
 
         controller.Move((planarVelocity + Vector3.up * verticalSpeed) * Time.deltaTime);
+
         if (controller.isGrounded && inputDirection.sqrMagnitude > 0.05f)
         {
             footstepTimer += Time.deltaTime;
-            if (footstepTimer >= footstepInterval * (sprinting ? .65f : 1f))
+            if (footstepTimer >= footstepInterval * (sprinting && !crouch ? 0.65f : 1f))
             {
                 footstepTimer = 0f;
                 Stepped?.Invoke();
@@ -103,8 +130,8 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     private Vector2 ReadLegacyInput()
     {
 #if UNITY_EDITOR || UNITY_STANDALONE
-        return Vector2.ClampMagnitude(new Vector2(Input.GetAxisRaw("Horizontal"),
-            Input.GetAxisRaw("Vertical")), 1f);
+        return Vector2.ClampMagnitude(new Vector2(
+            Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")), 1f);
 #else
         return Vector2.zero;
 #endif
@@ -114,6 +141,15 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     {
 #if UNITY_EDITOR || UNITY_STANDALONE
         return Input.GetKey(KeyCode.LeftShift);
+#else
+        return false;
+#endif
+    }
+
+    private bool ReadLegacyAim()
+    {
+#if UNITY_EDITOR || UNITY_STANDALONE
+        return Input.GetMouseButton(1);
 #else
         return false;
 #endif
@@ -133,6 +169,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     public void ResetMotion()
     {
         planarVelocity = Vector3.zero;
+        desiredVelocity = Vector3.zero;
         verticalSpeed = -2f;
         jumpBufferRemaining = 0f;
         coyoteTimeRemaining = 0f;
