@@ -6,8 +6,10 @@ It reports source invariants separately from Editor/package/device readiness.
 """
 from pathlib import Path
 import argparse
+import hashlib
 import json
 import re
+import struct
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,6 +70,7 @@ def main():
     required_paths = [
         "Assets/Scenes/MainMenu.unity",
         "Assets/Scenes/Chapter01.unity",
+        "Assets/Resources/Landing.json",
         "Assets/Scripts/Story/QuietLanding.cs",
         "Assets/Scripts/World/FieldModels.cs",
         "Assets/Scripts/Save/AdventureSaveSystem.cs",
@@ -85,9 +88,47 @@ def main():
             "C# assets missing stable .meta files: " + ", ".join(missing_meta[:20]))
 
     model_meta_paths = list((ROOT / "Assets/Resources/Models").glob("*.bytes.meta"))
-    missing_models = [p.with_suffix("") for p in model_meta_paths if not p.with_suffix("").is_file()]
+    missing_models = []
+    invalid_models = []
+    for meta in model_meta_paths:
+        payload = meta.with_suffix("")
+        if not payload.is_file():
+            missing_models.append(payload.name)
+            continue
+        header = payload.read_bytes()[:12]
+        if len(header) != 12 or header[:4] != b"glTF" or struct.unpack("<I", header[4:8])[0] != 2:
+            invalid_models.append(payload.name + " (invalid GLB 2.0 header)")
+            continue
+        if struct.unpack("<I", header[8:12])[0] != payload.stat().st_size:
+            invalid_models.append(payload.name + " (GLB length mismatch)")
+        source_glb = ROOT / "FieldPlayer/public/game/Models" / (payload.stem + ".glb")
+        if not source_glb.is_file():
+            invalid_models.append(payload.name + " (exporter source GLB missing)")
+        else:
+            def digest(path):
+                hasher = hashlib.sha256()
+                with path.open("rb") as stream:
+                    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                        hasher.update(chunk)
+                return hasher.hexdigest()
+            if digest(payload) != digest(source_glb):
+                invalid_models.append(payload.name + " (payload differs from exporter GLB)")
     require(not missing_models,
-            "Missing Resources/Models payloads: " + ", ".join(p.name for p in missing_models[:20]))
+            "Missing Resources/Models payloads: " + ", ".join(missing_models[:20]))
+    require(not invalid_models,
+            "Invalid or non-identical model payloads: " + ", ".join(invalid_models[:20]))
+
+    try:
+        landing = json.loads(read_text("Assets/Resources/Landing.json"))
+        required_models = {item["model"] for item in landing.get("targets", [])}
+        required_models.update(item["model"] for item in landing.get("enemies", []))
+        required_models.update(item["kind"] for item in landing.get("props", []))
+        absent = sorted(name for name in required_models
+                        if not (ROOT / f"Assets/Resources/Models/{name}.bytes").is_file()
+                        or not (ROOT / f"Assets/Resources/Models/{name}.bytes.meta").is_file())
+        require(not absent, "Landing.json model references lack payload/meta: " + ", ".join(absent))
+    except (json.JSONDecodeError, KeyError, TypeError) as exc:
+        errors.append(f"Invalid Landing.json model manifest: {exc}")
 
     class_declarations = {}
     for source in (ROOT / "Assets/Scripts").rglob("*.cs"):
@@ -96,6 +137,14 @@ def main():
             class_declarations.setdefault(match.group(1), []).append(source.relative_to(ROOT).as_posix())
     for name, paths in class_declarations.items():
         require(len(paths) == 1, f"Duplicate {name} declarations: " + ", ".join(paths))
+
+    quiet_landing = read_text("Assets/Scripts/Story/QuietLanding.cs")
+    require(not re.search(r"\\bindex\\s*==", quiet_landing),
+            "QuietLanding must route mission-specific behavior by stable objective IDs, not array positions.")
+    for objective_id in ("shore.reach_relay", "shore.medkit", "shore.cache",
+                         "forest.free_eldraski", "forest.trace", "escape.smoke"):
+        require(objective_id in quiet_landing,
+                f"QuietLanding stable objective contract missing: {objective_id}")
 
     weapon_source = read_text("Assets/Scripts/Combat/WeaponDefinition.cs")
     require(len(re.findall(r"\bpublic\s+float\s+NoiseRadius\s*=>", weapon_source)) == 1,
