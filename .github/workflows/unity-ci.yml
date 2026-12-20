@@ -54,9 +54,9 @@ jobs:
         run: echo "::notice::Unity validation was not run because UNITY_LICENSE is not configured."
       - name: Explain missing project prerequisites
         if: ${{ needs.repository-audit.outputs.unity_tests_ready != 'true' }}
-        run: echo "::notice::Unity tests and Android packaging are gated until the pinned Editor has generated and committed the project lock and settings."
+        run: echo "::notice::The static readiness audit did not find Editor-generated lock/settings files. If UNITY_LICENSE is configured, Unity will still be launched so Package Manager and the Editor can attempt project bootstrap; review the resulting test/build logs before treating the project as ready."
       - name: Run Unity EditMode and PlayMode tests
-        if: ${{ env.UNITY_LICENSE != '' && needs.repository-audit.outputs.unity_tests_ready == 'true' }}
+        if: ${{ env.UNITY_LICENSE != '' }}
         uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -68,7 +68,7 @@ jobs:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           testMode: all
       - name: Upload Unity test results
-        if: ${{ always() && env.UNITY_LICENSE != '' && needs.repository-audit.outputs.unity_tests_ready == 'true' }}
+        if: ${{ always() && env.UNITY_LICENSE != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: DEAD-EARTH-Unity-test-results
@@ -76,7 +76,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Build Android development player
-        if: ${{ success() && env.UNITY_LICENSE != '' && needs.repository-audit.outputs.android_build_ready == 'true' }}
+        if: ${{ success() && env.UNITY_LICENSE != '' }}
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
