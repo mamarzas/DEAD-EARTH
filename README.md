@@ -10,14 +10,14 @@ The canonical game project is the Unity project at the repository root:
 
 The nested `DEAD-EARTH/` and `IMPORT_EXTRACTED/DEAD-EARTH/` directories are historical/import copies, not alternate roots to merge wholesale. `FieldPlayer/` is a separate web application and contains the exporter-produced GLB mirror used to recover Unity model payloads; it is not the Unity game runtime.
 
-## Current repair branch
+## Recent repair baseline
 
-See the active draft repair: https://github.com/mamarzas/DEAD-EARTH/pull/34
+The core repair was merged to `main` in: https://github.com/mamarzas/DEAD-EARTH/pull/34
 
-The branch currently contains:
+The merged baseline contains:
 - Restored 43 Unity model payloads byte-for-byte from matching exporter GLBs, preserving existing Unity metadata/GUIDs.
 - A single versioned settings service with legacy PlayerPrefs migration.
-- Repaired checkpoint recovery, jump-hold/variable-height movement, air control, ceiling-safe crouch, weapon visual binding, enemy search behavior and stable mission-objective IDs.
+- Repaired checkpoint recovery, jump-hold/variable-height movement, air control, ceiling-safe crouch, enemy search behavior and stable mission-objective IDs.
 - Runtime world prop sector streaming with bounded model pooling, asynchronous NavMesh construction and URP shadow/depth passes for the field surface.
 - Expanded mobile settings/accessibility, touch press feedback and UI fallback behavior.
 - Static repository validation and corrected CI readiness gates.
@@ -29,6 +29,10 @@ ModKit FBX assets. The runtime layout, mesh collision and NavMesh obstacle setup
 documented in [Documentation/MAP_ASSETS.md](Documentation/MAP_ASSETS.md). The surrounding
 world continues to use streamed prop sectors; Unity Editor and Android device validation
 remain required before making performance or visual-quality claims.
+
+## Enemy model inventory
+
+See [Documentation/ENEMY_MODEL_AUDIT.md](Documentation/ENEMY_MODEL_AUDIT.md) for the repository license review, verified character counts, source-intake status and import gates. Chapter 01 currently has 10 enemy spawn entries but only 2 distinct runtime enemy model families (`Sentry` and `Warden`). Source candidates are not counted until they are actually imported and validated.
 
 ## Campaign scope
 
