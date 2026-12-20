@@ -38,6 +38,7 @@ namespace DeadEarth.Story
         readonly List<GameObject> objects=new List<GameObject>();
         readonly List<Text> warnings=new List<Text>();
         GameObject scientist;
+        ActorEmbodiment scientistBody;
         int index,frequency;
         float nextUi,smokeUntil;
         bool ready;
@@ -111,7 +112,15 @@ namespace DeadEarth.Story
                 var item=island.Models.Spawn(low?p.model+"Mobile":p.model,transform);
                 item.transform.position=p.Location;
                 if(item.TryGetComponent<Animation>(out var rig))rig.Play("Low");
-                if(p.model=="Eldraski")scientist=item;
+                if(p.model=="Eldraski")
+                {
+                    scientist=item;
+                    scientistBody=scientist.GetComponent<ActorEmbodiment>();
+                    if(!scientistBody) scientistBody=scientist.AddComponent<ActorEmbodiment>();
+                    scientistBody.Bind(scientist.transform,identity:"Eldraski",
+                        speciesOverride:ActorSpecies.Human);
+                    scientistBody.SetLookTarget(player.transform);
+                }
                 objects.Add(item);
             }
 
@@ -408,9 +417,16 @@ namespace DeadEarth.Story
             {
                 Vector3 point=pos-player.transform.forward*1.8f-player.transform.right*1.2f;
                 var rig=scientist.GetComponent<Animation>();
-                rig.CrossFade(Vector3.Distance(point,scientist.transform.position)>.37f?"Walk":"Idle",.18f);
+                bool following=Vector3.Distance(point,scientist.transform.position)>.37f;
+                rig.CrossFade(following?"Walk":"Idle",.18f);
                 scientist.transform.position=Vector3.Lerp(scientist.transform.position,point,Time.deltaTime*3.5f);
                 scientist.transform.rotation=player.transform.rotation;
+                if(scientistBody)
+                    scientistBody.SetAction(following?ActorAction.Walk:ActorAction.Escort);
+            }
+            else if(scientistBody)
+            {
+                scientistBody.SetAction(ActorAction.Idle);
             }
             if(Time.unscaledTime<nextUi)return;
             nextUi=Time.unscaledTime+.072f;
@@ -460,6 +476,27 @@ namespace DeadEarth.Story
                 string name=audioBus.Speaker;
                 caller.texture=string.IsNullOrEmpty(name)?null:
                     Resources.Load<Texture2D>("Art/Portraits/"+audioBus.PortraitResource);
+
+                if(!string.IsNullOrEmpty(audioBus.Cue) && Time.unscaledTime<audioBus.VoiceEnd)
+                {
+                    float remaining=Mathf.Clamp(audioBus.VoiceEnd-Time.unscaledTime,.65f,4.5f);
+                    if(!string.IsNullOrEmpty(name) &&
+                        name.IndexOf("Eldraski",StringComparison.OrdinalIgnoreCase)>=0)
+                    {
+                        if(scientistBody) scientistBody.TriggerAction(ActorAction.Signal,Mathf.Min(1.05f,remaining));
+                    }
+                    else if(!string.IsNullOrEmpty(name) &&
+                        name.IndexOf("Ajax",StringComparison.OrdinalIgnoreCase)>=0)
+                    {
+                        player.TriggerBodyAction(ActorAction.Reflect,Mathf.Min(1.1f,remaining));
+                    }
+                    else
+                    {
+                        player.TriggerBodyAction(ActorAction.Listen,remaining);
+                        if(scientistBody && Target.id.StartsWith("escape.",StringComparison.Ordinal))
+                            scientistBody.TriggerAction(ActorAction.Listen,remaining);
+                    }
+                }
             }
             caller.enabled=playerSettings.showCallerPortrait && caller.texture && voiceVisible;
             objective.text=Format(Director.CurrentMission.id+"    /    "+L(Target.en,Target.fa));
