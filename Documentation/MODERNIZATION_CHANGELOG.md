@@ -37,3 +37,19 @@ These are source changes committed through GitHub. The connected GitHub tools do
 The updated source and documentation were committed and re-read through GitHub. The owner-root assignment and optional impact-pool wiring still need to be configured and exercised in the Unity Editor. Unity compilation, EditMode/PlayMode tests, Android IL2CPP build, and device profiling remain unrun.
 
 - Delayed impact-effect release is now owned by the pool itself, so disabling the weapon component cannot strand an active pooled effect. A pool can be assigned without duplicating the impact prefab reference.
+
+
+## Follow-up — portrait mobile controls, movement feel and enemy tuning
+
+- Added a mobile-only portrait orientation lock; desktop/editor orientation is untouched.
+- Added pointer-safe action-button, analog joystick and look-drag components. UI touches no longer also become raw movement/look touches; separate fingers can move, aim/fire and drag the camera.
+- Added persistent HUD layout items with drag/scale support, edit-mode controller and reset support. Scene buttons still need to be connected in the Unity Editor.
+- Player speed now scales with joystick travel, allowing a very small push to walk and a deeper push to run without relying only on a sprint toggle.
+- Reduced default camera look sensitivity and weapon recoil for more controllable mobile aiming.
+- Increased EnemyCombatBrain's default sight/memory/combat response and added an enemy-only health multiplier. This multiplier does not change player health.
+- Added `Documentation/MOBILE_CONTROLS_AND_HUD_SETUP.md` with exact scene wiring and device QA steps.
+
+### Not yet completed
+
+- Existing scene/prefab UI wiring, settings-screen integration, enemy spawn-count changes and serialized enemy health overrides still require the complete Unity project assets. No spawn points or missions were deleted or fabricated.
+- Unity compilation, PlayMode tests, NavMesh validation, Android build and real-device QA have not been run. Verify all new components and pointer behavior in the Unity Editor before shipping.
