@@ -139,7 +139,7 @@ def main():
         require(len(paths) == 1, f"Duplicate {name} declarations: " + ", ".join(paths))
 
     quiet_landing = read_text("Assets/Scripts/Story/QuietLanding.cs")
-    require(not re.search(r"\bindex\s*==", quiet_landing),
+    require(not re.search(r"\bindex\s*(?:==|>=|<=)", quiet_landing),
             "QuietLanding must route mission-specific behavior by stable objective IDs, not array positions.")
     for objective_id in ("shore.reach_relay", "shore.medkit", "shore.cache",
                          "forest.free_eldraski", "forest.trace", "escape.smoke"):
@@ -151,6 +151,15 @@ def main():
             "WeaponDefinition must expose exactly one NoiseRadius property.")
 
     island_source = read_text("Assets/Scripts/World/LandingIsland.cs")
+    model_source = read_text("Assets/Scripts/World/FieldModels.cs")
+    for marker in ("LoadSector(", "UnloadSector(", "ActivePropCount", "UpdateNavMeshDataAsync"):
+        require(marker in island_source, f"World streaming/navigation contract missing: {marker}")
+    require("MaxPooledInstancesPerModel" in model_source and "public void Despawn(" in model_source,
+            "World model instances must use a bounded pool.")
+    require("ActiveWorldPropCount" in read_text("Assets/Tests/PlayMode/LandingIntegration.cs"),
+            "PlayMode suite must cover world-sector streaming.")
+
+
     require("UpdateNavMeshDataAsync" in island_source and "ActivateNavigation()" in island_source,
             "World navigation must build asynchronously and activate only after completion.")
     require("while (!island.NavigationReady)" in read_text("Assets/Scripts/Story/QuietLanding.cs"),
