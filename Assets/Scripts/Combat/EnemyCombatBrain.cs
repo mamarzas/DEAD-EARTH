@@ -476,6 +476,7 @@ namespace DeadEarth.Combat
 
         private void InvestigateNoise(Vector3 position, float radius, Transform source)
         {
+            bool announceSuspicion = state == BrainState.Patrol || state == BrainState.Suspicious;
             if (state == BrainState.Dead || !agent || !agent.enabled || !agent.isOnNavMesh)
                 return;
             if (!IsFinite(position) || float.IsNaN(radius) || float.IsInfinity(radius) || radius <= 0f)
