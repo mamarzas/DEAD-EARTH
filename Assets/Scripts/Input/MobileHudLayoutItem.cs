@@ -39,8 +39,9 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
     public void OnPointerDown(PointerEventData eventData)
     {
         if (!CanEdit()) return;
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            rect, eventData.position, eventData.pressEventCamera, out Vector2 local);
+        RectTransform parent = rect.parent as RectTransform;
+        if (!parent || !RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            parent, eventData.position, eventData.pressEventCamera, out Vector2 local)) return;
         pointerOffset = rect.anchoredPosition - local;
     }
 
