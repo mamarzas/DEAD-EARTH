@@ -12,7 +12,14 @@ namespace DeadEarth.UI
         Signal,
         Settings,
         Exit,
-        Lock
+        Lock,
+        Audio,
+        Display,
+        Controls,
+        Accessibility,
+        Gameplay,
+        Interface,
+        Reset
     }
 
     /// <summary>Small resolution-independent line icons for the field command interface.</summary>
@@ -135,6 +142,58 @@ namespace DeadEarth.UI
                     Poly(new float[,] { { 21, 29 }, { 21, 20 }, { 24, 13 }, { 32, 9 }, { 40, 13 }, { 43, 20 }, { 43, 29 } }, false, 3.4f);
                     Circle(32, 40, 3, 3f, 16);
                     Line(P(32, 43), P(32, 49), 3f);
+                    break;
+
+                case MenuGlyphKind.Audio:
+                    Poly(new float[,] { { 12, 35 }, { 13, 25 }, { 18, 17 }, { 25, 12 }, { 32, 10 }, { 39, 12 }, { 46, 17 }, { 51, 25 }, { 52, 35 } }, false, 4f);
+                    Poly(new float[,] { { 12, 34 }, { 20, 34 }, { 20, 49 }, { 12, 49 } }, true, 3.5f);
+                    Poly(new float[,] { { 44, 34 }, { 52, 34 }, { 52, 49 }, { 44, 49 } }, true, 3.5f);
+                    Line(P(44, 47), P(38, 55), 3f);
+                    Line(P(38, 55), P(28, 55), 3f);
+                    break;
+
+                case MenuGlyphKind.Display:
+                    Poly(new float[,] { { 7, 12 }, { 57, 12 }, { 57, 47 }, { 7, 47 } }, true, 3.5f);
+                    Line(P(32, 47), P(32, 56), 3.2f);
+                    Line(P(20, 57), P(44, 57), 3.2f);
+                    Line(P(17, 21), P(47, 21), 2.4f);
+                    break;
+
+                case MenuGlyphKind.Controls:
+                    Poly(new float[,] { { 9, 23 }, { 20, 18 }, { 27, 21 }, { 37, 21 }, { 44, 18 }, { 55, 23 }, { 59, 43 }, { 54, 51 }, { 45, 50 }, { 38, 42 }, { 26, 42 }, { 19, 50 }, { 10, 51 }, { 5, 43 } }, true, 3.2f);
+                    Line(P(16, 29), P(16, 41), 3.1f);
+                    Line(P(10, 35), P(22, 35), 3.1f);
+                    Circle(44, 31, 2.5f, 3f, 16);
+                    Circle(51, 39, 2.5f, 3f, 16);
+                    break;
+
+                case MenuGlyphKind.Accessibility:
+                    Circle(32, 13, 6, 3.5f, 20);
+                    Line(P(32, 20), P(32, 42), 4f);
+                    Line(P(13, 27), P(51, 27), 4f);
+                    Line(P(32, 41), P(17, 58), 4f);
+                    Line(P(32, 41), P(47, 58), 4f);
+                    break;
+
+                case MenuGlyphKind.Gameplay:
+                    Poly(new float[,] { { 32, 6 }, { 52, 16 }, { 49, 39 }, { 32, 57 }, { 15, 39 }, { 12, 16 } }, true, 3.4f);
+                    Circle(32, 30, 8, 3f, 20);
+                    Line(P(32, 2), P(32, 13), 2.8f);
+                    break;
+
+                case MenuGlyphKind.Interface:
+                    Poly(new float[,] { { 8, 10 }, { 56, 10 }, { 56, 54 }, { 8, 54 } }, true, 3.4f);
+                    Line(P(8, 21), P(56, 21), 3f);
+                    Circle(15, 15.5f, 1.4f, 2.8f, 12);
+                    Circle(21, 15.5f, 1.4f, 2.8f, 12);
+                    Line(P(18, 31), P(46, 31), 3f);
+                    Line(P(18, 39), P(40, 39), 3f);
+                    Line(P(18, 47), P(34, 47), 3f);
+                    break;
+
+                case MenuGlyphKind.Reset:
+                    Poly(new float[,] { { 49, 24 }, { 49, 12 }, { 37, 12 } }, false, 4f);
+                    Poly(new float[,] { { 49, 17 }, { 55, 28 }, { 54, 39 }, { 47, 49 }, { 36, 55 }, { 24, 54 }, { 14, 47 }, { 9, 36 }, { 11, 24 }, { 18, 15 }, { 28, 10 } }, false, 3.4f);
                     break;
             }
         }

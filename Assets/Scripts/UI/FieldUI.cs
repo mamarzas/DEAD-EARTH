@@ -30,13 +30,21 @@ namespace DeadEarth.UI
     // Positions are in an upper-left 720p safe-area coordinate system.
     public sealed class FieldUI
     {
-        public static readonly Color Night = new Color(.023f,.047f,.074f,.86f);
-        public static readonly Color Ember = new Color(.92f,.26f,.095f,.97f);
-        public static readonly Color Frost = new Color(.91f,.94f,.95f);
+        private static bool HighContrast => GameSettings.Current != null && GameSettings.Current.highContrastUI;
+        public static Color Night => HighContrast
+            ? new Color(.004f, .008f, .016f, .98f)
+            : new Color(.023f, .047f, .074f, .86f);
+        public static Color Ember => HighContrast
+            ? new Color(1f, .88f, .12f, 1f)
+            : new Color(.92f, .26f, .095f, .97f);
+        public static Color Frost => Color.white;
         readonly RectTransform root;
         readonly Canvas canvas;
+        readonly CanvasGroup rootGroup;
         readonly Font english, farsi;
         Rect safe;
+        int settingsTab;
+        bool confirmSettingsReset;
         public float Width { get; private set; }
         public float Height { get; private set; }
         public Transform Root => root;
@@ -53,6 +61,8 @@ namespace DeadEarth.UI
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             root = new GameObject("Safe area",typeof(RectTransform)).GetComponent<RectTransform>();
             root.SetParent(go.transform,false);
+            rootGroup = root.gameObject.AddComponent<CanvasGroup>();
+            rootGroup.alpha = GameSettings.Current.uiOpacity;
             Resize();
         }
 
@@ -86,7 +96,7 @@ namespace DeadEarth.UI
             bool rootElement = !parent;
             bool fullScreen = x <= 0.01f && y <= 0.01f &&
                 w >= Width - 1f && h >= Height - 1f;
-            float scale = Mathf.Clamp(GameSettings.Current.uiScale, .9f, 1.05f);
+            float scale = Mathf.Clamp(GameSettings.Current.uiScale, .9f, 1.25f);
             if (!fullScreen)
             {
                 if (rootElement)
@@ -149,7 +159,7 @@ namespace DeadEarth.UI
             label.text=Format(text);
             label.color=Frost;
             label.alignment=center ? TextAnchor.MiddleCenter : Fa ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
-            float uiScale = Mathf.Clamp(GameSettings.Current.uiScale,.9f,1.05f);
+            float uiScale = Mathf.Clamp(GameSettings.Current.uiScale,.9f,1.25f);
             label.fontSize=Mathf.RoundToInt((Fa ? size*.83f : size) * uiScale);
             label.resizeTextForBestFit=true; label.resizeTextMinSize=13; label.resizeTextMaxSize=label.fontSize;
             label.raycastTarget=false; label.supportRichText=false;
@@ -178,47 +188,361 @@ namespace DeadEarth.UI
             if (!string.IsNullOrEmpty(title)) Label(title,3,0,w-6,h,23,true,image.transform);
             var pad=image.gameObject.AddComponent<FieldPad>();
             pad.Press=press; pad.Move=drag;
-            pad.VisualFeedback = !clear && !string.IsNullOrEmpty(title);
+            pad.VisualFeedback = !clear && !string.IsNullOrEmpty(title) && GameSettings.Current.touchFeedback;
             return pad;
         }
 
-        public void Settings(Action redraw,Action back)
+        public MobileHudLayoutController EnsureHudLayoutController()
         {
-            Clear(); Fill(0,0,Width,Height,Night);
-            Label(L("SETTINGS","تنظیمات"),88,25,600,77,52);
-            var p=GameSettings.Current;
-            void Change(Action apply){ apply();GameSettings.Save();redraw(); }
-            void Row(int i,string name,Action apply)
+            MobileHudLayoutController controller = root.GetComponent<MobileHudLayoutController>();
+            if (!controller) controller = root.gameObject.AddComponent<MobileHudLayoutController>();
+            return controller;
+        }
+
+        public void MakeHudEditable(Component target, string elementId)
+        {
+            if (!target) return;
+            MobileHudLayoutController controller = EnsureHudLayoutController();
+            MobileHudLayoutItem item = target.GetComponent<MobileHudLayoutItem>();
+            if (!item) item = target.gameObject.AddComponent<MobileHudLayoutItem>();
+            item.Configure(controller, elementId);
+        }
+
+        public void Settings(Action redraw, Action back, Action editHud = null)
+        {
+            Clear();
+            Fill(0, 0, Width, Height, Night);
+
+            GameSettingsData p = GameSettings.Current;
+            GameSettingsService service = GameSettingsService.Instance;
+            float margin = 48f;
+            float gap = 40f;
+            float cardWidth = (Width - margin * 2f - gap) * .5f;
+            float rightX = margin + cardWidth + gap;
+            const float cardHeight = 106f;
+            float[] rowY = { 176f, 294f, 412f, 530f };
+            RectTransform ChildRect(Transform parent, string name, float x, float y, float w, float h)
             {
-                const int rowsPerColumn = 11;
-                float x = 65 + Mathf.FloorToInt(i / (float)rowsPerColumn) * 585;
-                float y = 112 + (i % rowsPerColumn) * 44;
-                Action(name,x,y,550,40,()=>Change(apply));
+                var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+                rect.SetParent(parent, false);
+                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.up;
+                rect.anchoredPosition = new Vector2(x, -y);
+                rect.sizeDelta = new Vector2(w, h);
+                return rect;
             }
 
-            Row(0,L("Language: English","زبان: فارسی"),()=>p.language=Fa?"en":"fa");
-            Row(1,L("Master: ","صدای اصلی: ")+p.masterVolume.ToString("0.0"),()=>p.masterVolume=p.masterVolume>=.99f?0:p.masterVolume+.2f);
-            Row(2,L("Music: ","موسیقی: ")+p.musicVolume.ToString("0.0"),()=>p.musicVolume=p.musicVolume>=.99f?0:p.musicVolume+.2f);
-            Row(3,L("Effects: ","افکت: ")+p.effectsVolume.ToString("0.0"),()=>p.effectsVolume=p.effectsVolume>=.99f?0:p.effectsVolume+.2f);
-            Row(4,L("Dialogue: ","گفت‌وگو: ")+p.dialogueVolume.ToString("0.0"),()=>p.dialogueVolume=p.dialogueVolume>=.99f?0:p.dialogueVolume+.2f);
-            Row(5,L("Ambience: ","محیط: ")+p.ambienceVolume.ToString("0.0"),()=>p.ambienceVolume=p.ambienceVolume>=.99f?0:p.ambienceVolume+.2f);
-            Row(6,L("Look sensitivity: ","حساسیت دوربین: ")+p.lookSensitivity.ToString("0.00"),()=>p.lookSensitivity=p.lookSensitivity>=.45f?.08f:p.lookSensitivity+.08f);
-            Row(7,L("Aim sensitivity: ","حساسیت نشانه‌گیری: ")+p.aimSensitivityMultiplier.ToString("0.0"),()=>p.aimSensitivityMultiplier=p.aimSensitivityMultiplier>=1.4f?.2f:p.aimSensitivityMultiplier+.2f);
-            Row(8,L("Frame cap: ","نرخ فریم: ")+p.targetFrameRate,()=>p.targetFrameRate=p.targetFrameRate==30?45:p.targetFrameRate==45?60:30);
-            Row(9,L("Graphics: ","گرافیک: ")+p.graphicsPreset,()=>p.graphicsPreset=(GraphicsPreset)(((int)p.graphicsPreset+1)%3));
-            Row(10,p.leftHandedLayout?L("Left-handed layout","چیدمان چپ‌دست"):L("Right-handed layout","چیدمان راست‌دست"),()=>p.leftHandedLayout=!p.leftHandedLayout);
-            Row(11,p.subtitlesEnabled?L("Subtitles: ON","زیرنویس: روشن"):L("Subtitles: OFF","زیرنویس: خاموش"),()=>p.subtitlesEnabled=!p.subtitlesEnabled);
-            Row(12,L("Subtitle size: ","اندازه زیرنویس: ")+(p.subtitleSize+1),()=>p.subtitleSize=(p.subtitleSize+1)%3);
-            Row(13,p.invertLookY?L("Invert vertical look","معکوس‌کردن محور عمودی"):L("Normal vertical look","محور عمودی عادی"),()=>p.invertLookY=!p.invertLookY);
-            Row(14,L("UI scale: ","اندازه رابط: ")+p.uiScale.ToString("0.0"),()=>p.uiScale=p.uiScale>=1.2f?.9f:p.uiScale+.1f);
-            Row(15,L("Joystick size: ","اندازه دسته: ")+p.joystickScale.ToString("0.0"),()=>p.joystickScale=p.joystickScale>=1.15f?.8f:p.joystickScale+.1f);
-            Row(16,L("Joystick dead zone: ","ناحیه مرده دسته: ")+p.joystickDeadZone.ToString("0.00"),()=>p.joystickDeadZone=p.joystickDeadZone>=.23f?.05f:p.joystickDeadZone+.05f);
-            Row(17,p.reducedMotion?L("Reduced motion: ON","حرکت کمتر: روشن"):L("Reduced motion: OFF","حرکت کمتر: خاموش"),()=>p.reducedMotion=!p.reducedMotion);
-            Row(18,L("Camera shake: ","لرزش دوربین: ")+p.cameraShake.ToString("0.0"),()=>p.cameraShake=p.cameraShake>=.9f?0:p.cameraShake+.25f);
-            Row(19,L("Difficulty: ","درجه سختی: ")+p.difficulty,()=>p.difficulty=(GameDifficulty)(((int)p.difficulty+1)%3));
-            Row(20,p.vibrationEnabled?L("Vibration: ON","لرزش گوشی: روشن"):L("Vibration: OFF","لرزش گوشی: خاموش"),()=>p.vibrationEnabled=!p.vibrationEnabled);
-            Row(21,p.tutorialHints?L("Tutorial hints: ON","راهنمای بازی: روشن"):L("Tutorial hints: OFF","راهنمای بازی: خاموش"),()=>p.tutorialHints=!p.tutorialHints);
-            Action(L("BACK","بازگشت"),65,616,300,52,back,true);
+            void AddGlyph(Transform parent, MenuGlyphKind kind, float x, float y, float size, Color tint)
+            {
+                RectTransform holder = ChildRect(parent, "Settings icon", x, y, size, size);
+                MenuGlyph icon = holder.gameObject.AddComponent<MenuGlyph>();
+                icon.glyph = kind;
+                icon.color = tint;
+                icon.raycastTarget = false;
+            }
+
+            RectTransform CreateCard(string titleEn, string titleFa, MenuGlyphKind glyph,
+                float x, float y, float w, float h)
+            {
+                RectTransform card = RectAt("Settings card", x, y, w, h);
+                Image background = card.gameObject.AddComponent<Image>();
+                background.color = new Color(.035f, .075f, .095f, .96f);
+                background.raycastTarget = false;
+
+                RectTransform accent = ChildRect(card, "Accent", 0, 0, 4, h);
+                Image accentImage = accent.gameObject.AddComponent<Image>();
+                accentImage.color = Ember;
+                accentImage.raycastTarget = false;
+
+                AddGlyph(card, glyph, 15, 13, 30, Ember);
+                Label(L(titleEn, titleFa), 55, 8, w - 220, 36, 20, false, card);
+                return card;
+            }
+
+            void AttachCardButton(RectTransform card, System.Action callback)
+            {
+                Image image = card.GetComponent<Image>();
+                image.raycastTarget = true;
+                Button button = card.gameObject.AddComponent<Button>();
+                button.targetGraphic = image;
+                button.transition = Selectable.Transition.ColorTint;
+                Navigation navigation = button.navigation;
+                navigation.mode = Navigation.Mode.None;
+                button.navigation = navigation;
+                button.onClick.AddListener(() => callback());
+            }
+
+            void AddSliderCard(string titleEn, string titleFa, MenuGlyphKind glyph,
+                int column, int row, float value, float min, float max,
+                System.Func<float, string> format, System.Action<float> apply)
+            {
+                float x = column == 0 ? margin : rightX;
+                RectTransform card = CreateCard(titleEn, titleFa, glyph, x, rowY[row], cardWidth, cardHeight);
+                Text valueText = Label(format(value), cardWidth - 142, 8, 118, 34, 19, true, card);
+
+                RectTransform trackRect = ChildRect(card, "Slider track", 25, 68, cardWidth - 50, 18);
+                Image trackImage = trackRect.gameObject.AddComponent<Image>();
+                trackImage.color = new Color(.009f, .024f, .034f, .98f);
+                trackImage.raycastTarget = true;
+
+                RectTransform fillRect = ChildRect(trackRect, "Slider fill", 0, 0,
+                    cardWidth - 50, 18);
+                fillRect.anchorMin = Vector2.zero;
+                fillRect.anchorMax = Vector2.one;
+                fillRect.pivot = new Vector2(0f, .5f);
+                fillRect.offsetMin = Vector2.zero;
+                fillRect.offsetMax = Vector2.zero;
+                Image fillImage = fillRect.gameObject.AddComponent<Image>();
+                fillImage.color = Ember;
+                fillImage.raycastTarget = false;
+
+                RectTransform handleArea = ChildRect(trackRect, "Slider handle area",
+                    0, 5, cardWidth - 50, 28);
+                RectTransform handleRect = ChildRect(handleArea, "Slider handle", 0, 0, 20, 0);
+                handleRect.anchorMin = Vector2.zero;
+                handleRect.anchorMax = Vector2.one;
+                handleRect.pivot = new Vector2(.5f, .5f);
+                handleRect.sizeDelta = new Vector2(20, 0);
+                handleRect.anchoredPosition = Vector2.zero;
+                Image handleImage = handleRect.gameObject.AddComponent<Image>();
+                handleImage.color = Frost;
+                handleImage.raycastTarget = true;
+
+                Slider slider = trackRect.gameObject.AddComponent<Slider>();
+                slider.targetGraphic = handleImage;
+                slider.fillRect = fillRect;
+                slider.handleRect = handleRect;
+                slider.direction = Slider.Direction.LeftToRight;
+                slider.minValue = min;
+                slider.maxValue = max;
+                slider.wholeNumbers = false;
+                slider.navigation = new Navigation { mode = Navigation.Mode.None };
+                slider.value = Mathf.Clamp(value, min, max);
+                slider.onValueChanged.AddListener(v =>
+                {
+                    apply(v);
+                    valueText.text = Format(format(v));
+                });
+            }
+
+            void AddStateCard(string titleEn, string titleFa, MenuGlyphKind glyph,
+                int column, int row, string state, System.Action callback)
+            {
+                float x = column == 0 ? margin : rightX;
+                RectTransform card = CreateCard(titleEn, titleFa, glyph, x, rowY[row], cardWidth, cardHeight);
+                RectTransform pill = ChildRect(card, "State indicator", cardWidth - 126, 54, 100, 34);
+                Image pillImage = pill.gameObject.AddComponent<Image>();
+                pillImage.color = new Color(.13f, .29f, .28f, .98f);
+                pillImage.raycastTarget = false;
+                Label(state, cardWidth - 124, 54, 96, 34, 16, true, card);
+                AttachCardButton(card, callback);
+            }
+
+            void AddChoiceCard(string titleEn, string titleFa, MenuGlyphKind glyph,
+                int column, int row, string state, System.Action callback)
+            {
+                float x = column == 0 ? margin : rightX;
+                RectTransform card = CreateCard(titleEn, titleFa, glyph, x, rowY[row], cardWidth, cardHeight);
+                RectTransform pill = ChildRect(card, "Choice indicator", cardWidth - 154, 54, 128, 34);
+                Image pillImage = pill.gameObject.AddComponent<Image>();
+                pillImage.color = new Color(.25f, .12f, .075f, .98f);
+                pillImage.raycastTarget = false;
+                Label(state, cardWidth - 151, 54, 122, 34, 16, true, card);
+                AttachCardButton(card, callback);
+            }
+
+            void Tab(int index, string titleEn, string titleFa, MenuGlyphKind glyph)
+            {
+                float tabGap = 12f;
+                const int tabCount = 6;
+                float tabWidth = (Width - margin * 2f - tabGap * (tabCount - 1)) / tabCount;
+                float x = margin + index * (tabWidth + tabGap);
+                RectTransform tab = RectAt("Settings tab", x, 96, tabWidth, 58);
+                Image background = tab.gameObject.AddComponent<Image>();
+                background.color = settingsTab == index
+                    ? new Color(.32f, .105f, .055f, .98f)
+                    : new Color(.035f, .075f, .095f, .94f);
+                background.raycastTarget = true;
+                Button button = tab.gameObject.AddComponent<Button>();
+                button.targetGraphic = background;
+                button.transition = Selectable.Transition.ColorTint;
+                button.navigation = new Navigation { mode = Navigation.Mode.None };
+                button.onClick.AddListener(() =>
+                {
+                    settingsTab = index;
+                    confirmSettingsReset = false;
+                    redraw();
+                });
+                AddGlyph(tab, glyph, 12, 14, 30, settingsTab == index ? Frost : Ember);
+                Text title = Label(L(titleEn, titleFa), 48, 0, tabWidth - 56, 58, 17, false, tab);
+                title.alignment = Fa ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
+            }
+
+            Label(L("FIELD SETTINGS", "تنظیمات میدان"), margin, 21, 700, 55, 42);
+            Label(L("PERSONALIZE YOUR SURVIVAL EXPERIENCE",
+                "تجربه بقا را مطابق سلیقه خودت تنظیم کن"), margin + 2, 67, 760, 23, 15);
+
+            Tab(0, "AUDIO", "صدا", MenuGlyphKind.Audio);
+            Tab(1, "GRAPHICS", "گرافیک", MenuGlyphKind.Display);
+            Tab(2, "CONTROLS", "کنترل", MenuGlyphKind.Controls);
+            Tab(3, "INTERFACE", "رابط کاربری", MenuGlyphKind.Interface);
+            Tab(4, "ACCESSIBILITY", "دسترسی‌پذیری", MenuGlyphKind.Accessibility);
+            Tab(5, "GAMEPLAY", "بازی", MenuGlyphKind.Gameplay);
+
+            switch (settingsTab)
+            {
+                case 0:
+                    AddSliderCard("Master volume", "صدای اصلی", MenuGlyphKind.Audio, 0, 0,
+                        p.masterVolume, 0f, 1f, v => Mathf.RoundToInt(v * 100f) + "%",
+                        v => { if (service) service.SetMasterVolume(v); else { p.masterVolume = v; GameSettings.Save(); } });
+                    AddSliderCard("Music volume", "موسیقی", MenuGlyphKind.Audio, 1, 0,
+                        p.musicVolume, 0f, 1f, v => Mathf.RoundToInt(v * 100f) + "%",
+                        v => { if (service) service.SetMusicVolume(v); else { p.musicVolume = v; GameSettings.Save(); } });
+                    AddSliderCard("Sound effects", "افکت‌های صوتی", MenuGlyphKind.Signal, 0, 1,
+                        p.sfxVolume, 0f, 1f, v => Mathf.RoundToInt(v * 100f) + "%",
+                        v => { if (service) service.SetSfxVolume(v); else { p.sfxVolume = v; GameSettings.Save(); } });
+                    AddSliderCard("Ambient sound", "صدای محیط", MenuGlyphKind.Audio, 1, 1,
+                        p.ambienceVolume, 0f, 1f, v => Mathf.RoundToInt(v * 100f) + "%",
+                        v => { if (service) service.SetAmbienceVolume(v); else { p.ambienceVolume = v; GameSettings.Save(); } });
+                    AddSliderCard("Dialogue volume", "صدای مکالمه", MenuGlyphKind.Dossier, 0, 2,
+                        p.dialogueVolume, 0f, 1f, v => Mathf.RoundToInt(v * 100f) + "%",
+                        v => { if (service) service.SetDialogueVolume(v); else { p.dialogueVolume = v; GameSettings.Save(); } });
+                    break;
+
+                case 1:
+                    string quality = p.graphicsPreset == GraphicsPreset.Performance
+                        ? L("PERFORMANCE", "عملکرد")
+                        : p.graphicsPreset == GraphicsPreset.Quality ? L("QUALITY", "کیفیت") : L("BALANCED", "متعادل");
+                    AddChoiceCard("Graphics preset", "حالت گرافیک", MenuGlyphKind.Display, 0, 0, quality,
+                        () => { if (service) service.SetGraphicsPreset((GraphicsPreset)(((int)p.graphicsPreset + 1) % 3)); else p.graphicsPreset = (GraphicsPreset)(((int)p.graphicsPreset + 1) % 3); redraw(); });
+                    AddChoiceCard("Frame rate limit", "محدودیت فریم", MenuGlyphKind.Display, 1, 0,
+                        p.targetFrameRate + " FPS",
+                        () => { int next = p.targetFrameRate == 30 ? 45 : p.targetFrameRate == 45 ? 60 : 30; if (service) service.SetTargetFrameRate(next); else p.targetFrameRate = next; redraw(); });
+                    break;
+
+                case 2:
+                    AddSliderCard("Camera look sensitivity", "سرعت چرخش دوربین", MenuGlyphKind.Controls, 0, 0,
+                        p.lookSensitivity, .04f, .5f, v => (v / .16f).ToString("0.00") + "x",
+                        v => { if (service) service.SetLookSensitivity(v); else { p.lookSensitivity = v; GameSettings.Save(); } });
+                    AddSliderCard("Movement stick size", "اندازه دسته حرکت", MenuGlyphKind.Controls, 1, 0,
+                        p.joystickScale, .8f, 1.2f, v => Mathf.RoundToInt(v * 100f) + "%",
+                        v => { if (service) service.SetJoystickScale(v); else { p.joystickScale = v; GameSettings.Save(); } });
+                    AddSliderCard("Joystick dead zone", "ناحیه مرده دسته", MenuGlyphKind.Controls, 0, 1,
+                        p.joystickDeadZone, .05f, .25f, v => Mathf.RoundToInt(v * 100f) + "%",
+                        v => { if (service) service.SetJoystickDeadZone(v); else { p.joystickDeadZone = v; GameSettings.Save(); } });
+                    AddStateCard("Invert vertical camera", "معکوس‌کردن محور عمودی", MenuGlyphKind.Controls, 1, 1,
+                        p.invertLookY ? L("ON", "روشن") : L("OFF", "خاموش"),
+                        () => { if (service) service.SetInvertLookY(!p.invertLookY); else { p.invertLookY = !p.invertLookY; GameSettings.Save(); } redraw(); });
+                    AddStateCard("Left-handed layout", "چیدمان چپ‌دست", MenuGlyphKind.Controls, 0, 2,
+                        p.leftHandedLayout ? L("LEFT", "چپ") : L("RIGHT", "راست"),
+                        () => { if (service) service.SetLeftHandedLayout(!p.leftHandedLayout); else { p.leftHandedLayout = !p.leftHandedLayout; GameSettings.Save(); } redraw(); });
+                    AddStateCard("Touch press feedback", "بازخورد لمس دکمه‌ها", MenuGlyphKind.Controls, 1, 2,
+                        p.touchFeedback ? L("ON", "روشن") : L("OFF", "خاموش"),
+                        () => { if (service) service.SetTouchFeedback(!p.touchFeedback); else { p.touchFeedback = !p.touchFeedback; GameSettings.Save(); } redraw(); });
+
+                    if (editHud != null && Application.isMobilePlatform)
+                    {
+                        Button editButton = Action(L("CUSTOMIZE TOUCH HUD", "شخصی‌سازی دکمه‌های لمسی"),
+                            margin, 535, Width - margin * 2f, 56, editHud, true);
+                        editButton.gameObject.name = "Customize touch HUD";
+                    }
+                    break;
+
+                case 3:
+                    AddSliderCard("Interface scale", "اندازه رابط کاربری", MenuGlyphKind.Interface, 0, 0,
+                        p.uiScale, .9f, 1.25f, v => Mathf.RoundToInt(v * 100f) + "%",
+                        v => { if (service) service.SetUiScale(v); else { p.uiScale = v; GameSettings.Save(); } });
+                    AddSliderCard("Interface opacity", "شفافیت رابط کاربری", MenuGlyphKind.Interface, 1, 0,
+                        p.uiOpacity, .55f, 1f, v => Mathf.RoundToInt(v * 100f) + "%",
+                        v => {
+                            if (service) service.SetUiOpacity(v);
+                            else { p.uiOpacity = v; GameSettings.Save(); }
+                            rootGroup.alpha = v;
+                        });
+                    AddStateCard("High-contrast interface", "رابط با کنتراست بالا", MenuGlyphKind.Accessibility, 0, 1,
+                        p.highContrastUI ? L("ON", "روشن") : L("OFF", "خاموش"),
+                        () => { if (service) service.SetHighContrastUI(!p.highContrastUI); else { p.highContrastUI = !p.highContrastUI; GameSettings.Save(); } redraw(); });
+                    break;
+
+                case 4:
+                    AddStateCard("Subtitles", "زیرنویس", MenuGlyphKind.Dossier, 0, 0,
+                        p.subtitlesEnabled ? L("ON", "روشن") : L("OFF", "خاموش"),
+                        () => { if (service) service.SetSubtitlesEnabled(!p.subtitlesEnabled); else { p.subtitlesEnabled = !p.subtitlesEnabled; GameSettings.Save(); } redraw(); });
+                    AddChoiceCard("Subtitle size", "اندازه زیرنویس", MenuGlyphKind.Display, 1, 0,
+                        L(new[] { "SMALL", "MEDIUM", "LARGE" }[Mathf.Clamp(p.subtitleSize, 0, 2)],
+                          new[] { "کوچک", "متوسط", "بزرگ" }[Mathf.Clamp(p.subtitleSize, 0, 2)]),
+                        () => { int next = (p.subtitleSize + 1) % 3; if (service) service.SetSubtitleSize(next); else { p.subtitleSize = next; GameSettings.Save(); } redraw(); });
+                    AddStateCard("Reduced motion", "کاهش حرکت", MenuGlyphKind.Accessibility, 0, 1,
+                        p.reducedMotion ? L("ON", "روشن") : L("OFF", "خاموش"),
+                        () => { if (service) service.SetReducedMotion(!p.reducedMotion); else { p.reducedMotion = !p.reducedMotion; GameSettings.Save(); } redraw(); });
+                    AddSliderCard("Camera shake", "لرزش دوربین", MenuGlyphKind.Target, 1, 1,
+                        p.cameraShake, 0f, 1f, v => Mathf.RoundToInt(v * 100f) + "%",
+                        v => { if (service) service.SetCameraShake(v); else { p.cameraShake = v; GameSettings.Save(); } });
+                    AddStateCard("Controller vibration", "لرزش گوشی", MenuGlyphKind.Controls, 0, 2,
+                        p.vibrationEnabled ? L("ON", "روشن") : L("OFF", "خاموش"),
+                        () => { if (service) service.SetVibrationEnabled(!p.vibrationEnabled); else { p.vibrationEnabled = !p.vibrationEnabled; GameSettings.Save(); } redraw(); });
+                    AddStateCard("Speaker names", "نمایش نام گوینده", MenuGlyphKind.Dossier, 1, 2,
+                        p.subtitleSpeakerNames ? L("ON", "روشن") : L("OFF", "خاموش"),
+                        () => { if (service) service.SetSubtitleSpeakerNames(!p.subtitleSpeakerNames); else { p.subtitleSpeakerNames = !p.subtitleSpeakerNames; GameSettings.Save(); } redraw(); });
+                    AddStateCard("Character portraits", "نمایش تصویر شخصیت", MenuGlyphKind.Dossier, 0, 3,
+                        p.showCallerPortrait ? L("ON", "روشن") : L("OFF", "خاموش"),
+                        () => { if (service) service.SetShowCallerPortrait(!p.showCallerPortrait); else { p.showCallerPortrait = !p.showCallerPortrait; GameSettings.Save(); } redraw(); });
+                    AddSliderCard("Subtitle panel opacity", "شفافیت پس‌زمینه زیرنویس", MenuGlyphKind.Display, 1, 3,
+                        p.subtitleBackgroundOpacity, .15f, 1f, v => Mathf.RoundToInt(v * 100f) + "%",
+                        v => { if (service) service.SetSubtitleBackgroundOpacity(v); else { p.subtitleBackgroundOpacity = v; GameSettings.Save(); } });
+                    break;
+
+                default:
+                    AddChoiceCard("Difficulty", "درجه سختی", MenuGlyphKind.Gameplay, 0, 0,
+                        p.difficulty == GameDifficulty.Story ? L("STORY", "داستانی") :
+                        p.difficulty == GameDifficulty.Tactical ? L("TACTICAL", "تاکتیکی") : L("STANDARD", "استاندارد"),
+                        () => { GameDifficulty next = (GameDifficulty)(((int)p.difficulty + 1) % 3); if (service) service.SetDifficulty(next); else { p.difficulty = next; GameSettings.Save(); } redraw(); });
+                    AddStateCard("Tutorial hints", "راهنمای آموزشی", MenuGlyphKind.Dossier, 1, 0,
+                        p.tutorialHints ? L("ON", "روشن") : L("OFF", "خاموش"),
+                        () => { if (service) service.SetTutorialHints(!p.tutorialHints); else { p.tutorialHints = !p.tutorialHints; GameSettings.Save(); } redraw(); });
+                    AddChoiceCard("Language", "زبان", MenuGlyphKind.Signal, 0, 1,
+                        p.language == "fa" ? "فارسی" : "ENGLISH",
+                        () => { p.language = p.language == "fa" ? "en" : "fa"; if (service) service.SaveAndApply(); else GameSettings.Save(); redraw(); });
+                    break;
+            }
+
+            Action(L("BACK", "بازگشت"), margin, Height - 66, 205, 50, () =>
+            {
+                confirmSettingsReset = false;
+                back();
+            }, true);
+
+            string resetTitle = confirmSettingsReset
+                ? L("CONFIRM RESET", "تأیید بازنشانی")
+                : L("RESET ALL", "بازنشانی همه");
+            Action(resetTitle, Width - margin - 222, Height - 66, 222, 50, () =>
+            {
+                if (!confirmSettingsReset)
+                {
+                    confirmSettingsReset = true;
+                    redraw();
+                    return;
+                }
+
+                if (service) service.ResetToDefaults();
+                rootGroup.alpha = GameSettings.Current.uiOpacity;
+                confirmSettingsReset = false;
+                settingsTab = 0;
+                redraw();
+            });
+
+            if (confirmSettingsReset)
+            {
+                Text warning = Label(L("All player settings will return to default values.",
+                    "همه تنظیمات بازیکن به حالت پیش‌فرض برمی‌گردد."), 320, Height - 65,
+                    Mathf.Max(250, Width - 590), 48, 17, true);
+                warning.color = Ember;
+            }
+            else
+            {
+                Label(L("SAVED LOCALLY  /  CHANGES APPLY IMMEDIATELY",
+                    "ذخیره محلی  /  تغییرات بلافاصله اعمال می‌شوند"),
+                    320, Height - 65, Mathf.Max(250, Width - 590), 48, 15, true);
+            }
         }
     }
 }

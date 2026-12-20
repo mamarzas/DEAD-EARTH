@@ -88,6 +88,43 @@ def main():
     require("services.AddComponent<GameSettingsService>()" in read_text("Assets/Scripts/UI/FieldUI.cs"),
             "GameSettingsService must be bootstrapped before gameplay/UI settings are read.")
 
+    settings_ui = read_text("Assets/Scripts/UI/FieldUI.cs")
+    glyph_source = read_text("Assets/Scripts/UI/MenuGlyph.cs")
+    hud_item = read_text("Assets/Scripts/Input/MobileHudLayoutItem.cs")
+    hud_controller = read_text("Assets/Scripts/Input/MobileHudLayoutController.cs")
+    require("AddSliderCard" in settings_ui and
+            "MenuGlyphKind.Accessibility" in settings_ui and
+            "Action editHud = null" in settings_ui,
+            "Player settings must expose categorized slider controls, category icons and the mobile HUD editor entry.")
+    require("MenuGlyphKind.Audio" in glyph_source and
+            "MenuGlyphKind.Controls" in glyph_source and
+            "MenuGlyphKind.Gameplay" in glyph_source,
+            "Settings category icons must be provided by the original vector glyph component.")
+    require("MakeHudEditable(" in settings_ui and
+            "Configure(MobileHudLayoutController owner, string id)" in hud_item and
+            "AdjustSelectedScale(" in hud_controller and
+            'ui.Settings(SettingsPage,Pause,BeginHudEdit)' in read_text("Assets/Scripts/Story/QuietLanding.cs"),
+            "The runtime mobile HUD must be connected to the player-facing drag/resize editor.")
+
+    require("CurrentSchemaVersion = 4" in settings_service and
+            "subtitleBackgroundOpacity" in settings_service and
+            "highContrastUI" in settings_service and
+            "uiScale = ClampFinite(d.uiScale, 1f, 0.9f, 1.25f)" in settings_service,
+            "Settings schema 4 must preserve and clamp the new interface and subtitle preferences.")
+    require("AdjustOpacity(float delta)" in hud_item and
+            "SaveProfile(int slot)" in hud_controller and
+            "LoadProfile(int slot)" in hud_controller and
+            "DE_HUD_PROFILE_" in hud_controller,
+            "The HUD editor must support per-control opacity and three persistent profile slots.")
+    require("CaptionBody" in read_text("Assets/Scripts/World/FieldData.cs") and
+            "subtitleSpeakerNames" in read_text("Assets/Scripts/Story/QuietLanding.cs") and
+            "subtitleBackgroundOpacity" in read_text("Assets/Scripts/Story/QuietLanding.cs"),
+            "Subtitle body, speaker label and backing opacity must be independently rendered.")
+    require("MenuGlyphKind.Interface" in glyph_source and
+            "rootGroup.alpha = v" in settings_ui and
+            "p.touchFeedback" in settings_ui,
+            "Interface icon, global opacity and touch-feedback settings must be wired.")
+
     version_path = ROOT / "ProjectSettings/ProjectVersion.txt"
     manifest_path = ROOT / "Packages/manifest.json"
     require(version_path.is_file(), "Missing ProjectSettings/ProjectVersion.txt")

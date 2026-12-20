@@ -11,7 +11,7 @@ namespace DeadEarth.Settings
     [Serializable]
     public sealed class GameSettingsData
     {
-        public int schemaVersion = 3;
+        public int schemaVersion = 4;
         public float lookSensitivity = 0.16f;
         public float aimSensitivityMultiplier = 0.62f;
         public bool invertLookY;
@@ -23,7 +23,13 @@ namespace DeadEarth.Settings
         public float masterVolume = 1f, musicVolume = 0.8f, sfxVolume = 1f, ambienceVolume = 0.8f, dialogueVolume = 1f;
         public bool subtitlesEnabled = true;
         public int subtitleSize = 1;
+        public float subtitleBackgroundOpacity = 0.82f;
+        public bool subtitleSpeakerNames = true;
+        public bool showCallerPortrait = true;
         public float uiScale = 1f;
+        public float uiOpacity = 1f;
+        public bool highContrastUI;
+        public bool touchFeedback = true;
         public bool reducedMotion;
         public float cameraShake = 0.5f;
         public bool tutorialHints = true;
@@ -48,7 +54,7 @@ namespace DeadEarth.Settings
     [DisallowMultipleComponent]
     public sealed class GameSettingsService : MonoBehaviour
     {
-        private const int CurrentSchemaVersion = 3;
+        private const int CurrentSchemaVersion = 4;
         private const string FileName = "dead-earth-settings.json";
         private const string BackupSuffix = ".bak";
 
@@ -100,6 +106,13 @@ namespace DeadEarth.Settings
         public void SetSubtitlesEnabled(bool v) => Mutate(() => Current.subtitlesEnabled = v);
         public void SetSubtitleSize(int v) => Mutate(() => Current.subtitleSize = Mathf.Clamp(v, 0, 2));
         public void SetUiScale(float v) => Mutate(() => Current.uiScale = Mathf.Clamp(v, 0.9f, 1.25f));
+        public void SetUiOpacity(float v) => Mutate(() => Current.uiOpacity = Mathf.Clamp(v, 0.55f, 1f));
+        public void SetHighContrastUI(bool v) => Mutate(() => Current.highContrastUI = v);
+        public void SetTouchFeedback(bool v) => Mutate(() => Current.touchFeedback = v);
+        public void SetSubtitleBackgroundOpacity(float v) =>
+            Mutate(() => Current.subtitleBackgroundOpacity = Mathf.Clamp(v, 0.15f, 1f));
+        public void SetSubtitleSpeakerNames(bool v) => Mutate(() => Current.subtitleSpeakerNames = v);
+        public void SetShowCallerPortrait(bool v) => Mutate(() => Current.showCallerPortrait = v);
         public void SetReducedMotion(bool v) => Mutate(() => Current.reducedMotion = v);
         public void SetCameraShake(float v) => Mutate(() => Current.cameraShake = Mathf.Clamp01(v));
         public void SetTutorialHints(bool v) => Mutate(() => Current.tutorialHints = v);
@@ -284,6 +297,15 @@ namespace DeadEarth.Settings
                 }
                 if (loaded.schemaVersion < 3 && string.IsNullOrWhiteSpace(loaded.language))
                     loaded.language = "en";
+                if (loaded.schemaVersion < 4)
+                {
+                    loaded.subtitleBackgroundOpacity = 0.82f;
+                    loaded.subtitleSpeakerNames = true;
+                    loaded.showCallerPortrait = true;
+                    loaded.uiOpacity = 1f;
+                    loaded.highContrastUI = false;
+                    loaded.touchFeedback = true;
+                }
                 Normalize(loaded);
                 Current = loaded;
                 return true;
@@ -309,7 +331,9 @@ namespace DeadEarth.Settings
             d.ambienceVolume = ClampFinite(d.ambienceVolume, 0.8f, 0f, 1f);
             d.dialogueVolume = ClampFinite(d.dialogueVolume, 1f, 0f, 1f);
             d.subtitleSize = Mathf.Clamp(d.subtitleSize, 0, 2);
-            d.uiScale = ClampFinite(d.uiScale, 1f, 0.9f, 1.05f);
+            d.uiScale = ClampFinite(d.uiScale, 1f, 0.9f, 1.25f);
+            d.uiOpacity = ClampFinite(d.uiOpacity, 1f, 0.55f, 1f);
+            d.subtitleBackgroundOpacity = ClampFinite(d.subtitleBackgroundOpacity, 0.82f, 0.15f, 1f);
             d.cameraShake = ClampFinite(d.cameraShake, 0.5f, 0f, 1f);
             if (d.targetFrameRate != 30 && d.targetFrameRate != 45 && d.targetFrameRate != 60) d.targetFrameRate = 60;
             if (!Enum.IsDefined(typeof(GraphicsPreset), d.graphicsPreset)) d.graphicsPreset = GraphicsPreset.Balanced;

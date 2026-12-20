@@ -1,29 +1,65 @@
-# Mobile controls and HUD wiring
+# Mobile controls, HUD and accessibility customization
 
-This guide describes the native Unity mobile control components added in the portrait/input pass. It does not claim that existing scenes or prefabs are already wired.
+The canonical root Unity project creates the Chapter 01 touch HUD at runtime in
+`Assets/Scripts/Story/QuietLanding.cs`. The control editor is connected to that
+runtime HUD and does not rely on an unverified serialized HUD prefab.
 
-## Required scene setup
+## Player-facing settings
 
-1. Keep exactly one `MobileInputService` in the persistent bootstrap scene.
-2. Add an EventSystem and a GraphicRaycaster to the gameplay Canvas. Use a touch-compatible input module supported by the project's current UI package.
-3. Attach `MobileJoystickInput` to the joystick's background RectTransform. Its Image must have Raycast Target enabled. The component preserves analog stick travel: a small upward push produces a slow walk and a larger push accelerates toward full movement speed.
-4. Add a transparent right-side UI Image (Raycast Target enabled) and attach `MobileLookDragArea`. Keep fire/aim buttons above it in Canvas hierarchy so they remain tappable. This lets one finger hold fire while another finger drags the look area.
-5. Attach `MobileActionButton` to each action button and select its action: Fire, Aim, Sprint, Jump, Interact or Reload. Held actions are released on pointer-up, pointer-exit and disable.
-6. Confirm the joystick and action controls are not covered by another raycastable UI element. Check the Canvas sorting order and GraphicRaycaster.
-7. Add one `MobileHudLayoutController` to the HUD root. Add `MobileHudLayoutItem` to each movable button/joystick and assign a unique `elementId`. Connect a settings button to `ToggleEditMode`, another to `ResetLayout`, and optional size +/- buttons to each item's `AdjustScale(+0.05f/-0.05f)`. Position and scale are stored locally with PlayerPrefs.
-8. Keep the look-drag surface out of edit mode when testing gameplay. Make sure edit-mode drag controls do not sit above action buttons.
+The settings screen is split into six icon-led categories:
 
-## Behavior changes in source
+- **Audio:** master, music, sound effects, ambience and dialogue volume.
+- **Graphics:** Performance / Balanced / Quality and a 30 / 45 / 60 FPS target.
+  The menu only exposes graphics controls currently supported by the runtime.
+- **Controls:** camera-look sensitivity, movement-stick size and dead zone,
+  vertical-look inversion, handedness, touch press feedback and touch-HUD editing.
+- **Interface:** UI scale (90–125%), global UI opacity and a high-contrast palette.
+- **Accessibility:** subtitles, subtitle size, subtitle background opacity,
+  optional speaker names and character portraits, reduced motion, camera shake
+  and vibration.
+- **Gameplay:** Story / Standard / Tactical difficulty, tutorial hints and language.
 
-- Mobile builds request portrait orientation only; desktop/editor orientation is not forced.
-- Touches over UI are no longer also claimed by the raw-screen movement/look fallback.
-- Input held states are cleared when the app loses focus, pauses, or disables the input service.
-- Stick magnitude is retained as analog input. Player speed ramps from a slow walk to a fast run as the stick is pushed farther; the optional sprint button remains supported.
-- Camera look sensitivity and weapon recoil have been reduced for touch control.
-- EnemyCombatBrain defaults improve sight/memory and combat response; its health multiplier affects enemies that actually have this brain.
+Settings are stored in the versioned local `GameSettingsService`. Schema 4 adds
+interface opacity, high contrast, touch feedback and subtitle presentation
+preferences while retaining the existing save migration path.
 
-## Important limits / QA
+## Touch HUD editor
 
-The repository does not contain a complete, verified set of native gameplay scenes and serialized HUD/enemy prefabs for safely wiring every component or increasing authored spawn counts. Therefore this pass adds reusable components and source behavior, but it does not pretend the existing HUD buttons, joystick, enemy spawn groups or layout settings screen are already connected. Do not duplicate the input service.
+1. Open **Settings → Controls → Customize Touch HUD** from the in-game pause menu.
+2. Drag a visible control to reposition it. Its rectangle is kept inside the
+   current safe-area bounds.
+3. Tap a control to select it, then use **Size − / Size +** and
+   **Opacity − / Opacity +**.
+4. Save the current arrangement to one of three local profile slots, or load a
+   previously saved slot.
+5. Choose **Reset** to restore the stock layout, or **Done** to return to play.
 
-Test on device: portrait lock through app pause/resume, simultaneous joystick + look + fire + jump, pointer cancellation, UI overlap, layout save/reset after relaunch, low-stick walking versus full-stick running, and enemy health/perception in a baked NavMesh scene. Unity compilation, PlayMode and Android device validation remain outstanding.
+Stable per-control IDs are used for the movement stick, movement actions, and
+contextual interface buttons. Each profile stores positions, scale and opacity.
+The left-handed option still supplies the initial mirrored layout. Profile slots
+are local to the device and do not require a network connection.
+
+During editing, gameplay touch actions are suspended and action buttons cannot
+accidentally trigger their normal functions. This keeps the edit gesture separate
+from gameplay input.
+
+## Subtitle and interface presentation
+
+- Subtitle text and speaker labels are independently controlled.
+- The player can set subtitle size and panel opacity.
+- Optional caller portraits can be hidden.
+- High-contrast mode changes the UI palette; it does not alter world materials.
+- Global UI opacity affects the menu and HUD consistently.
+- UI scale is clamped to a supported range and text uses best-fit sizing.
+
+## Implementation and validation boundary
+
+The category icons are drawn by the project's custom `MenuGlyph` vector component.
+No third-party icon pack or unverified asset license was imported.
+
+Repository static checks can verify source contracts, not actual Unity rendering.
+The Unity-generated `ProjectSettings/ProjectSettings.asset` and
+`Packages/packages-lock.json` prerequisites are still missing. This update has
+not been run through Unity Editor, PlayMode or a physical Android device.
+Before release, test multiple landscape aspect ratios, device cutouts, all three
+HUD profile slots, touch cancellation, and settings persistence after relaunch.
