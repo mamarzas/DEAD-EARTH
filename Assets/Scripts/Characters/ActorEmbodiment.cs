@@ -196,10 +196,11 @@ namespace DeadEarth.Characters
             if (health)
                 health.Damaged += HandleDamage;
 
-            anatomy = ActorAnatomyRig.Build(visualRoot, animator, preferredSpecies,
+            ActorAnatomyRig resolvedAnatomy = ActorAnatomyRig.Build(visualRoot, animator, preferredSpecies,
                 string.IsNullOrEmpty(identity) ? visualRoot.name : identity);
 
             RestoreAllChannels();
+            anatomy = resolvedAnatomy;
             boneChannels.Clear();
             fingerChannels.Clear();
 
@@ -434,12 +435,26 @@ namespace DeadEarth.Characters
             float armSwing = legSwing * (armCounterSwing / 24f) * speed01;
             float infectedHang = anatomy.Species == ActorSpecies.Infected ? 7f : 0f;
 
+            float hitAngle = recoil * 5f;
+            float leftArmHit = lastHitBone == anatomy.Get(ActorBone.LeftUpperArm) ||
+                lastHitBone == anatomy.Get(ActorBone.LeftLowerArm)
+                ? -impactDirectionLocal.x * hitAngle : 0f;
+            float rightArmHit = lastHitBone == anatomy.Get(ActorBone.RightUpperArm) ||
+                lastHitBone == anatomy.Get(ActorBone.RightLowerArm)
+                ? impactDirectionLocal.x * hitAngle : 0f;
+            float leftLegHit = lastHitBone == anatomy.Get(ActorBone.LeftThigh) ||
+                lastHitBone == anatomy.Get(ActorBone.LeftShin)
+                ? impactDirectionLocal.z * hitAngle : 0f;
+            float rightLegHit = lastHitBone == anatomy.Get(ActorBone.RightThigh) ||
+                lastHitBone == anatomy.Get(ActorBone.RightShin)
+                ? impactDirectionLocal.z * hitAngle : 0f;
+
             Apply(ActorBone.LeftUpperArm,
                 new Vector3(-gait * armSwing - aim * 0.55f - reload - interact * 0.45f - carry,
-                    0f, -aim * 0.55f - carry * 0.35f - infectedHang));
+                    0f, -aim * 0.55f - carry * 0.35f - infectedHang + leftArmHit));
             Apply(ActorBone.RightUpperArm,
                 new Vector3(gait * armSwing - aim * 0.70f - reload - interact - carry,
-                    0f, aim * 0.55f + carry * 0.35f + infectedHang));
+                    0f, aim * 0.55f + carry * 0.35f + infectedHang + rightArmHit));
             Apply(ActorBone.LeftLowerArm,
                 new Vector3(aimWeight * aimElbowFlex + reloadWeight * 24f +
                     interactWeight * 18f + carryWeight * 20f, 0f, 0f));
@@ -450,8 +465,8 @@ namespace DeadEarth.Characters
             float crouchLeg = crouch * crouchBend;
             float leftLeg = gait * legSwing;
             float rightLeg = oppositeGait * legSwing;
-            Apply(ActorBone.LeftThigh, new Vector3(leftLeg + crouchLeg + sitWeight * 18f, 0f, -side * 1.2f));
-            Apply(ActorBone.RightThigh, new Vector3(rightLeg + crouchLeg + sitWeight * 18f, 0f, -side * 1.2f));
+            Apply(ActorBone.LeftThigh, new Vector3(leftLeg + crouchLeg + sitWeight * 18f + leftLegHit, 0f, -side * 1.2f));
+            Apply(ActorBone.RightThigh, new Vector3(rightLeg + crouchLeg + sitWeight * 18f + rightLegHit, 0f, -side * 1.2f));
             Apply(ActorBone.LeftShin, new Vector3(Mathf.Max(0f, -leftLeg) * 0.72f +
                 crouch * crouchBend * 0.9f + sitWeight * 28f, 0f, 0f));
             Apply(ActorBone.RightShin, new Vector3(Mathf.Max(0f, -rightLeg) * 0.72f +
@@ -461,23 +476,7 @@ namespace DeadEarth.Characters
             Apply(ActorBone.RightFoot, new Vector3(Mathf.Max(0f, rightLeg) * 0.25f -
                 airWeight * 8f + landingPulse * 9f, 0f, side * 1.2f));
 
-            if (lastHitBone)
-            {
-                float hitAngle = recoil * 5f;
-                if (lastHitBone == anatomy.Get(ActorBone.LeftUpperArm) ||
-                    lastHitBone == anatomy.Get(ActorBone.LeftLowerArm))
-                    Apply(ActorBone.LeftUpperArm, new Vector3(0f, 0f, -impactDirectionLocal.x * hitAngle));
-                else if (lastHitBone == anatomy.Get(ActorBone.RightUpperArm) ||
-                    lastHitBone == anatomy.Get(ActorBone.RightLowerArm))
-                    Apply(ActorBone.RightUpperArm, new Vector3(0f, 0f, impactDirectionLocal.x * hitAngle));
-                else if (lastHitBone == anatomy.Get(ActorBone.LeftThigh) ||
-                    lastHitBone == anatomy.Get(ActorBone.LeftShin))
-                    Apply(ActorBone.LeftThigh, new Vector3(impactDirectionLocal.z * hitAngle, 0f, 0f));
-                else if (lastHitBone == anatomy.Get(ActorBone.RightThigh) ||
-                    lastHitBone == anatomy.Get(ActorBone.RightShin))
-                    Apply(ActorBone.RightThigh, new Vector3(impactDirectionLocal.z * hitAngle, 0f, 0f));
-            }
-        }
+undefined        }
 
         private void ApplyQuadrupedPose(
             float gait,
@@ -517,7 +516,6 @@ namespace DeadEarth.Characters
             Apply(ActorBone.TailBase, new Vector3(0f, tailSway * 0.45f, side * 2f));
             Apply(ActorBone.TailMid, new Vector3(0f, tailSway * 0.75f, side * 3f));
             Apply(ActorBone.TailTip, new Vector3(0f, tailSway, side * 4f));
-            Apply(ActorBone.Neck, new Vector3(headLag * 0.4f, 0f, -side * 1.5f));
         }
 
         private void ApplyHeadPose(float recoil, float lateralRecoil)
