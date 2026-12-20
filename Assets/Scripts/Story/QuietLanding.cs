@@ -39,6 +39,7 @@ namespace DeadEarth.Story
         readonly List<Text> warnings=new List<Text>();
         GameObject scientist;
         ActorEmbodiment scientistBody;
+        bool embodiedCueValid;
         int index,frequency;
         float nextUi,smokeUntil;
         bool ready;
@@ -63,6 +64,7 @@ namespace DeadEarth.Story
         float Range => Vector3.Distance(player.transform.position,Target.Location);
         public ActorAction EmbodiedAction { get; private set; } = ActorAction.Interact;
         public float EmbodiedDuration { get; private set; } = 1.1f;
+        public bool EmbodiedCueValid => embodiedCueValid;
 
         public int ActiveIndex => index;
         public bool WorldReady => ready;
@@ -547,7 +549,9 @@ namespace DeadEarth.Story
         public string GetPrompt()=>L(Target.action,Target.command);
         public void Interact(GameObject actor)
         {
+            embodiedCueValid = false;
             if(page!=Page.Play||!player.Health.IsAlive||Range>3.25f||actor!=player.gameObject)return;
+            embodiedCueValid = true;
 
             // Cache the cue before the objective can advance and change Target.
             string interactedObjectiveId = Target.id;
