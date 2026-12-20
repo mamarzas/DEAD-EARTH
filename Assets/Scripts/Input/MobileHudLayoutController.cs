@@ -1,19 +1,41 @@
 using UnityEngine;
 
-/// <summary>Player-facing HUD edit mode. Bind ToggleEditMode and ResetLayout to settings buttons.</summary>
+/// <summary>Player-facing HUD editor with selection, scaling and persistent reset support.</summary>
 public sealed class MobileHudLayoutController : MonoBehaviour
 {
     [SerializeField] private bool startInEditMode;
     public bool IsEditing { get; private set; }
+    public MobileHudLayoutItem SelectedItem { get; private set; }
 
-    private void Awake() => IsEditing = startInEditMode;
+    private void Awake() => SetEditMode(startInEditMode);
 
-    public void ToggleEditMode() => IsEditing = !IsEditing;
-    public void SetEditMode(bool value) => IsEditing = value;
+    public void ToggleEditMode() => SetEditMode(!IsEditing);
+
+    public void SetEditMode(bool value)
+    {
+        IsEditing = value;
+        if (!value) SelectedItem = null;
+
+        MobileHudLayoutItem[] items = GetComponentsInChildren<MobileHudLayoutItem>(true);
+        for (int i = 0; i < items.Length; i++)
+            if (items[i]) items[i].SetEditing(value);
+    }
+
+    public void Select(MobileHudLayoutItem item)
+    {
+        if (IsEditing && item) SelectedItem = item;
+    }
+
+    public void AdjustSelectedScale(float delta)
+    {
+        if (IsEditing && SelectedItem) SelectedItem.AdjustScale(delta);
+    }
 
     public void ResetLayout()
     {
-        foreach (MobileHudLayoutItem item in GetComponentsInChildren<MobileHudLayoutItem>(true))
-            item.ResetLayout();
+        MobileHudLayoutItem[] items = GetComponentsInChildren<MobileHudLayoutItem>(true);
+        for (int i = 0; i < items.Length; i++)
+            if (items[i]) items[i].ResetLayout();
+        SelectedItem = null;
     }
 }
