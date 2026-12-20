@@ -1,0 +1,24 @@
+# Stability & Modernization Pass
+
+Branch: `codex/stability-modernization-2026-12`  
+Base: `main`
+
+This pass is additive: it keeps the existing campaign, combat, stealth, save, input and narrative systems. It does not remove game features or replace the project direction.
+
+## Changes in this pass
+
+- **Health safety:** damage and healing now reject NaN/infinite values before they can corrupt the health state.
+- **Enemy perception and combat:** perception/fire raycasts now use a reusable non-alloc buffer and ignore the enemy's own colliders. This prevents a character's own collider from hiding the player or absorbing its shot.
+- **Enemy navigation:** investigation and patrol recover when a NavMesh path is absent, rather than waiting forever for a remaining-distance value.
+- **Enemy feedback:** attack wind-up cancellation remains centralized, and rotation uses frame-rate-independent exponential smoothing.
+- **Documentation:** this record distinguishes source-level improvements from engine/device validation.
+
+## Intentionally not changed
+
+- Unity editor baseline, URP package versions, campaign IDs, save schema, mission content and existing player/combat tuning.
+- The legacy input bridge remains available. Moving to the new Input System requires Editor-generated action assets and a tested migration; changing the manifest alone would leave touch/keyboard bindings incomplete.
+- No scenes, prefabs, serialized assets, missions, weapons, enemies or narrative content were deleted.
+
+## Validation boundary
+
+These are source changes committed through GitHub. The connected GitHub tools do not run the Unity Editor, bake NavMesh data, execute PlayMode tests, build IL2CPP, or install an APK on a physical Android device. Those gates remain required before calling this release-ready.
