@@ -63,3 +63,12 @@ The Unity-generated `ProjectSettings/ProjectSettings.asset` and
 not been run through Unity Editor, PlayMode or a physical Android device.
 Before release, test multiple landscape aspect ratios, device cutouts, all three
 HUD profile slots, touch cancellation, and settings persistence after relaunch.
+
+
+## Vector survival HUD
+
+The mobile gameplay HUD uses a shared vector-drawn icon family for movement, sprint, crouch, jump, aim, fire, reload, swap, interaction, healing, journal and pause. Fire and aim remain separate held controls; the visual redesign must not remove or merge them.
+
+The health readout and fill bar are bound to the active `HealthComponent`. The fill width is updated from normalized health during gameplay. The move pad retains analog feedback, and each editable HUD action continues to receive its stable layout ID so saved profiles and left-handed mirroring remain available.
+
+The PlayMode suite includes `SurvivalHudVectorIconsAndHealthMeterTrackLiveHealth`, which verifies icon creation and that damage reduces the displayed health fill. Run this test in Unity after import; source/static validation is not a substitute for its runtime result.

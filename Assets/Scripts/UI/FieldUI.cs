@@ -192,6 +192,90 @@ namespace DeadEarth.UI
             return pad;
         }
 
+        /// <summary>Creates a vector-drawn circular touch pad with independent pointer handling.</summary>
+        public FieldPad HudPad(string title, FieldHudGraphic.IconKind icon,
+            float x, float y, float size, Action<bool> press = null,
+            Action<Vector2> drag = null, bool joystick = false)
+        {
+            FieldHudGraphic graphic = RectAt("HUD " + title, x, y, size, size)
+                .gameObject.AddComponent<FieldHudGraphic>();
+            graphic.Configure(icon, joystick);
+
+            FieldPad pad = graphic.gameObject.AddComponent<FieldPad>();
+            pad.Press = held =>
+            {
+                if (!held) graphic.SetAnalog(Vector2.zero);
+                press?.Invoke(held);
+            };
+            pad.Move = value =>
+            {
+                if (joystick) graphic.SetAnalog(value);
+                drag?.Invoke(value);
+            };
+            pad.VisualFeedback = GameSettings.Current.touchFeedback;
+
+            if (!string.IsNullOrEmpty(title))
+                Label(title, 2, size * .70f, size - 4, size * .22f,
+                    16, true, graphic.transform);
+            return pad;
+        }
+
+        /// <summary>Creates an icon-first action button using the shared vector HUD graphic.</summary>
+        public Button HudAction(string title, FieldHudGraphic.IconKind icon,
+            float x, float y, float size, System.Action callback, bool hot = false)
+        {
+            FieldHudGraphic graphic = RectAt(title, x, y, size, size)
+                .gameObject.AddComponent<FieldHudGraphic>();
+            graphic.Configure(icon);
+
+            Button button = graphic.gameObject.AddComponent<Button>();
+            button.targetGraphic = graphic;
+            button.transition = Selectable.Transition.ColorTint;
+            ColorBlock colors = button.colors;
+            colors.normalColor = hot ? Ember : Frost;
+            colors.highlightedColor = Color.white;
+            colors.pressedColor = Ember;
+            colors.selectedColor = hot ? Ember : Frost;
+            colors.disabledColor = new Color(.52f, .57f, .58f, .55f);
+            button.colors = colors;
+
+            if (!string.IsNullOrEmpty(title))
+                Label(title, 2, size * .70f, size - 4, size * .22f,
+                    16, true, graphic.transform);
+            button.onClick.AddListener(() =>
+            {
+                if (button && button.isActiveAndEnabled) callback?.Invoke();
+            });
+            return button;
+        }
+
+        public FieldHudGraphic HudIcon(FieldHudGraphic.IconKind icon,
+            float x, float y, float size, Transform parent = null)
+        {
+            FieldHudGraphic graphic = RectAt("HUD Icon " + icon, x, y, size, size, parent)
+                .gameObject.AddComponent<FieldHudGraphic>();
+            graphic.Configure(icon);
+            graphic.raycastTarget = false;
+            return graphic;
+        }
+
+        /// <summary>Health fill whose width is driven by the live HealthComponent value.</summary>
+        public Image MeterFill(float x, float y, float width, float height,
+            Color trackColor, Color fillColor, out float fullWidth)
+        {
+            Image track = Fill(x, y, width, height, trackColor);
+            track.name = "Health meter track";
+            track.raycastTarget = false;
+
+            RectTransform fillRect = RectAt("Health meter fill", 4, 4,
+                Mathf.Max(1f, width - 8f), Mathf.Max(1f, height - 8f), track.transform);
+            Image fill = fillRect.gameObject.AddComponent<Image>();
+            fill.color = fillColor;
+            fill.raycastTarget = false;
+            fullWidth = fillRect.sizeDelta.x;
+            return fill;
+        }
+
         public MobileHudLayoutController EnsureHudLayoutController()
         {
             MobileHudLayoutController controller = root.GetComponent<MobileHudLayoutController>();
