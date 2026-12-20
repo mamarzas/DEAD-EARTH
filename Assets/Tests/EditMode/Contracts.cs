@@ -70,6 +70,7 @@ namespace DeadEarth.Tests
             Assert.IsTrue(WeaponProgression.IsMissionCompleted("01-01",save));
             Assert.IsTrue(WeaponProgression.IsUnlocked(rifle,save));
             Assert.AreEqual(rifle,WeaponProgression.GetSelectedPrimary(save,null));
+            Assert.AreEqual("AR4",save.selectedPrimaryWeaponId);
             Assert.IsTrue(WeaponProgression.TrySelectPrimary("AR4",save));
         }
 
