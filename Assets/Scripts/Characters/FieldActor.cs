@@ -374,13 +374,14 @@ namespace DeadEarth.Characters
             {
                 animationName=next=="Run"||next=="Stalk"||next=="Strafe" ? "Walk" :
                     next=="Pickup" ? "Use" :
-                    next=="Listen"||next=="Search" ? "Idle" :
+                    next=="Listen"||next=="Search" ? (speed>.12f?"Walk":"Idle") :
                     next=="Swap"||next=="Land" ? "Idle" :
                     next=="Fire" ? "Aim" : "Idle";
                 state=rig[animationName];
             }
             if(state==null)return;
-            if(next=="Walk"||next=="Run"||next=="Stalk"||next=="Strafe")
+            if(next=="Walk"||next=="Run"||next=="Stalk"||next=="Strafe"||
+                ((next=="Listen"||next=="Search")&&speed>.12f))
             {
                 float stride=movement?movement.Stride:.88f;
                 state.speed=Mathf.Clamp(state.length*speed/(stride*2f),.52f,1.6f);
