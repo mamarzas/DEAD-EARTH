@@ -49,8 +49,8 @@ namespace DeadEarth.Characters
 
         private readonly Dictionary<ActorBone, PoseChannel> boneChannels =
             new Dictionary<ActorBone, PoseChannel>();
-        private readonly Dictionary<Transform, PoseChannel> fingerChannels =
-            new Dictionary<Transform, PoseChannel>();
+        private readonly Dictionary<Transform, FingerChannel> fingerChannels =
+            new Dictionary<Transform, FingerChannel>();
 
         private Transform visualRoot;
         private Transform lookTarget;
@@ -151,6 +151,32 @@ namespace DeadEarth.Characters
             }
         }
 
+        private sealed class FingerChannel
+        {
+            public readonly PoseChannel Pose = new PoseChannel();
+            public readonly float DigitWeight;
+            public readonly float SegmentWeight;
+            public readonly bool IsThumb;
+            public readonly float Side;
+
+            public FingerChannel(Transform finger, float distalMultiplier)
+            {
+                string name = ActorAnatomyRig.Normalize(finger.name);
+                IsThumb = name.Contains("thumb");
+                Side = name.Contains("right") || name.StartsWith("r") ? -1f : 1f;
+
+                DigitWeight = IsThumb ? 0.58f :
+                    name.Contains("index") ? 0.9f :
+                    name.Contains("middle") ? 1f :
+                    name.Contains("ring") ? 0.95f :
+                    name.Contains("little") || name.Contains("pinky") ? 0.86f : 0.9f;
+
+                SegmentWeight = name.Contains("distal") || name.EndsWith("3")
+                    ? distalMultiplier
+                    : name.Contains("intermediate") || name.EndsWith("2") ? 1f : 0.82f;
+            }
+        }
+
         public ActorSpecies Species => anatomy != null ? anatomy.Species : ActorSpecies.Unknown;
         public float RigCompleteness => anatomy != null ? anatomy.Completeness : 0f;
         public ActorAction CurrentAction => EffectiveAction;
@@ -219,7 +245,7 @@ namespace DeadEarth.Characters
             {
                 Transform finger = anatomy.FingerBones[i];
                 if (finger && !fingerChannels.ContainsKey(finger))
-                    fingerChannels.Add(finger, new PoseChannel());
+                    fingerChannels.Add(finger, new FingerChannel(finger, distalFingerMultiplier));
             }
 
             previousPosition = transform.position;
@@ -619,30 +645,18 @@ namespace DeadEarth.Characters
             Vector3 curlAxis = fingerCurlAxis.sqrMagnitude > 0.0001f
                 ? fingerCurlAxis.normalized : Vector3.right;
 
-            foreach (KeyValuePair<Transform, PoseChannel> pair in fingerChannels)
+            foreach (KeyValuePair<Transform, FingerChannel> pair in fingerChannels)
             {
-                string name = ActorAnatomyRig.Normalize(pair.Key.name);
-                float digitWeight = name.Contains("thumb") ? 0.58f :
-                    name.Contains("index") ? 0.9f :
-                    name.Contains("middle") ? 1f :
-                    name.Contains("ring") ? 0.95f :
-                    name.Contains("little") || name.Contains("pinky") ? 0.86f : 0.9f;
-
-                float segmentWeight = name.Contains("distal") || name.EndsWith("3")
-                    ? distalFingerMultiplier
-                    : name.Contains("intermediate") || name.EndsWith("2") ? 1f : 0.82f;
-
-                Vector3 euler = curlAxis * (grip * gripCurl * digitWeight * segmentWeight);
-                if (name.Contains("thumb"))
-                {
-                    float side = name.Contains("right") || name.StartsWith("r") ? -1f : 1f;
+                FingerChannel finger = pair.Value;
+                Vector3 euler = curlAxis * (grip * gripCurl *
+                    finger.DigitWeight * finger.SegmentWeight);
+                if (finger.IsThumb)
                     euler += new Vector3(
                         thumbOppositionEuler.x,
-                        thumbOppositionEuler.y * side,
+                        thumbOppositionEuler.y * finger.Side,
                         thumbOppositionEuler.z) * grip;
-                }
 
-                pair.Value.Apply(pair.Key, euler, Vector3.zero);
+                finger.Pose.Apply(pair.Key, euler, Vector3.zero);
             }
         }
 
@@ -670,8 +684,8 @@ namespace DeadEarth.Characters
                 if (anatomy != null)
                     pair.Value.Restore(anatomy.Get(pair.Key));
 
-            foreach (KeyValuePair<Transform, PoseChannel> pair in fingerChannels)
-                pair.Value.Restore(pair.Key);
+            foreach (KeyValuePair<Transform, FingerChannel> pair in fingerChannels)
+                pair.Value.Pose.Restore(pair.Key);
         }
 
         private void OnDisable()
