@@ -12,6 +12,7 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
     [SerializeField, Min(0.25f)] private float maximumScale = 1.65f;
     private RectTransform rect;
     private Selectable selectable;
+    private Outline selectionOutline;
     private Vector2 defaultPosition;
     private Vector3 defaultScale;
     private Vector2 pointerOffset;
@@ -27,6 +28,11 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
         defaultScale = rect.localScale;
         selectable = GetComponent<Selectable>();
         if (selectable) defaultInteractable = selectable.interactable;
+        selectionOutline = GetComponent<Outline>();
+        if (!selectionOutline) selectionOutline = gameObject.AddComponent<Outline>();
+        selectionOutline.effectColor = new Color(.92f, .26f, .095f, .96f);
+        selectionOutline.effectDistance = new Vector2(3f, 3f);
+        selectionOutline.enabled = false;
         if (!layout) layout = GetComponentInParent<MobileHudLayoutController>();
         RestoreSavedLayout();
         SetEditing(layout && layout.IsEditing);
@@ -67,11 +73,30 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
 
         float scale = PlayerPrefs.GetFloat(ScaleKey, 1f);
         rect.localScale = defaultScale * Mathf.Clamp(scale, minimumScale, maximumScale);
+        ClampToSafeArea();
     }
 
     public void SetEditing(bool editing)
     {
         if (selectable) selectable.interactable = editing ? false : defaultInteractable;
+        if (!editing) SetSelected(false);
+    }
+
+    public void SetSelected(bool selected)
+    {
+        if (selectionOutline) selectionOutline.enabled = selected && CanEdit();
+    }
+
+    private void ClampToSafeArea()
+    {
+        if (!rect || !(rect.parent is RectTransform parent)) return;
+        float scale = Mathf.Abs(rect.localScale.x);
+        float width = rect.rect.width * scale;
+        float height = rect.rect.height * scale;
+        Vector2 position = rect.anchoredPosition;
+        position.x = Mathf.Clamp(position.x, 0f, Mathf.Max(0f, parent.rect.width - width));
+        position.y = Mathf.Clamp(position.y, Mathf.Min(0f, -parent.rect.height + height), 0f);
+        rect.anchoredPosition = position;
     }
 
     public void OnPointerDown(PointerEventData eventData)
@@ -109,7 +134,10 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
         rect.anchoredPosition = wanted;
     }
 
-    public void OnEndDrag(PointerEventData eventData) => Save();
+    public void OnEndDrag(PointerEventData eventData)
+    {
+        if (CanEdit()) Save();
+    }
 
     public void AdjustScale(float delta)
     {
@@ -117,6 +145,10 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
         float current = rect.localScale.x / Mathf.Max(0.001f, defaultScale.x);
         float next = Mathf.Clamp(current + delta, minimumScale, maximumScale);
         rect.localScale = defaultScale * next;
+        ClampToSafeArea();
+        PlayerPrefs.SetString(PositionKey,
+            rect.anchoredPosition.x.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "," +
+            rect.anchoredPosition.y.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
         PlayerPrefs.SetFloat(ScaleKey, next);
         PlayerPrefs.Save();
     }
@@ -126,6 +158,7 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
         if (!rect) return;
         rect.anchoredPosition = defaultPosition;
         rect.localScale = defaultScale;
+        ClampToSafeArea();
         PlayerPrefs.DeleteKey(PositionKey);
         PlayerPrefs.DeleteKey(ScaleKey);
         PlayerPrefs.Save();
