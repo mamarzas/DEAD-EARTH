@@ -74,6 +74,8 @@ namespace DeadEarth.Tests
             pad.ReleaseMoveControl();pad.ReleaseLookControl();
             Assert.Greater(Vector3.Distance(start,player.transform.position),.2f);
             Assert.Greater(Quaternion.Angle(rotation,Camera.main.transform.rotation),.1f);
+            pad.SetJump(true);Assert.IsTrue(pad.JumpHeld);
+            pad.SetJump(false);Assert.IsFalse(pad.JumpHeld);
             Click("PAUSE");yield return null;Assert.AreEqual(0,Time.timeScale);
             Click("RESUME");yield return null;Assert.AreEqual(1,Time.timeScale);
             AdventureSaveSystem.Instance.Load();Assert.IsTrue(AdventureSaveSystem.Instance.Current.hasPlayerPosition);

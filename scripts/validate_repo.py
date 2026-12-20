@@ -101,6 +101,18 @@ def main():
     require(len(re.findall(r"\bpublic\s+float\s+NoiseRadius\s*=>", weapon_source)) == 1,
             "WeaponDefinition must expose exactly one NoiseRadius property.")
 
+    input_source = read_text("Assets/Scripts/Input/MobileInputService.cs")
+    require("public bool JumpHeld" in input_source and "SetJump(bool held)" in input_source,
+            "Mobile jump input must expose a held state and release it safely.")
+
+    movement_source = read_text("Assets/Scripts/Player/ThirdPersonExplorer.cs")
+    for marker in ("airAcceleration", "jumpReleaseGravityMultiplier", "maximumFallSpeed"):
+        require(marker in movement_source, f"Movement feel contract missing: {marker}")
+
+    weapon_controller = read_text("Assets/Scripts/Combat/WeaponController.cs")
+    require("PerceptionNoiseBus.Emit" in weapon_controller and "CombatNoiseBus.Emit" not in weapon_controller,
+            "Weapon fire must publish one perception stimulus, not duplicate the same shot on two buses.")
+
     checkpoint = read_text("Assets/Scripts/Save/PlayerCheckpointController.cs")
     for marker in ("LoadChapter(destinationScene)", "RestoreControlAfterRecoveryFailure",
                    "CaptureCurrentPosition", "RespawnRoutine"):
