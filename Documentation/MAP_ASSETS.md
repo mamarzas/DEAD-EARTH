@@ -10,7 +10,7 @@ Chapter 01 now builds a modular abandoned communications outpost in the forest/s
 - Layout: 30 floor modules, damaged/reinforced wall segments, doorway, windows, arch, vent wall, partial roof, stairs, support columns, rubble, crates, barrels and pipes.
 - The compound occupies approximately 24 m × 20 m and is positioned at world offset `(-10, 0, 130)`.
 
-The source pack contains 38 modular meshes (approximately 40,600 triangles across the complete kit). Its geometry uses bevels and weighted normals; its README says the kit does not require texture maps and uses simple PBR placeholder materials. This change imports a curated subset and builds a custom layout for Red Bay rather than dropping in the source showcase scene unchanged.
+The source pack contains 38 modular meshes (approximately 40,600 triangles across the complete kit). Its geometry uses bevels and weighted normals; its README says the kit does not require texture maps and uses simple PBR placeholder materials. This change imports a curated subset and builds a custom layout for Red Bay rather than dropping in the source showcase scene unchanged. Runtime materials are replaced with URP/Lit weathered-concrete, corroded-metal, timber and rubble tints so the imported geometry does not depend on the source renderer's default shader.
 
 ## Runtime integration
 
