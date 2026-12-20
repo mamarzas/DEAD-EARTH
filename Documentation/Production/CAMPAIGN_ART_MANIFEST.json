@@ -1,0 +1,79 @@
+{
+  "revision": 1,
+  "origin": "Owner-supplied files attached to the current project task; original names recorded for traceability.",
+  "rights": "Not independently verified; confirm usage/redistribution rights before release.",
+  "assets": [
+    {
+      "id": "dead-earth-campaign-01",
+      "source": "Ajax_Field_KeyArt.jpg",
+      "runtime_file": "AjaxField.jpg",
+      "status": "integrated",
+      "usage": "Chapter 01 hero key art",
+      "is_3d_model": false
+    },
+    {
+      "id": "dead-earth-campaign-02",
+      "source": "CoastToForest_Concept.jpg",
+      "runtime_file": "CoastToForest.jpg",
+      "status": "integrated",
+      "usage": "Chapter 02 environment concept",
+      "is_3d_model": false
+    },
+    {
+      "id": "dead-earth-campaign-03",
+      "source": "Blacksite_Concept.jpg",
+      "runtime_file": "Blacksite.jpg",
+      "status": "integrated",
+      "usage": "Chapter 03 environment concept",
+      "is_3d_model": false
+    },
+    {
+      "id": "dead-earth-campaign-04",
+      "source": "Cypher_Radio_KeyArt.jpg",
+      "runtime_file": "CypherRadio.jpg",
+      "status": "integrated",
+      "usage": "Chapter 04 radio/command key art",
+      "is_3d_model": false
+    },
+    {
+      "id": "dead-earth-campaign-05",
+      "source": "DispersalCore_Concept.jpg",
+      "runtime_file": "DispersalCore.jpg",
+      "status": "integrated",
+      "usage": "Chapter 05 finale environment concept",
+      "is_3d_model": false
+    },
+    {
+      "id": "dead-earth-campaign-06",
+      "source": "Eldraski_Lab_KeyArt.jpg",
+      "runtime_file": "EldraskiLab.jpg",
+      "status": "integrated",
+      "usage": "Scientist/laboratory reference",
+      "is_3d_model": false
+    },
+    {
+      "id": "dead-earth-campaign-07",
+      "source": "Shadow_Recon_KeyArt.jpg",
+      "runtime_file": "ShadowRecon.jpg",
+      "status": "integrated",
+      "usage": "Recon character reference",
+      "is_3d_model": false
+    },
+    {
+      "id": "dead-earth-campaign-08",
+      "source": "EchoTrace_Device.jpg",
+      "runtime_file": "EchoTraceDevice.jpg",
+      "status": "integrated",
+      "usage": "Echo Trace prop reference",
+      "is_3d_model": false
+    },
+    {
+      "id": "dead-earth-campaign-09",
+      "source": "EnemyPatrol_Archetypes.jpg",
+      "runtime_file": "EnemyPatrol.jpg",
+      "status": "integrated",
+      "usage": "Enemy archetype reference",
+      "is_3d_model": false
+    }
+  ]
+}

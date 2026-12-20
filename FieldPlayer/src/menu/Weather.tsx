@@ -80,7 +80,7 @@ export function Weather({ still }: { still: boolean }) {
   }, [still])
   return (
     <div className="weather" aria-hidden="true">
-
+      <img className="backdrop" src={art('Aftermath')} alt="" fetchPriority="high" draggable={false} />
       <div className="firelight" />
       <div className="vignette" />
       <canvas ref={canvas} />

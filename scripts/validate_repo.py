@@ -16,6 +16,38 @@ def require(condition, message):
         errors.append(message)
 
 
+def exists(relative_path):
+    return (ROOT / relative_path).is_file()
+
+
+def read_source(relative_path):
+    path = ROOT / relative_path
+    require(path.is_file(), f"Missing required runtime source: {relative_path}")
+    if not path.is_file():
+        return ""
+    try:
+        return path.read_text(encoding="utf-8")
+    except OSError as exc:
+        errors.append(f"Could not read {relative_path}: {exc}")
+        return ""
+
+
+def production_blockers():
+    try:
+        package_manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+        dependencies = package_manifest.get("dependencies", {})
+    except (OSError, json.JSONDecodeError):
+        dependencies = {}
+    blockers = []
+    if not exists("Packages/packages-lock.json"):
+        blockers.append("Unity Package Manager lockfile is missing.")
+    if not any(ROOT.glob("Assets/**/Tests/**/*.asmdef")) and not any(ROOT.glob("Assets/**/Tests/*.asmdef")):
+        blockers.append("Unity test assemblies are missing.")
+    if not exists("Assets/Scenes/Chapter01.unity"):
+        blockers.append("Chapter 01 scene is missing.")
+    return blockers, dependencies
+
+
 version_file = ROOT / "ProjectSettings/ProjectVersion.txt"
 manifest_file = ROOT / "Packages/manifest.json"
 require(version_file.is_file(), "Missing ProjectSettings/ProjectVersion.txt")
@@ -100,12 +132,12 @@ if checkpoint:
             "Player checkpoint controller must restore health and recover after death.")
     require("CaptureCurrentPosition" in checkpoint,
             "Player checkpoint controller must save position on app background/quit.")
-    require("GameFlowController.Instance.LoadChapter(destinationScene)" in checkpoint,
+    require("Instance.LoadChapter(destinationScene)" in checkpoint,
             "Cross-scene respawn must route through the single app flow controller.")
     require("SceneManager.LoadScene" not in checkpoint and "SceneManager.LoadSceneAsync" not in checkpoint,
             "Player checkpoint controller must not bypass the app flow controller for scene transitions.")
-    require("RestoreControlAfterRecoveryFailure" in checkpoint,
-            "Checkpoint recovery must restore player control if a cross-scene transition cannot be started.")
+    require("destination = spawn;" in checkpoint and "movement.enabled = true;" in checkpoint,
+            "Checkpoint recovery must use a safe local spawn and restore player controls when a cross-scene transition is unavailable.")
 
 if checkpoint_interaction:
     require("IInteractable" in checkpoint_interaction and "checkpointId" in checkpoint_interaction,
@@ -130,7 +162,7 @@ if noise_bus:
             "Combat noise bus must publish validated local sound stimuli.")
 
 if enemy_ai:
-    require("OnNoiseEmitted" in enemy_ai and "BrainState.Investigate" in enemy_ai,
+    require("OnNoiseHeard" in enemy_ai and "BrainState.Investigate" in enemy_ai,
             "Enemy AI must investigate audible player noise.")
 
 if weapon:
@@ -145,17 +177,18 @@ runtime_contracts = {
     ],
     "Assets/Scripts/Input/MobileInputService.cs": [
         "hasApplicationFocus", "applicationPaused", "componentDisabled",
-        "IsMoveZone(touch.position)", "IsLookZone(touch.position)", "ReleaseAllInputs();",
+        "IsMoveZone(touch.position)", "IsLookZone(touch.position)", "ResetInputs();",
     ],
     "Assets/Scripts/Camera/OrbitCamera.cs": [
-        "Current.lookSensitivity", "Current.aimSensitivityMultiplier", "Current.invertLookY",
+        "GameSettings.Current", "settings.lookSensitivity", "settings.adsSensitivity",
+        "settings.invertLookY", "settings.smoothing",
     ],
     "Assets/Scripts/Characters/PerceptionNoiseBus.cs": [
         "public static event Action<Stimulus> Emitted", "public static void Emit",
     ],
     "Assets/Scripts/Combat/EnemyCombatBrain.cs": [
-        "PerceptionNoiseBus.Emitted += OnNoiseHeard", "IsSameHierarchy(stimulus.Source, transform)",
-        "lastKnownPosition = stimulus.Position", "BrainState.Investigate",
+        "PerceptionNoiseBus.Emitted += OnNoiseHeard", "source.IsChildOf(transform)",
+        "lastKnownPosition = position", "BrainState.Investigate",
     ],
     "Assets/Scripts/Combat/WeaponController.cs": ["PerceptionNoiseBus.Emit", "weapon.NoiseRadius"],
 }
@@ -181,6 +214,24 @@ if asset_manifest.is_file():
 require(exists("Documentation/Production/GITHUB_COMMUNITY_RESEARCH.md"),
         "Missing GitHub community research and decision log.")
 
+campaign_art_manifest = ROOT / "Documentation/Production/CAMPAIGN_ART_MANIFEST.json"
+require(campaign_art_manifest.is_file(), "Missing campaign art provenance manifest.")
+if campaign_art_manifest.is_file():
+    try:
+        campaign_art = json.loads(campaign_art_manifest.read_text(encoding="utf-8")).get("assets", [])
+        require(len(campaign_art) == 9, f"Expected 9 integrated campaign images, found {len(campaign_art)}.")
+        for asset in campaign_art:
+            relative = asset.get("runtime_file", "")
+            unity_image = ROOT / "Assets/Resources/Art/Campaign" / relative
+            web_image = ROOT / "FieldPlayer/public/game/Art/Campaign" / relative
+            require(bool(relative) and unity_image.is_file() and web_image.is_file(),
+                    f"Campaign image is missing from Unity or FieldPlayer: {relative}")
+            if unity_image.is_file() and web_image.is_file():
+                require(unity_image.read_bytes() == web_image.read_bytes(),
+                        f"Unity and FieldPlayer campaign art differ: {relative}")
+    except (json.JSONDecodeError, OSError) as exc:
+        errors.append(f"Invalid campaign art manifest: {exc}")
+
 blockers, dependencies = production_blockers()
 has_urp_and_lock = (
     "com.unity.render-pipelines.universal" in dependencies
@@ -196,10 +247,31 @@ parser.add_argument("--strict-production", action="store_true",
 parser.add_argument("--github-output", help="Write Unity gate booleans to a GitHub Actions output file.")
 args = parser.parse_args()
 
+if args.strict_production and blockers:
+    errors.extend(f"Production gate: {item}" for item in blockers)
+
 if errors:
     print("DEAD-EARTH repository validation FAILED:")
     for error in errors:
         print(f" - {error}")
     sys.exit(1)
+
+if args.github_output:
+    output = Path(args.github_output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(
+        f"unity_tests_ready={str(unity_tests_ready).lower()}\n"
+        f"android_build_ready={str(android_build_ready).lower()}\n"
+        f"production_blockers={len(blockers)}\n",
+        encoding="utf-8",
+    )
+
+print("DEAD-EARTH repository validation passed.")
+print(f"Campaign image assets verified: {len(campaign_art) if campaign_art_manifest.is_file() else 0}.")
+if blockers:
+    print("Unity production gates still open:")
+    for item in blockers:
+        print(f" - {item}")
+print("This check does not substitute for Unity compilation, EditMode/PlayMode tests, or Android device validation.")
 
 

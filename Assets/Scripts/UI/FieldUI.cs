@@ -30,7 +30,7 @@ namespace DeadEarth.UI
     public sealed class FieldUI
     {
         public static readonly Color Night = new Color(.023f,.047f,.074f,.86f);
-        public static readonly Color Ember = new Color(.92f,.26f,.095f,.97f);
+        public static readonly Color Ember = new Color(1f,.37f,.14f,.98f);
         public static readonly Color Frost = new Color(.91f,.94f,.95f);
         readonly RectTransform root;
         readonly Canvas canvas;
@@ -103,6 +103,26 @@ namespace DeadEarth.UI
             return r;
         }
 
+        public RawImage Mark(string icon,float x,float y,float size,Color color,Transform parent=null)
+        {
+            var img=RectAt(icon,x,y,size,size,parent).gameObject.AddComponent<RawImage>();
+            img.texture=Resources.Load<Texture2D>("Art/Marks/"+icon);
+            img.color=color;img.raycastTarget=false;
+            return img;
+        }
+
+        public void MenuEntry(string name,string icon,float x,float y,float width,float height,Action click,bool selected)
+        {
+            var button=Action(name,x,y,width,height,click,selected);
+            var label=button.GetComponentInChildren<Text>();
+            label.alignment=Fa?TextAnchor.MiddleRight:TextAnchor.MiddleLeft;
+            label.color=selected?new Color(.038f,.055f,.075f):Frost;
+            label.rectTransform.anchoredPosition=new Vector2(Fa?21:70,0);
+            label.rectTransform.sizeDelta=new Vector2(width-90,height);
+            Mark(icon,Fa?width-50:22,(height-25)*.5f,25,label.color,button.transform);
+            if(!selected)button.image.color=new Color(.02f,.04f,.06f,.29f);
+        }
+
         public void Cover(Texture image)
         {
             var r=ImageAt(image,0,0,Width,Height);
@@ -125,7 +145,7 @@ namespace DeadEarth.UI
 
         public static string Format(string text) => Fa ? Persian.Display(text) : text;
 
-        public Button Action(string title,float x,float y,float w,float h,Action callback,bool hot=false)
+        public Button Action(string title,float x,float y,float w,float h,Action callback,bool hot=false,string icon=null)
         {
             var image=Fill(x,y,w,h,hot?Ember:Night);
             image.raycastTarget=true; image.name=title;
@@ -133,16 +153,28 @@ namespace DeadEarth.UI
             button.targetGraphic=image;
             var colors=button.colors; colors.highlightedColor=new Color(.94f,.87f,.85f); colors.pressedColor=Color.gray;
             button.colors=colors;
-            Label(title,12,0,w-24,h,Mathf.RoundToInt(Mathf.Min(31,h*.5f)),true,image.transform);
+            var caption=Label(title,12,0,w-24,h,Mathf.RoundToInt(Mathf.Min(31,h*.5f)),true,image.transform);
+            if(hot)caption.color=new Color(.038f,.055f,.075f);
+            if(icon!=null)
+            {
+                caption.enabled=false;
+                float size=Mathf.Min(w,h)*.52f;
+                Mark(icon,(w-size)*.5f,(h-size)*.5f,size,caption.color,image.transform);
+            }
             button.onClick.AddListener(()=>{ if (button && button.isActiveAndEnabled) callback(); });
             return button;
         }
 
-        public FieldPad Pad(string title,float x,float y,float w,float h,Action<bool> press=null,Action<Vector2> drag=null,bool clear=false)
+        public FieldPad Pad(string title,float x,float y,float w,float h,Action<bool> press=null,Action<Vector2> drag=null,bool clear=false,string icon=null)
         {
             var image=Fill(x,y,w,h,clear?Color.clear:new Color(.02f,.07f,.12f,.58f));
             image.raycastTarget=true;
-            if (!string.IsNullOrEmpty(title)) Label(title,3,0,w-6,h,23,true,image.transform);
+            if(icon!=null)
+            {
+                float size=Mathf.Min(w,h)*.53f;
+                Mark(icon,(w-size)*.5f,(h-size)*.5f,size,Frost,image.transform);
+            }
+            else if (!string.IsNullOrEmpty(title)) Label(title,3,0,w-6,h,23,true,image.transform);
             var pad=image.gameObject.AddComponent<FieldPad>();
             pad.Press=press; pad.Move=drag;
             return pad;
@@ -156,20 +188,32 @@ namespace DeadEarth.UI
             void Change(Action apply){ apply();GameSettings.Save();redraw(); }
             void Row(int i,string name,Action apply)
             {
-                float x=85+Mathf.FloorToInt(i/5f)*555;
-                Action(name,x,135+(i%5)*83,520,68,()=>Change(apply));
+                float x=85+Mathf.FloorToInt(i/5f)*374;
+                Action(name,x,133+(i%5)*87,356,76,()=>Change(apply));
             }
+            float Level(float value)=>value>=.99f?0:Mathf.Min(1,Mathf.Round((value+.1f)*10)/10f);
+            string Percent(float value)=>Mathf.RoundToInt(value*100)+"%";
             Row(0,L("Language: English","زبان: فارسی"),()=>p.language=Fa?"en":"fa");
-            Row(1,L("Master volume: ","صدای اصلی: ")+p.masterVolume.ToString("0.0"),()=>p.masterVolume=p.masterVolume>=.99f?0:p.masterVolume+.2f);
-            Row(2,L("Music: ","موسیقی: ")+p.musicVolume.ToString("0.0"),()=>p.musicVolume=p.musicVolume>=.99f?0:p.musicVolume+.2f);
-            Row(3,L("Effects: ","افکت: ")+p.effectsVolume.ToString("0.0"),()=>p.effectsVolume=p.effectsVolume>=.99f?0:p.effectsVolume+.2f);
-            Row(4,L("Sensitivity: ","حساسیت: ")+p.lookSensitivity.ToString("0.0"),()=>p.lookSensitivity=p.lookSensitivity>=2? .5f:p.lookSensitivity+.25f);
-            Row(5,L("Frame cap: ","نرخ فریم: ")+p.targetFrameRate,()=>p.targetFrameRate=p.targetFrameRate==30?60:30);
-            Row(6,L("Quality: ","کیفیت: ")+p.qualityLevel,()=>p.qualityLevel=(p.qualityLevel+1)%3);
-            Row(7,p.leftHanded?L("Left handed","چپ دست"):L("Right handed","راست دست"),()=>p.leftHanded=!p.leftHanded);
-            Row(8,p.subtitles?L("Subtitles on","با زیرنویس"):L("Subtitles off","بدون زیرنویس"),()=>p.subtitles=!p.subtitles);
-            Row(9,p.invertLookY?L("Vertical: inverted","محور عمودی معکوس"):L("Vertical: normal","محور عمودی عادی"),()=>p.invertLookY=!p.invertLookY);
+            Row(1,L("Frame cap: ","نرخ فریم: ")+p.targetFrameRate,()=>p.targetFrameRate=p.targetFrameRate==30?60:30);
+            string quality=new[]{L("Low","پایین"),L("Medium","متوسط"),L("High","بالا")}[p.qualityLevel];
+            Row(2,L("Quality: ","کیفیت: ")+quality,()=>p.qualityLevel=(p.qualityLevel+1)%3);
+            Row(3,p.leftHanded?L("Left handed","چپ دست"):L("Right handed","راست دست"),()=>p.leftHanded=!p.leftHanded);
+            Row(4,p.subtitles?L("Subtitles: ","زیرنویس: ")+(p.subtitleSize+1):L("Subtitles off","بدون زیرنویس"),()=>{
+                if(!p.subtitles){p.subtitles=true;p.subtitleSize=0;}
+                else if(p.subtitleSize==2)p.subtitles=false;else p.subtitleSize++;
+            });
+            Row(5,L("Master: ","صدای اصلی: ")+Percent(p.masterVolume),()=>p.masterVolume=Level(p.masterVolume));
+            Row(6,L("Music: ","موسیقی: ")+Percent(p.musicVolume),()=>p.musicVolume=Level(p.musicVolume));
+            Row(7,L("Effects: ","افکت: ")+Percent(p.effectsVolume),()=>p.effectsVolume=Level(p.effectsVolume));
+            Row(8,L("Voice: ","گفتگو: ")+Percent(p.voiceVolume),()=>p.voiceVolume=Level(p.voiceVolume));
+            Row(9,L("Ambient: ","صدای محیط: ")+Percent(p.ambientVolume),()=>p.ambientVolume=Level(p.ambientVolume));
+            Row(10,L("Camera: ","حساسیت دوربین: ")+Percent(p.lookSensitivity),()=>p.lookSensitivity=p.lookSensitivity>=2f?.4f:p.lookSensitivity+.2f);
+            Row(11,L("ADS: ","نشانه‌گیری: ")+Percent(p.adsSensitivity),()=>p.adsSensitivity=p.adsSensitivity>=1.5f?.2f:p.adsSensitivity+.1f);
+            Row(12,L("Vertical: ","عمودی: ")+Percent(p.verticalSensitivity),()=>p.verticalSensitivity=p.verticalSensitivity>=1.35f?.2f:p.verticalSensitivity+.1f);
+            Row(13,L("Damping: ","نرمی: ")+Percent(p.smoothing),()=>p.smoothing=Level(p.smoothing));
+            Row(14,p.invertLookY?L("Vertical: inverted","محور عمودی معکوس"):L("Vertical: normal","محور عمودی عادی"),()=>p.invertLookY=!p.invertLookY);
             Action(L("BACK","بازگشت"),85,581,300,62,back,true);
+            Label(L("Tap a control to cycle its value. Changes save automatically.","برای تغییر، گزینه را لمس کنید. تنظیمات خودکار ذخیره می‌شوند."),424,581,753,62,25);
         }
     }
 }

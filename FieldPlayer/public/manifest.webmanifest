@@ -1,0 +1,19 @@
+{
+  "name": "DEAD-EARTH: The Quiet Landing",
+  "short_name": "DEAD-EARTH",
+  "description": "Offline third-person field edition. Play Chapter 01 and browse the complete campaign dossier.",
+  "id": "/?source=pwa",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#080d11",
+  "theme_color": "#0c1217",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

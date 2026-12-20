@@ -1,5 +1,35 @@
 # Stability & Modernization Pass
 
+## 2026-12-20 — Phone-test PWA
+
+- Added a standalone web-app manifest, Android/iOS home-screen icons, and browser installation metadata.
+- Registered a same-origin service worker with an app-shell cache and lazy network-first asset caching. It downloads only scene files the player actually uses and serves cached files when offline; the native Android WebView host does not register the PWA worker.
+- Added an in-game **Phone test** guide, with Android install-prompt support where available and the Safari/iOS Add-to-Home-Screen path.
+- Documented preview-origin, first-load, offline-test, WebGL 2, and APK-toolchain limitations in `Documentation/MOBILE_QUICK_TEST.md`.
+
+### Verification
+
+- Production build, TypeScript check, static PWA/asset contract test, and HTTP checks for manifest, service worker, and icons are run for this pass.
+- Phone browser install and airplane-mode replay still require an actual phone/browser; the sandbox has no Android SDK/JDK or attached device.
+
+## 2026-12-20 — Campaign art archive and runtime source recovery
+
+- Imported nine owner-supplied campaign key-art/device/enemy-reference images into Unity Resources and the offline FieldPlayer asset tree, with synchronized copies, Unity importer metadata, and a provenance/rights manifest. Personal portrait and turnaround uploads were intentionally not copied into shipped asset folders.
+- Updated Chapter Select into a bilingual five-chapter campaign archive. All fifteen authored mission synopses are navigable; the final chapter exposes the three authored ending protocols. It explicitly distinguishes story dossiers from playable missions: only Chapter 01 is playable in this build; Chapters 02–05 remain narrative data.
+- Recovered malformed/incomplete FieldPlayer and selected Unity runtime source files from the repository's own optimized project archive so the web edition could build and compile checks could run. Updated the source validator to report the outstanding Unity package-lock/engine gate rather than crashing on missing helper functions.
+- Added focused asset/JSX contract checks and a Playwright UI check for chapter/key-art/finale navigation and mobile overflow.
+
+### Verification
+
+- `npm run build` — passed.
+- `npx tsc --noEmit` — passed.
+- `npm run test:campaign-assets` — passed (asset parity, five chapters × three missions, finale outcomes, JSX parse).
+- Preview-host HTTP requests for the app, campaign JSON, and finale art — passed.
+- `npm audit --omit=dev` — passed with zero production dependency advisories. Full audit still reports one low-severity, dev-only `esbuild` advisory nested under `tsx`; `npm audit fix` did not resolve it.
+- `npm run test:campaign-archive` — not runnable in this sandbox because `/usr/bin/chromium` is not installed.
+- `python scripts/validate_repo.py` — passed; Unity Package Manager lockfile, Unity compilation, PlayMode, Android build, audio/3D review, and device profiling remain open.
+
+
 Branch: `codex/stability-modernization-2026-12`  
 Base: `main`
 
