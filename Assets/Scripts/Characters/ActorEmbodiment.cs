@@ -654,16 +654,24 @@ namespace DeadEarth.Characters
             Apply(ActorBone.HindRightFoot, new Vector3(Mathf.Max(0f, hindRight) * 0.2f -
                 airWeight * 6f + landingPulse * 5f, 0f, 0f));
 
-            float tailSway = Mathf.Sin(gaitPhase - 0.65f) * secondaryMotion * (4f + speed01 * 8f);
-            Apply(ActorBone.TailBase, new Vector3(0f, tailSway * 0.45f, side * 2f));
-            Apply(ActorBone.TailMid, new Vector3(0f, tailSway * 0.75f, side * 3f));
-            Apply(ActorBone.TailTip, new Vector3(0f, tailSway, side * 4f));
+            float tailSway = Mathf.Sin(gaitPhase - 0.65f) * secondaryMotion *
+                (4f + speed01 * 8f);
+            float tailSettle = 1f - Mathf.Clamp01(reflectWeight * 0.72f + listenWeight * 0.18f);
+            Apply(ActorBone.TailBase, new Vector3(0f, tailSway * 0.45f * tailSettle,
+                side * 2f - reflectWeight * 2f));
+            Apply(ActorBone.TailMid, new Vector3(0f, tailSway * 0.75f * tailSettle,
+                side * 3f - reflectWeight * 2.5f));
+            Apply(ActorBone.TailTip, new Vector3(0f, tailSway * tailSettle,
+                side * 4f - reflectWeight * 3f));
         }
 
         private void ApplyHeadPose(float recoil, float lateralRecoil)
         {
+            float idleDrift = Mathf.Sin(Time.time * 0.43f + idlePhase) *
+                0.85f * Mathf.Clamp01(1f - GroundSpeed / 1.5f);
             float lookYaw = searchWeight *
-                Mathf.Sin(Time.time * 1.8f + idlePhase) * 17f;
+                Mathf.Sin(Time.time * 1.8f + idlePhase) * 17f +
+                (1f - searchWeight) * idleDrift;
             float lookPitch = inspectWeight * 5f + reflectWeight * 7f;
             float listenTilt = listenWeight * 6f;
             if (lookTarget && visualRoot && focusWeight > 0.05f)
@@ -693,7 +701,9 @@ namespace DeadEarth.Characters
 
         private void ApplyFingerPose()
         {
-            float grip = Mathf.Max(interactWeight * 0.85f, carryWeight);
+            float grip = Mathf.Max(
+                Mathf.Max(interactWeight * 0.85f - inspectWeight * 0.55f, carryWeight),
+                inspectWeight * 0.22f);
             if (grip <= 0.001f)
             {
                 foreach (KeyValuePair<Transform, FingerChannel> pair in fingerChannels)
