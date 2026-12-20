@@ -35,3 +35,5 @@ These are source changes committed through GitHub. The connected GitHub tools do
 ### Validation boundary
 
 The updated source and documentation were committed and re-read through GitHub. The owner-root assignment and optional impact-pool wiring still need to be configured and exercised in the Unity Editor. Unity compilation, EditMode/PlayMode tests, Android IL2CPP build, and device profiling remain unrun.
+
+- Delayed impact-effect release is now owned by the pool itself, so disabling the weapon component cannot strand an active pooled effect. A pool can be assigned without duplicating the impact prefab reference.
