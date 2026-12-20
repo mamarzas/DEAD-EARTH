@@ -12,10 +12,12 @@ public sealed class EchoTraceInteractable : MonoBehaviour, IInteractable, IActor
 {
     [SerializeField] private EchoTraceDefinition definition;
     [SerializeField] private AudioSource playbackSource;
+    private bool revealedThisInteraction;
 
     public event Action<EchoTraceDefinition, bool> Revealed;
     public ActorAction EmbodiedAction => ActorAction.Inspect;
     public float EmbodiedDuration => 1.15f;
+    public bool EmbodiedCueValid => revealedThisInteraction;
 
     public string GetPrompt()
     {
@@ -28,7 +30,9 @@ public sealed class EchoTraceInteractable : MonoBehaviour, IInteractable, IActor
 
     public void Interact(GameObject actor)
     {
+        revealedThisInteraction = false;
         if (!definition) return;
+        revealedThisInteraction = true;
 
         AdventureSaveSystem save = AdventureSaveSystem.Instance;
         bool isNewDiscovery = save != null && save.TryDiscoverTrace(definition.TraceId);
