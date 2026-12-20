@@ -34,7 +34,8 @@ namespace DeadEarth.Combat
 
         public void ApplyDamage(DamageInfo damage)
         {
-            if (!IsAlive || damage.Amount <= 0f) return;
+            // Reject invalid external values before they can poison the health state with NaN.
+            if (!IsAlive || !IsFinite(damage.Amount) || damage.Amount <= 0f) return;
 
             float before = CurrentHealth;
             CurrentHealth = Mathf.Max(0f, CurrentHealth - damage.Amount);
@@ -50,8 +51,7 @@ namespace DeadEarth.Combat
 
         public float Heal(float amount)
         {
-            if (!IsAlive || float.IsNaN(amount) || float.IsInfinity(amount) || amount <= 0f)
-                return 0f;
+            if (!IsAlive || !IsFinite(amount) || amount <= 0f) return 0f;
 
             float applied = Mathf.Min(amount, maximumHealth - CurrentHealth);
             if (applied <= 0f) return 0f;
@@ -65,5 +65,7 @@ namespace DeadEarth.Combat
             SanitizeMaximumHealth();
             CurrentHealth = maximumHealth;
         }
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }
