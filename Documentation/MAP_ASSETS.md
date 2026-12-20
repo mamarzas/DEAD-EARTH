@@ -14,7 +14,7 @@ The source pack contains 38 modular meshes (approximately 40,600 triangles acros
 
 ## Runtime integration
 
-`LandingIsland` reads `OutpostLayout.json` through Unity's `Resources` API and instantiates the FBX modules before creating the Chapter 01 NavMesh. It attaches a non-convex MeshCollider to every rendered mesh. Structural meshes become non-walkable NavMesh sources, the floor panels reuse the existing walkable shore surface, and stairs are supplied as a walkable NavMesh source.
+`LandingIsland` reads `OutpostLayout.json` through Unity's `Resources` API and instantiates the FBX modules before creating the Chapter 01 NavMesh. A targeted Unity ModelImporter postprocessor adds MeshColliders when the FBX assets are imported, avoiding per-frame or per-sector collider generation. The runtime keeps a fallback collider path for missing import metadata. Structural meshes become non-walkable NavMesh sources, the floor panels reuse the existing walkable shore surface, and stairs are supplied as a walkable NavMesh source.
 
 Existing prop placements whose centres fall inside the outpost clearance rectangle (`x=-16..12`, `z=124..148`) are skipped to prevent the original vegetation and camp props from intersecting the new structure. Mission targets and enemy patrol data are unchanged.
 
@@ -22,7 +22,7 @@ The surrounding world continues to use 24 m prop sectors. The outpost is a stati
 
 ## Unity import notes
 
-The source pack recommends metre-scale FBX import with unit conversion enabled, scale factor 1, and imported normals. Do not combine meshes until collider, occlusion and material behaviour have been profiled. The imported meshes are the source pack's Unity-compatible single-mesh FBX exports; the pack's separately exported LOD chain has not been wired into this runtime compound.
+The source pack recommends metre-scale FBX import with unit conversion enabled, scale factor 1, and imported normals. Do not combine meshes until collider, occlusion and material behaviour have been profiled. The imported meshes are the source pack's Unity-compatible single-mesh FBX exports; the pack's separately exported LOD chain has not been wired into this runtime compound. A scoped Editor `AssetPostprocessor` sets metre-scale units, imports source normals, disables unused animation/camera/light data, and enables import-time collision generation only for this environment folder.
 
 ## Mobile-performance considerations
 

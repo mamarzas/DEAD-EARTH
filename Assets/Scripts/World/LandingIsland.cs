@@ -247,9 +247,13 @@ namespace DeadEarth.World
 
                     OutpostMeshCount++;
                     MeshCollider collider = filter.GetComponent<MeshCollider>();
-                    if (!collider) collider = filter.gameObject.AddComponent<MeshCollider>();
+                    if (!collider)
+                    {
+                        collider = filter.gameObject.AddComponent<MeshCollider>();
+                        collider.sharedMesh = mesh;
+                    }
                     collider.convex = false;
-                    collider.sharedMesh = mesh;
+                    if (!collider.sharedMesh) collider.sharedMesh = mesh;
                     OutpostColliderCount++;
 
                     if (placement.asset == "SM_Floor_4m") continue;
