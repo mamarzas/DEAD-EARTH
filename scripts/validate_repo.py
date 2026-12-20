@@ -106,6 +106,25 @@ def main():
             'ui.Settings(SettingsPage,Pause,BeginHudEdit)' in read_text("Assets/Scripts/Story/QuietLanding.cs"),
             "The runtime mobile HUD must be connected to the player-facing drag/resize editor.")
 
+    require("CurrentSchemaVersion = 4" in settings_service and
+            "subtitleBackgroundOpacity" in settings_service and
+            "highContrastUI" in settings_service and
+            "uiScale = ClampFinite(d.uiScale, 1f, 0.9f, 1.25f)" in settings_service,
+            "Settings schema 4 must preserve and clamp the new interface and subtitle preferences.")
+    require("AdjustOpacity(float delta)" in hud_item and
+            "SaveProfile(int slot)" in hud_controller and
+            "LoadProfile(int slot)" in hud_controller and
+            "DE_HUD_PROFILE_" in hud_controller,
+            "The HUD editor must support per-control opacity and three persistent profile slots.")
+    require("CaptionBody" in read_text("Assets/Scripts/World/FieldData.cs") and
+            "subtitleSpeakerNames" in read_text("Assets/Scripts/Story/QuietLanding.cs") and
+            "subtitleBackgroundOpacity" in read_text("Assets/Scripts/Story/QuietLanding.cs"),
+            "Subtitle body, speaker label and backing opacity must be independently rendered.")
+    require("MenuGlyphKind.Interface" in glyph_source and
+            "rootGroup.alpha = v" in settings_ui and
+            "p.touchFeedback" in settings_ui,
+            "Interface icon, global opacity and touch-feedback settings must be wired.")
+
     version_path = ROOT / "ProjectSettings/ProjectVersion.txt"
     manifest_path = ROOT / "Packages/manifest.json"
     require(version_path.is_file(), "Missing ProjectSettings/ProjectVersion.txt")
