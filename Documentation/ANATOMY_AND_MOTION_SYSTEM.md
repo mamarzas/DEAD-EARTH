@@ -96,3 +96,50 @@ The tests are committed but have **not** been run in the Unity Editor from this 
 - tune pose values per character rig and camera distance.
 
 Do not treat a successful source audit as proof of compile, animation quality, anatomical accuracy or Android performance.
+
+
+## Storytelling pass — let the body tell the scene
+
+The next quality gain is not to add a long list of disconnected animations. The same small set of poses should communicate what a character has noticed, what they care about and what they are doing without a permanent HUD prompt.
+
+### Chapter 01 vignette: “The coast remembers”
+
+Ajax reaches the relay wreck. The interaction is not treated as a generic button press: the mission interaction asks for an **Inspect** pose. The signal-reconstruction screen then resolves into a short moment of **Reflect** when control returns to the world. The player has just learned that a patrol was dispatched before the crash; Ajax's lowered head and held posture provide a quiet beat before the next decision.
+
+When Cypher or another operator speaks over the radio, Ajax briefly shifts into **Listen**. It is a small attention change, not a cutscene: the shoulders settle, the head tilts, and one arm moves toward the radio. When Ajax is the speaker, the body uses **Reflect** instead of pretending to listen to its own line.
+
+Dr. Eldraski becomes more than a model that slides behind the player. During the escort objective he follows the established trailing offset, uses **Escort** while stopped, and checks back toward Ajax. When Eldraski is the speaker, a brief **Signal** gesture gives his important lines a readable visual beat. The existing dialogue and objective order remain unchanged.
+
+Blacktide patrols now communicate the AI state through posture:
+- **Suspicious / Investigating:** a restrained **Listen** pose; the guard appears to be evaluating a sound or uncertain clue.
+- **Searching:** a slow head-and-neck sweep using **Search**; it does not track the player through walls.
+- **Engaged / visibly alert:** the existing **Alert** posture remains tied to actual target acquisition.
+- **In cover:** the existing low posture remains in charge.
+
+The world interaction system now has an optional `IActorEmbodimentCue` contract. Items can request **Pickup**, clues can request **Inspect**, and mission objects can request their own action and duration without hard-coding every prop type into the player controller. Timed overrides sit above the actor's current locomotion state and return control to the normal state when their duration ends.
+
+### New reusable action vocabulary
+
+| Cue | Intended story use |
+|---|---|
+| Listen | radio, distant sound, an uncertain clue |
+| Inspect | a physical clue, receiver, map, or important object |
+| Search | patrols checking an area after losing a clear observation |
+| Signal | a companion or NPC punctuating a spoken instruction |
+| Escort | a companion waiting, checking back, or keeping pace |
+| Reflect | a short beat after a revelation or difficult line |
+
+These are poses layered over the existing clips, not replacements for authored animation. Their angles are deliberately restrained and rig-dependent. They should be tuned after viewing the actual models at the shoulder-camera distance.
+
+### Next narrative expansions
+
+1. **Companion trust language:** let a survivor's distance, gaze and willingness to turn toward Ajax change after the campaign's rescue/evidence choices. Keep this data-driven; do not make a single gesture the only proof of trust.
+2. **Environmental memory:** when an Echo Trace is replayed, let nearby characters briefly listen or look toward its physical source. The signal itself should remain ambiguous until the player archives evidence.
+3. **Animal witness:** when a properly rigged dog is eventually imported, use the quadruped resolver for alert, listening, searching, retreating and reunion beats. Do not claim this is active in Chapter 01 until a real animal model and its bone map are validated.
+4. **Context-specific object handling:** define different cues for a folded map, radio handset, medkit, keycard and heavy container. The present contract is ready for these additions, but it does not yet provide contact-aware hand IK or object-specific grip fitting.
+
+### Implemented versus planned
+
+**Implemented in this pass:** Listen / Inspect / Search / Signal / Escort / Reflect pose channels; mission-object and loot cues; Echo Trace cue; radio-caption listener response; Eldraski escort and speaker gesture; Blacktide suspicious/investigating/search posture mapping; EditMode source tests for timed overrides and interaction cue types.
+
+**Still planned:** trust-dependent companion distance, animated reactions in full-screen evidence UI, contact-aware hand IK, physical object attachment, authored face/eye animation, and actual imported dog/wolf content. These need their own gameplay data, animation assets and Unity-side validation.
