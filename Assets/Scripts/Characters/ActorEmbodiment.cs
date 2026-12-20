@@ -8,7 +8,7 @@ namespace DeadEarth.Characters
 {
     public enum ActorAction
     {
-        Idle, Walk, Run, Crouch, Sit, Aim, Fire, Reload, Equip,
+        Idle, Walk, Run, Crouch, Sit, Alert,
         Interact, Pickup, Carry, Jump, Fall, Land, Hit, Dead
     }
 
@@ -37,8 +37,7 @@ namespace DeadEarth.Characters
         [SerializeField, Range(0f, 1f)] private float secondaryMotion = 0.55f;
 
         [Header("Action pose tuning")]
-        [SerializeField, Range(0f, 45f)] private float aimArmLift = 13f;
-        [SerializeField, Range(0f, 90f)] private float aimElbowFlex = 38f;
+        [SerializeField, Range(0f, 12f)] private float focusPosture = 5f;
         [SerializeField, Range(0f, 60f)] private float gripCurl = 25f;
 
         [Header("Runtime")]
@@ -71,8 +70,7 @@ namespace DeadEarth.Characters
         private float gaitPhase;
         private float crouchWeight;
         private float sitWeight;
-        private float aimWeight;
-        private float reloadWeight;
+        private float focusWeight;
         private float interactWeight;
         private float carryWeight;
         private float airWeight;
@@ -376,10 +374,8 @@ namespace DeadEarth.Characters
             bool inputCrouch = mobile && mobile.Crouch;
             float crouchTarget = inputCrouch || action == ActorAction.Crouch ? 1f : 0f;
             float sitTarget = action == ActorAction.Sit ? 1f : 0f;
-            float aimTarget = action == ActorAction.Aim || action == ActorAction.Fire ? 1f : 0f;
-            float reloadTarget = action == ActorAction.Reload ? 1f : 0f;
-            float interactTarget = action == ActorAction.Interact || action == ActorAction.Pickup ||
-                action == ActorAction.Equip ? 1f : 0f;
+            float focusTarget = action == ActorAction.Alert ? 1f : 0f;
+            float interactTarget = action == ActorAction.Interact || action == ActorAction.Pickup ? 1f : 0f;
             float carryTarget = action == ActorAction.Carry ? 1f : 0f;
             float airTarget = !grounded || action == ActorAction.Jump || action == ActorAction.Fall ? 1f : 0f;
             float deathTarget = action == ActorAction.Dead ? 1f : 0f;
@@ -387,8 +383,7 @@ namespace DeadEarth.Characters
             float blend = 1f - Mathf.Exp(-poseBlendSpeed * deltaTime);
             crouchWeight = Mathf.Lerp(crouchWeight, crouchTarget, blend);
             sitWeight = Mathf.Lerp(sitWeight, sitTarget, blend);
-            aimWeight = Mathf.Lerp(aimWeight, aimTarget, blend);
-            reloadWeight = Mathf.Lerp(reloadWeight, reloadTarget, blend);
+            focusWeight = Mathf.Lerp(focusWeight, focusTarget, blend);
             interactWeight = Mathf.Lerp(interactWeight, interactTarget, blend);
             carryWeight = Mathf.Lerp(carryWeight, carryTarget, blend);
             airWeight = Mathf.Lerp(airWeight, airTarget, blend);
@@ -424,12 +419,11 @@ namespace DeadEarth.Characters
                 new Vector3(lean * 0.42f + crouch * crouchBend * 0.30f - sitWeight * 10f,
                     -side * 1.2f, side * 2.4f + sway * 0.55f));
             Apply(ActorBone.Chest,
-                new Vector3(-lean * 0.24f + aimWeight * 2.5f - recoil * pitchRecoil * 8f,
+                new Vector3(-lean * 0.24f + focus * 0.25f - recoil * pitchRecoil * 8f,
                     lateralRecoil * 4f, -side * 1.5f - sway * 0.35f));
             ApplyHeadPose(recoil, lateralRecoil);
 
-            float aim = aimWeight * aimArmLift;
-            float reload = reloadWeight * 14f;
+            float focus = focusWeight * focusPosture;
             float interact = interactWeight * 20f;
             float carry = carryWeight * 12f;
             float armSwing = legSwing * (armCounterSwing / 24f) * speed01;
@@ -455,17 +449,15 @@ namespace DeadEarth.Characters
                 ? impactDirectionLocal.z * hitAngle : 0f;
 
             Apply(ActorBone.LeftUpperArm,
-                new Vector3(-gait * armSwing - aim * 0.55f - reload - interact * 0.45f - carry,
-                    0f, -aim * 0.55f - carry * 0.35f - infectedHang + leftArmHit));
+                new Vector3(-gait * armSwing - interact * 0.45f - carry,
+                    0f, -carry * 0.35f - infectedHang + leftArmHit));
             Apply(ActorBone.RightUpperArm,
-                new Vector3(gait * armSwing - aim * 0.70f - reload - interact - carry,
-                    0f, aim * 0.55f + carry * 0.35f + infectedHang + rightArmHit));
+                new Vector3(gait * armSwing - interact - carry,
+                    0f, carry * 0.35f + infectedHang + rightArmHit));
             Apply(ActorBone.LeftLowerArm,
-                new Vector3(aimWeight * aimElbowFlex + reloadWeight * 24f +
-                    interactWeight * 18f + carryWeight * 20f, 0f, 0f));
+                new Vector3(interactWeight * 18f + carryWeight * 20f, 0f, 0f));
             Apply(ActorBone.RightLowerArm,
-                new Vector3(aimWeight * aimElbowFlex + reloadWeight * 18f +
-                    interactWeight * 26f + carryWeight * 20f, 0f, 0f));
+                new Vector3(interactWeight * 26f + carryWeight * 20f, 0f, 0f));
 
             float crouchLeg = crouch * crouchBend;
             float leftLeg = gait * legSwing;
@@ -527,7 +519,7 @@ undefined        }
         {
             float lookYaw = 0f;
             float lookPitch = 0f;
-            if (lookTarget && visualRoot && (aimWeight > 0.05f || anatomy.Species != ActorSpecies.Quadruped))
+            if (lookTarget && visualRoot && (focusWeight > 0.05f || anatomy.Species != ActorSpecies.Quadruped))
             {
                 Vector3 origin = anatomy.Get(ActorBone.Head)
                     ? anatomy.Get(ActorBone.Head).position
@@ -552,7 +544,7 @@ undefined        }
 
         private void ApplyFingerPose()
         {
-            float grip = Mathf.Max(aimWeight, reloadWeight, interactWeight * 0.85f, carryWeight);
+            float grip = Mathf.Max(interactWeight * 0.85f, carryWeight);
             float curl = grip * gripCurl;
             foreach (KeyValuePair<Transform, PoseChannel> pair in fingerChannels)
                 pair.Value.Apply(pair.Key, new Vector3(curl, 0f, 0f), Vector3.zero);
