@@ -11,7 +11,7 @@
 - **Camera:** `OrbitCamera` handles orbit, aim sensitivity, obstruction and optional reduced-motion-aware shake.
 - **Combat:** `WeaponController` owns ammo, reload, shot cadence, muzzle/tracer/recoil binding, damage and one perception stimulus per shot.
 - **AI:** `EnemyCombatBrain` uses Patrol, Investigate, Search, Engage and Dead states, NavMesh guards, line-of-sight checks and bounded local search.
-- **Story:** `CampaignContent` contains the authored 5-chapter/15-mission catalog, choices and dialogue beats. `CampaignDirector` owns idempotent progress and consequences.
+- **Story:** `CampaignContent` contains the authored 5-chapter/15-mission catalog, choices and 27 dialogue beats, including 3 new caption-only Chapter 01 character/foreshadowing beats. `CampaignDirector` owns idempotent progress and consequences.
 - **Chapter 01 world:** `LandingIsland` reads `Landing.json`, creates collision/navmesh sources, builds NavMesh asynchronously, and streams visual props by 24m sectors using bounded per-model pooling.
 - **Models/rendering:** `FieldModels` parses the repository's GLB-derived `.bytes` TextAssets and caches templates/meshes. The vertex-colour field shader provides explicit SRP-Batcher-compatible URP shadow-caster and depth-only passes. Existing `.meta` GUIDs remain authoritative.
 - **Audio/UI:** `FieldAudio` reacts to settings changes; `FieldUI` and `FieldPad` generate responsive UI at runtime.
