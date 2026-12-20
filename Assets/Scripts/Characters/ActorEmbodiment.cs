@@ -19,6 +19,7 @@ namespace DeadEarth.Characters
         ActorAction EmbodiedAction { get; }
         float EmbodiedDuration { get; }
         bool EmbodiedCueValid { get; }
+        Transform EmbodiedFocusTarget { get; }
     }
 
     /// <summary>
@@ -63,6 +64,8 @@ namespace DeadEarth.Characters
 
         private Transform visualRoot;
         private Transform lookTarget;
+        private Transform temporaryLookTarget;
+        private float temporaryLookUntil;
         private Animator animator;
         private Animation legacyAnimation;
         private CharacterController characterController;
@@ -100,6 +103,10 @@ namespace DeadEarth.Characters
         private float impactPulse;
         private float landingPulse;
         private float headLag;
+        private float narrativeTension;
+        private float narrativeTensionTarget;
+        private float narrativeConfidence;
+        private float narrativeConfidenceTarget;
         private bool grounded;
         private bool wasGrounded;
         private bool hasPositionSample;
@@ -196,6 +203,7 @@ namespace DeadEarth.Characters
         public ActorSpecies Species => anatomy != null ? anatomy.Species : ActorSpecies.Unknown;
         public float RigCompleteness => anatomy != null ? anatomy.Completeness : 0f;
         public ActorAction CurrentAction => EffectiveAction;
+        public Transform CurrentFocusTarget => HasTemporaryLookTarget ? temporaryLookTarget : lookTarget;
         public bool IsGrounded => grounded;
         public float GroundSpeed => new Vector2(localPlanarVelocity.x, localPlanarVelocity.z).magnitude;
 
@@ -285,6 +293,16 @@ namespace DeadEarth.Characters
             lookTarget = target;
         }
 
+        /// <summary>
+        /// Sets a restrained, persistent emotional undertone without replacing locomotion
+        /// or short interaction actions. Both values are normalized from zero to one.
+        /// </summary>
+        public void SetNarrativeTone(float tension, float confidence)
+        {
+            narrativeTensionTarget = Mathf.Clamp01(tension);
+            narrativeConfidenceTarget = Mathf.Clamp01(confidence);
+        }
+
         public void SetAction(ActorAction next)
         {
             action = next;
@@ -298,11 +316,13 @@ namespace DeadEarth.Characters
         /// Temporarily overrides the actor controller's base state. Useful for authored
         /// pickup, sit, carry and recovery interactions without fighting FieldActor.Update.
         /// </summary>
-        public void TriggerAction(ActorAction next, float duration)
+        public void TriggerAction(ActorAction next, float duration, Transform focusTarget = null)
         {
             overrideAction = next;
             overrideActionUntil = Time.time + Mathf.Clamp(duration, 0.05f, 60f);
             hasActionOverride = true;
+            temporaryLookTarget = focusTarget;
+            temporaryLookUntil = focusTarget ? overrideActionUntil : 0f;
             if (next == ActorAction.Hit)
                 impactPulse = Mathf.Max(impactPulse, 0.35f);
             if (next == ActorAction.Land)
@@ -312,7 +332,12 @@ namespace DeadEarth.Characters
         public void ClearActionOverride()
         {
             hasActionOverride = false;
+            temporaryLookTarget = null;
+            temporaryLookUntil = 0f;
         }
+
+        private bool HasTemporaryLookTarget =>
+            temporaryLookTarget && Time.time < temporaryLookUntil;
 
         private ActorAction EffectiveAction =>
             hasActionOverride && Time.time < overrideActionUntil ? overrideAction : action;
@@ -371,6 +396,11 @@ namespace DeadEarth.Characters
 
             float deltaTime = Mathf.Max(0.0001f, Time.deltaTime);
             SampleMotion(deltaTime);
+            if (!HasTemporaryLookTarget)
+            {
+                temporaryLookTarget = null;
+                temporaryLookUntil = 0f;
+            }
             ActorAction effectiveAction = EffectiveAction;
             BlendActionWeights(deltaTime, effectiveAction);
 
@@ -455,8 +485,11 @@ namespace DeadEarth.Characters
             float sitTarget = effectiveAction == ActorAction.Sit ? 1f : 0f;
             // Only actors with an actual visual target track it. Suspicion/listening
             // and search use local head sweeps rather than staring through cover.
+            bool hasVisualFocus = HasTemporaryLookTarget || lookTarget;
             float focusTarget = effectiveAction == ActorAction.Alert ||
-                effectiveAction == ActorAction.Escort ? 1f : 0f;
+                (effectiveAction == ActorAction.Escort && hasVisualFocus) ||
+                (effectiveAction == ActorAction.Inspect && HasTemporaryLookTarget) ||
+                (effectiveAction == ActorAction.Signal && hasVisualFocus) ? 1f : 0f;
             float interactTarget = effectiveAction == ActorAction.Interact ||
                 effectiveAction == ActorAction.Pickup || effectiveAction == ActorAction.Inspect ? 1f : 0f;
             float carryTarget = effectiveAction == ActorAction.Carry ? 1f : 0f;
@@ -470,6 +503,8 @@ namespace DeadEarth.Characters
             float deathTarget = effectiveAction == ActorAction.Dead ? 1f : 0f;
 
             float blend = 1f - Mathf.Exp(-poseBlendSpeed * deltaTime);
+            narrativeTension = Mathf.Lerp(narrativeTension, narrativeTensionTarget, blend);
+            narrativeConfidence = Mathf.Lerp(narrativeConfidence, narrativeConfidenceTarget, blend);
             crouchWeight = Mathf.Lerp(crouchWeight, crouchTarget, blend);
             sitWeight = Mathf.Lerp(sitWeight, sitTarget, blend);
             focusWeight = Mathf.Lerp(focusWeight, focusTarget, blend);
@@ -503,6 +538,7 @@ namespace DeadEarth.Characters
 
             float pelvisPitch = -lean * 0.32f + crouch * crouchBend * 0.28f +
                 inspectWeight * 4f + reflectWeight * 5f +
+                narrativeTension * 0.7f - narrativeConfidence * 0.25f +
                 landingPulse * 5f + recoil * pitchRecoil * 5f;
             float pelvisRoll = -side * 2.5f - sway;
             Apply(ActorBone.Pelvis,
@@ -514,7 +550,8 @@ namespace DeadEarth.Characters
             Apply(ActorBone.Spine,
                 new Vector3(lean * 0.42f + crouch * crouchBend * 0.30f -
                     sitWeight * 10f + inspectWeight * 7f + reflectWeight * 5f +
-                    escortWeight * 1.5f + deathWeight * 12f,
+                    escortWeight * 1.5f + narrativeTension * 1.6f -
+                    narrativeConfidence * 0.75f + deathWeight * 12f,
                     -side * 1.2f, side * 2.4f + sway * 0.55f));
 
             float focus = focusWeight * focusPosture;
@@ -529,11 +566,12 @@ namespace DeadEarth.Characters
             float armSwing = legSwing * (armCounterSwing / 24f) * speed01;
             float idleStillness = Mathf.Clamp01(1f - speed01 * 1.6f);
             float idleBreath = Mathf.Sin(Time.time * 1.35f + idlePhase) *
-                0.45f * idleStillness;
+                (0.45f + narrativeTension * 0.22f) * idleStillness;
             float infectedHang = anatomy.Species == ActorSpecies.Infected ? 7f : 0f;
             Apply(ActorBone.Chest,
                 new Vector3(-lean * 0.24f + focus * 0.25f + inspect * 3f +
-                    reflect * 2.5f + idleBreath - recoil * pitchRecoil * 8f -
+                    reflect * 2.5f + idleBreath + narrativeTension * 1.35f -
+                    narrativeConfidence * 0.75f - recoil * pitchRecoil * 8f -
                     ascent * 2f + deathWeight * 4f,
                     lateralRecoil * 4f, -side * 1.5f - sway * 0.35f));
             ApplyHeadPose(recoil, lateralRecoil);
@@ -565,19 +603,19 @@ namespace DeadEarth.Characters
                     airWeight * (3f + ascent * 8f) + descent * 3f -
                     leftListen + inspect * 8f - reflect * 2f,
                     0f, -carry * 0.35f - infectedHang + leftArmHit -
-                    listen * 7f));
+                    listen * 7f + narrativeTension * 1.15f));
             Apply(ActorBone.RightUpperArm,
                 new Vector3(gait * armSwing - interact - carry -
                     airWeight * (3f + ascent * 8f) + descent * 3f -
                     rightInspect - rightSignal - reflect * 2f,
                     0f, carry * 0.35f + infectedHang + rightArmHit +
-                    signal * 9f));
+                    signal * 9f + narrativeTension * 1.15f));
             Apply(ActorBone.LeftLowerArm,
                 new Vector3(interactWeight * 18f + carryWeight * 20f +
-                    listen * 18f + inspect * 14f, 0f, 0f));
+                    listen * 18f + inspect * 14f + narrativeTension * 1.6f, 0f, 0f));
             Apply(ActorBone.RightLowerArm,
                 new Vector3(interactWeight * 26f + carryWeight * 20f +
-                    inspect * 16f - signal * 8f, 0f, 0f));
+                    inspect * 16f - signal * 8f + narrativeTension * 1.6f, 0f, 0f));
 
             float crouchLeg = crouch * crouchBend;
             float leftLeg = gait * legSwing;
@@ -622,9 +660,11 @@ namespace DeadEarth.Characters
                 Mathf.Sin(gaitPhase) * speed01 * 2f + crouch * 7f + sitWeight * 10f -
                 landingPulse * 3f, 0f, -side * 2f));
             Apply(ActorBone.Spine, new Vector3(-forward * 5f +
-                Mathf.Sin(gaitPhase * 2f) * speed01 * 3f + crouch * 5f + sitWeight * 7f,
+                Mathf.Sin(gaitPhase * 2f) * speed01 * 3f + crouch * 5f + sitWeight * 7f +
+                narrativeTension * 1.1f - narrativeConfidence * 0.35f,
                 0f, -side * 3f));
-            Apply(ActorBone.Chest, new Vector3(forward * 2f - crouch * 2f,
+            Apply(ActorBone.Chest, new Vector3(forward * 2f - crouch * 2f +
+                narrativeTension * 0.6f - narrativeConfidence * 0.25f,
                 0f, side * 1.5f));
             ApplyHeadPose(recoil, 0f);
 
@@ -657,7 +697,8 @@ namespace DeadEarth.Characters
 
             float tailSway = Mathf.Sin(gaitPhase - 0.65f) * secondaryMotion *
                 (4f + speed01 * 8f);
-            float tailSettle = 1f - Mathf.Clamp01(reflectWeight * 0.72f + listenWeight * 0.18f);
+            float tailSettle = 1f - Mathf.Clamp01(reflectWeight * 0.72f +
+                listenWeight * 0.18f + narrativeTension * 0.2f);
             Apply(ActorBone.TailBase, new Vector3(0f, tailSway * 0.45f * tailSettle,
                 side * 2f - reflectWeight * 2f));
             Apply(ActorBone.TailMid, new Vector3(0f, tailSway * 0.75f * tailSettle,
@@ -669,18 +710,22 @@ namespace DeadEarth.Characters
         private void ApplyHeadPose(float recoil, float lateralRecoil)
         {
             float idleDrift = Mathf.Sin(Time.time * 0.43f + idlePhase) *
-                0.85f * Mathf.Clamp01(1f - GroundSpeed / 1.5f);
+                (0.85f + narrativeTension * 0.55f) * Mathf.Clamp01(1f - GroundSpeed / 1.5f);
             float lookYaw = searchWeight *
                 Mathf.Sin(Time.time * 1.8f + idlePhase) * 17f +
+                narrativeTension * Mathf.Sin(Time.time * 0.72f + idlePhase) * 3.2f +
                 (1f - searchWeight) * idleDrift;
-            float lookPitch = inspectWeight * 5f + reflectWeight * 7f;
+            float lookPitch = inspectWeight * 5f + reflectWeight * 7f +
+                narrativeTension * 1.1f - narrativeConfidence * 0.55f;
             float listenTilt = listenWeight * 6f;
-            if (lookTarget && visualRoot && focusWeight > 0.05f)
+            Transform activeLookTarget = HasTemporaryLookTarget
+                ? temporaryLookTarget : lookTarget;
+            if (activeLookTarget && visualRoot && focusWeight > 0.05f)
             {
                 Vector3 origin = anatomy.Get(ActorBone.Head)
                     ? anatomy.Get(ActorBone.Head).position
                     : visualRoot.position + Vector3.up * 1.45f;
-                Vector3 direction = lookTarget.position - origin;
+                Vector3 direction = activeLookTarget.position - origin;
                 if (direction.sqrMagnitude > 0.001f)
                 {
                     Vector3 local = visualRoot.InverseTransformDirection(direction.normalized);
@@ -705,6 +750,7 @@ namespace DeadEarth.Characters
             float grip = Mathf.Max(
                 Mathf.Max(interactWeight * 0.85f - inspectWeight * 0.55f, carryWeight),
                 inspectWeight * 0.22f);
+            grip = Mathf.Max(grip, narrativeTension * 0.12f);
             if (grip <= 0.001f)
             {
                 foreach (KeyValuePair<Transform, FingerChannel> pair in fingerChannels)
