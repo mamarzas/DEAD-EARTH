@@ -108,7 +108,7 @@ Ajax reaches the relay wreck. The interaction is not treated as a generic button
 
 When Cypher or another operator speaks over the radio, Ajax briefly shifts into **Listen**. It is a small attention change, not a cutscene: the shoulders settle, the head tilts, and one arm moves toward the radio. When Ajax is the speaker, the body uses **Reflect** instead of pretending to listen to its own line.
 
-Dr. Eldraski becomes more than a model that slides behind the player. During the escort objective he follows the established trailing offset, uses **Escort** while stopped, and checks back toward Ajax. The saved squad-trust score now adjusts his personal space: higher trust closes the gap; low trust keeps him slightly farther away and uses **Listen** rather than a familiar escort posture. When Eldraski is the speaker, a brief **Signal** gesture gives his important lines a readable visual beat. The existing dialogue and objective order remain unchanged.
+Dr. Eldraski becomes more than a model that slides behind the player. During the escort objective he follows the established trailing offset, uses **Escort** while stopped, and checks back toward Ajax. The saved squad-trust score (currently clamped by the campaign between -5 and 10) now adjusts his personal space: higher trust closes the gap; low trust keeps him slightly farther away and uses **Listen** rather than a familiar escort posture. When Eldraski is the speaker, a brief **Signal** gesture gives his important lines a readable visual beat. The existing dialogue and objective order remain unchanged.
 
 Blacktide patrols now communicate the AI state through posture:
 - **Suspicious / Investigating:** a restrained **Listen** pose; the guard appears to be evaluating a sound or uncertain clue.
@@ -116,7 +116,7 @@ Blacktide patrols now communicate the AI state through posture:
 - **Engaged / visibly alert:** the existing **Alert** posture remains tied to actual target acquisition.
 - **In cover:** the existing low posture remains in charge.
 
-The world interaction system now has an optional `IActorEmbodimentCue` contract. Items can request **Pickup**, clues can request **Inspect**, and mission objects can request their own action and duration without hard-coding every prop type into the player controller. Timed overrides sit above the actor's current locomotion state and return control to the normal state when their duration ends.
+The world interaction system now has an optional `IActorEmbodimentCue` contract. Items can request **Pickup**, clues can request **Inspect**, and mission objects can request their own action and duration without hard-coding every prop type into the player controller. The contract also exposes a success flag: a full inventory or an invalid clue does not make the actor perform a false pickup/inspection gesture. Timed overrides sit above the actor's current locomotion state and return control to the normal state when their duration ends.
 
 ### New reusable action vocabulary
 
