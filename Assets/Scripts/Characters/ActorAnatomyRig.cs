@@ -138,9 +138,48 @@ namespace DeadEarth.Characters
             if (preferredSpecies != ActorSpecies.Auto && preferredSpecies != ActorSpecies.Unknown)
                 result.Species = preferredSpecies;
 
-            int expected = Definitions.Length;
-            result.Completeness = expected == 0 ? 0f : Mathf.Clamp01(result.bones.Count / (float)expected);
+            int expected = result.Species == ActorSpecies.Quadruped ? 23 : 18;
+            int mappedCore = result.Species == ActorSpecies.Quadruped
+                ? CountQuadrupedCore(result.bones)
+                : CountHumanoidCore(result.bones);
+            result.Completeness = expected == 0 ? 0f : Mathf.Clamp01(mappedCore / (float)expected);
             return result;
+        }
+
+        private static int CountHumanoidCore(Dictionary<ActorBone, Transform> mapped)
+        {
+            ActorBone[] core =
+            {
+                ActorBone.Pelvis, ActorBone.Spine, ActorBone.Chest, ActorBone.Neck, ActorBone.Head,
+                ActorBone.LeftUpperArm, ActorBone.LeftLowerArm, ActorBone.LeftHand,
+                ActorBone.RightUpperArm, ActorBone.RightLowerArm, ActorBone.RightHand,
+                ActorBone.LeftThigh, ActorBone.LeftShin, ActorBone.LeftFoot,
+                ActorBone.RightThigh, ActorBone.RightShin, ActorBone.RightFoot
+            };
+
+            int count = 0;
+            for (int i = 0; i < core.Length; i++)
+                if (mapped.ContainsKey(core[i])) count++;
+            return count;
+        }
+
+        private static int CountQuadrupedCore(Dictionary<ActorBone, Transform> mapped)
+        {
+            ActorBone[] core =
+            {
+                ActorBone.Pelvis, ActorBone.Spine, ActorBone.Chest, ActorBone.Neck, ActorBone.Head,
+                ActorBone.FrontLeftThigh, ActorBone.FrontLeftShin, ActorBone.FrontLeftFoot,
+                ActorBone.FrontRightThigh, ActorBone.FrontRightShin, ActorBone.FrontRightFoot,
+                ActorBone.HindLeftThigh, ActorBone.HindLeftShin, ActorBone.HindLeftFoot,
+                ActorBone.HindRightThigh, ActorBone.HindRightShin, ActorBone.HindRightFoot,
+                ActorBone.TailBase, ActorBone.TailMid, ActorBone.TailTip,
+                ActorBone.Muzzle, ActorBone.LeftHand, ActorBone.RightHand
+            };
+
+            int count = 0;
+            for (int i = 0; i < core.Length; i++)
+                if (mapped.ContainsKey(core[i])) count++;
+            return count;
         }
 
         private void MapHumanoid(Animator animator)
