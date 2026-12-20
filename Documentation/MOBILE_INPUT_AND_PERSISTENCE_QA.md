@@ -42,7 +42,9 @@ This checklist is an integration gate for the Unity 6 vertical slice. It is not 
 | Left-handed fallback | Toggle left-handed mode with UI-driven controls disabled; touch both sides | Movement and look ownership mirror with the HUD; no invisible right-handed zone remains |
 | Touch movement | Move, release, cancel and re-touch the left zone | Movement returns to zero and the next touch is accepted |
 | Touch look | Drag, cancel, then drag again on the right zone | Camera input resumes without stale finger ownership |
-| Multi-touch | Move with left finger while aiming/firing with right-side controls | Independent inputs do not steal one another |
+| Multi-touch | Use eight distinct pointers for move, jump, camera-look, sprint, interact, crouch, fire and aim | All eight HUD actions remain independently owned; releasing jump does not release fire/aim, and releasing fire does not release aim |
+| Weapon touch | Hold fire and aim while a separate pointer holds jump | PlayMode verifies the weapon controller fires while jump is held and that releasing jump does not release fire; physical Android touch behavior still requires device QA |
+| World loot | Look at a ground pickup and interact, then reload the scene | Focus ring/marker pulses; pickup enters inventory once and its stable ID prevents respawn |
 | UI actions | Pointer exits a button or OS interrupts touch | Held action is released by pointer-up/cancel handling |
 | Weapon ammo | Add a very large reserve amount | Reserve remains bounded and never wraps negative |
 | Echo Trace | Discover, force-close app, relaunch and inspect prompt | Discovery remains saved and prompt changes to replay |
@@ -63,6 +65,9 @@ This checklist is an integration gate for the Unity 6 vertical slice. It is not 
 - UI input ownership is cleared in `OnDisable` to avoid stale ownership after lifecycle interruption.
 - Focus loss and app pause are tracked independently; regaining focus alone must not resume input while the app remains paused.
 - Legacy fallback touch zones mirror movement/look ownership when the saved left-handed layout setting is enabled.
+- The PlayMode pointer regression test simulates eight independent HUD pointers: movement, jump, look, sprint, interact, crouch, fire and aim. A separate Chapter 01 integration test checks that WeaponController fires while jump is held and that releasing jump leaves fire held. These are automated source-level regressions, not physical-device proof.
+- World loot uses stable pickup IDs, inventory stack limits and save-backed collection state; the Chapter 01 field kit is generated as a low-poly runtime prop.
+- Directly ray-selected interactables take priority over a nearby story objective and display a pulsing ground ring/marker.
 - Settings quality preset is only reapplied when the preset changes, not for every slider update.
 - Reserve-ammo addition is clamped without integer overflow.
 - A first-time Echo Trace discovery is saved immediately.

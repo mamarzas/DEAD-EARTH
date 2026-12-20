@@ -171,14 +171,72 @@ namespace DeadEarth.Tests
             Assert.Greater(controller.height, 1.8f, "Player should stand once the clearance obstruction is removed.");
         }
 
+        [UnityTest] public IEnumerator GroundMedicalPickupAddsInventoryAndPersistsItsStableId()
+        {
+            yield return StartRun();
+
+            var player = GameObject.FindWithTag("Player").GetComponent<FieldActor>();
+            var pickups = UnityEngine.Object.FindObjectsByType<WorldLootPickup>(
+                FindObjectsSortMode.None);
+            Assert.AreEqual(1, pickups.Length,
+                "Chapter 01 should create one field medical kit on the ground.");
+
+            WorldLootPickup pickup = pickups[0];
+            string stableId = pickup.PickupId;
+            int previousCount = player.Inventory.Count("field-medkit");
+
+            pickup.Interact(player.gameObject);
+
+            Assert.AreEqual(previousCount + 1, player.Inventory.Count("field-medkit"));
+            Assert.IsTrue(AdventureSaveSystem.Instance.HasCollectedWorldLoot(stableId));
+            Assert.IsFalse(pickup.gameObject.activeSelf,
+                "A collected pickup should be removed from the world.");
+
+            string savedJson = File.ReadAllText(AdventureSaveSystem.Instance.SavePath);
+            StringAssert.Contains(stableId, savedJson,
+                "The stable pickup ID must be committed to the save.");
+            StringAssert.Contains("field-medkit", savedJson,
+                "The inventory stack must be committed in the same save snapshot.");
+
+            WorldLootPickup duplicate = RuntimeLootFactory.CreateFieldMedkit(
+                null, pickup.transform.position);
+            yield return null;
+
+            Assert.IsFalse(duplicate.gameObject.activeSelf,
+                "A second instance with the same stable ID must not regrant collected loot.");
+            Assert.AreEqual(previousCount + 1, player.Inventory.Count("field-medkit"),
+                "Reloading or duplicating the scene pickup must not duplicate inventory.");
+
+        }
+
         [UnityTest] public IEnumerator HealthAndDeathRespawnAtCheckpoint()
         {
             yield return StartRun();
             var actor=GameObject.FindWithTag("Player").GetComponent<FieldActor>();
             actor.Collect();var input=MobileInputService.Instance;
-            int original=actor.Weapon.MagazineAmmo;input.SetFire(true);
-            yield return new WaitForSeconds(.23f);input.SetFire(false);
-            Assert.Less(actor.Weapon.MagazineAmmo,original);
+            int original = actor.Weapon.MagazineAmmo;
+            int firedShots = 0;
+            actor.Weapon.Fired += () => firedShots++;
+
+            input.SetJump(true);
+            input.SetFire(true);
+            yield return new WaitForSeconds(.23f);
+
+            Assert.IsTrue(input.JumpHeld,
+                "The jump input should remain held during the weapon fire test.");
+            Assert.IsTrue(input.FireHeld,
+                "The fire input should remain held independently from jump.");
+            Assert.Greater(firedShots, 0,
+                "WeaponController must fire while the player is holding jump.");
+
+            input.SetJump(false);
+            Assert.IsTrue(input.FireHeld,
+                "Releasing jump must not implicitly release the fire control.");
+            yield return new WaitForSeconds(.12f);
+            input.SetFire(false);
+
+            Assert.Less(actor.Weapon.MagazineAmmo, original,
+                "The weapon must consume ammunition while jump and fire are held.");
             Assert.IsNotNull(UnityEngine.Object.FindAnyObjectByType<EnemyCombatBrain>());
             AdventureSaveSystem.Instance.SetCheckpoint(actor.transform,"Chapter01","test.checkpoint");
             var destination=actor.transform.position;
