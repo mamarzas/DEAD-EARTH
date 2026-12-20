@@ -21,6 +21,7 @@ namespace DeadEarth.Combat
         public bool HasCoverOption;
         public bool HasFlankOption;
         public bool IsHeavy;
+        public float CoverBias, FlankBias, AdvanceBias, RetreatBias;
     }
 
     public static class EnemyTacticalUtility
@@ -47,7 +48,7 @@ namespace DeadEarth.Combat
                            (context.UnderFire ? 0.82f : 0f) +
                            (1f - health) * 0.45f +
                            (context.Role == EnemySquadRole.Anchor ? 0.17f : 0f) -
-                           (context.IsHeavy ? 0.10f : 0f);
+                           (context.IsHeavy ? 0.10f : 0f) + context.CoverBias;
 
                 case EnemyTacticalAction.Flank:
                     if (!context.HasFlankOption) return -1f;
@@ -56,7 +57,7 @@ namespace DeadEarth.Combat
                            (context.HasVisualContact ? 0.10f : 0.28f) +
                            (context.DistanceToThreat > preferredRange * 0.75f ? 0.15f : 0f) +
                            confidence * 0.12f -
-                           (context.IsHeavy ? 0.10f : 0f);
+                           (context.IsHeavy ? 0.10f : 0f) + context.FlankBias;
 
                 case EnemyTacticalAction.Advance:
                     if (context.DistanceToThreat <= preferredRange + 1.5f) return -0.15f;
@@ -64,12 +65,12 @@ namespace DeadEarth.Combat
                         (context.DistanceToThreat - preferredRange) / preferredRange);
                     return 0.30f + excess * 0.62f +
                            (context.IsHeavy ? 0.20f : 0f) -
-                           (context.UnderFire ? 0.16f : 0f);
+                           (context.UnderFire ? 0.16f : 0f) + context.AdvanceBias;
 
                 case EnemyTacticalAction.Retreat:
                     if (health >= 0.35f) return -0.60f;
                     return 1.15f + (0.35f - health) * 1.60f +
-                           (context.UnderFire ? 0.25f : 0f);
+                           (context.UnderFire ? 0.25f : 0f) + context.RetreatBias;
 
                 default:
                     return -1f;

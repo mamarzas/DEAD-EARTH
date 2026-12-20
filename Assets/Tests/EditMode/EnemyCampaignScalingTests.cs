@@ -1,0 +1,6 @@
+using DeadEarth.Combat;using NUnit.Framework;
+namespace DeadEarth.Tests{public sealed class EnemyCampaignScalingTests{
+[Test]public void EachChapterRaisesThreat(){var p=EnemyCampaignScaling.ForChapter(1);for(int c=2;c<=5;c++){var n=EnemyCampaignScaling.ForChapter(c);Assert.Greater(n.Health,p.Health);Assert.Greater(n.Damage,p.Damage);Assert.Greater(n.Speed,p.Speed);Assert.Less(n.AttackInterval,p.AttackInterval);Assert.Less(n.Spread,p.Spread);p=n;}}
+[Test]public void BossTuningOutscalesRegular(){for(int c=1;c<=5;c++){var a=EnemyCampaignScaling.ForChapter(c);var b=EnemyCampaignScaling.ForChapter(c,true);Assert.Greater(b.Health,a.Health);Assert.Greater(b.Damage,a.Damage);Assert.Greater(b.Speed,a.Speed);Assert.Less(b.AttackInterval,a.AttackInterval);}}
+[Test]public void InvalidChaptersClamp(){Assert.AreEqual(EnemyCampaignScaling.ForChapter(1).Health,EnemyCampaignScaling.ForChapter(-1).Health);Assert.AreEqual(EnemyCampaignScaling.ForChapter(5).Health,EnemyCampaignScaling.ForChapter(99).Health);}
+}}

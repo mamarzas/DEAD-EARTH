@@ -68,6 +68,9 @@ namespace DeadEarth.Combat
         private EnemySquadRole role = EnemySquadRole.Anchor;
         private EnemyTacticalAction activeAction = EnemyTacticalAction.HoldAndFire;
         private bool isHeavy;
+        private bool coverMode, peeking, coverMoveTargetIsPeek;
+        private Vector3 coverPosition, coverPeekPosition;
+        private float nextCoverPeekAt, coverPeekEndAt;
         private EnemyCharacterProfile characterProfile;
         private float hearingMultiplier = 1f;
         private float configuredAgentSpeed = 1.72f;
@@ -117,6 +120,8 @@ namespace DeadEarth.Combat
         public bool Alerted => state == BrainState.Engage;
         public bool Searching => state == BrainState.Search;
         public bool Investigating => state == BrainState.Investigate;
+        public bool InCover => coverMode;
+        public bool Peeking => coverMode && peeking;
         public EnemyCharacterProfile CharacterProfile => characterProfile;
         public bool Suspicious => state == BrainState.Suspicious;
         public bool MovingTactically => activeAction != EnemyTacticalAction.HoldAndFire &&
@@ -373,7 +378,7 @@ namespace DeadEarth.Combat
 
                 // Do not cancel a committed flank/cover/reposition route just because its
                 // destination temporarily blocks sight. Keep the last-known evidence.
-                if (!MovingTactically)
+                if (!MovingTactically && !coverMode)
                 {
                     RaiseCallout(EnemyCalloutKind.Lost);
                     state = BrainState.Investigate;
@@ -384,6 +389,13 @@ namespace DeadEarth.Combat
                         agent.isStopped = false;
                         agent.SetDestination(lastKnownPosition);
                     }
+                }
+                else if (coverMode && Time.time - lastKnownAt >= memorySeconds)
+                {
+                    coverMode = peeking = false;
+                    state = BrainState.Investigate;
+                    activeAction = EnemyTacticalAction.HoldAndFire;
+                    if (squad) squad.ReleaseCover(this);
                 }
             }
             else if (state == BrainState.Suspicious && awareness <= 0.02f)
@@ -553,6 +565,7 @@ namespace DeadEarth.Combat
 
             CancelWindup();
             activeAction = EnemyTacticalAction.HoldAndFire;
+            coverMode = peeking = false;
             if (squad) squad.ReleaseCover(this);
 
             if (agent && agent.enabled && agent.isOnNavMesh)
@@ -671,6 +684,7 @@ namespace DeadEarth.Combat
             estimatedTargetVelocity = Vector3.zero;
             lastDirectObservationAt = -1f;
             activeAction = EnemyTacticalAction.HoldAndFire;
+            coverMode = peeking = false;
             CancelWindup();
             if (squad) squad.ReleaseCover(this);
             SetPatrolDestination();
@@ -685,6 +699,30 @@ namespace DeadEarth.Combat
                 return;
             }
 
+            if (coverMode && !MovingTactically)
+            {
+                if (!peeking && Time.time >= nextCoverPeekAt)
+                {
+                    coverMoveTargetIsPeek = true;
+                    peeking = true;
+                    BeginTacticalMove(EnemyTacticalAction.MoveToCover, coverPeekPosition);
+                    return;
+                }
+                if (peeking && Time.time >= coverPeekEndAt)
+                {
+                    peeking = false;
+                    coverMoveTargetIsPeek = false;
+                    BeginTacticalMove(EnemyTacticalAction.MoveToCover, coverPosition);
+                    return;
+                }
+                if (!peeking)
+                {
+                    agent.isStopped = true;
+                    FaceThreat();
+                    return;
+                }
+            }
+
             if (MovingTactically)
             {
                 UpdateTacticalMovement();
@@ -693,7 +731,7 @@ namespace DeadEarth.Combat
             }
 
             float distanceToThreat = Vector3.Distance(transform.position, lastKnownPosition);
-            if (Time.time >= nextTacticalDecision)
+            if (!coverMode && Time.time >= nextTacticalDecision)
                 ChooseTacticalAction(distanceToThreat);
 
             if (MovingTactically)
@@ -710,7 +748,7 @@ namespace DeadEarth.Combat
             if (!hasVisualContact || playerDistance > attackRange)
             {
                 CancelWindup();
-                if (agent.isStopped && Time.time >= nextRepath)
+                if (!coverMode && agent.isStopped && Time.time >= nextRepath)
                 {
                     agent.isStopped = false;
                     agent.SetDestination(lastKnownPosition);
@@ -749,7 +787,7 @@ namespace DeadEarth.Combat
         {
             nextTacticalDecision = Time.time + tacticalThinkInterval;
 
-            bool hasCover = TryFindCoverPosition(out Vector3 coverPosition);
+            bool hasCover = TryFindCoverPosition(out Vector3 coverPosition, out Vector3 peekPosition);
             bool hasFlank = role == EnemySquadRole.Flanker &&
                             TryFindFlankPosition(out Vector3 flankPosition);
 
@@ -764,7 +802,11 @@ namespace DeadEarth.Combat
                 UnderFire = Time.time - lastDamagedAt < 2.4f,
                 HasCoverOption = hasCover,
                 HasFlankOption = hasFlank,
-                IsHeavy = isHeavy
+                IsHeavy = isHeavy,
+                CoverBias = characterProfile != null ? characterProfile.coverBias : 0f,
+                FlankBias = characterProfile != null ? characterProfile.flankBias : 0f,
+                AdvanceBias = characterProfile != null ? characterProfile.advanceBias : 0f,
+                RetreatBias = characterProfile != null ? characterProfile.retreatBias : 0f
             };
 
             EnemyTacticalAction selected = EnemyTacticalUtility.Choose(context);
@@ -773,7 +815,7 @@ namespace DeadEarth.Combat
             {
                 case EnemyTacticalAction.Retreat:
                     if (hasCover && ReserveCover(coverPosition))
-                        BeginTacticalMove(EnemyTacticalAction.MoveToCover, coverPosition);
+                        CommitCover(coverPosition, peekPosition);
                     else if (TryFindRetreatPosition(out Vector3 retreatPosition))
                         BeginTacticalMove(EnemyTacticalAction.Retreat, retreatPosition);
                     else
@@ -807,6 +849,16 @@ namespace DeadEarth.Combat
             }
         }
 
+        private void CommitCover(Vector3 position, Vector3 peek)
+        {
+            coverPosition = position;
+            coverPeekPosition = peek;
+            coverMode = true;
+            peeking = false;
+            coverMoveTargetIsPeek = false;
+            BeginTacticalMove(EnemyTacticalAction.MoveToCover, position);
+        }
+
         private bool ReserveCover(Vector3 position) =>
             !squad || squad.TryReserveCover(this, position);
 
@@ -823,8 +875,11 @@ namespace DeadEarth.Combat
         private void BeginTacticalMove(EnemyTacticalAction action, Vector3 destination)
         {
             if (!agent || !agent.enabled || !agent.isOnNavMesh) return;
-            if (action != EnemyTacticalAction.MoveToCover && squad)
-                squad.ReleaseCover(this);
+            if (action != EnemyTacticalAction.MoveToCover)
+            {
+                coverMode = peeking = false;
+                if (squad) squad.ReleaseCover(this);
+            }
 
             CancelWindup();
             activeAction = action;
@@ -877,8 +932,16 @@ namespace DeadEarth.Combat
                 return;
             }
 
+            EnemyTacticalAction completedAction = activeAction;
             activeAction = EnemyTacticalAction.HoldAndFire;
             agent.isStopped = true;
+            if (coverMode && completedAction == EnemyTacticalAction.MoveToCover)
+            {
+                if (coverMoveTargetIsPeek)
+                    coverPeekEndAt = Time.time + Random.Range(0.62f, 0.95f);
+                else
+                    nextCoverPeekAt = Time.time + Random.Range(0.85f, 1.45f);
+            }
             nextAttack = Mathf.Min(nextAttack, Time.time + 0.2f);
             nextTacticalDecision = Time.time + 1.65f;
             lastProgressAt = Time.time;
@@ -892,13 +955,15 @@ namespace DeadEarth.Combat
                 agent.isStopped = true;
             }
             activeAction = EnemyTacticalAction.HoldAndFire;
+            coverMode = peeking = false;
             nextTacticalDecision = Time.time + 0.5f;
             if (squad) squad.ReleaseCover(this);
         }
 
-        private bool TryFindCoverPosition(out Vector3 bestPosition)
+        private bool TryFindCoverPosition(out Vector3 bestPosition, out Vector3 bestPeekPosition)
         {
             bestPosition = Vector3.zero;
+            bestPeekPosition = Vector3.zero;
             if (!agent || !agent.enabled || !agent.isOnNavMesh) return false;
 
             Vector3 threat = lastKnownPosition + Vector3.up * 1.05f;
@@ -937,7 +1002,14 @@ namespace DeadEarth.Combat
                 Vector3 lateral = Vector3.Cross(Vector3.up, toThreat.normalized).normalized;
                 Vector3 peekLeft = eye + lateral * 0.88f + toThreat.normalized * 0.22f;
                 Vector3 peekRight = eye - lateral * 0.88f + toThreat.normalized * 0.22f;
-                if (!IsClearShotFrom(peekLeft, threat) && !IsClearShotFrom(peekRight, threat))
+                bool leftClear = IsClearShotFrom(peekLeft, threat);
+                bool rightClear = IsClearShotFrom(peekRight, threat);
+                if (!leftClear && !rightClear) continue;
+                Vector3 rawPeek = (leftClear ? peekLeft : peekRight) - Vector3.up * eyeHeight;
+                if (!NavMesh.SamplePosition(rawPeek, out NavMeshHit peekSample, 1.1f, NavMesh.AllAreas))
+                    continue;
+                if (!agent.CalculatePath(peekSample.position, tacticalPath) ||
+                    tacticalPath.status != NavMeshPathStatus.PathComplete)
                     continue;
 
                 float travel = Vector3.Distance(transform.position, sample.position);
@@ -949,6 +1021,7 @@ namespace DeadEarth.Combat
                 {
                     bestScore = score;
                     bestPosition = sample.position;
+                    bestPeekPosition = peekSample.position;
                 }
             }
 

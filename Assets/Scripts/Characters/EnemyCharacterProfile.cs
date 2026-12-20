@@ -14,4 +14,16 @@ namespace DeadEarth.Characters {
  public static EnemyCharacterProfileBook Parse(string json){if(string.IsNullOrWhiteSpace(json))return new EnemyCharacterProfileBook();var b=JsonUtility.FromJson<EnemyCharacterProfileBook>(json);return b==null||b.profiles==null?new EnemyCharacterProfileBook():b;}
  public EnemyCharacterProfile Find(string id){if(string.IsNullOrWhiteSpace(id)||profiles==null)return null;for(int i=0;i<profiles.Length;i++)if(profiles[i]!=null&&profiles[i].id==id)return profiles[i];return null;}
  }
+
+ public readonly struct EnemyCallout {
+  public readonly string ProfileId,SpeakerEn,SpeakerFa,PortraitResource,TextEn,TextFa;
+  public readonly Vector3 Position;
+  public readonly float AudibleRange,Duration;
+  public readonly EnemyCalloutKind Kind;
+  public EnemyCallout(EnemyCharacterProfile p,EnemyCalloutKind k,Vector3 position,float range,float duration) {
+   ProfileId=p!=null?p.id:string.Empty;SpeakerEn=p!=null?p.displayNameEn:"Blacktide";SpeakerFa=p!=null?p.displayNameFa:"بلک‌تاید";
+   PortraitResource=p!=null?p.portraitResource:"Sentry";TextEn=p!=null?p.Callout(k,false):string.Empty;TextFa=p!=null?p.Callout(k,true):string.Empty;
+   Position=position;AudibleRange=Mathf.Max(0,range);Duration=Mathf.Clamp(duration,1,5);Kind=k;
+  }
+ }
 }

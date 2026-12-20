@@ -179,7 +179,7 @@ namespace DeadEarth.Characters
                 else if(control.AimHeld||control.FireHeld)next=moving?"Strafe":"Aim";
                 else if(moving)next=control.SprintHeld?"Run":"Walk";
             }
-            else if(Brain) next=Brain.Alerted?(Brain.MovingTactically||speed>.12f?"Walk":"Aim"):speed>.03f?"Walk":"Look";
+            else if(Brain) next=Brain.InCover&&!Brain.Peeking?(speed>.12f?"Stalk":"Low"):Brain.Alerted?(Brain.MovingTactically||speed>.12f?"Walk":"Aim"):speed>.03f?"Walk":"Look";
             string animationName=next;
             AnimationState state=rig[animationName];
             if(state==null)
