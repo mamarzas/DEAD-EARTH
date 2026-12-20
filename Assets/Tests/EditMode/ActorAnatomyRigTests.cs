@@ -1,0 +1,134 @@
+using NUnit.Framework;
+using UnityEngine;
+using DeadEarth.Characters;
+
+namespace DeadEarth.Tests
+{
+    public sealed class ActorAnatomyRigTests
+    {
+        private GameObject root;
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (root)
+                Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void GenericHumanoidNamesResolveCoreBonesAndFingerJoints()
+        {
+            root = new GameObject("TestActor");
+            Add("Pelvis");
+            Add("Spine", "Pelvis");
+            Add("Chest", "Spine");
+            Add("Neck", "Chest");
+            Add("Head", "Neck");
+
+            Add("LeftUpperArm", "Chest");
+            Add("LeftForeArm", "LeftUpperArm");
+            Add("LeftHand", "LeftForeArm");
+            Add("RightUpperArm", "Chest");
+            Add("RightForeArm", "RightUpperArm");
+            Add("RightHand", "RightForeArm");
+
+            Add("LeftUpLeg", "Pelvis");
+            Add("LeftLeg", "LeftUpLeg");
+            Add("LeftFoot", "LeftLeg");
+            Add("RightUpLeg", "Pelvis");
+            Add("RightLeg", "RightUpLeg");
+            Add("RightFoot", "RightLeg");
+            Add("LeftIndexProximal", "LeftHand");
+            Add("RightThumbDistal", "RightHand");
+
+            ActorAnatomyRig rig = ActorAnatomyRig.Build(root.transform);
+
+            Assert.AreEqual(ActorSpecies.Human, rig.Species);
+            Assert.IsNotNull(rig.Get(ActorBone.Head));
+            Assert.IsNotNull(rig.Get(ActorBone.LeftLowerArm));
+            Assert.IsNotNull(rig.Get(ActorBone.RightFoot));
+            Assert.AreEqual(1f, rig.Completeness, 0.0001f);
+            Assert.AreEqual(2, rig.FingerBones.Count);
+        }
+
+        [Test]
+        public void QuadrupedFrontAndHindLegsResolveAsAnimalRig()
+        {
+            root = new GameObject("Wolf_Model");
+            Add("Pelvis");
+            Add("Spine", "Pelvis");
+            Add("Chest", "Spine");
+            Add("Neck", "Chest");
+            Add("Head", "Neck");
+
+            Add("FrontLeftUpperLeg", "Chest");
+            Add("FrontLeftLowerLeg", "FrontLeftUpperLeg");
+            Add("FrontLeftFoot", "FrontLeftLowerLeg");
+            Add("FrontRightUpperLeg", "Chest");
+            Add("FrontRightLowerLeg", "FrontRightUpperLeg");
+            Add("FrontRightFoot", "FrontRightLowerLeg");
+            Add("HindLeftUpperLeg", "Pelvis");
+            Add("HindLeftLowerLeg", "HindLeftUpperLeg");
+            Add("HindLeftFoot", "HindLeftLowerLeg");
+            Add("HindRightUpperLeg", "Pelvis");
+            Add("HindRightLowerLeg", "HindRightUpperLeg");
+            Add("HindRightFoot", "HindRightLowerLeg");
+            Add("TailBase", "Pelvis");
+            Add("TailMid", "TailBase");
+            Add("TailTip", "TailMid");
+            Add("Muzzle", "Head");
+
+            ActorAnatomyRig rig = ActorAnatomyRig.Build(root.transform);
+
+            Assert.AreEqual(ActorSpecies.Quadruped, rig.Species);
+            Assert.IsNotNull(rig.Get(ActorBone.FrontLeftThigh));
+            Assert.IsNotNull(rig.Get(ActorBone.HindRightFoot));
+            Assert.IsNotNull(rig.Get(ActorBone.TailTip));
+            Assert.AreEqual(1f, rig.Completeness, 0.0001f);
+        }
+
+        [Test]
+        public void ExplicitSpeciesOverrideWinsOverNameHeuristic()
+        {
+            root = new GameObject("Ajax");
+            Add("Pelvis");
+            Add("Head");
+
+            ActorAnatomyRig rig = ActorAnatomyRig.Build(
+                root.transform, null, ActorSpecies.Infected, "Ajax");
+
+            Assert.AreEqual(ActorSpecies.Infected, rig.Species);
+        }
+
+        [Test]
+        public void MissingRootReturnsAnEmptySafeRig()
+        {
+            ActorAnatomyRig rig = ActorAnatomyRig.Build(null);
+
+            Assert.AreEqual(ActorSpecies.Unknown, rig.Species);
+            Assert.AreEqual(0, rig.MappedBoneCount);
+            Assert.AreEqual(0f, rig.Completeness);
+        }
+
+        private Transform Add(string name, string parentName = null)
+        {
+            var node = new GameObject(name);
+            Transform parent = root.transform;
+            if (!string.IsNullOrEmpty(parentName))
+            {
+                Transform[] all = root.GetComponentsInChildren<Transform>(true);
+                for (int i = 0; i < all.Length; i++)
+                {
+                    if (all[i].name == parentName)
+                    {
+                        parent = all[i];
+                        break;
+                    }
+                }
+            }
+
+            node.transform.SetParent(parent, false);
+            return node.transform;
+        }
+    }
+}
