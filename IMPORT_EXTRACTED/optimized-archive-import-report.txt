@@ -1,0 +1,7 @@
+Optimized archive import report
+Rebuilt ZIP SHA-256: 2699285528f8080e08e9ba0f942e7d08e888645fc27c943c5de79dc3576b0408
+ZIP entries: 1607
+New files placed at their archive-relative paths: 1483
+Identical existing files skipped: 0
+Different-path collisions preserved under IMPORT_EXTRACTED/optimized-archive-conflicts/: 0
+

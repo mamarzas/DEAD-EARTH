@@ -1,0 +1,13 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d590ce01b0725bd0bd871ace1b88c750, type: 3}
+  m_Name: coastal
+  traceId: trace.coastal
+  titleKey: trace.coastal
+  transcriptKey: tape
+  discoverPromptKey: interaction.echo.discover
+  replayPromptKey: interaction.echo.replay
+  audioFragment: {fileID: 8300000, guid: ec713d538fb552f49151254730406647, type: 3}

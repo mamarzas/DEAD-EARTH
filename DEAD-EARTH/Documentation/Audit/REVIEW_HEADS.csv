@@ -1,0 +1,43 @@
+Ref,Commit,Files,cs,scenes,glb or bytes,ogg,Absent or different in PR24,Behind main,Ahead main,PR status or branch
+origin/feature/ajax-cinematic-action-direction,3babd0e,43,27,0,0,0,18,99,8,branch
+origin/feature/chapter01-ambience-fade-schedule,3a5410a,70,37,0,0,0,34,54,40,branch
+origin/feature/chapter01-production-readiness-gates,6a32f6e,71,37,0,0,0,35,54,46,branch
+origin/feature/chapter01-runtime-settings-ai-assets,618aed9,71,37,0,0,0,35,54,47,branch
+origin/feature/cinematic-campaign-narrative,4752253,41,27,0,0,0,23,105,4,branch
+origin/feature/exploration-adventure-alignment,5a64557,42,27,0,0,0,24,100,0,branch
+origin/feature/exploration-adventure-foundation,1c97e9a,22,14,0,0,0,15,183,0,branch
+origin/feature/full-campaign-narrative-runtime,27730a4,51,33,0,0,0,18,73,0,branch
+origin/feature/gameplay-systems,10a4a73,21,16,0,0,0,15,161,0,branch
+origin/feature/integration-hardening,10a4a73,21,16,0,0,0,15,161,0,branch
+origin/feature/modern-combat-foundation,4d93ae9,40,27,0,0,0,22,106,0,branch
+origin/feature/unity-67-modern-production-pipeline,9866a2d,69,36,0,0,0,33,54,37,branch
+origin/feature/vertical-slice-art-direction-and-assets,bfdf39b,69,36,0,0,0,33,54,36,branch
+origin/feature/vertical-slice-runtime-completion,5913b2b,60,36,0,0,0,16,17,0,branch
+origin/fix/checkpoint-transition-and-source-guards,240dac7,60,36,0,0,0,18,16,5,branch
+origin/fix/ci-validation-truthfulness,cd40144,56,33,0,0,0,17,45,0,branch
+origin/import/full-archive-layout,34114e3,1596,96,4,56,340,0,0,1,branch
+origin/import/unzipped-source-archive,2ec2ef9,860,84,2,28,170,12,1,0,branch
+origin/integration/current-playable-zip-config,8e7bf6f,60,36,0,0,0,12,12,0,branch
+origin/main,0186abd,860,84,2,28,170,12,0,0,branch
+pull/24,34114e3,1596,96,4,56,340,0,0,1,open: Arrange full uploaded archive into Unity project and Field Edition
+pull/23,2ec2ef9,860,84,2,28,170,12,1,0,merged: Extract uploaded season-one ZIP
+pull/22,8e7bf6f,60,36,0,0,0,12,12,0,merged: Align repository configuration with current playable build
+pull/21,618aed9,71,37,0,0,0,35,54,47,open: Feature/chapter01 runtime settings ai assets
+pull/20,240dac7,60,36,0,0,0,18,16,5,open: Fix checkpoint respawn scene ownership and recovery fallback
+pull/19,5913b2b,60,36,0,0,0,16,17,0,"merged: Build out vertical-slice player, stealth, checkpoint, and campaign runtime"
+pull/18,cd40144,56,33,0,0,0,17,45,0,merged: Harden runtime safety and make Unity CI gates honest
+pull/17,6a32f6e,71,37,0,0,0,35,54,46,merged: ci: make Chapter 01 production blockers visible and gate Unity builds
+pull/16,3a5410a,70,37,0,0,0,34,54,40,merged: feat(audio): schedule Chapter 01 ambience with soft fade-outs
+pull/14,3481563,69,36,0,0,0,33,54,35,"merged: feat: add Chapter 01 settings, local enemy perception and asset production pack"
+pull/13,bfdf39b,69,36,0,0,0,33,54,36,"merged: docs: define Chapter 01 art, mobile UX, enemy AI and asset gates"
+pull/11,2ae2879,56,33,0,0,0,19,54,0,merged: chore: establish modern Unity 6.7 LTS production pipeline
+pull/10,27730a4,51,33,0,0,0,18,73,0,merged: feat: implement five-chapter DEAD-EARTH campaign narrative runtime
+pull/9,3babd0e,43,27,0,0,0,18,99,8,merged: docs: switch DEAD-EARTH to Ajax-led cinematic tactical action
+pull/8,5a64557,42,27,0,0,0,24,100,0,merged: docs: align DEAD-EARTH to exploration-first adventure direction
+pull/7,4752253,41,27,0,0,0,23,105,4,open: docs: add cinematic campaign narrative and production blueprint
+pull/6,257ab78,40,27,0,0,0,22,107,0,merged: docs: define next-gen vertical slice and 2026 product direction
+pull/5,4d93ae9,40,27,0,0,0,22,106,0,merged: feat: modern mobile combat foundation
+pull/4,1c97e9a,22,14,0,0,0,15,183,0,merged: Feature/exploration adventure foundation
+pull/3,10a4a73,21,16,0,0,0,15,161,0,merged: Feature/integration hardening
+pull/2,10a4a73,21,16,0,0,0,15,161,0,merged: Add modular gameplay runtime systems
+pull/1,28057fc,9,5,0,0,0,7,185,0,merged: Add exploration adventure Unity foundation

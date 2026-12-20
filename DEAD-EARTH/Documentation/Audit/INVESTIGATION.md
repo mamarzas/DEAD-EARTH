@@ -1,0 +1,36 @@
+# Red Bay refit: pre-development findings
+
+## 1. Source investigation
+
+The GitHub default branch was `0186abd627086fed970995ad52d5fb5499dea103` when fetched. Compared file trees and divergence for 20 branch heads and 22 pull-request heads (254 commits reachable across the fetched history). See REVIEW_HEADS.csv. Counts include import mirrors; they are not counts of unique game assets. Open reviews:
+
+- PR 24, `34114e3`: use the proposed project root layout as the implementation base. It descends directly from main. Its 12 changed scripts match the corresponding imported versions. All 36 files in FieldPlayer have identical copies in FieldEdition. They are one Field runtime, not two different games.
+- PR 20, `240dac7`: checkpoint fallback and flow ownership. The layout already includes the fallback, but the scene availability guard and protection from interrupted transitions need work.
+- PR 21, `618aed9`: reviewed settings, noise, ambience, HUD and readiness changes including PRs 14, 16 and 17. Do not install its competing GameSettingsData, perception bus or older campaign and empty dependency set over the current runtime. Integrate suitable controls into the existing owners instead. Its timed beds depend on a different day/night setup. No mesh or audio binary in that head resolves the current import.
+- PR 7, `4752253`: alternative narrative documentation. Do not replace the established director/catalog or add story scope. PRs 19, 22 and 23 explain the current runtime, configuration and import in main.
+
+Main's top-level source validator passes but the root is incomplete: CI refers to a scene, inventory tool and FieldPlayer that only exist inside IMPORT_EXTRACTED. The uploaded archive has valid CRCs, 887 entries, 796 files. Even PR 24's rearrangement cannot restore files absent from that upload. Its serialized scene roots depend on Resources, runtime-generated meshes and navigation, not prebuilt models in a scene. Only two native scenes, three actor prefabs, four authored definitions and one custom shader are present. The only checked-in ProjectSettings files are the build list and editor pin. A generated package lock and Unity-created pipeline settings cannot be certified without a licensed 6000.7.1f1 Editor.
+
+Both Android paths already select landscape: `sensorLandscape` in the WebView manifest, auto-rotation restricted to landscape in FieldBuild.Prepare. **No orientation change authorized or made.** Native package `com.mamarzas.deadearth` is independent of WebView package `com.mamarzas.deadearth.field`. Browser storage and PlayerPrefs/native JSON are separate. Native output path `build/Android/DEAD-EARTH.apk` differs from CI's nominal buildName. The field host bundles `dist/index.html` plus `dist/game`. CI currently runs an exporter then npm ci, not an Android test. Old ZIP creation requires a branch named development/quiet-landing that is absent upstream, no clean-extraction check, and an unrelated original file name contains a colon, invalid on Windows. Two historical one-off upload workflows should not re-import old data over the new checkout.
+
+## 2. Asset audit
+
+BASELINE_ASSETS.csv compares the old manifest with actual native and field files. Tested the old root validator, the extracted inventory and existing Node tests separately. The extracted inventory fails on orphaned .bytes metadata. **50 missing native files**: every one of 43 model payloads, five cinematic/menu backgrounds, the wordmark and Grit. **23 missing Field manifest entries** including 15 model files. The working edition retains all 166 declared field runtime resources; every overlapping imported file matches the provided workspace. Restore binaries only after checking lengths and mirror identity. The prior CSV is a recovery target, not evidence of runtime linkage.
+
+| Category | Actual baseline and gap | Disposition |
+|---|---|---|
+| Operators / enemies | 11 distinct articulated characters after recovery; 5 smaller variants. Ajax, Airman, Eldraski, Sentry and Warden in chapter; others are roster or dialogue references. Rigid transform tracks, no facial rig. | Preserve topology, hierarchy and sockets. Improve animation and material handling, keep hero scope. |
+| Gear, architecture, vegetation | 2 usable weapons; 18 kinds of static placements, 7 more objective meshes. No furnishing set, limited silhouette variation, 165 collision radii over 1,703 placements. | Enrich the existing beach, outpost and cave only. Keep the path passable. |
+| Material inputs | Models contain positions and colors only. UV projection and normals are recomputed on the CPU at load in the field. Five texture inputs, mostly shared noise. Native surface shader only samples Weave. No purpose-built terrain albedo, packed occlusion/roughness/metallic, military markings or damage layer. | Bake projections and detail, use data-appropriate color spaces and shared categories, avoid per-prop textures. |
+| Motion | 14 clips per rig, no landing or fire clip. Movement speed, character animation clock and step timer disagree. Echo speakers are illustrated; not performance capture. | Gait from travelled distance, short one-shot actions, retain animated dossier. |
+| Lighting / VFX | Field rain, sprites and fog exist. Flat contact, uniform shadow, smoke across the entire level and a cave roof silhouette detract from readability. Native visuals are more limited. | Improve existing locations and shot feedback within a bounded render budget. |
+| Audio | 14 score, 25 SFX, 5 loop beds, 41 synthetic English lines, of which 13 are future story data. A single repetitive step per surface, constant native gain and a fixed ADS ratio. Ambient shares SFX. The web buffer cache grows indefinitely. | Preserve the dialogue and music. Add original shoe and kit variations, separate five controls, crossfade and bound transient work. |
+| UI and typography | Shared wordmark and plates, two typefaces in Unity, field font packages, Lucide and ad hoc tactical marks; no multiplayer icon, no reusable shared icon artwork. Web language and archive work at baseline in local source; some controls are tiny. | Preserve fonts, recognizability and bilingual structure, design a coherent input-friendly HUD, navigation and online entry. |
+
+## 3. Priorities, before implementation
+
+1. P0: restore binary content and a single authoritative layout per edition. Replace the obsolete ZIP dependency. Detect missing assets, invalid references and incomplete archives in tests.
+2. P0: corruption-safe saves and setting migrations; prevent duplicate triggers, interrupted load loss, stale inputs and unearned checkpoint replenishment.
+3. P1: missing materials, detail meshes, surface cues and motion. Then improve independent look/ADS control, combat transitions, cover, alert perception and cadence.
+4. P1: distance-based foley, ambient control, dynamic range, bilingual touch UI and environment readability. Recheck render and audio cost.
+5. P2: separate inert online assembly and independent Field presentation with no transport, login, matchmaking or local campaign crossover. Verify both applications independently, record limits, package and test the extraction.
