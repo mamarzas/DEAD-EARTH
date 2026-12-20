@@ -39,6 +39,9 @@ namespace DeadEarth.Characters
         [Header("Action pose tuning")]
         [SerializeField, Range(0f, 12f)] private float focusPosture = 5f;
         [SerializeField, Range(0f, 60f)] private float gripCurl = 25f;
+        [SerializeField] private Vector3 fingerCurlAxis = Vector3.right;
+        [SerializeField] private Vector3 thumbOppositionEuler = new Vector3(0f, 10f, 12f);
+        [SerializeField, Range(0.5f, 1.5f)] private float distalFingerMultiplier = 0.9f;
 
         [Header("Runtime")]
         [SerializeField, Min(0.05f)] private float groundProbeDistance = 0.28f;
@@ -301,6 +304,7 @@ namespace DeadEarth.Characters
 
             float speed = GroundSpeed;
             float speed01 = Mathf.Clamp01(speed / Mathf.Max(0.1f, referenceRunSpeed));
+            speed01 *= 1f - deathWeight;
             float runWeight = action == ActorAction.Run ? 1f : Mathf.InverseLerp(2.4f, referenceRunSpeed, speed);
             float legSwing = Mathf.Lerp(walkLegSwing, runLegSwing, runWeight) * speed01;
             float gaitRate = Mathf.Lerp(1.35f, 3.6f, speed01) * Mathf.Lerp(0.9f, 1.15f, runWeight);
@@ -416,14 +420,18 @@ namespace DeadEarth.Characters
                     landingPulse * 0.012f, 0f));
 
             Apply(ActorBone.Spine,
-                new Vector3(lean * 0.42f + crouch * crouchBend * 0.30f - sitWeight * 10f,
+                new Vector3(lean * 0.42f + crouch * crouchBend * 0.30f -
+                    sitWeight * 10f + deathWeight * 12f,
                     -side * 1.2f, side * 2.4f + sway * 0.55f));
-            Apply(ActorBone.Chest,
-                new Vector3(-lean * 0.24f + focus * 0.25f - recoil * pitchRecoil * 8f,
-                    lateralRecoil * 4f, -side * 1.5f - sway * 0.35f));
-            ApplyHeadPose(recoil, lateralRecoil);
 
             float focus = focusWeight * focusPosture;
+            float ascent = Mathf.Clamp01(verticalSpeed / 6f);
+            float descent = Mathf.Clamp01(-verticalSpeed / 8f);
+            Apply(ActorBone.Chest,
+                new Vector3(-lean * 0.24f + focus * 0.25f -
+                    recoil * pitchRecoil * 8f - ascent * 2f + deathWeight * 4f,
+                    lateralRecoil * 4f, -side * 1.5f - sway * 0.35f));
+            ApplyHeadPose(recoil, lateralRecoil);
             float interact = interactWeight * 20f;
             float carry = carryWeight * 12f;
             float armSwing = legSwing * (armCounterSwing / 24f) * speed01;
@@ -449,10 +457,12 @@ namespace DeadEarth.Characters
                 ? impactDirectionLocal.z * hitAngle : 0f;
 
             Apply(ActorBone.LeftUpperArm,
-                new Vector3(-gait * armSwing - interact * 0.45f - carry,
+                new Vector3(-gait * armSwing - interact * 0.45f - carry - airWeight * (3f + ascent * 8f) +
+                    descent * 3f,
                     0f, -carry * 0.35f - infectedHang + leftArmHit));
             Apply(ActorBone.RightUpperArm,
-                new Vector3(gait * armSwing - interact - carry,
+                new Vector3(gait * armSwing - interact - carry - airWeight * (3f + ascent * 8f) +
+                    descent * 3f,
                     0f, carry * 0.35f + infectedHang + rightArmHit));
             Apply(ActorBone.LeftLowerArm,
                 new Vector3(interactWeight * 18f + carryWeight * 20f, 0f, 0f));
@@ -462,8 +472,10 @@ namespace DeadEarth.Characters
             float crouchLeg = crouch * crouchBend;
             float leftLeg = gait * legSwing;
             float rightLeg = oppositeGait * legSwing;
-            Apply(ActorBone.LeftThigh, new Vector3(leftLeg + crouchLeg + sitWeight * 18f + leftLegHit, 0f, -side * 1.2f));
-            Apply(ActorBone.RightThigh, new Vector3(rightLeg + crouchLeg + sitWeight * 18f + rightLegHit, 0f, -side * 1.2f));
+            Apply(ActorBone.LeftThigh, new Vector3(leftLeg + crouchLeg + sitWeight * 18f +
+                leftLegHit + airWeight * (ascent * 5f - descent * 4f), 0f, -side * 1.2f));
+            Apply(ActorBone.RightThigh, new Vector3(rightLeg + crouchLeg + sitWeight * 18f +
+                rightLegHit + airWeight * (ascent * 5f - descent * 4f), 0f, -side * 1.2f));
             Apply(ActorBone.LeftShin, new Vector3(Mathf.Max(0f, -leftLeg) * 0.72f +
                 crouch * crouchBend * 0.9f + sitWeight * 28f, 0f, 0f));
             Apply(ActorBone.RightShin, new Vector3(Mathf.Max(0f, -rightLeg) * 0.72f +
@@ -545,9 +557,40 @@ undefined        }
         private void ApplyFingerPose()
         {
             float grip = Mathf.Max(interactWeight * 0.85f, carryWeight);
-            float curl = grip * gripCurl;
+            if (grip <= 0.001f)
+            {
+                foreach (KeyValuePair<Transform, PoseChannel> pair in fingerChannels)
+                    pair.Value.Apply(pair.Key, Vector3.zero, Vector3.zero);
+                return;
+            }
+
+            Vector3 curlAxis = fingerCurlAxis.sqrMagnitude > 0.0001f
+                ? fingerCurlAxis.normalized : Vector3.right;
+
             foreach (KeyValuePair<Transform, PoseChannel> pair in fingerChannels)
-                pair.Value.Apply(pair.Key, new Vector3(curl, 0f, 0f), Vector3.zero);
+            {
+                string name = ActorAnatomyRig.Normalize(pair.Key.name);
+                float digitWeight = name.Contains("thumb") ? 0.58f :
+                    name.Contains("index") ? 0.9f :
+                    name.Contains("middle") ? 1f :
+                    name.Contains("ring") ? 0.95f :
+                    name.Contains("little") || name.Contains("pinky") ? 0.86f : 0.9f;
+
+                float segmentWeight = name.Contains("distal") ? distalFingerMultiplier :
+                    name.Contains("intermediate") ? 1f : 0.82f;
+
+                Vector3 euler = curlAxis * (grip * gripCurl * digitWeight * segmentWeight);
+                if (name.Contains("thumb"))
+                {
+                    float side = name.Contains("right") || name.StartsWith("r") ? -1f : 1f;
+                    euler += new Vector3(
+                        thumbOppositionEuler.x,
+                        thumbOppositionEuler.y * side,
+                        thumbOppositionEuler.z);
+                }
+
+                pair.Value.Apply(pair.Key, euler, Vector3.zero);
+            }
         }
 
         private void Apply(ActorBone bone, Vector3 eulerOffset, Vector3 positionOffset = default)
