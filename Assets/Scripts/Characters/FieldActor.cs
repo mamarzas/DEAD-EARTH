@@ -128,6 +128,8 @@ namespace DeadEarth.Characters
             Probe=gameObject.AddComponent<InteractionProbe>();Probe.SetView(view);
             Probe.Interacted += target => {
                 IActorEmbodimentCue cue = target as IActorEmbodimentCue;
+                if(cue != null && !cue.EmbodiedCueValid) return;
+
                 ActorAction bodyAction = cue != null ? cue.EmbodiedAction :
                     target is WorldLootPickup ? ActorAction.Pickup : ActorAction.Interact;
                 float duration = cue != null ? cue.EmbodiedDuration :
