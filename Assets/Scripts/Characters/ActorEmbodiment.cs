@@ -519,7 +519,7 @@ undefined        }
         {
             float lookYaw = 0f;
             float lookPitch = 0f;
-            if (lookTarget && visualRoot && (focusWeight > 0.05f || anatomy.Species != ActorSpecies.Quadruped))
+            if (lookTarget && visualRoot && focusWeight > 0.05f)
             {
                 Vector3 origin = anatomy.Get(ActorBone.Head)
                     ? anatomy.Get(ActorBone.Head).position
