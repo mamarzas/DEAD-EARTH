@@ -452,8 +452,9 @@ namespace DeadEarth.Characters
             bool inputCrouch = mobile && mobile.Crouch;
             float crouchTarget = inputCrouch || effectiveAction == ActorAction.Crouch ? 1f : 0f;
             float sitTarget = effectiveAction == ActorAction.Sit ? 1f : 0f;
+            // Only actors with an actual visual target track it. Suspicion/listening
+            // and search use local head sweeps rather than staring through cover.
             float focusTarget = effectiveAction == ActorAction.Alert ||
-                effectiveAction == ActorAction.Listen || effectiveAction == ActorAction.Search ||
                 effectiveAction == ActorAction.Escort ? 1f : 0f;
             float interactTarget = effectiveAction == ActorAction.Interact ||
                 effectiveAction == ActorAction.Pickup || effectiveAction == ActorAction.Inspect ? 1f : 0f;
