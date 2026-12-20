@@ -108,7 +108,7 @@ Ajax reaches the relay wreck. The interaction is not treated as a generic button
 
 When Cypher or another operator speaks over the radio, Ajax briefly shifts into **Listen**. It is a small attention change, not a cutscene: the shoulders settle, the head tilts, and one arm moves toward the radio. When Ajax is the speaker, the body uses **Reflect** instead of pretending to listen to its own line.
 
-Dr. Eldraski becomes more than a model that slides behind the player. During the escort objective he follows the established trailing offset, uses **Escort** while stopped, and checks back toward Ajax. When Eldraski is the speaker, a brief **Signal** gesture gives his important lines a readable visual beat. The existing dialogue and objective order remain unchanged.
+Dr. Eldraski becomes more than a model that slides behind the player. During the escort objective he follows the established trailing offset, uses **Escort** while stopped, and checks back toward Ajax. The saved squad-trust score now adjusts his personal space: higher trust closes the gap; low trust keeps him slightly farther away and uses **Listen** rather than a familiar escort posture. When Eldraski is the speaker, a brief **Signal** gesture gives his important lines a readable visual beat. The existing dialogue and objective order remain unchanged.
 
 Blacktide patrols now communicate the AI state through posture:
 - **Suspicious / Investigating:** a restrained **Listen** pose; the guard appears to be evaluating a sound or uncertain clue.
@@ -133,13 +133,12 @@ These are poses layered over the existing clips, not replacements for authored a
 
 ### Next narrative expansions
 
-1. **Companion trust language:** let a survivor's distance, gaze and willingness to turn toward Ajax change after the campaign's rescue/evidence choices. Keep this data-driven; do not make a single gesture the only proof of trust.
-2. **Environmental memory:** when an Echo Trace is replayed, let nearby characters briefly listen or look toward its physical source. The signal itself should remain ambiguous until the player archives evidence.
-3. **Animal witness:** when a properly rigged dog is eventually imported, use the quadruped resolver for alert, listening, searching, retreating and reunion beats. Do not claim this is active in Chapter 01 until a real animal model and its bone map are validated.
-4. **Context-specific object handling:** define different cues for a folded map, radio handset, medkit, keycard and heavy container. The present contract is ready for these additions, but it does not yet provide contact-aware hand IK or object-specific grip fitting.
+1. **Environmental memory:** when an Echo Trace is replayed, let nearby characters briefly listen or look toward its physical source. The signal itself should remain ambiguous until the player archives evidence.
+2. **Animal witness:** when a properly rigged dog is eventually imported, use the quadruped resolver for alert, listening, searching, retreating and reunion beats. Do not claim this is active in Chapter 01 until a real animal model and its bone map are validated.
+3. **Context-specific object handling:** define different cues for a folded map, radio handset, medkit, keycard and heavy container. The present contract is ready for these additions, but it does not yet provide contact-aware hand IK or object-specific grip fitting.
 
 ### Implemented versus planned
 
-**Implemented in this pass:** Listen / Inspect / Search / Signal / Escort / Reflect pose channels; mission-object and loot cues; Echo Trace cue; radio-caption listener response; Eldraski escort and speaker gesture; Blacktide suspicious/investigating/search posture mapping; EditMode source tests for timed overrides and interaction cue types.
+**Implemented in this pass:** Listen / Inspect / Search / Signal / Escort / Reflect pose channels; mission-object and loot cues; Echo Trace cue; radio-caption listener response; Eldraski escort distance/idle posture driven by saved squad trust; Eldraski speaker gesture; Blacktide suspicious/investigating/search posture mapping; EditMode source tests for timed overrides and interaction cue types.
 
 **Still planned:** trust-dependent companion distance, animated reactions in full-screen evidence UI, contact-aware hand IK, physical object attachment, authored face/eye animation, and actual imported dog/wolf content. These need their own gameplay data, animation assets and Unity-side validation.
