@@ -23,6 +23,7 @@ namespace DeadEarth.Story
         Page page;
         FieldUI ui;
         FieldAudio audioBus;
+        MobileHudLayoutController hudLayout;
         LandingData level;
         LandingIsland island;
         FieldActor player;
@@ -205,30 +206,60 @@ namespace DeadEarth.Story
             {
                 bool left=GameSettings.Current.leftHanded;
                 float moveX=left?w-289:24,fireX=left?26:w-304;
-                ui.Pad(L("MOVE","حرکت"),moveX,h-306,255,229,hold=>{if(!hold)Controls.ReleaseMoveControl();},Controls.SetMove);
-                ui.Pad(L("SPRINT","دویدن"),moveX,h-386,135,70,Controls.SetSprint);
-                ui.Action(L("LOW","خم"),moveX+145,h-386,110,70,Controls.ToggleCrouch);
-                ui.Pad(L("JUMP","پرش"),fireX,h-153,130,74,Controls.SetJump);
+                hudLayout = ui.EnsureHudLayoutController();
+
+                FieldPad movePad = ui.Pad(L("MOVE","حرکت"),moveX,h-306,255,229,
+                    hold=>{if(!hold)Controls.ReleaseMoveControl();},Controls.SetMove);
+                ui.MakeHudEditable(movePad, "move");
+
+                FieldPad sprintPad = ui.Pad(L("SPRINT","دویدن"),moveX,h-386,135,70,Controls.SetSprint);
+                ui.MakeHudEditable(sprintPad, "sprint");
+
+                Button crouchButton = ui.Action(L("LOW","خم"),moveX+145,h-386,110,70,Controls.ToggleCrouch);
+                ui.MakeHudEditable(crouchButton, "crouch");
+
+                FieldPad jumpPad = ui.Pad(L("JUMP","پرش"),fireX,h-153,130,74,Controls.SetJump);
+                ui.MakeHudEditable(jumpPad, "jump");
+
                 if(Save.Current.hasLoadout)
                 {
-                    ui.Pad(L("FIRE","شلیک"),fireX+141,h-304,131,139,Controls.SetFire);
-                    ui.Pad(L("AIM","هدف"),fireX,h-304,130,74,Controls.SetAim);
-                    ui.Action(L("RELOAD","خشاب"),fireX+141,h-153,131,74,Controls.PressReload);
-                    ui.Action(L("SWAP","تغییر"),fireX+141,h-383,131,68,player.Switch);
+                    FieldPad firePad = ui.Pad(L("FIRE","شلیک"),fireX+141,h-304,131,139,Controls.SetFire);
+                    ui.MakeHudEditable(firePad, "fire");
+
+                    FieldPad aimPad = ui.Pad(L("AIM","هدف"),fireX,h-304,130,74,Controls.SetAim);
+                    ui.MakeHudEditable(aimPad, "aim");
+
+                    Button reloadButton = ui.Action(L("RELOAD","خشاب"),fireX+141,h-153,131,74,Controls.PressReload);
+                    ui.MakeHudEditable(reloadButton, "reload");
+
+                    Button swapButton = ui.Action(L("SWAP","تغییر"),fireX+141,h-383,131,68,player.Switch);
+                    ui.MakeHudEditable(swapButton, "swap");
                 }
             }
             ui.Fill(25,23,637,103,Night);ui.Fill(25,23,5,103,Ember);
             objective=ui.Label("",50,29,596,86,30);
-            ui.Action(L("JOURNAL","دفتر"),w-326,23,152,67,Journal);
-            ui.Action(L("PAUSE","مکث"),w-161,23,136,67,Pause);
+            Button journalButton = ui.Action(L("JOURNAL","دفتر"),w-326,23,152,67,Journal);
+            Button pauseButton = ui.Action(L("PAUSE","مکث"),w-161,23,136,67,Pause);
+            if(Application.isMobilePlatform || UnityEngine.Input.touchSupported)
+            {
+                ui.MakeHudEditable(journalButton, "journal");
+                ui.MakeHudEditable(pauseButton, "pause");
+            }
             ui.Fill(24,h-69,323,61,Night);
             status=ui.Label("",41,h-67,289,58,30);
-            if(player.HasKit)ui.Action(L("HEAL","درمان"),360,h-69,120,60,player.Heal);
+            if(player.HasKit)
+            {
+                Button healButton = ui.Action(L("HEAL","درمان"),360,h-69,120,60,player.Heal);
+                if(Application.isMobilePlatform || UnityEngine.Input.touchSupported)
+                    ui.MakeHudEditable(healButton, "heal");
+            }
             ui.Label("+",w/2-22,h/2-22,44,44,36,true);
             marker=ui.Label("",0,0,109,49,30,true);marker.color=Ember;
             alert=ui.Label("",w/2-171,29,342,55,30,true);alert.color=Ember;
             action=ui.Action(L(Target.action,Target.command),w/2-175,h*.62f,350,70,()=>Interact(player.gameObject),true);
             action.gameObject.SetActive(false);
+            if(Application.isMobilePlatform || UnityEngine.Input.touchSupported)
+                ui.MakeHudEditable(action, "interact");
             if(Time.unscaledTime<weaponUnlockUntil)
             {
                 ui.Fill(w/2-280,116,560,72,new Color(.02f,.075f,.085f,.94f));
@@ -240,6 +271,21 @@ namespace DeadEarth.Story
             caller.enabled=false;lastVoice=null;
             warnings.Clear();
             foreach(var npc in hostiles){var label=ui.Label("!",0,0,38,46,44,true);label.color=Ember;warnings.Add(label);}
+
+            if(hudLayout && hudLayout.IsEditing)
+            {
+                ui.Fill(25,139,630,104,new Color(.012f,.035f,.052f,.96f));
+                ui.Fill(25,139,5,104,Ember);
+                ui.Label(L("HUD EDIT MODE  /  DRAG A CONTROL TO MOVE IT",
+                    "ویرایش چیدمان  /  دکمه‌ها را برای جابه‌جایی بکشید"),
+                    43,145,590,34,18);
+                ui.Action(L("SIZE -","کوچک‌تر"),43,190,105,40,
+                    ()=>hudLayout.AdjustSelectedScale(-.1f));
+                ui.Action(L("SIZE +","بزرگ‌تر"),156,190,105,40,
+                    ()=>hudLayout.AdjustSelectedScale(.1f));
+                ui.Action(L("RESET","بازنشانی"),269,190,105,40,ResetHudLayout);
+                ui.Action(L("DONE","پایان"),382,190,105,40,FinishHudEdit,true);
+            }
             nextUi=0;
         }
 
@@ -489,7 +535,26 @@ namespace DeadEarth.Story
             });
             ui.Action(L("SAVE AND EXIT","ذخیره و خروج"),93,507,441,66,Flow.ReturnToMenu);
         }
-        void SettingsPage(){Begin(Page.Settings);ui.Settings(SettingsPage,Pause);}
+        void SettingsPage(){Begin(Page.Settings);ui.Settings(SettingsPage,Pause,BeginHudEdit);}
+
+        void BeginHudEdit()
+        {
+            hudLayout = ui.EnsureHudLayoutController();
+            hudLayout.SetEditMode(true);
+            Play();
+        }
+
+        void FinishHudEdit()
+        {
+            if(hudLayout)hudLayout.SetEditMode(false);
+            Play();
+        }
+
+        void ResetHudLayout()
+        {
+            if(hudLayout)hudLayout.ResetLayout();
+            Play();
+        }
         void Journal()
         {
             Begin(Page.Journal);ui.Fill(0,0,ui.Width,ui.Height,Night);
