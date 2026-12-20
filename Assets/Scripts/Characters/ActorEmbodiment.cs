@@ -1,0 +1,610 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.AI;
+using DeadEarth.Combat;
+using DeadEarth.Input;
+
+namespace DeadEarth.Characters
+{
+    public enum ActorAction
+    {
+        Idle, Walk, Run, Crouch, Sit, Aim, Fire, Reload, Equip,
+        Interact, Pickup, Carry, Jump, Fall, Land, Hit, Dead
+    }
+
+    /// <summary>
+    /// Lightweight procedural body layer for runtime actors. It adds gait, balance,
+    /// posture, grip, look and impact response on top of authored clips.
+    /// No external animation package or per-frame allocations are required.
+    /// </summary>
+    [DefaultExecutionOrder(10000)]
+    [DisallowMultipleComponent]
+    public sealed class ActorEmbodiment : MonoBehaviour
+    {
+        [Header("Rig")]
+        [SerializeField] private ActorSpecies preferredSpecies = ActorSpecies.Auto;
+        [SerializeField] private bool autoBindOnAwake = true;
+        [SerializeField] private bool proceduralLayerEnabled = true;
+
+        [Header("Locomotion tuning")]
+        [SerializeField, Min(0.1f)] private float referenceRunSpeed = 4.8f;
+        [SerializeField, Range(0f, 60f)] private float walkLegSwing = 22f;
+        [SerializeField, Range(0f, 80f)] private float runLegSwing = 42f;
+        [SerializeField, Range(0f, 50f)] private float armCounterSwing = 24f;
+        [SerializeField, Range(0f, 0.1f)] private float pelvisBob = 0.025f;
+        [SerializeField, Range(0f, 20f)] private float accelerationLean = 8f;
+        [SerializeField, Range(0f, 30f)] private float crouchBend = 22f;
+        [SerializeField, Range(0f, 1f)] private float secondaryMotion = 0.55f;
+
+        [Header("Action pose tuning")]
+        [SerializeField, Range(0f, 45f)] private float aimArmLift = 13f;
+        [SerializeField, Range(0f, 90f)] private float aimElbowFlex = 38f;
+        [SerializeField, Range(0f, 60f)] private float gripCurl = 25f;
+
+        [Header("Runtime")]
+        [SerializeField, Min(0.05f)] private float groundProbeDistance = 0.28f;
+        [SerializeField, Min(0.1f)] private float poseBlendSpeed = 8f;
+
+        private readonly Dictionary<ActorBone, PoseChannel> boneChannels =
+            new Dictionary<ActorBone, PoseChannel>();
+        private readonly Dictionary<Transform, PoseChannel> fingerChannels =
+            new Dictionary<Transform, PoseChannel>();
+
+        private Transform visualRoot;
+        private Transform lookTarget;
+        private Animator animator;
+        private Animation legacyAnimation;
+        private CharacterController characterController;
+        private NavMeshAgent navAgent;
+        private ThirdPersonExplorer playerMovement;
+        private HealthComponent health;
+        private ActorAnatomyRig anatomy;
+
+        private ActorAction action = ActorAction.Idle;
+        private Vector3 previousPosition;
+        private Vector3 localPlanarVelocity;
+        private Vector3 previousLocalPlanarVelocity;
+        private Vector3 localAcceleration;
+        private Vector3 impactDirectionLocal;
+        private Transform lastHitBone;
+        private float verticalSpeed;
+        private float gaitPhase;
+        private float crouchWeight;
+        private float sitWeight;
+        private float aimWeight;
+        private float reloadWeight;
+        private float interactWeight;
+        private float carryWeight;
+        private float airWeight;
+        private float deathWeight;
+        private float impactPulse;
+        private float landingPulse;
+        private float headLag;
+        private bool grounded;
+        private bool wasGrounded;
+        private bool hasPositionSample;
+        private bool isBound;
+
+        private sealed class PoseChannel
+        {
+            private bool initialized;
+            private Quaternion lastWrittenRotation;
+            private Vector3 lastWrittenPosition;
+            private Quaternion lastOffsetRotation = Quaternion.identity;
+            private Vector3 lastOffsetPosition;
+
+            public void Apply(Transform target, Vector3 eulerOffset, Vector3 positionOffset)
+            {
+                if (!target)
+                    return;
+
+                Quaternion currentRotation = target.localRotation;
+                Vector3 currentPosition = target.localPosition;
+                Quaternion baselineRotation = currentRotation;
+                Vector3 baselinePosition = currentPosition;
+
+                if (initialized)
+                {
+                    bool externallyChanged =
+                        Quaternion.Angle(currentRotation, lastWrittenRotation) > 0.01f ||
+                        (currentPosition - lastWrittenPosition).sqrMagnitude > 0.0000001f;
+
+                    // Animation clips are evaluated before LateUpdate. If a clip wrote a
+                    // fresh pose, use it; otherwise remove our previous additive layer.
+                    // This prevents procedural offsets accumulating on unanimated bones.
+                    if (!externallyChanged)
+                    {
+                        baselineRotation = currentRotation * Quaternion.Inverse(lastOffsetRotation);
+                        baselinePosition = currentPosition - lastOffsetPosition;
+                    }
+                }
+
+                Quaternion offsetRotation = Quaternion.Euler(eulerOffset);
+                target.localRotation = baselineRotation * offsetRotation;
+                target.localPosition = baselinePosition + positionOffset;
+
+                lastWrittenRotation = target.localRotation;
+                lastWrittenPosition = target.localPosition;
+                lastOffsetRotation = offsetRotation;
+                lastOffsetPosition = positionOffset;
+                initialized = true;
+            }
+
+            public void Restore(Transform target)
+            {
+                if (!target || !initialized)
+                    return;
+
+                if (Quaternion.Angle(target.localRotation, lastWrittenRotation) <= 0.01f)
+                    target.localRotation = target.localRotation * Quaternion.Inverse(lastOffsetRotation);
+
+                if ((target.localPosition - lastWrittenPosition).sqrMagnitude <= 0.0000001f)
+                    target.localPosition -= lastOffsetPosition;
+
+                initialized = false;
+                lastOffsetRotation = Quaternion.identity;
+                lastOffsetPosition = Vector3.zero;
+            }
+        }
+
+        public ActorSpecies Species => anatomy != null ? anatomy.Species : ActorSpecies.Unknown;
+        public float RigCompleteness => anatomy != null ? anatomy.Completeness : 0f;
+        public ActorAction CurrentAction => action;
+        public bool IsGrounded => grounded;
+        public float GroundSpeed => new Vector2(localPlanarVelocity.x, localPlanarVelocity.z).magnitude;
+
+        private void Awake()
+        {
+            if (autoBindOnAwake && !isBound)
+                AutoBind();
+        }
+
+        private void AutoBind()
+        {
+            Animator foundAnimator = GetComponentInChildren<Animator>(true);
+            Animation foundLegacyAnimation = GetComponentInChildren<Animation>(true);
+            Transform root = foundAnimator ? foundAnimator.transform :
+                foundLegacyAnimation ? foundLegacyAnimation.transform : transform;
+
+            Bind(root,
+                GetComponent<CharacterController>(),
+                GetComponent<NavMeshAgent>(),
+                GetComponent<ThirdPersonExplorer>(),
+                GetComponent<HealthComponent>(),
+                gameObject.name);
+        }
+
+        /// <summary>Bind the visible skeleton and the actor's current movement/health sources.</summary>
+        public void Bind(
+            Transform skeletonRoot,
+            CharacterController controller = null,
+            NavMeshAgent agent = null,
+            ThirdPersonExplorer movement = null,
+            HealthComponent healthSource = null,
+            string identity = null)
+        {
+            if (health)
+                health.Damaged -= HandleDamage;
+
+            visualRoot = skeletonRoot ? skeletonRoot : transform;
+            animator = visualRoot.GetComponentInChildren<Animator>(true);
+            legacyAnimation = visualRoot.GetComponentInChildren<Animation>(true);
+            characterController = controller ? controller : GetComponent<CharacterController>();
+            navAgent = agent ? agent : GetComponent<NavMeshAgent>();
+            playerMovement = movement ? movement : GetComponent<ThirdPersonExplorer>();
+            health = healthSource ? healthSource : GetComponent<HealthComponent>();
+            if (health)
+                health.Damaged += HandleDamage;
+
+            anatomy = ActorAnatomyRig.Build(visualRoot, animator, preferredSpecies,
+                string.IsNullOrEmpty(identity) ? visualRoot.name : identity);
+
+            RestoreAllChannels();
+            boneChannels.Clear();
+            fingerChannels.Clear();
+
+            foreach (KeyValuePair<ActorBone, Transform> pair in anatomy.MappedBones)
+                if (pair.Value)
+                    boneChannels[pair.Key] = new PoseChannel();
+
+            for (int i = 0; i < anatomy.FingerBones.Count; i++)
+            {
+                Transform finger = anatomy.FingerBones[i];
+                if (finger && !fingerChannels.ContainsKey(finger))
+                    fingerChannels.Add(finger, new PoseChannel());
+            }
+
+            previousPosition = transform.position;
+            hasPositionSample = true;
+            isBound = true;
+        }
+
+        public void SetMotionSources(
+            CharacterController controller,
+            NavMeshAgent agent,
+            ThirdPersonExplorer movement)
+        {
+            characterController = controller;
+            navAgent = agent;
+            playerMovement = movement;
+        }
+
+        public void SetLookTarget(Transform target)
+        {
+            lookTarget = target;
+        }
+
+        public void SetAction(ActorAction next)
+        {
+            action = next;
+            if (next == ActorAction.Hit)
+                impactPulse = Mathf.Max(impactPulse, 0.35f);
+        }
+
+        /// <summary>Starts a short, non-graphic body response to the gameplay damage event.</summary>
+        public void ApplyImpact(DamageInfo damage)
+        {
+            if (!visualRoot || anatomy == null)
+                return;
+
+            impactPulse = Mathf.Clamp01(Mathf.Max(impactPulse, 0.28f + damage.Amount / 55f));
+            Vector3 incoming = damage.Direction;
+            if (incoming.sqrMagnitude < 0.0001f && damage.Point != Vector3.zero)
+                incoming = (damage.Point - visualRoot.position).normalized;
+
+            impactDirectionLocal = incoming.sqrMagnitude > 0.0001f
+                ? visualRoot.InverseTransformDirection(-incoming.normalized)
+                : Vector3.back;
+
+            lastHitBone = FindNearestMappedBone(damage.Point);
+        }
+
+        private Transform FindNearestMappedBone(Vector3 worldPoint)
+        {
+            if (damagePointIsUnset(worldPoint) || anatomy == null)
+                return anatomy != null ? anatomy.Get(ActorBone.Chest) : null;
+
+            Transform nearest = null;
+            float best = float.PositiveInfinity;
+            foreach (KeyValuePair<ActorBone, Transform> pair in anatomy.MappedBones)
+            {
+                Transform candidate = pair.Value;
+                if (!candidate)
+                    continue;
+
+                float distance = (candidate.position - worldPoint).sqrMagnitude;
+                if (distance < best)
+                {
+                    best = distance;
+                    nearest = candidate;
+                }
+            }
+
+            return nearest;
+        }
+
+        private static bool damagePointIsUnset(Vector3 point)
+        {
+            return point == Vector3.zero;
+        }
+
+        private void LateUpdate()
+        {
+            if (!proceduralLayerEnabled || !isBound || !visualRoot || anatomy == null)
+                return;
+
+            float deltaTime = Mathf.Max(0.0001f, Time.deltaTime);
+            SampleMotion(deltaTime);
+            BlendActionWeights(deltaTime);
+
+            impactPulse = Mathf.MoveTowards(impactPulse, 0f, deltaTime * 2.8f);
+            landingPulse = Mathf.MoveTowards(landingPulse, 0f, deltaTime * 3.8f);
+
+            float speed = GroundSpeed;
+            float speed01 = Mathf.Clamp01(speed / Mathf.Max(0.1f, referenceRunSpeed));
+            float runWeight = action == ActorAction.Run ? 1f : Mathf.InverseLerp(2.4f, referenceRunSpeed, speed);
+            float legSwing = Mathf.Lerp(walkLegSwing, runLegSwing, runWeight) * speed01;
+            float gaitRate = Mathf.Lerp(1.35f, 3.6f, speed01) * Mathf.Lerp(0.9f, 1.15f, runWeight);
+            if (speed > 0.07f && grounded)
+                gaitPhase = Mathf.Repeat(gaitPhase + deltaTime * gaitRate * Mathf.PI * 2f, Mathf.PI * 2f);
+
+            float gait = Mathf.Sin(gaitPhase);
+            float oppositeGait = -gait;
+            float forward = Mathf.Clamp(localPlanarVelocity.z / Mathf.Max(0.1f, referenceRunSpeed), -1f, 1f);
+            float side = Mathf.Clamp(localPlanarVelocity.x / Mathf.Max(0.1f, referenceRunSpeed), -1f, 1f);
+            float recoil = impactPulse;
+            float lateralRecoil = impactDirectionLocal.x * recoil;
+            float pitchRecoil = impactDirectionLocal.z * recoil;
+
+            if (anatomy.Species == ActorSpecies.Quadruped)
+                ApplyQuadrupedPose(gait, oppositeGait, legSwing, speed01, forward, side, recoil);
+            else
+                ApplyHumanoidPose(gait, oppositeGait, legSwing, speed01, forward, side,
+                    recoil, lateralRecoil, pitchRecoil);
+
+            ApplyFingerPose();
+        }
+
+        private void SampleMotion(float deltaTime)
+        {
+            Vector3 worldVelocity = Vector3.zero;
+            bool hasMovementSource = false;
+
+            if (characterController)
+            {
+                worldVelocity = characterController.velocity;
+                grounded = characterController.isGrounded;
+                hasMovementSource = true;
+            }
+            else if (navAgent && navAgent.enabled && navAgent.isOnNavMesh)
+            {
+                worldVelocity = navAgent.velocity;
+                grounded = true;
+                hasMovementSource = true;
+            }
+
+            if (!hasMovementSource)
+            {
+                Vector3 position = transform.position;
+                worldVelocity = hasPositionSample ? (position - previousPosition) / deltaTime : Vector3.zero;
+                grounded = Physics.Raycast(position + Vector3.up * 0.08f, Vector3.down,
+                    groundProbeDistance, ~0, QueryTriggerInteraction.Ignore);
+                previousPosition = position;
+                hasPositionSample = true;
+            }
+
+            verticalSpeed = worldVelocity.y;
+            Vector3 planar = new Vector3(worldVelocity.x, 0f, worldVelocity.z);
+            Vector3 localPlanar = transform.InverseTransformDirection(planar);
+            localPlanarVelocity = new Vector3(localPlanar.x, 0f, localPlanar.z);
+            localAcceleration = (localPlanarVelocity - previousLocalPlanarVelocity) / deltaTime;
+            localAcceleration = Vector3.ClampMagnitude(localAcceleration, 30f);
+            previousLocalPlanarVelocity = localPlanarVelocity;
+
+            if (!wasGrounded && grounded && verticalSpeed < -1f)
+                landingPulse = Mathf.Clamp01(Mathf.Abs(verticalSpeed) / 14f);
+
+            wasGrounded = grounded;
+            headLag = Mathf.Lerp(headLag, -localAcceleration.z * secondaryMotion,
+                1f - Mathf.Exp(-poseBlendSpeed * deltaTime));
+        }
+
+        private void BlendActionWeights(float deltaTime)
+        {
+            MobileInputService mobile = MobileInputService.Instance;
+            bool inputCrouch = mobile && mobile.Crouch;
+            float crouchTarget = inputCrouch || action == ActorAction.Crouch ? 1f : 0f;
+            float sitTarget = action == ActorAction.Sit ? 1f : 0f;
+            float aimTarget = action == ActorAction.Aim || action == ActorAction.Fire ? 1f : 0f;
+            float reloadTarget = action == ActorAction.Reload ? 1f : 0f;
+            float interactTarget = action == ActorAction.Interact || action == ActorAction.Pickup ||
+                action == ActorAction.Equip ? 1f : 0f;
+            float carryTarget = action == ActorAction.Carry ? 1f : 0f;
+            float airTarget = !grounded || action == ActorAction.Jump || action == ActorAction.Fall ? 1f : 0f;
+            float deathTarget = action == ActorAction.Dead ? 1f : 0f;
+
+            float blend = 1f - Mathf.Exp(-poseBlendSpeed * deltaTime);
+            crouchWeight = Mathf.Lerp(crouchWeight, crouchTarget, blend);
+            sitWeight = Mathf.Lerp(sitWeight, sitTarget, blend);
+            aimWeight = Mathf.Lerp(aimWeight, aimTarget, blend);
+            reloadWeight = Mathf.Lerp(reloadWeight, reloadTarget, blend);
+            interactWeight = Mathf.Lerp(interactWeight, interactTarget, blend);
+            carryWeight = Mathf.Lerp(carryWeight, carryTarget, blend);
+            airWeight = Mathf.Lerp(airWeight, airTarget, blend);
+            deathWeight = Mathf.Lerp(deathWeight, deathTarget, blend);
+        }
+
+        private void ApplyHumanoidPose(
+            float gait,
+            float oppositeGait,
+            float legSwing,
+            float speed01,
+            float forward,
+            float side,
+            float recoil,
+            float lateralRecoil,
+            float pitchRecoil)
+        {
+            float crouch = Mathf.Clamp01(crouchWeight + sitWeight);
+            float accelerationPitch = Mathf.Clamp(localAcceleration.z / 16f, -1f, 1f);
+            float lean = forward * accelerationLean + accelerationPitch * accelerationLean * 0.45f;
+            float sway = secondaryMotion * (Mathf.Clamp(localAcceleration.x / 16f, -1f, 1f) * 3.5f);
+
+            float pelvisPitch = -lean * 0.32f + crouch * crouchBend * 0.28f +
+                landingPulse * 5f + recoil * pitchRecoil * 5f;
+            float pelvisRoll = -side * 2.5f - sway;
+            Apply(ActorBone.Pelvis,
+                new Vector3(pelvisPitch, Mathf.Sin(gaitPhase * 0.5f) * speed01 * 1.8f,
+                    pelvisRoll),
+                new Vector3(0f, Mathf.Abs(Mathf.Sin(gaitPhase * 2f)) * pelvisBob * speed01 -
+                    landingPulse * 0.012f, 0f));
+
+            Apply(ActorBone.Spine,
+                new Vector3(lean * 0.42f + crouch * crouchBend * 0.30f - sitWeight * 10f,
+                    -side * 1.2f, side * 2.4f + sway * 0.55f));
+            Apply(ActorBone.Chest,
+                new Vector3(-lean * 0.24f + aimWeight * 2.5f - recoil * pitchRecoil * 8f,
+                    lateralRecoil * 4f, -side * 1.5f - sway * 0.35f));
+            ApplyHeadPose(recoil, lateralRecoil);
+
+            float aim = aimWeight * aimArmLift;
+            float reload = reloadWeight * 14f;
+            float interact = interactWeight * 20f;
+            float carry = carryWeight * 12f;
+            float armSwing = legSwing * (armCounterSwing / 24f) * speed01;
+            float infectedHang = anatomy.Species == ActorSpecies.Infected ? 7f : 0f;
+
+            Apply(ActorBone.LeftUpperArm,
+                new Vector3(-gait * armSwing - aim * 0.55f - reload - interact * 0.45f - carry,
+                    0f, -aim * 0.55f - carry * 0.35f - infectedHang));
+            Apply(ActorBone.RightUpperArm,
+                new Vector3(gait * armSwing - aim * 0.70f - reload - interact - carry,
+                    0f, aim * 0.55f + carry * 0.35f + infectedHang));
+            Apply(ActorBone.LeftLowerArm,
+                new Vector3(aimWeight * aimElbowFlex + reloadWeight * 24f +
+                    interactWeight * 18f + carryWeight * 20f, 0f, 0f));
+            Apply(ActorBone.RightLowerArm,
+                new Vector3(aimWeight * aimElbowFlex + reloadWeight * 18f +
+                    interactWeight * 26f + carryWeight * 20f, 0f, 0f));
+
+            float crouchLeg = crouch * crouchBend;
+            float leftLeg = gait * legSwing;
+            float rightLeg = oppositeGait * legSwing;
+            Apply(ActorBone.LeftThigh, new Vector3(leftLeg + crouchLeg + sitWeight * 18f, 0f, -side * 1.2f));
+            Apply(ActorBone.RightThigh, new Vector3(rightLeg + crouchLeg + sitWeight * 18f, 0f, -side * 1.2f));
+            Apply(ActorBone.LeftShin, new Vector3(Mathf.Max(0f, -leftLeg) * 0.72f +
+                crouch * crouchBend * 0.9f + sitWeight * 28f, 0f, 0f));
+            Apply(ActorBone.RightShin, new Vector3(Mathf.Max(0f, -rightLeg) * 0.72f +
+                crouch * crouchBend * 0.9f + sitWeight * 28f, 0f, 0f));
+            Apply(ActorBone.LeftFoot, new Vector3(Mathf.Max(0f, leftLeg) * 0.25f -
+                airWeight * 8f + landingPulse * 9f, 0f, side * 1.2f));
+            Apply(ActorBone.RightFoot, new Vector3(Mathf.Max(0f, rightLeg) * 0.25f -
+                airWeight * 8f + landingPulse * 9f, 0f, side * 1.2f));
+
+            if (lastHitBone)
+            {
+                float hitAngle = recoil * 5f;
+                if (lastHitBone == anatomy.Get(ActorBone.LeftUpperArm) ||
+                    lastHitBone == anatomy.Get(ActorBone.LeftLowerArm))
+                    Apply(ActorBone.LeftUpperArm, new Vector3(0f, 0f, -impactDirectionLocal.x * hitAngle));
+                else if (lastHitBone == anatomy.Get(ActorBone.RightUpperArm) ||
+                    lastHitBone == anatomy.Get(ActorBone.RightLowerArm))
+                    Apply(ActorBone.RightUpperArm, new Vector3(0f, 0f, impactDirectionLocal.x * hitAngle));
+                else if (lastHitBone == anatomy.Get(ActorBone.LeftThigh) ||
+                    lastHitBone == anatomy.Get(ActorBone.LeftShin))
+                    Apply(ActorBone.LeftThigh, new Vector3(impactDirectionLocal.z * hitAngle, 0f, 0f));
+                else if (lastHitBone == anatomy.Get(ActorBone.RightThigh) ||
+                    lastHitBone == anatomy.Get(ActorBone.RightShin))
+                    Apply(ActorBone.RightThigh, new Vector3(impactDirectionLocal.z * hitAngle, 0f, 0f));
+            }
+        }
+
+        private void ApplyQuadrupedPose(
+            float gait,
+            float oppositeGait,
+            float legSwing,
+            float speed01,
+            float forward,
+            float side,
+            float recoil)
+        {
+            float stride = legSwing * 0.82f;
+            float frontLeft = gait * stride;
+            float frontRight = oppositeGait * stride;
+            float hindLeft = oppositeGait * stride;
+            float hindRight = gait * stride;
+
+            Apply(ActorBone.Pelvis, new Vector3(-forward * 3f + Mathf.Sin(gaitPhase) * speed01 * 2f,
+                0f, -side * 2f));
+            Apply(ActorBone.Spine, new Vector3(-forward * 5f + Mathf.Sin(gaitPhase * 2f) * speed01 * 3f,
+                0f, -side * 3f));
+            Apply(ActorBone.Chest, new Vector3(forward * 2f, 0f, side * 1.5f));
+            ApplyHeadPose(recoil, 0f);
+            Apply(ActorBone.FrontLeftThigh, new Vector3(frontLeft, 0f, 0f));
+            Apply(ActorBone.FrontRightThigh, new Vector3(frontRight, 0f, 0f));
+            Apply(ActorBone.HindLeftThigh, new Vector3(hindLeft, 0f, 0f));
+            Apply(ActorBone.HindRightThigh, new Vector3(hindRight, 0f, 0f));
+            Apply(ActorBone.FrontLeftShin, new Vector3(Mathf.Max(0f, -frontLeft) * 0.65f, 0f, 0f));
+            Apply(ActorBone.FrontRightShin, new Vector3(Mathf.Max(0f, -frontRight) * 0.65f, 0f, 0f));
+            Apply(ActorBone.HindLeftShin, new Vector3(Mathf.Max(0f, -hindLeft) * 0.72f, 0f, 0f));
+            Apply(ActorBone.HindRightShin, new Vector3(Mathf.Max(0f, -hindRight) * 0.72f, 0f, 0f));
+            Apply(ActorBone.FrontLeftFoot, new Vector3(Mathf.Max(0f, frontLeft) * 0.2f, 0f, 0f));
+            Apply(ActorBone.FrontRightFoot, new Vector3(Mathf.Max(0f, frontRight) * 0.2f, 0f, 0f));
+            Apply(ActorBone.HindLeftFoot, new Vector3(Mathf.Max(0f, hindLeft) * 0.2f, 0f, 0f));
+            Apply(ActorBone.HindRightFoot, new Vector3(Mathf.Max(0f, hindRight) * 0.2f, 0f, 0f));
+
+            float tailSway = Mathf.Sin(gaitPhase - 0.65f) * secondaryMotion * (4f + speed01 * 8f);
+            Apply(ActorBone.TailBase, new Vector3(0f, tailSway * 0.45f, side * 2f));
+            Apply(ActorBone.TailMid, new Vector3(0f, tailSway * 0.75f, side * 3f));
+            Apply(ActorBone.TailTip, new Vector3(0f, tailSway, side * 4f));
+            Apply(ActorBone.Neck, new Vector3(headLag * 0.4f, 0f, -side * 1.5f));
+        }
+
+        private void ApplyHeadPose(float recoil, float lateralRecoil)
+        {
+            float lookYaw = 0f;
+            float lookPitch = 0f;
+            if (lookTarget && visualRoot && (aimWeight > 0.05f || anatomy.Species != ActorSpecies.Quadruped))
+            {
+                Vector3 origin = anatomy.Get(ActorBone.Head)
+                    ? anatomy.Get(ActorBone.Head).position
+                    : visualRoot.position + Vector3.up * 1.45f;
+                Vector3 direction = lookTarget.position - origin;
+                if (direction.sqrMagnitude > 0.001f)
+                {
+                    Vector3 local = visualRoot.InverseTransformDirection(direction.normalized);
+                    lookYaw = Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, -32f, 32f);
+                    lookPitch = Mathf.Clamp(-Mathf.Atan2(local.y,
+                        Mathf.Sqrt(local.x * local.x + local.z * local.z)) * Mathf.Rad2Deg, -18f, 18f);
+                }
+            }
+
+            Apply(ActorBone.Neck, new Vector3(headLag * 0.6f + lookPitch * 0.28f,
+                lookYaw * 0.35f, -lateralRecoil * recoil * 4f));
+            Apply(ActorBone.Head, new Vector3(-headLag * 0.35f + lookPitch * 0.65f +
+                recoil * impactDirectionLocal.z * 7f, lookYaw * 0.65f,
+                -lateralRecoil * recoil * 6f));
+            Apply(ActorBone.Muzzle, new Vector3(lookPitch * 0.25f, lookYaw * 0.2f, 0f));
+        }
+
+        private void ApplyFingerPose()
+        {
+            float grip = Mathf.Max(aimWeight, reloadWeight, interactWeight * 0.85f, carryWeight);
+            float curl = grip * gripCurl;
+            foreach (KeyValuePair<Transform, PoseChannel> pair in fingerChannels)
+                pair.Value.Apply(pair.Key, new Vector3(curl, 0f, 0f), Vector3.zero);
+        }
+
+        private void Apply(ActorBone bone, Vector3 eulerOffset, Vector3 positionOffset = default)
+        {
+            if (anatomy == null)
+                return;
+
+            Transform target = anatomy.Get(bone);
+            if (!target)
+                return;
+
+            if (boneChannels.TryGetValue(bone, out PoseChannel channel))
+                channel.Apply(target, eulerOffset, positionOffset);
+        }
+
+        private void HandleDamage(float current, float maximum, DamageInfo damage)
+        {
+            ApplyImpact(damage);
+        }
+
+        private void RestoreAllChannels()
+        {
+            foreach (KeyValuePair<ActorBone, PoseChannel> pair in boneChannels)
+                if (anatomy != null)
+                    pair.Value.Restore(anatomy.Get(pair.Key));
+
+            foreach (KeyValuePair<Transform, PoseChannel> pair in fingerChannels)
+                pair.Value.Restore(pair.Key);
+        }
+
+        private void OnDisable()
+        {
+            RestoreAllChannels();
+        }
+
+        private void OnDestroy()
+        {
+            RestoreAllChannels();
+            if (health)
+                health.Damaged -= HandleDamage;
+        }
+
+        public string BuildDiagnostics()
+        {
+            if (anatomy == null)
+                return "Anatomy rig is not bound.";
+
+            return anatomy.BuildReport() +
+                "\nMovement source: " + (characterController ? "CharacterController" :
+                    navAgent ? "NavMeshAgent" : "root transform sampling") +
+                "\nAnimation source: " + (animator ? "Animator" :
+                    legacyAnimation ? "Legacy Animation" : "procedural pose only");
+        }
+    }
+}
