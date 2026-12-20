@@ -113,9 +113,9 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
             verticalSpeed -= gravity * Time.deltaTime;
         }
 
+        bool wasGrounded = controller.isGrounded;
         controller.Move((planarVelocity + Vector3.up * verticalSpeed) * Time.deltaTime);
-        if (!controller.isGrounded && verticalSpeed <= 0f) { /* airborne; landing is emitted on the transition below */ }
-        if (controller.isGrounded && verticalSpeed <= 0f && !grounded) Landed?.Invoke();
+        if (!wasGrounded && controller.isGrounded) Landed?.Invoke();
 
         if (controller.isGrounded && inputDirection.sqrMagnitude > 0.05f)
         {
