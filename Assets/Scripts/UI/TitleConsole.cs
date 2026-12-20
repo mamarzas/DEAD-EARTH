@@ -245,43 +245,46 @@ namespace DeadEarth.UI
             ui.Fill(55,139,642,468,new Color(.018f,.043f,.061f,.88f));
             ui.Label(L("AVAILABLE WEAPON DATABASE","فهرست سلاح‌ها"),78,155,580,31,19);
 
+            // Scrollable catalogue keeps the armory usable as more real weapon assets
+            // are added to Resources/Weapons. It avoids hiding late-game rewards below
+            // the screen on landscape phones and smaller tablets.
+            RectTransform viewport=CreateRect(ui.Root,"Armory viewport",new Vector2(642,410),new Vector2(55,190));
+            Image viewportImage=viewport.gameObject.AddComponent<Image>();
+            viewportImage.color=new Color(.01f,.025f,.038f,.2f);
+            viewportImage.raycastTarget=true;
+            Mask mask=viewport.gameObject.AddComponent<Mask>();
+            mask.showMaskGraphic=false;
+
+            ScrollRect scroll=viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport=viewport;
+            scroll.horizontal=false;
+            scroll.vertical=true;
+            scroll.movementType=ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity=54f;
+            scroll.inertia=true;
+
+            int rows=Mathf.Max(1,Mathf.CeilToInt(catalog.Length/2f));
+            float contentHeight=Mathf.Max(410f,28f+rows*170f+(rows-1)*14f);
+            RectTransform content=CreateRect(viewport,"Weapon cards",new Vector2(0,contentHeight),Vector2.zero);
+            content.anchorMin=new Vector2(0,1);
+            content.anchorMax=new Vector2(1,1);
+            content.pivot=new Vector2(.5f,1);
+            content.anchoredPosition=Vector2.zero;
+            content.sizeDelta=new Vector2(0,contentHeight);
+            scroll.content=content;
+
             for(int i=0;i<catalog.Length;i++)
             {
                 WeaponDefinition weapon=catalog[i];
                 if(!weapon) continue;
-                int col=i%2;
-                int row=i/2;
-                float cx=75+col*310;
-                float cy=202+row*190;
-                float cw=292;
                 bool unlocked=WeaponProgression.IsUnlocked(weapon,Save.Current);
                 bool selected=weapon.Slot==WeaponSlot.Primary && unlocked &&
                     WeaponProgression.GetSelectedPrimary(Save.Current,null)==weapon;
-                ui.Fill(cx,cy,cw,170,selected?new Color(.16f,.075f,.045f,.94f):new Color(.03f,.065f,.083f,.92f));
-                ui.Fill(cx,cy,4,170,unlocked?Ember:new Color(.37f,.42f,.44f,.9f));
-                AddGlyph(null,weapon.Slot==WeaponSlot.Primary?MenuGlyphKind.Rifle:MenuGlyphKind.Sidearm,
-                    cx+17,cy+18,51,51,unlocked?Frost:new Color(.57f,.62f,.64f));
-                ui.Label(L(weapon.DisplayName,weapon.DisplayNameFa),cx+78,cy+19,cw-95,31,22);
-                ui.Label(weapon.Slot==WeaponSlot.Primary?L("PRIMARY WEAPON","سلاح اصلی"):L("SIDEARM","سلاح کمری"),
-                    cx+78,cy+51,cw-95,24,15);
-                ui.Label(L("DMG ","آسیب ")+weapon.Damage.ToString("0")+
-                    "    "+L("MAG ","خشاب ")+weapon.MagazineSize,
-                    cx+18,cy+91,cw-36,26,16);
-
-                if(unlocked)
-                {
-                    string badge=weapon.Slot==WeaponSlot.Sidearm?L("STANDARD ISSUE","تجهیزات اولیه"):
-                        selected?L("EQUIPPED","مجهز شده"):L("UNLOCKED","آزاد شده");
-                    ui.Label(badge,cx+18,cy+127,cw-36,25,16);
-                    if(weapon.Slot==WeaponSlot.Primary && !selected)
-                        ui.Action(L("EQUIP PRIMARY","انتخاب سلاح اصلی"),cx+143,cy+123,132,34,
-                            ()=>{audioBus.Fx("Confirm");WeaponProgression.TrySelectPrimary(weapon.Id,Save.Current);Draw("armory");},true);
-                }
-                else
-                {
-                    ui.Label(L("LOCKED  /  COMPLETE ","قفل  /  تکمیل مأموریت ")+weapon.UnlockAfterMissionId,
-                        cx+18,cy+126,cw-36,32,15);
-                }
+                bool canEquip=weapon.Slot==WeaponSlot.Primary && unlocked && !selected;
+                int col=i%2;
+                int row=i/2;
+                BuildArmoryCard(content,weapon,14+col*306,14+row*184,292,170,
+                    unlocked,selected,canEquip);
             }
 
             ui.Fill(725,139,Mathf.Max(390,w-780),468,new Color(.018f,.043f,.061f,.88f));
@@ -307,7 +310,7 @@ namespace DeadEarth.UI
             WeaponDefinition next=WeaponProgression.GetNextPrimaryUnlock(Save.Current);
             if(next!=null)
             {
-                ui.Label(L("NEXT REWARD: ","جایزه بعدی: ")+next.DisplayName+
+                ui.Label(L("NEXT REWARD: ","جایزه بعدی: ")+L(next.DisplayName,next.DisplayNameFa)+
                     L("  /  COMPLETE ","  /  تکمیل ")+next.UnlockAfterMissionId,
                     76,620,Mathf.Max(600,w-360),30,18);
             }
@@ -315,6 +318,65 @@ namespace DeadEarth.UI
             {
                 ui.Label(L("ALL WEAPONS IN THE CURRENT BUILD ARE UNLOCKED","تمام سلاح‌های نسخه فعلی آزاد شده‌اند"),
                     76,620,Mathf.Max(600,w-360),30,18);
+            }
+        }
+
+        RectTransform CreateRect(Transform parent,string name,Vector2 size,Vector2 topLeftPosition)
+        {
+            var rect=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
+            rect.SetParent(parent,false);
+            rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.up;
+            rect.anchoredPosition=new Vector2(topLeftPosition.x,-topLeftPosition.y);
+            rect.sizeDelta=size;
+            return rect;
+        }
+
+        void BuildArmoryCard(Transform content,WeaponDefinition weapon,float x,float y,float width,float height,
+            bool unlocked,bool selected,bool canEquip)
+        {
+            var card=CreateRect(content,"Weapon "+weapon.Id,new Vector2(width,height),new Vector2(x,y));
+            Image background=card.gameObject.AddComponent<Image>();
+            background.color=selected?new Color(.16f,.075f,.045f,.97f):new Color(.03f,.065f,.083f,.96f);
+            background.raycastTarget=canEquip;
+
+            RectTransform accent=CreateRect(card,"Status accent",new Vector2(4,height),Vector2.zero);
+            Image accentImage=accent.gameObject.AddComponent<Image>();
+            accentImage.color=unlocked?Ember:new Color(.37f,.42f,.44f,.9f);
+            accentImage.raycastTarget=false;
+
+            AddGlyph(card,weapon.Slot==WeaponSlot.Primary?MenuGlyphKind.Rifle:MenuGlyphKind.Sidearm,
+                18,18,51,51,unlocked?Frost:new Color(.57f,.62f,.64f));
+            ui.Label(L(weapon.DisplayName,weapon.DisplayNameFa),78,19,width-95,31,22,false,card);
+            ui.Label(weapon.Slot==WeaponSlot.Primary?L("PRIMARY WEAPON","سلاح اصلی"):L("SIDEARM","سلاح کمری"),
+                78,51,width-95,24,15,false,card);
+            ui.Label(L("DMG ","آسیب ")+weapon.Damage.ToString("0")+
+                "    "+L("MAG ","خشاب ")+weapon.MagazineSize,
+                18,91,width-36,26,16,false,card);
+
+            string status;
+            if(!unlocked)
+                status=L("LOCKED  /  COMPLETE ","قفل  /  تکمیل مأموریت ")+weapon.UnlockAfterMissionId;
+            else if(weapon.Slot==WeaponSlot.Sidearm)
+                status=L("STANDARD ISSUE","تجهیزات اولیه");
+            else if(selected)
+                status=L("EQUIPPED","مجهز شده");
+            else
+                status=L("TAP TO EQUIP","برای انتخاب لمس کنید");
+            ui.Label(status,18,127,width-36,25,16,false,card);
+
+            if(canEquip)
+            {
+                Button button=card.gameObject.AddComponent<Button>();
+                button.targetGraphic=background;
+                ColorBlock colors=button.colors;
+                colors.highlightedColor=new Color(.2f,.13f,.095f,.98f);
+                colors.pressedColor=new Color(.38f,.17f,.09f,.98f);
+                button.colors=colors;
+                button.onClick.AddListener(()=>{
+                    audioBus.Fx("Confirm");
+                    WeaponProgression.TrySelectPrimary(weapon.Id,Save.Current);
+                    Draw("armory");
+                });
             }
         }
 
