@@ -53,9 +53,10 @@ Design intent: premium tactile field interface, fast comprehension, minimal obst
 - Hit feedback: directional edge cue + short audio + brief controlled camera impulse; avoid full-screen red flash.
 
 **HUD behavior**
-- Dynamic joystick: starts on touch-down within its zone; pointer ID owns it until release/cancel. It cannot steal the aim/fire pointer.
+- Dynamic joystick: starts on touch-down within its zone; one pointer ID owns the analog stick until release/cancel. It cannot steal aim, fire or jump pointers.
+- Multi-touch actions: movement, look, aim, fire, jump and sprint keep independent pointer ownership. Releasing one finger must never release a different action; action buttons also reference-count multiple fingers on the same control.
 - Aim: hold to enter precision aim; camera sensitivity and FOV change smoothly; release returns to shoulder follow.
-- Fire: supports tap and hold only if weapon cadence allows; each pointer owns one action; auto-fire stops on cancel, focus loss, app pause or UI modal.
+- Fire: supports tap and hold only if weapon cadence allows; its held state is independent of aim and jump. Automatic fire continues while another finger jumps, and stops only when the fire pointer is released/cancelled or input is intentionally suspended.
 - Reload: disabled while reloading, empty magazine state explicit, reload cancel rules consistent.
 - Interact: contextual, only enabled in range and when the player is not in an incompatible action.
 - Kill confirmation: small non-blocking hit/kill marker with optional audio; no intrusive arcade kill-feed for single-player.

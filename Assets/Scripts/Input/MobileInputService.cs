@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using DeadEarth.Settings;
@@ -19,12 +20,16 @@ namespace DeadEarth.Input
 
         public Vector2 Move { get; private set; }
         public Vector2 LookDelta { get; private set; }
-        public bool SprintHeld => uiSprintHeld || desktopSprintHeld;
+        public bool SprintHeld => uiSprintHeld || desktopSprintHeld || sprintTouchPointers.Count > 0;
         public bool InteractPressed { get; private set; }
         public bool JumpPressed { get; private set; }
-        public bool JumpHeld { get; private set; }
-        public bool FireHeld => uiFireHeld || desktopFireHeld;
-        public bool AimHeld => uiAimHeld || desktopAimHeld;
+        public bool JumpHeld => directJumpHeld || jumpTouchPointers.Count > 0;
+        public bool FireHeld => uiFireHeld || desktopFireHeld || fireTouchPointers.Count > 0;
+        public bool AimHeld => uiAimHeld || desktopAimHeld || aimTouchPointers.Count > 0;
+        public int ActiveSprintPointerCount => sprintTouchPointers.Count;
+        public int ActiveFirePointerCount => fireTouchPointers.Count;
+        public int ActiveAimPointerCount => aimTouchPointers.Count;
+        public int ActiveJumpPointerCount => jumpTouchPointers.Count;
         public bool ReloadPressed { get; private set; }
         public bool RoutedTouch { get; set; }
         private bool crouchToggle, forcedCrouch;
@@ -37,8 +42,12 @@ namespace DeadEarth.Input
         private Vector2 moveOrigin;
         private bool uiOwnsMove;
         private bool uiOwnsLook;
-        private bool uiSprintHeld, uiFireHeld, uiAimHeld;
+        private bool uiSprintHeld, uiFireHeld, uiAimHeld, directJumpHeld;
         private bool desktopSprintHeld, desktopFireHeld, desktopAimHeld;
+        private readonly HashSet<int> sprintTouchPointers = new HashSet<int>();
+        private readonly HashSet<int> fireTouchPointers = new HashSet<int>();
+        private readonly HashSet<int> aimTouchPointers = new HashSet<int>();
+        private readonly HashSet<int> jumpTouchPointers = new HashSet<int>();
         private bool hasApplicationFocus = true;
         private bool applicationPaused;
         private bool componentDisabled;
@@ -207,6 +216,30 @@ namespace DeadEarth.Input
         public void SetFire(bool held) => uiFireHeld = !InputSuspended && held;
         public void SetAim(bool held) => uiAimHeld = !InputSuspended && held;
 
+        // Pointer IDs are tracked per action. A finger releasing jump cannot release fire,
+        // aim or another finger still holding the same action.
+        public void SetSprintPointer(int pointerId, bool held) =>
+            UpdatePointerSource(sprintTouchPointers, pointerId, held);
+
+        public void SetFirePointer(int pointerId, bool held) =>
+            UpdatePointerSource(fireTouchPointers, pointerId, held);
+
+        public void SetAimPointer(int pointerId, bool held) =>
+            UpdatePointerSource(aimTouchPointers, pointerId, held);
+
+        public void SetJumpPointer(int pointerId, bool held)
+        {
+            bool wasHeld = JumpHeld;
+            UpdatePointerSource(jumpTouchPointers, pointerId, held);
+            if (!wasHeld && JumpHeld) JumpPressed = true;
+        }
+
+        private void UpdatePointerSource(HashSet<int> sources, int pointerId, bool held)
+        {
+            if (held && !InputSuspended) sources.Add(pointerId);
+            else sources.Remove(pointerId);
+        }
+
         public void HapticPulse()
         {
             GameSettingsService service = GameSettingsService.Instance;
@@ -219,13 +252,9 @@ namespace DeadEarth.Input
 
         public void SetJump(bool held)
         {
-            if (InputSuspended)
-            {
-                JumpHeld = false;
-                return;
-            }
-            if (held && !JumpHeld) JumpPressed = true;
-            JumpHeld = held;
+            bool wasHeld = JumpHeld;
+            directJumpHeld = !InputSuspended && held;
+            if (!wasHeld && JumpHeld) JumpPressed = true;
         }
         public void ToggleCrouch() { if (!InputSuspended) crouchToggle = !crouchToggle; }
         public void PressInteract() { if (!InputSuspended) InteractPressed = true; }
@@ -269,7 +298,11 @@ namespace DeadEarth.Input
             uiSprintHeld = uiFireHeld = uiAimHeld = false;
             desktopSprintHeld = desktopFireHeld = desktopAimHeld = false;
             InteractPressed = JumpPressed = ReloadPressed = false;
-            JumpHeld = false;
+            directJumpHeld = false;
+            sprintTouchPointers.Clear();
+            fireTouchPointers.Clear();
+            aimTouchPointers.Clear();
+            jumpTouchPointers.Clear();
             crouchToggle = forcedCrouch = false;
             moveFinger = lookFinger = -1;
             moveOrigin = Vector2.zero;

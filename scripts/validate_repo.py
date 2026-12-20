@@ -212,6 +212,18 @@ def main():
     input_source = read_text("Assets/Scripts/Input/MobileInputService.cs")
     require("public bool JumpHeld" in input_source and "SetJump(bool held)" in input_source,
             "Mobile jump input must expose a held state and release it safely.")
+    for marker in ("SetFirePointer", "SetAimPointer", "SetJumpPointer",
+                   "fireTouchPointers", "aimTouchPointers", "jumpTouchPointers"):
+        require(marker in input_source, f"Independent mobile pointer source missing: {marker}")
+    field_pad_source = read_text("Assets/Scripts/UI/FieldPad.cs")
+    require("Action<int, bool> PointerPress" in field_pad_source and
+            "HashSet<int> activePointers" in field_pad_source and
+            "ReleaseAll()" in field_pad_source,
+            "Touch pads must track/release independent pointer IDs without cancelling other fingers.")
+    touch_tests = read_text("Assets/Tests/PlayMode/LandingIntegration.cs")
+    for marker in ("MultiTouchAimFireAndJumpRemainIndependent",
+                   "AutoFireContinuesWhileJumpIsPressedAndReleased"):
+        require(marker in touch_tests, f"Multi-touch regression test missing: {marker}")
 
     movement_source = read_text("Assets/Scripts/Player/ThirdPersonExplorer.cs")
     for marker in ("airAcceleration", "jumpReleaseGravityMultiplier", "maximumFallSpeed"):

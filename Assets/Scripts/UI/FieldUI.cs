@@ -171,13 +171,15 @@ namespace DeadEarth.UI
             return button;
         }
 
-        public FieldPad Pad(string title,float x,float y,float w,float h,Action<bool> press=null,Action<Vector2> drag=null,bool clear=false)
+        public FieldPad Pad(string title,float x,float y,float w,float h,
+            Action<bool> press=null,Action<Vector2> drag=null,bool clear=false,
+            Action<int,bool> pointerPress=null)
         {
             var image=Fill(x,y,w,h,clear?Color.clear:new Color(.02f,.07f,.12f,.58f));
             image.raycastTarget=true;
             if (!string.IsNullOrEmpty(title)) Label(title,3,0,w-6,h,23,true,image.transform);
             var pad=image.gameObject.AddComponent<FieldPad>();
-            pad.Press=press; pad.Move=drag;
+            pad.Press=press; pad.Move=drag; pad.PointerPress=pointerPress;
             pad.VisualFeedback = !clear && !string.IsNullOrEmpty(title);
             return pad;
         }

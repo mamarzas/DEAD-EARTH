@@ -206,13 +206,17 @@ namespace DeadEarth.Story
                 bool left=GameSettings.Current.leftHanded;
                 float moveX=left?w-289:24,fireX=left?26:w-304;
                 ui.Pad(L("MOVE","حرکت"),moveX,h-306,255,229,hold=>{if(!hold)Controls.ReleaseMoveControl();},Controls.SetMove);
-                ui.Pad(L("SPRINT","دویدن"),moveX,h-386,135,70,Controls.SetSprint);
+                ui.Pad(L("SPRINT","دویدن"),moveX,h-386,135,70,
+                    pointerPress:Controls.SetSprintPointer);
                 ui.Action(L("LOW","خم"),moveX+145,h-386,110,70,Controls.ToggleCrouch);
-                ui.Pad(L("JUMP","پرش"),fireX,h-153,130,74,Controls.SetJump);
+                ui.Pad(L("JUMP","پرش"),fireX,h-153,130,74,
+                    pointerPress:Controls.SetJumpPointer);
                 if(Save.Current.hasLoadout)
                 {
-                    ui.Pad(L("FIRE","شلیک"),fireX+141,h-304,131,139,Controls.SetFire);
-                    ui.Pad(L("AIM","هدف"),fireX,h-304,130,74,Controls.SetAim);
+                    ui.Pad(L("FIRE","شلیک"),fireX+141,h-304,131,139,
+                        pointerPress:Controls.SetFirePointer);
+                    ui.Pad(L("AIM","هدف"),fireX,h-304,130,74,
+                        pointerPress:Controls.SetAimPointer);
                     ui.Action(L("RELOAD","خشاب"),fireX+141,h-153,131,74,Controls.PressReload);
                     ui.Action(L("SWAP","تغییر"),fireX+141,h-383,131,68,player.Switch);
                 }
