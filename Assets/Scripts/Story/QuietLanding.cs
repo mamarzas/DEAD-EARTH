@@ -98,7 +98,10 @@ namespace DeadEarth.Story
             yield return null; // Let the player restore its independent resume snapshot.
             ready=true;
             Resolve();
-            if(index>=3&&!Save.Current.hasLoadout)player.Collect();
+            bool weaponsStage = Target.id == "shore.reach_relay" ||
+                Target.id.StartsWith("forest.",StringComparison.Ordinal) ||
+                Target.id.StartsWith("escape.",StringComparison.Ordinal);
+            if(weaponsStage&&!Save.Current.hasLoadout)player.Collect();
             if (Director.AreObjectivesComplete(Director.CurrentMission)) Results();
             else if (intro) Film(new[]{"dlg.open.01","check","grid","loop","mayday","dlg.open.02"},Play);
             else Play();
