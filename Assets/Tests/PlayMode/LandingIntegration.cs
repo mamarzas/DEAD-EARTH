@@ -58,9 +58,18 @@ namespace DeadEarth.Tests
         static IEnumerator StartRun()
         {
             Click("NEW GAME");
-            for(int i=0;i<400&&GameFlowController.Instance.State!=GameFlowState.Intro;i++)yield return null;
+            QuietLanding world = null;
+            for (int i = 0; i < 900; i++)
+            {
+                world = UnityEngine.Object.FindAnyObjectByType<QuietLanding>();
+                if (SceneManager.GetActiveScene().name == "Chapter01" &&
+                    world != null && world.WorldReady &&
+                    GameFlowController.Instance.State == GameFlowState.Intro)
+                    break;
+                yield return null;
+            }
             Assert.AreEqual("Chapter01",SceneManager.GetActiveScene().name);
-            var world = UnityEngine.Object.FindAnyObjectByType<QuietLanding>();
+            Assert.IsNotNull(world);
             Assert.IsTrue(world.WorldReady);
             Click("SKIP");yield return null;
             Assert.AreEqual(GameFlowState.Gameplay,GameFlowController.Instance.State);
