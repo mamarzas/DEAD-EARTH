@@ -52,6 +52,7 @@ namespace DeadEarth.Combat
 
         public bool Telegraphing => windingUp;
         public bool Alerted => state == BrainState.Engage;
+        public float Pan => target ? Vector3.Dot(target.right, (transform.position - target.position).normalized) : 0f;
         public event System.Action<Vector3> Shot;
 
         private void OnEnable()
