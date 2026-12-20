@@ -578,7 +578,7 @@ namespace DeadEarth.Story
             embodiedFocusTarget = null;
             if(page!=Page.Play||!player.Health.IsAlive||Range>3.25f||actor!=player.gameObject)return;
             embodiedCueValid = true;
-            if (index >= 0 && index < objects.Count && objects[index])
+            if (index > -1 && index < objects.Count && objects[index])
                 embodiedFocusTarget = objects[index].transform;
 
             // Cache the cue before the objective can advance and change Target.
