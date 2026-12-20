@@ -112,6 +112,34 @@ namespace DeadEarth.Tests
             Assert.AreEqual(0f, rig.Completeness);
         }
 
+
+        [Test]
+        public void TemporaryNarrativeActionOverridesBasePoseAndCanBeCleared()
+        {
+            root = new GameObject("EmbodimentActor");
+            ActorEmbodiment body = root.AddComponent<ActorEmbodiment>();
+
+            body.SetAction(ActorAction.Walk);
+            body.TriggerAction(ActorAction.Listen, 10f);
+            Assert.AreEqual(ActorAction.Listen, body.CurrentAction);
+
+            body.ClearActionOverride();
+            Assert.AreEqual(ActorAction.Walk, body.CurrentAction);
+        }
+
+        [Test]
+        public void WorldPickupAndEchoTraceExposeDifferentEmbodiedCues()
+        {
+            root = new GameObject("InteractionCues");
+            WorldLootPickup pickup = root.AddComponent<WorldLootPickup>();
+            EchoTraceInteractable trace = root.AddComponent<EchoTraceInteractable>();
+
+            Assert.AreEqual(ActorAction.Pickup, pickup.EmbodiedAction);
+            Assert.AreEqual(ActorAction.Inspect, trace.EmbodiedAction);
+            Assert.Greater(pickup.EmbodiedDuration, 0f);
+            Assert.Greater(trace.EmbodiedDuration, pickup.EmbodiedDuration);
+        }
+
         private Transform Add(string name, string parentName = null)
         {
             var node = new GameObject(name);
