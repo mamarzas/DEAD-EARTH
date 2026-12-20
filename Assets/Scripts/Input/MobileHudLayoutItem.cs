@@ -13,6 +13,7 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
     private RectTransform rect;
     private Selectable selectable;
     private Outline selectionOutline;
+    private CanvasGroup opacityGroup;
     private Vector2 defaultPosition;
     private Vector3 defaultScale;
     private Vector2 pointerOffset;
@@ -20,6 +21,12 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
 
     private string PositionKey => "DE_HUD_" + elementId + "_POS";
     private string ScaleKey => "DE_HUD_" + elementId + "_SCALE";
+    private string OpacityKey => "DE_HUD_" + elementId + "_OPACITY";
+    public string ElementId => elementId;
+    public Vector2 LayoutPosition => rect ? rect.anchoredPosition : Vector2.zero;
+    public float LayoutScale => rect
+        ? rect.localScale.x / Mathf.Max(0.001f, defaultScale.x) : 1f;
+    public float LayoutOpacity => opacityGroup ? opacityGroup.alpha : 1f;
 
     private void Awake()
     {
@@ -28,6 +35,8 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
         defaultScale = rect.localScale;
         selectable = GetComponent<Selectable>();
         if (selectable) defaultInteractable = selectable.interactable;
+        opacityGroup = GetComponent<CanvasGroup>();
+        if (!opacityGroup) opacityGroup = gameObject.AddComponent<CanvasGroup>();
         selectionOutline = GetComponent<Outline>();
         if (!selectionOutline) selectionOutline = gameObject.AddComponent<Outline>();
         selectionOutline.effectColor = new Color(.92f, .26f, .095f, .96f);
@@ -73,6 +82,8 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
 
         float scale = PlayerPrefs.GetFloat(ScaleKey, 1f);
         rect.localScale = defaultScale * Mathf.Clamp(scale, minimumScale, maximumScale);
+        if (opacityGroup)
+            opacityGroup.alpha = Mathf.Clamp(PlayerPrefs.GetFloat(OpacityKey, 1f), 0.25f, 1f);
         ClampToSafeArea();
     }
 
@@ -146,11 +157,24 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
         float next = Mathf.Clamp(current + delta, minimumScale, maximumScale);
         rect.localScale = defaultScale * next;
         ClampToSafeArea();
-        PlayerPrefs.SetString(PositionKey,
-            rect.anchoredPosition.x.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "," +
-            rect.anchoredPosition.y.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
-        PlayerPrefs.SetFloat(ScaleKey, next);
-        PlayerPrefs.Save();
+        Save();
+    }
+
+    public void AdjustOpacity(float delta)
+    {
+        if (!CanEdit() || !opacityGroup) return;
+        opacityGroup.alpha = Mathf.Clamp(opacityGroup.alpha + delta, 0.25f, 1f);
+        Save();
+    }
+
+    public void ApplyLayout(float x, float y, float scale, float opacity)
+    {
+        if (!rect) return;
+        rect.anchoredPosition = new Vector2(x, y);
+        rect.localScale = defaultScale * Mathf.Clamp(scale, minimumScale, maximumScale);
+        if (opacityGroup) opacityGroup.alpha = Mathf.Clamp(opacity, 0.25f, 1f);
+        ClampToSafeArea();
+        Save();
     }
 
     public void ResetLayout()
@@ -158,9 +182,11 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
         if (!rect) return;
         rect.anchoredPosition = defaultPosition;
         rect.localScale = defaultScale;
+        if (opacityGroup) opacityGroup.alpha = 1f;
         ClampToSafeArea();
         PlayerPrefs.DeleteKey(PositionKey);
         PlayerPrefs.DeleteKey(ScaleKey);
+        PlayerPrefs.DeleteKey(OpacityKey);
         PlayerPrefs.Save();
     }
 
@@ -172,6 +198,9 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
         PlayerPrefs.SetString(PositionKey,
             rect.anchoredPosition.x.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "," +
             rect.anchoredPosition.y.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
+        PlayerPrefs.SetFloat(ScaleKey,
+            rect.localScale.x / Mathf.Max(0.001f, defaultScale.x));
+        if (opacityGroup) PlayerPrefs.SetFloat(OpacityKey, opacityGroup.alpha);
         PlayerPrefs.Save();
     }
 }
