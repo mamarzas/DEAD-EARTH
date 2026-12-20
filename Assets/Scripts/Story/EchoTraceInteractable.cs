@@ -1,18 +1,21 @@
 using System;
 using UnityEngine;
 using DeadEarth.Story;
+using DeadEarth.Characters;
 
 /// <summary>
 /// A replayable, persistent environmental-memory interaction.
 /// UI can subscribe to Revealed to present a waveform/transcript without a permanent HUD icon.
 /// </summary>
 [DisallowMultipleComponent]
-public sealed class EchoTraceInteractable : MonoBehaviour, IInteractable
+public sealed class EchoTraceInteractable : MonoBehaviour, IInteractable, IActorEmbodimentCue
 {
     [SerializeField] private EchoTraceDefinition definition;
     [SerializeField] private AudioSource playbackSource;
 
     public event Action<EchoTraceDefinition, bool> Revealed;
+    public ActorAction EmbodiedAction => ActorAction.Inspect;
+    public float EmbodiedDuration => 1.15f;
 
     public string GetPrompt()
     {
