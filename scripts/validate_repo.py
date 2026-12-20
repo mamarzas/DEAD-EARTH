@@ -243,7 +243,7 @@ def main():
     require("public void Footfall(" in field_audio and "source.panStereo" in field_audio and
             'Load("SFX/Select")' in field_audio,
             "Footstep audio must be spatialized and retain a safe resource fallback.")
-    require("public void BlockUntil(" in weapon_controller,
+    require("public void BlockUntil(" in read_text("Assets/Scripts/Combat/WeaponController.cs"),
             "Weapon swaps must prevent an immediate accidental shot.")
 
     weapon_controller = read_text("Assets/Scripts/Combat/WeaponController.cs")
