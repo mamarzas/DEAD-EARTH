@@ -98,13 +98,21 @@ namespace DeadEarth.Story
             return true;
         }
 
+        public bool RecordCurrentMissionCompletion()
+        {
+            if (CurrentMission==null || !AreObjectivesComplete(CurrentMission) ||
+                AdventureSaveSystem.Instance==null) return false;
+            WeaponProgression.CompleteMission(CurrentMission.id, AdventureSaveSystem.Instance.Current);
+            AdventureSaveSystem.SaveCurrent();
+            return true;
+        }
+
         public bool AdvanceMission()
         {
             if (CurrentMission==null || !AreObjectivesComplete(CurrentMission)) return false;
             int index=Array.IndexOf(CampaignContent.Missions,CurrentMission);
             if (index<0) return false;
-            WeaponProgression.CompleteMission(CurrentMission.id, AdventureSaveSystem.Instance.Current);
-            AdventureSaveSystem.SaveCurrent();
+            RecordCurrentMissionCompletion();
             if (index+1>=CampaignContent.Missions.Length)
             {
                 string ending=ResolveEnding(); EndingResolved?.Invoke(ending); return true;
