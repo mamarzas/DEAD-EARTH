@@ -15,9 +15,10 @@ namespace DeadEarth.UI
         {
             if (GameFlowController.Instance) return;
             QualitySettings.vSyncCount = 0;
-            GameSettings.Load();
             var services = new GameObject("Offline services");
             services.AddComponent<AdventureSaveSystem>();
+            services.AddComponent<GameSettingsService>();
+            GameSettings.Load();
             services.AddComponent<GameFlowController>();
             services.AddComponent<CampaignDirector>();
             services.AddComponent<MobileInputService>().RoutedTouch = true;

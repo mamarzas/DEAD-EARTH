@@ -32,7 +32,7 @@ namespace DeadEarth.World
         public Line Get(string key) => Array.Find(lines,l=>l.id==key);
     }
 
-    public sealed class FieldAudio
+    public sealed class FieldAudio : IDisposable
     {
         readonly AudioSource music,weather,calls,effects;
         readonly Dictionary<string,AudioClip> cache=new Dictionary<string,AudioClip>();
@@ -49,13 +49,16 @@ namespace DeadEarth.World
             calls=root.AddComponent<AudioSource>(); effects=root.AddComponent<AudioSource>();
             music.loop=weather.loop=true;
             UpdateVolume();
+            if (GameSettingsService.Instance) GameSettingsService.Instance.Changed += HandleSettingsChanged;
         }
 
         public void UpdateVolume()
         {
             var cfg=GameSettings.Current;
-            music.volume=cfg.musicVolume*.65f;weather.volume=cfg.effectsVolume*.5f;
-            calls.volume=1;effects.volume=cfg.effectsVolume;
+            music.volume=cfg.musicVolume*.65f;
+            weather.volume=cfg.ambienceVolume*.5f;
+            calls.volume=cfg.dialogueVolume;
+            effects.volume=cfg.sfxVolume;
         }
         AudioClip Load(string path)
         {
@@ -76,6 +79,14 @@ namespace DeadEarth.World
             Cue=key;Caption=line.Text;VoiceEnd=Time.unscaledTime+line.seconds+.37f;
             calls.clip=Load("Voice/"+key); calls.Play();
         }
+        private void HandleSettingsChanged(GameSettingsData settings) => UpdateVolume();
+
+        public void Dispose()
+        {
+            if (GameSettingsService.Instance) GameSettingsService.Instance.Changed -= HandleSettingsChanged;
+            Stop();
+        }
+
         public void Stop(){calls.Stop();VoiceEnd=0;Caption=Cue="";}
     }
 }

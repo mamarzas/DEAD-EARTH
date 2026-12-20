@@ -29,6 +29,18 @@ namespace DeadEarth.Settings
         public bool tutorialHints = true;
         public bool vibrationEnabled = true;
         public GameDifficulty difficulty = GameDifficulty.Standard;
+        public string language = "en";
+
+        // Compatibility properties keep existing UI/gameplay call sites on the single settings owner.
+        public float effectsVolume { get => sfxVolume; set => sfxVolume = value; }
+        public bool subtitles { get => subtitlesEnabled; set => subtitlesEnabled = value; }
+        public bool leftHanded { get => leftHandedLayout; set => leftHandedLayout = value; }
+        public int qualityLevel
+        {
+            get => (int)graphicsPreset;
+            set => graphicsPreset = value <= 0 ? GraphicsPreset.Performance :
+                value == 1 ? GraphicsPreset.Balanced : GraphicsPreset.Quality;
+        }
     }
 
     /// <summary>Single offline settings owner with versioned JSON persistence and optional AudioMixer routing.</summary>
@@ -36,7 +48,7 @@ namespace DeadEarth.Settings
     [DisallowMultipleComponent]
     public sealed class GameSettingsService : MonoBehaviour
     {
-        private const int CurrentSchemaVersion = 2;
+        private const int CurrentSchemaVersion = 3;
         private const string FileName = "dead-earth-settings.json";
         private const string BackupSuffix = ".bak";
 
@@ -153,6 +165,13 @@ namespace DeadEarth.Settings
             Invoke(nameof(Save), 0.35f);
         }
 
+        public void SaveAndApply()
+        {
+            ApplyRuntimeSettings();
+            Save();
+            Changed?.Invoke(Current);
+        }
+
         public void Save()
         {
             CancelInvoke(nameof(Save));
@@ -200,6 +219,39 @@ namespace DeadEarth.Settings
                 return;
             }
             Current = new GameSettingsData();
+            MigrateLegacyPlayerPrefs();
+            Normalize(Current);
+            Save();
+        }
+
+        private void MigrateLegacyPlayerPrefs()
+        {
+            const string legacyKey = "dead_earth_settings_v1";
+            string json = PlayerPrefs.GetString(legacyKey, string.Empty);
+            if (string.IsNullOrWhiteSpace(json)) return;
+
+            try
+            {
+                LegacyGameSettingsData legacy = JsonUtility.FromJson<LegacyGameSettingsData>(json);
+                if (legacy == null) return;
+                Current.masterVolume = Mathf.Clamp01(legacy.masterVolume);
+                Current.musicVolume = Mathf.Clamp01(legacy.musicVolume);
+                Current.sfxVolume = Mathf.Clamp01(legacy.effectsVolume);
+                Current.lookSensitivity = Mathf.Clamp(legacy.lookSensitivity * 0.16f, 0.04f, 0.5f);
+                Current.invertLookY = legacy.invertLookY;
+                Current.leftHandedLayout = legacy.leftHanded;
+                Current.subtitlesEnabled = legacy.subtitles;
+                Current.reducedMotion = legacy.reducedMotion;
+                Current.graphicsPreset = legacy.qualityLevel <= 0 ? GraphicsPreset.Performance :
+                    legacy.qualityLevel == 1 ? GraphicsPreset.Balanced : GraphicsPreset.Quality;
+                Current.targetFrameRate = legacy.targetFrameRate == 30 ? 30 : 60;
+                Current.language = string.IsNullOrWhiteSpace(legacy.language) ? "en" : legacy.language.Trim();
+                Debug.Log("Migrated legacy DEAD-EARTH PlayerPrefs into versioned settings storage.");
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("Legacy settings migration failed; defaults were kept. " + exception.Message);
+            }
         }
 
         private bool TryLoad(string path)
@@ -229,6 +281,8 @@ namespace DeadEarth.Settings
                     loaded.vibrationEnabled = true;
                     loaded.difficulty = GameDifficulty.Standard;
                 }
+                if (loaded.schemaVersion < 3 && string.IsNullOrWhiteSpace(loaded.language))
+                    loaded.language = "en";
                 Normalize(loaded);
                 Current = loaded;
                 return true;
@@ -251,6 +305,8 @@ namespace DeadEarth.Settings
             if (d.targetFrameRate != 30 && d.targetFrameRate != 45 && d.targetFrameRate != 60) d.targetFrameRate = 60;
             if (!Enum.IsDefined(typeof(GraphicsPreset), d.graphicsPreset)) d.graphicsPreset = GraphicsPreset.Balanced;
             if (!Enum.IsDefined(typeof(GameDifficulty), d.difficulty)) d.difficulty = GameDifficulty.Standard;
+            if (string.IsNullOrWhiteSpace(d.language)) d.language = "en";
+            else d.language = d.language.Trim();
             d.schemaVersion = CurrentSchemaVersion;
         }
 

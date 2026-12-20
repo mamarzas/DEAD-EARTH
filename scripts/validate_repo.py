@@ -44,6 +44,14 @@ def main():
         if not condition:
             errors.append(message)
 
+    settings_facade = read_text("Assets/Scripts/Settings/GameSettings.cs")
+    settings_service = read_text("Assets/Scripts/Settings/GameSettingsService.cs")
+    require("GameSettingsService.Instance.Current" in settings_facade and
+            "MigrateLegacyPlayerPrefs" in settings_service and "SaveAndApply()" in settings_service,
+            "GameSettingsService must be the single settings owner with legacy migration.")
+    require("services.AddComponent<GameSettingsService>()" in read_text("Assets/Scripts/UI/FieldUI.cs"),
+            "GameSettingsService must be bootstrapped before gameplay/UI settings are read.")
+
     version_path = ROOT / "ProjectSettings/ProjectVersion.txt"
     manifest_path = ROOT / "Packages/manifest.json"
     require(version_path.is_file(), "Missing ProjectSettings/ProjectVersion.txt")

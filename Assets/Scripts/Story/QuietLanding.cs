@@ -141,6 +141,7 @@ namespace DeadEarth.Story
                 Director.DialogueRequested-=OnDialogue;
                 Director.MissionReadyToAdvance-=OnComplete;
             }
+            audioBus?.Dispose();
             island?.Dispose();
         }
 

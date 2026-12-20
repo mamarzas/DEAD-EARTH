@@ -41,9 +41,9 @@ public sealed class OrbitCamera : MonoBehaviour
 
     void ReadLook()
     {
-        LegacyGameSettingsData settings = GameSettings.Current;
+        GameSettingsData settings = GameSettings.Current;
         float configuredSensitivity = settings != null
-            ? sensitivity * Mathf.Clamp(settings.lookSensitivity, 0.2f, 1.5f)
+            ? sensitivity * Mathf.Clamp(settings.lookSensitivity / 0.16f, 0.25f, 3.125f)
             : sensitivity;
         float invertY = settings != null && settings.invertLookY ? 1f : -1f;
 
