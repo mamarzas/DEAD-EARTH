@@ -182,7 +182,7 @@ namespace DeadEarth.Story
                 ui.Pad(L("MOVE","حرکت"),moveX,h-306,255,229,hold=>{if(!hold)Controls.ReleaseMoveControl();},Controls.SetMove);
                 ui.Pad(L("SPRINT","دویدن"),moveX,h-386,135,70,Controls.SetSprint);
                 ui.Action(L("LOW","خم"),moveX+145,h-386,110,70,Controls.ToggleCrouch);
-                ui.Action(L("JUMP","پرش"),fireX,h-153,130,74,Controls.PressJump);
+                ui.Pad(L("JUMP","پرش"),fireX,h-153,130,74,Controls.SetJump);
                 if(Save.Current.hasLoadout)
                 {
                     ui.Pad(L("FIRE","شلیک"),fireX+141,h-304,131,139,Controls.SetFire);

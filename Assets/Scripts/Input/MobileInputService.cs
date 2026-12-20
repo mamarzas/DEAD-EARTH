@@ -22,6 +22,7 @@ namespace DeadEarth.Input
         public bool SprintHeld => uiSprintHeld || desktopSprintHeld;
         public bool InteractPressed { get; private set; }
         public bool JumpPressed { get; private set; }
+        public bool JumpHeld { get; private set; }
         public bool FireHeld => uiFireHeld || desktopFireHeld;
         public bool AimHeld => uiAimHeld || desktopAimHeld;
         public bool ReloadPressed { get; private set; }
@@ -73,7 +74,7 @@ namespace DeadEarth.Input
             desktopAimHeld = UnityEngine.Input.GetMouseButton(1);
 
             if (UnityEngine.Input.GetKeyDown(KeyCode.E)) PressInteract();
-            if (UnityEngine.Input.GetKeyDown(KeyCode.Space)) PressJump();
+            SetJump(UnityEngine.Input.GetKey(KeyCode.Space));
             if (UnityEngine.Input.GetKeyDown(KeyCode.R)) PressReload();
             if (UnityEngine.Input.GetKeyDown(KeyCode.C)) ToggleCrouch();
 
@@ -195,6 +196,17 @@ namespace DeadEarth.Input
         public void SetSprint(bool held) => uiSprintHeld = !InputSuspended && held;
         public void SetFire(bool held) => uiFireHeld = !InputSuspended && held;
         public void SetAim(bool held) => uiAimHeld = !InputSuspended && held;
+
+        public void SetJump(bool held)
+        {
+            if (InputSuspended)
+            {
+                JumpHeld = false;
+                return;
+            }
+            if (held && !JumpHeld) JumpPressed = true;
+            JumpHeld = held;
+        }
         public void ToggleCrouch() { if (!InputSuspended) Crouch = !Crouch; }
         public void PressInteract() { if (!InputSuspended) InteractPressed = true; }
         public void PressJump() { if (!InputSuspended) JumpPressed = true; }
@@ -237,6 +249,7 @@ namespace DeadEarth.Input
             uiSprintHeld = uiFireHeld = uiAimHeld = false;
             desktopSprintHeld = desktopFireHeld = desktopAimHeld = false;
             InteractPressed = JumpPressed = ReloadPressed = false;
+            JumpHeld = false;
             Crouch = false;
             moveFinger = lookFinger = -1;
             moveOrigin = Vector2.zero;
