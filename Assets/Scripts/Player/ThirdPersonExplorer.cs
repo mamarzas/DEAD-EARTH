@@ -127,7 +127,11 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
 
         bool wasGrounded = grounded;
         controller.Move((planarVelocity + Vector3.up * verticalSpeed) * Time.deltaTime);
-        if (!wasGrounded && controller.isGrounded) Landed?.Invoke();
+        if (!wasGrounded && controller.isGrounded)
+        {
+            Landed?.Invoke();
+            CombatNoiseBus.Emit(transform.position, verticalSpeed < -8f ? 13f : 8f, gameObject);
+        }
 
         if (controller.isGrounded && inputDirection.sqrMagnitude > 0.05f)
         {
