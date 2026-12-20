@@ -182,7 +182,8 @@ namespace DeadEarth.Characters
             NavMeshAgent agent = null,
             ThirdPersonExplorer movement = null,
             HealthComponent healthSource = null,
-            string identity = null)
+            string identity = null,
+            ActorSpecies speciesOverride = ActorSpecies.Auto)
         {
             if (health)
                 health.Damaged -= HandleDamage;
@@ -197,7 +198,9 @@ namespace DeadEarth.Characters
             if (health)
                 health.Damaged += HandleDamage;
 
-            ActorAnatomyRig resolvedAnatomy = ActorAnatomyRig.Build(visualRoot, animator, preferredSpecies,
+            ActorSpecies resolvedSpecies = speciesOverride == ActorSpecies.Auto
+                ? preferredSpecies : speciesOverride;
+            ActorAnatomyRig resolvedAnatomy = ActorAnatomyRig.Build(visualRoot, animator, resolvedSpecies,
                 string.IsNullOrEmpty(identity) ? visualRoot.name : identity);
 
             RestoreAllChannels();
