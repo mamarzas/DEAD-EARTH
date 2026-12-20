@@ -22,3 +22,16 @@ This pass is additive: it keeps the existing campaign, combat, stealth, save, in
 ## Validation boundary
 
 These are source changes committed through GitHub. The connected GitHub tools do not run the Unity Editor, bake NavMesh data, execute PlayMode tests, build IL2CPP, or install an APK on a physical Android device. Those gates remain required before calling this release-ready.
+
+
+## Follow-up — weapon reliability and indie workflow patterns
+
+- Weapon raycasts now filter the complete configured owner hierarchy (with an explicit owner override) rather than only the weapon object's subtree, reducing self-hits when the weapon is mounted under a player rig.
+- Aim spread is applied in camera-local space for more consistent aiming across camera orientations.
+- Impact feedback can use the existing `DeadEarth.Utilities.ObjectPool`; the original instantiate/destroy path remains as a fallback when no pool is assigned.
+- Reload audio is stopped when the weapon component is disabled.
+- Added `Documentation/INDIE_DEVELOPER_PATTERNS.md` summarizing practical patterns from small Unity projects: data-driven definitions, small systems, mobile-first feedback, pooling, vertical-slice validation, and honest feature status. No third-party code or assets were copied.
+
+### Validation boundary
+
+The updated source and documentation were committed and re-read through GitHub. The owner-root assignment and optional impact-pool wiring still need to be configured and exercised in the Unity Editor. Unity compilation, EditMode/PlayMode tests, Android IL2CPP build, and device profiling remain unrun.
