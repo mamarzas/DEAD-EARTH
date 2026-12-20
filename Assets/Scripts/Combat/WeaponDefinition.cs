@@ -14,6 +14,7 @@ namespace DeadEarth.Combat
         [SerializeField, TextArea(1, 3)] private string description = "";
         [SerializeField, TextArea(1, 3)] private string descriptionFa = "";
         [SerializeField] private WeaponSlot slot = WeaponSlot.Primary;
+        [SerializeField, Min(0)] private int progressionTier = 0;
         [SerializeField] private string unlockAfterMissionId = "";
         [SerializeField] private FireMode fireMode = FireMode.Automatic;
         [SerializeField, Min(1f)] private float damage = 24f;
@@ -41,6 +42,7 @@ namespace DeadEarth.Combat
         public string Description => description ?? string.Empty;
         public string DescriptionFa => string.IsNullOrWhiteSpace(descriptionFa) ? Description : descriptionFa;
         public WeaponSlot Slot => slot;
+        public int ProgressionTier => progressionTier;
         public string UnlockAfterMissionId => unlockAfterMissionId;
         public FireMode Mode => fireMode;
         public float Damage => damage;
@@ -62,6 +64,7 @@ namespace DeadEarth.Combat
         {
             roundsPerMinute = Mathf.Clamp(roundsPerMinute, 60f, 1200f);
             magazineSize = Mathf.Max(1, magazineSize);
+            progressionTier = Mathf.Max(0, progressionTier);
             reloadSeconds = Mathf.Max(0f, reloadSeconds);
             aimSpreadDegrees = Mathf.Min(aimSpreadDegrees, hipSpreadDegrees);
             maximumRecoil = Mathf.Max(recoilDegrees, maximumRecoil);
