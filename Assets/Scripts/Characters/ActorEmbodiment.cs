@@ -637,8 +637,8 @@ namespace DeadEarth.Characters
             float grip = Mathf.Max(interactWeight * 0.85f, carryWeight);
             if (grip <= 0.001f)
             {
-                foreach (KeyValuePair<Transform, PoseChannel> pair in fingerChannels)
-                    pair.Value.Apply(pair.Key, Vector3.zero, Vector3.zero);
+                foreach (KeyValuePair<Transform, FingerChannel> pair in fingerChannels)
+                    pair.Value.Pose.Apply(pair.Key, Vector3.zero, Vector3.zero);
                 return;
             }
 
