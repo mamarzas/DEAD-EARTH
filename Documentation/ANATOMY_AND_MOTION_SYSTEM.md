@@ -116,7 +116,9 @@ Blacktide patrols now communicate the AI state through posture:
 - **Engaged / visibly alert:** the existing **Alert** posture remains tied to actual target acquisition.
 - **In cover:** the existing low posture remains in charge.
 
-The world interaction system now has an optional `IActorEmbodimentCue` contract. Items can request **Pickup**, clues can request **Inspect**, and mission objects can request their own action and duration without hard-coding every prop type into the player controller. The contract also exposes a success flag: a full inventory or an invalid clue does not make the actor perform a false pickup/inspection gesture. Timed overrides sit above the actor's current locomotion state and return control to the normal state when their duration ends.
+The world interaction system now has an optional `IActorEmbodimentCue` contract. Items can request **Pickup**, clues can request **Inspect**, and mission objects can request their own action and duration without hard-coding every prop type into the player controller. The contract exposes both a success flag and an optional focus target: an actor only performs the cue after a successful interaction, then briefly turns its head/neck toward the actual object. A full inventory or invalid clue does not produce a false gesture. Focus is temporary and falls back to the actor's normal gaze target when the cue expires.
+
+`ActorEmbodiment.SetNarrativeTone(tension, confidence)` adds a second, persistent channel. It makes small changes to chest/spine posture, breathing, head drift, arm set and finger curl while leaving the active locomotion/action state intact. Chapter 01 drives this from mission pressure and saved squad trust. Blacktide awareness states also feed the channel, so a suspicious guard carries a different baseline from an idle patrol without changing the AI's detection rules.
 
 ### New reusable action vocabulary
 
@@ -129,16 +131,27 @@ The world interaction system now has an optional `IActorEmbodimentCue` contract.
 | Escort | a companion waiting, checking back, or keeping pace |
 | Reflect | a short beat after a revelation or difficult line |
 
-These are poses layered over the existing clips, not replacements for authored animation. Their angles are deliberately restrained and rig-dependent. They should be tuned after viewing the actual models at the shoulder-camera distance.
+These are poses layered over the existing clips, not replacements for authored animation. Their angles are deliberately restrained and rig-dependent. They should be tuned after viewing the actual models at the shoulder-camera distance. When an interaction supplies a focus transform, the head/neck can orient toward that source for the cue's lifetime; this is not eye tracking, IK or a guarantee of gaze contact on every rig.
+
+### Storytelling pass 2 — attention, trust and emotional continuity
+
+The second pass makes the body communicate not only the current verb, but also the character's continuing state:
+
+- **Attention has an address.** A successful pickup, Echo Trace or mission-object inspection passes the real object's transform into the cue. Ajax turns toward the clue instead of performing a generic look-down gesture. The transform is cached before story progression can swap the active objective, and the focus expires with the cue.
+- **Mood does not cancel motion.** Narrative tension and confidence are blended independently from the action state. A character can keep walking while carrying a cautious or reassured baseline; an interaction can still temporarily take priority.
+- **The chapter has an emotional gradient.** Chapter 01 raises the protagonist's underlying pressure from coast to forest to escape, with discovered evidence adding a small increment. Eldraski's saved trust score shifts his tension/confidence baseline as well as his existing escort spacing.
+- **Perception is visible before a full state change.** Blacktide suspicion, investigation, search and alert levels feed a restrained awareness tone in addition to the current Listen/Search/Alert body action. This remains presentation only; it does not extend detection range or change enemy decisions.
+
+The intent follows environmental-storytelling practice: let a character's gaze and movement help the player read a space, while leaving the player to infer meaning rather than adding another permanent marker. These micro-poses should remain subtle and optional at normal camera distance.
 
 ### Next narrative expansions
 
-1. **Environmental memory:** when an Echo Trace is replayed, let nearby characters briefly listen or look toward its physical source. The signal itself should remain ambiguous until the player archives evidence.
+1. **Environmental witness reactions:** let nearby characters react after the player archives a clue, using authored range/visibility gates so the reaction is not triggered through walls or across the whole level. This is not active yet.
 2. **Animal witness:** when a properly rigged dog is eventually imported, use the quadruped resolver for alert, listening, searching, retreating and reunion beats. Do not claim this is active in Chapter 01 until a real animal model and its bone map are validated.
 3. **Context-specific object handling:** define different cues for a folded map, radio handset, medkit, keycard and heavy container. The present contract is ready for these additions, but it does not yet provide contact-aware hand IK or object-specific grip fitting.
 
 ### Implemented versus planned
 
-**Implemented in this pass:** Listen / Inspect / Search / Signal / Escort / Reflect pose channels; mission-object and loot cues; Echo Trace cue; radio-caption listener response; Eldraski escort distance/idle posture driven by saved squad trust; Eldraski speaker gesture; Blacktide suspicious/investigating/search posture mapping; EditMode source tests for timed overrides and interaction cue types.
+**Implemented in this pass:** Listen / Inspect / Search / Signal / Escort / Reflect pose channels; successful mission-object, loot and Echo Trace cues; object-specific head/neck focus during inspection; smooth narrative tension/confidence independent of locomotion; chapter-pressure and saved-trust body tone; trust-dependent Eldraski spacing; Eldraski speaker gesture; Blacktide awareness tone and posture mapping; EditMode source tests for timed overrides, focus targets and distinct interaction cues.
 
-**Still planned:** trust-dependent companion distance, animated reactions in full-screen evidence UI, contact-aware hand IK, physical object attachment, authored face/eye animation, and actual imported dog/wolf content. These need their own gameplay data, animation assets and Unity-side validation.
+**Still planned:** nearby witness reactions after archived evidence, animated reactions inside the full-screen evidence UI, contact-aware hand IK, physical object attachment, authored face/eye animation, and actual imported dog/wolf content. These need their own gameplay data, animation assets and Unity-side validation.
