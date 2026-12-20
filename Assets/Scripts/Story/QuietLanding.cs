@@ -46,7 +46,7 @@ namespace DeadEarth.Story
         GameFlowController Flow => GameFlowController.Instance;
         MobileInputService Controls => MobileInputService.Instance;
         LandingData.Task Target => level.targets[Mathf.Min(index,level.targets.Length-1)];
-        EchoTraceDefinition Clip => index==3 ? coastal : perimeter;
+        EchoTraceDefinition Clip => Target.id == "shore.reach_relay" ? coastal : perimeter;
         float Range => Vector3.Distance(player.transform.position,Target.Location);
         public int ActiveIndex => index;
         public bool WorldReady => ready;
@@ -109,7 +109,8 @@ namespace DeadEarth.Story
             var ids=Director.CurrentMission.objectiveIds;
             index=Array.FindIndex(level.targets,v=>Array.IndexOf(ids,v.id)>=0 && !Director.IsObjectiveComplete(v.id));
             if (index<0)index=Array.FindLastIndex(level.targets,v=>Array.IndexOf(ids,v.id)>=0)+1;
-            for(int i=0;i<objects.Count;i++)objects[i].SetActive(i>=index||i==3||i==7);
+            for(int i=0;i<objects.Count;i++)
+                objects[i].SetActive(i>=index || level.targets[i].id=="shore.reach_relay" || level.targets[i].id=="forest.free_eldraski");
         }
         void OnDialogue(CampaignDialogueBeat beat) => calls.Enqueue(beat.id);
         void OnComplete(CampaignMission mission)
@@ -154,7 +155,7 @@ namespace DeadEarth.Story
             {
                 ui.Clear();
                 bool crash=key=="loop"||key=="mayday";
-                string art=index==7?"Station":index==12?"Egress":crash?"Mayday":key=="dlg.open.02"?"Shore":"Approach";
+                string art=Target.id=="forest.free_eldraski"?"Station":Target.id=="escape.extract"?"Egress":crash?"Mayday":key=="dlg.open.02"?"Shore":"Approach";
                 var picture=Resources.Load<Texture2D>("Art/"+art);
                 ui.Cover(picture);ui.Fill(0,0,ui.Width,44,Color.black);ui.Fill(0,ui.Height-81,ui.Width,81,Color.black);
                 ui.Action(L("SKIP","رد کردن"),ui.Width-183,61,148,59,SkipFilm);
@@ -233,7 +234,7 @@ namespace DeadEarth.Story
             player.Probe.Nearby=Range<=3.25f?this:null;
             Vector3 pos=player.transform.position;
             island.Show(pos.z);
-            if(index>=8)
+            if(Target.id=="forest.trace" || Target.id.StartsWith("escape.",StringComparison.Ordinal))
             {
                 Vector3 point=pos-player.transform.forward*1.8f-player.transform.right*1.2f;
                 var rig=scientist.GetComponent<Animation>();
@@ -247,17 +248,18 @@ namespace DeadEarth.Story
             for(int i=0;i<hostiles.Count;i++)
             {
                 var actor=hostiles[i];bool alive=actor.Health.IsAlive;
-                bool enabledNow=Time.time>=smokeUntil && index>=3 && (pos-actor.transform.position).sqrMagnitude<2500;
+                bool combatUnlocked=Target.id=="shore.reach_relay" || Target.id.StartsWith("forest.",StringComparison.Ordinal) || Target.id.StartsWith("escape.",StringComparison.Ordinal);
+                bool enabledNow=Time.time>=smokeUntil && combatUnlocked && (pos-actor.transform.position).sqrMagnitude<2500;
                 if(alive&&actor.Brain.enabled!=enabledNow)actor.Brain.enabled=enabledNow;
                 bool visible=alive&&enabledNow&&actor.Brain.Alerted;spotted|=visible;
                 warnings[i].enabled=visible;
                 if(visible)PlaceLabel(warnings[i],actor.transform.position+Vector3.up*2.12f);
             }
-            audioBus.Score(spotted?"Combat":Controls.Crouch?"Stealth":index>=9?"Escape":pos.z<62?"Shore":"Canopy",
+            audioBus.Score(spotted?"Combat":Controls.Crouch?"Stealth":Target.id.StartsWith("escape.",StringComparison.Ordinal)?"Escape":pos.z<62?"Shore":"Canopy",
                 pos.z>209&&pos.z<239?"Cave":pos.z<60?"Coast":"Jungle");
             alert.text=spotted?Format(L("CONTACT","شناسایی شدید")):"";
             if(Time.unscaledTime>=audioBus.VoiceEnd&&calls.Count>0){audioBus.Fx("Radio");audioBus.Say(calls.Dequeue());}
-            string tutorial=index==0?L("Move with stick or WASD. Drag to look. E: interact.","با دسته حرکت کنید و برای چرخش تصویر را بکشید."):"";
+            string tutorial=Target.id=="shore.radio"?L("Move with stick or WASD. Drag to look. E: interact.","با دسته حرکت کنید و برای چرخش تصویر را بکشید."):"";
             subtitle.text=Format(Time.unscaledTime<audioBus.VoiceEnd&&GameSettings.Current.subtitles?audioBus.Caption:tutorial);
             if(lastVoice!=audioBus.Cue)
             {
@@ -273,7 +275,7 @@ namespace DeadEarth.Story
             marker.text="< "+Mathf.CeilToInt(Range)+" m >";
             PlaceLabel(marker,Target.Location+Vector3.up*2.25f);
             action.gameObject.SetActive(Range<=3.25f);
-            if(index==3 && pos.z>39)Director.RequestDialogueBeat("dlg.contact.02");
+            if(Target.id=="shore.reach_relay" && pos.z>39)Director.RequestDialogueBeat("dlg.contact.02");
         }
 
         void PlaceLabel(Text label,Vector3 position)
@@ -289,41 +291,42 @@ namespace DeadEarth.Story
         public void Interact(GameObject actor)
         {
             if(page!=Page.Play||!player.Health.IsAlive||Range>3.25f||actor!=player.gameObject)return;
-            if(index==3 || index==8)
+            if(Target.id=="shore.reach_relay" || Target.id=="forest.trace")
             {
-                choice=index==3?"choice.medkit":"choice.eldraski";
+                bool coastalTrace=Target.id=="shore.reach_relay";
+                choice=coastalTrace?"choice.medkit":"choice.eldraski";
                 if(Save.HasDiscoveredTrace(Clip.TraceId))Ask();
-                else {frequency=index==3?24:73;Trace();}
+                else {frequency=coastalTrace?24:73;Trace();}
             }
-            else if(index==7)Film(new[]{"dlg.eldraski.01","dlg.eldraski.02","dlg.eldraski.03"},FinishTask);
+            else if(Target.id=="forest.free_eldraski")Film(new[]{"dlg.eldraski.01","dlg.eldraski.02","dlg.eldraski.03"},FinishTask);
             else FinishTask();
         }
         void FinishTask()
         {
-            int completed=index;
-            string objectiveId=Target.id;
+            string completedId=Target.id;
+            string objectiveId=completedId;
             if (Director.IsObjectiveComplete(objectiveId))return;
             player.Use();
-            if(index==1)player.Health.RestoreFull();
-            if(index==2)player.Collect();
-            if(index==6)player.Weapon.AddReserveAmmo(30);
-            if(index==9){smokeUntil=Time.time+15;audioBus.Fx("Smoke");}
+            if(completedId=="shore.medkit")player.Health.RestoreFull();
+            if(completedId=="shore.cache")player.Collect();
+            if(completedId=="forest.disruptor")player.Weapon.AddReserveAmmo(30);
+            if(completedId=="escape.smoke"){smokeUntil=Time.time+15;audioBus.Fx("Smoke");}
             player.Snapshot();Save.SetCheckpoint(player.transform,"Chapter01",objectiveId);
             if(!Director.CompleteObjective(objectiveId))return;
             audioBus.Fx("Checkpoint");
             if(Director.AreObjectivesComplete(Director.CurrentMission))return;
             Play();
-            switch(completed)
+            switch(completedId)
             {
-                case 0:Director.RequestDialogueBeat("dlg.shore.01");break;
-                case 1:calls.Enqueue("kit");break;
-                case 2:Director.RequestDialogueBeat("dlg.contact.01");break;
-                case 4:calls.Enqueue("forest");break;
-                case 5:calls.Enqueue("patrol");break;
-                case 6:calls.Enqueue("breach");break;
-                case 9:calls.Enqueue("early");break;
-                case 10:calls.Enqueue("locator");break;
-                case 11:calls.Enqueue("exit");break;
+                case "shore.radio":Director.RequestDialogueBeat("dlg.shore.01");break;
+                case "shore.medkit":calls.Enqueue("kit");break;
+                case "shore.cache":Director.RequestDialogueBeat("dlg.contact.01");break;
+                case "forest.map":calls.Enqueue("forest");break;
+                case "forest.patrol":calls.Enqueue("patrol");break;
+                case "forest.disruptor":calls.Enqueue("breach");break;
+                case "escape.smoke":calls.Enqueue("early");break;
+                case "escape.cave":calls.Enqueue("locator");break;
+                case "escape.scout":calls.Enqueue("exit");break;
             }
         }
         void Trace()
@@ -331,7 +334,7 @@ namespace DeadEarth.Story
             Begin(Page.Trace);audioBus.Fx("Scanner");audioBus.Score("Echo","Static");
             ui.Fill(0,0,ui.Width,ui.Height,Night);
             float x=ui.Width/2;
-            int aim=index==3?66:37;
+            int aim=Target.id=="shore.reach_relay"?66:37;
             ui.Label(L("ECHO TRACE   /   TUNE THE SIGNAL","پژواک   /   فرکانس را تنظیم کنید"),x-465,68,930,82,52,true);
             ui.Label("RX    /    "+(88+aim*.2f).ToString("0.0")+" MHz",x-266,158,532,50,32,true);
             var value=ui.Label("",x-260,353,520,75,45,true);
@@ -361,9 +364,9 @@ namespace DeadEarth.Story
         {
             Begin(Page.Evidence);audioBus.Fx("Found");audioBus.Say(Clip.TranscriptKey);
             ui.Fill(0,0,ui.Width,ui.Height,Night);
-            ui.Label(index==3?"04:17:06   /   COASTAL RELAY":"04:21:13   /   FOREST",98,96,1064,77,41);
+            ui.Label(Target.id=="shore.reach_relay"?"04:17:06   /   COASTAL RELAY":"04:21:13   /   FOREST",98,96,1064,77,41);
             ui.Label(audioBus.Caption,98,190,1037,164,37);
-            string log=index==3?L("The patrol was dispatched two minutes before impact. Our beacon was off.","دو دقیقه پیش از سقوط گشت اعزام شده بود. فرستنده خاموش بود."):
+            string log=Target.id=="shore.reach_relay"?L("The patrol was dispatched two minutes before impact. Our beacon was off.","دو دقیقه پیش از سقوط گشت اعزام شده بود. فرستنده خاموش بود."):
                 L("Our field log describes only a defensive grid. The river trail leads beyond the boundary.","دفتر عملیات از مرز دفاعی می‌گوید. مسیر رودخانه از مرز عبور می‌کند.");
             ui.Label(log,98,359,1037,109,32);
             ui.Action(L("REPLAY","پخش مجدد"),98,515,313,72,()=>audioBus.Say(Clip.TranscriptKey));
@@ -408,8 +411,8 @@ namespace DeadEarth.Story
             if(Director.CurrentMission.id=="01-03"){Flow.ReturnToMenu();return;}
             if(!Director.AdvanceMission())return;
             Play();
-            if(index==4)calls.Enqueue(player.HasKit?"leave":"rescue");
-            if(index==9)Director.RequestDialogueBeat("dlg.escape.01");
+            if(Target.id=="forest.map")calls.Enqueue(player.HasKit?"leave":"rescue");
+            if(Target.id=="escape.smoke")Director.RequestDialogueBeat("dlg.escape.01");
         }
         void Pause()
         {
@@ -434,6 +437,7 @@ namespace DeadEarth.Story
             foreach(var id in Director.CurrentMission.objectiveIds)
             {
                 var t=Array.Find(level.targets,p=>p.id==id);
+                if(t==null)continue;
                 ui.Label((Director.IsObjectiveComplete(id)?"+   ":"-   ")+L(t.en,t.fa),84,164+56*i++,664,50,30);
             }
             ui.Label(player.HasKit?L("Trauma kit: 1","کیت درمان: ۱"):L("No available kit","کیت آزاد نیست"),849,153,334,66);
