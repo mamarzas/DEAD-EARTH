@@ -7,7 +7,9 @@ MonoBehaviour:
   m_Name: K9
   weaponId: K9
   displayName: K9 Service Pistol
+  displayNameFa: تپانچه سازمانی K9
   description: Compact semi-automatic sidearm issued at the start of the operation.
+  descriptionFa: تپانچه نیمه‌خودکار سبک که از آغاز عملیات در اختیار بازیکن قرار می‌گیرد.
   slot: 1
   unlockAfterMissionId:
   fireMode: 0
