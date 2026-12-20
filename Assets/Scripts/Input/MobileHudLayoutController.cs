@@ -14,6 +14,7 @@ public sealed class MobileHudLayoutController : MonoBehaviour
     public void SetEditMode(bool value)
     {
         IsEditing = value;
+        if (!value && SelectedItem) SelectedItem.SetSelected(false);
         if (!value) SelectedItem = null;
 
         MobileHudLayoutItem[] items = GetComponentsInChildren<MobileHudLayoutItem>(true);
@@ -23,7 +24,10 @@ public sealed class MobileHudLayoutController : MonoBehaviour
 
     public void Select(MobileHudLayoutItem item)
     {
-        if (IsEditing && item) SelectedItem = item;
+        if (!IsEditing || !item) return;
+        if (SelectedItem && SelectedItem != item) SelectedItem.SetSelected(false);
+        SelectedItem = item;
+        SelectedItem.SetSelected(true);
     }
 
     public void AdjustSelectedScale(float delta)
@@ -36,6 +40,7 @@ public sealed class MobileHudLayoutController : MonoBehaviour
         MobileHudLayoutItem[] items = GetComponentsInChildren<MobileHudLayoutItem>(true);
         for (int i = 0; i < items.Length; i++)
             if (items[i]) items[i].ResetLayout();
+        if (SelectedItem) SelectedItem.SetSelected(false);
         SelectedItem = null;
     }
 }
