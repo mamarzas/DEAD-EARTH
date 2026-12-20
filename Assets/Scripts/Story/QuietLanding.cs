@@ -285,7 +285,11 @@ namespace DeadEarth.Story
             marker.text="< "+Mathf.CeilToInt(Range)+" m >";
             PlaceLabel(marker,Target.Location+Vector3.up*2.25f);
             action.gameObject.SetActive(Range<=3.25f);
-            if(Target.id=="shore.reach_relay" && pos.z>39)Director.RequestDialogueBeat("dlg.contact.02");
+            if(Target.id=="shore.reach_relay" && pos.z>39)
+            {
+                Director.RequestDialogueBeat("dlg.contact.02");
+                Director.RequestDialogueBeat("dlg.ajax.memory.01");
+            }
         }
 
         void PlaceLabel(Text label,Vector3 position)
@@ -308,7 +312,7 @@ namespace DeadEarth.Story
                 if(Save.HasDiscoveredTrace(Clip.TraceId))Ask();
                 else {frequency=coastalTrace?24:73;Trace();}
             }
-            else if(Target.id=="forest.free_eldraski")Film(new[]{"dlg.eldraski.01","dlg.eldraski.02","dlg.eldraski.03"},FinishTask);
+            else if(Target.id=="forest.free_eldraski")Film(new[]{"dlg.eldraski.01","dlg.eldraski.02","dlg.eldraski.03","dlg.cypher.doubt.01"},FinishTask);
             else FinishTask();
         }
         void FinishTask()
@@ -422,7 +426,11 @@ namespace DeadEarth.Story
             if(!Director.AdvanceMission())return;
             Play();
             if(Target.id=="forest.map")calls.Enqueue(player.HasKit?"leave":"rescue");
-            if(Target.id=="escape.smoke")Director.RequestDialogueBeat("dlg.escape.01");
+            if(Target.id=="escape.smoke")
+            {
+                Director.RequestDialogueBeat("dlg.escape.01");
+                Director.RequestDialogueBeat("dlg.shadow.warning.01");
+            }
         }
         void Pause()
         {

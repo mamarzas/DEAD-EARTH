@@ -368,6 +368,33 @@
    "en": "Then listen carefully. Someone sent those patrols before we went down.",
    "fa": "پس خوب گوش کن. قبل از سقوط ما کسی اون گشت‌ها رو فرستاده بود.",
    "seconds": 4.362
+  },
+  {
+   "id": "dlg.ajax.memory.01",
+   "mission": "01-01",
+   "speaker": "Ajax",
+   "name": "آژاکس",
+   "en": "There used to be lights along this coast. Fishing boats, windows, people waiting for dawn. Now every light out there is looking for us.",
+   "fa": "یه زمانی این ساحل پر از نور بود؛ قایق‌های ماهیگیری، پنجره‌های روشن، آدم‌هایی که منتظر طلوع بودن. حالا هر نوری که اون بیرونه دنبال ما می‌گرده.",
+   "seconds": 5.8
+  },
+  {
+   "id": "dlg.cypher.doubt.01",
+   "mission": "01-02",
+   "speaker": "Cypher",
+   "name": "سایفر",
+   "en": "I signed your extraction order. I did not sign an order to leave people behind. If command tells you otherwise, make it prove who is speaking.",
+   "fa": "من دستور خروج تو رو امضا کردم، نه دستور جا گذاشتن آدم‌ها رو. اگه فرماندهی چیز دیگه‌ای گفت، اول ثابت کن واقعاً کی پشت خطه.",
+   "seconds": 5.2
+  },
+  {
+   "id": "dlg.shadow.warning.01",
+   "mission": "01-03",
+   "speaker": "Shadow",
+   "name": "سایه",
+   "en": "If you hear my voice after the relay goes dark, don't follow it. I haven't been on this island since the breach.",
+   "fa": "اگه بعد از خاموش شدن رله صدای منو شنیدی، دنبالش نرو. از زمان نفوذ، من اصلاً توی این جزیره نبودم.",
+   "seconds": 4.7
   }
  ]
 }

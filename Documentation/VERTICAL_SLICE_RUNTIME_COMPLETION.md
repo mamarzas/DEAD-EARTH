@@ -55,7 +55,7 @@ This record describes source-level implementation in the canonical root Unity pr
 
 ## Current playable content boundary
 
-The authored catalog has 15 missions, but the root Unity project currently wires only Chapter01 missions 01-01, 01-02 and 01-03. Chapters02-05 still need playable scenes, world layouts, objectives, AI, story presentation, checkpoints and acceptance tests.
+The authored catalog has 15 missions, but the root Unity project currently wires only Chapter01 missions 01-01, 01-02 and 01-03. Chapter01 dialogue now adds a personal memory beat for Ajax, a moral boundary for Cypher and an audio-spoofing warning from Shadow to strengthen character motivation and foreshadow the signal manipulation plot. Chapters02-05 still need playable scenes, world layouts, objectives, AI, story presentation, checkpoints and acceptance tests.
 
 ## Verification
 

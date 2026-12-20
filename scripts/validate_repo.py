@@ -63,6 +63,17 @@ def main():
             "subtitle.fontSize=" in read_text("Assets/Scripts/Story/QuietLanding.cs"),
             "UI scale and subtitle-size accessibility options must affect rendered UI.")
 
+    comms = json.loads((ROOT / "Assets/Resources/Comms.json").read_text(encoding="utf-8"))
+    comms_ids = {line.get("id") for line in comms.get("lines", [])}
+    campaign_source = read_text("Assets/Scripts/Story/CampaignContent.cs")
+    for dialogue_id in ("dlg.ajax.memory.01", "dlg.cypher.doubt.01", "dlg.shadow.warning.01"):
+        require(dialogue_id in campaign_source and dialogue_id in comms_ids,
+                f"Chapter 01 narrative beat missing campaign/comms entry: {dialogue_id}")
+    quiet_landing = read_text("Assets/Scripts/Story/QuietLanding.cs")
+    require("dlg.ajax.memory.01" in quiet_landing and "dlg.cypher.doubt.01" in quiet_landing and
+            "dlg.shadow.warning.01" in quiet_landing,
+            "Chapter 01 narrative beats must be triggered by stable gameplay events.")
+
     field_shader = read_text("Assets/Resources/Field.shader")
     require('Name "ShadowCaster"' in field_shader and 'Name "DepthOnly"' in field_shader,
             "Field shader must provide explicit URP shadow-caster and depth-only passes.")
