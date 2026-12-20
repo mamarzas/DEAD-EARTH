@@ -98,13 +98,23 @@ namespace DeadEarth.UI
 
         public RawImage ImageAt(Texture image,float x,float y,float w,float h)
         {
-            var r=RectAt(image.name,x,y,w,h).gameObject.AddComponent<RawImage>();
+            var r=RectAt(image ? image.name : "Image",x,y,w,h).gameObject.AddComponent<RawImage>();
             r.texture=image; r.raycastTarget=false;
             return r;
         }
 
         public void Cover(Texture image)
         {
+            if (!image)
+            {
+                Fill(0, 0, Width, Height, new Color(.018f, .035f, .055f, 1f));
+                Fill(0, Height - 5, Width, 5, Ember);
+                Label(L("NO SIGNAL  /  FIELD DISPLAY UNAVAILABLE",
+                    "بدون سیگنال  /  تصویر محیط در دسترس نیست"), 54, Height * .72f,
+                    Width - 108, 72, 26, true);
+                return;
+            }
+
             var r=ImageAt(image,0,0,Width,Height);
             float scale=(Width/Height)/((float)image.width/image.height);
             r.uvRect=scale>1 ? new Rect(0,1-1/scale,1,1/scale) : new Rect((1-scale)*.6f,0,scale,1);
@@ -145,6 +155,7 @@ namespace DeadEarth.UI
             if (!string.IsNullOrEmpty(title)) Label(title,3,0,w-6,h,23,true,image.transform);
             var pad=image.gameObject.AddComponent<FieldPad>();
             pad.Press=press; pad.Move=drag;
+            pad.VisualFeedback = !clear && !string.IsNullOrEmpty(title);
             return pad;
         }
 

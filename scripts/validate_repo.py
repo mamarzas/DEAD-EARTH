@@ -164,6 +164,10 @@ def main():
     for marker in ("airAcceleration", "jumpReleaseGravityMultiplier", "maximumFallSpeed"):
         require(marker in movement_source, f"Movement feel contract missing: {marker}")
 
+    require("SetVisualState" in read_text("Assets/Scripts/UI/FieldPad.cs") and
+            "FIELD DISPLAY UNAVAILABLE" in read_text("Assets/Scripts/UI/FieldUI.cs"),
+            "Touch controls need pressed-state feedback and missing art must fail gracefully.")
+
     require("BindVisuals(" in read_text("Assets/Scripts/Characters/FieldActor.cs") and
             "FindMuzzle(" in read_text("Assets/Scripts/Combat/WeaponController.cs"),
             "Player weapon visuals must bind a muzzle and recoil pivot at equip time.")
