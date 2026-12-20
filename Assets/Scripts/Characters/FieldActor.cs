@@ -3,6 +3,7 @@ using UnityEngine.AI;
 using DeadEarth.Combat;
 using DeadEarth.Input;
 using DeadEarth.World;
+using DeadEarth.Progression;
 using System;
 
 namespace DeadEarth.Characters
@@ -29,17 +30,21 @@ namespace DeadEarth.Characters
         Transform mount;
         FieldAudio bus;
         Camera view;
+        FieldModels modelLibrary;
+        WeaponDefinition primaryWeapon;
         LineRenderer tracer;
         float tracerOff;
         AdventureSaveData save => AdventureSaveSystem.Instance.Current;
 
-        void Rig(FieldModels models, FieldAudio sound)
+        void Rig(FieldModels models, FieldAudio sound, WeaponDefinition playerPrimary = null)
         {
             bus=sound;
+            modelLibrary=models;
+            primaryWeapon=playerPrimary;
             string source=Settings.GameSettings.Current.qualityLevel==0?modelName+"Mobile":modelName;
             rig=models.Spawn(source,transform).GetComponent<Animation>();
             mount=rig.transform.Find("Hips/Spine/Arms/Mount");
-            ar=models.Spawn("AR4",mount);
+            ar=models.Spawn(playerPrimary ? playerPrimary.Id : rifle.Id,mount);
             Health=gameObject.AddComponent<HealthComponent>();
             Health.Damaged+=(_,__,___)=>{hitUntil=Time.time+.22f;bus.Fx(body?"Hurt":"Impact");};
             tracer=gameObject.AddComponent<LineRenderer>();
@@ -56,9 +61,10 @@ namespace DeadEarth.Characters
         public void Player(FieldModels models,FieldAudio sound,Camera camera)
         {
             view=camera;gameObject.tag="Player";gameObject.layer=8;
-            Rig(models,sound);
+            primaryWeapon=WeaponProgression.GetSelectedPrimary(save,rifle);
+            Rig(models,sound,primaryWeapon);
             ar.SetActive(false);
-            handgun=models.Spawn("K9",mount);handgun.SetActive(false);
+            handgun=models.Spawn(sidearm.Id,mount);handgun.SetActive(false);
             body=gameObject.AddComponent<CharacterController>();body.radius=.32f;body.height=1.87f;body.center=Vector3.up*.94f;
             movement=gameObject.AddComponent<ThirdPersonExplorer>();movement.SetCamera(camera.transform);
             movement.Stepped+=()=>{
@@ -76,7 +82,7 @@ namespace DeadEarth.Characters
             gameObject.AddComponent<PlayerCheckpointController>();
             if(save.hasLoadout)
             {
-                Equip(save.rifleEquipped);
+                Equip(save.rifleEquipped && primaryWeapon != null);
                 if(save.vitality>0 && save.vitality<Health.MaximumHealth)
                     Health.ApplyDamage(new DamageInfo(Health.MaximumHealth-save.vitality,Vector3.zero,Vector3.zero,null));
             }
@@ -86,16 +92,75 @@ namespace DeadEarth.Characters
         {
             if(save.hasLoadout)return;
             save.hasLoadout=true;
-            save.rifleClip=rifle.MagazineSize;save.rifleReserve=120;
             save.pistolClip=sidearm.MagazineSize;save.pistolReserve=48;
-            Equip(true);
+
+            // The first cache supplies the sidearm. Primary ammunition is granted only
+            // when a campaign reward has actually unlocked a primary weapon.
+            if(primaryWeapon != null)
+            {
+                save.rifleClip=primaryWeapon.MagazineSize;
+                save.rifleReserve=120;
+                Equip(true);
+            }
+            else
+            {
+                save.rifleClip=save.rifleReserve=0;
+                Equip(false);
+            }
+            AdventureSaveSystem.SaveCurrent();
         }
 
-        public void Switch(){if (save.hasLoadout&&Health.IsAlive&&Time.time>=swapUntil) {Snapshot();Equip(!save.rifleEquipped);swapUntil=Time.time+.38f;Weapon.BlockUntil(swapUntil);bus.Fx("Equip");}}
+        public void Switch()
+        {
+            if (!save.hasLoadout || !Health.IsAlive || Time.time < swapUntil) return;
+            bool nextPrimary = !save.rifleEquipped;
+            if (nextPrimary)
+            {
+                RefreshUnlockedWeapons();
+                if (primaryWeapon == null) return;
+            }
+            Snapshot();
+            Equip(nextPrimary);
+            swapUntil=Time.time+.38f;
+            Weapon.BlockUntil(swapUntil);
+            bus.Fx("Equip");
+        }
+
+        /// <summary>Refreshes the active primary after a mission reward or armory selection.</summary>
+        public void RefreshUnlockedWeapons()
+        {
+            WeaponDefinition selected = WeaponProgression.GetSelectedPrimary(save,rifle);
+            if (selected != primaryWeapon)
+            {
+                if (ar && ar.name != selected?.Id) modelLibrary.Despawn(ar);
+                primaryWeapon = selected;
+                if (selected != null && (!ar || ar.name != selected.Id))
+                    ar = modelLibrary.Spawn(selected.Id,mount);
+                if (ar) ar.SetActive(false);
+            }
+
+            // A newly unlocked rifle is issued with one magazine and field reserve ammo.
+            // Existing ammunition is preserved when the player simply changes selection.
+            if (save.hasLoadout && primaryWeapon != null && !save.rifleEquipped)
+            {
+                if (save.rifleClip <= 0 && save.rifleReserve <= 0)
+                {
+                    save.rifleClip=primaryWeapon.MagazineSize;
+                    save.rifleReserve=120;
+                }
+                Equip(true);
+                AdventureSaveSystem.SaveCurrent();
+            }
+        }
+
         void Equip(bool primary)
         {
-            save.rifleEquipped=primary;ar.SetActive(primary);handgun.SetActive(!primary);
-            if(primary)Weapon.Equip(rifle,view,save.rifleClip,save.rifleReserve);
+            primary = primary && primaryWeapon != null &&
+                WeaponProgression.IsUnlocked(primaryWeapon,save);
+            save.rifleEquipped=primary;
+            if (ar) ar.SetActive(primary);
+            if (handgun) handgun.SetActive(!primary);
+            if(primary)Weapon.Equip(primaryWeapon,view,save.rifleClip,save.rifleReserve);
             else Weapon.Equip(sidearm,view,save.pistolClip,save.pistolReserve);
             Weapon.BindVisuals(primary ? ar.transform : handgun.transform, tracer);
         }
