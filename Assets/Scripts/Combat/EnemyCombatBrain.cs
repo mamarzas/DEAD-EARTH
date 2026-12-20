@@ -67,6 +67,7 @@ namespace DeadEarth.Combat
             PerceptionNoiseBus.Emitted += OnNoiseHeard;
             CombatNoiseBus.NoiseEmitted += OnCombatNoiseHeard;
             if (GameSettingsService.Instance) GameSettingsService.Instance.Changed += OnSettingsChanged;
+            if (difficultyConfigured) ApplyDifficulty();
         }
 
         private void Awake()
