@@ -61,11 +61,8 @@ namespace DeadEarth.Story
         LandingData.Task Target => level.targets[Mathf.Min(index,level.targets.Length-1)];
         EchoTraceDefinition Clip => Target.id == "shore.reach_relay" ? coastal : perimeter;
         float Range => Vector3.Distance(player.transform.position,Target.Location);
-        public ActorAction EmbodiedAction =>
-            Target.id == "shore.reach_relay" || Target.id == "forest.trace"
-                ? ActorAction.Inspect
-                : Target.id == "forest.free_eldraski" ? ActorAction.Listen : ActorAction.Interact;
-        public float EmbodiedDuration => 1.1f;
+        public ActorAction EmbodiedAction { get; private set; } = ActorAction.Interact;
+        public float EmbodiedDuration { get; private set; } = 1.1f;
 
         public int ActiveIndex => index;
         public bool WorldReady => ready;
@@ -551,14 +548,24 @@ namespace DeadEarth.Story
         public void Interact(GameObject actor)
         {
             if(page!=Page.Play||!player.Health.IsAlive||Range>3.25f||actor!=player.gameObject)return;
-            if(Target.id=="shore.reach_relay" || Target.id=="forest.trace")
+
+            // Cache the cue before the objective can advance and change Target.
+            string interactedObjectiveId = Target.id;
+            EmbodiedAction = interactedObjectiveId == "shore.reach_relay" ||
+                interactedObjectiveId == "forest.trace" ? ActorAction.Inspect :
+                interactedObjectiveId == "forest.free_eldraski" ? ActorAction.Listen :
+                ActorAction.Interact;
+            EmbodiedDuration = interactedObjectiveId == "shore.reach_relay" ||
+                interactedObjectiveId == "forest.trace" ? 1.35f : 0.85f;
+
+            if(interactedObjectiveId=="shore.reach_relay" || interactedObjectiveId=="forest.trace")
             {
-                bool coastalTrace=Target.id=="shore.reach_relay";
+                bool coastalTrace=interactedObjectiveId=="shore.reach_relay";
                 choice=coastalTrace?"choice.medkit":"choice.eldraski";
                 if(Save.HasDiscoveredTrace(Clip.TraceId))Ask();
                 else {frequency=coastalTrace?24:73;Trace();}
             }
-            else if(Target.id=="forest.free_eldraski")Film(new[]{"dlg.eldraski.01","dlg.eldraski.02","dlg.eldraski.03","dlg.cypher.doubt.01"},FinishTask);
+            else if(interactedObjectiveId=="forest.free_eldraski")Film(new[]{"dlg.eldraski.01","dlg.eldraski.02","dlg.eldraski.03","dlg.cypher.doubt.01"},FinishTask);
             else FinishTask();
         }
         void FinishTask()
