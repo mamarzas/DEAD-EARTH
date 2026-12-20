@@ -68,7 +68,7 @@ This is the game's signature mechanic: exploration, narrative, navigation and ta
 - Keep URP and device-scaled quality tiers. Test baked lighting and conservative real-time effects first. Newer rendering/texture technologies are options to profile, not automatic wins on every Android GPU.
 - Use pooling for frequent transient objects (impacts, shell casings, audio one-shots, UI toasts) after measuring allocation pressure.
 - Use Addressables only when the content scale justifies the dependency and loading complexity; async scene loading is still needed for transitions.
-- Keep AI decision logic separate from animation and navigation. Add sound investigation and tactical cover only after the current state machine is covered by tests.
+- Keep AI decision logic separate from animation and navigation. The Chapter 01 BLACKTIDE review branch adds sound investigation, utility-scored cover/flank and patrol-group radio memory; validate transitions, fairness and performance in Unity before extending to suppression or grenade tactics.
 - Make all saveable systems expose versioned plain-data snapshots. Scene objects should not serialize Unity object references into JSON.
 
 ## Delivery sequence — quality before breadth

@@ -6,6 +6,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 953a736141dc5342a0e807ccd4954160, type: 3}
   m_Name: AR4
   weaponId: AR4
+  displayName: AR-4 Field Rifle
+  displayNameFa: تفنگ تهاجمی AR-4
+  description: Standard issue automatic rifle for medium-range engagements.
+  descriptionFa: تفنگ تهاجمی خودکار برای درگیری‌های میان‌برد؛ پاداش مأموریت نخست.
+  slot: 0
+  progressionTier: 1
+  unlockAfterMissionId: 01-01
   fireMode: 1
   damage: 28
   roundsPerMinute: 540

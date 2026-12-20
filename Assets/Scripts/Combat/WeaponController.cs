@@ -146,7 +146,9 @@ namespace DeadEarth.Combat
                     fallback.SetParent(weaponRoot, false);
                 }
 
-                float forwardOffset = weapon && weapon.Id == "K9" ? 0.34f : 0.62f;
+                float forwardOffset = weapon && weapon.MuzzleForwardOffset > 0f
+                    ? weapon.MuzzleForwardOffset
+                    : weapon && weapon.Id == "K9" ? 0.34f : 0.62f;
                 fallback.localPosition = new Vector3(0f, 0f, forwardOffset);
                 fallback.localRotation = Quaternion.identity;
                 muzzle = fallback;
@@ -208,11 +210,21 @@ namespace DeadEarth.Combat
             if (TryGetNonOwnerHit(origin, direction, out RaycastHit hit))
             {
                 endPoint = hit.point;
-                IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
-                if (damageable != null && damageable.IsAlive)
+                DamageInfo incoming = new DamageInfo(weapon.Damage, hit.point, direction, gameObject);
+                EnemyHitZone hitZone = hit.collider.GetComponentInParent<EnemyHitZone>();
+                if (hitZone)
                 {
-                    damageable.ApplyDamage(new DamageInfo(weapon.Damage, hit.point, direction, gameObject));
+                    hitZone.ApplyDamage(incoming);
                     MobileInputService.Instance?.HapticPulse();
+                }
+                else
+                {
+                    IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
+                    if (damageable != null && damageable.IsAlive)
+                    {
+                        damageable.ApplyDamage(incoming);
+                        MobileInputService.Instance?.HapticPulse();
+                    }
                 }
                 HitConfirmed?.Invoke(hit);
                 SpawnImpact(hit);
@@ -225,7 +237,7 @@ namespace DeadEarth.Combat
             ApplyRecoil();
             currentSpreadBloom = Mathf.Min(weapon.MaximumSpreadBloom,
                 currentSpreadBloom + weapon.SpreadBloomPerShot);
-            PerceptionNoiseBus.Emit(muzzle ? muzzle.position : transform.position, weapon.NoiseRadius, transform);
+            PerceptionNoiseBus.Emit(muzzle ? muzzle.position : transform.position, weapon.AudibleNoiseRadius, transform);
             Fired?.Invoke();
             PublishAmmo();
         }

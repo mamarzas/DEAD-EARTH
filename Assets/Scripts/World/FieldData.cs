@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using DeadEarth.Characters;
 using DeadEarth.Settings;
 
 namespace DeadEarth.World
@@ -41,7 +42,11 @@ namespace DeadEarth.World
         readonly RadioBook book;
         public string Caption { get; private set; }
         public string Cue { get; private set; }
-        public string Speaker => book.Get(Cue)?.speaker.Replace("Dr. ","").Replace("General ","").Replace("Pilot","Airman");
+        private string speakerOverride, portraitOverride;
+        private int calloutSerial;
+        public string Speaker => !string.IsNullOrEmpty(speakerOverride) ? speakerOverride :
+            book.Get(Cue)?.speaker.Replace("Dr. ","").Replace("General ","").Replace("Pilot","Airman");
+        public string PortraitResource => !string.IsNullOrEmpty(portraitOverride) ? portraitOverride : Speaker;
         public float VoiceEnd { get; private set; }
 
         public FieldAudio(GameObject root, TextAsset collection)
@@ -92,9 +97,23 @@ namespace DeadEarth.World
         {
             var line=book.Get(key);
             if (line==null) return;
+            speakerOverride = portraitOverride = null;
             Cue=key;Caption=line.Text;VoiceEnd=Time.unscaledTime+line.seconds+.37f;
             calls.clip=Load("Voice/"+key); calls.Play();
         }
+        public void SayCallout(EnemyCallout callout)
+        {
+            bool persian = GameSettings.Current.language == "fa";
+            string text = persian ? callout.TextFa : callout.TextEn;
+            if (string.IsNullOrWhiteSpace(text)) return;
+            Cue = "enemy." + callout.ProfileId + "." + callout.Kind + "." + calloutSerial++;
+            speakerOverride = persian ? callout.SpeakerFa : callout.SpeakerEn;
+            portraitOverride = callout.PortraitResource;
+            Caption = speakerOverride + ": " + text;
+            VoiceEnd = Time.unscaledTime + callout.Duration;
+            calls.Stop();
+        }
+
         private void HandleSettingsChanged(GameSettingsData settings) => UpdateVolume();
 
         public void Dispose()
@@ -103,6 +122,6 @@ namespace DeadEarth.World
             Stop();
         }
 
-        public void Stop(){calls.Stop();foreach(var source in movement)source.Stop();VoiceEnd=0;Caption=Cue="";}
+        public void Stop(){calls.Stop();foreach(var source in movement)source.Stop();VoiceEnd=0;Caption=Cue="";speakerOverride=portraitOverride=null;}
     }
 }

@@ -71,14 +71,22 @@ namespace DeadEarth.World
 
             if (!templates.TryGetValue(name, out var prefab))
             {
-                TextAsset source = Resources.Load<TextAsset>("Models/" + name);
-                if (source)
+                // Imported weapon GLBs are converted to native Unity prefabs by glTFast's
+                // Editor ScriptedImporter. Keep these out of the legacy custom .bytes reader.
+                prefab = Resources.Load<GameObject>("Models/Imported/Weapons/" + name);
+
+                // Preserve the original lightweight .bytes pipeline for all existing world assets.
+                if (!prefab)
                 {
-                    try { prefab = Read(source.bytes); }
-                    catch (System.Exception exception)
+                    TextAsset source = Resources.Load<TextAsset>("Models/" + name);
+                    if (source)
                     {
-                        Debug.LogWarning("Model payload '" + name +
-                            "' could not be decoded; using a safe procedural stand-in. " + exception.Message);
+                        try { prefab = Read(source.bytes); }
+                        catch (System.Exception exception)
+                        {
+                            Debug.LogWarning("Model payload '" + name +
+                                "' could not be decoded; using a safe procedural stand-in. " + exception.Message);
+                        }
                     }
                 }
 

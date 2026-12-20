@@ -39,6 +39,7 @@ namespace DeadEarth.UI
         Rect safe;
         public float Width { get; private set; }
         public float Height { get; private set; }
+        public Transform Root => root;
         public static bool Fa => GameSettings.Current.language == "fa";
         public static string L(string en, string fa) => Fa ? fa : en;
 

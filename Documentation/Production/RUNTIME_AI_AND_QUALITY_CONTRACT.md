@@ -1,6 +1,6 @@
 # DEAD-EARTH — Runtime, Enemy AI & Quality Implementation Contract
 
-Status: technical direction; implementation must follow source audit  
+Status: target contract; Chapter 01 implementation is in review branch and remains pending Unity runtime validation  
 Unity: 6000.7.1f1; Android; URP; offline single-player  
 Important: this document defines target contracts. It does not claim that scenes, packages, assets or runtime systems have been implemented.
 

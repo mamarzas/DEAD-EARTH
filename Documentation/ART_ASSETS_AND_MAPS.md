@@ -1,0 +1,104 @@
+# CC0 Art Assets and Map Expansion
+
+## Asset source and licensing
+
+The imported models in this change come from the public GitHub collection [Touhid-HZ/shooter-asset-library](https://github.com/Touhid-HZ/shooter-asset-library). Its asset manifest identifies the selected Kenney and Quaternius packs as **CC0 1.0**. The source repository states that its repackaged model files and preview images are CC0; its repository tooling and documentation are MIT-licensed. The model files in this project are copied unchanged.
+
+Original pack creators are credited even though CC0 does not require attribution:
+- Kenney — https://kenney.nl/
+- Quaternius — https://quaternius.com/
+
+License reference: https://creativecommons.org/publicdomain/zero/1.0/
+
+Do not add ripped maps, extracted models, logos, or textures from commercial games. Use these licensed modular assets to build original environments.
+
+## Added weapons
+
+Eight low-poly weapon models are included under `Assets/Resources/Models/Imported/Weapons`:
+
+| Model key | Intended role |
+| --- | --- |
+| `q-guns50-assaultrifle-1` | Main assault rifle |
+| `q-guns50-assaultrifle2-1` | Alternate assault rifle |
+| `q-guns50-submachinegun-1` | Close-range automatic weapon |
+| `q-guns50-shotgun-1` | Shotgun |
+| `q-guns50-sniperrifle-1` | Precision rifle |
+| `q-guns50-pistol-1` | Sidearm |
+| `q-guns50-revolver-1` | Heavy sidearm |
+| `q-guns50-shotgun-sawedoff` | Compact shotgun |
+
+The GLBs are imported as native Unity GameObject assets by glTFast. `FieldModels.Spawn(modelKey)` now checks this imported-prefab folder before using the existing custom `.bytes` pipeline. Existing AR4/K9 behavior and procedural fallbacks remain unchanged. WeaponDefinition now exposes optional visual-model, local-position, local-rotation, local-scale, and muzzle-offset fields. The new weapon visuals are **not assigned to the live loadout yet**: their hand pose, forward axis, scale, and muzzle position still need to be checked in the Unity Editor before replacing the current calibrated models. Empty visual-model fields retain the existing AR4/K9 visuals.
+
+## Added environment kit
+
+Environment models are stored outside `Resources` so unreferenced map art is not automatically pulled into the Android player build. They are ready to inspect and place in Unity scenes:
+
+- **Industrial:** two industrial building modules, chimney, tank detail, factory catwalk, stairs, and large factory box.
+- **Roads:** road segment, road segment with barrier, intersection with barriers, and construction barrier.
+- **Cover:** barricaded doorway and barricaded window.
+- **Vehicles:** delivery van and ambulance.
+
+The chosen kit is deliberately modular and comparatively light. A much larger Downtown City building model was reviewed but excluded from this first mobile-oriented import because its single GLB is about 6.1 MB and contains roughly 18k triangles plus many textures.
+
+## Unity import path
+
+- Unity Editor: `6000.7.1f1` (the version recorded by the project).
+- Render pipeline: URP `17.7.0`.
+- Importer: `com.unity.cloud.gltfast` pinned to `6.21.0`.
+- Weapon resources resolve through `Resources.Load<GameObject>("Models/Imported/Weapons/" + modelKey)`.
+- Environment models remain normal project assets under `Assets/GameArt/CC0ShooterLibrary/Environment`; they are not loaded through `Resources`.
+
+glTFast uses Unity's Editor ScriptedImporter to turn `.glb`/ `.gltf` files into native Unity assets. The package is pinned in `Packages/manifest.json`; Unity will generate/update `Packages/packages-lock.json` when the project is opened. Do not hand-author that lock file.
+
+## Original map direction: Chapter 02 — Quarantine Docks
+
+This is a **design/blockout brief**, not a completed or playable scene. Chapter 01 (Red Bay) and its mission data are intentionally left untouched.
+
+Target footprint: approximately **220 m × 180 m**, split into streamed sectors using the project's existing 24 m sector approach.
+
+```text
+                         NORTH — RIVERSIDE EXTRACTION
+                  [Flood channel]       [Extraction beacon]
+                         |                       |
+             [Raised catwalk] ---- [Tank / chimney yard]
+                    |                         |
+        [Covered service lane] --- [Warehouse / processing]
+                    |                         |
+         [Barricaded alley]  --- [Cargo and vehicle yard]
+                    |                         |
+              [Checkpoint / insertion road]
+                         SOUTH
+```
+
+### Play spaces and routes
+
+1. **South checkpoint:** insertion point, road barriers, a damaged delivery vehicle, first patrol and a readable route into the yard.
+2. **Cargo yard:** stacked cover, a wide exposed road, a narrow service lane, and alternate lines of sight. It should support stealth or a direct firefight.
+3. **Processing block:** industrial buildings, tanks and chimney silhouettes. Place the main objective here (restore power or disable a signal jammer).
+4. **Elevated service route:** catwalk and stairs create a risky high-ground flank. Add railings, collision, and a fall-safe route before this becomes navigable gameplay.
+5. **Riverside extraction:** a constrained final approach with cover on both banks and an exposed signal point.
+
+Three viable approaches should connect the zones: the fast exposed road, a slower covered alley, and the elevated catwalk flank. Enemies should own overlapping but imperfect sight lines rather than seeing the entire map from spawn. Add explicit cover points, patrol anchors, occlusion, and NavMesh connectivity during the playable-scene pass.
+
+
+## Chapter 02 visual blockout generator
+
+An Editor-only generator is included at `Assets/Editor/QuarantineDocksBlockoutBuilder.cs`. After the project has resolved glTFast and finished importing the GLB files, run:
+
+`DEAD-EARTH → Maps → Generate Chapter 02 - Quarantine Docks Blockout`
+
+It creates `Assets/Scenes/Chapter02_QuarantineDocks_Blockout.unity` as a separate visual scene with an insertion checkpoint, cargo cover lanes, two processing buildings, tanks/chimney silhouettes, an elevated catwalk route, vehicles, and objective/extraction markers. It asks before replacing an existing blockout scene.
+
+The generator does not alter Chapter 01, the campaign database, mission progression, or Android Build Settings. The generated scene is a **visual blockout only**: it does not yet include a playable character, enemy patrol logic, interaction objectives, baked NavMesh, complete building interiors, or cover-query metadata. Those systems must be implemented and play-tested before this can become a playable chapter.
+
+## Mobile production checks still required
+
+The repository has not been opened in a local Unity Editor in this integration session. Therefore model import warnings, material appearance, weapon orientation, collisions, NavMesh baking, Android memory, and frame-time performance are **not yet verified**. On the first Unity open:
+
+1. Let Package Manager resolve glTFast and let the Editor finish importing the GLBs.
+2. Inspect every imported weapon from the player's shoulder camera; tune scale, rotation, grip position, and muzzle transform before wiring it to a WeaponDefinition.
+3. Inspect URP materials and shader variants. glTFast documents shader-variant preloading as a required build consideration for materials used in player builds.
+4. Add LODs or simplify oversized meshes, compress textures, add explicit colliders only where needed, then bake and test NavMesh.
+5. Build and profile on a representative Android device before enabling the environment kit in a shipped scene.
+
+No existing weapon stats, Chapter 01 placements, enemy behavior, or mission progression are changed by this art-import change.

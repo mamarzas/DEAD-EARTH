@@ -1,0 +1,542 @@
+{
+  "name": "Red Bay Abandoned Communications Outpost",
+  "units": "metres",
+  "placements": [
+    {
+      "asset": "SM_Floor_4m",
+      "x": -4,
+      "y": 0,
+      "z": -4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 0,
+      "y": 0,
+      "z": -4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 4,
+      "y": 0,
+      "z": -4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 8,
+      "y": 0,
+      "z": -4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 12,
+      "y": 0,
+      "z": -4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 16,
+      "y": 0,
+      "z": -4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": -4,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 4,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 8,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 12,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 16,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": -4,
+      "y": 0,
+      "z": 4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 0,
+      "y": 0,
+      "z": 4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 4,
+      "y": 0,
+      "z": 4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 8,
+      "y": 0,
+      "z": 4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 12,
+      "y": 0,
+      "z": 4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 16,
+      "y": 0,
+      "z": 4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": -4,
+      "y": 0,
+      "z": 8,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 0,
+      "y": 0,
+      "z": 8,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 4,
+      "y": 0,
+      "z": 8,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 8,
+      "y": 0,
+      "z": 8,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 12,
+      "y": 0,
+      "z": 8,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 16,
+      "y": 0,
+      "z": 8,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": -4,
+      "y": 0,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 0,
+      "y": 0,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 4,
+      "y": 0,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 8,
+      "y": 0,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 12,
+      "y": 0,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Floor_4m",
+      "x": 16,
+      "y": 0,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Corner_4m",
+      "x": -4,
+      "y": 0,
+      "z": -4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Window_4m",
+      "x": 0,
+      "y": 0,
+      "z": -4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Damaged_4m",
+      "x": 4,
+      "y": 0,
+      "z": -4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Straight_4m",
+      "x": 8,
+      "y": 0,
+      "z": -4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Doorway_4m",
+      "x": 12,
+      "y": 0,
+      "z": -4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Reinforced_4m",
+      "x": 16,
+      "y": 0,
+      "z": -4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Straight_4m",
+      "x": -4,
+      "y": 0,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Damaged_4m",
+      "x": 0,
+      "y": 0,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Straight_4m",
+      "x": 4,
+      "y": 0,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Arch_4m",
+      "x": 8,
+      "y": 0,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Window_4m",
+      "x": 12,
+      "y": 0,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Reinforced_4m",
+      "x": 16,
+      "y": 0,
+      "z": 12,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Damaged_4m",
+      "x": -4,
+      "y": 0,
+      "z": 0,
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Straight_4m",
+      "x": -4,
+      "y": 0,
+      "z": 4,
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Reinforced_4m",
+      "x": -4,
+      "y": 0,
+      "z": 8,
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Straight_4m",
+      "x": 16,
+      "y": 0,
+      "z": 0,
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Vent_Wall",
+      "x": 16,
+      "y": 0,
+      "z": 4,
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Wall_Damaged_4m",
+      "x": 16,
+      "y": 0,
+      "z": 8,
+      "yaw": 90,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Roof_Flat_4m",
+      "x": 0,
+      "y": 3,
+      "z": -4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Roof_Flat_4m",
+      "x": 4,
+      "y": 3,
+      "z": -4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Roof_Pitched_4m",
+      "x": 8,
+      "y": 3,
+      "z": -4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Roof_Pitched_4m",
+      "x": 12,
+      "y": 3,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Roof_Flat_4m",
+      "x": 0,
+      "y": 3,
+      "z": 8,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Stairs_4m",
+      "x": 12,
+      "y": 0,
+      "z": -8,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Support_Column_3m",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Support_Column_3m",
+      "x": 12,
+      "y": 0,
+      "z": 8,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Rubble_Pile",
+      "x": -4,
+      "y": 0,
+      "z": -8,
+      "yaw": 18,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Rubble_Pile",
+      "x": 16,
+      "y": 0,
+      "z": 12,
+      "yaw": 205,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Rubble_Pile",
+      "x": 4,
+      "y": 0,
+      "z": 12,
+      "yaw": 92,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Rubble_Pile",
+      "x": -8,
+      "y": 0,
+      "z": 4,
+      "yaw": 42,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Crate_Broken",
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "yaw": 18,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Crate_Broken",
+      "x": 4,
+      "y": 0,
+      "z": 4,
+      "yaw": 73,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Crate_Broken",
+      "x": 12,
+      "y": 0,
+      "z": 8,
+      "yaw": 148,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Barrel_Dented",
+      "x": 8,
+      "y": 0,
+      "z": 4,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Barrel_Dented",
+      "x": 12,
+      "y": 0,
+      "z": 0,
+      "yaw": 32,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Pipe_2m",
+      "x": 0,
+      "y": 1,
+      "z": 8,
+      "yaw": 0,
+      "scale": 1
+    },
+    {
+      "asset": "SM_Pipe_2m",
+      "x": 12,
+      "y": 1,
+      "z": 4,
+      "yaw": 90,
+      "scale": 1
+    }
+  ]
+}
