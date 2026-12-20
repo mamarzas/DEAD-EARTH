@@ -3,11 +3,16 @@ using UnityEngine;
 namespace DeadEarth.Combat
 {
     public enum FireMode { SemiAutomatic, Automatic }
+    public enum WeaponSlot { Primary, Sidearm }
 
     [CreateAssetMenu(menuName = "Dead Earth/Combat/Weapon Definition", fileName = "Weapon_")]
     public sealed class WeaponDefinition : ScriptableObject
     {
         [SerializeField] private string weaponId = "weapon_rifle";
+        [SerializeField] private string displayName = "";
+        [SerializeField, TextArea(1, 3)] private string description = "";
+        [SerializeField] private WeaponSlot slot = WeaponSlot.Primary;
+        [SerializeField] private string unlockAfterMissionId = "";
         [SerializeField] private FireMode fireMode = FireMode.Automatic;
         [SerializeField, Min(1f)] private float damage = 24f;
         [SerializeField, Range(60f, 1200f)] private float roundsPerMinute = 600f;
@@ -29,6 +34,10 @@ namespace DeadEarth.Combat
         [SerializeField] private LayerMask hitMask = ~0;
 
         public string Id => weaponId;
+        public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? weaponId : displayName;
+        public string Description => description ?? string.Empty;
+        public WeaponSlot Slot => slot;
+        public string UnlockAfterMissionId => unlockAfterMissionId;
         public FireMode Mode => fireMode;
         public float Damage => damage;
         public float SecondsPerShot => 60f / Mathf.Max(60f, roundsPerMinute);
