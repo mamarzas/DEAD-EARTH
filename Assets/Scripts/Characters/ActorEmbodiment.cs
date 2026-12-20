@@ -436,17 +436,22 @@ namespace DeadEarth.Characters
             float infectedHang = anatomy.Species == ActorSpecies.Infected ? 7f : 0f;
 
             float hitAngle = recoil * 5f;
-            float leftArmHit = lastHitBone == anatomy.Get(ActorBone.LeftUpperArm) ||
-                lastHitBone == anatomy.Get(ActorBone.LeftLowerArm)
+            bool hasRegionalHit = lastHitBone;
+            float leftArmHit = hasRegionalHit &&
+                (lastHitBone == anatomy.Get(ActorBone.LeftUpperArm) ||
+                 lastHitBone == anatomy.Get(ActorBone.LeftLowerArm))
                 ? -impactDirectionLocal.x * hitAngle : 0f;
-            float rightArmHit = lastHitBone == anatomy.Get(ActorBone.RightUpperArm) ||
-                lastHitBone == anatomy.Get(ActorBone.RightLowerArm)
+            float rightArmHit = hasRegionalHit &&
+                (lastHitBone == anatomy.Get(ActorBone.RightUpperArm) ||
+                 lastHitBone == anatomy.Get(ActorBone.RightLowerArm))
                 ? impactDirectionLocal.x * hitAngle : 0f;
-            float leftLegHit = lastHitBone == anatomy.Get(ActorBone.LeftThigh) ||
-                lastHitBone == anatomy.Get(ActorBone.LeftShin)
+            float leftLegHit = hasRegionalHit &&
+                (lastHitBone == anatomy.Get(ActorBone.LeftThigh) ||
+                 lastHitBone == anatomy.Get(ActorBone.LeftShin))
                 ? impactDirectionLocal.z * hitAngle : 0f;
-            float rightLegHit = lastHitBone == anatomy.Get(ActorBone.RightThigh) ||
-                lastHitBone == anatomy.Get(ActorBone.RightShin)
+            float rightLegHit = hasRegionalHit &&
+                (lastHitBone == anatomy.Get(ActorBone.RightThigh) ||
+                 lastHitBone == anatomy.Get(ActorBone.RightShin))
                 ? impactDirectionLocal.z * hitAngle : 0f;
 
             Apply(ActorBone.LeftUpperArm,
