@@ -1,0 +1,230 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace DeadEarth.Combat
+{
+    /// <summary>
+    /// Scene-local, delayed and confidence-weighted radio net for a small fire team.
+    /// It shares observations, never a live player Transform or omniscient target state.
+    /// </summary>
+    public sealed class EnemySquadCoordinator : MonoBehaviour
+    {
+        private sealed class IntelMessage
+        {
+            public int RecipientId;
+            public int SourceId;
+            public Vector3 Position;
+            public float Confidence;
+            public float DeliverAt;
+            public float ExpiresAt;
+            public bool Delivered;
+        }
+
+        private struct CoverClaim
+        {
+            public EnemyCombatBrain Owner;
+            public Vector3 Position;
+            public float ExpiresAt;
+        }
+
+        [SerializeField, Min(5f)] private float communicationRange = 34f;
+        [SerializeField, Min(0.5f)] private float reportLifetime = 6.5f;
+        [SerializeField, Min(0.5f)] private float coverClaimLifetime = 8f;
+
+        private readonly List<EnemyCombatBrain> members = new List<EnemyCombatBrain>(8);
+        private readonly List<IntelMessage> messages = new List<IntelMessage>(24);
+        private readonly List<CoverClaim> coverClaims = new List<CoverClaim>(8);
+
+        public int MemberCount => members.Count;
+
+        public void Register(EnemyCombatBrain brain)
+        {
+            if (!brain || members.Contains(brain)) return;
+            members.Add(brain);
+        }
+
+        public void Unregister(EnemyCombatBrain brain)
+        {
+            if (!brain) return;
+            members.Remove(brain);
+
+            for (int i = messages.Count - 1; i >= 0; i--)
+            {
+                if (messages[i].RecipientId == brain.GetInstanceID() ||
+                    messages[i].SourceId == brain.GetInstanceID())
+                    messages.RemoveAt(i);
+            }
+
+            ReleaseCover(brain);
+        }
+
+        public EnemySquadRole RoleFor(EnemyCombatBrain brain, bool isHeavy)
+        {
+            if (isHeavy) return EnemySquadRole.Heavy;
+            int slot = members.IndexOf(brain);
+            switch (slot)
+            {
+                case 0: return EnemySquadRole.Anchor;
+                case 1: return EnemySquadRole.Flanker;
+                case 2: return EnemySquadRole.Support;
+                default: return EnemySquadRole.Reserve;
+            }
+        }
+
+        public void PublishObservation(EnemyCombatBrain source, Vector3 position, float confidence)
+        {
+            if (!source || !IsFinite(position)) return;
+            confidence = Mathf.Clamp01(confidence);
+            if (confidence < 0.12f) return;
+
+            float now = Time.time;
+            int sourceId = source.GetInstanceID();
+
+            for (int i = 0; i < members.Count; i++)
+            {
+                EnemyCombatBrain recipient = members[i];
+                if (!recipient || recipient == source || !recipient.isActiveAndEnabled) continue;
+
+                float distance = Vector3.Distance(source.transform.position, recipient.transform.position);
+                if (distance > communicationRange) continue;
+
+                messages.Add(new IntelMessage
+                {
+                    RecipientId = recipient.GetInstanceID(),
+                    SourceId = sourceId,
+                    Position = position,
+                    Confidence = confidence,
+                    DeliverAt = now + 0.10f + distance * 0.014f,
+                    ExpiresAt = now + reportLifetime,
+                    Delivered = false
+                });
+            }
+        }
+
+        public bool TryConsumeIntel(
+            EnemyCombatBrain recipient, out Vector3 position, out float confidence)
+        {
+            position = Vector3.zero;
+            confidence = 0f;
+            if (!recipient) return false;
+
+            int recipientId = recipient.GetInstanceID();
+            float now = Time.time;
+            int bestIndex = -1;
+            float bestConfidence = 0f;
+
+            for (int i = 0; i < messages.Count; i++)
+            {
+                IntelMessage message = messages[i];
+                if (message.RecipientId != recipientId || message.Delivered ||
+                    now < message.DeliverAt || now >= message.ExpiresAt)
+                    continue;
+
+                float lifetime = Mathf.Max(0.1f, message.ExpiresAt - message.DeliverAt);
+                float age = Mathf.Max(0f, now - message.DeliverAt);
+                float remaining = Mathf.Clamp01(1f - age / lifetime);
+                float value = message.Confidence * remaining;
+
+                if (value > bestConfidence)
+                {
+                    bestConfidence = value;
+                    bestIndex = i;
+                }
+            }
+
+            if (bestIndex < 0 || bestConfidence < 0.12f) return false;
+
+            IntelMessage selected = messages[bestIndex];
+            selected.Delivered = true;
+            position = selected.Position;
+            confidence = bestConfidence;
+            return true;
+        }
+
+        public bool TryReserveCover(EnemyCombatBrain owner, Vector3 position)
+        {
+            if (!owner || !IsFinite(position)) return false;
+
+            float now = Time.time;
+            for (int i = coverClaims.Count - 1; i >= 0; i--)
+            {
+                CoverClaim claim = coverClaims[i];
+                if (!claim.Owner || now >= claim.ExpiresAt)
+                {
+                    coverClaims.RemoveAt(i);
+                    continue;
+                }
+
+                if (claim.Owner == owner)
+                {
+                    claim.Position = position;
+                    claim.ExpiresAt = now + coverClaimLifetime;
+                    coverClaims[i] = claim;
+                    return true;
+                }
+
+                if ((claim.Position - position).sqrMagnitude < 2.6f * 2.6f)
+                    return false;
+            }
+
+            coverClaims.Add(new CoverClaim
+            {
+                Owner = owner,
+                Position = position,
+                ExpiresAt = now + coverClaimLifetime
+            });
+            return true;
+        }
+
+        public void ReleaseCover(EnemyCombatBrain owner)
+        {
+            for (int i = coverClaims.Count - 1; i >= 0; i--)
+            {
+                if (!coverClaims[i].Owner || coverClaims[i].Owner == owner)
+                    coverClaims.RemoveAt(i);
+            }
+        }
+
+        public float SeparationPenalty(EnemyCombatBrain owner, Vector3 candidate)
+        {
+            float penalty = 0f;
+            for (int i = 0; i < members.Count; i++)
+            {
+                EnemyCombatBrain ally = members[i];
+                if (!ally || ally == owner || !ally.isActiveAndEnabled) continue;
+
+                float distance = Vector3.Distance(candidate, ally.transform.position);
+                if (distance < 3.2f)
+                    penalty = Mathf.Max(penalty, 1f - distance / 3.2f);
+            }
+            return penalty;
+        }
+
+        private void Update()
+        {
+            float now = Time.time;
+            for (int i = messages.Count - 1; i >= 0; i--)
+            {
+                if (now >= messages[i].ExpiresAt)
+                    messages.RemoveAt(i);
+            }
+
+            for (int i = coverClaims.Count - 1; i >= 0; i--)
+            {
+                if (!coverClaims[i].Owner || now >= coverClaims[i].ExpiresAt)
+                    coverClaims.RemoveAt(i);
+            }
+
+            for (int i = members.Count - 1; i >= 0; i--)
+            {
+                if (!members[i]) members.RemoveAt(i);
+            }
+        }
+
+        private static bool IsFinite(Vector3 value) =>
+            IsFinite(value.x) && IsFinite(value.y) && IsFinite(value.z);
+
+        private static bool IsFinite(float value) =>
+            !float.IsNaN(value) && !float.IsInfinity(value);
+    }
+}

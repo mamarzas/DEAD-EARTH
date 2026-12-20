@@ -115,7 +115,7 @@ namespace DeadEarth.Characters
         }
         public void Use()=>useUntil=Time.time+.86f;
 
-        public void Enemy(FieldModels models,FieldAudio sound,Transform target,LandingData.Patrol setup)
+        public void Enemy(FieldModels models,FieldAudio sound,Transform target,LandingData.Patrol setup,EnemySquadCoordinator squad = null)
         {
             Rig(models,sound);
             var hit=gameObject.AddComponent<CapsuleCollider>();hit.height=1.86f;hit.radius=.38f;hit.center=Vector3.up*.93f;
@@ -130,7 +130,7 @@ namespace DeadEarth.Characters
             agent=gameObject.AddComponent<NavMeshAgent>();agent.speed=1.63f;agent.stoppingDistance=.45f;agent.radius=.35f;
             Brain=gameObject.AddComponent<EnemyCombatBrain>();
             var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
-            Brain.Configure(target,posts,barrel,modelName=="Warden");
+            Brain.Configure(target,posts,barrel,modelName=="Warden",squad);
             Brain.Shot+=p=>{bus.Fx("Hostile");Line(p);fireUntil=Time.time+.16f;};
             Health.Died+=()=>{
                 hit.enabled=false; agent.enabled=false;
@@ -172,7 +172,7 @@ namespace DeadEarth.Characters
                 else if(control.AimHeld||control.FireHeld)next=moving?"Strafe":"Aim";
                 else if(moving)next=control.SprintHeld?"Run":"Walk";
             }
-            else if(Brain) next=Brain.Alerted?"Aim":agent.velocity.sqrMagnitude>.03f?"Walk":"Look";
+            else if(Brain) next=Brain.Alerted?(Brain.MovingTactically||speed>.12f?"Walk":"Aim"):speed>.03f?"Walk":"Look";
             string animationName=next;
             AnimationState state=rig[animationName];
             if(state==null)

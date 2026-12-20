@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using DeadEarth.App;
 using DeadEarth.Characters;
+using DeadEarth.Combat;
 using DeadEarth.Input;
 using DeadEarth.Settings;
 using DeadEarth.UI;
@@ -90,11 +91,12 @@ namespace DeadEarth.Story
                 if(p.model=="Eldraski")scientist=item;
                 objects.Add(item);
             }
+            EnemySquadCoordinator enemySquad = gameObject.AddComponent<EnemySquadCoordinator>();
             foreach(var a in level.enemies)
             {
                 if(Array.IndexOf(Save.Current.clearedPatrolIds,a.id)>=0)continue;
                 var npc=Instantiate(a.model=="Sentry"?sentry:warden,a.Location,Quaternion.identity);
-                npc.Enemy(island.Models,audioBus,player.transform,a);
+                npc.Enemy(island.Models,audioBus,player.transform,a,enemySquad);
                 hostiles.Add(npc);
             }
             Director.ChoiceRequested+=OnChoice;
