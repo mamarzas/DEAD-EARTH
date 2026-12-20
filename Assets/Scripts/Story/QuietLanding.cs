@@ -269,7 +269,7 @@ namespace DeadEarth.Story
             alert.text=spotted?Format(L("CONTACT","شناسایی شدید")):"";
             if(Time.unscaledTime>=audioBus.VoiceEnd&&calls.Count>0){audioBus.Fx("Radio");audioBus.Say(calls.Dequeue());}
             string tutorial=GameSettings.Current.tutorialHints && Target.id=="shore.radio"?L("Move with stick or WASD. Drag to look. E: interact.","با دسته حرکت کنید و برای چرخش تصویر را بکشید."):"";
-            subtitle.fontSize=Mathf.RoundToInt((24+GameSettings.Current.subtitleSize*4)*Mathf.Clamp(GameSettings.Current.uiScale,.9f,1.2f));
+            subtitle.fontSize=Mathf.RoundToInt((24+GameSettings.Current.subtitleSize*4)*Mathf.Clamp(GameSettings.Current.uiScale,.9f,1.05f));
             subtitle.text=Format(Time.unscaledTime<audioBus.VoiceEnd&&GameSettings.Current.subtitlesEnabled?audioBus.Caption:tutorial);
             if(lastVoice!=audioBus.Cue)
             {

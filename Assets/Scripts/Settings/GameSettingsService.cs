@@ -309,7 +309,7 @@ namespace DeadEarth.Settings
             d.ambienceVolume = ClampFinite(d.ambienceVolume, 0.8f, 0f, 1f);
             d.dialogueVolume = ClampFinite(d.dialogueVolume, 1f, 0f, 1f);
             d.subtitleSize = Mathf.Clamp(d.subtitleSize, 0, 2);
-            d.uiScale = ClampFinite(d.uiScale, 1f, 0.9f, 1.25f);
+            d.uiScale = ClampFinite(d.uiScale, 1f, 0.9f, 1.05f);
             d.cameraShake = ClampFinite(d.cameraShake, 0.5f, 0f, 1f);
             if (d.targetFrameRate != 30 && d.targetFrameRate != 45 && d.targetFrameRate != 60) d.targetFrameRate = 60;
             if (!Enum.IsDefined(typeof(GraphicsPreset), d.graphicsPreset)) d.graphicsPreset = GraphicsPreset.Balanced;

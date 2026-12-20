@@ -85,7 +85,7 @@ namespace DeadEarth.UI
             bool rootElement = !parent;
             bool fullScreen = x <= 0.01f && y <= 0.01f &&
                 w >= Width - 1f && h >= Height - 1f;
-            float scale = Mathf.Clamp(GameSettings.Current.uiScale, .9f, 1.2f);
+            float scale = Mathf.Clamp(GameSettings.Current.uiScale, .9f, 1.05f);
             if (!fullScreen)
             {
                 if (rootElement)
@@ -148,7 +148,7 @@ namespace DeadEarth.UI
             label.text=Format(text);
             label.color=Frost;
             label.alignment=center ? TextAnchor.MiddleCenter : Fa ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
-            float uiScale = Mathf.Clamp(GameSettings.Current.uiScale,.9f,1.2f);
+            float uiScale = Mathf.Clamp(GameSettings.Current.uiScale,.9f,1.05f);
             label.fontSize=Mathf.RoundToInt((Fa ? size*.83f : size) * uiScale);
             label.resizeTextForBestFit=true; label.resizeTextMinSize=13; label.resizeTextMaxSize=label.fontSize;
             label.raycastTarget=false; label.supportRichText=false;
