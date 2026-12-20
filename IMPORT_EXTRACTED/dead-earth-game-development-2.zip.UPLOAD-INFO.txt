@@ -1,0 +1,10 @@
+DEAD-EARTH second archive upload record
+
+Original filename: dead-earth-game-development (2).zip
+Original size: 102,499,589 bytes
+ZIP entries: 1,607 (including 124 directories)
+Uncompressed file bytes: 102,237,517
+ZIP integrity check: passed
+SHA-256: 785dab38c000584e1aeaad8b7403bddd6be1a527d41b5c97dddc6e3a8760f144
+
+IMPORTANT: The original ZIP binary is NOT included in this Git commit. GitHub's regular Git file limit is 100 MB per file, and this archive is larger than that limit. The archive must be transferred through Git LFS or an external artifact/release upload path before it can be committed as a single downloadable ZIP. This record preserves its exact identity and verification data only.
