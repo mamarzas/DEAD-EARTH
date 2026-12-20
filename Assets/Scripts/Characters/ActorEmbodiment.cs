@@ -273,6 +273,8 @@ namespace DeadEarth.Characters
             action = next;
             if (next == ActorAction.Hit)
                 impactPulse = Mathf.Max(impactPulse, 0.35f);
+            if (next == ActorAction.Land)
+                landingPulse = Mathf.Max(landingPulse, 0.55f);
         }
 
         /// <summary>
@@ -286,6 +288,8 @@ namespace DeadEarth.Characters
             hasActionOverride = true;
             if (next == ActorAction.Hit)
                 impactPulse = Mathf.Max(impactPulse, 0.35f);
+            if (next == ActorAction.Land)
+                landingPulse = Mathf.Max(landingPulse, 0.55f);
         }
 
         public void ClearActionOverride()
