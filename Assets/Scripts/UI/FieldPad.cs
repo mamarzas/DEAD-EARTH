@@ -61,6 +61,12 @@ namespace DeadEarth.UI
         {
             if (!VisualFeedback) return;
             transform.localScale = pressed ? Vector3.one * .96f : Vector3.one;
+            if (image is FieldHudGraphic hudGraphic)
+            {
+                hudGraphic.SetPressed(pressed);
+                return;
+            }
+
             if (image)
                 image.color = pressed
                     ? Color.Lerp(normalColor, new Color(.92f, .26f, .095f, .9f), .28f)
