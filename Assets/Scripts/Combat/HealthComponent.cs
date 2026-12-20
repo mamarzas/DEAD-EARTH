@@ -60,6 +60,13 @@ namespace DeadEarth.Combat
             return applied;
         }
 
+        public void SetMaximumHealth(float value, bool refill = true)
+        {
+            if (!IsFinite(value) || value < 1f) return;
+            maximumHealth = value;
+            CurrentHealth = refill ? maximumHealth : Mathf.Clamp(CurrentHealth, 0f, maximumHealth);
+        }
+
         public void RestoreFull()
         {
             SanitizeMaximumHealth();
