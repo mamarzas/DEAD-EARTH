@@ -127,15 +127,18 @@ namespace DeadEarth.Characters
         }
 
         /// <summary>Refreshes the active primary after a mission reward or armory selection.</summary>
-        public void RefreshUnlockedWeapons()
+        public WeaponDefinition RefreshUnlockedWeapons()
         {
             WeaponDefinition selected = WeaponProgression.GetSelectedPrimary(save,rifle);
+            bool newlyUnlocked = primaryWeapon == null && selected != null;
             if (selected != primaryWeapon)
             {
-                if (ar && ar.name != selected?.Id) modelLibrary.Despawn(ar);
-                primaryWeapon = selected;
                 if (selected != null && (!ar || ar.name != selected.Id))
+                {
+                    if (ar) modelLibrary.Despawn(ar);
                     ar = modelLibrary.Spawn(selected.Id,mount);
+                }
+                primaryWeapon = selected;
                 if (ar) ar.SetActive(false);
             }
 
@@ -151,6 +154,7 @@ namespace DeadEarth.Characters
                 Equip(true);
                 AdventureSaveSystem.SaveCurrent();
             }
+            return newlyUnlocked ? selected : null;
         }
 
         void Equip(bool primary)
