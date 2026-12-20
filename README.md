@@ -18,7 +18,7 @@ The branch currently contains:
 - Restored 43 Unity model payloads byte-for-byte from matching exporter GLBs, preserving existing Unity metadata/GUIDs.
 - A single versioned settings service with legacy PlayerPrefs migration.
 - Repaired checkpoint recovery, jump-hold/variable-height movement, air control, ceiling-safe crouch, weapon visual binding, enemy search behavior and stable mission-objective IDs.
-- Runtime world prop sector streaming with bounded model pooling and asynchronous NavMesh construction.
+- Runtime world prop sector streaming with bounded model pooling, asynchronous NavMesh construction and URP shadow/depth passes for the field surface.
 - Expanded mobile settings/accessibility, touch press feedback and UI fallback behavior.
 - Static repository validation and corrected CI readiness gates.
 

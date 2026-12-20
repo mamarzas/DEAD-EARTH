@@ -15,6 +15,7 @@
 - Replaced brittle target-array index checks in `QuietLanding` with stable objective IDs.
 - Added visual prop sector streaming, bounded model-instance pooling and asynchronous NavMesh construction/activation before NavMesh agents spawn.
 - Connected settings to audio volumes, aim sensitivity, joystick dead zone/scale, subtitle size, tutorial hints, reduced motion, camera shake, difficulty, vibration and UI scale.
+- Added URP Lit shadow-caster, depth-only and depth-normal passes to the custom vertex-colour field shader.
 - Added pressed-state feedback to touch controls and a safe fallback for missing optional cover art.
 - Repaired repository validator and CI workflow; static validation checks GLB integrity, model references, mission IDs, runtime contracts and readiness prerequisites.
 
