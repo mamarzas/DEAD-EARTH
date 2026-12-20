@@ -68,6 +68,11 @@ namespace DeadEarth.Combat
         private EnemySquadRole role = EnemySquadRole.Anchor;
         private EnemyTacticalAction activeAction = EnemyTacticalAction.HoldAndFire;
         private bool isHeavy;
+        private EnemyCharacterProfile characterProfile;
+        private float hearingMultiplier = 1f;
+        private float configuredAgentSpeed = 1.72f;
+        private float legInjuryUntil;
+        private float armInjuryUntil;
 
         private int patrolIndex;
         private int searchPointIndex;
@@ -111,6 +116,8 @@ namespace DeadEarth.Combat
         public bool Telegraphing => windingUp;
         public bool Alerted => state == BrainState.Engage;
         public bool Searching => state == BrainState.Search;
+        public bool Investigating => state == BrainState.Investigate;
+        public EnemyCharacterProfile CharacterProfile => characterProfile;
         public bool Suspicious => state == BrainState.Suspicious;
         public bool MovingTactically => activeAction != EnemyTacticalAction.HoldAndFire &&
                                         agent && agent.hasPath && agent.remainingDistance > agent.stoppingDistance + 0.35f;
@@ -241,6 +248,8 @@ namespace DeadEarth.Combat
             if (state == BrainState.Dead || !agent || !agent.enabled || !agent.isOnNavMesh)
                 return;
 
+            agent.speed = Time.time < legInjuryUntil ? configuredAgentSpeed * 0.62f : configuredAgentSpeed;
+
             if (tracer && tracer.enabled && Time.time >= tracerHideAt)
                 tracer.enabled = false;
 
@@ -324,6 +333,7 @@ namespace DeadEarth.Combat
 
                     if (newlyAcquired)
                     {
+                        RaiseCallout(EnemyCalloutKind.Contact);
                         CancelWindup();
                         activeAction = EnemyTacticalAction.HoldAndFire;
                         nextAttack = Time.time + 0.35f;
@@ -342,6 +352,7 @@ namespace DeadEarth.Combat
                 else if (state == BrainState.Patrol)
                 {
                     state = BrainState.Suspicious;
+                    RaiseCallout(EnemyCalloutKind.Suspicion);
                 }
 
                 FaceTarget();
@@ -364,6 +375,7 @@ namespace DeadEarth.Combat
                 // destination temporarily blocks sight. Keep the last-known evidence.
                 if (!MovingTactically)
                 {
+                    RaiseCallout(EnemyCalloutKind.Lost);
                     state = BrainState.Investigate;
                     activeAction = EnemyTacticalAction.HoldAndFire;
                     if (squad) squad.ReleaseCover(this);
@@ -461,6 +473,7 @@ namespace DeadEarth.Combat
             if (state == BrainState.Engage && hasVisualContact)
                 return;
 
+            radius *= Mathf.Clamp(hearingMultiplier, 0.5f, 1.8f);
             Vector3 origin = transform.position + Vector3.up * 1.15f;
             Vector3 toNoise = position - origin;
             float distance = toNoise.magnitude;
@@ -484,6 +497,24 @@ namespace DeadEarth.Combat
         private void OnDamaged(float current, float maximum, DamageInfo info)
         {
             lastDamagedAt = Time.time;
+            EnemyHitZone hitZone = GetComponent<EnemyHitZone>();
+            if (hitZone)
+            {
+                switch (hitZone.LastHitRegion)
+                {
+                    case EnemyHitRegion.Head:
+                        CancelWindup();
+                        nextAttack = Mathf.Max(nextAttack, Time.time + 0.42f);
+                        break;
+                    case EnemyHitRegion.Leg:
+                        legInjuryUntil = Time.time + 3.2f;
+                        break;
+                    case EnemyHitRegion.Arm:
+                        armInjuryUntil = Time.time + 2.8f;
+                        break;
+                }
+                RaiseCallout(EnemyCalloutKind.Wounded);
+            }
             Vector3 evidence = info.Instigator
                 ? info.Instigator.transform.position
                 : info.Point;
@@ -1058,8 +1089,8 @@ namespace DeadEarth.Combat
             Vector3 aimPoint = target.position + Vector3.up * 1.1f;
             Vector3 direction = (aimPoint - origin).normalized;
             direction = Quaternion.Euler(
-                Random.Range(-shotSpreadDegrees, shotSpreadDegrees),
-                Random.Range(-shotSpreadDegrees, shotSpreadDegrees), 0f) * direction;
+                Random.Range(-shotSpreadDegrees * (Time.time < armInjuryUntil ? 1.65f : 1f), shotSpreadDegrees * (Time.time < armInjuryUntil ? 1.65f : 1f)),
+                Random.Range(-shotSpreadDegrees * (Time.time < armInjuryUntil ? 1.65f : 1f), shotSpreadDegrees * (Time.time < armInjuryUntil ? 1.65f : 1f)), 0f) * direction;
 
             Vector3 endPoint = origin + direction * attackRange;
             if (TryGetFirstNonSelfHit(origin, direction, attackRange, out RaycastHit hit))
@@ -1112,13 +1143,17 @@ namespace DeadEarth.Combat
         public void Configure(
             Transform player, Transform[] points, Transform barrel, bool heavy,
             EnemySquadCoordinator coordinator = null,
-            string squadGroupId = null)
+            string squadGroupId = null,
+            EnemyCharacterProfile profile = null,
+            int chapter = 1)
         {
             SetTarget(player);
             patrolPoints = points;
             muzzle = barrel;
             isHeavy = heavy;
             squad = coordinator;
+            characterProfile = profile;
+            EnemyCampaignTuning campaign = EnemyCampaignScaling.ForChapter(chapter, profile != null && profile.isBoss);
 
             shotWindup = heavy ? 0.72f : 0.48f;
             damage = heavy ? 15f : 10f;
@@ -1128,7 +1163,14 @@ namespace DeadEarth.Combat
             memorySeconds = heavy ? 11f : 9f;
             detectionBuildSeconds = heavy ? 0.86f : 1.05f;
             idealCombatRange = heavy ? 10f : 12f;
-            healthMultiplier = heavy ? 2f : 1.45f;
+            healthMultiplier = (heavy ? 2f : 1.45f) * campaign.Health * (profile != null ? profile.healthScale : 1f);
+            damage *= campaign.Damage * (profile != null ? profile.damageScale : 1f);
+            attackInterval *= campaign.AttackInterval * (profile != null ? profile.attackIntervalScale : 1f);
+            sightRange *= campaign.Sight * (profile != null ? profile.sightScale : 1f);
+            memorySeconds *= campaign.Memory;
+            detectionBuildSeconds *= campaign.DetectionBuild;
+            shotSpreadDegrees *= campaign.Spread * (profile != null ? profile.spreadScale : 1f);
+            hearingMultiplier = campaign.Hearing * (profile != null ? profile.hearingScale : 1f);
             difficultyConfigured = true;
 
             if (squad)
@@ -1143,14 +1185,21 @@ namespace DeadEarth.Combat
 
             if (agent)
             {
-                agent.speed = heavy ? 1.52f : 1.72f;
-                agent.acceleration = heavy ? 5.5f : 7f;
+                agent.speed = (heavy ? 1.52f : 1.72f) * campaign.Speed * (profile != null ? profile.speedScale : 1f);
+                configuredAgentSpeed = agent.speed;
+                agent.acceleration = (heavy ? 5.5f : 7f) * campaign.Speed;
                 agent.angularSpeed = heavy ? 260f : 320f;
                 agent.stoppingDistance = 0.55f;
             }
 
             ApplyDifficulty();
             SetPatrolDestination();
+        }
+
+        private void RaiseCallout(EnemyCalloutKind kind)
+        {
+            if (squad && characterProfile != null)
+                squad.RaiseCallout(this, characterProfile, kind);
         }
 
         private void CancelWindup()

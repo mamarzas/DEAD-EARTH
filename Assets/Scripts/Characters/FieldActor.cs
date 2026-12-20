@@ -30,6 +30,7 @@ namespace DeadEarth.Characters
         FieldAudio bus;
         Camera view;
         LineRenderer tracer;
+        EnemyHitZone enemyHitZone;
         float tracerOff;
         AdventureSaveData save => AdventureSaveSystem.Instance.Current;
 
@@ -41,7 +42,12 @@ namespace DeadEarth.Characters
             mount=rig.transform.Find("Hips/Spine/Arms/Mount");
             ar=models.Spawn("AR4",mount);
             Health=gameObject.AddComponent<HealthComponent>();
-            Health.Damaged+=(_,__,___)=>{hitUntil=Time.time+.22f;bus.Fx(body?"Hurt":"Impact");};
+            Health.Damaged+=(_,__,___)=>{
+                float duration = enemyHitZone ? enemyHitZone.LastHitRegion switch {
+                    EnemyHitRegion.Head => .38f, EnemyHitRegion.Leg => .31f, EnemyHitRegion.Arm => .27f, _ => .22f
+                } : .22f;
+                hitUntil=Time.time+duration;bus.Fx(body?"Hurt":"Impact");
+            };
             tracer=gameObject.AddComponent<LineRenderer>();
             tracer.sharedMaterial=models.Surface;tracer.positionCount=2;tracer.useWorldSpace=true;
             tracer.startColor=tracer.endColor=new Color(1,.45f,.08f);tracer.widthMultiplier=.018f;tracer.enabled=false;
@@ -115,10 +121,11 @@ namespace DeadEarth.Characters
         }
         public void Use()=>useUntil=Time.time+.86f;
 
-        public void Enemy(FieldModels models,FieldAudio sound,Transform target,LandingData.Patrol setup,EnemySquadCoordinator squad = null)
+        public void Enemy(FieldModels models,FieldAudio sound,Transform target,LandingData.Patrol setup,EnemySquadCoordinator squad = null,EnemyCharacterProfile profile = null,int chapter = 1)
         {
             Rig(models,sound);
             var hit=gameObject.AddComponent<CapsuleCollider>();hit.height=1.86f;hit.radius=.38f;hit.center=Vector3.up*.93f;
+            enemyHitZone=gameObject.AddComponent<EnemyHitZone>();enemyHitZone.Configure(Health,hit);
             Transform Point(Vector3 pos)
             {
                 var p=new GameObject(setup.id+" post").transform;
@@ -130,7 +137,7 @@ namespace DeadEarth.Characters
             agent=gameObject.AddComponent<NavMeshAgent>();agent.speed=1.63f;agent.stoppingDistance=.45f;agent.radius=.35f;
             Brain=gameObject.AddComponent<EnemyCombatBrain>();
             var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
-            Brain.Configure(target,posts,barrel,modelName=="Warden",squad,setup.id);
+            Brain.Configure(target,posts,barrel,modelName=="Warden",squad,setup.id,profile,chapter);
             Brain.Shot+=p=>{bus.Fx("Hostile");Line(p);fireUntil=Time.time+.16f;};
             Health.Died+=()=>{
                 hit.enabled=false; agent.enabled=false;

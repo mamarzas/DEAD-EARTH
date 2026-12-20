@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using DeadEarth.Characters;
 using UnityEngine;
 
 namespace DeadEarth.Combat
@@ -42,7 +44,18 @@ namespace DeadEarth.Combat
         private readonly List<IntelMessage> messages = new List<IntelMessage>(32);
         private readonly List<CoverClaim> coverClaims = new List<CoverClaim>(12);
 
+        private float nextCalloutAt;
+        public event Action<EnemyCallout> CalloutRaised;
         public int MemberCount => members.Count;
+
+        public void RaiseCallout(EnemyCombatBrain source, EnemyCharacterProfile profile, EnemyCalloutKind kind)
+        {
+            if (!source || profile == null || Time.time < nextCalloutAt) return;
+            EnemyCallout callout = new EnemyCallout(profile, kind, source.transform.position, 23f, 2.35f);
+            if (string.IsNullOrWhiteSpace(callout.TextEn) && string.IsNullOrWhiteSpace(callout.TextFa)) return;
+            nextCalloutAt = Time.time + 1.15f;
+            CalloutRaised?.Invoke(callout);
+        }
 
         public void Register(EnemyCombatBrain brain, string groupId, bool isHeavy)
         {

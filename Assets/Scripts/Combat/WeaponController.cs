@@ -208,11 +208,21 @@ namespace DeadEarth.Combat
             if (TryGetNonOwnerHit(origin, direction, out RaycastHit hit))
             {
                 endPoint = hit.point;
-                IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
-                if (damageable != null && damageable.IsAlive)
+                DamageInfo incoming = new DamageInfo(weapon.Damage, hit.point, direction, gameObject);
+                EnemyHitZone hitZone = hit.collider.GetComponentInParent<EnemyHitZone>();
+                if (hitZone)
                 {
-                    damageable.ApplyDamage(new DamageInfo(weapon.Damage, hit.point, direction, gameObject));
+                    hitZone.ApplyDamage(incoming);
                     MobileInputService.Instance?.HapticPulse();
+                }
+                else
+                {
+                    IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
+                    if (damageable != null && damageable.IsAlive)
+                    {
+                        damageable.ApplyDamage(incoming);
+                        MobileInputService.Instance?.HapticPulse();
+                    }
                 }
                 HitConfirmed?.Invoke(hit);
                 SpawnImpact(hit);
@@ -225,7 +235,7 @@ namespace DeadEarth.Combat
             ApplyRecoil();
             currentSpreadBloom = Mathf.Min(weapon.MaximumSpreadBloom,
                 currentSpreadBloom + weapon.SpreadBloomPerShot);
-            PerceptionNoiseBus.Emit(muzzle ? muzzle.position : transform.position, weapon.NoiseRadius, transform);
+            PerceptionNoiseBus.Emit(muzzle ? muzzle.position : transform.position, weapon.AudibleNoiseRadius, transform);
             Fired?.Invoke();
             PublishAmmo();
         }
