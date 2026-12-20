@@ -256,8 +256,13 @@ namespace DeadEarth.Combat
             return null;
         }
 
-        private static string NormalizeGroup(string groupId) =>
-            string.IsNullOrWhiteSpace(groupId) ? "default" : groupId.Trim();
+        private static string NormalizeGroup(string groupId)
+        {
+            if (string.IsNullOrWhiteSpace(groupId)) return "default";
+            string normalized = groupId.Trim();
+            int separator = normalized.IndexOf('.');
+            return separator > 0 ? normalized.Substring(0, separator) : normalized;
+        }
 
         private void Update()
         {

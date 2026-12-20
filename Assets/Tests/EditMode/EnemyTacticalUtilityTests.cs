@@ -125,10 +125,10 @@ namespace DeadEarth.Tests
                 var stationAnchor = stationAnchorObject.AddComponent<EnemyCombatBrain>();
                 var warden = wardenObject.AddComponent<EnemyCombatBrain>();
 
-                coordinator.Register(beachAnchor, "beach", false);
-                coordinator.Register(beachFlanker, "beach", false);
-                coordinator.Register(stationAnchor, "station", false);
-                coordinator.Register(warden, "station", true);
+                coordinator.Register(beachAnchor, "beach.a", false);
+                coordinator.Register(beachFlanker, "beach.b", false);
+                coordinator.Register(stationAnchor, "station.a", false);
+                coordinator.Register(warden, "station.b", true);
 
                 Assert.AreEqual(EnemySquadRole.Anchor, coordinator.RoleFor(beachAnchor, false));
                 Assert.AreEqual(EnemySquadRole.Flanker, coordinator.RoleFor(beachFlanker, false));
