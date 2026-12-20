@@ -188,7 +188,7 @@ runtime_contracts = {
     ],
     "Assets/Scripts/Combat/EnemyCombatBrain.cs": [
         "PerceptionNoiseBus.Emitted += OnNoiseHeard", "source.IsChildOf(transform)",
-        "lastKnownPosition = position", "BrainState.Investigate",
+        "lastKnownPosition = position", "BrainState.Investigate", "public float Pan =>",
     ],
     "Assets/Scripts/Combat/WeaponController.cs": [
         "PerceptionNoiseBus.Emit", "weapon.NoiseRadius",
@@ -199,7 +199,6 @@ runtime_contracts = {
         "public event System.Action Jumped", "public event System.Action Landed",
         "Jumped?.Invoke()", "if (!wasGrounded && controller.isGrounded) Landed?.Invoke()",
     ],
-    "Assets/Scripts/Combat/EnemyCombatBrain.cs": ["public float Pan =>"],
     "Assets/Scripts/World/FieldData.cs": [
         "warnedMissingBanks", "Debug.LogWarning", "clip=Load(\"SFX/\"+fallback)",
     ],
