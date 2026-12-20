@@ -1,29 +1,37 @@
 # Unity Runtime Repair Notes
 
-This branch repairs concrete defects found in the root Unity project without deleting existing gameplay content.
+**Updated:** 2026-12-20  
+**Target:** canonical root Unity project
 
-## Fixed in this branch
+## Repairs in the active branch
 
-- Rebuilt `MobileInputService` so its class and method boundaries are valid C#, restored the public `ResetInputs()` API used by scene flow/UI code, restored focus/pause/disable input cleanup, and prevented fallback touch input from stealing touches that began over EventSystem UI.
-- Repaired `ThirdPersonExplorer` by restoring the missing movement/aim/sprint/crouch state and desired velocity calculation. Analog stick travel now controls walking speed continuously; jump buffering and coyote time remain.
-- Repaired the malformed `EnemyCombatBrain` block, restored its missing noise-hearing handlers, connected it to both local noise buses, guarded NavMesh operations, and raised the existing shot event when firing.
-- Made delayed object-pool release lease-aware so an old timer cannot release an instance after it has been checked out again.
-- Made Android build preparation portrait-only and guarded the optional `ProjectSettings.asset` lookup instead of indexing an empty AssetDatabase result.
-- Added safe procedural stand-ins when original model payloads are absent or malformed. These keep mission startup from crashing, but they are temporary visuals, not replacements for the original art.
-- Added missing Unity `.meta` files for ten committed runtime scripts.
-- Restored the original six missing menu/cinematic images and the Grit texture from the archived Unity tree, preserving the existing root GUID metadata.
+- Restored all 43 missing `Resources/Models/*.bytes` payloads from byte-identical GLB files emitted by the repository's existing exporter; retained the original Unity metadata/GUIDs.
+- Removed the duplicate `GameSettingsData` declaration. `GameSettingsService` is now the sole versioned settings owner; `GameSettings` is a compatibility facade and migrates the original PlayerPrefs JSON.
+- Fixed the duplicate `WeaponDefinition.NoiseRadius` property while preserving the existing serialized `noiseRadius` values.
+- Repaired checkpoint destination selection and same-/cross-scene recovery through `GameFlowController`.
+- Added mobile press-and-hold jump, variable jump height, separate air acceleration/deceleration and safe jump release.
+- Added bounded enemy search points after lost contact and connected Story/Standard/Tactical difficulty to enemy perception, cadence, damage and health.
+- Bound player weapon muzzle, tracer and recoil pivot at equip time; removed duplicate gunshot stimuli. Camera shake and haptics honor user settings.
+- Replaced brittle target-array index checks in `QuietLanding` with stable objective IDs.
+- Added visual prop sector streaming, bounded model-instance pooling and asynchronous NavMesh construction/activation before NavMesh agents spawn.
+- Connected settings to audio volumes, aim sensitivity, joystick dead zone/scale, subtitle size, tutorial hints, reduced motion, camera shake, difficulty, vibration and UI scale.
+- Added pressed-state feedback to touch controls and a safe fallback for missing optional cover art.
+- Repaired repository validator and CI workflow; static validation checks GLB integrity, model references, mission IDs, runtime contracts and readiness prerequisites.
 
-## Remaining blockers (not fabricated)
+## Important implementation boundaries
 
-- The original `Assets/Resources/Models/*.bytes` binary model payloads are absent from both the root Resources folder and the nested archived project copy. This branch does not invent replacement binary files. The procedural fallback keeps the scene alive while the original model export is recovered.
-- The complete native Unity validation still requires Unity Editor 6000.7.1f1, the appropriate Unity license in CI, and an Android toolchain. A GitHub source update is not proof of Editor import, PlayMode success, NavMesh correctness, IL2CPP output, or device behavior.
-- Runtime-generated `FieldUI` pads remain the active mobile HUD. The separate drag/resize HUD components are committed with stable metadata but still require explicit scene/prefab wiring before they can be used as an in-game layout editor.
+- `FieldPlayer/public/game/Models/` is read only as the exporter-proven source of model bytes. FieldPlayer/Vite/E2B application source is not part of this Unity repair.
+- Do not overwrite root code with either nested Unity project copy.
+- Do not invent `.bytes` payloads or hand-write Unity-generated package lock/project settings.
+- The 15-mission campaign catalog is not the same as 15 implemented playable missions. Only Chapter01 missions 01-01 through 01-03 are currently wired in the root Unity scenes.
 
-## Validation to run before merge
+## Validation status
 
-1. Open the root project in Unity 6000.7.1f1 and allow a full asset import.
-2. Confirm there are no C# compiler errors and no missing-script components.
-3. Run EditMode and PlayMode test assemblies.
-4. Start Chapter 01, verify all objective interactions, enemy patrol/combat, save/resume, and scene transitions.
-5. Test portrait orientation, analog movement, jump while moving, fire + simultaneous look drag, pause/resume and focus loss on a real Android device.
-6. Build an ARM64 IL2CPP APK and profile frame time/memory on the target device.
+GitHub Actions repository invariants and `git diff --check` pass. Unity EditMode/PlayMode tests and Android build remain skipped because `Packages/packages-lock.json`, `ProjectSettings/ProjectSettings.asset` and Unity license access are missing. No Editor compile, Android build, physical-device test or performance capture is claimed.
+
+## Next native validation
+
+1. Generate and commit the missing package lock and project settings from Unity 6000.7.1f1.
+2. Run clean import/compile, then EditMode and PlayMode tests.
+3. Inspect GLB rendering, skeleton/animation clips, muzzle/tracer placement, collision, NavMesh triangulation, sector transitions and checkpoint recovery in the Editor.
+4. Build Android ARM64 IL2CPP and test touch, safe areas, lifecycle, saves, audio, frame time, memory and thermals on physical devices.

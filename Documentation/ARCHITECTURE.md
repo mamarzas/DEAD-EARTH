@@ -1,34 +1,37 @@
-# DEAD EARTH — Runtime Architecture
+# DEAD-EARTH — Runtime Architecture
+
+**Canonical root:** the Unity project at repository root. Nested Unity project copies are archival references only.
 
 ## Runtime modules
-- App: persistent GameFlowController owns app phase and scene transitions. Keep pause/time-scale ownership singular.
-- Input: shared mobile input service; move toward Unity Input System action maps so touch, keyboard, and gamepad share one action contract.
-- Player: camera-relative movement and CharacterController.
-- Camera: current orbit camera remains until the vertical slice proves a need for a camera package.
-- Interaction: ray probe and IInteractable contract.
-- Inventory / Quests / Dialogue: data-authored definitions and runtime services.
-- Story: Echo Trace, CampaignContent, CampaignDirector, stable mission/objective/choice IDs.
-- Characters: NavMesh-based abstract pursuit/return state machine.
-- World: day/night cycle and bounded object pool.
-- Save: versioned JSON schema v2 with backup recovery.
 
-## Scene bootstrap contract
-1. Create one persistent systems root. Do not duplicate singleton services across scenes.
-2. Keep one owner for pause, time scale, app phase, and scene transitions. Audit GameFlowController and any scene UI before wiring pause buttons.
-3. Add ThirdPersonExplorer and CharacterController to the player. Assign the gameplay camera transform.
-4. Add OrbitCamera to the gameplay camera and assign the player as target.
-5. Add InteractionProbe and connect the interaction UI to the shared input service.
-6. Connect the virtual joystick to movement input, look drag to look delta, sprint press/release to sprint state, and jump only after the player controller implements jump consumption.
-7. Register ItemDefinition and QuestDefinition assets with their runtime services from a scene bootstrap component.
-8. Bake a NavMesh and ensure NavMeshAgent starts on it before enabling AbstractEnemyBrain.
-9. Assign the sun Light, ambient Gradient, and intensity curve to DayNightCycle.
-10. Add CampaignDirector once to the persistent systems root. Wire mission, objective, radio, dialogue, choice, and ending events to presentation adapters; UI must not mutate campaign save data directly.
+- **App:** `GameFlowController` is the single owner of scene transitions, pause and game phase.
+- **Settings:** `GameSettingsService` is the single versioned runtime/persistence owner. `GameSettings` is a compatibility facade; legacy PlayerPrefs data is migrated once.
+- **Input:** `MobileInputService` unifies touch UI and desktop fallback input. `FieldPad` owns pointer IDs and release cleanup; touch actions can be held/released.
+- **Player:** `ThirdPersonExplorer` uses camera-relative CharacterController motion, acceleration/deceleration, air control, buffered jump, coyote time and variable jump height.
+- **Camera:** `OrbitCamera` handles orbit, aim sensitivity, obstruction and optional reduced-motion-aware shake.
+- **Combat:** `WeaponController` owns ammo, reload, shot cadence, muzzle/tracer/recoil binding, damage and one perception stimulus per shot.
+- **AI:** `EnemyCombatBrain` uses Patrol, Investigate, Search, Engage and Dead states, NavMesh guards, line-of-sight checks and bounded local search.
+- **Story:** `CampaignContent` contains the authored 5-chapter/15-mission catalog, choices and dialogue beats. `CampaignDirector` owns idempotent progress and consequences.
+- **Chapter 01 world:** `LandingIsland` reads `Landing.json`, creates collision/navmesh sources, builds NavMesh asynchronously, and streams visual props by 24m sectors using bounded per-model pooling.
+- **Models:** `FieldModels` parses the repository's GLB-derived `.bytes` TextAssets and caches templates/meshes. Existing `.meta` GUIDs remain authoritative.
+- **Audio/UI:** `FieldAudio` reacts to settings changes; `FieldUI` and `FieldPad` generate responsive UI at runtime.
+- **Save:** `AdventureSaveSystem` stores versioned JSON with validation and backup recovery. Checkpoint and resume positions are distinct.
 
-## Production technology baseline
-See PRODUCTION_TECHNOLOGY_2026.md. The project is pinned to Unity 6.7.1f1 LTS. URP and other packages must be installed via that Editor's Package Manager so the exact compatible versions and lock file are generated rather than guessed.
+## Scene/content reality
 
-## Save compatibility
-Current campaign save schema is v2. Schema v1 data is normalized on load; future unknown schema versions are rejected rather than overwritten. Preserve backup recovery. Add migration tests before changing schema.
+The root project currently has `MainMenu.unity` and `Chapter01.unity`, three character prefabs (Ajax, Sentry, Warden), and EditMode/PlayMode test assemblies. Chapter 01 is the only currently wired playable chapter. The 15-mission campaign catalog is authored content, not proof that Chapters 02-05 exist as playable scenes.
 
-## Validation truth
-The repository now has a Unity project bootstrap manifest and version pin, but does not yet contain a complete playable Unity project: scenes, prefabs, serialized input/content assets, full ProjectSettings, automated test assemblies, and Android signing configuration remain to be added. The GitHub workflow's static audit is not Unity compilation. EditMode/PlayMode validation requires configured Unity license secrets; Android build additionally requires an enabled chapter scene and Android Build Support. Profile the minimum target Android device before making performance claims.
+`LandingIsland` creates the full collision and navigation source set but instantiates visible prop models only for the current sector and its nearby neighbors. Enemy NavMesh agents are not spawned until asynchronous navigation has completed and been activated.
+
+## Input and project settings
+
+Gameplay still uses the legacy `UnityEngine.Input` API and `StandaloneInputModule`; do not assume Input System action maps are wired. The root repository currently lacks the generated `ProjectSettings/ProjectSettings.asset` and `Packages/packages-lock.json`. These must be generated by the pinned Unity Editor and committed before CI can claim a reproducible Unity build.
+
+## Safe change rules
+
+1. Keep one persistent systems root and one owner for app state/time scale/scene transitions.
+2. Do not merge either nested Unity project wholesale.
+3. Preserve existing Unity `.meta` files and GUIDs when restoring assets.
+4. Use stable objective/choice/evidence IDs; never encode mission semantics as target-array indexes.
+5. Keep world model instantiation bounded; do not reintroduce eager creation of every prop.
+6. Treat source-level checks as static evidence only. Unity compile, tests, Android build and device profiling require actual Editor/runner/device logs.

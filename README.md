@@ -1,41 +1,37 @@
 # DEAD-EARTH
 
-## Development branch: The Quiet Landing
+## Canonical Unity project
 
-This branch includes a playable offline field edition of Chapter 01 and a separate Unity implementation using the original campaign runtime. These are **different executables and save slots**. The field edition is tested in Chromium. The Unity scene and Android hardware gates are still open. This is not a full campaign or a Unity release build.
+The canonical game project is the Unity project at the repository root:
 
+- `Assets/`
+- `Packages/`
+- `ProjectSettings/`
 
+The nested `DEAD-EARTH/` and `IMPORT_EXTRACTED/DEAD-EARTH/` directories are historical/import copies, not alternate roots to merge wholesale. `FieldPlayer/` is a separate web application and contains the exporter-produced GLB mirror used to recover Unity model payloads; it is not the Unity game runtime.
 
-## Current product direction
-Play as Ajax, an operative stranded on a hostile island. Fight, investigate and survive while questioning radio guidance, rebuilding squad trust and uncovering the truth behind Dr. Eldraski's research. Echo Trace reconstructs authored signal memories and turns evidence into tactical and narrative insight.
+## Current repair branch
 
+See the active draft repair: https://github.com/mamarzas/DEAD-EARTH/pull/34
 
+The branch currently contains:
+- Restored 43 Unity model payloads byte-for-byte from matching exporter GLBs, preserving existing Unity metadata/GUIDs.
+- A single versioned settings service with legacy PlayerPrefs migration.
+- Repaired checkpoint recovery, jump-hold/variable-height movement, air control, weapon visual binding, enemy search behavior and stable mission-objective IDs.
+- Runtime world prop sector streaming with bounded model pooling and asynchronous NavMesh construction.
+- Expanded mobile settings/accessibility, touch press feedback and UI fallback behavior.
+- Static repository validation and corrected CI readiness gates.
 
-Read Documentation/PRODUCTION_TECHNOLOGY_2026.md before adding packages or changing the engine baseline.
+## Campaign scope
 
-## Canonical design documents
-- Product Direction Lock
-- Product Direction 2026
-- Campaign Narrative & Cinematic Gameplay Blueprint
-- Complete Campaign Story Bible
-- Campaign Runtime Integration
-- Vertical Slice Execution & Quality Plan
-- Product Experience
-- Runtime Architecture
-- Production Technology & Delivery Plan
-- Quality & Innovation Audit
+The authored campaign catalog contains 5 chapters and 15 missions, 6 meaningful choices, and 24 dialogue beats. The currently wired Unity gameplay scene covers Chapter 01 missions 01-01 through 01-03. Chapters 02-05 do not yet have playable Unity scenes/content. Completing the campaign catalog is not the same as implementing every mission.
 
-## Implemented campaign runtime foundations
-- Authored 5-chapter / 15-mission catalog with stable objective IDs and radio cue keys.
-- CampaignDirector for idempotent objective progress, choices, evidence scoring, squad trust and three deterministic ending routes.
-- World interaction components for mission objectives and story choices, plus persistent radio-beat and mission-scoped dialogue triggers.
-- Save schema v2 with v1 migration compatibility for campaign state.
+Chapter 01 runtime data is generated from `Assets/Resources/Landing.json` and currently describes 1,703 props, 13 objective targets, 10 enemies and 15 world sectors.
 
-## Scope and implementation truth
-The approved MVP is one 15–20 minute coastal-to-forest mission with Ajax, a tightly bounded weapon/enemy set, one Echo Trace sequence, one meaningful trust choice and checkpoint/save/load. Full campaign, advanced squad systems and large arsenal are later milestones.
+## Verification boundary — 2026-12-20
 
-At the upstream baseline the repository included the Unity version pin, an empty Package Manager manifest and GitHub Actions validation. The development branch has since added project content and an alternate playable build. See the branch record above for the current verification boundary.
+- GitHub Actions repository invariant/readiness validation passes on the repair branch.
+- Unity EditMode/PlayMode tests and Android packaging are gated and were skipped: `Packages/packages-lock.json` and Unity-generated `ProjectSettings/ProjectSettings.asset` are absent, and the runner has no Unity license.
+- Unity Editor compilation/import, PlayMode execution, Android IL2CPP build, physical-device behavior, visual QA and performance profiling are **not verified**.
 
-Documentation does not prove a feature is implemented. Do not claim bug-free status, Unity compilation, PlayMode success, Android packaging or sustained 30 FPS without recorded validation.
-
-
+Do not describe the game as bug-free, fully playable, Android-ready or 10/10 until those gates and the remaining campaign/content work are completed.
