@@ -22,6 +22,8 @@ namespace DeadEarth.Tests
         string path;
         byte[][] backup;
         string settings;
+        string settingsPath;
+        byte[][] settingsBackup;
         const string Options="dead_earth_settings_v1";
 
         [UnitySetUp] public IEnumerator Boot()
@@ -29,7 +31,13 @@ namespace DeadEarth.Tests
             path=Path.Combine(Application.persistentDataPath,"adventure-save.json");
             backup=suffixes.Select(s=>File.Exists(path+s)?File.ReadAllBytes(path+s):null).ToArray();
             settings=PlayerPrefs.GetString(Options,"");PlayerPrefs.DeleteKey(Options);
-            foreach(var s in suffixes)if(File.Exists(path+s))File.Delete(path+s);
+            settingsPath=Path.Combine(Application.persistentDataPath,"dead-earth-settings.json");
+            settingsBackup=suffixes.Select(s=>File.Exists(settingsPath+s)?File.ReadAllBytes(settingsPath+s):null).ToArray();
+            foreach(var s in suffixes)
+            {
+                if(File.Exists(path+s))File.Delete(path+s);
+                if(File.Exists(settingsPath+s))File.Delete(settingsPath+s);
+            }
             yield return SceneManager.LoadSceneAsync("MainMenu");
             yield return null;
             Assert.AreEqual(GameFlowState.MainMenu,GameFlowController.Instance.State);
@@ -46,6 +54,9 @@ namespace DeadEarth.Tests
             {
                 string file=path+suffixes[i];
                 if(backup[i]!=null) File.WriteAllBytes(file,backup[i]);else if(File.Exists(file))File.Delete(file);
+                string settingsFile=settingsPath+suffixes[i];
+                if(settingsBackup[i]!=null) File.WriteAllBytes(settingsFile,settingsBackup[i]);
+                else if(File.Exists(settingsFile))File.Delete(settingsFile);
             }
             if(settings!="")PlayerPrefs.SetString(Options,settings);else PlayerPrefs.DeleteKey(Options);
             PlayerPrefs.Save();
@@ -118,6 +129,30 @@ namespace DeadEarth.Tests
             }
             Assert.AreEqual("01-02",CampaignDirector.Instance.CurrentMission.id);
         }
+        [UnityTest] public IEnumerator CrouchCannotStandUnderLowCeiling()
+        {
+            yield return StartRun();
+            var player = GameObject.FindWithTag("Player");
+            var input = MobileInputService.Instance;
+            var controller = player.GetComponent<CharacterController>();
+            var ceiling = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            ceiling.name = "Crouch clearance test ceiling";
+            ceiling.transform.position = player.transform.position + Vector3.up * 1.55f;
+            ceiling.transform.localScale = new Vector3(3f, .2f, 3f);
+
+            input.ToggleCrouch();
+            yield return null;
+            Assert.Less(controller.height, 1.3f);
+
+            input.ToggleCrouch();
+            yield return null;
+            Assert.Less(controller.height, 1.3f, "Player must remain crouched while the standing capsule intersects the ceiling.");
+
+            UnityEngine.Object.Destroy(ceiling);
+            yield return null;
+            Assert.Greater(controller.height, 1.8f, "Player should stand once the clearance obstruction is removed.");
+        }
+
         [UnityTest] public IEnumerator HealthAndDeathRespawnAtCheckpoint()
         {
             yield return StartRun();

@@ -44,6 +44,11 @@ def main():
         if not condition:
             errors.append(message)
 
+    require("CanStand()" in read_text("Assets/Scripts/Characters/FieldActor.cs") and
+            "SetForcedCrouch" in read_text("Assets/Scripts/Input/MobileInputService.cs") and
+            "CrouchCannotStandUnderLowCeiling" in read_text("Assets/Tests/PlayMode/LandingIntegration.cs"),
+            "Crouch must perform ceiling clearance checks and have a PlayMode regression test.")
+
     require("HapticPulse()" in read_text("Assets/Scripts/Input/MobileInputService.cs") and
             "CurrentJoystickScale()" in read_text("Assets/Scripts/Input/MobileInputService.cs"),
             "Joystick scale and opt-in mobile haptics must be connected to runtime input.")

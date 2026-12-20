@@ -27,7 +27,10 @@ namespace DeadEarth.Input
         public bool AimHeld => uiAimHeld || desktopAimHeld;
         public bool ReloadPressed { get; private set; }
         public bool RoutedTouch { get; set; }
-        public bool Crouch { get; private set; }
+        private bool crouchToggle, forcedCrouch;
+        public bool Crouch => crouchToggle || forcedCrouch;
+        public bool CrouchToggle => crouchToggle;
+        public void SetForcedCrouch(bool value) => forcedCrouch = value;
 
         private int moveFinger = -1;
         private int lookFinger = -1;
@@ -224,7 +227,7 @@ namespace DeadEarth.Input
             if (held && !JumpHeld) JumpPressed = true;
             JumpHeld = held;
         }
-        public void ToggleCrouch() { if (!InputSuspended) Crouch = !Crouch; }
+        public void ToggleCrouch() { if (!InputSuspended) crouchToggle = !crouchToggle; }
         public void PressInteract() { if (!InputSuspended) InteractPressed = true; }
         public void PressJump() { if (!InputSuspended) JumpPressed = true; }
         public void PressReload() { if (!InputSuspended) ReloadPressed = true; }
@@ -267,7 +270,7 @@ namespace DeadEarth.Input
             desktopSprintHeld = desktopFireHeld = desktopAimHeld = false;
             InteractPressed = JumpPressed = ReloadPressed = false;
             JumpHeld = false;
-            Crouch = false;
+            crouchToggle = forcedCrouch = false;
             moveFinger = lookFinger = -1;
             moveOrigin = Vector2.zero;
         }
