@@ -146,7 +146,9 @@ namespace DeadEarth.Combat
                     fallback.SetParent(weaponRoot, false);
                 }
 
-                float forwardOffset = weapon && weapon.Id == "K9" ? 0.34f : 0.62f;
+                float forwardOffset = weapon && weapon.MuzzleForwardOffset > 0f
+                    ? weapon.MuzzleForwardOffset
+                    : weapon && weapon.Id == "K9" ? 0.34f : 0.62f;
                 fallback.localPosition = new Vector3(0f, 0f, forwardOffset);
                 fallback.localRotation = Quaternion.identity;
                 muzzle = fallback;

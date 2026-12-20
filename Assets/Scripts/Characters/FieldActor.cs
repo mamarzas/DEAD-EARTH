@@ -33,13 +33,28 @@ namespace DeadEarth.Characters
         float tracerOff;
         AdventureSaveData save => AdventureSaveSystem.Instance.Current;
 
+        GameObject SpawnWeaponVisual(FieldModels models, WeaponDefinition definition, string fallbackModel)
+        {
+            string model = definition && !string.IsNullOrWhiteSpace(definition.VisualModelName)
+                ? definition.VisualModelName
+                : fallbackModel;
+            GameObject visual = models.Spawn(model, mount);
+            if (definition && !string.IsNullOrWhiteSpace(definition.VisualModelName))
+            {
+                visual.transform.localPosition = definition.VisualLocalPosition;
+                visual.transform.localRotation = Quaternion.Euler(definition.VisualLocalEuler);
+                visual.transform.localScale = definition.VisualLocalScale;
+            }
+            return visual;
+        }
+
         void Rig(FieldModels models, FieldAudio sound)
         {
             bus=sound;
             string source=Settings.GameSettings.Current.qualityLevel==0?modelName+"Mobile":modelName;
             rig=models.Spawn(source,transform).GetComponent<Animation>();
             mount=rig.transform.Find("Hips/Spine/Arms/Mount");
-            ar=models.Spawn("AR4",mount);
+            ar=SpawnWeaponVisual(models,rifle,"AR4");
             Health=gameObject.AddComponent<HealthComponent>();
             Health.Damaged+=(_,__,___)=>{hitUntil=Time.time+.22f;bus.Fx(body?"Hurt":"Impact");};
             tracer=gameObject.AddComponent<LineRenderer>();
@@ -58,7 +73,7 @@ namespace DeadEarth.Characters
             view=camera;gameObject.tag="Player";gameObject.layer=8;
             Rig(models,sound);
             ar.SetActive(false);
-            handgun=models.Spawn("K9",mount);handgun.SetActive(false);
+            handgun=SpawnWeaponVisual(models,sidearm,"K9");handgun.SetActive(false);
             body=gameObject.AddComponent<CharacterController>();body.radius=.32f;body.height=1.87f;body.center=Vector3.up*.94f;
             movement=gameObject.AddComponent<ThirdPersonExplorer>();movement.SetCamera(camera.transform);
             movement.Stepped+=()=>{

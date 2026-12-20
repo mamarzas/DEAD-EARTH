@@ -27,7 +27,7 @@ Eight low-poly weapon models are included under `Assets/Resources/Models/Importe
 | `q-guns50-revolver-1` | Heavy sidearm |
 | `q-guns50-shotgun-sawedoff` | Compact shotgun |
 
-The GLBs are imported as native Unity GameObject assets by glTFast. `FieldModels.Spawn(modelKey)` now checks this imported-prefab folder before using the existing custom `.bytes` pipeline. Existing AR4/K9 behavior and procedural fallbacks remain unchanged. The new weapon visuals are **not assigned to the live loadout yet**: their hand pose, forward axis, scale, and muzzle position still need to be checked in the Unity Editor before replacing the current calibrated models.
+The GLBs are imported as native Unity GameObject assets by glTFast. `FieldModels.Spawn(modelKey)` now checks this imported-prefab folder before using the existing custom `.bytes` pipeline. Existing AR4/K9 behavior and procedural fallbacks remain unchanged. WeaponDefinition now exposes optional visual-model, local-position, local-rotation, local-scale, and muzzle-offset fields. The new weapon visuals are **not assigned to the live loadout yet**: their hand pose, forward axis, scale, and muzzle position still need to be checked in the Unity Editor before replacing the current calibrated models. Empty visual-model fields retain the existing AR4/K9 visuals.
 
 ## Added environment kit
 

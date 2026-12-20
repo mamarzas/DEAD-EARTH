@@ -8,6 +8,13 @@ namespace DeadEarth.Combat
     public sealed class WeaponDefinition : ScriptableObject
     {
         [SerializeField] private string weaponId = "weapon_rifle";
+
+        [Header("Visual")]
+        [SerializeField] private string visualModelName;
+        [SerializeField] private Vector3 visualLocalPosition;
+        [SerializeField] private Vector3 visualLocalEuler;
+        [SerializeField] private Vector3 visualLocalScale = Vector3.one;
+        [SerializeField, Min(0f)] private float muzzleForwardOffset;
         [SerializeField] private FireMode fireMode = FireMode.Automatic;
         [SerializeField, Min(1f)] private float damage = 24f;
         [SerializeField, Range(60f, 1200f)] private float roundsPerMinute = 600f;
@@ -29,6 +36,11 @@ namespace DeadEarth.Combat
         [SerializeField] private LayerMask hitMask = ~0;
 
         public string Id => weaponId;
+        public string VisualModelName => visualModelName;
+        public Vector3 VisualLocalPosition => visualLocalPosition;
+        public Vector3 VisualLocalEuler => visualLocalEuler;
+        public Vector3 VisualLocalScale => visualLocalScale;
+        public float MuzzleForwardOffset => muzzleForwardOffset;
         public FireMode Mode => fireMode;
         public float Damage => damage;
         public float SecondsPerShot => 60f / Mathf.Max(60f, roundsPerMinute);
@@ -49,6 +61,10 @@ namespace DeadEarth.Combat
         {
             roundsPerMinute = Mathf.Clamp(roundsPerMinute, 60f, 1200f);
             magazineSize = Mathf.Max(1, magazineSize);
+            visualLocalScale = new Vector3(
+                Mathf.Max(0.001f, Mathf.Abs(visualLocalScale.x)),
+                Mathf.Max(0.001f, Mathf.Abs(visualLocalScale.y)),
+                Mathf.Max(0.001f, Mathf.Abs(visualLocalScale.z)));
             reloadSeconds = Mathf.Max(0f, reloadSeconds);
             aimSpreadDegrees = Mathf.Min(aimSpreadDegrees, hipSpreadDegrees);
             maximumRecoil = Mathf.Max(recoilDegrees, maximumRecoil);
