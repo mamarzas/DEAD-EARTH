@@ -79,6 +79,9 @@ namespace DeadEarth.World
             if (!active.valid) active = NavMesh.AddNavMeshData(navigation);
             if (!active.valid)
                 throw new InvalidOperationException("Red Bay navigation data could not be activated.");
+            NavMeshTriangulation triangulation = NavMesh.CalculateTriangulation();
+            if (triangulation.vertices == null || triangulation.vertices.Length < 3)
+                throw new InvalidOperationException("Red Bay navigation build contains no walkable surface.");
         }
 
         Transform Sector(int n)
