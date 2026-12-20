@@ -1,0 +1,5 @@
+PASS roster, pose selection, zoom and model sheet
+PASS desktop menu, language switch, intro, WebGL movement and interaction
+PASS pause, journal, reload and resume from local save
+PASS emulated touch joystick, pickup, and pause
+PASS no HTTP or page errors

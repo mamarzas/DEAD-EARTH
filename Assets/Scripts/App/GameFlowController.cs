@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using DeadEarth.Story;
+using DeadEarth.Input;
 
 namespace DeadEarth.App
 {
@@ -24,11 +25,15 @@ namespace DeadEarth.App
         {
             if (State == next) return;
             State = next;
-            Time.timeScale = next == GameFlowState.Pause || next == GameFlowState.Settings ? 0f : 1f;
+            bool frozen = next == GameFlowState.Pause || next == GameFlowState.Settings ||
+                next == GameFlowState.Journal || next == GameFlowState.Intro || next == GameFlowState.ChapterSelect;
+            Time.timeScale = frozen ? 0f : 1f;
+            if (MobileInputService.Instance) MobileInputService.Instance.ResetInputs();
         }
 
         public void StartNewGame()
         {
+            if (State == GameFlowState.Loading || !Application.CanStreamedLevelBeLoaded(firstChapterScene)) return;
             if (!AdventureSaveSystem.DeleteSave())
             {
                 Debug.LogError("New game was not started because existing save files could not be safely removed.");
@@ -41,14 +46,18 @@ namespace DeadEarth.App
         public void ContinueGame()
         {
             AdventureSaveSystem save = AdventureSaveSystem.Instance;
-            if (save != null) save.Load();
-            string scene = save != null ? save.Current.lastScene : firstChapterScene;
-            LoadChapter(string.IsNullOrWhiteSpace(scene) ? firstChapterScene : scene);
+            if (!save || State == GameFlowState.Loading) return;
+            save.Load();
+            if (!save.CanContinue) return;
+            string scene = save.Current.lastScene;
+            if (string.IsNullOrWhiteSpace(scene) || !scene.StartsWith("Chapter", System.StringComparison.Ordinal)
+                || !Application.CanStreamedLevelBeLoaded(scene)) scene = firstChapterScene;
+            LoadChapter(scene);
         }
 
         public void LoadChapter(string sceneName)
         {
-            if (string.IsNullOrWhiteSpace(sceneName)) return;
+            if (State == GameFlowState.Loading || string.IsNullOrWhiteSpace(sceneName)) return;
             Time.timeScale = 1f;
             GoTo(GameFlowState.Loading);
             try
@@ -102,10 +111,8 @@ namespace DeadEarth.App
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused) AdventureSaveSystem.SaveCurrent();
+            if (paused) OpenPause();
         }
-
-        private void OnApplicationQuit() => AdventureSaveSystem.SaveCurrent();
 
         private void OnDestroy()
         {

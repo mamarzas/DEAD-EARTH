@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,7 +14,11 @@ namespace DeadEarth.Utilities
 
         private void Awake()
         {
-            for (int i = 0; i < prewarm && i < maxSize; i++) Create();
+            for (int i = 0; i < prewarm && i < maxSize; i++)
+            {
+                var instance = Create();
+                if (instance != null) available.Enqueue(instance);
+            }
         }
 
         private GameObject Create()
@@ -33,6 +38,18 @@ namespace DeadEarth.Utilities
             instance.transform.SetPositionAndRotation(position, rotation);
             instance.SetActive(true);
             return instance;
+        }
+
+        public void ReleaseAfter(GameObject instance, float delay)
+        {
+            if (instance == null || !owned.Contains(instance)) return;
+            StartCoroutine(ReleaseAfterRoutine(instance, Mathf.Max(0.01f, delay)));
+        }
+
+        private IEnumerator ReleaseAfterRoutine(GameObject instance, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            if (instance) Release(instance);
         }
 
         public bool Release(GameObject instance)

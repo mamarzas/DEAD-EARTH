@@ -12,11 +12,12 @@ namespace DeadEarth.Settings
         public bool invertLookY;
         public bool subtitles = true;
         public int qualityLevel = 1;
-        public int targetFrameRate = 60;
-        public string language = "fa";
+        public bool leftHanded, reducedMotion;
+        public int targetFrameRate = 30;
+        public string language = "en";
     }
 
-    /// <summary>Local, offline settings. Values are clamped before being applied.</summary>
+    /// <summary>Local, offline settings. Corrupt or out-of-range preferences safely fall back to valid values.</summary>
     public static class GameSettings
     {
         private const string Key = "dead_earth_settings_v1";
@@ -24,20 +25,26 @@ namespace DeadEarth.Settings
 
         public static void Load()
         {
-            var json = PlayerPrefs.GetString(Key, "");
-            Current = string.IsNullOrEmpty(json) ? new GameSettingsData() :
-                JsonUtility.FromJson<GameSettingsData>(json) ?? new GameSettingsData();
+            string json = PlayerPrefs.GetString(Key, string.Empty);
+            try
+            {
+                Current = string.IsNullOrWhiteSpace(json)
+                    ? new GameSettingsData()
+                    : JsonUtility.FromJson<GameSettingsData>(json) ?? new GameSettingsData();
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning("Saved settings were invalid; defaults have been restored. " + exception.Message);
+                Current = new GameSettingsData();
+            }
+
+            Sanitize();
             Apply();
         }
 
         public static void Save()
         {
-            Current.masterVolume = Mathf.Clamp01(Current.masterVolume);
-            Current.musicVolume = Mathf.Clamp01(Current.musicVolume);
-            Current.effectsVolume = Mathf.Clamp01(Current.effectsVolume);
-            Current.lookSensitivity = Mathf.Clamp(Current.lookSensitivity, 0.2f, 3f);
-            Current.qualityLevel = Mathf.Clamp(Current.qualityLevel, 0, Mathf.Max(0, QualitySettings.names.Length - 1));
-            Current.targetFrameRate = Current.targetFrameRate == 30 ? 30 : 60;
+            Sanitize();
             PlayerPrefs.SetString(Key, JsonUtility.ToJson(Current));
             PlayerPrefs.Save();
             Apply();
@@ -45,11 +52,34 @@ namespace DeadEarth.Settings
 
         public static void Apply()
         {
-            if (Current == null) Current = new GameSettingsData();
-            AudioListener.volume = Mathf.Clamp01(Current.masterVolume);
+            Sanitize();
+            AudioListener.volume = Current.masterVolume;
             if (QualitySettings.names.Length > 0)
-                QualitySettings.SetQualityLevel(Mathf.Clamp(Current.qualityLevel, 0, QualitySettings.names.Length - 1), true);
-            Application.targetFrameRate = Current.targetFrameRate == 30 ? 30 : 60;
+                QualitySettings.SetQualityLevel(Current.qualityLevel, true);
+            Application.targetFrameRate = Current.targetFrameRate;
+        }
+
+        private static void Sanitize()
+        {
+            if (Current == null) Current = new GameSettingsData();
+
+            Current.masterVolume = ClampFinite(Current.masterVolume, 1f, 0f, 1f);
+            Current.musicVolume = ClampFinite(Current.musicVolume, 0.8f, 0f, 1f);
+            Current.effectsVolume = ClampFinite(Current.effectsVolume, 1f, 0f, 1f);
+            Current.lookSensitivity = ClampFinite(Current.lookSensitivity, 1f, 0.2f, 3f);
+            Current.qualityLevel = Mathf.Clamp(Current.qualityLevel, 0,
+                Mathf.Max(0, QualitySettings.names.Length - 1));
+            Current.targetFrameRate = Current.targetFrameRate == 30 ? 30 : 60;
+            if (string.IsNullOrWhiteSpace(Current.language))
+                Current.language = "fa";
+            else
+                Current.language = Current.language.Trim();
+        }
+
+        private static float ClampFinite(float value, float fallback, float minimum, float maximum)
+        {
+            if (float.IsNaN(value) || float.IsInfinity(value)) value = fallback;
+            return Mathf.Clamp(value, minimum, maximum);
         }
     }
 }

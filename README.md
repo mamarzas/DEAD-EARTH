@@ -1,16 +1,15 @@
 # DEAD-EARTH
 
-Offline, single-player, third-person cinematic tactical action / survival shooter for Android, built with Unity.
+## Development branch: The Quiet Landing
+
+This branch includes a playable offline field edition of Chapter 01 and a separate Unity implementation using the original campaign runtime. These are **different executables and save slots**. The field edition is tested in Chromium. The Unity scene and Android hardware gates are still open. This is not a full campaign or a Unity release build.
+
+
 
 ## Current product direction
 Play as Ajax, an operative stranded on a hostile island. Fight, investigate and survive while questioning radio guidance, rebuilding squad trust and uncovering the truth behind Dr. Eldraski's research. Echo Trace reconstructs authored signal memories and turns evidence into tactical and narrative insight.
 
-## Production baseline
-- Unity 6.7.1f1 LTS editor pin.
-- URP mobile rendering target; install the exact compatible package through Package Manager and commit its lock file.
-- Device-agnostic input architecture: touch first, with keyboard/gamepad using the same action maps.
-- Modular C# runtime and data-authored campaign with stable IDs.
-- GitHub Actions repository audit plus gated GameCI Unity tests / Android build.
+
 
 Read Documentation/PRODUCTION_TECHNOLOGY_2026.md before adding packages or changing the engine baseline.
 
@@ -35,9 +34,8 @@ Read Documentation/PRODUCTION_TECHNOLOGY_2026.md before adding packages or chang
 ## Scope and implementation truth
 The approved MVP is one 15–20 minute coastal-to-forest mission with Ajax, a tightly bounded weapon/enemy set, one Echo Trace sequence, one meaningful trust choice and checkpoint/save/load. Full campaign, advanced squad systems and large arsenal are later milestones.
 
-This repository now includes a Unity 6.7.1f1 version pin, Package Manager manifest shell, and GitHub Actions validation workflow. It is not yet a playable game build: scenes, prefabs, serialized assets, UI wiring, dialogue/audio presentation, test assemblies, Unity license configuration and Android device validation remain outstanding.
+At the upstream baseline the repository included the Unity version pin, an empty Package Manager manifest and GitHub Actions validation. The development branch has since added project content and an alternate playable build. See the branch record above for the current verification boundary.
 
 Documentation does not prove a feature is implemented. Do not claim bug-free status, Unity compilation, PlayMode success, Android packaging or sustained 30 FPS without recorded validation.
 
-## First playable slice
-Storm insertion and crash → shore survival tutorial → first patrol encounter → Echo Trace radio investigation → survivor/squad choice → forest escape and checkpoint.
+

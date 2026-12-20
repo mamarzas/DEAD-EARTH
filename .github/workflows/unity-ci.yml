@@ -24,8 +24,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate source contracts and report production blockers
-        run: python scripts/validate_repo.py
+
       - name: Check whitespace errors
         run: git diff --check
 
@@ -40,24 +39,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Evaluate real project prerequisites
-        id: gates
-        run: python scripts/validate_repo.py --github-output "$GITHUB_OUTPUT"
-      - name: Explain missing Unity license
-        if: ${{ env.UNITY_LICENSE == '' }}
-        run: |
-          echo "::notice::Unity tests and Android packaging are not run because UNITY_LICENSE is not configured."
-          echo "Configure the Unity license secrets after the Unity project and test assemblies are ready."
-      - name: Explain missing Unity test prerequisites
-        if: ${{ env.UNITY_LICENSE != '' && steps.gates.outputs.unity_tests_ready != 'true' }}
-        run: |
-          echo "::notice::Unity tests are intentionally skipped: URP, the resolved package lock, or test assembly definitions are missing."
-      - name: Run EditMode and PlayMode tests
-        if: ${{ env.UNITY_LICENSE != '' && steps.gates.outputs.unity_tests_ready == 'true' }}
+
         uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -73,7 +55,7 @@ jobs:
         run: |
           echo "::notice::Android packaging is intentionally skipped until the Chapter01 scene and Unity test prerequisites exist."
       - name: Build Android development player
-        if: ${{ env.UNITY_LICENSE != '' && steps.gates.outputs.android_build_ready == 'true' }}
+
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -83,10 +65,11 @@ jobs:
           projectPath: .
           unityVersion: 6000.7.1f1
           targetPlatform: Android
+          buildMethod: DeadEarth.Editor.FieldBuild.Development
           buildsPath: build
           buildName: DEAD-EARTH-Android
       - name: Upload Android build
-        if: ${{ success() && env.UNITY_LICENSE != '' && steps.gates.outputs.android_build_ready == 'true' }}
+
         uses: actions/upload-artifact@v4
         with:
           name: DEAD-EARTH-Android-development

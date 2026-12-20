@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using DeadEarth.App;
 
 namespace DeadEarth.Story
 {
@@ -35,6 +36,12 @@ namespace DeadEarth.Story
             AdventureSaveSystem save = AdventureSaveSystem.Instance;
             if (save == null) return;
             AdventureSaveData d = save.Current;
+            d.lastScene = "Chapter01";
+            d.campaignOptionAIds = Array.Empty<string>();
+            d.hasPlayerPosition = d.hasCheckpoint = d.hasLoadout = d.medicalUsed = false;
+            d.checkpointId = d.checkpointScene = string.Empty;
+            d.playerPosition = new float[3]; d.checkpointPosition = new float[3];
+            d.clearedPatrolIds = d.discoveredTraceIds = Array.Empty<string>();
             d.campaignChapter=1; d.campaignMissionId="01-01"; d.campaignObjectiveIds=Array.Empty<string>();
             d.campaignChoiceIds=Array.Empty<string>(); d.campaignRadioBeatIds=Array.Empty<string>(); d.campaignDialogueBeatIds=Array.Empty<string>();
             d.campaignEvidenceIds=Array.Empty<string>(); d.campaignEvidenceScore=0; d.campaignSquadTrust=0;
@@ -48,14 +55,38 @@ namespace DeadEarth.Story
             CampaignMission mission=FindMission(missionId);
             if (mission==null || AdventureSaveSystem.Instance==null || !IsMissionUnlocked(mission)) return;
             AdventureSaveData d=AdventureSaveSystem.Instance.Current;
+            bool changingMission = d.campaignMissionId != mission.id;
+            string nextScene = "Chapter" + mission.chapter.ToString("00");
+            bool changingScene = !string.Equals(d.lastScene, nextScene, StringComparison.Ordinal);
+            if (changingScene && GameFlowController.Instance == null)
+            {
+                Debug.LogError("Cannot begin a mission in another scene because GameFlowController is missing.");
+                return;
+            }
             d.campaignMissionId=mission.id; d.campaignChapter=mission.chapter; d.storyChapter=mission.chapter;
-            d.campaignObjectiveIds=Array.Empty<string>(); d.lastScene="Chapter"+mission.chapter.ToString("00");
-            AdventureSaveSystem.SaveCurrent(); CurrentMission=mission; MissionChanged?.Invoke(mission);
+            if (changingMission) d.campaignObjectiveIds=Array.Empty<string>();
+            if (changingScene)
+            {
+                d.hasPlayerPosition = false;
+                d.playerPosition = new float[3];
+                d.hasCheckpoint = false;
+                d.checkpointId = string.Empty;
+                d.checkpointScene = string.Empty;
+                d.checkpointPosition = new float[3];
+            }
+            d.lastScene=nextScene;
+            AdventureSaveSystem.SaveCurrent();
+            CurrentMission=mission;
+            MissionChanged?.Invoke(mission);
+            // GameFlowController remains the single owner of scene transitions.
+            if (changingScene && GameFlowController.Instance != null)
+                GameFlowController.Instance.LoadChapter(nextScene);
         }
 
         public bool CompleteObjective(string objectiveId)
         {
             if (string.IsNullOrWhiteSpace(objectiveId) || CurrentMission==null ||
+                CurrentMission.objectiveIds==null ||
                 Array.IndexOf(CurrentMission.objectiveIds,objectiveId)<0) return false;
             AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
             if (d==null || Contains(d.campaignObjectiveIds,objectiveId)) return false;
@@ -74,7 +105,8 @@ namespace DeadEarth.Story
             {
                 string ending=ResolveEnding(); EndingResolved?.Invoke(ending); return true;
             }
-            BeginMission(CampaignContent.Missions[index+1].id); return true;
+            BeginMission(CampaignContent.Missions[index+1].id);
+            return CurrentMission == CampaignContent.Missions[index+1];
         }
 
         public bool AreObjectivesComplete(CampaignMission mission)
@@ -95,15 +127,18 @@ namespace DeadEarth.Story
         {
             CampaignChoice choice=FindChoice(choiceId);
             AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
-            if(choice!=null && d!=null && !Contains(d.campaignChoiceIds,choiceId)) ChoiceRequested?.Invoke(choice);
+            if(choice!=null && d!=null && !Contains(d.campaignChoiceIds,choiceId) &&
+                IsChoiceAvailable(choiceId)) ChoiceRequested?.Invoke(choice);
         }
 
         public bool ResolveChoice(string choiceId,bool chooseA)
         {
             CampaignChoice c=FindChoice(choiceId);
             AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
-            if(c==null || d==null || Contains(d.campaignChoiceIds,choiceId)) return false;
+            if(c==null || d==null || Contains(d.campaignChoiceIds,choiceId) ||
+                !IsChoiceAvailable(choiceId)) return false;
             d.campaignChoiceIds=Append(d.campaignChoiceIds,choiceId);
+            if (chooseA) d.campaignOptionAIds=Append(d.campaignOptionAIds,choiceId);
             d.campaignSquadTrust=Mathf.Clamp(d.campaignSquadTrust+(chooseA?c.trustA:c.trustB),-5,10);
             d.campaignEvidenceScore=Mathf.Clamp(d.campaignEvidenceScore+(chooseA?c.evidenceA:c.evidenceB),0,20);
             d.campaignSurvivorsSaved=Mathf.Clamp(d.campaignSurvivorsSaved+(chooseA?c.survivorA:c.survivorB),0,20);
@@ -111,6 +146,23 @@ namespace DeadEarth.Story
             if(choiceId=="choice.shadow") d.campaignShadowRescued=chooseA;
             if(choiceId=="choice.cypher") d.campaignCypherTrust+=chooseA?1:-1;
             AdventureSaveSystem.SaveCurrent(); ChoiceResolved?.Invoke(choiceId,chooseA); return true;
+        }
+
+        private bool IsChoiceAvailable(string choiceId)
+        {
+            if (CurrentMission == null) return false;
+            string requiredMission;
+            switch (choiceId)
+            {
+                case "choice.medkit": requiredMission = "01-01"; break;
+                case "choice.eldraski": requiredMission = "01-02"; break;
+                case "choice.convoy": requiredMission = "02-02"; break;
+                case "choice.cypher": requiredMission = "04-01"; break;
+                case "choice.shadow": requiredMission = "04-02"; break;
+                case "choice.evidence": requiredMission = "05-02"; break;
+                default: return false;
+            }
+            return CurrentMission.id == requiredMission;
         }
 
         public void SetEldraskiAlive(bool alive)

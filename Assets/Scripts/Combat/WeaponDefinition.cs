@@ -12,6 +12,7 @@ namespace DeadEarth.Combat
         [SerializeField, Min(1f)] private float damage = 24f;
         [SerializeField, Range(60f, 1200f)] private float roundsPerMinute = 600f;
         [SerializeField, Min(1f)] private float range = 120f;
+        [SerializeField, Min(0f)] private float noiseRadius = 38f;
         [SerializeField, Min(1)] private int magazineSize = 30;
         [SerializeField, Min(0f)] private float reloadSeconds = 1.8f;
         [SerializeField, Min(0f)] private float shotNoiseRadius = 42f;
@@ -33,6 +34,7 @@ namespace DeadEarth.Combat
         public float Damage => damage;
         public float SecondsPerShot => 60f / Mathf.Max(60f, roundsPerMinute);
         public float Range => range;
+        public float NoiseRadius => noiseRadius;
         public int MagazineSize => magazineSize;
         public float ReloadSeconds => reloadSeconds;
         public float NoiseRadius => shotNoiseRadius;

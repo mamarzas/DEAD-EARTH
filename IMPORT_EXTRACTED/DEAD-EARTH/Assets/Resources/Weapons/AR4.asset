@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 953a736141dc5342a0e807ccd4954160, type: 3}
+  m_Name: AR4
+  weaponId: AR4
+  fireMode: 1
+  damage: 28
+  roundsPerMinute: 540
+  range: 85
+  noiseRadius: 34
+  magazineSize: 30
+  reloadSeconds: 1.7
+  hipSpreadDegrees: 1.7
+  aimSpreadDegrees: 0.35
+  spreadBloomPerShot: 0.15
+  maximumSpreadBloom: 1.15
+  spreadRecoverySeconds: 0.35
+  recoilDegrees: 0.72
+  maximumRecoil: 4
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295

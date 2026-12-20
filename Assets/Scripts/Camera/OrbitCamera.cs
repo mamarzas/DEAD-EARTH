@@ -7,60 +7,59 @@ public sealed class OrbitCamera : MonoBehaviour
     [SerializeField] Transform target;
     [SerializeField] Vector3 offset = new Vector3(0f, 1.5f, 0f);
     [SerializeField, Min(1f)] float distance = 4.5f;
-    [SerializeField] float sensitivity = 0.16f;
+    [SerializeField] float sensitivity = 0.045f;
     [SerializeField] float minPitch = -25f, maxPitch = 65f;
     [SerializeField] LayerMask obstructionMask = ~0;
-    float yaw, pitch = 15f;
-    int lookFinger = -1;
+    [SerializeField, Min(0.05f)] float obstructionRadius = 0.2f;
+    [SerializeField, Min(0.05f)] float minObstructionDistance = 0.5f;
+    float yaw, pitch = 8f, aim;
 
     public void SetTarget(Transform value) => target = value;
+    public void Exclude(int layer) => obstructionMask = ~(1 << layer);
 
     void LateUpdate()
     {
-        if (!target) return;
+        if (!target || Time.timeScale == 0f) return;
         ReadLook();
         pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
 
         Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
-        Vector3 focus = target.position + offset;
-        Vector3 desired = focus - rotation * Vector3.forward * distance;
+        var input = MobileInputService.Instance;
+        aim = Mathf.MoveTowards(aim, input && input.AimHeld ? 1f : 0f, Time.deltaTime * 7f);
+        float length = Mathf.Lerp(distance, 1.85f, aim);
+        Vector3 focus = target.position + offset + rotation * Vector3.right * .59f;
+        Vector3 desired = focus - rotation * Vector3.forward * length;
         Vector3 ray = desired - focus;
-        if (Physics.SphereCast(focus, 0.2f, ray.normalized, out RaycastHit hit,
-            distance, obstructionMask, QueryTriggerInteraction.Ignore))
-            desired = focus - rotation * Vector3.forward * Mathf.Max(0.5f, hit.distance - 0.12f);
-        transform.position = Vector3.Lerp(transform.position, desired, 1f - Mathf.Exp(-14f * Time.deltaTime));
+        if (Physics.SphereCast(focus, obstructionRadius, ray.normalized, out RaycastHit hit,
+            length, obstructionMask, QueryTriggerInteraction.Ignore))
+            desired = focus - rotation * Vector3.forward *
+                Mathf.Max(minObstructionDistance, hit.distance - 0.12f);
+        transform.position = Vector3.Lerp(transform.position, desired,
+            1f - Mathf.Exp(-14f * Time.deltaTime));
         transform.rotation = rotation;
     }
 
     void ReadLook()
     {
+        GameSettingsData settings = GameSettings.Current;
+        float configuredSensitivity = settings != null
+            ? sensitivity * Mathf.Clamp(settings.lookSensitivity, 0.2f, 1.5f)
+            : sensitivity;
+        float invertY = settings != null && settings.invertLookY ? 1f : -1f;
+
         MobileInputService mobile = MobileInputService.Instance;
         if (mobile)
         {
             Vector2 delta = mobile.ConsumeLookDelta();
-            GameSettingsService settings = GameSettingsService.Instance;
-            float effectiveSensitivity = settings ? settings.Current.lookSensitivity : sensitivity;
-            float aimMultiplier = mobile.AimHeld && settings ? settings.Current.aimSensitivityMultiplier : 1f;
-            float invertY = settings && settings.Current.invertLookY ? -1f : 1f;
-            yaw += delta.x * effectiveSensitivity * aimMultiplier;
-            pitch -= delta.y * effectiveSensitivity * aimMultiplier * invertY;
+
             return;
         }
 #if UNITY_EDITOR || UNITY_STANDALONE
         if (Input.GetMouseButton(1))
         {
-            yaw += Input.GetAxis("Mouse X") * sensitivity * 8f;
-            pitch -= Input.GetAxis("Mouse Y") * sensitivity * 8f;
+            yaw += Input.GetAxis("Mouse X") * configuredSensitivity * 8f;
+            pitch += Input.GetAxis("Mouse Y") * configuredSensitivity * 8f * invertY;
         }
 #endif
-        foreach (Touch t in Input.touches)
-        {
-            if (t.phase == TouchPhase.Began && lookFinger == -1 && t.position.x > Screen.width * 0.45f)
-                lookFinger = t.fingerId;
-            if (t.fingerId != lookFinger) continue;
-            if (t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled) lookFinger = -1;
-            else { yaw += t.deltaPosition.x * sensitivity; pitch -= t.deltaPosition.y * sensitivity; }
-            break;
-        }
     }
 }

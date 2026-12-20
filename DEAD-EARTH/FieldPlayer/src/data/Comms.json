@@ -1,0 +1,373 @@
+{
+ "lines": [
+  {
+   "id": "dlg.open.01",
+   "mission": "01-01",
+   "speaker": "Cypher",
+   "name": "سایفر",
+   "en": "Ajax, signal check. Your insertion window is collapsing. Keep your beacon dark until you reach cover.",
+   "fa": "آژاکس، صدا رو داری؟ فرصت فرود داره از دست می‌ره. تا به پناهگاه نرسیدی فرستنده رو خاموش نگه دار.",
+   "seconds": 6.435
+  },
+  {
+   "id": "dlg.open.02",
+   "mission": "01-01",
+   "speaker": "Ajax",
+   "name": "آژاکس",
+   "en": "Beacon is dead. I have wreckage, salt water and no visual on the rest of the team.",
+   "fa": "فرستنده از کار افتاده. دورم فقط تکه‌های لاشه و آب شوره. از بقیه تیم خبری نیست.",
+   "seconds": 4.949
+  },
+  {
+   "id": "dlg.shore.01",
+   "mission": "01-01",
+   "speaker": "Cypher",
+   "name": "سایفر",
+   "en": "Follow the wreck markers. Find the field kit, then report from the relay shack.",
+   "fa": "رد لاشه رو بگیر. کیت درمان رو پیدا کن و از کلبه رله گزارش بده.",
+   "seconds": 4.76
+  },
+  {
+   "id": "dlg.contact.01",
+   "mission": "01-01",
+   "speaker": "Shadow",
+   "name": "سایه",
+   "en": "Two patrols crossing the beach. One watches the open sand; the other keeps looking toward the treeline.",
+   "fa": "دو گشت توی ساحل هستن. یکی شن‌ها رو زیر نظر داره، اون یکی حواسش به حاشیه جنگله.",
+   "seconds": 6.236
+  },
+  {
+   "id": "dlg.contact.02",
+   "mission": "01-01",
+   "speaker": "Ajax",
+   "name": "آژاکس",
+   "en": "They are not searching for survivors. They are guarding something.",
+   "fa": "دنبال بازمانده نیستن. دارن از چیزی محافظت می‌کنن.",
+   "seconds": 3.616
+  },
+  {
+   "id": "dlg.trace.01",
+   "mission": "01-02",
+   "speaker": "Unknown recording",
+   "name": "صدای ناشناس",
+   "en": "Containment test seven. The coastal grid is not a weapon perimeter. It is a dispersal boundary.",
+   "fa": "آزمایش مهار هفت. شبکه ساحلی محدوده سلاح نیست. این یک مرز انتشار است.",
+   "seconds": 6.574
+  },
+  {
+   "id": "dlg.trace.02",
+   "mission": "01-02",
+   "speaker": "Cypher",
+   "name": "سایفر",
+   "en": "That recording is not in my mission packet. Preserve it. Do not transmit on the open channel.",
+   "fa": "این صدا توی پرونده مأموریت من نیست. نگهش دار. روی کانال عمومی چیزی نفرست.",
+   "seconds": 5.598
+  },
+  {
+   "id": "dlg.eldraski.01",
+   "mission": "01-02",
+   "speaker": "Dr. Eldraski",
+   "name": "دکتر الدراسکی",
+   "en": "You were sent for a data core. That is the cover story. They are testing a system that can make an entire region impossible to inhabit.",
+   "fa": "شما را برای هسته داده فرستادند. این یک پوشش بود. سامانه‌ای را آزمایش می‌کنند که یک منطقه را غیرقابل سکونت می‌کند.",
+   "seconds": 7.788
+  },
+  {
+   "id": "dlg.eldraski.02",
+   "mission": "01-02",
+   "speaker": "Ajax",
+   "name": "آژاکس",
+   "en": "Who is they?",
+   "fa": "کیا؟",
+   "seconds": 1.017
+  },
+  {
+   "id": "dlg.eldraski.03",
+   "mission": "01-02",
+   "speaker": "Dr. Eldraski",
+   "name": "دکتر الدراسکی",
+   "en": "General Crow controls the island. Marlowe designed the system. Crow wants leverage; Marlowe wants proof that the world can be engineered through fear.",
+   "fa": "ژنرال کرو جزیره را کنترل می‌کند. مارلو سیستم را طراحی کرد. کرو اهرم فشار می‌خواهد. مارلو می‌خواهد ثابت کند می‌شود دنیا را با ترس مهندسی کرد.",
+   "seconds": 8.678
+  },
+  {
+   "id": "dlg.escape.01",
+   "mission": "01-03",
+   "speaker": "Cypher",
+   "name": "سایفر",
+   "en": "The purge grid is moving. River route, now. I can buy you one smoke screen, not a second chance.",
+   "fa": "حلقه پاکسازی در حال حرکته. مسیر رودخونه، همین حالا. فقط یه بار می‌تونم پوشش دود بدم.",
+   "seconds": 6.017
+  },
+  {
+   "id": "dlg.fogline.01",
+   "mission": "02-01",
+   "speaker": "Medix",
+   "name": "مدیکس",
+   "en": "I can patch a wound. I cannot patch a missing squad. Tell me who did not make the rally.",
+   "fa": "زخم رو می‌تونم ببندم، جای خالی یه تیم رو نه. بگو کی به قرار نرسید.",
+   "seconds": 5.397
+  },
+  {
+   "id": "dlg.convoy.01",
+   "mission": "02-02",
+   "speaker": "Blaze",
+   "name": "بلیز",
+   "en": "The transport has a live passenger compartment. We can take the crate or open the cage. Pick before the patrol loops back.",
+   "fa": "توی ماشین یه اسیر زنده هست. یا جعبه رو برمی‌داریم یا قفس رو باز می‌کنیم. قبل از برگشت گشت تصمیم بگیر.",
+   "seconds": 7.985
+  },
+  {
+   "id": "dlg.relay.01",
+   "mission": "02-03",
+   "speaker": "Ajax",
+   "name": "آژاکس",
+   "en": "This access key is signed with Shadow's old field certificate. He told us he lost it weeks ago.",
+   "fa": "این کلید با گواهی قدیمی سایه امضا شده. بهم گفت هفته‌ها پیش گمش کرده.",
+   "seconds": 5.944
+  },
+  {
+   "id": "dlg.archive.01",
+   "mission": "03-02",
+   "speaker": "Dr. Eldraski",
+   "name": "دکتر الدراسکی",
+   "en": "The traces are not recordings of the past. They are signal imprints left by the control network. Useful, but they can be edited.",
+   "fa": "پژواک‌ها ضبط گذشته نیستند. اثر سیگنال شبکه کنترل‌اند. مفیدند، ولی می‌توان تغییرشان داد.",
+   "seconds": 7.498
+  },
+  {
+   "id": "dlg.archive.02",
+   "mission": "03-02",
+   "speaker": "Ajax",
+   "name": "آژاکس",
+   "en": "Then we verify every fragment against a physical log. No more trusting a voice because it knows our names.",
+   "fa": "پس هر بخش رو با گزارش واقعی می‌سنجیم. دیگه به یه صدا فقط چون اسممون رو می‌دونه اعتماد نمی‌کنم.",
+   "seconds": 6.463
+  },
+  {
+   "id": "dlg.command.01",
+   "mission": "04-01",
+   "speaker": "Cypher",
+   "name": "سایفر",
+   "en": "Destroy the archive. That is a direct order.",
+   "fa": "آرشیو رو نابود کن. این دستور مستقیمه.",
+   "seconds": 3.085
+  },
+  {
+   "id": "dlg.command.02",
+   "mission": "04-01",
+   "speaker": "Ajax",
+   "name": "آژاکس",
+   "en": "Your command key was revoked before insertion. Either you are compromised, or someone is speaking through you.",
+   "fa": "کلید فرماندهی شما پیش از ورود لغو شده. یا تحت فشاری یا کسی داره به جای شما حرف می‌زنه.",
+   "seconds": 6.17
+  },
+  {
+   "id": "dlg.shadow.01",
+   "mission": "04-02",
+   "speaker": "Shadow",
+   "name": "سایه",
+   "en": "I gave them a route. They had the hostages. I thought I could trade one path for their lives.",
+   "fa": "یه مسیر بهشون دادم. گروگان‌ها دستشون بود. فکر کردم می‌تونم با یه راه، جونشون رو بخرم.",
+   "seconds": 5.275
+  },
+  {
+   "id": "dlg.shadow.02",
+   "mission": "04-02",
+   "speaker": "Ajax",
+   "name": "آژاکس",
+   "en": "You did not get to choose who paid for that trade. I am choosing what happens next.",
+   "fa": "اینکه کی بهای اون معامله رو می‌ده دست تو نبود. حالا من تصمیم می‌گیرم چی بشه.",
+   "seconds": 4.949
+  },
+  {
+   "id": "dlg.crow.01",
+   "mission": "04-03",
+   "speaker": "General Crow",
+   "name": "ژنرال کرو",
+   "en": "You think this island is an accident. It is a demonstration. The world only listens when the cost is visible.",
+   "fa": "فکر می‌کنی این جزیره یک حادثه است. این یک نمایش است. دنیا فقط وقتی هزینه را ببیند گوش می‌دهد.",
+   "seconds": 7.646
+  },
+  {
+   "id": "dlg.marlowe.01",
+   "mission": "04-03",
+   "speaker": "Dr. Marlowe",
+   "name": "دکتر مارلو",
+   "en": "Crow wanted a weapon. I built a condition. A weapon ends a battle; a condition decides who is allowed to live there.",
+   "fa": "کرو سلاح می‌خواست. من یک وضعیت ساختم. سلاح نبرد را پایان می‌دهد، وضعیت تعیین می‌کند چه کسی اجازه دارد آنجا زندگی کند.",
+   "seconds": 7.198
+  },
+  {
+   "id": "dlg.final.01",
+   "mission": "05-03",
+   "speaker": "Cypher",
+   "name": "سایفر",
+   "en": "The uplink is open. If you send the archive, there is no taking it back.",
+   "fa": "کانال وصله. اگه آرشیو رو بفرستی، دیگه نمی‌شه برش گردوند.",
+   "seconds": 4.32
+  },
+  {
+   "id": "dlg.final.02",
+   "mission": "05-03",
+   "speaker": "Ajax",
+   "name": "آژاکس",
+   "en": "Good. The truth should not need permission.",
+   "fa": "خوبه. حقیقت نباید به اجازه نیاز داشته باشه.",
+   "seconds": 2.689
+  },
+  {
+   "id": "check",
+   "mission": "01-01",
+   "speaker": "Ajax",
+   "name": "آژاکس",
+   "en": "Copy. No beacon. I see three towers. The briefing showed two.",
+   "fa": "دریافت شد. فرستنده خاموشه. سه تا برج می‌بینم. توی گزارش دوتا بود.",
+   "seconds": 3.977
+  },
+  {
+   "id": "grid",
+   "mission": "01-01",
+   "speaker": "Cypher",
+   "name": "سایفر",
+   "en": "Defensive perimeter only. Recover the core and get out.",
+   "fa": "فقط یک محیط دفاعیه. هسته رو بردار و خارج شو.",
+   "seconds": 3.703
+  },
+  {
+   "id": "loop",
+   "mission": "01-01",
+   "speaker": "Cypher",
+   "name": "سایفر",
+   "en": "Keep your beacon dark. Keep your beacon dark.",
+   "fa": "فرستنده رو خاموش نگه دار. فرستنده رو خاموش نگه دار.",
+   "seconds": 3.146
+  },
+  {
+   "id": "mayday",
+   "mission": "01-01",
+   "speaker": "Pilot",
+   "name": "خلبان",
+   "en": "Controls are gone! Brace for impact!",
+   "fa": "کنترل از دست رفت! برای برخورد آماده باشید!",
+   "seconds": 2.153
+  },
+  {
+   "id": "kit",
+   "mission": "01-01",
+   "speaker": "Medix",
+   "name": "مدیکس",
+   "en": "One trauma kit. Save it for the worst injury. The weapons case washed up ahead.",
+   "fa": "یه کیت درمانه. نگهش دار برای زخم جدی. صندوق سلاح کمی جلوتره.",
+   "seconds": 4.971
+  },
+  {
+   "id": "tape",
+   "mission": "01-01",
+   "speaker": "Unknown recording",
+   "name": "صدای ناشناس",
+   "en": "Beacon acquired. Mark the crash site. Send both patrols to the relay.",
+   "fa": "فرستنده پیدا شد. محل سقوط را علامت بزنید. هر دو گشت را به رله بفرستید.",
+   "seconds": 4.713
+  },
+  {
+   "id": "wounded",
+   "mission": "01-01",
+   "speaker": "Pilot",
+   "name": "خلبان",
+   "en": "I saw the beacon light up. You never touched it.",
+   "fa": "دیدم چراغ فرستنده روشن شد. تو اصلاً بهش دست نزدی.",
+   "seconds": 2.415
+  },
+  {
+   "id": "rescue",
+   "mission": "01-02",
+   "speaker": "Medix",
+   "name": "مدیکس",
+   "en": "He has a pulse. You did right, Ajax. I will take him from here.",
+   "fa": "نبض داره. کار درستی کردی آژاکس. از اینجا به بعدش با من.",
+   "seconds": 3.861
+  },
+  {
+   "id": "leave",
+   "mission": "01-02",
+   "speaker": "Medix",
+   "name": "مدیکس",
+   "en": "You kept the kit. I will try to reach him before the patrol does.",
+   "fa": "کیت رو نگه داشتی. سعی می‌کنم قبل از گشت بهش برسم.",
+   "seconds": 3.733
+  },
+  {
+   "id": "forest",
+   "mission": "01-02",
+   "speaker": "Shadow",
+   "name": "سایه",
+   "en": "East ridge. Get above the outpost. Their patrol radio is still live.",
+   "fa": "یال شرقی. برو بالای پایگاه. رادیوی گشت هنوز وصله.",
+   "seconds": 4.173
+  },
+  {
+   "id": "patrol",
+   "mission": "01-02",
+   "speaker": "Blaze",
+   "name": "بلیز",
+   "en": "Jammer on the west side. Cut the power. That will release the cell lock.",
+   "fa": "مختل‌کننده سمت غربه. برقش رو قطع کن تا قفل سلول باز بشه.",
+   "seconds": 4.168
+  },
+  {
+   "id": "breach",
+   "mission": "01-02",
+   "speaker": "Cypher",
+   "name": "سایفر",
+   "en": "Cell open. Bring Eldraski out alive. Leave the raw files behind.",
+   "fa": "سلول باز شد. الدراسکی رو زنده بیار. فایل‌های خام رو جا بذار.",
+   "seconds": 4.65
+  },
+  {
+   "id": "early",
+   "mission": "01-03",
+   "speaker": "Dr. Eldraski",
+   "name": "دکتر الدراسکی",
+   "en": "The purge is early. Someone knew you were coming.",
+   "fa": "پاکسازی زود شروع شد. کسی می‌دانست شما می‌آیید.",
+   "seconds": 2.734
+  },
+  {
+   "id": "locator",
+   "mission": "01-03",
+   "speaker": "Shadow",
+   "name": "سایه",
+   "en": "A scout left a tracker near the cave exit. Kill its signal.",
+   "fa": "یه دیده‌بان نزدیک خروجی غار ردیاب گذاشته. سیگنالش رو قطع کن.",
+   "seconds": 3.54
+  },
+  {
+   "id": "exit",
+   "mission": "01-03",
+   "speaker": "Ajax",
+   "name": "آژاکس",
+   "en": "Tracker is dark. The river is just ahead.",
+   "fa": "ردیاب خاموشه. رودخونه همین جلوئه.",
+   "seconds": 2.983
+  },
+  {
+   "id": "evac",
+   "mission": "01-03",
+   "speaker": "Cypher",
+   "name": "سایفر",
+   "en": "I have your flare. North ridge, five minutes. Do not use the command channel.",
+   "fa": "منور رو می‌بینم. پنج دقیقه دیگه یال شمالی. از کانال فرماندهی استفاده نکن.",
+   "seconds": 4.606
+  },
+  {
+   "id": "proof",
+   "mission": "01-03",
+   "speaker": "Ajax",
+   "name": "آژاکس",
+   "en": "Then listen carefully. Someone sent those patrols before we went down.",
+   "fa": "پس خوب گوش کن. قبل از سقوط ما کسی اون گشت‌ها رو فرستاده بود.",
+   "seconds": 4.362
+  }
+ ]
+}

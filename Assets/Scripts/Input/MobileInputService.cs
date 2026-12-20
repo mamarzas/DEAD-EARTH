@@ -1,5 +1,5 @@
 using UnityEngine;
-using DeadEarth.Settings;
+
 
 namespace DeadEarth.Input
 {
@@ -13,7 +13,7 @@ namespace DeadEarth.Input
         [SerializeField, Range(0.25f, 0.6f)] private float leftZoneWidth = 0.48f;
         [SerializeField, Range(0.25f, 0.7f)] private float stickZoneHeight = 0.62f;
         [SerializeField, Min(30f)] private float stickRadius = 110f;
-        [SerializeField, Min(0f)] private float moveDeadZone = 0.12f;
+        [SerializeField, Range(0f, 0.4f)] private float moveDeadZone = 0.10f;
 
         public Vector2 Move { get; private set; }
         public Vector2 LookDelta { get; private set; }
@@ -23,6 +23,9 @@ namespace DeadEarth.Input
         public bool FireHeld => uiFireHeld || desktopFireHeld;
         public bool AimHeld => uiAimHeld || desktopAimHeld;
         public bool ReloadPressed { get; private set; }
+        public bool RoutedTouch { get; set; }
+        public bool Crouch { get; private set; }
+        public void ToggleCrouch() => Crouch = !Crouch;
 
         private int moveFinger = -1;
         private int lookFinger = -1;
@@ -45,7 +48,7 @@ namespace DeadEarth.Input
 
         private void Update()
         {
-            if (inputSuspended) return;
+
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (!uiOwnsMove)
                 Move = Vector2.ClampMagnitude(new Vector2(UnityEngine.Input.GetAxisRaw("Horizontal"),
@@ -56,12 +59,13 @@ namespace DeadEarth.Input
             if (UnityEngine.Input.GetKeyDown(KeyCode.E)) PressInteract();
             if (UnityEngine.Input.GetKeyDown(KeyCode.Space)) PressJump();
             if (UnityEngine.Input.GetKeyDown(KeyCode.R)) PressReload();
-            if (desktopAimHeld)
+            if (UnityEngine.Input.GetKeyDown(KeyCode.C)) ToggleCrouch();
+            if (desktopAimHeld || UnityEngine.Input.GetMouseButton(2))
                 LookDelta += new Vector2(UnityEngine.Input.GetAxis("Mouse X"), UnityEngine.Input.GetAxis("Mouse Y")) * 8f;
 #else
             desktopSprintHeld = desktopFireHeld = desktopAimHeld = false;
 #endif
-            if (Application.isMobilePlatform || UnityEngine.Input.touchCount > 0) ReadTouches();
+            if (!RoutedTouch && (Application.isMobilePlatform || UnityEngine.Input.touchCount > 0)) ReadTouches();
         }
 
         private void ReadTouches()
@@ -71,12 +75,12 @@ namespace DeadEarth.Input
                 Touch touch = UnityEngine.Input.GetTouch(i);
                 if (touch.phase == TouchPhase.Began)
                 {
-                    if (!uiOwnsMove && moveFinger == -1 && IsMoveZone(touch.position))
+
                     {
                         moveFinger = touch.fingerId;
                         moveOrigin = touch.position;
                     }
-                    else if (!uiOwnsLook && lookFinger == -1 && IsLookZone(touch.position))
+
                         lookFinger = touch.fingerId;
                 }
 
@@ -136,19 +140,7 @@ namespace DeadEarth.Input
         public bool ConsumeJump() { bool value = JumpPressed; JumpPressed = false; return value; }
         public Vector2 ConsumeLookDelta() { Vector2 value = LookDelta; LookDelta = Vector2.zero; return value; }
 
-        private void OnApplicationFocus(bool hasFocus)
-        {
-            hasApplicationFocus = hasFocus;
-            if (!hasFocus) ReleaseAllInputs();
-        }
 
-        private void OnApplicationPause(bool paused)
-        {
-            applicationPaused = paused;
-            if (paused) ReleaseAllInputs();
-        }
-
-        private void ReleaseAllInputs()
         {
             Move = Vector2.zero;
             LookDelta = Vector2.zero;
@@ -159,13 +151,7 @@ namespace DeadEarth.Input
             moveFinger = lookFinger = -1;
         }
 
-        private void OnDisable()
-        {
-            componentDisabled = true;
-            ReleaseAllInputs();
-        }
 
-        private void OnEnable() { componentDisabled = false; }
 
         private void OnDestroy() { if (Instance == this) Instance = null; }
     }
