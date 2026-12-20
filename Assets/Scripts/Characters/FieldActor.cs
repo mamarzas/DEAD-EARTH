@@ -62,7 +62,6 @@ namespace DeadEarth.Characters
             Probe=gameObject.AddComponent<InteractionProbe>();Probe.SetView(view);
             Weapon=gameObject.AddComponent<WeaponController>();
             Weapon.Fired+=()=>{bus.Fx(save.rifleEquipped?"Rifle":"Pistol");Snapshot();};
-            Weapon.HitConfirmed+=hit=>Line(hit.point);
             Weapon.ReloadStarted+=()=>bus.Fx("Reload");
             Weapon.ReloadFinished+=Snapshot;
             gameObject.AddComponent<PlayerCheckpointController>();
@@ -89,6 +88,7 @@ namespace DeadEarth.Characters
             save.rifleEquipped=primary;ar.SetActive(primary);handgun.SetActive(!primary);
             if(primary)Weapon.Equip(rifle,view,save.rifleClip,save.rifleReserve);
             else Weapon.Equip(sidearm,view,save.pistolClip,save.pistolReserve);
+            Weapon.BindVisuals(primary ? ar.transform : handgun.transform, tracer);
         }
 
         public void Snapshot()

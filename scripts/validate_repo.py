@@ -164,6 +164,10 @@ def main():
     for marker in ("airAcceleration", "jumpReleaseGravityMultiplier", "maximumFallSpeed"):
         require(marker in movement_source, f"Movement feel contract missing: {marker}")
 
+    require("BindVisuals(" in read_text("Assets/Scripts/Characters/FieldActor.cs") and
+            "FindMuzzle(" in read_text("Assets/Scripts/Combat/WeaponController.cs"),
+            "Player weapon visuals must bind a muzzle and recoil pivot at equip time.")
+
     enemy_brain = read_text("Assets/Scripts/Combat/EnemyCombatBrain.cs")
     for marker in ("BrainState.Search", "UpdateSearch()", "SetSearchDestination()",
                    "ReturnToPatrol()"):
