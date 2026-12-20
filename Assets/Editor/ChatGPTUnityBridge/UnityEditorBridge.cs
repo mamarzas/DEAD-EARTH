@@ -358,8 +358,16 @@ namespace DeadEarth.EditorTools
                 processed++;
                 try
                 {
-                    request.StatusCode = 200;
-                    request.ResponseJson = Route(request.Path, request.Query);
+                    if (!IsKnownRoute(request.Path))
+                    {
+                        request.StatusCode = 404;
+                        request.ResponseJson = ErrorJson("route_not_found");
+                    }
+                    else
+                    {
+                        request.StatusCode = 200;
+                        request.ResponseJson = Route(request.Path, request.Query);
+                    }
                 }
                 catch (Exception exception)
                 {
@@ -371,6 +379,23 @@ namespace DeadEarth.EditorTools
                 {
                     request.Completed.Set();
                 }
+            }
+        }
+
+        private static bool IsKnownRoute(string path)
+        {
+            switch (path)
+            {
+                case "/v1/health":
+                case "/v1/editor/state":
+                case "/v1/selection":
+                case "/v1/scene/hierarchy":
+                case "/v1/console":
+                case "/v1/scene/diagnostics":
+                case "/v1/capabilities":
+                    return true;
+                default:
+                    return false;
             }
         }
 
