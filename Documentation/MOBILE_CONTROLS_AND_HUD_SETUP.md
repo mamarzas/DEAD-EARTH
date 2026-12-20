@@ -1,29 +1,60 @@
-# Mobile controls and HUD wiring
+# Mobile controls and HUD customization
 
-This guide describes the native Unity mobile control components added in the portrait/input pass. It does not claim that existing scenes or prefabs are already wired.
+The canonical root Unity project creates the Chapter 01 touch HUD at runtime in
+`Assets/Scripts/Story/QuietLanding.cs`. The control editor is connected to that
+runtime HUD; it does not depend on manually wiring a second input service into a
+serialized prefab.
 
-## Required scene setup
+## Player-facing behavior
 
-1. Keep exactly one `MobileInputService` in the persistent bootstrap scene.
-2. Add an EventSystem and a GraphicRaycaster to the gameplay Canvas. Use a touch-compatible input module supported by the project's current UI package.
-3. Attach `MobileJoystickInput` to the joystick's background RectTransform. Its Image must have Raycast Target enabled. The component preserves analog stick travel: a small upward push produces a slow walk and a larger push accelerates toward full movement speed.
-4. Add a transparent right-side UI Image (Raycast Target enabled) and attach `MobileLookDragArea`. Keep fire/aim buttons above it in Canvas hierarchy so they remain tappable. This lets one finger hold fire while another finger drags the look area.
-5. Attach `MobileActionButton` to each action button and select its action: Fire, Aim, Sprint, Jump, Interact or Reload. Held actions are released on pointer-up, pointer-exit and disable.
-6. Confirm the joystick and action controls are not covered by another raycastable UI element. Check the Canvas sorting order and GraphicRaycaster.
-7. Add one `MobileHudLayoutController` to the HUD root. Add `MobileHudLayoutItem` to each movable button/joystick and assign a unique `elementId`. Connect a settings button to `ToggleEditMode`, another to `ResetLayout`, and optional size +/- buttons to each item's `AdjustScale(+0.05f/-0.05f)`. Position and scale are stored locally with PlayerPrefs.
-8. Keep the look-drag surface out of edit mode when testing gameplay. Make sure edit-mode drag controls do not sit above action buttons.
+1. Open **Settings → Controls → Customize Touch HUD** from the in-game pause menu.
+2. Drag a visible control to move it. The editor keeps its rectangle inside the
+   gameplay safe area.
+3. Tap a control to select it, then use **Size −** or **Size +** to resize it.
+4. Choose **Reset** to restore the stock layout, or **Done** to return to gameplay.
+5. The position and size of each control are stored locally with PlayerPrefs.
 
-## Behavior changes in source
+The editor assigns stable IDs to the movement stick, sprint, crouch, jump, fire,
+aim, reload, weapon swap, journal, pause, healing and contextual interact controls.
+The left-handed setting still supplies the initial mirrored layout. A player's
+saved positions remain personal and are not overwritten just by changing tabs.
 
-- Mobile builds request portrait orientation only; desktop/editor orientation is not forced.
-- Touches over UI are no longer also claimed by the raw-screen movement/look fallback.
-- Input held states are cleared when the app loses focus, pauses, or disables the input service.
-- Stick magnitude is retained as analog input. Player speed ramps from a slow walk to a fast run as the stick is pushed farther; the optional sprint button remains supported.
-- Camera look sensitivity and weapon recoil have been reduced for touch control.
-- EnemyCombatBrain defaults improve sight/memory and combat response; its health multiplier affects enemies that actually have this brain.
+While the editor is open, gameplay touch actions are suspended and action buttons
+cannot accidentally fire, reload or trigger movement. The full-screen look surface
+also stops consuming look input during layout editing.
 
-## Important limits / QA
+## Settings exposed in-game
 
-The repository does not contain a complete, verified set of native gameplay scenes and serialized HUD/enemy prefabs for safely wiring every component or increasing authored spawn counts. Therefore this pass adds reusable components and source behavior, but it does not pretend the existing HUD buttons, joystick, enemy spawn groups or layout settings screen are already connected. Do not duplicate the input service.
+The menu is split into five icon-led categories:
 
-Test on device: portrait lock through app pause/resume, simultaneous joystick + look + fire + jump, pointer cancellation, UI overlap, layout save/reset after relaunch, low-stick walking versus full-stick running, and enemy health/perception in a baked NavMesh scene. Unity compilation, PlayMode and Android device validation remain outstanding.
+- **Audio:** master, music, sound effects, ambience and dialogue volume.
+- **Graphics:** Performance / Balanced / Quality, 30 / 45 / 60 FPS target and UI scale.
+- **Controls:** camera look sensitivity, aim sensitivity, stick size, dead zone,
+  invert vertical look, handedness and the touch HUD editor.
+- **Accessibility:** subtitles, subtitle size, reduced motion, camera shake and vibration.
+- **Gameplay:** Story / Standard / Tactical difficulty, tutorial hints and language.
+
+Continuous values use sliders with live readouts. Boolean and enumerated values use
+large state cards. Changes are applied immediately and saved through the existing
+versioned `GameSettingsService`. Resetting all settings requires a second explicit
+confirmation.
+
+## Implementation notes
+
+- The menu uses Unity UGUI controls already present in the project.
+- Category symbols are drawn by the project's custom `MenuGlyph` vector component;
+  no third-party icon pack or unverified asset license was imported.
+- The HUD layout editor attaches to the same runtime controls that receive input.
+  It does not create duplicate control surfaces.
+- Saved positions are clamped to the safe-area bounds and size is limited to a
+  usable range.
+
+## Validation boundary
+
+Repository source checks are not a Unity Editor compile or a device test. The
+Unity-generated `ProjectSettings/ProjectSettings.asset` and
+`Packages/packages-lock.json` prerequisites are still absent from the repository,
+and this change has not been run through Unity Editor, PlayMode or a physical
+Android device. Before release, test the editor on multiple landscape aspect
+ratios, including device cutouts, and confirm simultaneous look/move/action input
+after leaving edit mode.
