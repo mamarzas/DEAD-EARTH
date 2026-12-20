@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Fast, license-free repository and source-contract checks for DEAD-EARTH."""
+
 from pathlib import Path
+import argparse
 import json
+import os
 import re
 import sys
 
@@ -12,18 +14,6 @@ errors = []
 def require(condition, message):
     if not condition:
         errors.append(message)
-
-
-def read_source(relative_path):
-    path = ROOT / relative_path
-    require(path.is_file(), f"Missing required runtime source: {relative_path}")
-    if not path.is_file():
-        return ""
-    try:
-        return path.read_text(encoding="utf-8")
-    except OSError as exc:
-        errors.append(f"Could not read {relative_path}: {exc}")
-        return ""
 
 
 version_file = ROOT / "ProjectSettings/ProjectVersion.txt"
@@ -147,12 +137,69 @@ if weapon:
     require("CombatNoiseBus.Emit" in weapon,
             "Weapon fire must alert nearby enemies through the noise bus.")
 
+# Static source contracts only; these checks do not compile C#.
+runtime_contracts = {
+    "Assets/Scripts/Settings/GameSettingsService.cs": [
+        "CurrentSchemaVersion = 2", "lastAppliedGraphicsPreset",
+        "File.Replace(temp, SavePath, backup)", "OnApplicationPause(bool paused)",
+    ],
+    "Assets/Scripts/Input/MobileInputService.cs": [
+        "hasApplicationFocus", "applicationPaused", "componentDisabled",
+        "IsMoveZone(touch.position)", "IsLookZone(touch.position)", "ReleaseAllInputs();",
+    ],
+    "Assets/Scripts/Camera/OrbitCamera.cs": [
+        "Current.lookSensitivity", "Current.aimSensitivityMultiplier", "Current.invertLookY",
+    ],
+    "Assets/Scripts/Characters/PerceptionNoiseBus.cs": [
+        "public static event Action<Stimulus> Emitted", "public static void Emit",
+    ],
+    "Assets/Scripts/Combat/EnemyCombatBrain.cs": [
+        "PerceptionNoiseBus.Emitted += OnNoiseHeard", "IsSameHierarchy(stimulus.Source, transform)",
+        "lastKnownPosition = stimulus.Position", "BrainState.Investigate",
+    ],
+    "Assets/Scripts/Combat/WeaponController.cs": ["PerceptionNoiseBus.Emit", "weapon.NoiseRadius"],
+}
+for relative, markers in runtime_contracts.items():
+    path = ROOT / relative
+    require(path.is_file(), f"Missing Chapter 01 runtime source: {relative}")
+    if path.is_file():
+        source = path.read_text(encoding="utf-8")
+        for marker in markers:
+            require(marker in source, f"Runtime contract marker missing in {relative}: {marker}")
+
+asset_manifest = ROOT / "Documentation/Production/ASSET_PROVENANCE_MANIFEST.json"
+require(asset_manifest.is_file(), "Missing non-hero asset provenance manifest.")
+if asset_manifest.is_file():
+    try:
+        assets = json.loads(asset_manifest.read_text(encoding="utf-8")).get("assets", [])
+        require(len(assets) >= 3, "Asset provenance manifest must track the generated material sources and BLACKTIDE candidate.")
+        for asset in assets:
+            require(bool(asset.get("id")) and bool(asset.get("status")), "Every tracked asset needs a stable id and explicit status.")
+    except (json.JSONDecodeError, OSError) as exc:
+        errors.append(f"Invalid asset provenance manifest: {exc}")
+
+require(exists("Documentation/Production/GITHUB_COMMUNITY_RESEARCH.md"),
+        "Missing GitHub community research and decision log.")
+
+blockers, dependencies = production_blockers()
+has_urp_and_lock = (
+    "com.unity.render-pipelines.universal" in dependencies
+    and exists("Packages/packages-lock.json")
+)
+has_test_asmdef = any(ROOT.glob("Assets/**/Tests/**/*.asmdef")) or any(ROOT.glob("Assets/**/Tests/*.asmdef"))
+unity_tests_ready = has_urp_and_lock and has_test_asmdef
+android_build_ready = unity_tests_ready and exists("Assets/Scenes/Chapter01.unity")
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--strict-production", action="store_true",
+                    help="Fail unless all tracked Chapter 01 production prerequisites exist.")
+parser.add_argument("--github-output", help="Write Unity gate booleans to a GitHub Actions output file.")
+args = parser.parse_args()
+
 if errors:
     print("DEAD-EARTH repository validation FAILED:")
     for error in errors:
         print(f" - {error}")
     sys.exit(1)
 
-print("DEAD-EARTH repository validation passed.")
-print("Unity bootstrap, campaign content, save schema, and defensive source contracts are present.")
-print("This check is not a substitute for Unity compilation, EditMode/PlayMode tests, or Android device validation.")
+

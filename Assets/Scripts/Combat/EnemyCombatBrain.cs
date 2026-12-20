@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
+using DeadEarth.Characters;
 
 namespace DeadEarth.Combat
 {
@@ -52,8 +53,6 @@ namespace DeadEarth.Combat
         public event System.Action<Vector3> Shot;
         private Vector3 lastKnownPosition;
 
-        private void OnEnable() => CombatNoiseBus.NoiseEmitted += OnNoiseEmitted;
-        private void OnDisable() => CombatNoiseBus.NoiseEmitted -= OnNoiseEmitted;
 
         private void Awake()
         {
@@ -65,34 +64,12 @@ namespace DeadEarth.Combat
             if (patrolPoints != null && patrolPoints.Length > 0) SetPatrolDestination();
         }
 
-        private void OnNoiseEmitted(Vector3 position, float audibleRadius, GameObject source)
-        {
-            if (state == BrainState.Dead || (source &&
-                (source == gameObject || source.transform.IsChildOf(transform)))) return;
-            if (state == BrainState.Engage && target && CanSeeTarget()) return;
-            if (!agent || !agent.enabled || !agent.isOnNavMesh) return;
 
-            Vector3 origin = transform.position + Vector3.up * eyeHeight;
-            Vector3 toNoise = position - origin;
-            float distance = toNoise.magnitude;
-            float effectiveRadius = audibleRadius;
-            if (distance > 0.01f && Physics.Raycast(origin, toNoise.normalized, out RaycastHit obstruction,
-                distance, lineOfSightMask, QueryTriggerInteraction.Ignore))
-            {
-                bool sourceHit = source && (obstruction.transform == source.transform ||
-                    obstruction.transform.IsChildOf(source.transform));
-                bool selfHit = obstruction.transform == transform || obstruction.transform.IsChildOf(transform);
-                if (!sourceHit && !selfHit) effectiveRadius *= 0.55f;
-            }
-            if (distance > effectiveRadius) return;
-
-            lastKnownPosition = position;
-            lastSeenTime = Time.time;
-            state = BrainState.Investigate;
             CancelWindup();
             agent.isStopped = false;
             agent.SetDestination(lastKnownPosition);
         }
+
 
         private void Update()
         {
@@ -302,6 +279,8 @@ namespace DeadEarth.Combat
             if (tracer) tracer.enabled = false;
             enabled = false;
         }
+
+        private void OnDisable() { PerceptionNoiseBus.Emitted -= OnNoiseHeard; }
 
         private void OnDestroy()
         {

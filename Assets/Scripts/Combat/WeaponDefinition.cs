@@ -15,6 +15,7 @@ namespace DeadEarth.Combat
         [SerializeField, Min(0f)] private float noiseRadius = 38f;
         [SerializeField, Min(1)] private int magazineSize = 30;
         [SerializeField, Min(0f)] private float reloadSeconds = 1.8f;
+        [SerializeField, Min(0f)] private float shotNoiseRadius = 42f;
 
         [Header("Accuracy")]
         [SerializeField, Range(0f, 12f)] private float hipSpreadDegrees = 2.2f;
@@ -36,6 +37,7 @@ namespace DeadEarth.Combat
         public float NoiseRadius => noiseRadius;
         public int MagazineSize => magazineSize;
         public float ReloadSeconds => reloadSeconds;
+        public float NoiseRadius => shotNoiseRadius;
         public float HipSpread => hipSpreadDegrees;
         public float AimSpread => aimSpreadDegrees;
         public float SpreadBloomPerShot => spreadBloomPerShot;
@@ -50,6 +52,7 @@ namespace DeadEarth.Combat
             roundsPerMinute = Mathf.Clamp(roundsPerMinute, 60f, 1200f);
             magazineSize = Mathf.Max(1, magazineSize);
             reloadSeconds = Mathf.Max(0f, reloadSeconds);
+            shotNoiseRadius = Mathf.Clamp(shotNoiseRadius, 0f, 120f);
             aimSpreadDegrees = Mathf.Min(aimSpreadDegrees, hipSpreadDegrees);
             maximumRecoil = Mathf.Max(recoilDegrees, maximumRecoil);
         }

@@ -51,8 +51,7 @@ public sealed class OrbitCamera : MonoBehaviour
         if (mobile)
         {
             Vector2 delta = mobile.ConsumeLookDelta();
-            yaw += delta.x * configuredSensitivity;
-            pitch += delta.y * configuredSensitivity * invertY;
+
             return;
         }
 #if UNITY_EDITOR || UNITY_STANDALONE
