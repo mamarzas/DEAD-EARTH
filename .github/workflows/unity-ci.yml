@@ -90,7 +90,7 @@ jobs:
           buildsPath: build
           buildName: DEAD-EARTH-Android
       - name: Upload Android build
-        if: ${{ success() && env.UNITY_LICENSE != '' && needs.repository-audit.outputs.android_build_ready == 'true' }}
+        if: ${{ success() && env.UNITY_LICENSE != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: DEAD-EARTH-Android-development
