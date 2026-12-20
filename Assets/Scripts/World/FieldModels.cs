@@ -31,21 +31,55 @@ namespace DeadEarth.World
         readonly GameObject library = new GameObject("Mesh library");
         readonly Dictionary<string, GameObject> templates = new Dictionary<string, GameObject>();
         readonly List<Object> owned = new List<Object>();
+        readonly HashSet<string> warnedFallbacks = new HashSet<string>();
         public readonly Material Surface;
 
         public FieldModels()
         {
             library.SetActive(false);
-            Surface = new Material(Resources.Load<Shader>("Field")) { enableInstancing = true };
-            Surface.SetTexture("_Grain", Resources.Load<Texture2D>("Textures/Weave"));
-            owned.Add(Surface);
+            Shader shader = Resources.Load<Shader>("Field");
+            if (!shader) shader = Shader.Find("DeadEarth/Field");
+            if (!shader) shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (!shader) shader = Shader.Find("Standard");
+            if (!shader) shader = Shader.Find("Hidden/InternalErrorShader");
+
+            if (shader)
+            {
+                Surface = new Material(shader) { enableInstancing = true };
+                Texture2D grain = Resources.Load<Texture2D>("Textures/Weave");
+                if (grain) Surface.SetTexture("_Grain", grain);
+                owned.Add(Surface);
+            }
+            else
+            {
+                Debug.LogError("No compatible shader is available for field models.");
+                Surface = null;
+            }
         }
 
         public GameObject Spawn(string name, Transform parent = null)
         {
             if (!templates.TryGetValue(name, out var prefab))
             {
-                prefab = Read(Resources.Load<TextAsset>("Models/" + name).bytes);
+                TextAsset source = Resources.Load<TextAsset>("Models/" + name);
+                if (source)
+                {
+                    try { prefab = Read(source.bytes); }
+                    catch (System.Exception exception)
+                    {
+                        Debug.LogWarning("Model payload '" + name +
+                            "' could not be decoded; using a safe procedural stand-in. " + exception.Message);
+                    }
+                }
+
+                if (!prefab)
+                {
+                    if (warnedFallbacks.Add(name))
+                        Debug.LogWarning("Model payload 'Resources/Models/" + name +
+                            ".bytes' is missing. A procedural stand-in is being used until the original asset is restored.");
+                    prefab = CreateFallback(name);
+                }
+
                 templates.Add(name, prefab);
             }
             var instance = Object.Instantiate(prefab, parent, false);
@@ -53,10 +87,102 @@ namespace DeadEarth.World
             return instance;
         }
 
+
+        private GameObject CreateFallback(string name)
+        {
+            string key = name.EndsWith("Mobile", System.StringComparison.Ordinal)
+                ? name.Substring(0, name.Length - "Mobile".Length)
+                : name;
+            bool character = key == "Ajax" || key == "Airman" || key == "Eldraski" ||
+                key == "Sentry" || key == "Warden" || key == "Blaze" || key == "Crow" ||
+                key == "Cypher" || key == "Marlowe" || key == "Medix" || key == "Shadow";
+
+            GameObject root = new GameObject(name);
+            if (character)
+            {
+                root.AddComponent<Animation>();
+
+                GameObject body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                body.name = "Fallback body";
+                body.transform.SetParent(root.transform, false);
+                body.transform.localPosition = new Vector3(0f, 0.93f, 0f);
+                body.transform.localScale = new Vector3(0.58f, 0.92f, 0.42f);
+                RemovePrimitiveCollider(body);
+
+                GameObject head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                head.name = "Fallback head";
+                head.transform.SetParent(root.transform, false);
+                head.transform.localPosition = new Vector3(0f, 1.92f, 0f);
+                head.transform.localScale = Vector3.one * 0.34f;
+                RemovePrimitiveCollider(head);
+
+                Transform hips = CreateChild(root.transform, "Hips");
+                Transform spine = CreateChild(hips, "Spine");
+                Transform arms = CreateChild(spine, "Arms");
+                Transform mount = CreateChild(arms, "Mount");
+                mount.localPosition = new Vector3(0.2f, 1.35f, 0.3f);
+            }
+            else
+            {
+                PrimitiveType shape = key == "Palm" ? PrimitiveType.Cylinder :
+                    key == "Flare" ? PrimitiveType.Capsule :
+                    key == "Debris" || key == "Basalt" ? PrimitiveType.Sphere :
+                    PrimitiveType.Cube;
+
+                GameObject meshObject = GameObject.CreatePrimitive(shape);
+                meshObject.name = name + " stand-in";
+                meshObject.transform.SetParent(root.transform, false);
+                if (key == "AR4")
+                    meshObject.transform.localScale = new Vector3(0.14f, 0.12f, 0.72f);
+                else if (key == "K9")
+                    meshObject.transform.localScale = new Vector3(0.13f, 0.13f, 0.36f);
+                else if (key == "Palm")
+                    meshObject.transform.localScale = new Vector3(0.42f, 1.7f, 0.42f);
+                else if (key == "Wreck")
+                    meshObject.transform.localScale = new Vector3(1.8f, 0.55f, 1.15f);
+                else if (key == "Debris" || key == "Basalt")
+                    meshObject.transform.localScale = Vector3.one * 0.8f;
+                else
+                    meshObject.transform.localScale = Vector3.one * 0.9f;
+                RemovePrimitiveCollider(meshObject);
+            }
+
+            if (Surface)
+            {
+                foreach (MeshRenderer renderer in root.GetComponentsInChildren<MeshRenderer>(true))
+                    renderer.sharedMaterial = Surface;
+            }
+
+            root.transform.SetParent(library.transform, false);
+            return root;
+        }
+
+        private static Transform CreateChild(Transform parent, string name)
+        {
+            Transform child = new GameObject(name).transform;
+            child.SetParent(parent, false);
+            return child;
+        }
+
+        private static void RemovePrimitiveCollider(GameObject instance)
+        {
+            Collider collider = instance.GetComponent<Collider>();
+            if (collider) Object.Destroy(collider);
+        }
+
         GameObject Read(byte[] bytes)
         {
+            if (bytes == null || bytes.Length < 20)
+                throw new System.InvalidOperationException("Model payload is empty or truncated.");
+
             int size = BitConverter.ToInt32(bytes, 12);
+            if (size <= 0 || size > bytes.Length - 20)
+                throw new System.InvalidOperationException("Model payload contains an invalid JSON block length.");
+
             var doc = JsonUtility.FromJson<FileData>(System.Text.Encoding.UTF8.GetString(bytes, 20, size));
+            if (doc == null || doc.nodes == null || doc.nodes.Length == 0)
+                throw new System.InvalidOperationException("Model payload has no node hierarchy.");
+
             var nodes = new Transform[doc.nodes.Length];
             float[] Buffer(int i)
             {
@@ -72,6 +198,7 @@ namespace DeadEarth.World
                 var go = new GameObject(n.name);
                 nodes[i] = go.transform;
                 var t = n.translation;
+                if (t == null || t.Length < 3) t = new float[3];
                 go.transform.localPosition = new Vector3(-t[0], t[1], t[2]);
                 // A missing integer can deserialize as zero in JsonUtility.
                 if (n.name == "Mount" || n.name == "Arms" || n.mesh < 0 ||
