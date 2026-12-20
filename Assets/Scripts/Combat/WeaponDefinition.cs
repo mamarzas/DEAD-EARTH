@@ -10,7 +10,9 @@ namespace DeadEarth.Combat
     {
         [SerializeField] private string weaponId = "weapon_rifle";
         [SerializeField] private string displayName = "";
+        [SerializeField] private string displayNameFa = "";
         [SerializeField, TextArea(1, 3)] private string description = "";
+        [SerializeField, TextArea(1, 3)] private string descriptionFa = "";
         [SerializeField] private WeaponSlot slot = WeaponSlot.Primary;
         [SerializeField] private string unlockAfterMissionId = "";
         [SerializeField] private FireMode fireMode = FireMode.Automatic;
@@ -35,7 +37,9 @@ namespace DeadEarth.Combat
 
         public string Id => weaponId;
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? weaponId : displayName;
+        public string DisplayNameFa => string.IsNullOrWhiteSpace(displayNameFa) ? DisplayName : displayNameFa;
         public string Description => description ?? string.Empty;
+        public string DescriptionFa => string.IsNullOrWhiteSpace(descriptionFa) ? Description : descriptionFa;
         public WeaponSlot Slot => slot;
         public string UnlockAfterMissionId => unlockAfterMissionId;
         public FireMode Mode => fireMode;
