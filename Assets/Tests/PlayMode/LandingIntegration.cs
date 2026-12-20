@@ -22,6 +22,8 @@ namespace DeadEarth.Tests
         string path;
         byte[][] backup;
         string settings;
+        string settingsPath;
+        byte[][] settingsBackup;
         const string Options="dead_earth_settings_v1";
 
         [UnitySetUp] public IEnumerator Boot()
@@ -29,7 +31,13 @@ namespace DeadEarth.Tests
             path=Path.Combine(Application.persistentDataPath,"adventure-save.json");
             backup=suffixes.Select(s=>File.Exists(path+s)?File.ReadAllBytes(path+s):null).ToArray();
             settings=PlayerPrefs.GetString(Options,"");PlayerPrefs.DeleteKey(Options);
-            foreach(var s in suffixes)if(File.Exists(path+s))File.Delete(path+s);
+            settingsPath=Path.Combine(Application.persistentDataPath,"dead-earth-settings.json");
+            settingsBackup=suffixes.Select(s=>File.Exists(settingsPath+s)?File.ReadAllBytes(settingsPath+s):null).ToArray();
+            foreach(var s in suffixes)
+            {
+                if(File.Exists(path+s))File.Delete(path+s);
+                if(File.Exists(settingsPath+s))File.Delete(settingsPath+s);
+            }
             yield return SceneManager.LoadSceneAsync("MainMenu");
             yield return null;
             Assert.AreEqual(GameFlowState.MainMenu,GameFlowController.Instance.State);
@@ -46,6 +54,9 @@ namespace DeadEarth.Tests
             {
                 string file=path+suffixes[i];
                 if(backup[i]!=null) File.WriteAllBytes(file,backup[i]);else if(File.Exists(file))File.Delete(file);
+                string settingsFile=settingsPath+suffixes[i];
+                if(settingsBackup[i]!=null) File.WriteAllBytes(settingsFile,settingsBackup[i]);
+                else if(File.Exists(settingsFile))File.Delete(settingsFile);
             }
             if(settings!="")PlayerPrefs.SetString(Options,settings);else PlayerPrefs.DeleteKey(Options);
             PlayerPrefs.Save();
@@ -58,11 +69,24 @@ namespace DeadEarth.Tests
         static IEnumerator StartRun()
         {
             Click("NEW GAME");
-            for(int i=0;i<400&&GameFlowController.Instance.State!=GameFlowState.Intro;i++)yield return null;
+            QuietLanding world = null;
+            for (int i = 0; i < 900; i++)
+            {
+                world = UnityEngine.Object.FindAnyObjectByType<QuietLanding>();
+                if (SceneManager.GetActiveScene().name == "Chapter01" &&
+                    world != null && world.WorldReady &&
+                    GameFlowController.Instance.State == GameFlowState.Intro)
+                    break;
+                yield return null;
+            }
             Assert.AreEqual("Chapter01",SceneManager.GetActiveScene().name);
-            Assert.IsTrue(UnityEngine.Object.FindAnyObjectByType<QuietLanding>().WorldReady);
+            Assert.IsNotNull(world);
+            Assert.IsTrue(world.WorldReady);
             Click("SKIP");yield return null;
             Assert.AreEqual(GameFlowState.Gameplay,GameFlowController.Instance.State);
+            Assert.Greater(world.ActiveWorldPropCount, 0);
+            Assert.Less(world.ActiveWorldPropCount, world.TotalWorldPropCount);
+            Assert.LessOrEqual(world.ActiveWorldSectorCount, 7);
         }
         [UnityTest] public IEnumerator InputMovementCameraPauseAndSave()
         {
@@ -74,6 +98,8 @@ namespace DeadEarth.Tests
             pad.ReleaseMoveControl();pad.ReleaseLookControl();
             Assert.Greater(Vector3.Distance(start,player.transform.position),.2f);
             Assert.Greater(Quaternion.Angle(rotation,Camera.main.transform.rotation),.1f);
+            pad.SetJump(true);Assert.IsTrue(pad.JumpHeld);
+            pad.SetJump(false);Assert.IsFalse(pad.JumpHeld);
             Click("PAUSE");yield return null;Assert.AreEqual(0,Time.timeScale);
             Click("RESUME");yield return null;Assert.AreEqual(1,Time.timeScale);
             AdventureSaveSystem.Instance.Load();Assert.IsTrue(AdventureSaveSystem.Instance.Current.hasPlayerPosition);
@@ -103,6 +129,31 @@ namespace DeadEarth.Tests
             }
             Assert.AreEqual("01-02",CampaignDirector.Instance.CurrentMission.id);
         }
+        [UnityTest] public IEnumerator CrouchCannotStandUnderLowCeiling()
+        {
+            yield return StartRun();
+            var player = GameObject.FindWithTag("Player");
+            var input = MobileInputService.Instance;
+            var controller = player.GetComponent<CharacterController>();
+            var ceiling = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            ceiling.name = "Crouch clearance test ceiling";
+            ceiling.transform.position = player.transform.position + Vector3.up * 1.55f;
+            ceiling.transform.localScale = new Vector3(3f, .2f, 3f);
+            Physics.SyncTransforms();
+
+            input.ToggleCrouch();
+            yield return null;
+            Assert.Less(controller.height, 1.3f);
+
+            input.ToggleCrouch();
+            yield return null;
+            Assert.Less(controller.height, 1.3f, "Player must remain crouched while the standing capsule intersects the ceiling.");
+
+            UnityEngine.Object.Destroy(ceiling);
+            yield return null;
+            Assert.Greater(controller.height, 1.8f, "Player should stand once the clearance obstruction is removed.");
+        }
+
         [UnityTest] public IEnumerator HealthAndDeathRespawnAtCheckpoint()
         {
             yield return StartRun();

@@ -123,6 +123,50 @@ namespace DeadEarth.Combat
             PublishAmmo();
         }
 
+        public void BindVisuals(Transform weaponRoot, LineRenderer tracerOverride = null)
+        {
+            if (!weaponRoot) return;
+
+            recoilPivot = weaponRoot;
+            recoilBaseRotation = weaponRoot.localRotation;
+            recoilOffset = Vector2.zero;
+            recoilVelocity = Vector2.zero;
+            if (tracerOverride) tracer = tracerOverride;
+            if (tracer) tracer.enabled = false;
+
+            muzzle = FindMuzzle(weaponRoot);
+            if (!muzzle)
+            {
+                Transform fallback = weaponRoot.Find("RuntimeMuzzle");
+                if (!fallback)
+                {
+                    GameObject marker = new GameObject("RuntimeMuzzle");
+                    fallback = marker.transform;
+                    fallback.SetParent(weaponRoot, false);
+                }
+
+                float forwardOffset = weapon && weapon.Id == "K9" ? 0.34f : 0.62f;
+                fallback.localPosition = new Vector3(0f, 0f, forwardOffset);
+                fallback.localRotation = Quaternion.identity;
+                muzzle = fallback;
+            }
+
+            muzzleFlash = weaponRoot.GetComponentInChildren<ParticleSystem>(true);
+        }
+
+        private static Transform FindMuzzle(Transform root)
+        {
+            Transform[] children = root.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < children.Length; i++)
+            {
+                string name = children[i].name.Replace("_", "").Replace("-", "")
+                    .ToLowerInvariant();
+                if (name.Contains("muzzle") || name == "barrelend" || name == "barreltip")
+                    return children[i];
+            }
+            return null;
+        }
+
         public void BeginReload()
         {
             if (!weapon || reloading || magazineAmmo >= weapon.MagazineSize || reserveAmmo <= 0) return;
@@ -153,7 +197,6 @@ namespace DeadEarth.Combat
 
             nextShotTime = Time.time + weapon.SecondsPerShot;
             magazineAmmo--;
-            CombatNoiseBus.Emit(transform.position, weapon.NoiseRadius, gameObject);
             float spread = (IsAiming ? weapon.AimSpread : weapon.HipSpread) + currentSpreadBloom;
             Vector3 origin = aimCamera.transform.position;
             Quaternion spreadRotation = Quaternion.Euler(UnityEngine.Random.Range(-spread, spread),
@@ -166,12 +209,16 @@ namespace DeadEarth.Combat
                 endPoint = hit.point;
                 IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
                 if (damageable != null && damageable.IsAlive)
+                {
                     damageable.ApplyDamage(new DamageInfo(weapon.Damage, hit.point, direction, gameObject));
+                    MobileInputService.Instance?.HapticPulse();
+                }
                 HitConfirmed?.Invoke(hit);
                 SpawnImpact(hit);
             }
 
             ShowTracer(endPoint);
+            if (aimCamera) aimCamera.GetComponent<OrbitCamera>()?.AddShake(weapon.Recoil * 0.04f);
             if (muzzleFlash) muzzleFlash.Play();
             if (shotAudio) shotAudio.Play();
             ApplyRecoil();

@@ -30,6 +30,8 @@ namespace DeadEarth.World
 
         readonly GameObject library = new GameObject("Mesh library");
         readonly Dictionary<string, GameObject> templates = new Dictionary<string, GameObject>();
+        readonly Dictionary<string, Stack<GameObject>> instancePools = new Dictionary<string, Stack<GameObject>>();
+        const int MaxPooledInstancesPerModel = 32;
         readonly List<Object> owned = new List<Object>();
         readonly HashSet<string> warnedFallbacks = new HashSet<string>();
         public readonly Material Surface;
@@ -59,6 +61,14 @@ namespace DeadEarth.World
 
         public GameObject Spawn(string name, Transform parent = null)
         {
+            if (instancePools.TryGetValue(name, out var pool) && pool.Count > 0)
+            {
+                GameObject reused = pool.Pop();
+                reused.transform.SetParent(parent, false);
+                reused.SetActive(true);
+                return reused;
+            }
+
             if (!templates.TryGetValue(name, out var prefab))
             {
                 TextAsset source = Resources.Load<TextAsset>("Models/" + name);
@@ -87,6 +97,27 @@ namespace DeadEarth.World
             return instance;
         }
 
+        public void Despawn(GameObject instance)
+        {
+            if (!instance) return;
+            string key = instance.name;
+            instance.SetActive(false);
+            instance.transform.SetParent(library.transform, false);
+
+            if (!instancePools.TryGetValue(key, out var pool))
+            {
+                pool = new Stack<GameObject>();
+                instancePools.Add(key, pool);
+            }
+
+            if (pool.Count >= MaxPooledInstancesPerModel)
+            {
+                Object.Destroy(instance);
+                return;
+            }
+
+            pool.Push(instance);
+        }
 
         private GameObject CreateFallback(string name)
         {

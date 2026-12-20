@@ -22,11 +22,15 @@ namespace DeadEarth.Input
         public bool SprintHeld => uiSprintHeld || desktopSprintHeld;
         public bool InteractPressed { get; private set; }
         public bool JumpPressed { get; private set; }
+        public bool JumpHeld { get; private set; }
         public bool FireHeld => uiFireHeld || desktopFireHeld;
         public bool AimHeld => uiAimHeld || desktopAimHeld;
         public bool ReloadPressed { get; private set; }
         public bool RoutedTouch { get; set; }
-        public bool Crouch { get; private set; }
+        private bool crouchToggle, forcedCrouch;
+        public bool Crouch => crouchToggle || forcedCrouch;
+        public bool CrouchToggle => crouchToggle;
+        public void SetForcedCrouch(bool value) => forcedCrouch = value;
 
         private int moveFinger = -1;
         private int lookFinger = -1;
@@ -38,6 +42,7 @@ namespace DeadEarth.Input
         private bool hasApplicationFocus = true;
         private bool applicationPaused;
         private bool componentDisabled;
+        private float nextHapticTime;
         private bool InputSuspended => !hasApplicationFocus || applicationPaused || componentDisabled;
 
         private void Awake()
@@ -73,7 +78,7 @@ namespace DeadEarth.Input
             desktopAimHeld = UnityEngine.Input.GetMouseButton(1);
 
             if (UnityEngine.Input.GetKeyDown(KeyCode.E)) PressInteract();
-            if (UnityEngine.Input.GetKeyDown(KeyCode.Space)) PressJump();
+            SetJump(UnityEngine.Input.GetKey(KeyCode.Space));
             if (UnityEngine.Input.GetKeyDown(KeyCode.R)) PressReload();
             if (UnityEngine.Input.GetKeyDown(KeyCode.C)) ToggleCrouch();
 
@@ -124,7 +129,7 @@ namespace DeadEarth.Input
                     else if (!uiOwnsMove)
                     {
                         Vector2 raw = (touch.position - moveOrigin) / Mathf.Max(30f, stickRadius);
-                        Move = Vector2.ClampMagnitude(raw, 1f);
+                        Move = Vector2.ClampMagnitude(raw * CurrentJoystickScale(), 1f);
                         if (Move.magnitude < CurrentDeadZone()) Move = Vector2.zero;
                     }
                 }
@@ -143,6 +148,12 @@ namespace DeadEarth.Input
         {
             GameSettingsService service = GameSettingsService.Instance;
             return service ? service.Current.joystickDeadZone : moveDeadZone;
+        }
+
+        private float CurrentJoystickScale()
+        {
+            GameSettingsService service = GameSettingsService.Instance;
+            return service ? service.Current.joystickScale : 1f;
         }
 
         private bool IsMoveZone(Vector2 position)
@@ -168,7 +179,7 @@ namespace DeadEarth.Input
         {
             if (InputSuspended) return;
             uiOwnsMove = true;
-            Move = Vector2.ClampMagnitude(value, 1f);
+            Move = Vector2.ClampMagnitude(value * CurrentJoystickScale(), 1f);
             if (Move.magnitude < CurrentDeadZone()) Move = Vector2.zero;
         }
 
@@ -195,7 +206,28 @@ namespace DeadEarth.Input
         public void SetSprint(bool held) => uiSprintHeld = !InputSuspended && held;
         public void SetFire(bool held) => uiFireHeld = !InputSuspended && held;
         public void SetAim(bool held) => uiAimHeld = !InputSuspended && held;
-        public void ToggleCrouch() { if (!InputSuspended) Crouch = !Crouch; }
+
+        public void HapticPulse()
+        {
+            GameSettingsService service = GameSettingsService.Instance;
+            if (!Application.isMobilePlatform || !service ||
+                !service.Current.vibrationEnabled || Time.unscaledTime < nextHapticTime)
+                return;
+            nextHapticTime = Time.unscaledTime + 0.25f;
+            Handheld.Vibrate();
+        }
+
+        public void SetJump(bool held)
+        {
+            if (InputSuspended)
+            {
+                JumpHeld = false;
+                return;
+            }
+            if (held && !JumpHeld) JumpPressed = true;
+            JumpHeld = held;
+        }
+        public void ToggleCrouch() { if (!InputSuspended) crouchToggle = !crouchToggle; }
         public void PressInteract() { if (!InputSuspended) InteractPressed = true; }
         public void PressJump() { if (!InputSuspended) JumpPressed = true; }
         public void PressReload() { if (!InputSuspended) ReloadPressed = true; }
@@ -237,7 +269,8 @@ namespace DeadEarth.Input
             uiSprintHeld = uiFireHeld = uiAimHeld = false;
             desktopSprintHeld = desktopFireHeld = desktopAimHeld = false;
             InteractPressed = JumpPressed = ReloadPressed = false;
-            Crouch = false;
+            JumpHeld = false;
+            crouchToggle = forcedCrouch = false;
             moveFinger = lookFinger = -1;
             moveOrigin = Vector2.zero;
         }

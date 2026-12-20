@@ -11,7 +11,7 @@ namespace DeadEarth.Settings
     [Serializable]
     public sealed class GameSettingsData
     {
-        public int schemaVersion = 2;
+        public int schemaVersion = 3;
         public float lookSensitivity = 0.16f;
         public float aimSensitivityMultiplier = 0.62f;
         public bool invertLookY;
@@ -29,6 +29,18 @@ namespace DeadEarth.Settings
         public bool tutorialHints = true;
         public bool vibrationEnabled = true;
         public GameDifficulty difficulty = GameDifficulty.Standard;
+        public string language = "en";
+
+        // Compatibility properties keep existing UI/gameplay call sites on the single settings owner.
+        public float effectsVolume { get => sfxVolume; set => sfxVolume = value; }
+        public bool subtitles { get => subtitlesEnabled; set => subtitlesEnabled = value; }
+        public bool leftHanded { get => leftHandedLayout; set => leftHandedLayout = value; }
+        public int qualityLevel
+        {
+            get => (int)graphicsPreset;
+            set => graphicsPreset = value <= 0 ? GraphicsPreset.Performance :
+                value == 1 ? GraphicsPreset.Balanced : GraphicsPreset.Quality;
+        }
     }
 
     /// <summary>Single offline settings owner with versioned JSON persistence and optional AudioMixer routing.</summary>
@@ -36,7 +48,7 @@ namespace DeadEarth.Settings
     [DisallowMultipleComponent]
     public sealed class GameSettingsService : MonoBehaviour
     {
-        private const int CurrentSchemaVersion = 2;
+        private const int CurrentSchemaVersion = 3;
         private const string FileName = "dead-earth-settings.json";
         private const string BackupSuffix = ".bak";
 
@@ -113,6 +125,7 @@ namespace DeadEarth.Settings
         public void ApplyRuntimeSettings()
         {
             if (Current == null) Current = new GameSettingsData();
+            Normalize(Current);
             AudioListener.volume = Mathf.Clamp01(Current.masterVolume);
             SetMixerVolume(musicParameter, Current.musicVolume);
             SetMixerVolume(sfxParameter, Current.sfxVolume);
@@ -151,6 +164,13 @@ namespace DeadEarth.Settings
         {
             CancelInvoke(nameof(Save));
             Invoke(nameof(Save), 0.35f);
+        }
+
+        public void SaveAndApply()
+        {
+            ApplyRuntimeSettings();
+            Save();
+            Changed?.Invoke(Current);
         }
 
         public void Save()
@@ -200,6 +220,39 @@ namespace DeadEarth.Settings
                 return;
             }
             Current = new GameSettingsData();
+            MigrateLegacyPlayerPrefs();
+            Normalize(Current);
+            Save();
+        }
+
+        private void MigrateLegacyPlayerPrefs()
+        {
+            const string legacyKey = "dead_earth_settings_v1";
+            string json = PlayerPrefs.GetString(legacyKey, string.Empty);
+            if (string.IsNullOrWhiteSpace(json)) return;
+
+            try
+            {
+                LegacyGameSettingsData legacy = JsonUtility.FromJson<LegacyGameSettingsData>(json);
+                if (legacy == null) return;
+                Current.masterVolume = Mathf.Clamp01(legacy.masterVolume);
+                Current.musicVolume = Mathf.Clamp01(legacy.musicVolume);
+                Current.sfxVolume = Mathf.Clamp01(legacy.effectsVolume);
+                Current.lookSensitivity = Mathf.Clamp(legacy.lookSensitivity * 0.16f, 0.04f, 0.5f);
+                Current.invertLookY = legacy.invertLookY;
+                Current.leftHandedLayout = legacy.leftHanded;
+                Current.subtitlesEnabled = legacy.subtitles;
+                Current.reducedMotion = legacy.reducedMotion;
+                Current.graphicsPreset = legacy.qualityLevel <= 0 ? GraphicsPreset.Performance :
+                    legacy.qualityLevel == 1 ? GraphicsPreset.Balanced : GraphicsPreset.Quality;
+                Current.targetFrameRate = legacy.targetFrameRate == 30 ? 30 : 60;
+                Current.language = string.IsNullOrWhiteSpace(legacy.language) ? "en" : legacy.language.Trim();
+                Debug.Log("Migrated legacy DEAD-EARTH PlayerPrefs into versioned settings storage.");
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("Legacy settings migration failed; defaults were kept. " + exception.Message);
+            }
         }
 
         private bool TryLoad(string path)
@@ -229,6 +282,8 @@ namespace DeadEarth.Settings
                     loaded.vibrationEnabled = true;
                     loaded.difficulty = GameDifficulty.Standard;
                 }
+                if (loaded.schemaVersion < 3 && string.IsNullOrWhiteSpace(loaded.language))
+                    loaded.language = "en";
                 Normalize(loaded);
                 Current = loaded;
                 return true;
@@ -236,21 +291,31 @@ namespace DeadEarth.Settings
             catch (Exception e) { Debug.LogWarning("Settings file could not be read: " + e.Message); return false; }
         }
 
+        private static float ClampFinite(float value, float fallback, float min, float max)
+        {
+            if (float.IsNaN(value) || float.IsInfinity(value)) value = fallback;
+            return Mathf.Clamp(value, min, max);
+        }
+
         private static void Normalize(GameSettingsData d)
         {
-            d.lookSensitivity = Mathf.Clamp(d.lookSensitivity, 0.04f, 0.5f);
-            d.aimSensitivityMultiplier = Mathf.Clamp(d.aimSensitivityMultiplier, 0.2f, 1.5f);
-            d.joystickScale = Mathf.Clamp(d.joystickScale, 0.8f, 1.2f);
-            d.joystickDeadZone = Mathf.Clamp(d.joystickDeadZone, 0.05f, 0.25f);
-            d.masterVolume = Mathf.Clamp01(d.masterVolume); d.musicVolume = Mathf.Clamp01(d.musicVolume);
-            d.sfxVolume = Mathf.Clamp01(d.sfxVolume); d.ambienceVolume = Mathf.Clamp01(d.ambienceVolume);
-            d.dialogueVolume = Mathf.Clamp01(d.dialogueVolume);
+            d.lookSensitivity = ClampFinite(d.lookSensitivity, 0.16f, 0.04f, 0.5f);
+            d.aimSensitivityMultiplier = ClampFinite(d.aimSensitivityMultiplier, 0.62f, 0.2f, 1.5f);
+            d.joystickScale = ClampFinite(d.joystickScale, 1f, 0.8f, 1.2f);
+            d.joystickDeadZone = ClampFinite(d.joystickDeadZone, 0.12f, 0.05f, 0.25f);
+            d.masterVolume = ClampFinite(d.masterVolume, 1f, 0f, 1f);
+            d.musicVolume = ClampFinite(d.musicVolume, 0.8f, 0f, 1f);
+            d.sfxVolume = ClampFinite(d.sfxVolume, 1f, 0f, 1f);
+            d.ambienceVolume = ClampFinite(d.ambienceVolume, 0.8f, 0f, 1f);
+            d.dialogueVolume = ClampFinite(d.dialogueVolume, 1f, 0f, 1f);
             d.subtitleSize = Mathf.Clamp(d.subtitleSize, 0, 2);
-            d.uiScale = Mathf.Clamp(d.uiScale, 0.9f, 1.25f);
-            d.cameraShake = Mathf.Clamp01(d.cameraShake);
+            d.uiScale = ClampFinite(d.uiScale, 1f, 0.9f, 1.05f);
+            d.cameraShake = ClampFinite(d.cameraShake, 0.5f, 0f, 1f);
             if (d.targetFrameRate != 30 && d.targetFrameRate != 45 && d.targetFrameRate != 60) d.targetFrameRate = 60;
             if (!Enum.IsDefined(typeof(GraphicsPreset), d.graphicsPreset)) d.graphicsPreset = GraphicsPreset.Balanced;
             if (!Enum.IsDefined(typeof(GameDifficulty), d.difficulty)) d.difficulty = GameDifficulty.Standard;
+            if (string.IsNullOrWhiteSpace(d.language)) d.language = "en";
+            else d.language = d.language.Trim();
             d.schemaVersion = CurrentSchemaVersion;
         }
 

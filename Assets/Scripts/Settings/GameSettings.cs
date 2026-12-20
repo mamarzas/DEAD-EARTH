@@ -2,8 +2,9 @@ using UnityEngine;
 
 namespace DeadEarth.Settings
 {
+    // Compatibility DTO used only to migrate the original PlayerPrefs payload.
     [System.Serializable]
-    public sealed class GameSettingsData
+    public sealed class LegacyGameSettingsData
     {
         public float masterVolume = 1f;
         public float musicVolume = 0.8f;
@@ -17,69 +18,30 @@ namespace DeadEarth.Settings
         public string language = "en";
     }
 
-    /// <summary>Local, offline settings. Corrupt or out-of-range preferences safely fall back to valid values.</summary>
+    /// <summary>Compatibility facade. GameSettingsService is the sole runtime and persistence owner.</summary>
     public static class GameSettings
     {
-        private const string Key = "dead_earth_settings_v1";
-        public static GameSettingsData Current { get; private set; } = new GameSettingsData();
+        private static readonly GameSettingsData Fallback = new GameSettingsData();
+
+        public static GameSettingsData Current =>
+            GameSettingsService.Instance ? GameSettingsService.Instance.Current : Fallback;
 
         public static void Load()
         {
-            string json = PlayerPrefs.GetString(Key, string.Empty);
-            try
-            {
-                Current = string.IsNullOrWhiteSpace(json)
-                    ? new GameSettingsData()
-                    : JsonUtility.FromJson<GameSettingsData>(json) ?? new GameSettingsData();
-            }
-            catch (System.Exception exception)
-            {
-                Debug.LogWarning("Saved settings were invalid; defaults have been restored. " + exception.Message);
-                Current = new GameSettingsData();
-            }
-
-            Sanitize();
-            Apply();
+            if (GameSettingsService.Instance)
+                GameSettingsService.Instance.ApplyRuntimeSettings();
         }
 
         public static void Save()
         {
-            Sanitize();
-            PlayerPrefs.SetString(Key, JsonUtility.ToJson(Current));
-            PlayerPrefs.Save();
-            Apply();
+            if (GameSettingsService.Instance)
+                GameSettingsService.Instance.SaveAndApply();
         }
 
         public static void Apply()
         {
-            Sanitize();
-            AudioListener.volume = Current.masterVolume;
-            if (QualitySettings.names.Length > 0)
-                QualitySettings.SetQualityLevel(Current.qualityLevel, true);
-            Application.targetFrameRate = Current.targetFrameRate;
-        }
-
-        private static void Sanitize()
-        {
-            if (Current == null) Current = new GameSettingsData();
-
-            Current.masterVolume = ClampFinite(Current.masterVolume, 1f, 0f, 1f);
-            Current.musicVolume = ClampFinite(Current.musicVolume, 0.8f, 0f, 1f);
-            Current.effectsVolume = ClampFinite(Current.effectsVolume, 1f, 0f, 1f);
-            Current.lookSensitivity = ClampFinite(Current.lookSensitivity, 1f, 0.2f, 3f);
-            Current.qualityLevel = Mathf.Clamp(Current.qualityLevel, 0,
-                Mathf.Max(0, QualitySettings.names.Length - 1));
-            Current.targetFrameRate = Current.targetFrameRate == 30 ? 30 : 60;
-            if (string.IsNullOrWhiteSpace(Current.language))
-                Current.language = "fa";
-            else
-                Current.language = Current.language.Trim();
-        }
-
-        private static float ClampFinite(float value, float fallback, float minimum, float maximum)
-        {
-            if (float.IsNaN(value) || float.IsInfinity(value)) value = fallback;
-            return Mathf.Clamp(value, minimum, maximum);
+            if (GameSettingsService.Instance)
+                GameSettingsService.Instance.ApplyRuntimeSettings();
         }
     }
 }

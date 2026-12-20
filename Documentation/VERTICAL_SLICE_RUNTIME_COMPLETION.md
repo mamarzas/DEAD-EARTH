@@ -1,52 +1,62 @@
-# Vertical Slice Runtime Completion — Implementation Record
+# Vertical Slice Runtime — Implementation and Verification Record
+
+**Updated:** 2026-12-20
 
 ## Scope
 
-This milestone hardens the source runtime for the approved offline coastal-to-forest slice. It does not claim that Unity scenes, prefabs, serialized assets, UI, audio presentation, or a playable Android build exist.
+This record describes source-level implementation in the canonical root Unity project. It does not claim that Unity Editor compilation, PlayMode execution, Android packaging or physical-device behavior has been verified.
 
 ## Player movement and camera
 
-- Added a short jump buffer and coyote-time window so jump input is not lost on the exact grounded frame.
-- Added desktop sprint/jump fallback when the shared input service is absent.
-- Added a deterministic movement reset for checkpoint recovery.
-- Connected existing look-sensitivity and invert-Y settings to the orbit camera.
-- Made camera obstruction radius and minimum distance tunable.
+- CharacterController movement remains camera-relative with grounded acceleration/deceleration and distinct air acceleration/deceleration.
+- Jump input has a buffer and coyote-time window.
+- Mobile jump is press-and-hold; releasing early increases gravity while ascending to create variable jump height.
+- Crouch uses a non-allocating standing-capsule clearance query, remains forced under low ceilings and recovers to standing when clearance returns.
+- Mobile and desktop jump-held state is reset safely on focus/pause/input suspension.
+- Orbit camera handles obstruction, aim sensitivity, invert-Y, optional camera shake and reduced-motion behavior.
 
 ## Checkpoint and recovery
 
-- Extended the existing v2 save payload additively with separate resume-position and checkpoint snapshots, validity flags, scene IDs, and a stable checkpoint ID. The new fields are optional in old JSON; schema v1/v2 data remains readable.
-- Added a checkpoint interaction using the existing IInteractable contract.
-- Added player checkpoint restoration, app background/quit capture, and same-scene death respawn.
-- Movement, weapon firing, and interaction are locked during the respawn delay and restored after health recovery.
-- Cross-scene respawn writes the chosen checkpoint as the explicit resume destination before loading the scene, preventing a stale autosave position from overriding the checkpoint. The transition is routed through `GameFlowController`, and a missing flow owner triggers a safe control/health recovery instead of leaving the player permanently locked.
-- Chapter changes clear stale position/checkpoint snapshots; mission changes within the same chapter preserve the current scene and checkpoint.
-- The player prefab must include HealthComponent, CharacterController, ThirdPersonExplorer, and PlayerCheckpointController. HealthComponent must have destroyOnDeath disabled for this recovery path.
+- Save state keeps resume position and checkpoint position separate, with scene IDs and stable checkpoint ID.
+- Checkpoint recovery chooses a valid destination and routes cross-scene loads through `GameFlowController`.
+- The player is locked during respawn, then health/input are restored on successful load or safe fallback.
+- Pause/restart and app lifecycle capture are wired in source.
+- Native PlayMode and cross-scene device validation remain outstanding.
 
-## Tactical stealth and enemy perception
+## Stealth and enemy perception
 
-- Added a lightweight local noise-event bus with finite-value and radius validation.
-- Player weapon fire emits an authored per-weapon audible radius.
-- Walking and sprinting emit separate footstep radii on a cadence rather than every frame.
-- Enemies can hear these stimuli, reduce effective range behind an obstruction, cancel a telegraphed attack, and investigate the last known noise position.
-- This is a first perception layer, not a finished stealth simulation: animation-driven footsteps, crouch, surface materials, enemy alert sharing, and audio occlusion tuning remain future work.
+- Walking/sprinting emit cadence-based noise stimuli; weapon shots emit one per-weapon perception stimulus.
+- Enemy AI uses Patrol, Investigate, Search, Engage and Dead states.
+- Lost contact leads to a bounded multi-point NavMesh search around the last known position before patrol resumes.
+- Story/Standard/Tactical settings alter detection, memory, attack cadence, damage and health; changes can refresh already-spawned enemies.
+- This remains a compact authored FSM, not a full squad/GOAP simulation. Validate enemy readability and fairness in playtests.
 
-## Campaign integrity
+## Weapons and feedback
 
-- Re-entering the current mission no longer clears its completed objective IDs.
-- Objective completion guards against malformed mission objective arrays.
-- Choices are restricted to their authored mission IDs, preventing out-of-order UI calls from resolving future campaign decisions.
-- Mission advancement now reports failure if the next mission could not actually be entered.
+- Weapon definitions retain serialized noise-radius values.
+- Player weapon visuals bind muzzle discovery/fallback, tracer and recoil pivot when equipped.
+- Hit feedback includes enemy damage response/audio; camera shake and mobile haptics are user-configurable.
+- Weapon-specific VFX/audio, recoil feel, impact readability and accessibility still require visual/audio QA.
 
-## Integration checklist
+## World loading and mobile performance
 
-1. Add PlayerCheckpointController to the Ajax player root.
-2. Place CheckpointInteractable on the coastal checkpoint and assign a unique stable ID.
-3. Ensure the player has HealthComponent with destroyOnDeath disabled.
-4. Bind the checkpoint prompt and activation event to the HUD.
-5. Verify the scene names stored by checkpoints match Build Settings scene names exactly.
-6. Test death, app background/resume, process termination, and save recovery in Unity before relying on this path.
+- `LandingIsland` groups 1,703 props into 24m sectors and instantiates only nearby visual props.
+- `FieldModels` pools prop instances with a per-model cap; collision/navmesh sources remain available for the full map.
+- NavMesh data is built asynchronously and activated before enemies/agents are spawned.
+- The custom vertex-colour field shader now provides explicit SRP-Batcher-compatible URP shadow/depth passes. This improves pipeline participation but still needs Editor visual inspection.
+- This reduces eager active render objects and startup blocking, but memory/frame-time/thermal impact has not been measured on Android hardware.
 
-## Verification status
+## Settings and UI
 
-- Static repository validator: source-contract coverage extended in this change.
-- Unity C# compilation, EditMode/PlayMode tests, Android build, and physical-device validation: not yet run.
+- `GameSettingsService` owns versioned settings and migrates legacy PlayerPrefs data.
+- Settings include audio channels, graphics/frame cap, handedness, subtitles/subtitle size, UI scale, joystick scale/dead zone, reduced motion, camera shake, difficulty, vibration and tutorial hints.
+- Runtime UI is generated by code, respects safe area, provides touch press feedback and falls back safely when optional cover art is absent.
+- Input remains based on legacy `UnityEngine.Input` and `StandaloneInputModule`; Input System action maps are not claimed as wired.
+
+## Current playable content boundary
+
+The authored catalog has 15 missions, but the root Unity project currently wires only Chapter01 missions 01-01, 01-02 and 01-03. Chapter01 dialogue now adds a personal memory beat for Ajax, a moral boundary for Cypher and an audio-spoofing warning from Shadow to strengthen character motivation and foreshadow the signal manipulation plot. Chapters02-05 still need playable scenes, world layouts, objectives, AI, story presentation, checkpoints and acceptance tests.
+
+## Verification
+
+Repository invariant validation passes. Unity EditMode/PlayMode tests and Android IL2CPP build are skipped until Unity-generated `Packages/packages-lock.json`, `ProjectSettings/ProjectSettings.asset` and runner license access are available. No Unity compile or device performance result is claimed.

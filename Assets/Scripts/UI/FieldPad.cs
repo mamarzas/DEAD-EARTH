@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace DeadEarth.UI
 {
@@ -11,6 +12,15 @@ namespace DeadEarth.UI
         public bool Look;
         int? owner;
         Vector2 origin;
+        Image image;
+        Color normalColor;
+        public bool VisualFeedback { get; set; } = true;
+
+        void Awake()
+        {
+            image = GetComponent<Image>();
+            if (image) normalColor = image.color;
+        }
 
         public void OnPointerDown(PointerEventData e)
         {
@@ -18,6 +28,7 @@ namespace DeadEarth.UI
             owner=e.pointerId;
             origin=e.position;
             Press?.Invoke(true);
+            SetVisualState(true);
         }
 
         public void OnDrag(PointerEventData e)
@@ -30,6 +41,21 @@ namespace DeadEarth.UI
         public void OnEndDrag(PointerEventData e) => OnPointerUp(e);
         void OnDisable() => Release();
         void OnApplicationFocus(bool focus) { if (!focus) Release(); }
-        void Release() { if (owner.HasValue) Press?.Invoke(false); owner=null; }
+        void Release()
+        {
+            if (owner.HasValue) Press?.Invoke(false);
+            owner = null;
+            SetVisualState(false);
+        }
+
+        void SetVisualState(bool pressed)
+        {
+            if (!VisualFeedback) return;
+            transform.localScale = pressed ? Vector3.one * .96f : Vector3.one;
+            if (image)
+                image.color = pressed
+                    ? Color.Lerp(normalColor, new Color(.92f, .26f, .095f, .9f), .28f)
+                    : normalColor;
+        }
     }
 }

@@ -17,6 +17,9 @@ jobs:
   repository-audit:
     name: Repository invariants and readiness report
     runs-on: ubuntu-latest
+    outputs:
+      unity_tests_ready: ${{ steps.gates.outputs.unity_tests_ready }}
+      android_build_ready: ${{ steps.gates.outputs.android_build_ready }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,14 +27,17 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
       - name: Check whitespace errors
         run: git diff --check
+      - name: Validate repository and publish readiness gates
+        id: gates
+        run: python scripts/validate_repo.py --github-output "$GITHUB_OUTPUT"
 
   unity-validation:
     name: Gated Unity tests and Android build
     runs-on: ubuntu-latest
     needs: repository-audit
+    if: ${{ always() && needs.repository-audit.result == 'success' }}
     env:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -39,7 +45,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
+      - name: Explain missing Unity license
+        if: ${{ env.UNITY_LICENSE == '' }}
+        run: echo "::notice::Unity validation was not run because UNITY_LICENSE is not configured."
+      - name: Explain missing project prerequisites
+        if: ${{ needs.repository-audit.outputs.unity_tests_ready != 'true' }}
+        run: echo "::notice::Unity tests and Android packaging are gated until the pinned Editor has generated and committed the project lock and settings."
+      - name: Run Unity EditMode and PlayMode tests
+        if: ${{ env.UNITY_LICENSE != '' && needs.repository-audit.outputs.unity_tests_ready == 'true' }}
         uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -50,12 +63,16 @@ jobs:
           unityVersion: 6000.7.1f1
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           testMode: all
-      - name: Explain missing Android build prerequisites
-        if: ${{ env.UNITY_LICENSE != '' && steps.gates.outputs.android_build_ready != 'true' }}
-        run: |
-          echo "::notice::Android packaging is intentionally skipped until the Chapter01 scene and Unity test prerequisites exist."
+      - name: Upload Unity test results
+        if: ${{ always() && env.UNITY_LICENSE != '' && needs.repository-audit.outputs.unity_tests_ready == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEAD-EARTH-Unity-test-results
+          path: artifacts
+          if-no-files-found: warn
+          retention-days: 7
       - name: Build Android development player
-
+        if: ${{ success() && env.UNITY_LICENSE != '' && needs.repository-audit.outputs.android_build_ready == 'true' }}
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -69,7 +86,7 @@ jobs:
           buildsPath: build
           buildName: DEAD-EARTH-Android
       - name: Upload Android build
-
+        if: ${{ success() && env.UNITY_LICENSE != '' && needs.repository-audit.outputs.android_build_ready == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: DEAD-EARTH-Android-development

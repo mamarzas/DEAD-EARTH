@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.AI;
 using DeadEarth.Characters;
+using DeadEarth.Settings;
 
 namespace DeadEarth.Combat
 {
@@ -8,7 +9,7 @@ namespace DeadEarth.Combat
     [RequireComponent(typeof(HealthComponent))]
     public sealed class EnemyCombatBrain : MonoBehaviour
     {
-        private enum BrainState { Patrol, Investigate, Engage, Dead }
+        private enum BrainState { Patrol, Investigate, Search, Engage, Dead }
 
         [Header("Target & patrol")]
         [SerializeField] private Transform target;
@@ -28,6 +29,9 @@ namespace DeadEarth.Combat
         [SerializeField, Min(1f)] private float damage = 9f;
         [SerializeField, Range(0f, 12f)] private float shotSpreadDegrees = 2f;
         [SerializeField, Min(0.1f)] private float repathInterval = 0.3f;
+        [SerializeField, Range(1, 6)] private int searchPointCount = 3;
+        [SerializeField, Min(0.5f)] private float searchRadius = 4.5f;
+        [SerializeField, Min(0.5f)] private float searchDuration = 6f;
 
         [Header("Enemy durability")]
         [SerializeField, Range(1f, 3f)] private float healthMultiplier = 1.6f;
@@ -46,27 +50,34 @@ namespace DeadEarth.Combat
         private HealthComponent health;
         private BrainState state;
         private int patrolIndex;
-        private float nextAttack, nextRepath, lastSeenTime, windupEndsAt, tracerHideAt;
+        private float nextAttack, nextRepath, lastSeenTime, windupEndsAt, tracerHideAt, searchStartedAt;
+        private int searchPointIndex;
+        private float baseSightRange, baseFieldOfView, baseMemorySeconds, baseAttackInterval, baseDamage, baseHealthMultiplier, baseHealthMaximum;
+        private bool difficultyBaselineCaptured, difficultyConfigured;
         private bool windingUp;
         private Vector3 lastKnownPosition;
 
         public bool Telegraphing => windingUp;
         public bool Alerted => state == BrainState.Engage;
+        public bool Searching => state == BrainState.Search;
         public event System.Action<Vector3> Shot;
 
         private void OnEnable()
         {
             PerceptionNoiseBus.Emitted += OnNoiseHeard;
             CombatNoiseBus.NoiseEmitted += OnCombatNoiseHeard;
+            if (GameSettingsService.Instance) GameSettingsService.Instance.Changed += OnSettingsChanged;
+            if (difficultyConfigured) ApplyDifficulty();
         }
 
         private void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
             health = GetComponent<HealthComponent>();
+            baseHealthMaximum = health ? health.MaximumHealth : 100f;
             if (health)
             {
-                health.SetMaximumHealth(health.MaximumHealth * Mathf.Max(1f, healthMultiplier));
+                health.SetMaximumHealth(baseHealthMaximum * Mathf.Max(1f, healthMultiplier));
                 health.Died += OnDeath;
             }
 
@@ -74,6 +85,59 @@ namespace DeadEarth.Combat
             state = BrainState.Patrol;
             if (tracer) tracer.enabled = false;
             if (patrolPoints != null && patrolPoints.Length > 0) SetPatrolDestination();
+        }
+
+        private void OnSettingsChanged(GameSettingsData settings)
+        {
+            if (difficultyConfigured) ApplyDifficulty();
+        }
+
+        private void ApplyDifficulty()
+        {
+            if (!difficultyBaselineCaptured)
+            {
+                baseSightRange = sightRange;
+                baseFieldOfView = fieldOfView;
+                baseMemorySeconds = memorySeconds;
+                baseAttackInterval = attackInterval;
+                baseDamage = damage;
+                baseHealthMultiplier = healthMultiplier;
+                difficultyBaselineCaptured = true;
+            }
+
+            sightRange = baseSightRange;
+            fieldOfView = baseFieldOfView;
+            memorySeconds = baseMemorySeconds;
+            attackInterval = baseAttackInterval;
+            damage = baseDamage;
+            healthMultiplier = baseHealthMultiplier;
+
+            GameSettingsService service = GameSettingsService.Instance;
+            if (service)
+            {
+                switch (service.Current.difficulty)
+                {
+                    case GameDifficulty.Story:
+                        sightRange *= 0.82f;
+                        fieldOfView = Mathf.Max(10f, fieldOfView - 10f);
+                        memorySeconds *= 0.8f;
+                        attackInterval *= 1.25f;
+                        damage *= 0.75f;
+                        healthMultiplier *= 0.9f;
+                        break;
+                    case GameDifficulty.Tactical:
+                        sightRange *= 1.12f;
+                        fieldOfView = Mathf.Min(180f, fieldOfView + 8f);
+                        memorySeconds *= 1.25f;
+                        attackInterval *= 0.88f;
+                        damage *= 1.2f;
+                        healthMultiplier *= 1.15f;
+                        break;
+                }
+            }
+
+            if (health && baseHealthMaximum > 0f)
+                health.SetMaximumHealth(baseHealthMaximum * Mathf.Max(1f, healthMultiplier), false);
         }
 
         private void Update()
@@ -101,6 +165,7 @@ namespace DeadEarth.Combat
 
             if (state == BrainState.Engage && target) UpdateEngagement();
             else if (state == BrainState.Investigate) UpdateInvestigation();
+            else if (state == BrainState.Search) UpdateSearch();
             else if (state == BrainState.Patrol) UpdatePatrol();
         }
 
@@ -171,14 +236,64 @@ namespace DeadEarth.Combat
 
         private void UpdateInvestigation()
         {
-            if (Time.time - lastSeenTime > memorySeconds ||
-                (!agent.pathPending && (!agent.hasPath ||
-                agent.remainingDistance <= agent.stoppingDistance + 0.25f)))
+            if (Time.time - lastSeenTime > memorySeconds)
             {
-                state = BrainState.Patrol;
-                CancelWindup();
-                SetPatrolDestination();
+                ReturnToPatrol();
+                return;
             }
+
+            if (!agent.pathPending && (!agent.hasPath ||
+                agent.remainingDistance <= agent.stoppingDistance + 0.25f))
+            {
+                state = BrainState.Search;
+                searchStartedAt = Time.time;
+                searchPointIndex = 0;
+                if (!SetSearchDestination()) ReturnToPatrol();
+            }
+        }
+
+        private void UpdateSearch()
+        {
+            if (Time.time - searchStartedAt >= searchDuration)
+            {
+                ReturnToPatrol();
+                return;
+            }
+
+            if (agent.pathPending) return;
+            if (agent.hasPath && agent.remainingDistance > agent.stoppingDistance + 0.25f)
+                return;
+
+            searchPointIndex++;
+            if (searchPointIndex >= searchPointCount || !SetSearchDestination())
+                ReturnToPatrol();
+        }
+
+        private bool SetSearchDestination()
+        {
+            if (!agent || !agent.enabled || !agent.isOnNavMesh) return false;
+
+            for (int attempt = 0; attempt < 5; attempt++)
+            {
+                Vector2 offset = Random.insideUnitCircle * searchRadius;
+                Vector3 candidate = lastKnownPosition + new Vector3(offset.x, 0f, offset.y);
+                if (!NavMesh.SamplePosition(candidate, out NavMeshHit sample,
+                    searchRadius, NavMesh.AllAreas))
+                    continue;
+
+                agent.isStopped = false;
+                agent.SetDestination(sample.position);
+                return true;
+            }
+
+            return false;
+        }
+
+        private void ReturnToPatrol()
+        {
+            state = BrainState.Patrol;
+            CancelWindup();
+            SetPatrolDestination();
         }
 
         private void UpdatePatrol()
@@ -312,6 +427,8 @@ namespace DeadEarth.Combat
             attackInterval = heavy ? 1.05f : 1.45f;
             sightRange = 20f;
             fieldOfView = 94f;
+            difficultyConfigured = true;
+            ApplyDifficulty();
             SetPatrolDestination();
         }
 
@@ -341,6 +458,7 @@ namespace DeadEarth.Combat
         {
             PerceptionNoiseBus.Emitted -= OnNoiseHeard;
             CombatNoiseBus.NoiseEmitted -= OnCombatNoiseHeard;
+            if (GameSettingsService.Instance) GameSettingsService.Instance.Changed -= OnSettingsChanged;
             CancelWindup();
         }
 

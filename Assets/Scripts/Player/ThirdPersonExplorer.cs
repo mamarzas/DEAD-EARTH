@@ -10,11 +10,15 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     [SerializeField, Range(0.1f, 0.8f)] private float minimumStickSpeed = 0.24f;
     [SerializeField, Min(0.1f)] private float acceleration = 18f;
     [SerializeField, Min(0.1f)] private float deceleration = 24f;
+    [SerializeField, Min(0.1f)] private float airAcceleration = 7f;
+    [SerializeField, Min(0.1f)] private float airDeceleration = 2.5f;
     [SerializeField, Min(0f)] private float turnSpeed = 12f;
     [SerializeField, Min(0.1f)] private float gravity = 20f;
     [SerializeField, Min(0f)] private float jumpHeight = 1.15f;
     [SerializeField, Min(0f)] private float jumpBufferSeconds = 0.15f;
     [SerializeField, Min(0f)] private float coyoteTimeSeconds = 0.12f;
+    [SerializeField, Range(1f, 4f)] private float jumpReleaseGravityMultiplier = 2.15f;
+    [SerializeField, Min(1f)] private float maximumFallSpeed = 26f;
 
     [Header("Stealth movement")]
     [SerializeField, Min(0.1f)] private float footstepInterval = 0.48f;
@@ -75,7 +79,10 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
             ? inputDirection.normalized * moveSpeed * analogScale * stanceScale * sprintScale
             : Vector3.zero;
 
-        float rate = desiredVelocity.sqrMagnitude > 0.001f ? acceleration : deceleration;
+        bool grounded = controller.isGrounded;
+        float rate = grounded
+            ? desiredVelocity.sqrMagnitude > 0.001f ? acceleration : deceleration
+            : desiredVelocity.sqrMagnitude > 0.001f ? airAcceleration : airDeceleration;
         planarVelocity = Vector3.MoveTowards(planarVelocity, desiredVelocity, rate * Time.deltaTime);
 
         if (aiming || inputDirection.sqrMagnitude > 0.001f)
@@ -86,10 +93,11 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         }
 
         bool jumpPressed = mobile ? mobile.ConsumeJump() : ReadLegacyJump();
+        bool jumpHeld = mobile ? mobile.JumpHeld : ReadLegacyJumpHeld();
         jumpBufferRemaining = jumpPressed
             ? jumpBufferSeconds
             : Mathf.Max(0f, jumpBufferRemaining - Time.deltaTime);
-        coyoteTimeRemaining = controller.isGrounded
+        coyoteTimeRemaining = grounded
             ? coyoteTimeSeconds
             : Mathf.Max(0f, coyoteTimeRemaining - Time.deltaTime);
 
@@ -99,13 +107,17 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
             jumpBufferRemaining = 0f;
             coyoteTimeRemaining = 0f;
         }
-        else if (controller.isGrounded && verticalSpeed < 0f)
+        else if (grounded && verticalSpeed < 0f)
         {
             verticalSpeed = -2f;
         }
         else
         {
-            verticalSpeed -= gravity * Time.deltaTime;
+            float gravityScale = verticalSpeed > 0f && !jumpHeld
+                ? jumpReleaseGravityMultiplier
+                : 1f;
+            verticalSpeed = Mathf.Max(-maximumFallSpeed,
+                verticalSpeed - gravity * gravityScale * Time.deltaTime);
         }
 
         controller.Move((planarVelocity + Vector3.up * verticalSpeed) * Time.deltaTime);
@@ -150,6 +162,15 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     {
 #if UNITY_EDITOR || UNITY_STANDALONE
         return Input.GetMouseButton(1);
+#else
+        return false;
+#endif
+    }
+
+    private bool ReadLegacyJumpHeld()
+    {
+#if UNITY_EDITOR || UNITY_STANDALONE
+        return Input.GetKey(KeyCode.Space);
 #else
         return false;
 #endif

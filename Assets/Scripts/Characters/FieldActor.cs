@@ -22,6 +22,7 @@ namespace DeadEarth.Characters
         float useUntil,hitUntil;
         GameObject ar,handgun;
         CharacterController body;
+        readonly Collider[] standCheckHits = new Collider[24];
         NavMeshAgent agent;
         Transform mount;
         FieldAudio bus;
@@ -62,7 +63,6 @@ namespace DeadEarth.Characters
             Probe=gameObject.AddComponent<InteractionProbe>();Probe.SetView(view);
             Weapon=gameObject.AddComponent<WeaponController>();
             Weapon.Fired+=()=>{bus.Fx(save.rifleEquipped?"Rifle":"Pistol");Snapshot();};
-            Weapon.HitConfirmed+=hit=>Line(hit.point);
             Weapon.ReloadStarted+=()=>bus.Fx("Reload");
             Weapon.ReloadFinished+=Snapshot;
             gameObject.AddComponent<PlayerCheckpointController>();
@@ -89,6 +89,7 @@ namespace DeadEarth.Characters
             save.rifleEquipped=primary;ar.SetActive(primary);handgun.SetActive(!primary);
             if(primary)Weapon.Equip(rifle,view,save.rifleClip,save.rifleReserve);
             else Weapon.Equip(sidearm,view,save.pistolClip,save.pistolReserve);
+            Weapon.BindVisuals(primary ? ar.transform : handgun.transform, tracer);
         }
 
         public void Snapshot()
@@ -142,11 +143,15 @@ namespace DeadEarth.Characters
             {
                 var control=MobileInputService.Instance;
                 bool moving=control.Move.sqrMagnitude>.02f;
-                body.height=control.Crouch?1.23f:1.87f;body.center=Vector3.up*(body.height*.5f+.005f);
+                bool forcedCrouch = !control.CrouchToggle && body.height < 1.8f && !CanStand();
+                control.SetForcedCrouch(forcedCrouch);
+                bool crouched = control.Crouch;
+                body.height = crouched ? 1.23f : 1.87f;
+                body.center = Vector3.up * (body.height * .5f + .005f);
                 if(Weapon.IsReloading)next="Reload";
                 else if(Time.time<useUntil)next="Use";
                 else if(!body.isGrounded && Mathf.Abs(body.velocity.y)>.36f)next="Jump";
-                else if(control.Crouch)next=moving?"Stalk":"Low";
+                else if(crouched)next=moving?"Stalk":"Low";
                 else if(control.AimHeld||control.FireHeld)next=moving?"Strafe":"Aim";
                 else if(moving)next=control.SprintHeld?"Run":"Walk";
             }
@@ -154,5 +159,29 @@ namespace DeadEarth.Characters
             if (playing==next) return;
             rig.CrossFade(next,.14f);playing=next;
         }
+        bool CanStand()
+        {
+            if (!body) return true;
+            const float standingHeight = 1.87f;
+            float radius = Mathf.Max(.05f, body.radius - .02f);
+            float halfSegment = Mathf.Max(0f, standingHeight * .5f - radius);
+            Vector3 center = transform.position + Vector3.up * (standingHeight * .5f + .005f);
+            Vector3 bottom = center - Vector3.up * halfSegment;
+            Vector3 top = center + Vector3.up * halfSegment;
+            int count = Physics.OverlapCapsuleNonAlloc(bottom, top, radius, standCheckHits,
+                ~0, QueryTriggerInteraction.Ignore);
+            if (count >= standCheckHits.Length) return false;
+
+            for (int i = 0; i < count; i++)
+            {
+                Collider hit = standCheckHits[i];
+                if (!hit || hit == body || hit.transform == transform ||
+                    hit.transform.IsChildOf(transform) || hit.isTrigger)
+                    continue;
+                return false;
+            }
+            return true;
+        }
+
     }
 }
