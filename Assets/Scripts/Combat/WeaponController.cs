@@ -211,7 +211,7 @@ namespace DeadEarth.Combat
 
         private void SpawnImpact(RaycastHit hit)
         {
-            if (!impactEffectPrefab) return;
+            if (!impactEffectPrefab && !impactPool) return;
             Quaternion rotation = Quaternion.LookRotation(hit.normal);
             ParticleSystem effect = impactPool
                 ? impactPool.Get(hit.point + hit.normal * 0.015f, rotation)?.GetComponent<ParticleSystem>()
@@ -221,14 +221,8 @@ namespace DeadEarth.Combat
             effect.transform.SetPositionAndRotation(hit.point + hit.normal * 0.015f, rotation);
             effect.Play(true);
             float lifetime = Mathf.Max(1f, effect.main.duration + effect.main.startLifetime.constantMax);
-            if (impactPool) StartCoroutine(ReleaseImpactAfter(effect.gameObject, lifetime));
+            if (impactPool) impactPool.ReleaseAfter(effect.gameObject, lifetime);
             else Destroy(effect.gameObject, lifetime);
-        }
-
-        private IEnumerator ReleaseImpactAfter(GameObject instance, float delay)
-        {
-            yield return new WaitForSeconds(delay);
-            if (impactPool && instance) impactPool.Release(instance);
         }
 
         public void SetOwner(Transform value)
