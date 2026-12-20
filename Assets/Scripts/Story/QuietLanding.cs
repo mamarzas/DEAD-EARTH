@@ -14,7 +14,7 @@ using static DeadEarth.UI.FieldUI;
 
 namespace DeadEarth.Story
 {
-    public sealed class QuietLanding : MonoBehaviour, IInteractable
+    public sealed class QuietLanding : MonoBehaviour, IInteractable, IActorEmbodimentCue
     {
         [SerializeField] TextAsset layout, communications;
         [SerializeField] FieldActor ajax, sentry, warden;
@@ -60,6 +60,12 @@ namespace DeadEarth.Story
         LandingData.Task Target => level.targets[Mathf.Min(index,level.targets.Length-1)];
         EchoTraceDefinition Clip => Target.id == "shore.reach_relay" ? coastal : perimeter;
         float Range => Vector3.Distance(player.transform.position,Target.Location);
+        public ActorAction EmbodiedAction =>
+            Target.id == "shore.reach_relay" || Target.id == "forest.trace"
+                ? ActorAction.Inspect
+                : Target.id == "forest.free_eldraski" ? ActorAction.Listen : ActorAction.Interact;
+        public float EmbodiedDuration => 1.1f;
+
         public int ActiveIndex => index;
         public bool WorldReady => ready;
         public bool IndustrialOutpostLoaded => island != null && island.OutpostLoaded;
@@ -579,6 +585,7 @@ namespace DeadEarth.Story
         }
         void Reconstruct()
         {
+            player.TriggerBodyAction(ActorAction.Reflect, 1.6f);
             Begin(Page.Evidence);audioBus.Fx("Found");audioBus.Say(Clip.TranscriptKey);
             ui.Fill(0,0,ui.Width,ui.Height,Night);
             ui.Label(Target.id=="shore.reach_relay"?"04:17:06   /   COASTAL RELAY":"04:21:13   /   FOREST",98,96,1064,77,41);
