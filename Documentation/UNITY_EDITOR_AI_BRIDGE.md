@@ -28,36 +28,36 @@ The server is stopped by default. It binds only to IPv4 loopback at 127.0.0.1:43
 
 If the port is already in use, close the other process or change the Port constant in UnityEditorBridge.cs and update the Python adapter's fixed port allowlist to match.
 
-## Connect an MCP-compatible local client
+## Connect ChatGPT Desktop / Codex on the same computer
 
 The adapter uses only Python's standard library. Python 3.10+ is recommended.
 
-Set these environment variables in the MCP host process:
+**This integration must run on the computer that is running the Unity Editor.** The bridge is bound to that computer's loopback interface; it is not reachable from an Android phone or another computer.
 
-- DEAD_EARTH_UNITY_BRIDGE_TOKEN = the copied session token.
-- DEAD_EARTH_UNITY_BRIDGE_URL = http://127.0.0.1:43821 (optional; any other host, port or scheme is rejected).
+### Project configuration included in this branch
 
-Register a stdio MCP server with this command and argument:
+This branch includes `.codex/config.toml`. A supported ChatGPT Desktop app / Codex host can load this project-scoped MCP entry when the repository is opened as a trusted project. It launches the adapter from the repository root and forwards only the token environment variable. The six read-only tools are explicitly allowlisted and calls use prompt approval.
 
-- command: python (or the absolute path to Python on your machine)
-- args: ["<absolute-repository-path>/tools/unity_bridge_mcp.py"]
+1. Open the repository root in a supported ChatGPT Desktop app, Codex CLI, or IDE extension.
+2. Mark/trust this repository if the client asks.
+3. In the Unity Editor, start the Local Editor Bridge and copy its session token.
+4. Set `DEAD_EARTH_UNITY_BRIDGE_TOKEN` in the local environment used to launch the MCP host. Do not write the token into `.codex/config.toml`.
+5. Restart the ChatGPT Desktop app / Codex host so it reads the project config and the environment variable.
+6. Confirm the MCP server appears in Settings → MCP servers (or use `/mcp` in a supported ChatGPT Desktop app composer / Codex TUI). Try the `unity_editor_state` tool first.
 
-Example configuration shape (adapt the outer JSON to the MCP host you use):
+If the command `python` is not available on PATH, edit the local project MCP entry or add the server manually using the full path to Python. On some systems the executable is named `python3` or `py`.
 
-~~~json
-{
-  "mcpServers": {
-    "dead-earth-unity": {
-      "command": "python",
-      "args": ["C:/Projects/DEAD-EARTH/tools/unity_bridge_mcp.py"],
-      "env": {
-        "DEAD_EARTH_UNITY_BRIDGE_TOKEN": "PASTE_THE_SESSION_TOKEN_HERE",
-        "DEAD_EARTH_UNITY_BRIDGE_URL": "http://127.0.0.1:43821"
-      }
-    }
-  }
-}
-~~~
+### Manual setup in ChatGPT Desktop
+
+The official desktop setup path is Settings → MCP servers → Add server. Choose **STDIO**, set the command to `python`, and the argument to the absolute path `<absolute-repository-path>/tools/unity_bridge_mcp.py`. Add environment variable `DEAD_EARTH_UNITY_BRIDGE_TOKEN` with the current token shown by the Unity Editor window, save, then restart the app. Use the same computer for Unity and the MCP host.
+
+### Codex CLI alternative
+
+From the repository root, after setting `DEAD_EARTH_UNITY_BRIDGE_TOKEN` in the shell environment, the project-scoped config is loaded by trusted Codex projects. Check it with `codex mcp list`; in the TUI use `/mcp`.
+
+### Important ChatGPT surface limitation
+
+This does **not** make this Android ChatGPT conversation control the Unity Editor. OpenAI's current documentation says custom MCP connections in ChatGPT web are configured as remote HTTPS servers / supported tunnels, and custom MCP connections are not supported on ChatGPT mobile. The local STDIO route in this repository is for supported desktop/Codex clients on the same computer. A separate remote deployment/tunnel would be required for ChatGPT web, and this project intentionally does not expose its local editor port to the internet. See the [official MCP guide](https://learn.chatgpt.com/docs/extend/mcp) and [ChatGPT custom MCP availability](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt).
 
 Restart the MCP host after changing its configuration. The token is a local credential: do not put it in Git, an issue, a pull request, screenshots, or chat messages. The included adapter intentionally refuses non-loopback URLs and exposes only the fixed GET endpoint allowlist.
 
