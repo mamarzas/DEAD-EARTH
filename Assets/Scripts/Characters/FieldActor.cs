@@ -183,14 +183,14 @@ namespace DeadEarth.Characters
             else if(Brain) next=Time.time<fireUntil?"Fire":Brain.Alerted?"Aim":speed>.22f?"Walk":"Look";
             string animationName=next;
             AnimationState state=rig[animationName];
-            if (!state)
+            if (state == null)
             {
                 animationName=next=="Jog"||next=="Run"||next=="Strafe"||next=="Stalk" ? "Walk" :
                     next=="Swap"||next=="Land" ? "Idle" :
                     next=="Fire" ? "Aim" : "Idle";
                 state=rig[animationName];
             }
-            if (!state) return;
+            if (state == null) return;
             if(next=="Walk"||next=="Jog"||next=="Run"||next=="Strafe"||next=="Stalk")
             {
                 float stride=movement?movement.Stride:.88f;
