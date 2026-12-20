@@ -414,14 +414,22 @@ namespace DeadEarth.Story
             island.Show(pos.z);
             if(Target.id=="forest.trace" || Target.id.StartsWith("escape.",StringComparison.Ordinal))
             {
-                Vector3 point=pos-player.transform.forward*1.8f-player.transform.right*1.2f;
+                // Team trust changes only the companion's personal space, not objective
+                // timing or movement speed: earned trust makes the escort close ranks.
+                float trust01=Mathf.InverseLerp(-5f,10f,Save.Current.campaignSquadTrust);
+                float followDistance=Mathf.Lerp(2.4f,1.35f,trust01);
+                float sideOffset=Mathf.Lerp(1.5f,.8f,trust01);
+                Vector3 point=pos-player.transform.forward*followDistance-
+                    player.transform.right*sideOffset;
                 var rig=scientist.GetComponent<Animation>();
                 bool following=Vector3.Distance(point,scientist.transform.position)>.37f;
                 rig.CrossFade(following?"Walk":"Idle",.18f);
-                scientist.transform.position=Vector3.Lerp(scientist.transform.position,point,Time.deltaTime*3.5f);
+                scientist.transform.position=Vector3.Lerp(scientist.transform.position,point,
+                    Time.deltaTime*Mathf.Lerp(2.9f,3.7f,trust01));
                 scientist.transform.rotation=player.transform.rotation;
                 if(scientistBody)
-                    scientistBody.SetAction(following?ActorAction.Walk:ActorAction.Escort);
+                    scientistBody.SetAction(following?ActorAction.Walk:
+                        trust01>=.4f?ActorAction.Escort:ActorAction.Listen);
             }
             else if(scientistBody)
             {
