@@ -3,7 +3,7 @@ using UnityEngine;
 namespace DeadEarth.Settings
 {
     [System.Serializable]
-    public sealed class LegacyGameSettingsData
+    public sealed class GameSettingsData
     {
         public float masterVolume = 1f;
         public float musicVolume = 0.8f;
@@ -21,7 +21,7 @@ namespace DeadEarth.Settings
     public static class GameSettings
     {
         private const string Key = "dead_earth_settings_v1";
-        public static LegacyGameSettingsData Current { get; private set; } = new LegacyGameSettingsData();
+        public static GameSettingsData Current { get; private set; } = new GameSettingsData();
 
         public static void Load()
         {
@@ -29,13 +29,13 @@ namespace DeadEarth.Settings
             try
             {
                 Current = string.IsNullOrWhiteSpace(json)
-                    ? new LegacyGameSettingsData()
-                    : JsonUtility.FromJson<LegacyGameSettingsData>(json) ?? new LegacyGameSettingsData();
+                    ? new GameSettingsData()
+                    : JsonUtility.FromJson<GameSettingsData>(json) ?? new GameSettingsData();
             }
             catch (System.Exception exception)
             {
                 Debug.LogWarning("Saved settings were invalid; defaults have been restored. " + exception.Message);
-                Current = new LegacyGameSettingsData();
+                Current = new GameSettingsData();
             }
 
             Sanitize();
@@ -61,7 +61,7 @@ namespace DeadEarth.Settings
 
         private static void Sanitize()
         {
-            if (Current == null) Current = new LegacyGameSettingsData();
+            if (Current == null) Current = new GameSettingsData();
 
             Current.masterVolume = ClampFinite(Current.masterVolume, 1f, 0f, 1f);
             Current.musicVolume = ClampFinite(Current.musicVolume, 0.8f, 0f, 1f);

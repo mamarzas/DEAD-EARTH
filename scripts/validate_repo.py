@@ -122,7 +122,11 @@ def main():
         if not text.strip():
             errors.append(f"Empty C# source file: {source.relative_to(ROOT).as_posix()}")
             continue
-        if text.count("{") != text.count("}"):
+        # Strip comments and string/character literals before counting braces;
+        # raw brace counts otherwise flag valid interpolated strings and examples.
+        code = re.sub(r'//[^\\n]*|/\\*.*?\\*/|@?"(?:""|\\\\.|[^"\\\\])*"|\\x27(?:\\\\.|[^\\x27\\\\])*\\x27',
+                      "", text, flags=re.DOTALL)
+        if code.count("{") != code.count("}"):
             errors.append(f"Unbalanced braces in C# source: {source.relative_to(ROOT).as_posix()}")
 
     has_lock = exists("Packages/packages-lock.json")
