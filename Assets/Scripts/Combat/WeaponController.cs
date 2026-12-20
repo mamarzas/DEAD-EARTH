@@ -193,8 +193,8 @@ namespace DeadEarth.Combat
         private void ApplyRecoil()
         {
             if (!recoilPivot) return;
-            float pitch = weapon.Recoil * UnityEngine.Random.Range(0.82f, 1.18f);
-            float yaw = weapon.Recoil * UnityEngine.Random.Range(-0.32f, 0.32f);
+            float pitch = weapon.Recoil * 0.35f * UnityEngine.Random.Range(0.82f, 1.18f);
+            float yaw = weapon.Recoil * 0.25f * UnityEngine.Random.Range(-0.32f, 0.32f);
             recoilOffset.x = Mathf.Clamp(recoilOffset.x - pitch, -weapon.MaximumRecoil, weapon.MaximumRecoil);
             recoilOffset.y = Mathf.Clamp(recoilOffset.y + yaw, -weapon.MaximumRecoil, weapon.MaximumRecoil);
         }
