@@ -9,7 +9,8 @@ namespace DeadEarth.Characters
     public enum ActorAction
     {
         Idle, Walk, Run, Crouch, Sit, Alert,
-        Interact, Pickup, Carry, Jump, Fall, Land, Hit, Dead
+        Interact, Pickup, Carry, Jump, Fall, Land, Hit, Dead,
+        Listen, Inspect, Search, Signal, Escort, Reflect
     }
 
     /// <summary>
@@ -79,6 +80,13 @@ namespace DeadEarth.Characters
         private float focusWeight;
         private float interactWeight;
         private float carryWeight;
+        private float listenWeight;
+        private float inspectWeight;
+        private float searchWeight;
+        private float signalWeight;
+        private float escortWeight;
+        private float reflectWeight;
+        private float idlePhase;
         private float airWeight;
         private float deathWeight;
         private float impactPulse;
@@ -250,6 +258,7 @@ namespace DeadEarth.Characters
 
             previousPosition = transform.position;
             hasPositionSample = true;
+            idlePhase = (GetInstanceID() & 1023) * 0.00613592315f;
             isBound = true;
         }
 
@@ -436,9 +445,18 @@ namespace DeadEarth.Characters
             bool inputCrouch = mobile && mobile.Crouch;
             float crouchTarget = inputCrouch || effectiveAction == ActorAction.Crouch ? 1f : 0f;
             float sitTarget = effectiveAction == ActorAction.Sit ? 1f : 0f;
-            float focusTarget = effectiveAction == ActorAction.Alert ? 1f : 0f;
-            float interactTarget = effectiveAction == ActorAction.Interact || effectiveAction == ActorAction.Pickup ? 1f : 0f;
+            float focusTarget = effectiveAction == ActorAction.Alert ||
+                effectiveAction == ActorAction.Listen || effectiveAction == ActorAction.Search ||
+                effectiveAction == ActorAction.Escort ? 1f : 0f;
+            float interactTarget = effectiveAction == ActorAction.Interact ||
+                effectiveAction == ActorAction.Pickup || effectiveAction == ActorAction.Inspect ? 1f : 0f;
             float carryTarget = effectiveAction == ActorAction.Carry ? 1f : 0f;
+            float listenTarget = effectiveAction == ActorAction.Listen ? 1f : 0f;
+            float inspectTarget = effectiveAction == ActorAction.Inspect ? 1f : 0f;
+            float searchTarget = effectiveAction == ActorAction.Search ? 1f : 0f;
+            float signalTarget = effectiveAction == ActorAction.Signal ? 1f : 0f;
+            float escortTarget = effectiveAction == ActorAction.Escort ? 1f : 0f;
+            float reflectTarget = effectiveAction == ActorAction.Reflect ? 1f : 0f;
             float airTarget = !grounded || effectiveAction == ActorAction.Jump || effectiveAction == ActorAction.Fall ? 1f : 0f;
             float deathTarget = effectiveAction == ActorAction.Dead ? 1f : 0f;
 
@@ -448,6 +466,12 @@ namespace DeadEarth.Characters
             focusWeight = Mathf.Lerp(focusWeight, focusTarget, blend);
             interactWeight = Mathf.Lerp(interactWeight, interactTarget, blend);
             carryWeight = Mathf.Lerp(carryWeight, carryTarget, blend);
+            listenWeight = Mathf.Lerp(listenWeight, listenTarget, blend);
+            inspectWeight = Mathf.Lerp(inspectWeight, inspectTarget, blend);
+            searchWeight = Mathf.Lerp(searchWeight, searchTarget, blend);
+            signalWeight = Mathf.Lerp(signalWeight, signalTarget, blend);
+            escortWeight = Mathf.Lerp(escortWeight, escortTarget, blend);
+            reflectWeight = Mathf.Lerp(reflectWeight, reflectTarget, blend);
             airWeight = Mathf.Lerp(airWeight, airTarget, blend);
             deathWeight = Mathf.Lerp(deathWeight, deathTarget, blend);
         }
@@ -469,6 +493,7 @@ namespace DeadEarth.Characters
             float sway = secondaryMotion * (Mathf.Clamp(localAcceleration.x / 16f, -1f, 1f) * 3.5f);
 
             float pelvisPitch = -lean * 0.32f + crouch * crouchBend * 0.28f +
+                inspectWeight * 4f + reflectWeight * 5f +
                 landingPulse * 5f + recoil * pitchRecoil * 5f;
             float pelvisRoll = -side * 2.5f - sway;
             Apply(ActorBone.Pelvis,
@@ -479,20 +504,29 @@ namespace DeadEarth.Characters
 
             Apply(ActorBone.Spine,
                 new Vector3(lean * 0.42f + crouch * crouchBend * 0.30f -
-                    sitWeight * 10f + deathWeight * 12f,
+                    sitWeight * 10f + inspectWeight * 7f + reflectWeight * 5f +
+                    escortWeight * 1.5f + deathWeight * 12f,
                     -side * 1.2f, side * 2.4f + sway * 0.55f));
 
             float focus = focusWeight * focusPosture;
             float ascent = Mathf.Clamp01(verticalSpeed / 6f);
             float descent = Mathf.Clamp01(-verticalSpeed / 8f);
             Apply(ActorBone.Chest,
-                new Vector3(-lean * 0.24f + focus * 0.25f -
-                    recoil * pitchRecoil * 8f - ascent * 2f + deathWeight * 4f,
+                new Vector3(-lean * 0.24f + focus * 0.25f + inspect * 3f +
+                    reflect * 2.5f + idleBreath - recoil * pitchRecoil * 8f -
+                    ascent * 2f + deathWeight * 4f,
                     lateralRecoil * 4f, -side * 1.5f - sway * 0.35f));
             ApplyHeadPose(recoil, lateralRecoil);
             float interact = interactWeight * 20f;
             float carry = carryWeight * 12f;
+            float listen = listenWeight;
+            float inspect = inspectWeight;
+            float signal = signalWeight;
+            float reflect = reflectWeight;
             float armSwing = legSwing * (armCounterSwing / 24f) * speed01;
+            float idleStillness = Mathf.Clamp01(1f - speed01 * 1.6f);
+            float idleBreath = Mathf.Sin(Time.time * 1.35f + idlePhase) *
+                0.45f * idleStillness;
             float infectedHang = anatomy.Species == ActorSpecies.Infected ? 7f : 0f;
 
             float hitAngle = recoil * 5f;
@@ -514,18 +548,27 @@ namespace DeadEarth.Characters
                  lastHitBone == anatomy.Get(ActorBone.RightShin))
                 ? impactDirectionLocal.z * hitAngle : 0f;
 
+            float leftListen = listen * 13f;
+            float rightInspect = inspect * 9f;
+            float rightSignal = signal * 26f;
             Apply(ActorBone.LeftUpperArm,
-                new Vector3(-gait * armSwing - interact * 0.45f - carry - airWeight * (3f + ascent * 8f) +
-                    descent * 3f,
-                    0f, -carry * 0.35f - infectedHang + leftArmHit));
+                new Vector3(-gait * armSwing - interact * 0.45f - carry -
+                    airWeight * (3f + ascent * 8f) + descent * 3f -
+                    leftListen + inspect * 8f - reflect * 2f,
+                    0f, -carry * 0.35f - infectedHang + leftArmHit -
+                    listen * 7f));
             Apply(ActorBone.RightUpperArm,
-                new Vector3(gait * armSwing - interact - carry - airWeight * (3f + ascent * 8f) +
-                    descent * 3f,
-                    0f, carry * 0.35f + infectedHang + rightArmHit));
+                new Vector3(gait * armSwing - interact - carry -
+                    airWeight * (3f + ascent * 8f) + descent * 3f -
+                    rightInspect - rightSignal - reflect * 2f,
+                    0f, carry * 0.35f + infectedHang + rightArmHit +
+                    signal * 9f));
             Apply(ActorBone.LeftLowerArm,
-                new Vector3(interactWeight * 18f + carryWeight * 20f, 0f, 0f));
+                new Vector3(interactWeight * 18f + carryWeight * 20f +
+                    listen * 18f + inspect * 14f, 0f, 0f));
             Apply(ActorBone.RightLowerArm,
-                new Vector3(interactWeight * 26f + carryWeight * 20f, 0f, 0f));
+                new Vector3(interactWeight * 26f + carryWeight * 20f +
+                    inspect * 16f - signal * 8f, 0f, 0f));
 
             float crouchLeg = crouch * crouchBend;
             float leftLeg = gait * legSwing;
@@ -611,8 +654,10 @@ namespace DeadEarth.Characters
 
         private void ApplyHeadPose(float recoil, float lateralRecoil)
         {
-            float lookYaw = 0f;
-            float lookPitch = 0f;
+            float lookYaw = searchWeight *
+                Mathf.Sin(Time.time * 1.8f + idlePhase) * 17f;
+            float lookPitch = inspectWeight * 5f + reflectWeight * 7f;
+            float listenTilt = listenWeight * 6f;
             if (lookTarget && visualRoot && focusWeight > 0.05f)
             {
                 Vector3 origin = anatomy.Get(ActorBone.Head)
@@ -622,17 +667,19 @@ namespace DeadEarth.Characters
                 if (direction.sqrMagnitude > 0.001f)
                 {
                     Vector3 local = visualRoot.InverseTransformDirection(direction.normalized);
-                    lookYaw = Mathf.Clamp(Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg, -32f, 32f);
-                    lookPitch = Mathf.Clamp(-Mathf.Atan2(local.y,
-                        Mathf.Sqrt(local.x * local.x + local.z * local.z)) * Mathf.Rad2Deg, -18f, 18f);
+                    float targetYaw = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
+                    float targetPitch = -Mathf.Atan2(local.y,
+                        Mathf.Sqrt(local.x * local.x + local.z * local.z)) * Mathf.Rad2Deg;
+                    lookYaw += Mathf.Clamp(targetYaw, -32f, 32f) * Mathf.Max(0.35f, escortWeight);
+                    lookPitch += Mathf.Clamp(targetPitch, -18f, 18f) * Mathf.Max(0.35f, escortWeight);
                 }
             }
 
             Apply(ActorBone.Neck, new Vector3(headLag * 0.6f + lookPitch * 0.28f,
-                lookYaw * 0.35f, -lateralRecoil * recoil * 4f));
+                lookYaw * 0.35f, listenTilt - lateralRecoil * recoil * 4f));
             Apply(ActorBone.Head, new Vector3(-headLag * 0.35f + lookPitch * 0.65f +
                 recoil * impactDirectionLocal.z * 7f, lookYaw * 0.65f,
-                -lateralRecoil * recoil * 6f));
+                listenTilt * 1.5f - lateralRecoil * recoil * 6f));
             Apply(ActorBone.Muzzle, new Vector3(lookPitch * 0.25f, lookYaw * 0.2f, 0f));
         }
 
