@@ -6,7 +6,7 @@ This branch includes a playable offline field edition of Chapter 01 and a separa
 
 - Archive: open `Play/DEAD-EARTH.html` in a recent WebGL 2 browser, or use `Play/DEAD-EARTH-field.apk` for the experimental Android WebView host. No server or login is needed for the HTML.
 - On the title screen, choose **New Game**, or select the **AJAX** insignia to inspect the original models, poses and reference sheets. The globe toggles Persian or English. H shows controls.
-- Development: [Build and packaging](Documentation/FIELD_BUILD.md), [project record and limitations](Documentation/FIELD_PRODUCTION.md), [asset inventory](Documentation/ASSET_INVENTORY.csv), [test results](Documentation/Validation.txt).
+- Development: [Build and packaging](Documentation/FIELD_BUILD.md), [project record and limitations](Documentation/FIELD_PRODUCTION.md), [asset inventory](Documentation/ASSET_INVENTORY.csv), [test results](Documentation/Validation.txt), [modernization changelog](Documentation/MODERNIZATION_CHANGELOG.md), [indie developer patterns](Documentation/INDIE_DEVELOPER_PATTERNS.md).
 - Native scenes: `Assets/Scenes/MainMenu.unity` and `Assets/Scenes/Chapter01.unity`. Load MainMenu after the URP preparation step. The scene entry points construct the play area at runtime.
 
 The original production direction follows. Historical roadmap statements refer to the upstream baseline, not test results for this branch.

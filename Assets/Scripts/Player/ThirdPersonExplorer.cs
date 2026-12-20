@@ -6,7 +6,8 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
 {
     [Header("Movement")]
     [SerializeField, Min(0f)] float moveSpeed = 4.2f;
-    [SerializeField, Min(1f)] float sprintMultiplier = 1.5f;
+    [SerializeField, Min(1f)] float sprintMultiplier = 1.25f;
+    [SerializeField, Range(0.1f, 0.8f)] float minimumStickSpeed = 0.24f;
     [SerializeField, Min(0.1f)] float acceleration = 18f;
     [SerializeField, Min(0.1f)] float deceleration = 24f;
     [SerializeField, Min(0f)] float turnSpeed = 12f;
@@ -48,7 +49,10 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
 
         Vector3 inputDirection = Vector3.ClampMagnitude(forward * MoveInput.y + right * MoveInput.x, 1f);
         bool sprinting = mobile ? mobile.SprintHeld : ReadLegacySprint();
-        Vector3 desiredVelocity = inputDirection * moveSpeed * (sprinting ? sprintMultiplier : 1f);
+        float stickAmount = Mathf.Clamp01(MoveInput.magnitude);
+        float speedFromStick = stickAmount <= 0.10f ? 0f :
+            Mathf.Lerp(minimumStickSpeed, 1f, Mathf.InverseLerp(0.10f, 1f, stickAmount));
+        Vector3 desiredVelocity = inputDirection * moveSpeed * speedFromStick * (sprinting ? sprintMultiplier : 1f);
         float rate = inputDirection.sqrMagnitude > 0.001f ? acceleration : deceleration;
         planarVelocity = Vector3.MoveTowards(planarVelocity, desiredVelocity, rate * Time.deltaTime);
 

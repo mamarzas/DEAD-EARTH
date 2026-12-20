@@ -14,11 +14,13 @@ namespace DeadEarth.Combat
         [SerializeField] private Transform muzzle;
         [SerializeField, Min(0)] private int reserveAmmo = 120;
         [SerializeField] private LayerMask ownerLayers;
+        [SerializeField] private Transform ownerRoot;
 
         [Header("Feedback")]
         [SerializeField] private Transform recoilPivot;
         [SerializeField] private ParticleSystem muzzleFlash;
         [SerializeField] private ParticleSystem impactEffectPrefab;
+        [SerializeField] private DeadEarth.Utilities.ObjectPool impactPool;
         [SerializeField] private AudioSource shotAudio;
         [SerializeField] private AudioSource reloadAudio;
         [SerializeField] private LineRenderer tracer;
@@ -53,6 +55,7 @@ namespace DeadEarth.Combat
         {
             reserveAmmo = Mathf.Clamp(reserveAmmo, 0, 9999);
             if (!aimCamera) aimCamera = Camera.main;
+            if (!ownerRoot) ownerRoot = transform.root;
             if (weapon) magazineAmmo = weapon.MagazineSize;
             if (recoilPivot) recoilBaseRotation = recoilPivot.localRotation;
             if (tracer) tracer.enabled = false;
@@ -143,8 +146,9 @@ namespace DeadEarth.Combat
             CombatNoiseBus.Emit(transform.position, weapon.NoiseRadius, gameObject);
             float spread = (IsAiming ? weapon.AimSpread : weapon.HipSpread) + currentSpreadBloom;
             Vector3 origin = aimCamera.transform.position;
-            Vector3 direction = Quaternion.Euler(UnityEngine.Random.Range(-spread, spread),
-                UnityEngine.Random.Range(-spread, spread), 0f) * aimCamera.transform.forward;
+            Quaternion spreadRotation = Quaternion.Euler(UnityEngine.Random.Range(-spread, spread),
+                UnityEngine.Random.Range(-spread, spread), 0f);
+            Vector3 direction = aimCamera.transform.rotation * spreadRotation * Vector3.forward;
 
             Vector3 endPoint = origin + direction * weapon.Range;
             if (TryGetNonOwnerHit(origin, direction, out RaycastHit hit))
@@ -189,8 +193,8 @@ namespace DeadEarth.Combat
         private void ApplyRecoil()
         {
             if (!recoilPivot) return;
-            float pitch = weapon.Recoil * UnityEngine.Random.Range(0.82f, 1.18f);
-            float yaw = weapon.Recoil * UnityEngine.Random.Range(-0.32f, 0.32f);
+            float pitch = weapon.Recoil * 0.35f * UnityEngine.Random.Range(0.82f, 1.18f);
+            float yaw = weapon.Recoil * 0.25f * UnityEngine.Random.Range(-0.32f, 0.32f);
             recoilOffset.x = Mathf.Clamp(recoilOffset.x - pitch, -weapon.MaximumRecoil, weapon.MaximumRecoil);
             recoilOffset.y = Mathf.Clamp(recoilOffset.y + yaw, -weapon.MaximumRecoil, weapon.MaximumRecoil);
         }
@@ -207,16 +211,30 @@ namespace DeadEarth.Combat
 
         private void SpawnImpact(RaycastHit hit)
         {
-            if (!impactEffectPrefab) return;
+            if (!impactEffectPrefab && !impactPool) return;
             Quaternion rotation = Quaternion.LookRotation(hit.normal);
-            ParticleSystem effect = Instantiate(impactEffectPrefab, hit.point + hit.normal * 0.015f, rotation);
-            float lifetime = effect.main.duration + effect.main.startLifetime.constantMax;
-            Destroy(effect.gameObject, Mathf.Max(1f, lifetime));
+            ParticleSystem effect = impactPool
+                ? impactPool.Get(hit.point + hit.normal * 0.015f, rotation)?.GetComponent<ParticleSystem>()
+                : Instantiate(impactEffectPrefab, hit.point + hit.normal * 0.015f, rotation);
+            if (!effect) return;
+
+            effect.transform.SetPositionAndRotation(hit.point + hit.normal * 0.015f, rotation);
+            effect.Play(true);
+            float lifetime = Mathf.Max(1f, effect.main.duration + effect.main.startLifetime.constantMax);
+            if (impactPool) impactPool.ReleaseAfter(effect.gameObject, lifetime);
+            else Destroy(effect.gameObject, lifetime);
+        }
+
+        public void SetOwner(Transform value)
+        {
+            ownerRoot = value ? value.root : transform.root;
         }
 
         private bool IsInOwnerHierarchy(Transform candidate)
         {
-            return candidate == transform || candidate.IsChildOf(transform) ||
+            bool belongsToOwner = ownerRoot &&
+                (candidate == ownerRoot || candidate.IsChildOf(ownerRoot));
+            return belongsToOwner ||
                 (ownerLayers.value & (1 << candidate.gameObject.layer)) != 0;
         }
 
@@ -229,6 +247,7 @@ namespace DeadEarth.Combat
             reloading = false;
             triggerWasHeld = false;
             if (tracer) tracer.enabled = false;
+            if (reloadAudio && reloadAudio.isPlaying) reloadAudio.Stop();
         }
     }
 }

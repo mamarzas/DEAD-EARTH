@@ -8,22 +8,29 @@ namespace DeadEarth.Combat
     public sealed class EnemyCombatBrain : MonoBehaviour
     {
         private enum BrainState { Patrol, Investigate, Engage, Dead }
+
         [Header("Target & patrol")]
         [SerializeField] private Transform target;
         [SerializeField] private Transform[] patrolPoints;
+
         [Header("Perception")]
-        [SerializeField, Min(1f)] private float sightRange = 24f;
+        [SerializeField, Min(1f)] private float sightRange = 28f;
         [SerializeField, Range(10f, 180f)] private float fieldOfView = 110f;
-        [SerializeField, Min(0.1f)] private float memorySeconds = 5f;
+        [SerializeField, Min(0.1f)] private float memorySeconds = 8f;
         [SerializeField] private float eyeHeight = 1.55f;
         [SerializeField] private LayerMask lineOfSightMask = ~0;
+
         [Header("Combat pacing")]
-        [SerializeField, Min(1f)] private float attackRange = 17f;
-        [SerializeField, Min(0.1f)] private float attackInterval = 1.35f;
+        [SerializeField, Min(1f)] private float attackRange = 19f;
+        [SerializeField, Min(0.1f)] private float attackInterval = 1.2f;
         [SerializeField, Min(0f)] private float shotWindup = 0.32f;
-        [SerializeField, Min(1f)] private float damage = 8f;
-        [SerializeField, Range(0f, 12f)] private float shotSpreadDegrees = 2.4f;
+        [SerializeField, Min(1f)] private float damage = 9f;
+        [SerializeField, Range(0f, 12f)] private float shotSpreadDegrees = 2f;
         [SerializeField, Min(0.1f)] private float repathInterval = 0.3f;
+
+        [Header("Enemy durability")]
+        [SerializeField, Range(1f, 3f)] private float healthMultiplier = 1.6f;
+
         [Header("Weapon feedback")]
         [SerializeField] private Transform muzzle;
         [SerializeField] private ParticleSystem muzzleFlash;
@@ -33,6 +40,7 @@ namespace DeadEarth.Combat
         [SerializeField] private LineRenderer tracer;
         [SerializeField, Min(0.01f)] private float tracerDuration = 0.05f;
 
+        private readonly RaycastHit[] perceptionHits = new RaycastHit[32];
         private NavMeshAgent agent;
         private HealthComponent health;
         private BrainState state;
@@ -42,13 +50,13 @@ namespace DeadEarth.Combat
         private Vector3 lastKnownPosition;
 
         private void OnEnable() => CombatNoiseBus.NoiseEmitted += OnNoiseEmitted;
-
         private void OnDisable() => CombatNoiseBus.NoiseEmitted -= OnNoiseEmitted;
 
         private void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
             health = GetComponent<HealthComponent>();
+            health.SetMaximumHealth(health.MaximumHealth * healthMultiplier);
             health.Died += OnDeath;
             if (tracer) tracer.enabled = false;
             if (patrolPoints != null && patrolPoints.Length > 0) SetPatrolDestination();
@@ -56,21 +64,22 @@ namespace DeadEarth.Combat
 
         private void OnNoiseEmitted(Vector3 position, float audibleRadius, GameObject source)
         {
-            if (state == BrainState.Dead || (source && (source == gameObject || source.transform.IsChildOf(transform))))
-                return;
+            if (state == BrainState.Dead || (source &&
+                (source == gameObject || source.transform.IsChildOf(transform)))) return;
             if (state == BrainState.Engage && target && CanSeeTarget()) return;
             if (!agent || !agent.enabled || !agent.isOnNavMesh) return;
 
             Vector3 origin = transform.position + Vector3.up * eyeHeight;
-            float distance = Vector3.Distance(origin, position);
+            Vector3 toNoise = position - origin;
+            float distance = toNoise.magnitude;
             float effectiveRadius = audibleRadius;
-            Vector3 direction = position - origin;
-            if (distance > 0.01f && Physics.Raycast(origin, direction.normalized, out RaycastHit obstruction,
+            if (distance > 0.01f && Physics.Raycast(origin, toNoise.normalized, out RaycastHit obstruction,
                 distance, lineOfSightMask, QueryTriggerInteraction.Ignore))
             {
                 bool sourceHit = source && (obstruction.transform == source.transform ||
                     obstruction.transform.IsChildOf(source.transform));
-                if (!sourceHit) effectiveRadius *= 0.55f;
+                bool selfHit = obstruction.transform == transform || obstruction.transform.IsChildOf(transform);
+                if (!sourceHit && !selfHit) effectiveRadius *= 0.55f;
             }
             if (distance > effectiveRadius) return;
 
@@ -84,7 +93,7 @@ namespace DeadEarth.Combat
 
         private void Update()
         {
-            if (state == BrainState.Dead || !agent.enabled || !agent.isOnNavMesh) return;
+            if (state == BrainState.Dead || !agent || !agent.enabled || !agent.isOnNavMesh) return;
             if (tracer && tracer.enabled && Time.time >= tracerHideAt) tracer.enabled = false;
 
             bool seesTarget = CanSeeTarget();
@@ -145,7 +154,8 @@ namespace DeadEarth.Combat
         private void UpdateInvestigation()
         {
             if (Time.time - lastSeenTime > memorySeconds ||
-                (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.25f))
+                (!agent.pathPending && (!agent.hasPath ||
+                agent.remainingDistance <= agent.stoppingDistance + 0.25f)))
             {
                 state = BrainState.Patrol;
                 CancelWindup();
@@ -156,7 +166,7 @@ namespace DeadEarth.Combat
         private void UpdatePatrol()
         {
             if (patrolPoints == null || patrolPoints.Length == 0 || agent.pathPending) return;
-            if (agent.remainingDistance <= agent.stoppingDistance + 0.25f)
+            if (!agent.hasPath || agent.remainingDistance <= agent.stoppingDistance + 0.25f)
             {
                 patrolIndex = (patrolIndex + 1) % patrolPoints.Length;
                 SetPatrolDestination();
@@ -169,34 +179,59 @@ namespace DeadEarth.Combat
             Vector3 origin = transform.position + Vector3.up * eyeHeight;
             Vector3 destination = target.position + Vector3.up * 1.1f;
             Vector3 toTarget = destination - origin;
-            if (toTarget.sqrMagnitude > sightRange * sightRange) return false;
+            float distance = toTarget.magnitude;
+            if (distance > sightRange || distance <= 0.001f) return false;
             if (Vector3.Angle(transform.forward, toTarget) > fieldOfView * 0.5f) return false;
-            if (Physics.Raycast(origin, toTarget.normalized, out RaycastHit hit, sightRange,
-                lineOfSightMask, QueryTriggerInteraction.Ignore))
-                return hit.transform == target || hit.transform.IsChildOf(target);
-            return false;
+
+            return TryGetFirstNonSelfHit(origin, toTarget / distance, distance, out RaycastHit hit) &&
+                IsTargetCollider(hit.transform);
         }
+
+        private bool TryGetFirstNonSelfHit(Vector3 origin, Vector3 direction, float distance, out RaycastHit nearest)
+        {
+            nearest = default;
+            int count = Physics.RaycastNonAlloc(origin, direction, perceptionHits, distance,
+                lineOfSightMask, QueryTriggerInteraction.Ignore);
+            float nearestDistance = float.PositiveInfinity;
+            bool found = false;
+            for (int i = 0; i < count; i++)
+            {
+                RaycastHit candidate = perceptionHits[i];
+                if (!candidate.collider || candidate.transform == transform ||
+                    candidate.transform.IsChildOf(transform) || candidate.distance >= nearestDistance) continue;
+                nearestDistance = candidate.distance;
+                nearest = candidate;
+                found = true;
+            }
+            return found;
+        }
+
+        private bool IsTargetCollider(Transform hitTransform) =>
+            target && (hitTransform == target || hitTransform.IsChildOf(target));
 
         private void FireAtTarget()
         {
             if (attackChargeEffect) attackChargeEffect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             if (chargeAudio && chargeAudio.isPlaying) chargeAudio.Stop();
-            if (!target || !CanSeeTarget()) return;
+            if (!target) return;
+
             Vector3 origin = muzzle ? muzzle.position : transform.position + Vector3.up * eyeHeight;
             Vector3 aimPoint = target.position + Vector3.up * 1.1f;
             Vector3 direction = (aimPoint - origin).normalized;
             direction = Quaternion.Euler(Random.Range(-shotSpreadDegrees, shotSpreadDegrees),
                 Random.Range(-shotSpreadDegrees, shotSpreadDegrees), 0f) * direction;
             Vector3 endPoint = origin + direction * attackRange;
-            if (Physics.Raycast(origin, direction, out RaycastHit hit, attackRange,
-                lineOfSightMask, QueryTriggerInteraction.Ignore))
+            if (TryGetFirstNonSelfHit(origin, direction, attackRange, out RaycastHit hit))
             {
                 endPoint = hit.point;
-                IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
-                if (damageable != null && damageable.IsAlive &&
-                    (hit.transform == target || hit.transform.IsChildOf(target)))
-                    damageable.ApplyDamage(new DamageInfo(damage, hit.point, direction, gameObject));
+                if (IsTargetCollider(hit.transform))
+                {
+                    IDamageable damageable = hit.collider.GetComponentInParent<IDamageable>();
+                    if (damageable != null && damageable.IsAlive)
+                        damageable.ApplyDamage(new DamageInfo(damage, hit.point, direction, gameObject));
+                }
             }
+
             if (muzzleFlash) muzzleFlash.Play();
             if (shotAudio) shotAudio.Play();
             if (tracer && muzzle)
@@ -216,12 +251,12 @@ namespace DeadEarth.Combat
             direction.y = 0f;
             if (direction.sqrMagnitude > 0.001f)
                 transform.rotation = Quaternion.Slerp(transform.rotation,
-                    Quaternion.LookRotation(direction), 10f * Time.deltaTime);
+                    Quaternion.LookRotation(direction), 1f - Mathf.Exp(-10f * Time.deltaTime));
         }
 
         private void SetPatrolDestination()
         {
-            if (patrolPoints == null || patrolPoints.Length == 0 || !agent.isOnNavMesh) return;
+            if (patrolPoints == null || patrolPoints.Length == 0 || !agent || !agent.isOnNavMesh) return;
             agent.isStopped = false;
             if (patrolPoints[patrolIndex]) agent.SetDestination(patrolPoints[patrolIndex].position);
         }
