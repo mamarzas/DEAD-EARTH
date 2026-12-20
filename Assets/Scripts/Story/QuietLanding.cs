@@ -40,6 +40,7 @@ namespace DeadEarth.Story
         GameObject scientist;
         ActorEmbodiment scientistBody;
         bool embodiedCueValid;
+        Transform embodiedFocusTarget;
         int index,frequency;
         float nextUi,smokeUntil;
         bool ready;
@@ -65,6 +66,7 @@ namespace DeadEarth.Story
         public ActorAction EmbodiedAction { get; private set; } = ActorAction.Interact;
         public float EmbodiedDuration { get; private set; } = 1.1f;
         public bool EmbodiedCueValid => embodiedCueValid;
+        public Transform EmbodiedFocusTarget => embodiedFocusTarget;
 
         public int ActiveIndex => index;
         public bool WorldReady => ready;
@@ -412,11 +414,26 @@ namespace DeadEarth.Story
             player.Probe.Nearby=Range<=3.25f?this:null;
             Vector3 pos=player.transform.position;
             island.Show(pos.z);
+
+            // Story pressure and companion confidence are a persistent undertone, not
+            // a replacement for movement or one-shot interaction gestures.
+            float teamTrust01 = Mathf.InverseLerp(-5f, 10f, Save.Current.campaignSquadTrust);
+            float narrativePressure = Target.id.StartsWith("escape.", StringComparison.Ordinal)
+                ? 0.78f : Target.id.StartsWith("forest.", StringComparison.Ordinal) ? 0.58f : 0.36f;
+            int evidenceCount = Save.Current.campaignEvidenceIds != null
+                ? Save.Current.campaignEvidenceIds.Length : 0;
+            narrativePressure = Mathf.Clamp01(narrativePressure + Mathf.Min(3, evidenceCount) * 0.04f);
+            if (player.Embodiment)
+                player.Embodiment.SetNarrativeTone(narrativePressure,
+                    Mathf.Lerp(0.28f, 0.76f, teamTrust01));
+            if (scientistBody)
+                scientistBody.SetNarrativeTone(Mathf.Lerp(0.82f, 0.24f, teamTrust01), teamTrust01);
+
             if(Target.id=="forest.trace" || Target.id.StartsWith("escape.",StringComparison.Ordinal))
             {
                 // Team trust changes only the companion's personal space, not objective
                 // timing or movement speed: earned trust makes the escort close ranks.
-                float trust01=Mathf.InverseLerp(-5f,10f,Save.Current.campaignSquadTrust);
+                float trust01 = teamTrust01;
                 float followDistance=Mathf.Lerp(2.4f,1.35f,trust01);
                 float sideOffset=Mathf.Lerp(1.5f,.8f,trust01);
                 Vector3 point=pos-player.transform.forward*followDistance-
@@ -558,8 +575,11 @@ namespace DeadEarth.Story
         public void Interact(GameObject actor)
         {
             embodiedCueValid = false;
+            embodiedFocusTarget = null;
             if(page!=Page.Play||!player.Health.IsAlive||Range>3.25f||actor!=player.gameObject)return;
             embodiedCueValid = true;
+            if (index >= 0 && index < objects.Count && objects[index])
+                embodiedFocusTarget = objects[index].transform;
 
             // Cache the cue before the objective can advance and change Target.
             string interactedObjectiveId = Target.id;
