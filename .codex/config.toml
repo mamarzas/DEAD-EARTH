@@ -1,0 +1,21 @@
+# Project-local MCP configuration for ChatGPT Desktop / Codex.
+# Loaded only when this repository is trusted by the local Codex host.
+# The token must be supplied by the local process environment; never commit it.
+
+[mcp_servers.dead_earth_unity]
+command = "python"
+args = ["tools/unity_bridge_mcp.py"]
+cwd = "."
+env_vars = ["DEAD_EARTH_UNITY_BRIDGE_TOKEN"]
+enabled = true
+startup_timeout_sec = 10
+tool_timeout_sec = 15
+default_tools_approval_mode = "prompt"
+enabled_tools = [
+  "unity_editor_state",
+  "unity_scene_hierarchy",
+  "unity_selected_objects",
+  "unity_recent_console",
+  "unity_scene_diagnostics",
+  "unity_bridge_capabilities"
+]
