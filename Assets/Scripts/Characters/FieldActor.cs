@@ -130,7 +130,7 @@ namespace DeadEarth.Characters
         public WeaponDefinition RefreshUnlockedWeapons()
         {
             WeaponDefinition selected = WeaponProgression.GetSelectedPrimary(save,rifle);
-            bool newlyUnlocked = primaryWeapon == null && selected != null;
+            bool primaryChanged = selected != primaryWeapon;
             if (selected != primaryWeapon)
             {
                 if (selected != null && (!ar || ar.name != selected.Id))
@@ -144,9 +144,14 @@ namespace DeadEarth.Characters
 
             // A newly unlocked rifle is issued with one magazine and field reserve ammo.
             // Existing ammunition is preserved when the player simply changes selection.
-            if (save.hasLoadout && primaryWeapon != null && !save.rifleEquipped)
+            if (save.hasLoadout && primaryWeapon != null && (primaryChanged || !save.rifleEquipped))
             {
-                if (save.rifleClip <= 0 && save.rifleReserve <= 0)
+                if (primaryChanged)
+                {
+                    save.rifleClip=primaryWeapon.MagazineSize;
+                    save.rifleReserve=Mathf.Max(save.rifleReserve,120);
+                }
+                else if (save.rifleClip <= 0 && save.rifleReserve <= 0)
                 {
                     save.rifleClip=primaryWeapon.MagazineSize;
                     save.rifleReserve=120;
@@ -154,7 +159,7 @@ namespace DeadEarth.Characters
                 Equip(true);
                 AdventureSaveSystem.SaveCurrent();
             }
-            return newlyUnlocked ? selected : null;
+            return primaryChanged ? selected : null;
         }
 
         void Equip(bool primary)
