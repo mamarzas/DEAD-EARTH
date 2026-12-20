@@ -63,6 +63,14 @@ def main():
             "subtitle.fontSize=" in read_text("Assets/Scripts/Story/QuietLanding.cs"),
             "UI scale and subtitle-size accessibility options must affect rendered UI.")
 
+    android_build = read_text("Assets/Editor/FieldBuild.cs")
+    require("PlayerSettings.defaultInterfaceOrientation=UIOrientation.LandscapeLeft;" in android_build and
+            "PlayerSettings.allowedAutorotateToLandscapeLeft=true;" in android_build and
+            "PlayerSettings.allowedAutorotateToLandscapeRight=true;" in android_build and
+            "PlayerSettings.allowedAutorotateToPortrait=false;" in android_build and
+            "PlayerSettings.allowedAutorotateToPortraitUpsideDown=false;" in android_build,
+            "Android preparation must enforce landscape orientation and disable portrait rotation.")
+
     comms = json.loads((ROOT / "Assets/Resources/Comms.json").read_text(encoding="utf-8"))
     comms_ids = {line.get("id") for line in comms.get("lines", [])}
     campaign_source = read_text("Assets/Scripts/Story/CampaignContent.cs")

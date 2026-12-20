@@ -48,11 +48,13 @@ namespace DeadEarth.Editor
             PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion=AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.targetSdkVersion=AndroidSdkVersions.AndroidApiLevelAuto;
-            PlayerSettings.defaultInterfaceOrientation=UIOrientation.Portrait;
-            PlayerSettings.allowedAutorotateToPortrait=true;
+            // DEAD-EARTH is a landscape third-person mobile game. Keep both
+            // landscape rotations available while preventing accidental portrait flips.
+            PlayerSettings.defaultInterfaceOrientation=UIOrientation.LandscapeLeft;
+            PlayerSettings.allowedAutorotateToPortrait=false;
             PlayerSettings.allowedAutorotateToPortraitUpsideDown=false;
-            PlayerSettings.allowedAutorotateToLandscapeLeft=false;
-            PlayerSettings.allowedAutorotateToLandscapeRight=false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft=true;
+            PlayerSettings.allowedAutorotateToLandscapeRight=true;
             PlayerSettings.colorSpace=ColorSpace.Linear;
             // MobileInputService and StandaloneInputModule both use Input Manager for this slice.
             // ProjectSettings.asset is not a normal imported AssetDatabase asset in every
