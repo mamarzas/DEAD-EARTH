@@ -18,6 +18,7 @@ namespace DeadEarth.Characters
     {
         ActorAction EmbodiedAction { get; }
         float EmbodiedDuration { get; }
+        bool EmbodiedCueValid { get; }
     }
 
     /// <summary>
