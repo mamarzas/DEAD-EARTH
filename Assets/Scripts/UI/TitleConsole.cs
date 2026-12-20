@@ -200,7 +200,7 @@ namespace DeadEarth.UI
             ui.Label(mission!=null?mission.id+"  /  "+L("CHAPTER "+mission.chapter,"فصل "+mission.chapter):"01-01",rx+25,170,rw-50,36,22);
             ui.Label(mission!=null?L("THE QUIET LANDING",mission.title):L("THE QUIET LANDING","فرود خاموش"),
                 rx+25,211,rw-50,56,31);
-            ui.Label(mission!=null?L(mission.location,mission.location):L("RED BAY / SOUTH SHORE","خلیج سرخ / ساحل جنوبی"),
+            ui.Label(mission!=null?L("ISLAND OPERATIONS AREA",mission.location):L("RED BAY / SOUTH SHORE","خلیج سرخ / ساحل جنوبی"),
                 rx+25,267,rw-50,31,18);
             ui.Label(L("OBJECTIVES SECURED","اهداف تکمیل‌شده"),rx+25,321,rw-50,28,17);
             ui.Label(completed+" / "+total,rx+25,351,90,32,20);
@@ -215,7 +215,7 @@ namespace DeadEarth.UI
             if(next!=null)
             {
                 AddGlyph(null,MenuGlyphKind.Lock,rx+24,542,42,42,Ember);
-                ui.Label(next.DisplayName,rx+79,536,rw-105,32,24);
+                ui.Label(L(next.DisplayName,next.DisplayNameFa),rx+79,536,rw-105,32,24);
                 CampaignMission unlockMission=FindMission(next.UnlockAfterMissionId);
                 ui.Label(L("COMPLETE MISSION ","با تکمیل مأموریت ")+next.UnlockAfterMissionId+
                     (unlockMission!=null?"  /  "+L(unlockMission.title,unlockMission.title):""),
@@ -261,7 +261,7 @@ namespace DeadEarth.UI
                 ui.Fill(cx,cy,4,170,unlocked?Ember:new Color(.37f,.42f,.44f,.9f));
                 AddGlyph(null,weapon.Slot==WeaponSlot.Primary?MenuGlyphKind.Rifle:MenuGlyphKind.Sidearm,
                     cx+17,cy+18,51,51,unlocked?Frost:new Color(.57f,.62f,.64f));
-                ui.Label(weapon.DisplayName,cx+78,cy+19,cw-95,31,22);
+                ui.Label(L(weapon.DisplayName,weapon.DisplayNameFa),cx+78,cy+19,cw-95,31,22);
                 ui.Label(weapon.Slot==WeaponSlot.Primary?L("PRIMARY WEAPON","سلاح اصلی"):L("SIDEARM","سلاح کمری"),
                     cx+78,cy+51,cw-95,24,15);
                 ui.Label(L("DMG ","آسیب ")+weapon.Damage.ToString("0")+
@@ -292,10 +292,10 @@ namespace DeadEarth.UI
                 ui.Label(L("CURRENT LOADOUT","تجهیزات فعلی"),752,157,430,31,19);
                 AddGlyph(null,display.Slot==WeaponSlot.Primary?MenuGlyphKind.Rifle:MenuGlyphKind.Sidearm,
                     755,205,88,88,Ember);
-                ui.Label(display.DisplayName,855,205,310,40,29);
+                ui.Label(L(display.DisplayName,display.DisplayNameFa),855,205,310,40,29);
                 ui.Label(display.Slot==WeaponSlot.Primary?L("PRIMARY SLOT","جایگاه سلاح اصلی"):L("SIDEARM SLOT","جایگاه سلاح کمری"),
                     855,246,310,25,16);
-                ui.Label(display.Description,755,306,Mathf.Max(330,w-840),58,18);
+                ui.Label(L(display.Description,display.DescriptionFa),755,306,Mathf.Max(330,w-840),58,18);
                 DrawStat(L("DAMAGE","قدرت آسیب"),display.Damage,60,755,377,Mathf.Max(330,w-840));
                 DrawStat(L("RANGE","برد"),display.Range,120,755,431,Mathf.Max(330,w-840));
                 DrawStat(L("FIRE RATE","سرعت آتش"),60f/Mathf.Max(.001f,display.SecondsPerShot),900,755,485,Mathf.Max(330,w-840));
