@@ -732,8 +732,10 @@ namespace DeadEarth.Characters
                     float targetYaw = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
                     float targetPitch = -Mathf.Atan2(local.y,
                         Mathf.Sqrt(local.x * local.x + local.z * local.z)) * Mathf.Rad2Deg;
-                    lookYaw += Mathf.Clamp(targetYaw, -32f, 32f) * Mathf.Max(0.35f, escortWeight);
-                    lookPitch += Mathf.Clamp(targetPitch, -18f, 18f) * Mathf.Max(0.35f, escortWeight);
+                    float targetWeight = HasTemporaryLookTarget
+                        ? 0.72f : Mathf.Max(0.35f, escortWeight);
+                    lookYaw += Mathf.Clamp(targetYaw, -32f, 32f) * targetWeight;
+                    lookPitch += Mathf.Clamp(targetPitch, -18f, 18f) * targetWeight;
                 }
             }
 
