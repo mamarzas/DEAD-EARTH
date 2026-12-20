@@ -208,7 +208,7 @@ namespace DeadEarth.UI
             GameSettingsData p = GameSettings.Current;
             GameSettingsService service = GameSettingsService.Instance;
             float margin = 48f;
-            float gap = 18f;
+            float gap = 40f;
             float cardWidth = (Width - margin * 2f - gap) * .5f;
             float rightX = margin + cardWidth + gap;
             const float cardHeight = 106f;
@@ -341,7 +341,7 @@ namespace DeadEarth.UI
 
             void Tab(int index, string titleEn, string titleFa, MenuGlyphKind glyph)
             {
-                float tabGap = 9f;
+                float tabGap = 16f;
                 float tabWidth = (Width - margin * 2f - tabGap * 4f) / 5f;
                 float x = margin + index * (tabWidth + tabGap);
                 RectTransform tab = RectAt("Settings tab", x, 96, tabWidth, 58);
