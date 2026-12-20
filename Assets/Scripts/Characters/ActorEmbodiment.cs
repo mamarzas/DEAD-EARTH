@@ -511,12 +511,6 @@ namespace DeadEarth.Characters
             float focus = focusWeight * focusPosture;
             float ascent = Mathf.Clamp01(verticalSpeed / 6f);
             float descent = Mathf.Clamp01(-verticalSpeed / 8f);
-            Apply(ActorBone.Chest,
-                new Vector3(-lean * 0.24f + focus * 0.25f + inspect * 3f +
-                    reflect * 2.5f + idleBreath - recoil * pitchRecoil * 8f -
-                    ascent * 2f + deathWeight * 4f,
-                    lateralRecoil * 4f, -side * 1.5f - sway * 0.35f));
-            ApplyHeadPose(recoil, lateralRecoil);
             float interact = interactWeight * 20f;
             float carry = carryWeight * 12f;
             float listen = listenWeight;
@@ -528,6 +522,12 @@ namespace DeadEarth.Characters
             float idleBreath = Mathf.Sin(Time.time * 1.35f + idlePhase) *
                 0.45f * idleStillness;
             float infectedHang = anatomy.Species == ActorSpecies.Infected ? 7f : 0f;
+            Apply(ActorBone.Chest,
+                new Vector3(-lean * 0.24f + focus * 0.25f + inspect * 3f +
+                    reflect * 2.5f + idleBreath - recoil * pitchRecoil * 8f -
+                    ascent * 2f + deathWeight * 4f,
+                    lateralRecoil * 4f, -side * 1.5f - sway * 0.35f));
+            ApplyHeadPose(recoil, lateralRecoil);
 
             float hitAngle = recoil * 5f;
             bool hasRegionalHit = lastHitBone;
