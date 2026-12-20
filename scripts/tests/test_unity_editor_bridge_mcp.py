@@ -2,6 +2,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import tomllib
 import unittest
 from unittest import mock
 
@@ -52,6 +53,18 @@ class UnityBridgeMcpTests(unittest.TestCase):
                 "unity_bridge_capabilities",
             },
         )
+
+    def test_project_codex_config_allows_only_the_six_read_only_tools(self):
+        config_path = SCRIPT.parents[1] / ".codex" / "config.toml"
+        with config_path.open("rb") as stream:
+            config = tomllib.load(stream)
+
+        server = config["mcp_servers"]["dead_earth_unity"]
+        self.assertEqual(server["command"], "python")
+        self.assertEqual(server["args"], ["tools/unity_bridge_mcp.py"])
+        self.assertEqual(server["env_vars"], ["DEAD_EARTH_UNITY_BRIDGE_TOKEN"])
+        self.assertEqual(set(server["enabled_tools"]), {tool["name"] for tool in MODULE.TOOLS})
+        self.assertEqual(server["default_tools_approval_mode"], "prompt")
 
     def test_rejects_non_loopback_bridge_url(self):
         with mock.patch.dict(
