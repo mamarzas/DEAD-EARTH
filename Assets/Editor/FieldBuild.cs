@@ -48,14 +48,26 @@ namespace DeadEarth.Editor
             PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion=AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.targetSdkVersion=AndroidSdkVersions.AndroidApiLevelAuto;
-            PlayerSettings.defaultInterfaceOrientation=UIOrientation.AutoRotation;
-            PlayerSettings.allowedAutorotateToLandscapeLeft=true;PlayerSettings.allowedAutorotateToLandscapeRight=true;
-            PlayerSettings.allowedAutorotateToPortrait=false;PlayerSettings.allowedAutorotateToPortraitUpsideDown=false;
+            PlayerSettings.defaultInterfaceOrientation=UIOrientation.Portrait;
+            PlayerSettings.allowedAutorotateToPortrait=true;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown=false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft=false;
+            PlayerSettings.allowedAutorotateToLandscapeRight=false;
             PlayerSettings.colorSpace=ColorSpace.Linear;
             // MobileInputService and StandaloneInputModule both use Input Manager for this slice.
-            var player=new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
-            var input=player.FindProperty("activeInputHandler");
-            if(input!=null){input.intValue=0;player.ApplyModifiedPropertiesWithoutUndo();}
+            // ProjectSettings.asset is not a normal imported AssetDatabase asset in every
+            // checkout. Guard the lookup instead of indexing an empty result during CI.
+            var settingsAssets=AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if(settingsAssets!=null && settingsAssets.Length>0 && settingsAssets[0])
+            {
+                var player=new SerializedObject(settingsAssets[0]);
+                var input=player.FindProperty("activeInputHandler");
+                if(input!=null){input.intValue=0;player.ApplyModifiedPropertiesWithoutUndo();}
+            }
+            else
+            {
+                Debug.LogWarning("Could not edit activeInputHandler through AssetDatabase. Keep the project's legacy Input Manager enabled for FieldUI and MobileInputService.");
+            }
             AssetDatabase.SaveAssets();
         }
 
