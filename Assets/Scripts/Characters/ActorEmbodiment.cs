@@ -63,6 +63,9 @@ namespace DeadEarth.Characters
         private ActorAnatomyRig anatomy;
 
         private ActorAction action = ActorAction.Idle;
+        private ActorAction overrideAction = ActorAction.Idle;
+        private float overrideActionUntil;
+        private bool hasActionOverride;
         private Vector3 previousPosition;
         private Vector3 localPlanarVelocity;
         private Vector3 previousLocalPlanarVelocity;
@@ -150,7 +153,7 @@ namespace DeadEarth.Characters
 
         public ActorSpecies Species => anatomy != null ? anatomy.Species : ActorSpecies.Unknown;
         public float RigCompleteness => anatomy != null ? anatomy.Completeness : 0f;
-        public ActorAction CurrentAction => action;
+        public ActorAction CurrentAction => EffectiveAction;
         public bool IsGrounded => grounded;
         public float GroundSpeed => new Vector2(localPlanarVelocity.x, localPlanarVelocity.z).magnitude;
 
@@ -246,6 +249,27 @@ namespace DeadEarth.Characters
                 impactPulse = Mathf.Max(impactPulse, 0.35f);
         }
 
+        /// <summary>
+        /// Temporarily overrides the actor controller's base state. Useful for authored
+        /// pickup, sit, carry and recovery interactions without fighting FieldActor.Update.
+        /// </summary>
+        public void TriggerAction(ActorAction next, float duration)
+        {
+            overrideAction = next;
+            overrideActionUntil = Time.time + Mathf.Clamp(duration, 0.05f, 60f);
+            hasActionOverride = true;
+            if (next == ActorAction.Hit)
+                impactPulse = Mathf.Max(impactPulse, 0.35f);
+        }
+
+        public void ClearActionOverride()
+        {
+            hasActionOverride = false;
+        }
+
+        private ActorAction EffectiveAction =>
+            hasActionOverride && Time.time < overrideActionUntil ? overrideAction : action;
+
         /// <summary>Starts a short, non-graphic body response to the gameplay damage event.</summary>
         public void ApplyImpact(DamageInfo damage)
         {
@@ -300,7 +324,8 @@ namespace DeadEarth.Characters
 
             float deltaTime = Mathf.Max(0.0001f, Time.deltaTime);
             SampleMotion(deltaTime);
-            BlendActionWeights(deltaTime);
+            ActorAction effectiveAction = EffectiveAction;
+            BlendActionWeights(deltaTime, effectiveAction);
 
             impactPulse = Mathf.MoveTowards(impactPulse, 0f, deltaTime * 2.8f);
             landingPulse = Mathf.MoveTowards(landingPulse, 0f, deltaTime * 3.8f);
@@ -308,7 +333,7 @@ namespace DeadEarth.Characters
             float speed = GroundSpeed;
             float speed01 = Mathf.Clamp01(speed / Mathf.Max(0.1f, referenceRunSpeed));
             speed01 *= 1f - deathWeight;
-            float runWeight = action == ActorAction.Run ? 1f : Mathf.InverseLerp(2.4f, referenceRunSpeed, speed);
+            float runWeight = effectiveAction == ActorAction.Run ? 1f : Mathf.InverseLerp(2.4f, referenceRunSpeed, speed);
             float legSwing = Mathf.Lerp(walkLegSwing, runLegSwing, runWeight) * speed01;
             float gaitRate = Mathf.Lerp(1.35f, 3.6f, speed01) * Mathf.Lerp(0.9f, 1.15f, runWeight);
             if (speed > 0.07f && grounded)
@@ -375,17 +400,17 @@ namespace DeadEarth.Characters
                 1f - Mathf.Exp(-poseBlendSpeed * deltaTime));
         }
 
-        private void BlendActionWeights(float deltaTime)
+        private void BlendActionWeights(float deltaTime, ActorAction effectiveAction)
         {
             MobileInputService mobile = MobileInputService.Instance;
             bool inputCrouch = mobile && mobile.Crouch;
-            float crouchTarget = inputCrouch || action == ActorAction.Crouch ? 1f : 0f;
-            float sitTarget = action == ActorAction.Sit ? 1f : 0f;
-            float focusTarget = action == ActorAction.Alert ? 1f : 0f;
-            float interactTarget = action == ActorAction.Interact || action == ActorAction.Pickup ? 1f : 0f;
-            float carryTarget = action == ActorAction.Carry ? 1f : 0f;
-            float airTarget = !grounded || action == ActorAction.Jump || action == ActorAction.Fall ? 1f : 0f;
-            float deathTarget = action == ActorAction.Dead ? 1f : 0f;
+            float crouchTarget = inputCrouch || effectiveAction == ActorAction.Crouch ? 1f : 0f;
+            float sitTarget = effectiveAction == ActorAction.Sit ? 1f : 0f;
+            float focusTarget = effectiveAction == ActorAction.Alert ? 1f : 0f;
+            float interactTarget = effectiveAction == ActorAction.Interact || effectiveAction == ActorAction.Pickup ? 1f : 0f;
+            float carryTarget = effectiveAction == ActorAction.Carry ? 1f : 0f;
+            float airTarget = !grounded || effectiveAction == ActorAction.Jump || effectiveAction == ActorAction.Fall ? 1f : 0f;
+            float deathTarget = effectiveAction == ActorAction.Dead ? 1f : 0f;
 
             float blend = 1f - Mathf.Exp(-poseBlendSpeed * deltaTime);
             crouchWeight = Mathf.Lerp(crouchWeight, crouchTarget, blend);
