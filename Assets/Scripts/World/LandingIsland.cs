@@ -11,12 +11,17 @@ namespace DeadEarth.World
         public readonly FieldModels Models = new FieldModels();
         readonly List<NavMeshBuildSource> sources=new List<NavMeshBuildSource>();
         readonly Dictionary<int,Transform> sectors=new Dictionary<int,Transform>();
+        readonly Dictionary<int,List<LandingData.Site>> propsBySector=new Dictionary<int,List<LandingData.Site>>();
+        readonly Dictionary<int,List<GameObject>> activePropsBySector=new Dictionary<int,List<GameObject>>();
         readonly List<Mesh> surfaces = new List<Mesh>();
         readonly Transform root;
         NavMeshData navigation;
         NavMeshDataInstance active;
         int current=-100;
         const int Span=24;
+        public int TotalPropCount { get; private set; }
+        public int ActivePropCount { get; private set; }
+        public int ActiveSectorCount => activePropsBySector.Count;
 
         public LandingIsland(Transform parent,LandingData level)
         {
@@ -32,16 +37,25 @@ namespace DeadEarth.World
             Box(new Vector3(-14,2,26),new Vector3(9,5,62));
             Box(new Vector3(0,2,-5.5f),new Vector3(37,5,1));
             Box(new Vector3(0,2,283.5f),new Vector3(37,5,1));
-            foreach (var p in level.props)
+            TotalPropCount = level.props != null ? level.props.Length : 0;
+            if (level.props != null)
             {
-                var group=Sector(p.z);
-                var go=Models.Spawn(p.kind,group);
-                go.transform.SetPositionAndRotation(new Vector3(p.x,p.y,p.z),Quaternion.Euler(0,p.a,0));
-                go.transform.localScale=Vector3.one*p.s;
-                if (p.r>0)
+                foreach (var p in level.props)
                 {
-                    float width=p.r*1.62f;
-                    Box(p.Location+Vector3.up*p.h*.5f,new Vector3(width,p.h,width));
+                    int sectorIndex = Mathf.FloorToInt(p.z / Span);
+                    Sector(sectorIndex);
+                    if (!propsBySector.TryGetValue(sectorIndex, out var sectorProps))
+                    {
+                        sectorProps = new List<LandingData.Site>();
+                        propsBySector.Add(sectorIndex, sectorProps);
+                    }
+                    sectorProps.Add(p);
+
+                    if (p.r > 0)
+                    {
+                        float width = p.r * 1.62f;
+                        Box(p.Location + Vector3.up * p.h * .5f, new Vector3(width, p.h, width));
+                    }
                 }
             }
             if (NavMesh.GetSettingsCount()==0) throw new InvalidOperationException("No navigation settings in project.");
@@ -51,9 +65,8 @@ namespace DeadEarth.World
             active=NavMesh.AddNavMeshData(navigation);
         }
 
-        Transform Sector(float z)
+        Transform Sector(int n)
         {
-            int n=Mathf.FloorToInt(z/Span);
             if(!sectors.TryGetValue(n,out var item))
             {
                 sectors[n]=item=new GameObject("Island sector "+n).transform;
@@ -64,10 +77,45 @@ namespace DeadEarth.World
 
         public void Show(float z)
         {
-            int n=Mathf.FloorToInt(z/Span);
-            if(n==current)return;
-            current=n;
-            foreach(var pair in sectors) pair.Value.gameObject.SetActive(Mathf.Abs(pair.Key-current)<=3);
+            int n = Mathf.FloorToInt(z / Span);
+            if (n == current) return;
+            current = n;
+
+            foreach (var pair in propsBySector)
+            {
+                if (Mathf.Abs(pair.Key - current) <= 3)
+                    LoadSector(pair.Key, pair.Value);
+                else
+                    UnloadSector(pair.Key);
+            }
+        }
+
+        private void LoadSector(int sectorIndex, List<LandingData.Site> props)
+        {
+            if (activePropsBySector.ContainsKey(sectorIndex)) return;
+
+            var instances = new List<GameObject>(props.Count);
+            Transform parent = Sector(sectorIndex);
+            foreach (var prop in props)
+            {
+                GameObject instance = Models.Spawn(prop.kind, parent);
+                instance.transform.SetPositionAndRotation(
+                    new Vector3(prop.x, prop.y, prop.z),
+                    Quaternion.Euler(0f, prop.a, 0f));
+                instance.transform.localScale = Vector3.one * prop.s;
+                instances.Add(instance);
+            }
+
+            activePropsBySector.Add(sectorIndex, instances);
+            ActivePropCount += instances.Count;
+        }
+
+        private void UnloadSector(int sectorIndex)
+        {
+            if (!activePropsBySector.TryGetValue(sectorIndex, out var instances)) return;
+            foreach (var instance in instances) Models.Despawn(instance);
+            ActivePropCount = Mathf.Max(0, ActivePropCount - instances.Count);
+            activePropsBySector.Remove(sectorIndex);
         }
 
         void Box(Vector3 center, Vector3 size,int area=1)
@@ -109,6 +157,8 @@ namespace DeadEarth.World
 
         public void Dispose()
         {
+            var loadedSectors = new List<int>(activePropsBySector.Keys);
+            foreach (int sectorIndex in loadedSectors) UnloadSector(sectorIndex);
             if(active.valid)active.Remove();
             if(navigation)Object.Destroy(navigation);
             foreach(var mesh in surfaces) Object.Destroy(mesh);

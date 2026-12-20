@@ -60,9 +60,13 @@ namespace DeadEarth.Tests
             Click("NEW GAME");
             for(int i=0;i<400&&GameFlowController.Instance.State!=GameFlowState.Intro;i++)yield return null;
             Assert.AreEqual("Chapter01",SceneManager.GetActiveScene().name);
-            Assert.IsTrue(UnityEngine.Object.FindAnyObjectByType<QuietLanding>().WorldReady);
+            var world = UnityEngine.Object.FindAnyObjectByType<QuietLanding>();
+            Assert.IsTrue(world.WorldReady);
             Click("SKIP");yield return null;
             Assert.AreEqual(GameFlowState.Gameplay,GameFlowController.Instance.State);
+            Assert.Greater(world.ActiveWorldPropCount, 0);
+            Assert.Less(world.ActiveWorldPropCount, world.TotalWorldPropCount);
+            Assert.LessOrEqual(world.ActiveWorldSectorCount, 7);
         }
         [UnityTest] public IEnumerator InputMovementCameraPauseAndSave()
         {
