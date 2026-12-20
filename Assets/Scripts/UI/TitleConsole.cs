@@ -354,7 +354,7 @@ namespace DeadEarth.UI
         void AddGlyph(Transform parent,MenuGlyphKind kind,float x,float y,float width,float height,Color tint)
         {
             var glyphRect=new GameObject("Menu glyph",typeof(RectTransform),typeof(MenuGlyph)).GetComponent<RectTransform>();
-            glyphRect.SetParent(parent?parent:uiRoot(),false);
+            glyphRect.SetParent(parent?parent:ui.Root,false);
             glyphRect.anchorMin=glyphRect.anchorMax=Vector2.up;
             glyphRect.pivot=Vector2.up;
             glyphRect.anchoredPosition=new Vector2(x,-y);
@@ -363,15 +363,6 @@ namespace DeadEarth.UI
             icon.glyph=kind;
             icon.color=tint;
             icon.raycastTarget=false;
-        }
-
-        Transform uiRoot()
-        {
-            // Fill returns a child of the same safe-area root. Reuse an invisible host so
-            // standalone glyphs participate in the same canvas and are cleared per page.
-            var host=ui.Fill(0,0,1,1,Color.clear);
-            host.raycastTarget=false;
-            return host.transform;
         }
 
         void DrawTextureCover(Texture2D texture,float x,float y,float width,float height)
