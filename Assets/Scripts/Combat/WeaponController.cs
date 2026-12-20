@@ -151,8 +151,7 @@ namespace DeadEarth.Combat
                 muzzle = fallback;
             }
 
-            if (!muzzleFlash)
-                muzzleFlash = weaponRoot.GetComponentInChildren<ParticleSystem>(true);
+            muzzleFlash = weaponRoot.GetComponentInChildren<ParticleSystem>(true);
         }
 
         private static Transform FindMuzzle(Transform root)
