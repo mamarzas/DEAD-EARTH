@@ -128,6 +128,21 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void TemporaryInteractionCueCanFocusTheActorOnItsWorldTarget()
+        {
+            root = new GameObject("EmbodimentActor");
+            GameObject target = new GameObject("EvidenceTarget");
+            target.transform.SetParent(root.transform, false);
+            ActorEmbodiment body = root.AddComponent<ActorEmbodiment>();
+
+            body.TriggerAction(ActorAction.Inspect, 1.2f, target.transform);
+
+            Assert.AreSame(target.transform, body.CurrentFocusTarget);
+            body.ClearActionOverride();
+            Assert.IsNull(body.CurrentFocusTarget);
+        }
+
+        [Test]
         public void WorldPickupAndEchoTraceExposeDifferentEmbodiedCues()
         {
             root = new GameObject("InteractionCues");
@@ -138,6 +153,8 @@ namespace DeadEarth.Tests
             Assert.AreEqual(ActorAction.Inspect, trace.EmbodiedAction);
             Assert.IsFalse(pickup.EmbodiedCueValid);
             Assert.IsFalse(trace.EmbodiedCueValid);
+            Assert.AreSame(root.transform, pickup.EmbodiedFocusTarget);
+            Assert.AreSame(root.transform, trace.EmbodiedFocusTarget);
             Assert.Greater(pickup.EmbodiedDuration, 0f);
             Assert.Greater(trace.EmbodiedDuration, pickup.EmbodiedDuration);
         }
