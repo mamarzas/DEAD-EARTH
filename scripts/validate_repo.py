@@ -164,6 +164,11 @@ def main():
     for marker in ("airAcceleration", "jumpReleaseGravityMultiplier", "maximumFallSpeed"):
         require(marker in movement_source, f"Movement feel contract missing: {marker}")
 
+    enemy_brain = read_text("Assets/Scripts/Combat/EnemyCombatBrain.cs")
+    for marker in ("BrainState.Search", "UpdateSearch()", "SetSearchDestination()",
+                   "ReturnToPatrol()"):
+        require(marker in enemy_brain, f"Enemy investigation/search contract missing: {marker}")
+
     weapon_controller = read_text("Assets/Scripts/Combat/WeaponController.cs")
     require("PerceptionNoiseBus.Emit" in weapon_controller and "CombatNoiseBus.Emit" not in weapon_controller,
             "Weapon fire must publish one perception stimulus, not duplicate the same shot on two buses.")
