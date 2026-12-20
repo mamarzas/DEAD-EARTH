@@ -14,19 +14,22 @@ namespace DeadEarth.Combat
         [SerializeField] private Transform[] patrolPoints;
 
         [Header("Perception")]
-        [SerializeField, Min(1f)] private float sightRange = 24f;
+        [SerializeField, Min(1f)] private float sightRange = 28f;
         [SerializeField, Range(10f, 180f)] private float fieldOfView = 110f;
-        [SerializeField, Min(0.1f)] private float memorySeconds = 5f;
+        [SerializeField, Min(0.1f)] private float memorySeconds = 8f;
         [SerializeField] private float eyeHeight = 1.55f;
         [SerializeField] private LayerMask lineOfSightMask = ~0;
 
         [Header("Combat pacing")]
-        [SerializeField, Min(1f)] private float attackRange = 17f;
-        [SerializeField, Min(0.1f)] private float attackInterval = 1.35f;
+        [SerializeField, Min(1f)] private float attackRange = 19f;
+        [SerializeField, Min(0.1f)] private float attackInterval = 1.2f;
         [SerializeField, Min(0f)] private float shotWindup = 0.32f;
-        [SerializeField, Min(1f)] private float damage = 8f;
-        [SerializeField, Range(0f, 12f)] private float shotSpreadDegrees = 2.4f;
+        [SerializeField, Min(1f)] private float damage = 9f;
+        [SerializeField, Range(0f, 12f)] private float shotSpreadDegrees = 2f;
         [SerializeField, Min(0.1f)] private float repathInterval = 0.3f;
+
+        [Header("Enemy durability")]
+        [SerializeField, Range(1f, 3f)] private float healthMultiplier = 1.6f;
 
         [Header("Weapon feedback")]
         [SerializeField] private Transform muzzle;
@@ -53,6 +56,7 @@ namespace DeadEarth.Combat
         {
             agent = GetComponent<NavMeshAgent>();
             health = GetComponent<HealthComponent>();
+            health.SetMaximumHealth(health.MaximumHealth * healthMultiplier);
             health.Died += OnDeath;
             if (tracer) tracer.enabled = false;
             if (patrolPoints != null && patrolPoints.Length > 0) SetPatrolDestination();
