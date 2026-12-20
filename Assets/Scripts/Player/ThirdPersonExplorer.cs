@@ -34,7 +34,11 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     private bool crouch;
 
     public Vector2 MoveInput { get; private set; }
+    public float GroundSpeed => new Vector3(planarVelocity.x, 0f, planarVelocity.z).magnitude;
+    public float Stride => crouch ? 0.64f : GroundSpeed > 4.6f ? 1.46f : GroundSpeed > 2.35f ? 1.09f : 0.78f;
     public event System.Action Stepped;
+    public event System.Action Jumped;
+    public event System.Action Landed;
 
     private void Awake()
     {
@@ -98,6 +102,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
             verticalSpeed = Mathf.Sqrt(2f * gravity * jumpHeight);
             jumpBufferRemaining = 0f;
             coyoteTimeRemaining = 0f;
+            Jumped?.Invoke();
         }
         else if (controller.isGrounded && verticalSpeed < 0f)
         {
@@ -109,6 +114,8 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         }
 
         controller.Move((planarVelocity + Vector3.up * verticalSpeed) * Time.deltaTime);
+        if (!controller.isGrounded && verticalSpeed <= 0f) { /* airborne; landing is emitted on the transition below */ }
+        if (controller.isGrounded && verticalSpeed <= 0f && !grounded) Landed?.Invoke();
 
         if (controller.isGrounded && inputDirection.sqrMagnitude > 0.05f)
         {
