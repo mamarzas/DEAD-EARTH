@@ -13,6 +13,13 @@ namespace DeadEarth.Characters
         Listen, Inspect, Search, Signal, Escort, Reflect
     }
 
+    /// <summary>Optional contract for world interactions that should trigger authored body language.</summary>
+    public interface IActorEmbodimentCue
+    {
+        ActorAction EmbodiedAction { get; }
+        float EmbodiedDuration { get; }
+    }
+
     /// <summary>
     /// Lightweight procedural body layer for runtime actors. It adds gait, balance,
     /// posture, grip, look and impact response on top of authored clips.
