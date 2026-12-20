@@ -37,7 +37,7 @@ export const defaults = {
   music: 55,
   effects: 76,
   voice: 94,
-  sensitivity: 50,
+
   invert: false,
   lefty: false,
   assist: true,
@@ -68,9 +68,7 @@ export type Save = Point & {
   savedAt: number
   seen: string[]
   extra: boolean
-}
-const slot = 'de.field.campaign.v2'
-const options = 'de.field.preferences'
+
 const read = (k: string) => {
   try {
     return JSON.parse(localStorage.getItem(k) ?? 'null')
@@ -125,24 +123,13 @@ export function valid(v: Save | null): v is Save {
     v.hp > 0 &&
     v.hp <= 100 &&
     [v.hp, v.time, v.shots, v.yaw, v.savedAt].every(Number.isFinite) &&
-    [0, 1].includes(v.gun) &&
-    [v.mag, v.stock].every(
-      (a) => Array.isArray(a) && a.length === 2 && a.every((n) => Number.isInteger(n) && n >= 0 && n <= 9999),
-    ) &&
-    v.mag.every((n, i) => n <= guns[i].magazineSize) &&
-    [v.killed, v.evidence, v.seen].every((a) => Array.isArray(a) && a.every((s) => typeof s === 'string')) &&
-    v.decisions != null &&
-    typeof v.decisions === 'object' &&
-    Object.values(v.decisions).every((n) => n === 'A' || n === 'B')
-  )
-}
-export function resume(): Save | null {
+
   const v = read(slot),
     backup = read(slot + '.prev')
   return valid(v) ? v : valid(backup) ? backup : null
 }
 export function store(s: Save, reset = false) {
-  if (!valid(s) || read(slot)?.version > 2) return false
+
   const prev = read(slot)
   if (!reset && valid(prev)) write(slot + '.prev', prev)
   s.savedAt = Date.now()
@@ -151,7 +138,7 @@ export function store(s: Save, reset = false) {
   return ok
 }
 export function prefs(): Settings {
-  const v = read(options),
+
     out = { ...defaults }
   if (v)
     for (const [k, d] of Object.entries(defaults)) {
@@ -163,9 +150,7 @@ export function prefs(): Settings {
   out.quality = clamp(Math.round(out.quality), 0, 2)
   out.subtitleSize = clamp(Math.round(out.subtitleSize), 0, 2)
   out.fps = out.fps === 60 ? 60 : 30
-  return out
-}
-export const savePrefs = (s: Settings) => write(options, s)
+
 export const fmtTime = (t: number) =>
   `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t) % 60).padStart(2, '0')}`
 export const hasKit = (s: Save) => s.decisions['choice.medkit'] === 'B' && !s.medUsed
@@ -202,14 +187,13 @@ export function finishObjective(s: Save, id: string, choice?: 'A' | 'B') {
     s.stock[0] += 12
   }
   s.checkpoint = { x: s.x, z: s.z }
+
   s.step++
   return true
 }
 
 export function restore(s: Save) {
   Object.assign(s, s.checkpoint, { hp: 100, yaw: 0 })
-  if (s.step >= 3) {
-    s.mag = [12, 30]
-    s.stock = [Math.max(s.stock[0], 12), Math.max(s.stock[1], 30)]
+
   }
 }

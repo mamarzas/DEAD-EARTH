@@ -18,7 +18,7 @@ This milestone hardens the source runtime for the approved offline coastal-to-fo
 - Added a checkpoint interaction using the existing IInteractable contract.
 - Added player checkpoint restoration, app background/quit capture, and same-scene death respawn.
 - Movement, weapon firing, and interaction are locked during the respawn delay and restored after health recovery.
-- Cross-scene respawn writes the chosen checkpoint as the explicit resume destination before loading the scene, preventing a stale autosave position from overriding the checkpoint.
+- Cross-scene respawn writes the chosen checkpoint as the explicit resume destination before loading the scene, preventing a stale autosave position from overriding the checkpoint. The transition is routed through `GameFlowController`, and a missing flow owner triggers a safe control/health recovery instead of leaving the player permanently locked.
 - Chapter changes clear stale position/checkpoint snapshots; mission changes within the same chapter preserve the current scene and checkpoint.
 - The player prefab must include HealthComponent, CharacterController, ThirdPersonExplorer, and PlayerCheckpointController. HealthComponent must have destroyOnDeath disabled for this recovery path.
 

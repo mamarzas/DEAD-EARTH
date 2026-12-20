@@ -13,6 +13,7 @@ type Cast = {
   shadow: T.Mesh
   detail: { mesh: T.Mesh; high: T.BufferGeometry; low: T.BufferGeometry }[]
   low: boolean
+
 }
 export type Pin = { x: number; y: number; behind: boolean; d: number }
 export type Projection = {
@@ -38,18 +39,12 @@ function spriteTexture(smoke: boolean) {
   return new T.CanvasTexture(c)
 }
 
-function ground(map: T.Texture, normalMap: T.Texture, sites: Site[]) {
-  const plane = new T.PlaneGeometry(108, 332, 132, 406)
+
   plane.rotateX(-Math.PI / 2)
   plane.translate(0, -0.017, -138)
   const { position: pos, uv } = plane.attributes,
     rgb = new Float32Array(pos.count * 3)
-  const shore = new T.Color('#aea28d'),
-    wet = new T.Color('#615e57'),
-    mud = new T.Color('#695646'),
-    moss = new T.Color('#435135')
-  const color = new T.Color()
-  const blobs = sites.filter((o) => o.y < 1 && o.r > 0)
+
   const paths = [{ x: 0, z: -3 }, ...targets, { x: -4, z: 292 }]
   map.wrapS = map.wrapT = normalMap.wrapS = normalMap.wrapT = T.RepeatWrapping
   map.anisotropy = 2
@@ -82,7 +77,7 @@ function ground(map: T.Texture, normalMap: T.Texture, sites: Site[]) {
       brightness *= 0.54
     }
     // Soft, baked contact and cast shadows keep mobile render costs independent of prop count.
-    for (const o of blobs) {
+
       if (Math.abs(z - o.z) > o.r * 2 + 5 || Math.abs(x - o.x) > o.r * 2 + 8) continue
       const r = Math.max(0.5, o.r),
         len = o.h * 1.32
@@ -91,11 +86,7 @@ function ground(map: T.Texture, normalMap: T.Texture, sites: Site[]) {
         (z - o.z + 0.24 * len) / (r * 1.4 + len * 0.23),
       )
       brightness *= 0.45 + 0.55 * clamp(d, 0, 1)
-      if (dist({ x, z }, o) < r * 1.16) brightness *= 0.61
-    }
-    color.multiplyScalar(brightness)
-    color.toArray(rgb, i * 3)
-    uv.setXY(i, x * 0.19, z * 0.19)
+
   }
   plane.setAttribute('color', new T.BufferAttribute(rgb, 3))
   plane.computeVertexNormals()
@@ -105,8 +96,7 @@ function ground(map: T.Texture, normalMap: T.Texture, sites: Site[]) {
       vertexColors: true,
       map,
       normalMap,
-      normalScale: new T.Vector2(0.66, 0.66),
-      roughness: 0.89,
+
     }),
   )
 }
@@ -141,6 +131,7 @@ export class FieldView {
   private targetLight = new T.PointLight(0xff854b, 4.5, 3.7)
   private dots!: T.Texture
   private streaks: T.Line[] = []
+
   private zoom = 0
   private w = 0
   private h = 0
@@ -164,7 +155,7 @@ export class FieldView {
       alpha: false,
     })
     this.renderer.setClearColor('#1d2b32')
-    this.sun.position.set(23, 34, -14)
+
     this.scene.fog = this.fog
     this.scene.add(this.fill, this.sun, this.helper, this.targetLight, this.torch)
     this.helper.position.set(-4.1, 2, -11)
@@ -188,23 +179,12 @@ export class FieldView {
       ]),
     ]
     names.push(...['Ajax', 'Sentry', 'Warden', 'Eldraski', 'Airman'].map((name) => name + 'Mobile'))
-    const [sky, trail, grit, weave, fibre, rough] = await Promise.all(
-      [
-        art('Storm'),
-        ...['Trail', 'Grit', 'Weave', 'Fibre', 'Roughness'].map((k) => asset(`Textures/${k}.png`)),
-      ].map((p) => images.loadAsync(p)),
-    )
-    if (this.disposed) return
-    this.textures.push(sky, trail, grit, weave, fibre, rough)
+
     sky.colorSpace = T.SRGBColorSpace
     sky.offset.y = -0.258
     this.sky.material.map = sky
     this.scene.add(this.sky)
-    this.scene.add(ground(trail, grit, sites))
-    this.sea = new T.Mesh(
-      new T.PlaneGeometry(184, 373),
-      new T.MeshStandardMaterial({
-        color: '#49707d',
+
         roughness: 0.26,
         normalMap: grit,
         normalScale: new T.Vector2(0.46, 0.4),
@@ -230,29 +210,14 @@ export class FieldView {
       normalScale: new T.Vector2(0.22, 0.22),
       metalness: 0.08,
     })
-    const surface = new T.MeshLambertMaterial({ vertexColors: true, map: weave })
+
     await Promise.all(
       names.map(async (name) => {
         const file = await loader.loadAsync(asset(`Models/${name}.glb`))
         if (this.disposed) return
         file.scene.traverse((o) => {
           if (!(o instanceof T.Mesh)) return
-          const g = o.geometry as T.BufferGeometry,
-            pos = g.attributes.position
-          g.computeVertexNormals()
-          const uv = new Float32Array(2 * pos.count)
-          for (let i = 0; i < pos.count; i++) {
-            const n = g.attributes.normal,
-              ax = Math.abs(n.getX(i)),
-              ay = Math.abs(n.getY(i)),
-              az = Math.abs(n.getZ(i))
-            const k = file.animations.length ? 1.85 : 0.64
-            uv[2 * i] = (ax > az ? pos.getZ(i) : pos.getX(i)) * k
-            uv[2 * i + 1] = (ay > Math.max(ax, az) ? (ax > az ? pos.getX(i) : pos.getZ(i)) : pos.getY(i)) * k
-          }
-          g.setAttribute('uv', new T.BufferAttribute(uv, 2))
-          o.material.dispose()
-          o.material = file.animations.length || name === 'K9' || name === 'AR4' ? fabric : surface
+
         })
         this.assets.set(name, file)
       }),
@@ -260,6 +225,7 @@ export class FieldView {
     if (this.disposed) {
       fabric.dispose()
       surface.dispose()
+
       return
     }
     const groups = new Map<string, Site[]>()
@@ -300,7 +266,7 @@ export class FieldView {
       obj.position.set(t.x, 0, -t.z)
       this.objectives.push(obj)
     })
-    this.effects()
+
   }
   adapt(ms: number) {
     this.frameCost = this.frameCost * 0.91 + Math.min(280, ms) * 0.09
@@ -338,7 +304,7 @@ export class FieldView {
     })
     for (const clip of gltf.animations) {
       const action = mixer.clipAction(clip)
-      if (clip.name === 'Fall') {
+
         action.setLoop(T.LoopOnce, 1)
         action.clampWhenFinished = true
       }
@@ -346,6 +312,7 @@ export class FieldView {
     }
     if (armed) {
       const mount = root.getObjectByName('Mount')!
+
       actor.rifle = this.copy('AR4')
       actor.pistol = this.copy('K9')
       mount.add(actor.rifle, actor.pistol)
@@ -363,19 +330,12 @@ export class FieldView {
       actor.low = low
     }
     if (actor.now !== anim) {
-      actor.actions[actor.now]?.fadeOut(0.16)
-      actor.now = anim
-      actor.actions[anim].reset().fadeIn(0.14).play()
-    }
-    mixer.update(dt)
-    root.position.set(x, y, -z)
-    root.rotation.y = Math.PI - yaw
-    shadow.position.set(x, 0.006, -z)
+
     shadow.visible = root.visible
     if (actor.rifle) actor.rifle.visible = gun === 1
     if (actor.pistol) actor.pistol.visible = gun === 0
   }
-  private effects() {
+
     const haze = spriteTexture(true)
     this.textures.push(haze)
     const sprite = (color: number, add: boolean) => {
@@ -406,6 +366,7 @@ export class FieldView {
       line.frustumCulled = false
       this.scene.add(line)
       this.streaks.push(line)
+
     }
     const vertices = []
     for (let i = 0; i < 342; i++) {
@@ -468,7 +429,7 @@ export class FieldView {
     this.targetLight.position.copy(this.lamp.position)
     this.aimSprite.visible = g.flash > 0
     if (g.flash > 0) {
-      const source = this.player.root.getObjectByName('Mount')!
+
       this.aimSprite.position.copy(source.localToWorld(unit.set(0, 0.09, s.gun ? 0.78 : 0.19)))
       this.aimSprite.scale.setScalar(0.63)
     }
@@ -489,8 +450,7 @@ export class FieldView {
     for (; n < this.flash.length; n++) this.flash[n].visible = false
     this.streaks.forEach((line, i) => {
       const trace = g.shotLines[i]
-      line.visible = !!trace
-      if (!trace) return
+
       const attr = line.geometry.attributes.position
       attr.setXYZ(0, trace.from.x, trace.altitude, -trace.from.z)
       attr.setXYZ(1, trace.to.x, trace.impact, -trace.to.z)
@@ -528,8 +488,7 @@ export class FieldView {
       this.h = h
       this.quality = q
     }
-    const zoom = (this.zoom += ((g.aim ? 1 : 0) - this.zoom) * Math.min(1, dt * 14))
-    const shake = g.prefs.reduced ? 0 : g.hurt * 0.018 + g.kick * 0.19
+
     const yaw = s.yaw,
       pitch = g.pitch - shake,
       cam = this.camera
@@ -537,9 +496,7 @@ export class FieldView {
     cam.fov = 55 + (w < h ? 12 : 0) - zoom * 14
     cam.updateProjectionMatrix()
     const shoulder = (w < h ? 0.34 : 0.58) - 0.08 * zoom
-    const eye = g.sight + 0.13 + g.height
-    const len = g.ray(s, yaw + Math.PI, 3.36 - zoom * 1.88, eye, Math.tan(pitch), 0.18)
-    const gap = Math.max(0.33, len - 0.1)
+
     cam.position.set(
       s.x - Math.sin(yaw) * gap + shoulder * Math.cos(yaw),
       Math.max(0.38, eye + gap * Math.tan(pitch)),
@@ -552,49 +509,12 @@ export class FieldView {
     const canopy = clamp((s.z - 56) / 33, 0, 1),
       inside = clamp(Math.min(s.z - 207, 240 - s.z) / 4, 0, 1)
     this.fog.color.copy(skyTint).lerp(forestTint, canopy).lerp(caveTint, inside)
-    this.fog.density = 0.017 + 0.013 * canopy + 0.028 * inside
-    this.fill.intensity = 2.34 - 0.42 * canopy - inside * 1.21
-    this.sun.intensity = 2.24 - 1.51 * inside
+
     this.torch.position.set(s.x + Math.sin(yaw) * 1.1, 1.63, -s.z - Math.cos(yaw) * 1.1)
     this.torch.intensity = 1.12 + inside * 37
     this.sea.material.normalMap!.offset.set(s.time * 0.014, s.time * 0.025)
     for (const b of this.batches) {
-      const small = b.kind === 'Reeds' || b.kind === 'Fern'
-      const foliage = small || b.kind === 'Fan' || b.kind === 'Palm' || b.kind === 'Kapok'
-      b.core.visible = Math.abs(b.z - s.z) < (small ? 49 : foliage ? 60 : 87)
-      if (foliage)
-        b.core.count = Math.ceil(
-          b.core.instanceMatrix.count * (small && !q ? 0.44 : 1) * (this.budget < 0.65 ? 0.66 : 1),
-        )
-      if (b.core.visible && small && !g.prefs.reduced) b.core.position.x = Math.sin(s.time * 2.45 + b.z) * 0.033
-    }
-    const anim =
-      s.hp <= 0
-        ? 'Fall'
-        : g.reload
-          ? 'Reload'
-          : g.use > 0
-            ? 'Use'
-            : g.height
-              ? 'Jump'
-              : g.hurt > 0.47
-                ? 'Hit'
-                : g.crouch
-                  ? g.moving
-                    ? 'Stalk'
-                    : 'Low'
-                  : g.moving
-                    ? g.run
-                      ? 'Run'
-                      : g.aim
-                        ? 'Strafe'
-                        : 'Walk'
-                    : g.aim || g.cooldown > 0
-                      ? 'Aim'
-                      : 'Idle'
-    this.animate(this.player, anim, dt, s.x, s.z, g.body, g.armed ? s.gun : -1, g.height)
-    this.player.root.visible = gap > 0.69
-    this.player.root.getObjectByName('Mount')!.position.z = 0.291 - g.flash * 0.7
+
     const locals: Projection['locals'] = []
     for (const a of g.mob) {
       const actor = this.enemies.get(a.id)!
@@ -607,7 +527,7 @@ export class FieldView {
           : a.hit > 0
             ? 'Hit'
             : a.tracking
-              ? 'Aim'
+
               : a.moved
                 ? 'Walk'
                 : a.memory

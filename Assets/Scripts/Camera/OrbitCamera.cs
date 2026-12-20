@@ -7,7 +7,7 @@ public sealed class OrbitCamera : MonoBehaviour
     [SerializeField] Transform target;
     [SerializeField] Vector3 offset = new Vector3(0f, 1.5f, 0f);
     [SerializeField, Min(1f)] float distance = 4.5f;
-    [SerializeField] float sensitivity = 0.16f;
+    [SerializeField] float sensitivity = 0.045f;
     [SerializeField] float minPitch = -25f, maxPitch = 65f;
     [SerializeField] LayerMask obstructionMask = ~0;
     [SerializeField, Min(0.05f)] float obstructionRadius = 0.2f;
@@ -43,7 +43,7 @@ public sealed class OrbitCamera : MonoBehaviour
     {
         GameSettingsData settings = GameSettings.Current;
         float configuredSensitivity = settings != null
-            ? sensitivity * Mathf.Clamp(settings.lookSensitivity, 0.2f, 3f)
+            ? sensitivity * Mathf.Clamp(settings.lookSensitivity, 0.2f, 1.5f)
             : sensitivity;
         float invertY = settings != null && settings.invertLookY ? 1f : -1f;
 

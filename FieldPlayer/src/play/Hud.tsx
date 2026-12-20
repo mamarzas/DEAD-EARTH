@@ -1,22 +1,5 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
-import {
-  ArrowUp,
-  ArrowUpFromLine,
-  Backpack,
-  BookOpen,
-  ChevronsUp,
-  Crosshair,
-  Focus,
-  HeartPulse,
-  Pause,
-  PersonStanding,
-  Plus,
-  Radio,
-  RefreshCw,
-  ShieldHalf,
-  TriangleAlert,
-} from 'lucide-react'
-import { missionOf, missions, type TextFn, hasKit } from '../game/state'
+
 import type { Mission } from '../game/mission'
 import type { Projection } from '../game/view'
 
@@ -48,10 +31,7 @@ function Joystick({ m, t }: { m: Mission; t: TextFn }) {
       radius = b.width * 0.35
     const x = e.clientX - b.x - b.width / 2,
       y = e.clientY - b.y - b.height / 2
-    const len = Math.max(radius, Math.hypot(x, y))
-    m.stick.x = x / len
-    m.stick.z = -y / len
-    thumb.current!.style.transform = `translate(${(x / len) * radius}px,${(y / len) * radius}px)`
+
   }
   function release(e: ReactPointerEvent<HTMLDivElement>) {
     if (pointer.current !== e.pointerId) return
@@ -80,7 +60,7 @@ function Joystick({ m, t }: { m: Mission; t: TextFn }) {
 }
 
 function Mobile({ m, t }: { m: Mission; t: TextFn }) {
-  const release = () => {
+
     m.input.fire = false
   }
   return (
@@ -93,7 +73,7 @@ function Mobile({ m, t }: { m: Mission; t: TextFn }) {
           className="round run"
           onClick={() => m.perform('sprint')}
         >
-          <ChevronsUp />
+
         </button>
       </div>
       <div className="action-zone">
@@ -103,6 +83,7 @@ function Mobile({ m, t }: { m: Mission; t: TextFn }) {
               title={t('Fire', 'شلیک')}
               className="round fire"
               onPointerDown={(e) => {
+
                 e.currentTarget.setPointerCapture(e.pointerId)
                 m.input.fire = true
                 m.perform('fire')
@@ -111,7 +92,7 @@ function Mobile({ m, t }: { m: Mission; t: TextFn }) {
               onPointerUp={release}
               onPointerCancel={release}
             >
-              <Focus />
+
             </button>
             <button
               title={t('Aim', 'هدف')}
@@ -119,19 +100,19 @@ function Mobile({ m, t }: { m: Mission; t: TextFn }) {
               aria-pressed={m.aim}
               onClick={() => m.perform('aim')}
             >
-              <Crosshair />
+
             </button>
             <button
               title={t('Reload', 'خشاب‌گذاری')}
               className="round load"
               onClick={() => m.perform('reload')}
             >
-              <RefreshCw />
+
             </button>
           </>
         )}
         <button title={t('Jump', 'پرش')} className="round jump" onClick={() => m.perform('jump')}>
-          <ArrowUpFromLine />
+
         </button>
         <button
           title={t('Crouch', 'خم شدن')}
@@ -139,7 +120,7 @@ function Mobile({ m, t }: { m: Mission; t: TextFn }) {
           aria-pressed={m.crouch}
           onClick={() => m.perform('crouch')}
         >
-          <PersonStanding />
+
         </button>
       </div>
     </>
@@ -210,21 +191,13 @@ export function Hud({
           title={t('Face objective', 'چرخش به سوی هدف')}
         >
           <span className="micro flex items-center gap-2">
-            <b className="small-diamond" /> <span dir="ltr">{mission.id}</span> / {t(mission.en, mission.fa)}
+
           </span>
           <strong>{t(mark.en, mark.fa)}</strong>
         </button>
         <div className="right-hud">
           <button title={t('Journal', 'دفتر')} onClick={() => open('journal')}>
-            <BookOpen />
-            {!mobile && <kbd>J</kbd>}
-          </button>
-          <button title={t('Inventory', 'تجهیزات')} onClick={() => open('gear')}>
-            <Backpack />
-            {!mobile && <kbd>I</kbd>}
-          </button>
-          <button aria-label={t('Pause', 'مکث')} onClick={() => open('pause')}>
-            <Pause fill="currentColor" />
+
             {!mobile && <kbd>Esc</kbd>}
           </button>
         </div>
@@ -259,8 +232,7 @@ export function Hud({
       {m.armed && (
         <div
           className={
-            'reticle ' + (m.guided ? 'guided ' : '') + (m.hit ? 'confirmed ' : '') + (m.aim ? 'aimed' : '')
-          }
+
         >
           <div />
           <div />
@@ -274,15 +246,7 @@ export function Hud({
       )}
       {(m.close || m.cache) && (
         <button className="interact" onClick={() => m.perform('interact')}>
-          {mobile ? <Radio size={19} /> : <kbd>E</kbd>}
-          {m.cache ? t('Take extra supplies', 'برداشتن تدارکات') : t(mark.action, mark.command)}
-        </button>
-      )}
-      {notice && <div className="notice enter micro">{notice}</div>}
-      {mobile && <Mobile m={m} t={t} />}
-      {!voice && !notice && <Tutorial key={s.step} m={m} t={t} />}
-      <div className="vitals" dir="ltr">
-        <div className="life">
+
           <Plus fill="currentColor" />
           <b>{s.hp}</b>
           <i>
@@ -304,6 +268,7 @@ export function Hud({
           onClick={() => m.perform('switch')}
           title={t('Switch weapon', 'تغییر سلاح')}
         >
+
           <strong className={s.mag[s.gun] < 5 ? 'empty' : ''}>{String(s.mag[s.gun]).padStart(2, '0')}</strong>
           <div>
             <span>{s.gun ? 'AR-4' : 'K-9'}</span>
@@ -317,6 +282,7 @@ export function Hud({
           <i style={{ width: `${100 - (m.reload / m.weapon.reloadSeconds) * 100}%` }} />
         </div>
       )}
+
     </div>
   )
 }

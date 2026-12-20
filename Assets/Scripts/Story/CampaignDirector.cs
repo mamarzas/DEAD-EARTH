@@ -58,6 +58,11 @@ namespace DeadEarth.Story
             bool changingMission = d.campaignMissionId != mission.id;
             string nextScene = "Chapter" + mission.chapter.ToString("00");
             bool changingScene = !string.Equals(d.lastScene, nextScene, StringComparison.Ordinal);
+            if (changingScene && GameFlowController.Instance == null)
+            {
+                Debug.LogError("Cannot begin a mission in another scene because GameFlowController is missing.");
+                return;
+            }
             d.campaignMissionId=mission.id; d.campaignChapter=mission.chapter; d.storyChapter=mission.chapter;
             if (changingMission) d.campaignObjectiveIds=Array.Empty<string>();
             if (changingScene)

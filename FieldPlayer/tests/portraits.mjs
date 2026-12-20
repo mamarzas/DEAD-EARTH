@@ -73,7 +73,7 @@ try {
       scene.add(model)
       model.traverse((o) => {
         if (o.isMesh) {
-          o.geometry.computeVertexNormals()
+
           o.material.roughness = 0.8
           o.material.metalness = 0.115
         }

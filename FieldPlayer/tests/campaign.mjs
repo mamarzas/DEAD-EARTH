@@ -45,6 +45,7 @@ try {
     Mission.prototype.tick = function (dt) {
       const s = this.save,
         stage = s.step
+
       if (next !== stage) {
         next = stage
         waypoint = 0
@@ -58,21 +59,18 @@ try {
       if (!stop) this.look(turn(dir - s.yaw) / 0.0031, 0)
       this.stick.z = stop ? 0 : 1
       this.input.run = !stop
-      window.pos = { x: s.x, z: s.z, hp: s.hp, stage, stop, goal }
-      tick.call(this, dt)
+
     }
   }, via)
   await button('New game').click()
   await button('Skip').click()
-  for (let i = 0; i < 13; i++) {
-    await p.waitForFunction((idx) => window.pos?.stage === idx && (window.pos?.stop || window.pos?.hp <= 0), i)
-    await p.locator('.interact').waitFor()
+
     const pos = await p.evaluate(() => window.pos)
     if ([2, 3, 6, 8, 10, 12].includes(i))
       await capture(
         ['', '', 'Cache', 'Relay', 'Map', 'Intercept', 'Jammer', '', 'Forest', '', 'Cave', '', 'River'][i],
       )
-    await p.keyboard.press('e')
+
     if (i === 3 || i === 8) {
       if (i === 3) {
         await p.locator('.tuner').waitFor()

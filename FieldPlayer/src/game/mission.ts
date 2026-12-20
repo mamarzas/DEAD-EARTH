@@ -14,6 +14,7 @@ import {
 } from './state'
 import { sound } from './audio'
 
+
 export type Site = Point & { kind: string; r: number; h: number; a: number; y: number; s: number }
 export type Threat = ReturnType<typeof patrol>
 export type Action =
@@ -63,8 +64,6 @@ function patrol(initial: (typeof enemies)[number]) {
     tracking: false,
     visible: false,
     stuck: 0,
-  }
-}
 
 export class Mission {
   sites: Site[] = []
@@ -85,7 +84,7 @@ export class Mission {
   body = 0
   vx = 0
   vz = 0
-  stepClock = 0
+
   hurt = 0
   reload = 0
   cooldown = 0
@@ -113,6 +112,7 @@ export class Mission {
     this.prefs = prefs
     this.message = message
     this.body = save.yaw
+
     this.lastAuto = save.time
     this.mob = this.mob.filter((a) => !save.killed.includes(a.id))
   }
@@ -147,6 +147,7 @@ export class Mission {
   setTerrain(data: Site[]) {
     this.sites = data
     this.obstacles = data.filter((p) => p.r > 0)
+
   }
   suspend(stop: boolean) {
     this.paused = stop
@@ -155,19 +156,13 @@ export class Mission {
     this.input = { run: false, aim: false, fire: false }
     this.aim = this.aimToggle = this.sprintToggle = false
     this.vx = this.vz = 0
-  }
-  commit(replace = false) {
-    if (this.save.hp <= 0) return
-    if (!store(this.save, replace) && this.available) {
-      this.available = false
-      this.message('savedFailed')
-    }
+
     this.lastAuto = this.save.time
   }
   restart() {
     restore(this.save)
     this.suspend(false)
-    this.pitch = 0.105
+
     this.body = this.save.yaw
     this.vy = this.height = this.hurt = this.reload = this.recoil = this.combat = this.hit = 0
     this.grace = 6
@@ -178,9 +173,7 @@ export class Mission {
   }
   look(dx: number, dy: number) {
     if (this.paused) return
-    const speed = (0.00075 + this.prefs.sensitivity * 0.000047) * (this.aim ? 0.67 : 1)
-    this.save.yaw = turn(this.save.yaw + dx * speed)
-    this.pitch = clamp(this.pitch + dy * speed * (this.prefs.invert ? -1 : 1), -0.57, 1.02)
+
   }
 
   perform(act: Action) {
@@ -188,18 +181,12 @@ export class Mission {
     const s = this.save
     switch (act) {
       case 'center':
+
         s.yaw = bearing(s, this.target)
         this.pitch = 0.08
         return
       case 'jump':
-        if (this.height === 0) {
-          this.vy = 5.6
-          this.crouch = false
-          sound.fx('Jump', 0.47)
-        }
-        return
-      case 'crouch':
-        this.crouch = !this.crouch
+
         this.sprintToggle = false
         return
       case 'sprint':
@@ -219,7 +206,7 @@ export class Mission {
       return
     }
     if (act === 'fire') {
-      this.fire()
+
       return
     }
     if (act === 'reload') {
@@ -229,13 +216,7 @@ export class Mission {
       }
       return
     }
-    const next = act === 'switch' ? 1 - s.gun : act === 'pistol' ? 0 : 1
-    if (next !== s.gun) {
-      s.gun = next
-      this.reload = 0
-      this.use = 0.28
-      this.cooldown = 0.31
-      sound.fx('Equip', 0.8)
+
     }
   }
   heal() {
@@ -275,12 +256,7 @@ export class Mission {
   }
   advance(choice?: 'A' | 'B') {
     const s = this.save
-    if (!this.close || !finishObjective(s, this.target.id, choice)) return
-    this.use = 0.62
-    this.grace = Math.max(2, this.grace)
-    this.commit()
-    const step = s.step
-    this.nextRadio.length = 0
+
     if (step === 1) this.cue('dlg.shore.01')
     if (step === 2) this.cue('kit')
     if (step === 3) this.cue('dlg.contact.01')
@@ -291,11 +267,13 @@ export class Mission {
     if (step === 9) this.cue('dlg.escape.01')
     if (step === 10) {
       this.smoke = 15
+
       sound.fx('Smoke')
       this.cue('early')
     }
     if (step === 11) this.cue('locator')
     if (step === 12) this.cue('exit')
+
     sound.fx(step === 2 ? 'Health' : step === 3 ? 'Equip' : 'Checkpoint', 0.7)
     if (step === 4 || step === 9) this.message('briefing')
     else if (step === targets.length) this.message('end')
@@ -312,16 +290,7 @@ export class Mission {
     const half = p.z > 208 && p.z < 239 ? 5 : 17
     p.x = clamp(p.x, p.z < 55 ? -8.7 : -half, half)
     p.z = clamp(p.z, -3, 282)
-    for (const o of this.obstacles) {
-      if (Math.abs(o.z - p.z) > o.r + 0.43 || height > o.h) continue
-      const d = dist(p, o),
-        gap = o.r + 0.37
-      if (d < gap && d > 0) {
-        p.x = o.x + ((p.x - o.x) * gap) / d
-        p.z = o.z + ((p.z - o.z) * gap) / d
-      }
-    }
-    p.x = clamp(p.x, -17, 17)
+
     p.z = clamp(p.z, -3, 282)
   }
   // A horizontal segment/cylinder query serves occlusion, cover and third-person camera collision.
@@ -368,7 +337,7 @@ export class Mission {
       const d = dist(s, a),
         diff = turn(bearing(s, a) - s.yaw)
       if (d > this.weapon.range || Math.abs(diff) > 1.15) continue
-      const X = Math.abs(Math.sin(diff) * d - 0.51)
+
       const Y = this.sight + this.height + 0.08 - Math.tan(this.pitch) * (d + (this.aim ? 1.5 : 3.25))
       const error = Math.hypot(Math.max(0, X - 0.31), Math.max(0, Math.abs(Y - 0.98) - 0.82))
       if (error > 0.11 + assist * d || this.blocked(s, a, this.height + this.sight, clamp(Y, 0.77, 1.78)))
@@ -397,6 +366,7 @@ export class Mission {
     }
     s.mag[s.gun]--
     s.shots++
+
     this.cooldown = 60 / w.roundsPerMinute
     this.flash = 0.087
     this.noise(w.noiseRadius)
@@ -407,8 +377,7 @@ export class Mission {
     const connects =
       best && (d < 8 || Math.random() > Math.min(0.55, spread * d * (this.prefs.assist ? 0.003 : 0.006)))
     const start = { x: s.x + 0.21 * Math.cos(s.yaw), z: s.z - 0.21 * Math.sin(s.yaw) }
-    const len = this.ray(s, s.yaw, 58, this.sight, -Math.tan(this.pitch))
-    const end = connects ? best : { x: s.x + Math.sin(s.yaw) * len, z: s.z + Math.cos(s.yaw) * len }
+
     this.shotLines.push({
       from: start,
       to: end,
@@ -474,11 +443,7 @@ export class Mission {
     const bearingTo = bearing(a, s),
       angle = Math.abs(turn(bearingTo - a.yaw))
     const view = (a.alert > 0.82 ? 26 : 20) * (this.crouch ? 0.63 : 1)
-    const sees =
-      d < view &&
-      (angle < (a.memory > 0 ? 1.33 : 0.89) || d < 2.9) &&
-      this.smoke <= 0 &&
-      !this.blocked(a, s, 1.55, this.height + this.sight - 0.1)
+
     a.visible = sees
     a.cooldown = Math.max(0, a.cooldown - dt)
     if (sees) {
@@ -498,13 +463,12 @@ export class Mission {
     const goal = a.memory > 0 ? a.last : a.forward ? { x: a.x2, z: a.z2 } : a.home
     const left = dist(a, goal)
     a.moved = false
-    const want = a.memory && left < 0.64 && !sees ? Math.sin(s.time * 1.8) * 2 : bearing(a, goal)
-    a.yaw += turn(want - a.yaw) * Math.min(1, dt * 5.8)
+
     if (a.tracking && d < 17) {
       if (a.windup > 0) {
         a.windup -= dt
         if (a.windup <= 0) this.attack(a, d)
-      } else if (!a.cooldown) a.windup = 0.79
+
     } else {
       a.windup = 0
       if (left > 0.55 && (!sees || a.tracking)) {
@@ -519,6 +483,7 @@ export class Mission {
         }
       } else if (!a.memory) a.forward = !a.forward
     }
+
   }
   tick(dt: number) {
     if (this.paused) return
@@ -526,22 +491,19 @@ export class Mission {
       held = (key: string) => Number(this.keys.has(key))
     s.time += dt
     if (s.time - this.lastAuto > 15) this.commit()
+
     this.look(
       550 * dt * (held('ArrowRight') - held('ArrowLeft')),
       350 * dt * (held('ArrowDown') - held('ArrowUp')),
     )
-    this.aim = this.armed && (this.input.aim || this.aimToggle)
-    this.run =
-      !!(held('ShiftLeft') || held('ShiftRight') || this.input.run || this.sprintToggle) &&
-      !this.crouch &&
-      !this.aim
+
     const dx = held('KeyD') - held('KeyA') + this.stick.x,
       dz = held('KeyW') - held('KeyS') + this.stick.z
     const scale =
       (this.run ? 5.8 : this.crouch ? 1.38 : this.aim ? 1.83 : 3.26) / Math.max(1, Math.hypot(dx, dz))
     const x = (dx * Math.cos(s.yaw) + dz * Math.sin(s.yaw)) * scale,
       z = (dz * Math.cos(s.yaw) - dx * Math.sin(s.yaw)) * scale
-    const acc = 1 - Math.exp(-17 * dt)
+
     this.vx += (x - this.vx) * acc
     this.vz += (z - this.vz) * acc
     this.moving = Math.hypot(this.vx, this.vz) > 0.25
@@ -549,24 +511,7 @@ export class Mission {
       const direction = this.aim || this.cooldown > 0 ? s.yaw : Math.atan2(this.vx, this.vz)
       this.body += turn(direction - this.body) * acc
     }
-    this.vy -= 15 * dt
-    this.height = Math.max(0, this.height + this.vy * dt)
-    if (this.height === 0) {
-      if (this.vy < -2) sound.fx('Land', 0.58)
-      this.vy = 0
-    }
-    this.move(s, this.vx * dt, this.vz * dt, this.height)
-    if (this.moving && this.height === 0) {
-      this.stepClock -= dt
-      if (this.stepClock <= 0) {
-        this.stepClock = this.run ? 0.295 : this.crouch ? 0.59 : 0.46
-        this.noise(this.run ? 15 : this.crouch ? 2 : 6)
-        sound.fx(
-          this.cave ? 'Stone' : s.z < 61 ? 'Sand' : 'Leaves',
-          this.crouch ? 0.21 : 0.5,
-          0,
-          0.86 + Math.random() * 0.24,
-        )
+
       }
     }
     this.hurt = Math.max(0, this.hurt - dt)
@@ -588,6 +533,7 @@ export class Mission {
         sound.fx('Equip', 0.55)
       }
     }
+
     if (this.weapon.fireMode === 1 && (this.input.fire || held('KeyF'))) this.fire()
     if (s.step >= 3 && s.z > 39) this.cue('dlg.contact.02')
     for (const a of this.mob) {

@@ -18,10 +18,7 @@ aapt2 compile --dir android/res -o "$tmp/resources.zip"
 aapt2 link -o "$tmp/field.apk" --manifest android/AndroidManifest.xml -I "$ANDROID_JAR" -A "$tmp/bundle" "$tmp/resources.zip"
 (cd "$tmp" && zip -q field.apk classes.dex)
 zipalign -f 4 "$tmp/field.apk" "$tmp/aligned.apk"
-# Ephemeral development signature only. Never ship the key or use it as a release identity.
-keytool -genkeypair -keystore "$tmp/dev.p12" -storepass android -alias field -keyalg RSA -keysize 2048 \
-  -validity 3650 -dname 'CN=DEAD-EARTH Field Test' >/dev/null
-apksigner sign --v4-signing-enabled false --ks "$tmp/dev.p12" --ks-pass pass:android --out "$out" "$tmp/aligned.apk"
+
 apksigner verify --verbose "$out"
 zipalign -c 4 "$out"
 aapt2 dump badging "$out" | grep -E '^(package:|minSdkVersion|targetSdkVersion|launchable-activity|application-label:|uses-permission)'

@@ -1,0 +1,122 @@
+name: Rebuild and import optimized archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-optimized-archive.yml"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  rebuild-and-import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Rebuild, validate, and place archive contents
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, shutil, zipfile
+
+          parts = [
+              Path("dead-earth-game-development-optimized.zip-1.part01"),
+              Path("dead-earth-game-development-optimized.zip.part02"),
+              Path("dead-earth-game-development-optimized.zip.part03"),
+              Path("dead-earth-game-development-optimized.zip.part04"),
+          ]
+          for p in parts:
+              if not p.is_file():
+                  raise SystemExit(f"Missing archive part: {p}")
+
+          archive = Path("/tmp/dead-earth-game-development-optimized.zip")
+          h = hashlib.sha256()
+          with archive.open("wb") as out:
+              for p in parts:
+                  with p.open("rb") as src:
+                      while chunk := src.read(1024 * 1024):
+                          out.write(chunk)
+                          h.update(chunk)
+
+          with zipfile.ZipFile(archive) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"ZIP integrity failed at {bad}")
+              for item in z.infolist():
+                  name = item.filename.replace("\\", "/")
+                  if name.startswith("/") or ".." in Path(name).parts:
+                      raise SystemExit(f"Unsafe archive path: {name}")
+
+              temp = Path("/tmp/dead-earth-extract")
+              shutil.rmtree(temp, ignore_errors=True)
+              temp.mkdir(parents=True)
+              z.extractall(temp)
+
+          root = Path(".")
+          conflicts = []
+          copied = 0
+          identical = 0
+          for src in temp.rglob("*"):
+              if not src.is_file():
+                  continue
+              rel = src.relative_to(temp)
+              # Do not import Git internals or platform metadata.
+              if ".git" in rel.parts or "__MACOSX" in rel.parts or rel.name == ".DS_Store":
+                  continue
+              dest = root / rel
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              if dest.exists():
+                  if dest.is_file() and dest.read_bytes() == src.read_bytes():
+                      identical += 1
+                      continue
+                  safe = root / "IMPORT_EXTRACTED" / "optimized-archive-conflicts" / rel
+                  safe.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(src, safe)
+                  conflicts.append(str(rel))
+              else:
+                  shutil.copy2(src, dest)
+                  copied += 1
+
+          report = [
+              "Optimized archive import report",
+              f"Rebuilt ZIP SHA-256: {h.hexdigest()}",
+              f"ZIP entries: {len(zipfile.ZipFile(archive).infolist())}",
+              f"New files placed at their archive-relative paths: {copied}",
+              f"Identical existing files skipped: {identical}",
+              f"Different-path collisions preserved under IMPORT_EXTRACTED/optimized-archive-conflicts/: {len(conflicts)}",
+              "",
+              *conflicts,
+          ]
+          report_path = root / "IMPORT_EXTRACTED" / "optimized-archive-import-report.txt"
+          report_path.parent.mkdir(parents=True, exist_ok=True)
+          report_path.write_text("\n".join(report) + "\n", encoding="utf-8")
+          print("\n".join(report))
+          PY
+
+      - name: Commit imported files on review branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B import/optimized-archive
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No import changes to commit."
+            exit 0
+          fi
+          git commit -m "Rebuild and import optimized project archive"
+          git push --force origin import/optimized-archive
+          if ! gh pr list --head import/optimized-archive --base main --json number --jq '.[0].number' | grep -q .; then
+            gh pr create --base main --head import/optimized-archive \
+              --title "Rebuild and import optimized project archive" \
+              --body "Reconstructs the four uploaded archive parts, verifies ZIP integrity, places new files at their archive-relative paths, skips byte-identical files, and preserves differing collisions under IMPORT_EXTRACTED/optimized-archive-conflicts/ for review. No existing files are overwritten."
+          fi

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace DeadEarth.Input
 {
@@ -12,7 +13,7 @@ namespace DeadEarth.Input
         [SerializeField, Range(0.25f, 0.6f)] private float leftZoneWidth = 0.48f;
         [SerializeField, Range(0.25f, 0.7f)] private float stickZoneHeight = 0.62f;
         [SerializeField, Min(30f)] private float stickRadius = 110f;
-        [SerializeField, Min(0f)] private float moveDeadZone = 0.12f;
+        [SerializeField, Range(0f, 0.4f)] private float moveDeadZone = 0.10f;
 
         public Vector2 Move { get; private set; }
         public Vector2 LookDelta { get; private set; }
@@ -71,14 +72,15 @@ namespace DeadEarth.Input
                 Touch touch = UnityEngine.Input.GetTouch(i);
                 if (touch.phase == TouchPhase.Began)
                 {
-                    if (!uiOwnsMove && moveFinger == -1 &&
+                    bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(touch.fingerId);
+                    if (!overUi && !uiOwnsMove && moveFinger == -1 &&
                         touch.position.x <= Screen.width * leftZoneWidth &&
                         touch.position.y <= Screen.height * stickZoneHeight)
                     {
                         moveFinger = touch.fingerId;
                         moveOrigin = touch.position;
                     }
-                    else if (!uiOwnsLook && lookFinger == -1 && touch.position.x > Screen.width * leftZoneWidth)
+                    else if (!overUi && !uiOwnsLook && lookFinger == -1 && touch.position.x > Screen.width * leftZoneWidth)
                         lookFinger = touch.fingerId;
                 }
 
@@ -120,10 +122,7 @@ namespace DeadEarth.Input
         public bool ConsumeJump() { bool value = JumpPressed; JumpPressed = false; return value; }
         public Vector2 ConsumeLookDelta() { Vector2 value = LookDelta; LookDelta = Vector2.zero; return value; }
 
-        private void OnDisable() => ResetInputs();
-        private void OnApplicationFocus(bool focused) { if (!focused) ResetInputs(); }
 
-        public void ResetInputs()
         {
             Move = Vector2.zero;
             LookDelta = Vector2.zero;
@@ -133,6 +132,8 @@ namespace DeadEarth.Input
             InteractPressed = JumpPressed = ReloadPressed = false;
             moveFinger = lookFinger = -1;
         }
+
+        private void OnDisable() => ResetInputState();
 
         private void OnDestroy() { if (Instance == this) Instance = null; }
     }

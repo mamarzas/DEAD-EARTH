@@ -9,9 +9,7 @@ import {
   Download,
   FileArchive,
   Globe,
-  Layers3,
-  LockKeyhole,
-  LogOut,
+
   Maximize,
   Minimize,
   Play,
@@ -24,9 +22,7 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowRight,
-  Settings as Gear,
-  type LucideIcon,
-} from 'lucide-react'
+
 import {
   art,
   asset,
@@ -35,6 +31,7 @@ import {
   missionOf,
   missions,
   native,
+
   resume,
   starts,
   targets,
@@ -53,6 +50,7 @@ import { Dossier } from './Dossier'
 
 type Page =
   | 'menu'
+
   | 'chapters'
   | 'archive'
   | 'settings'
@@ -65,7 +63,7 @@ type Page =
   | 'continue'
   | 'dossier'
 type Props = { prefs: Settings; change: ChangeSettings; launch: (save: Save, intro: boolean) => void }
-type Route = [Page, LucideIcon, string]
+
 
 function Header({
   prefs,
@@ -105,6 +103,7 @@ function Header({
           <div className="micro">{t('Operator', 'مأمور')}</div>
           <div className="operator">AJAX</div>
         </div>
+
       </button>
       <div className="quick flex items-center">
         <div
@@ -319,7 +318,7 @@ function Credits({
 
 function Files({ t, back }: { t: TextFn; back: () => void }) {
   return (
-    <Frame title={t('Game files', 'فایل‌های بازی')} eyebrow="DEAD-EARTH  /  0.1.0" back={back} t={t}>
+
       <p className="note mt-0">
         {t(
           'Chapter 01 field build. The Android test package runs this offline WebGL edition in a WebView, not the Unity player. No physical device test has been run.',
@@ -327,18 +326,7 @@ function Files({ t, back }: { t: TextFn; back: () => void }) {
         )}
       </p>
       <div className="files">
-        <a href="./downloads/DEAD-EARTH-field.apk" download>
-          <Smartphone />
-          <span>
-            {t('Android test build', 'نسخه آزمایشی اندروید')}
-            <small>APK / WebView / Android 8+</small>
-          </span>
-          <Download />
-        </a>
-        <a href="./downloads/DEAD-EARTH.zip" download>
-          <FileArchive />
-          <span>
-            {t('Project archive', 'آرشیو پروژه')}
+
             <small>
               {t(
                 'Unity source, field player, assets, APK and QA',
@@ -348,6 +336,7 @@ function Files({ t, back }: { t: TextFn; back: () => void }) {
           </span>
           <Download />
         </a>
+
         <a href="./downloads/Validation.txt" target="_blank" rel="noreferrer">
           <ShieldCheck />
           <span>
@@ -372,24 +361,7 @@ export function Menu({ prefs, change, launch }: Props) {
   const [before, setBefore] = useState<Page>('menu')
   const [selected, select] = useState(0)
   const [save] = useState(resume)
-  const [echo, replay] = useState(-1)
-  const t = localize(prefs.fa)
-  const canPlay = !!save && save.step < targets.length
-  const canDownload = !native && !window.DE_ASSETS
-  const rows: Route[] = [
-    ['new', Play, t('New game', 'بازی جدید')],
-    ['chapters', Layers3, t('Chapter select', 'انتخاب فصل')],
-    ['archive', AudioLines, t('Echo archive', 'آرشیو پژواک')],
-    ['settings', Gear, t('Settings', 'تنظیمات')],
-    ['credits', UsersRound, t('Credits', 'عوامل')],
-    ['quit', LogOut, t('Exit game', 'خروج از بازی')],
-  ]
-  if (canPlay) rows.unshift(['continue', ChevronsRight, t('Continue', 'ادامه')])
-  useEffect(() => {
-    if (echo === -1) sound.score(page === 'sleep' ? '' : 'Menu', page === 'sleep' ? '' : 'Coast')
-  }, [page, echo])
-  const start = () => launch(fresh(), true)
-  function go(to: Page) {
+
     if (to === 'continue' && save) {
       launch(save, false)
       return
@@ -425,7 +397,7 @@ export function Menu({ prefs, change, launch }: Props) {
       return
     }
     if (page === 'quit' && k === 'Enter') exit()
-    if (page === 'new' && k === 'Enter') start()
+
     if (page !== 'menu') return
     if (['ArrowUp', 'ArrowDown', 'w', 's'].includes(k)) {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
@@ -444,17 +416,13 @@ export function Menu({ prefs, change, launch }: Props) {
       </button>
     )
   return (
-    <div className="menu-root">
+
       <Weather still={prefs.reduced || page !== 'menu'} />
       {page === 'menu' && (
         <>
           <Header t={t} prefs={prefs} change={change} inspect={() => go('dossier')} />
           <main className={'title-screen' + (canPlay ? ' returning' : '')}>
-            <h1 className="wordmark">
-              <img src={asset('Art/DeadEarth.png')} draggable={false} alt="DEAD-EARTH" />
-            </h1>
-            <nav aria-label={t('Main menu', 'منوی اصلی')}>
-              {rows.map(([key, Icon, name], i) => (
+
                 <button
                   key={key}
                   className={'navline ' + (selected === i ? 'chosen' : '')}
@@ -467,12 +435,7 @@ export function Menu({ prefs, change, launch }: Props) {
                   }}
                   onClick={() => go(key)}
                 >
-                  <Icon
-                    className="nav-icon"
-                    fill={key === 'new' ? 'currentColor' : 'none'}
-                    strokeWidth={key === 'new' ? 1.45 : 1.85}
-                  />
-                  <span>{name}</span>
+
                   <ChevronsRight className="forward" strokeWidth={2.6} />
                 </button>
               ))}
@@ -512,11 +475,12 @@ export function Menu({ prefs, change, launch }: Props) {
                 <i />
                 {t('Offline', 'آفلاین')}
               </span>
-              <b>v0.1.0</b>
+
             </div>
           </footer>
         </>
       )}
+
       {page === 'settings' && <SettingsView prefs={prefs} change={change} back={back} />}
       {page === 'chapters' && (
         <Chapters save={save} back={back} t={t} play={() => go(canPlay ? 'continue' : 'new')} />
@@ -540,7 +504,7 @@ export function Menu({ prefs, change, launch }: Props) {
       )}
       {page === 'dossier' && <Dossier t={t} back={back} prefs={prefs} />}
       {page === 'files' && <Files back={back} t={t} />}
-      {page === 'new' && (
+
         <Confirm
           t={t}
           heading={t('New game?', 'بازی جدید؟')}

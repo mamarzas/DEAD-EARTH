@@ -1,0 +1,15 @@
+PASS 1 hp 100 time 1 evidence 0
+PASS 2 hp 100 time 3 evidence 0
+PASS 3 hp 100 time 7 evidence 0
+PASS 4 hp 89 time 15 evidence 1
+PASS 5 hp 100 time 20 evidence 1
+PASS 6 hp 100 time 25 evidence 1
+PASS 7 hp 84 time 31 evidence 1
+PASS 8 hp 41 time 35 evidence 1
+PASS 9 hp 41 time 39 evidence 2
+PASS 10 hp 41 time 43 evidence 2
+PASS 11 hp 41 time 49 evidence 2
+PASS recovery at 11 health 100 decisions and evidence preserved
+PASS 12 hp 100 time 57 evidence 2
+PASS 13 hp 100 time 64 evidence 2
+PASS chapter exit and archived evidence replay; no page or HTTP errors
