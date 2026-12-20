@@ -29,6 +29,10 @@ jobs:
           python-version: "3.12"
       - name: Check whitespace errors
         run: git diff --check
+      - name: Test enemy asset audit
+        run: python -m unittest discover -s scripts/tests -p "test_*.py" -v
+      - name: Audit enemy model inventory
+        run: python scripts/audit_enemy_assets.py --target 20
       - name: Validate repository and publish readiness gates
         id: gates
         run: python scripts/validate_repo.py --github-output "$GITHUB_OUTPUT"
