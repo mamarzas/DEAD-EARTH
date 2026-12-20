@@ -16,12 +16,14 @@ namespace DeadEarth.World
         readonly List<Mesh> surfaces = new List<Mesh>();
         readonly Transform root;
         NavMeshData navigation;
+        AsyncOperation navigationBuild;
         NavMeshDataInstance active;
         int current=-100;
         const int Span=24;
         public int TotalPropCount { get; private set; }
         public int ActivePropCount { get; private set; }
         public int ActiveSectorCount => activePropsBySector.Count;
+        public bool NavigationReady => navigationBuild == null || navigationBuild.isDone;
 
         public LandingIsland(Transform parent,LandingData level)
         {
@@ -59,10 +61,24 @@ namespace DeadEarth.World
                 }
             }
             if (NavMesh.GetSettingsCount()==0) throw new InvalidOperationException("No navigation settings in project.");
-            var settings=NavMesh.GetSettingsByIndex(0);
-            navigation=NavMeshBuilder.BuildNavMeshData(settings,sources,new Bounds(new Vector3(0,2,139),new Vector3(40,12,294)),Vector3.zero,Quaternion.identity);
-            if (!navigation) throw new InvalidOperationException("Red Bay navigation build failed.");
-            active=NavMesh.AddNavMeshData(navigation);
+            var settings = NavMesh.GetSettingsByIndex(0);
+            navigation = new NavMeshData(settings.agentTypeID);
+            navigationBuild = NavMeshBuilder.UpdateNavMeshDataAsync(
+                navigation, settings, sources,
+                new Bounds(new Vector3(0, 2, 139), new Vector3(40, 12, 294)));
+            if (navigationBuild == null)
+                throw new InvalidOperationException("Red Bay asynchronous navigation build could not start.");
+        }
+
+        public void ActivateNavigation()
+        {
+            if (!NavigationReady)
+                throw new InvalidOperationException("Navigation cannot be activated before its build completes.");
+            if (!navigation)
+                throw new InvalidOperationException("Red Bay navigation build produced no data.");
+            if (!active.valid) active = NavMesh.AddNavMeshData(navigation);
+            if (!active.valid)
+                throw new InvalidOperationException("Red Bay navigation data could not be activated.");
         }
 
         Transform Sector(int n)

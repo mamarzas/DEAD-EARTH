@@ -150,6 +150,12 @@ def main():
     require(len(re.findall(r"\bpublic\s+float\s+NoiseRadius\s*=>", weapon_source)) == 1,
             "WeaponDefinition must expose exactly one NoiseRadius property.")
 
+    island_source = read_text("Assets/Scripts/World/LandingIsland.cs")
+    require("UpdateNavMeshDataAsync" in island_source and "ActivateNavigation()" in island_source,
+            "World navigation must build asynchronously and activate only after completion.")
+    require("while (!island.NavigationReady)" in read_text("Assets/Scripts/Story/QuietLanding.cs"),
+            "Chapter startup must wait for navigation before spawning NavMesh agents.")
+
     input_source = read_text("Assets/Scripts/Input/MobileInputService.cs")
     require("public bool JumpHeld" in input_source and "SetJump(bool held)" in input_source,
             "Mobile jump input must expose a held state and release it safely.")

@@ -76,6 +76,8 @@ namespace DeadEarth.Story
             if(Director.CurrentMission==null||Director.CurrentMission.chapter!=1){Flow.ReturnToMenu();yield break;}
             bool intro=!Save.Current.hasPlayerPosition && Save.Current.campaignMissionId=="01-01";
             island=new LandingIsland(transform,level);
+            while (!island.NavigationReady) yield return null;
+            island.ActivateNavigation();
             player=Instantiate(ajax,new Vector3(0,.02f,0),Quaternion.identity);
             player.Player(island.Models,audioBus,view);
             var orbit=view.gameObject.AddComponent<OrbitCamera>();orbit.SetTarget(player.transform);orbit.Exclude(8);
