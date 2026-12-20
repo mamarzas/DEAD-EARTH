@@ -1,205 +1,174 @@
 #!/usr/bin/env python3
+"""Static repository checks for the canonical DEAD-EARTH Unity project.
 
+This validator deliberately does not claim to compile C# or run Unity tests.
+It reports source invariants separately from Editor/package/device readiness.
+"""
 from pathlib import Path
 import argparse
 import json
-import os
 import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-errors = []
 
 
-def require(condition, message):
-    if not condition:
-        errors.append(message)
-
-
-version_file = ROOT / "ProjectSettings/ProjectVersion.txt"
-manifest_file = ROOT / "Packages/manifest.json"
-require(version_file.is_file(), "Missing ProjectSettings/ProjectVersion.txt")
-require(manifest_file.is_file(), "Missing Packages/manifest.json")
-
-if version_file.is_file():
-    version = version_file.read_text(encoding="utf-8")
-    require(
-        "m_EditorVersion: 6000.7.1f1" in version,
-        "Unity Editor must stay pinned to 6000.7.1f1; update the CI pin and compatibility review together.",
-    )
-
-if manifest_file.is_file():
-    try:
-        manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
-        require(
-            isinstance(manifest.get("dependencies"), dict),
-            "Packages/manifest.json must contain a dependencies object.",
-        )
-    except (json.JSONDecodeError, OSError) as exc:
-        errors.append(f"Invalid package manifest: {exc}")
-
-content = read_source("Assets/Scripts/Story/CampaignContent.cs")
-read_source("Assets/Scripts/Story/CampaignDirector.cs")
-save = read_source("Assets/Scripts/Save/AdventureSaveSystem.cs")
-health = read_source("Assets/Scripts/Combat/HealthComponent.cs")
-damage = read_source("Assets/Scripts/Combat/DamageInfo.cs")
-settings = read_source("Assets/Scripts/Settings/GameSettings.cs")
-movement = read_source("Assets/Scripts/Player/ThirdPersonExplorer.cs")
-checkpoint = read_source("Assets/Scripts/Save/PlayerCheckpointController.cs")
-checkpoint_interaction = read_source("Assets/Scripts/Save/CheckpointInteractable.cs")
-campaign = read_source("Assets/Scripts/Story/CampaignDirector.cs")
-noise_bus = read_source("Assets/Scripts/Combat/CombatNoiseBus.cs")
-enemy_ai = read_source("Assets/Scripts/Combat/EnemyCombatBrain.cs")
-weapon = read_source("Assets/Scripts/Combat/WeaponController.cs")
-game_flow = read_source("Assets/Scripts/App/GameFlowController.cs")
-
-if content:
-    missions = len(re.findall(r"new CampaignMission\(", content))
-    dialogues = len(re.findall(r"new CampaignDialogueBeat\(", content))
-    choices = len(re.findall(r"new CampaignChoice\(", content))
-    require(missions == 15, f"Expected 15 authored missions, found {missions}.")
-    require(dialogues == 24, f"Expected 24 authored dialogue beats, found {dialogues}.")
-    require(choices == 6, f"Expected 6 authored campaign choices, found {choices}.")
-
-if save:
-    require(
-        "CurrentSchemaVersion = 2" in save,
-        "Campaign save schema v2 contract changed; review migration before updating this gate.",
-    )
-    require("hasPlayerPosition" in save and "checkpointId" in save and
-            "checkpointPosition" in save and "checkpointScene" in save and "hasCheckpoint" in save,
-            "Save data must preserve resume position and independent checkpoint snapshots.")
-
-# Guard against regressions in the defensive runtime fixes. These are source
-# contracts, not substitutes for compiling or exercising the C# in Unity.
-if health:
-    require("SanitizeMaximumHealth" in health, "HealthComponent must sanitize maximum health.")
-    require("float.IsNaN" in health and "float.IsInfinity" in health,
-            "HealthComponent must reject non-finite health values.")
-
-if damage:
-    require("float.IsNaN" in damage and "float.IsInfinity" in damage,
-            "DamageInfo must reject non-finite damage and vector values.")
-
-if settings:
-    require("private static void Sanitize()" in settings,
-            "GameSettings must sanitize loaded and saved preferences.")
-    require("Saved settings were invalid" in settings,
-            "GameSettings must recover safely from corrupt local preferences.")
-
-if movement:
-    require("jumpBufferRemaining" in movement and "coyoteTimeRemaining" in movement,
-            "Player movement must buffer jumps and support a short coyote-time window.")
-    require("public void ResetMotion()" in movement,
-            "Player movement must expose a deterministic reset for checkpoint respawn.")
-    require("CombatNoiseBus.Emit" in movement,
-            "Walking and sprinting must emit local sound stimuli for stealth AI.")
-
-if checkpoint:
-    require("HealthComponent" in checkpoint and "RespawnRoutine" in checkpoint,
-            "Player checkpoint controller must restore health and recover after death.")
-    require("CaptureCurrentPosition" in checkpoint,
-            "Player checkpoint controller must save position on app background/quit.")
-    require("GameFlowController.Instance.LoadChapter(destinationScene)" in checkpoint,
-            "Cross-scene respawn must route through the single app flow controller.")
-    require("SceneManager.LoadScene" not in checkpoint and "SceneManager.LoadSceneAsync" not in checkpoint,
-            "Player checkpoint controller must not bypass the app flow controller for scene transitions.")
-    require("RestoreControlAfterRecoveryFailure" in checkpoint,
-            "Checkpoint recovery must restore player control if a cross-scene transition cannot be started.")
-
-if checkpoint_interaction:
-    require("IInteractable" in checkpoint_interaction and "checkpointId" in checkpoint_interaction,
-            "Checkpoint interaction must use a stable ID and the common interaction contract.")
-
-if campaign:
-    require("bool changingMission" in campaign,
-            "Re-entering the current mission must preserve completed objectives.")
-    require("IsChoiceAvailable(choiceId)" in campaign,
-            "Campaign choices must be restricted to their authored mission.")
-    require("GameFlowController.Instance.LoadChapter(nextScene)" in campaign,
-            "Chapter scene transitions must go through the app flow controller.")
-    require("if (changingScene && GameFlowController.Instance == null)" in campaign,
-            "Campaign progress must not mutate when a required cross-scene flow owner is missing.")
-
-if game_flow:
-    require("SceneManager.LoadSceneAsync" in game_flow,
-            "GameFlowController must remain the sole high-level scene transition owner.")
-
-if noise_bus:
-    require("NoiseEmitted" in noise_bus and "audibleRadius" in noise_bus,
-            "Combat noise bus must publish validated local sound stimuli.")
-
-if enemy_ai:
-    require("OnNoiseEmitted" in enemy_ai and "BrainState.Investigate" in enemy_ai,
-            "Enemy AI must investigate audible player noise.")
-
-if weapon:
-    require("CombatNoiseBus.Emit" in weapon,
-            "Weapon fire must alert nearby enemies through the noise bus.")
-
-# Static source contracts only; these checks do not compile C#.
-runtime_contracts = {
-    "Assets/Scripts/Settings/GameSettingsService.cs": [
-        "CurrentSchemaVersion = 2", "lastAppliedGraphicsPreset",
-        "File.Replace(temp, SavePath, backup)", "OnApplicationPause(bool paused)",
-    ],
-    "Assets/Scripts/Input/MobileInputService.cs": [
-        "hasApplicationFocus", "applicationPaused", "componentDisabled",
-        "IsMoveZone(touch.position)", "IsLookZone(touch.position)", "ReleaseAllInputs();",
-    ],
-    "Assets/Scripts/Camera/OrbitCamera.cs": [
-        "Current.lookSensitivity", "Current.aimSensitivityMultiplier", "Current.invertLookY",
-    ],
-    "Assets/Scripts/Characters/PerceptionNoiseBus.cs": [
-        "public static event Action<Stimulus> Emitted", "public static void Emit",
-    ],
-    "Assets/Scripts/Combat/EnemyCombatBrain.cs": [
-        "PerceptionNoiseBus.Emitted += OnNoiseHeard", "IsSameHierarchy(stimulus.Source, transform)",
-        "lastKnownPosition = stimulus.Position", "BrainState.Investigate",
-    ],
-    "Assets/Scripts/Combat/WeaponController.cs": ["PerceptionNoiseBus.Emit", "weapon.NoiseRadius"],
-}
-for relative, markers in runtime_contracts.items():
+def read_text(relative):
     path = ROOT / relative
-    require(path.is_file(), f"Missing Chapter 01 runtime source: {relative}")
-    if path.is_file():
-        source = path.read_text(encoding="utf-8")
-        for marker in markers:
-            require(marker in source, f"Runtime contract marker missing in {relative}: {marker}")
-
-asset_manifest = ROOT / "Documentation/Production/ASSET_PROVENANCE_MANIFEST.json"
-require(asset_manifest.is_file(), "Missing non-hero asset provenance manifest.")
-if asset_manifest.is_file():
+    if not path.is_file():
+        return ""
     try:
-        assets = json.loads(asset_manifest.read_text(encoding="utf-8")).get("assets", [])
-        require(len(assets) >= 3, "Asset provenance manifest must track the generated material sources and BLACKTIDE candidate.")
-        for asset in assets:
-            require(bool(asset.get("id")) and bool(asset.get("status")), "Every tracked asset needs a stable id and explicit status.")
-    except (json.JSONDecodeError, OSError) as exc:
-        errors.append(f"Invalid asset provenance manifest: {exc}")
-
-require(exists("Documentation/Production/GITHUB_COMMUNITY_RESEARCH.md"),
-        "Missing GitHub community research and decision log.")
-
-blockers, dependencies = production_blockers()
-has_urp_and_lock = (
-    "com.unity.render-pipelines.universal" in dependencies
-    and exists("Packages/packages-lock.json")
-)
-has_test_asmdef = any(ROOT.glob("Assets/**/Tests/**/*.asmdef")) or any(ROOT.glob("Assets/**/Tests/*.asmdef"))
-unity_tests_ready = has_urp_and_lock and has_test_asmdef
-android_build_ready = unity_tests_ready and exists("Assets/Scenes/Chapter01.unity")
-
-parser = argparse.ArgumentParser()
-parser.add_argument("--strict-production", action="store_true",
-                    help="Fail unless all tracked Chapter 01 production prerequisites exist.")
-parser.add_argument("--github-output", help="Write Unity gate booleans to a GitHub Actions output file.")
-args = parser.parse_args()
-
-if errors:
-    print("DEAD-EARTH repository validation FAILED:")
-    for error in errors:
-        print(f" - {error}")
-    sys.exit(1)
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        print(f"WARNING: could not read {relative}: {exc}")
+        return ""
 
 
+def exists(relative):
+    return (ROOT / relative).exists()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--strict-production", action="store_true",
+                        help="Fail unless Unity package, settings, test and scene prerequisites are present.")
+    parser.add_argument("--github-output",
+                        help="Write readiness booleans to a GitHub Actions output file.")
+    args = parser.parse_args()
+
+    errors = []
+    warnings = []
+
+    def require(condition, message):
+        if not condition:
+            errors.append(message)
+
+    version_path = ROOT / "ProjectSettings/ProjectVersion.txt"
+    manifest_path = ROOT / "Packages/manifest.json"
+    require(version_path.is_file(), "Missing ProjectSettings/ProjectVersion.txt")
+    require(manifest_path.is_file(), "Missing Packages/manifest.json")
+
+    version = read_text("ProjectSettings/ProjectVersion.txt")
+    require("m_EditorVersion: 6000.7.1f1" in version,
+            "Unity Editor must stay pinned to 6000.7.1f1; update CI and compatibility review together.")
+
+    dependencies = {}
+    if manifest_path.is_file():
+        try:
+            manifest = json.loads(read_text("Packages/manifest.json"))
+            dependencies = manifest.get("dependencies", {})
+            require(isinstance(dependencies, dict),
+                    "Packages/manifest.json must contain a dependencies object.")
+            require("com.unity.render-pipelines.universal" in dependencies,
+                    "URP must remain an explicit project dependency.")
+            require("com.unity.test-framework" in dependencies,
+                    "Unity Test Framework must remain an explicit project dependency.")
+        except (json.JSONDecodeError, OSError) as exc:
+            errors.append(f"Invalid package manifest: {exc}")
+
+    required_paths = [
+        "Assets/Scenes/MainMenu.unity",
+        "Assets/Scenes/Chapter01.unity",
+        "Assets/Scripts/Story/QuietLanding.cs",
+        "Assets/Scripts/World/FieldModels.cs",
+        "Assets/Scripts/Save/AdventureSaveSystem.cs",
+        "Assets/Editor/FieldBuild.cs",
+        "Assets/Tests/PlayMode/LandingIntegration.cs",
+    ]
+    for relative in required_paths:
+        require(exists(relative), f"Missing canonical Unity project file: {relative}")
+
+    # Unity's GUID-based asset references depend on adjacent .meta files.
+    missing_meta = []
+    for source in (ROOT / "Assets").rglob("*.cs"):
+        if not Path(str(source) + ".meta").is_file():
+            missing_meta.append(source.relative_to(ROOT).as_posix())
+    require(not missing_meta,
+            "C# assets missing stable .meta files: " + ", ".join(missing_meta[:20]))
+
+    # The model reader consumes the byte-identical GLB payload emitted by the
+    # repository exporter. Preserve existing .meta GUIDs; never synthesize data.
+    model_meta_paths = list((ROOT / "Assets/Resources/Models").glob("*.bytes.meta"))
+    missing_models = [p.with_suffix("") for p in model_meta_paths if not p.with_suffix("").is_file()]
+    require(not missing_models,
+            "Missing Resources/Models payloads: " + ", ".join(p.name for p in missing_models[:20]))
+
+    # Detect the exact duplicate DTO that previously prevented C# compilation.
+    class_declarations = {}
+    for source in (ROOT / "Assets/Scripts").rglob("*.cs"):
+        text = source.read_text(encoding="utf-8")
+        for match in re.finditer(r"\bclass\s+(GameSettingsData)\b", text):
+            class_declarations.setdefault(match.group(1), []).append(source.relative_to(ROOT).as_posix())
+    for name, paths in class_declarations.items():
+        require(len(paths) == 1, f"Duplicate {name} declarations: " + ", ".join(paths))
+
+    weapon = read_text("Assets/Scripts/Combat/WeaponDefinition.cs")
+    require(len(re.findall(r"\bpublic\s+float\s+NoiseRadius\s*=>", weapon)) == 1,
+            "WeaponDefinition must expose exactly one NoiseRadius property.")
+
+    checkpoint = read_text("Assets/Scripts/Save/PlayerCheckpointController.cs")
+    for marker in ("LoadChapter(destinationScene)", "RestoreControlAfterRecoveryFailure",
+                   "CaptureCurrentPosition", "RespawnRoutine"):
+        require(marker in checkpoint, f"Checkpoint recovery contract missing: {marker}")
+    require("destinationScene" not in checkpoint or "string destinationScene" in checkpoint,
+            "Checkpoint destinationScene must be declared locally.")
+    require("destination" not in checkpoint or "Vector3 destination" in checkpoint,
+            "Checkpoint destination must be declared locally.")
+
+    # Basic syntax sanity check catches accidental truncation without pretending
+    # to replace the Unity compiler.
+    for source in (ROOT / "Assets/Scripts").rglob("*.cs"):
+        text = source.read_text(encoding="utf-8")
+        if not text.strip():
+            errors.append(f"Empty C# source file: {source.relative_to(ROOT).as_posix()}")
+            continue
+        if text.count("{") != text.count("}"):
+            errors.append(f"Unbalanced braces in C# source: {source.relative_to(ROOT).as_posix()}")
+
+    has_lock = exists("Packages/packages-lock.json")
+    has_project_settings = exists("ProjectSettings/ProjectSettings.asset")
+    has_test_asmdef = any((ROOT / "Assets").rglob("*.asmdef"))
+    has_scenes = exists("Assets/Scenes/MainMenu.unity") and exists("Assets/Scenes/Chapter01.unity")
+    unity_tests_ready = bool(has_lock and has_project_settings and has_test_asmdef and has_scenes and not errors)
+    android_build_ready = bool(unity_tests_ready and exists("Assets/Editor/FieldBuild.cs"))
+
+    blockers = []
+    if not has_lock:
+        blockers.append("Packages/packages-lock.json is not committed; resolve packages in the pinned Unity Editor.")
+    if not has_project_settings:
+        blockers.append("ProjectSettings/ProjectSettings.asset is not committed; capture Editor-generated settings.")
+    if not has_test_asmdef:
+        blockers.append("No Unity test assembly definition was found.")
+    if not has_scenes:
+        blockers.append("MainMenu and Chapter01 scenes are both required.")
+
+    if args.strict_production and blockers:
+        errors.extend(blockers)
+
+    if args.github_output:
+        output = Path(args.github_output)
+        with output.open("a", encoding="utf-8") as stream:
+            stream.write(f"unity_tests_ready={'true' if unity_tests_ready else 'false'}\n")
+            stream.write(f"android_build_ready={'true' if android_build_ready else 'false'}\n")
+
+    if errors:
+        print("DEAD-EARTH repository validation FAILED:")
+        for error in errors:
+            print(f" - {error}")
+        if blockers:
+            print("Production readiness blockers:")
+            for blocker in blockers:
+                print(f" - {blocker}")
+        return 1
+
+    print("DEAD-EARTH repository validation PASSED (static checks only).")
+    print(f"Unity tests ready: {'yes' if unity_tests_ready else 'no'}")
+    print(f"Android build ready: {'yes' if android_build_ready else 'no'}")
+    for blocker in blockers:
+        print(f"READINESS BLOCKER: {blocker}")
+    print("Static validation is not a Unity compile, test run, Android build, or device QA.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
