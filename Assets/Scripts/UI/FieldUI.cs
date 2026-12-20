@@ -98,16 +98,62 @@ namespace DeadEarth.UI
 
         public RawImage ImageAt(Texture image,float x,float y,float w,float h)
         {
-            var r=RectAt(image.name,x,y,w,h).gameObject.AddComponent<RawImage>();
+            var rect=RectAt(image ? image.name : "Image fallback",x,y,w,h);
+            var r=rect.gameObject.AddComponent<RawImage>();
             r.texture=image; r.raycastTarget=false;
+            if (!image)
+            {
+                r.color=Color.clear;
+                var fallback=rect.gameObject.AddComponent<Text>();
+                fallback.font=Fa ? farsi : english;
+                fallback.text=Format("DEAD-EARTH");
+                fallback.color=Ember;
+                fallback.alignment=TextAnchor.MiddleCenter;
+                fallback.fontSize=Mathf.RoundToInt(Mathf.Min(42,h*.34f));
+                fallback.resizeTextForBestFit=true;
+                fallback.resizeTextMinSize=14;
+                fallback.resizeTextMaxSize=fallback.fontSize;
+                fallback.raycastTarget=false;
+            }
             return r;
+        }
+
+        private static string IconGlyph(string icon)
+        {
+            switch (icon)
+            {
+                case "Resume": return ">>";
+                case "Start": return "+";
+                case "Chapters": return "01";
+                case "Online": return "NET";
+                case "Echo": return "E";
+                case "Settings": return "*";
+                case "Credits": return "i";
+                case "Exit": return "X";
+                default: return "•";
+            }
         }
 
         public RawImage Mark(string icon,float x,float y,float size,Color color,Transform parent=null)
         {
-            var img=RectAt(icon,x,y,size,size,parent).gameObject.AddComponent<RawImage>();
+            var rect=RectAt(icon,x,y,size,size,parent);
+            var img=rect.gameObject.AddComponent<RawImage>();
             img.texture=Resources.Load<Texture2D>("Art/Marks/"+icon);
             img.color=color;img.raycastTarget=false;
+            if (!img.texture)
+            {
+                img.color=Color.clear;
+                var glyph=rect.gameObject.AddComponent<Text>();
+                glyph.font=Fa ? farsi : english;
+                glyph.text=IconGlyph(icon);
+                glyph.color=color;
+                glyph.alignment=TextAnchor.MiddleCenter;
+                glyph.fontSize=Mathf.RoundToInt(size*.62f);
+                glyph.resizeTextForBestFit=true;
+                glyph.resizeTextMinSize=10;
+                glyph.resizeTextMaxSize=glyph.fontSize;
+                glyph.raycastTarget=false;
+            }
             return img;
         }
 
@@ -125,6 +171,14 @@ namespace DeadEarth.UI
 
         public void Cover(Texture image)
         {
+            if (!image)
+            {
+                Fill(0,0,Width,Height,new Color(.018f,.035f,.055f,1f));
+                Fill(0,Height-5,Width,5,Ember);
+                Label(L("DEAD-EARTH  /  FIELD DISPLAY","دد اِرث  /  نمایشگر میدانی"),
+                    54,Height*.72f,Width-108,72,30,true);
+                return;
+            }
             var r=ImageAt(image,0,0,Width,Height);
             float scale=(Width/Height)/((float)image.width/image.height);
             r.uvRect=scale>1 ? new Rect(0,1-1/scale,1,1/scale) : new Rect((1-scale)*.6f,0,scale,1);
