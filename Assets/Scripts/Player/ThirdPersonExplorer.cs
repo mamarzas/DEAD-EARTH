@@ -49,7 +49,10 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
 
         Vector3 inputDirection = Vector3.ClampMagnitude(forward * MoveInput.y + right * MoveInput.x, 1f);
         bool sprinting = mobile ? mobile.SprintHeld : ReadLegacySprint();
-        float stickAmount = Mathf.Clamp01(MoveInput.magnitude);\n        float speedFromStick = Mathf.Lerp(minimumStickSpeed, 1f, Mathf.InverseLerp(0.10f, 1f, stickAmount));\n        Vector3 desiredVelocity = inputDirection * moveSpeed * speedFromStick * (sprinting ? sprintMultiplier : 1f);
+        float stickAmount = Mathf.Clamp01(MoveInput.magnitude);
+        float speedFromStick = stickAmount <= 0.10f ? 0f :
+            Mathf.Lerp(minimumStickSpeed, 1f, Mathf.InverseLerp(0.10f, 1f, stickAmount));
+        Vector3 desiredVelocity = inputDirection * moveSpeed * speedFromStick * (sprinting ? sprintMultiplier : 1f);
         float rate = inputDirection.sqrMagnitude > 0.001f ? acceleration : deceleration;
         planarVelocity = Vector3.MoveTowards(planarVelocity, desiredVelocity, rate * Time.deltaTime);
 
