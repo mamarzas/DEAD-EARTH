@@ -41,6 +41,7 @@ namespace DeadEarth.World
         int footVoice;
         readonly RadioBook book;
         public string Caption { get; private set; }
+        public string CaptionBody { get; private set; }
         public string Cue { get; private set; }
         private string speakerOverride, portraitOverride;
         private int calloutSerial;
@@ -98,7 +99,10 @@ namespace DeadEarth.World
             var line=book.Get(key);
             if (line==null) return;
             speakerOverride = portraitOverride = null;
-            Cue=key;Caption=line.Text;VoiceEnd=Time.unscaledTime+line.seconds+.37f;
+            Cue=key;
+            Caption=line.Text;
+            CaptionBody=GameSettings.Current.language=="fa"?line.fa:line.en;
+            VoiceEnd=Time.unscaledTime+line.seconds+.37f;
             calls.clip=Load("Voice/"+key); calls.Play();
         }
         public void SayCallout(EnemyCallout callout)
@@ -110,6 +114,7 @@ namespace DeadEarth.World
             speakerOverride = persian ? callout.SpeakerFa : callout.SpeakerEn;
             portraitOverride = callout.PortraitResource;
             Caption = speakerOverride + ": " + text;
+            CaptionBody = text;
             VoiceEnd = Time.unscaledTime + callout.Duration;
             calls.Stop();
         }
@@ -122,6 +127,6 @@ namespace DeadEarth.World
             Stop();
         }
 
-        public void Stop(){calls.Stop();foreach(var source in movement)source.Stop();VoiceEnd=0;Caption=Cue="";speakerOverride=portraitOverride=null;}
+        public void Stop(){calls.Stop();foreach(var source in movement)source.Stop();VoiceEnd=0;Caption=CaptionBody=Cue="";speakerOverride=portraitOverride=null;}
     }
 }
