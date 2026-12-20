@@ -118,6 +118,9 @@ if settings:
             "GameSettings must sanitize loaded and saved preferences.")
     require("Saved settings were invalid" in settings,
             "GameSettings must recover safely from corrupt local preferences.")
+    require("public sealed class LegacyGameSettingsData" in settings and
+            "public sealed class GameSettingsData" not in settings,
+            "Legacy settings DTO must not collide with GameSettingsService.GameSettingsData.")
 
 if movement:
     require("jumpBufferRemaining" in movement and "coyoteTimeRemaining" in movement,
@@ -180,7 +183,8 @@ runtime_contracts = {
         "IsMoveZone(touch.position)", "IsLookZone(touch.position)", "ResetInputs();",
     ],
     "Assets/Scripts/Camera/OrbitCamera.cs": [
-        "GameSettings.Current", "settings.lookSensitivity", "settings.adsSensitivity",
+        "GameSettings.Current", "LegacyGameSettingsData settings = GameSettings.Current",
+        "settings.lookSensitivity", "settings.adsSensitivity",
         "settings.invertLookY", "settings.smoothing",
     ],
     "Assets/Scripts/Characters/PerceptionNoiseBus.cs": [
