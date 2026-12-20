@@ -65,7 +65,8 @@ namespace DeadEarth.Characters
             movement=gameObject.AddComponent<ThirdPersonExplorer>();movement.SetCamera(camera.transform);
             movement.Stepped+=()=>{
                 side= -side;
-                bus.Footfall(transform.position,movement.GroundSpeed,MobileInputService.Instance.Crouch,side);
+                MobileInputService input=MobileInputService.Instance;
+                bus.Footfall(transform.position,movement.GroundSpeed,input && input.Crouch,side);
             };
             movement.Jumped+=()=>bus.Fx("Jump");
             movement.Landed+=()=>{landUntil=Time.time+.25f;bus.Fx("Land");};
@@ -180,15 +181,27 @@ namespace DeadEarth.Characters
                 else if(moving)next=speed>4.6f?"Run":speed>2.35f?"Jog":"Walk";
             }
             else if(Brain) next=Time.time<fireUntil?"Fire":Brain.Alerted?"Aim":speed>.22f?"Walk":"Look";
+            string animationName=next;
+            AnimationState state=rig[animationName];
+            if (!state)
+            {
+                animationName=next=="Jog"||next=="Run"||next=="Strafe"||next=="Stalk" ? "Walk" :
+                    next=="Swap"||next=="Land" ? "Idle" :
+                    next=="Fire" ? "Aim" : "Idle";
+                state=rig[animationName];
+            }
+            if (!state) return;
             if(next=="Walk"||next=="Jog"||next=="Run"||next=="Strafe"||next=="Stalk")
             {
-                var stride=movement?movement.Stride:.88f;
-                rig[next].speed=Mathf.Clamp(rig[next].length*speed/(stride*2),.52f,1.6f);
+                float stride=movement?movement.Stride:.88f;
+                state.speed=Mathf.Clamp(state.length*speed/(stride*2),.52f,1.6f);
             }
-            if(next=="Reload")rig[next].speed=rig[next].length/Mathf.Max(.1f,Weapon.CurrentWeapon.ReloadSeconds);
-            if (playing==next) return;
-            rig[next].time=0;
-            rig.CrossFade(next,next=="Fire"||next=="Land"?.05f:.14f);playing=next;
+            if(next=="Reload" && Weapon.CurrentWeapon)
+                state.speed=state.length/Mathf.Max(.1f,Weapon.CurrentWeapon.ReloadSeconds);
+            if (playing==animationName) return;
+            state.time=0;
+            rig.CrossFade(animationName,next=="Fire"||next=="Land"?.05f:.14f);
+            playing=animationName;
         }
     }
 }
