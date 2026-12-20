@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 /// <summary>Draggable, scalable and persistent HUD element used by MobileHudLayoutController.</summary>
 [RequireComponent(typeof(RectTransform))]
@@ -10,9 +11,11 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
     [SerializeField, Min(0.25f)] private float minimumScale = 0.65f;
     [SerializeField, Min(0.25f)] private float maximumScale = 1.65f;
     private RectTransform rect;
+    private Selectable selectable;
     private Vector2 defaultPosition;
     private Vector3 defaultScale;
     private Vector2 pointerOffset;
+    private bool defaultInteractable = true;
 
     private string PositionKey => "DE_HUD_" + elementId + "_POS";
     private string ScaleKey => "DE_HUD_" + elementId + "_SCALE";
@@ -22,36 +25,88 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
         rect = GetComponent<RectTransform>();
         defaultPosition = rect.anchoredPosition;
         defaultScale = rect.localScale;
+        selectable = GetComponent<Selectable>();
+        if (selectable) defaultInteractable = selectable.interactable;
         if (!layout) layout = GetComponentInParent<MobileHudLayoutController>();
+        RestoreSavedLayout();
+        SetEditing(layout && layout.IsEditing);
+    }
+
+    /// <summary>Assigns a stable save key when the HUD is built dynamically at runtime.</summary>
+    public void Configure(MobileHudLayoutController owner, string id)
+    {
+        if (!rect)
+        {
+            rect = GetComponent<RectTransform>();
+            defaultPosition = rect.anchoredPosition;
+            defaultScale = rect.localScale;
+        }
+
+        layout = owner;
+        if (!string.IsNullOrWhiteSpace(id)) elementId = id.Trim();
+        RestoreSavedLayout();
+        SetEditing(layout && layout.IsEditing);
+    }
+
+    private void RestoreSavedLayout()
+    {
+        if (!rect) return;
+
         if (PlayerPrefs.HasKey(PositionKey))
         {
             string[] parts = PlayerPrefs.GetString(PositionKey).Split(',');
-            if (parts.Length == 2 && float.TryParse(parts[0], System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out float x) &&
+            if (parts.Length == 2 &&
+                float.TryParse(parts[0], System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out float x) &&
                 float.TryParse(parts[1], System.Globalization.NumberStyles.Float,
-                System.Globalization.CultureInfo.InvariantCulture, out float y))
+                    System.Globalization.CultureInfo.InvariantCulture, out float y))
+            {
                 rect.anchoredPosition = new Vector2(x, y);
+            }
         }
+
         float scale = PlayerPrefs.GetFloat(ScaleKey, 1f);
         rect.localScale = defaultScale * Mathf.Clamp(scale, minimumScale, maximumScale);
+    }
+
+    public void SetEditing(bool editing)
+    {
+        if (selectable) selectable.interactable = editing ? false : defaultInteractable;
     }
 
     public void OnPointerDown(PointerEventData eventData)
     {
         if (!CanEdit()) return;
+        layout.Select(this);
+
         RectTransform parent = rect.parent as RectTransform;
         if (!parent || !RectTransformUtility.ScreenPointToLocalPointInRectangle(
             parent, eventData.position, eventData.pressEventCamera, out Vector2 local)) return;
-        pointerOffset = rect.anchoredPosition - local;
+
+        Vector2 anchorOrigin = new Vector2(
+            -parent.rect.width * parent.pivot.x,
+            parent.rect.height * (1f - parent.pivot.y));
+        pointerOffset = rect.anchoredPosition - (local - anchorOrigin);
     }
 
     public void OnDrag(PointerEventData eventData)
     {
         if (!CanEdit() || !rect.parent) return;
+
         RectTransform parent = rect.parent as RectTransform;
-        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            parent, eventData.position, eventData.pressEventCamera, out Vector2 local))
-            rect.anchoredPosition = local + pointerOffset;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            parent, eventData.position, eventData.pressEventCamera, out Vector2 local)) return;
+
+        Vector2 anchorOrigin = new Vector2(
+            -parent.rect.width * parent.pivot.x,
+            parent.rect.height * (1f - parent.pivot.y));
+        Vector2 wanted = local - anchorOrigin + pointerOffset;
+        float scale = Mathf.Abs(rect.localScale.x);
+        wanted.x = Mathf.Clamp(wanted.x, 0f,
+            Mathf.Max(0f, parent.rect.width - rect.rect.width * scale));
+        wanted.y = Mathf.Clamp(wanted.y,
+            Mathf.Min(0f, -parent.rect.height + rect.rect.height * scale), 0f);
+        rect.anchoredPosition = wanted;
     }
 
     public void OnEndDrag(PointerEventData eventData) => Save();
@@ -68,6 +123,7 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
 
     public void ResetLayout()
     {
+        if (!rect) return;
         rect.anchoredPosition = defaultPosition;
         rect.localScale = defaultScale;
         PlayerPrefs.DeleteKey(PositionKey);
@@ -75,10 +131,11 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
         PlayerPrefs.Save();
     }
 
-    private bool CanEdit() => layout && layout.IsEditing;
+    private bool CanEdit() => layout && layout.IsEditing && rect;
 
     private void Save()
     {
+        if (!rect) return;
         PlayerPrefs.SetString(PositionKey,
             rect.anchoredPosition.x.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "," +
             rect.anchoredPosition.y.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
