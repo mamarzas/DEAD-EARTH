@@ -17,7 +17,7 @@ namespace DeadEarth.World
         readonly List<Material> outpostMaterials = new List<Material>();
         GameObject industrialOutpost;
         const string OutpostResourcePath = "Environment/RedBay";
-        static readonly Vector3 OutpostOrigin = new Vector3(-10f, 0f, 130f);
+        static readonly Vector3 OutpostOrigin = new Vector3(-10f, .02f, 130f);
         [Serializable] sealed class OutpostLayout { public OutpostPiece[] placements; }
         [Serializable] sealed class OutpostPiece
         {
