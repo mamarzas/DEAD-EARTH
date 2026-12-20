@@ -6,6 +6,7 @@ public sealed class MobileOrientationLock : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Install()
     {
+        if (!Application.isMobilePlatform) return;
         if (FindObjectOfType<MobileOrientationLock>() != null) return;
         var root = new GameObject("MobileOrientationLock");
         DontDestroyOnLoad(root);
@@ -16,6 +17,7 @@ public sealed class MobileOrientationLock : MonoBehaviour
 
     private void Update()
     {
+        if (!Application.isMobilePlatform) return;
         if (Screen.orientation != ScreenOrientation.Portrait)
             ApplyPortraitLock();
     }
