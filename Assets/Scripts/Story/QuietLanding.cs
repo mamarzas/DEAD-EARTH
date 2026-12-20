@@ -332,12 +332,13 @@ namespace DeadEarth.Story
                 ui.Fill(w/2-280,116,5,72,Ember);
                 ui.Label(weaponUnlockNotice,w/2-256,119,512,66,23,true);
             }
-            subtitleBackdrop=ui.Fill(w/2-305,h-152,610,123,
+            // Keep the subtitle plate above the bottom health meter so the two never cover one another.
+            subtitleBackdrop=ui.Fill(w/2-305,h-225,610,123,
                 new Color(.004f,.009f,.018f,GameSettings.Current.subtitleBackgroundOpacity));
-            subtitleSpeaker=ui.Label("",w/2-290,h-147,580,29,17,false);
+            subtitleSpeaker=ui.Label("",w/2-290,h-220,580,29,17,false);
             subtitleSpeaker.color=Ember;
-            subtitle=ui.Label("",w/2-290,h-117,580,82,28,true);
-            caller=ui.ImageAt(Resources.Load<Texture2D>("Art/Portraits/Ajax"),w/2-388,h-148,80,80);
+            subtitle=ui.Label("",w/2-290,h-190,580,82,28,true);
+            caller=ui.ImageAt(Resources.Load<Texture2D>("Art/Portraits/Ajax"),w/2-388,h-221,80,80);
             caller.enabled=false;lastVoice=null;
             warnings.Clear();
             foreach(var npc in hostiles){var label=ui.Label("!",0,0,38,46,44,true);label.color=Ember;warnings.Add(label);}

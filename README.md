@@ -43,7 +43,7 @@ Chapter 01 runtime data is generated from `Assets/Resources/Landing.json` and cu
 ## Verification boundary — 2026-12-20
 
 - GitHub Actions repository invariant/readiness validation passes on the repair branch.
-- Unity EditMode/PlayMode tests and Android packaging are gated and were skipped: `Packages/packages-lock.json` and Unity-generated `ProjectSettings/ProjectSettings.asset` are absent, and the runner has no Unity license.
+- Unity EditMode/PlayMode tests and Android packaging were skipped because the GitHub runner has no `UNITY_LICENSE` secret. The static readiness audit also reports that `Packages/packages-lock.json` and Unity-generated `ProjectSettings/ProjectSettings.asset` are absent. When a valid Unity license is configured, CI will attempt to open/import the project and run tests/build even if those generated files are not yet checked in; their generation/import outcome must then be reviewed.
 - Unity Editor compilation/import, PlayMode execution, Android IL2CPP build, physical-device behavior, visual QA and performance profiling are **not verified**.
 
 Do not describe the game as bug-free, fully playable, Android-ready or 10/10 until those gates and the remaining campaign/content work are completed.
