@@ -628,8 +628,9 @@ namespace DeadEarth.Characters
                     name.Contains("ring") ? 0.95f :
                     name.Contains("little") || name.Contains("pinky") ? 0.86f : 0.9f;
 
-                float segmentWeight = name.Contains("distal") ? distalFingerMultiplier :
-                    name.Contains("intermediate") ? 1f : 0.82f;
+                float segmentWeight = name.Contains("distal") || name.EndsWith("3")
+                    ? distalFingerMultiplier
+                    : name.Contains("intermediate") || name.EndsWith("2") ? 1f : 0.82f;
 
                 Vector3 euler = curlAxis * (grip * gripCurl * digitWeight * segmentWeight);
                 if (name.Contains("thumb"))
