@@ -216,6 +216,10 @@ def main():
     movement_source = read_text("Assets/Scripts/Player/ThirdPersonExplorer.cs")
     for marker in ("airAcceleration", "jumpReleaseGravityMultiplier", "maximumFallSpeed"):
         require(marker in movement_source, f"Movement feel contract missing: {marker}")
+    for marker in ("public float GroundSpeed", "public float Stride",
+                   "public event System.Action Jumped", "public event System.Action Landed",
+                   "Jumped?.Invoke()", "Landed?.Invoke()"):
+        require(marker in movement_source, f"Movement feedback contract missing: {marker}")
 
     require("SetVisualState" in read_text("Assets/Scripts/UI/FieldPad.cs") and
             "FIELD DISPLAY UNAVAILABLE" in read_text("Assets/Scripts/UI/FieldUI.cs"),
@@ -229,6 +233,18 @@ def main():
     for marker in ("BrainState.Search", "UpdateSearch()", "SetSearchDestination()",
                    "ReturnToPatrol()"):
         require(marker in enemy_brain, f"Enemy investigation/search contract missing: {marker}")
+    require("public float Pan =>" in enemy_brain,
+            "Enemy AI must expose relative bearing for spatial audio.")
+    field_actor = read_text("Assets/Scripts/Characters/FieldActor.cs")
+    require("bus.Footfall(" in field_actor and "Brain.Pan" in field_actor and
+            "Weapon.BlockUntil(" in field_actor,
+            "Field actors must connect footstep audio, enemy bearing and weapon swap lockout.")
+    field_audio = read_text("Assets/Scripts/World/FieldData.cs")
+    require("public void Footfall(" in field_audio and "source.panStereo" in field_audio and
+            'Load("SFX/Select")' in field_audio,
+            "Footstep audio must be spatialized and retain a safe resource fallback.")
+    require("public void BlockUntil(" in weapon_controller,
+            "Weapon swaps must prevent an immediate accidental shot.")
 
     weapon_controller = read_text("Assets/Scripts/Combat/WeaponController.cs")
     require("PerceptionNoiseBus.Emit" in weapon_controller and "CombatNoiseBus.Emit" not in weapon_controller,
