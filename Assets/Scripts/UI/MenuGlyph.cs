@@ -1,0 +1,142 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace DeadEarth.UI
+{
+    public enum MenuGlyphKind
+    {
+        Target,
+        Rifle,
+        Sidearm,
+        Dossier,
+        Signal,
+        Settings,
+        Exit,
+        Lock
+    }
+
+    /// <summary>Small resolution-independent line icons for the field command interface.</summary>
+    [AddComponentMenu("")]
+    public sealed class MenuGlyph : MaskableGraphic
+    {
+        public MenuGlyphKind glyph = MenuGlyphKind.Target;
+
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            vh.Clear();
+            Rect rect = GetPixelAdjustedRect();
+            float scale = Mathf.Min(rect.width, rect.height) / 64f;
+            Vector2 origin = rect.center;
+
+            Vector2 P(float x, float y) => origin + new Vector2(x - 32f, y - 32f) * scale;
+
+            void Quad(Vector2 a, Vector2 b, Vector2 c, Vector2 d)
+            {
+                int start = vh.currentVertCount;
+                UIVertex v = UIVertex.simpleVert;
+                v.color = color;
+                v.position = a; vh.AddVert(v);
+                v.position = b; vh.AddVert(v);
+                v.position = c; vh.AddVert(v);
+                v.position = d; vh.AddVert(v);
+                vh.AddTriangle(start, start + 1, start + 2);
+                vh.AddTriangle(start, start + 2, start + 3);
+            }
+
+            void Line(Vector2 a, Vector2 b, float thickness = 3.2f)
+            {
+                Vector2 delta = b - a;
+                if (delta.sqrMagnitude < 0.0001f) return;
+                Vector2 normal = new Vector2(-delta.y, delta.x).normalized * (thickness * scale * .5f);
+                Quad(a + normal, b + normal, b - normal, a - normal);
+            }
+
+            void Poly(float[,] points, bool closed, float thickness = 3.2f)
+            {
+                int count = points.GetLength(0);
+                for (int i = 1; i < count; i++)
+                    Line(P(points[i - 1, 0], points[i - 1, 1]), P(points[i, 0], points[i, 1]), thickness);
+                if (closed && count > 2)
+                    Line(P(points[count - 1, 0], points[count - 1, 1]), P(points[0, 0], points[0, 1]), thickness);
+            }
+
+            void Circle(float cx, float cy, float radius, float thickness = 3f, int segments = 28)
+            {
+                Vector2 previous = P(cx + radius, cy);
+                for (int i = 1; i <= segments; i++)
+                {
+                    float angle = Mathf.PI * 2f * i / segments;
+                    Vector2 next = P(cx + Mathf.Cos(angle) * radius, cy + Mathf.Sin(angle) * radius);
+                    Line(previous, next, thickness);
+                    previous = next;
+                }
+            }
+
+            switch (glyph)
+            {
+                case MenuGlyphKind.Target:
+                    Circle(32, 32, 21, 3f);
+                    Circle(32, 32, 7, 3f);
+                    Line(P(32, 3), P(32, 15), 3f);
+                    Line(P(32, 49), P(32, 61), 3f);
+                    Line(P(3, 32), P(15, 32), 3f);
+                    Line(P(49, 32), P(61, 32), 3f);
+                    break;
+
+                case MenuGlyphKind.Rifle:
+                    Poly(new float[,] { { 8, 24 }, { 48, 24 }, { 58, 28 }, { 58, 34 }, { 47, 34 }, { 40, 37 }, { 23, 37 }, { 20, 45 }, { 13, 45 }, { 15, 36 }, { 8, 34 } }, true, 3.4f);
+                    Line(P(23, 24), P(23, 18), 3f);
+                    Line(P(30, 37), P(33, 48), 3f);
+                    Line(P(45, 24), P(45, 18), 3f);
+                    break;
+
+                case MenuGlyphKind.Sidearm:
+                    Poly(new float[,] { { 11, 23 }, { 51, 23 }, { 56, 28 }, { 56, 34 }, { 38, 34 }, { 31, 39 }, { 27, 55 }, { 18, 55 }, { 21, 37 }, { 11, 34 } }, true, 3.3f);
+                    Line(P(18, 23), P(18, 17), 3f);
+                    Line(P(43, 23), P(43, 17), 3f);
+                    break;
+
+                case MenuGlyphKind.Dossier:
+                    Poly(new float[,] { { 17, 8 }, { 43, 8 }, { 51, 16 }, { 51, 56 }, { 13, 56 }, { 13, 8 } }, true, 3.1f);
+                    Line(P(42, 9), P(42, 17), 2.8f);
+                    Line(P(42, 17), P(50, 17), 2.8f);
+                    Line(P(21, 28), P(43, 28), 2.5f);
+                    Line(P(21, 36), P(43, 36), 2.5f);
+                    Line(P(21, 44), P(37, 44), 2.5f);
+                    break;
+
+                case MenuGlyphKind.Signal:
+                    Circle(32, 49, 4, 3f, 16);
+                    Poly(new float[,] { { 18, 38 }, { 22, 32 }, { 27, 28 }, { 32, 27 }, { 37, 28 }, { 42, 32 }, { 46, 38 } }, false, 3.1f);
+                    Poly(new float[,] { { 8, 29 }, { 13, 21 }, { 21, 14 }, { 32, 10 }, { 43, 14 }, { 51, 21 }, { 56, 29 } }, false, 3.1f);
+                    Line(P(32, 43), P(32, 18), 2.8f);
+                    break;
+
+                case MenuGlyphKind.Settings:
+                    Circle(32, 32, 15, 4f, 24);
+                    Circle(32, 32, 5, 3f, 20);
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float a = Mathf.PI * 2f * i / 8f;
+                        Line(P(32 + Mathf.Cos(a) * 18, 32 + Mathf.Sin(a) * 18),
+                             P(32 + Mathf.Cos(a) * 25, 32 + Mathf.Sin(a) * 25), 4f);
+                    }
+                    break;
+
+                case MenuGlyphKind.Exit:
+                    Poly(new float[,] { { 15, 9 }, { 39, 9 }, { 39, 55 }, { 15, 55 } }, true, 3.3f);
+                    Line(P(28, 32), P(58, 32), 3.8f);
+                    Line(P(48, 22), P(58, 32), 3.8f);
+                    Line(P(48, 42), P(58, 32), 3.8f);
+                    break;
+
+                case MenuGlyphKind.Lock:
+                    Poly(new float[,] { { 14, 29 }, { 50, 29 }, { 50, 56 }, { 14, 56 } }, true, 3.4f);
+                    Poly(new float[,] { { 21, 29 }, { 21, 20 }, { 24, 13 }, { 32, 9 }, { 40, 13 }, { 43, 20 }, { 43, 29 } }, false, 3.4f);
+                    Circle(32, 40, 3, 3f, 16);
+                    Line(P(32, 43), P(32, 49), 3f);
+                    break;
+            }
+        }
+    }
+}
