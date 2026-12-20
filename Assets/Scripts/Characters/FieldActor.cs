@@ -28,7 +28,8 @@ namespace DeadEarth.Characters
             (Inventory != null && Inventory.Has("field-medkit", 1));
         Animation rig;
         string playing;
-        float useUntil,hitUntil,landUntil,swapUntil,fireUntil,stepDistance;
+        float useUntil,hitUntil,landUntil,swapUntil,fireUntil,stepDistance,interactionUntil;
+        bool interactionIsPickup;
         float footstepPan=.15f;
         ThirdPersonExplorer movement;
         GameObject ar,handgun;
@@ -117,6 +118,10 @@ namespace DeadEarth.Characters
             movement.Jumped+=()=>bus.Fx("Jump");
             movement.Landed+=()=>{landUntil=Time.time+.24f;bus.Fx("Land");};
             Probe=gameObject.AddComponent<InteractionProbe>();Probe.SetView(view);
+            Probe.Interacted += target => {
+                interactionIsPickup = target is WorldLootPickup;
+                interactionUntil = Time.time + (interactionIsPickup ? .52f : .38f);
+            };
             Weapon=gameObject.AddComponent<WeaponController>();
             Weapon.Fired+=()=>{bus.Fx(save.rifleEquipped?"Rifle":"Pistol");fireUntil=Time.time+.16f;Snapshot();};
             Weapon.ReloadStarted+=()=>bus.Fx("Reload");
@@ -308,6 +313,7 @@ namespace DeadEarth.Characters
                 if(Weapon.IsReloading)next="Reload";
                 else if(Time.time<swapUntil)next="Swap";
                 else if(Time.time<useUntil)next="Use";
+                else if(Time.time<interactionUntil)next=interactionIsPickup?"Pickup":"Use";
                 else if(!body.isGrounded && Mathf.Abs(body.velocity.y)>.36f)next="Jump";
                 else if(Time.time<landUntil)next="Land";
                 else if(crouched)next=moving?"Stalk":"Low";
@@ -325,6 +331,7 @@ namespace DeadEarth.Characters
                     "Stalk" or "Low" => ActorAction.Crouch,
                     "Aim" => ActorAction.Alert,
                     "Fire" or "Reload" or "Swap" => ActorAction.Idle,
+                    "Pickup" => ActorAction.Pickup,
                     "Use" => ActorAction.Interact,
                     "Jump" => ActorAction.Jump,
                     "Land" => ActorAction.Land,
@@ -340,7 +347,7 @@ namespace DeadEarth.Characters
             if(state==null)
             {
                 animationName=next=="Run"||next=="Stalk"||next=="Strafe" ? "Walk" :
-                    next=="Swap"||next=="Land" ? "Idle" :
+                    next=="Pickup" ? "Use" : next=="Swap"||next=="Land" ? "Idle" :
                     next=="Fire" ? "Aim" : "Idle";
                 state=rig[animationName];
             }
