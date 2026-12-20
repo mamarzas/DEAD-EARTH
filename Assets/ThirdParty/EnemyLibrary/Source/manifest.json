@@ -1,0 +1,189 @@
+{
+  "collection": "DEAD-EARTH curated enemy source library",
+  "upstream": "https://github.com/Touhid-HZ/shooter-asset-library",
+  "license": "CC0-1.0 (verify upstream notices before release)",
+  "asset_count": 20,
+  "integration_status": "source-only; Unity import, rig, animation and visual QA pending",
+  "assets": [
+    {
+      "file": "q-easy-enemies-frog.glb",
+      "upstream_path": "assets/enemies/q-easy-enemies-frog.glb",
+      "role_hint": "Infected amphibian / ambush",
+      "bytes": 298224,
+      "sha256": "b2cc51d5a33343007a1cabeee794f07f24b92969071f886270158f25f9e43ae2",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-easy-enemies-rat.glb",
+      "upstream_path": "assets/enemies/q-easy-enemies-rat.glb",
+      "role_hint": "Swarm crawler",
+      "bytes": 242108,
+      "sha256": "6e04595957ba8d464aae07cd309fc0d06a65879b50fd75b4d5f80a634fa7ff05",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-easy-enemies-snake-angry.glb",
+      "upstream_path": "assets/enemies/q-easy-enemies-snake-angry.glb",
+      "role_hint": "Aggressive crawler",
+      "bytes": 109400,
+      "sha256": "d4d3110f5fc873d2f1be93caf352f4031c928d5818f13f9e01264a0e9aafe070",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-easy-enemies-snake.glb",
+      "upstream_path": "assets/enemies/q-easy-enemies-snake.glb",
+      "role_hint": "Crawler",
+      "bytes": 104728,
+      "sha256": "ecddaecb6fd4bdd7dabd5cbdd2ddf287b8023d83f270b103fe88c0dd04dc853f",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-easy-enemies-spider.glb",
+      "upstream_path": "assets/enemies/q-easy-enemies-spider.glb",
+      "role_hint": "Wall / ceiling ambusher",
+      "bytes": 164216,
+      "sha256": "3d7aa9cc15c477efcfa40258a2fc6d41108f5a2afaad798d54e8c816c2249a36",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-easy-enemies-wasp.glb",
+      "upstream_path": "assets/enemies/q-easy-enemies-wasp.glb",
+      "role_hint": "Flying nuisance",
+      "bytes": 227640,
+      "sha256": "0cb34fe6967555aa98741b2f15581fe65371161d618e7b2076bfa0301bf4407f",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-monsters-bat.glb",
+      "upstream_path": "assets/enemies/q-monsters-bat.glb",
+      "role_hint": "Flying infected",
+      "bytes": 92968,
+      "sha256": "6dcc12bdd5a691595dbccf4062802604d1cce3cd3a468ebbb3ea2c81f8946cb2",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-monsters-dragon.glb",
+      "upstream_path": "assets/enemies/q-monsters-dragon.glb",
+      "role_hint": "Heavy mutant silhouette",
+      "bytes": 116288,
+      "sha256": "071148e30ec3b4ed6412dc32234e370427466049c2160d713e2330a7ade8722d",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-monsters-skeleton.glb",
+      "upstream_path": "assets/enemies/q-monsters-skeleton.glb",
+      "role_hint": "Undead melee",
+      "bytes": 72072,
+      "sha256": "65639608f5f2d430291851d290259c67168b7afd61c775bfe0d81b1105b45be1",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-monsters-slime.glb",
+      "upstream_path": "assets/enemies/q-monsters-slime.glb",
+      "role_hint": "Mutated mass",
+      "bytes": 89420,
+      "sha256": "88b92ef96b6ea47f1cc55626b465ace581ae2b85edc5f2b614857054d484fe4f",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-toonshooter-b-alien.glb",
+      "upstream_path": "assets/enemies/q-toonshooter-b-alien.glb",
+      "role_hint": "Special infected",
+      "bytes": 698524,
+      "sha256": "5f3ae281302a4a297ceff316210fb450c92c7fe68448a1ae396d990dd4836c18",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-toonshooter-b-demon.glb",
+      "upstream_path": "assets/enemies/q-toonshooter-b-demon.glb",
+      "role_hint": "Heavy special",
+      "bytes": 674060,
+      "sha256": "64d0c5fe42070de33afc5c92188ad3d77989d1d2b625c8f69f1da60c3872ffad",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-toonshooter-b-ninja.glb",
+      "upstream_path": "assets/enemies/q-toonshooter-b-ninja.glb",
+      "role_hint": "Fast special",
+      "bytes": 642428,
+      "sha256": "c9371c77a55230ec2dee80e588a3db884f1077cf7be6a3f7da656fa0511e1035",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-toonshooter-b-orc.glb",
+      "upstream_path": "assets/enemies/q-toonshooter-b-orc.glb",
+      "role_hint": "Brute",
+      "bytes": 685900,
+      "sha256": "a3b88364bc57907284f513fc7c32108699616743419e8a4f47e74ff3ec856abe",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-toonshooter-b-yeti.glb",
+      "upstream_path": "assets/enemies/q-toonshooter-b-yeti.glb",
+      "role_hint": "Heavy brute",
+      "bytes": 646720,
+      "sha256": "aea65008b1ae902b1c04d3a56a2d828bbcec342dab3cec424d5327980474a012",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-toonshooter-s-pinkblob.glb",
+      "upstream_path": "assets/enemies/q-toonshooter-s-pinkblob.glb",
+      "role_hint": "Mutant variant",
+      "bytes": 68380,
+      "sha256": "7e321b1423dafd4ad08d0e333e79a35c5541b2113cb8f418119c77726f485ed9",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-toonshooter-character-enemy.glb",
+      "upstream_path": "assets/characters/q-toonshooter-character-enemy.glb",
+      "role_hint": "Human hostile base",
+      "bytes": 1346008,
+      "sha256": "2867da74fa3cb65f9239b9d5d8dbd0d09a434c41655ccef4c469bcbdd1f11615",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-toonshooter-character-hazmat.glb",
+      "upstream_path": "assets/characters/q-toonshooter-character-hazmat.glb",
+      "role_hint": "Hazmat hostile base",
+      "bytes": 1385752,
+      "sha256": "71fab874c9c11c4e79b23eee60f66ca84b46ba72b13ca5ecc5372f284e5fd898",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-toonshooter-character-soldier.glb",
+      "upstream_path": "assets/characters/q-toonshooter-character-soldier.glb",
+      "role_hint": "Militia hostile base",
+      "bytes": 1396864,
+      "sha256": "cdd809c5755cdad762d6151ebee1e892962d88412cd37fe6bddf93a1275e032c",
+      "format": "glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "file": "q-robot-robot.glb",
+      "upstream_path": "assets/characters/q-robot-robot.glb",
+      "role_hint": "Armoured / experimental unit",
+      "bytes": 211596,
+      "sha256": "3b7a4a7227ae501c9b6be15896ddbc95b47dfb65cfa666f36452cba2cac50fb8",
+      "format": "glb",
+      "license": "CC0-1.0"
+    }
+  ]
+}
