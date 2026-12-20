@@ -41,5 +41,19 @@ These are transparent gates, not a hidden morality score. A production UI must e
 ## Save compatibility
 Save schema v2 adds campaign mission, objective, choice, radio-beat, dialogue-beat, evidence, trust, survivor, ally and ending state. Schema v1 files remain loadable; absent v2 arrays and values are initialized safely. Unknown future schemas remain rejected and backup recovery remains enabled.
 
-## Known integration boundary
-The repository is a source-only Unity code foundation. It has no Unity `Packages/manifest.json`, `ProjectSettings/ProjectVersion.txt`, scenes, prefabs, serialized ScriptableObject assets, UI prefabs, audio/art assets or automated Unity test assemblies. This commit provides the campaign runtime and integration contracts, but cannot truthfully claim all 15 missions are built as playable levels. Unity Editor compile, serialized scene wiring, PlayMode tests, Android build and device profiling remain mandatory gates.
+## Current integration boundary (main, 2026-12-20)
+The canonical root now contains a Unity project manifest, a pinned Editor version,
+`MainMenu` and `Chapter01` scenes, three character prefabs, runtime Resources data,
+and EditMode/PlayMode test assemblies. The scenes are lightweight bootstrap assets;
+most Chapter 01 world, actor and UI content is composed by runtime code.
+
+This is not a complete 15-mission playable campaign. The current Unity gameplay path
+covers Chapter 01 missions 01-01 through 01-03. Chapters 02-05 still have no playable
+Unity scenes/content. The authored campaign catalog is data and narrative, not proof
+of implementation.
+
+The Unity-generated `Packages/packages-lock.json` and
+`ProjectSettings/ProjectSettings.asset` are still absent. The pinned project must be
+opened in Unity 6000.7.1f1 to resolve packages and generate those files; Editor
+compilation/import, EditMode/PlayMode execution, Android IL2CPP packaging and physical
+device QA remain unverified.
