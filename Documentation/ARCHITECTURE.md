@@ -5,8 +5,8 @@
 ## Runtime modules
 
 - **App:** `GameFlowController` is the single owner of scene transitions, pause and game phase.
-- **Settings:** `GameSettingsService` is the single versioned runtime/persistence owner. `GameSettings` is a compatibility facade; legacy PlayerPrefs data is migrated once. `FieldUI.Settings` exposes icon-led Audio, Graphics, Controls, Accessibility and Gameplay tabs with live sliders, state cards, immediate application and confirmed reset.
-- **Input:** `MobileInputService` unifies touch UI and desktop fallback input. `FieldPad` owns pointer IDs and release cleanup; touch actions can be held/released. The Chapter 01 runtime HUD is editable in-game: controls can be dragged, resized, reset and saved locally without leaving the safe area.
+- **Settings:** `GameSettingsService` is the single versioned runtime/persistence owner. `GameSettings` is a compatibility facade; legacy PlayerPrefs data is migrated once. `FieldUI.Settings` exposes icon-led Audio, Graphics, Controls, Interface, Accessibility and Gameplay tabs with live sliders, state cards, immediate application and confirmed reset. Schema 4 stores UI opacity, high contrast, touch feedback and subtitle presentation preferences.
+- **Input:** `MobileInputService` unifies touch UI and desktop fallback input. `FieldPad` owns pointer IDs and release cleanup; touch actions can be held/released. The Chapter 01 runtime HUD is editable in-game: controls can be dragged, resized, assigned individual opacity, reset and saved in three local profiles without leaving the safe area.
 - **Player:** `ThirdPersonExplorer` uses camera-relative CharacterController motion, acceleration/deceleration, air control, buffered jump, coyote time, variable jump height and ceiling-safe crouch clearance.
 - **Camera:** `OrbitCamera` handles orbit, aim sensitivity, obstruction and optional reduced-motion-aware shake.
 - **Combat:** `WeaponController` owns ammo, reload, shot cadence, muzzle/tracer/recoil binding, damage and one perception stimulus per shot.
@@ -14,7 +14,7 @@
 - **Story:** `CampaignContent` contains the authored 5-chapter/15-mission catalog, choices and 27 dialogue beats, including 3 new caption-only Chapter 01 character/foreshadowing beats. `CampaignDirector` owns idempotent progress and consequences.
 - **Chapter 01 world:** `LandingIsland` reads `Landing.json`, creates collision/navmesh sources, builds NavMesh asynchronously, and streams visual props by 24m sectors using bounded per-model pooling.
 - **Models/rendering:** `FieldModels` parses the repository's GLB-derived `.bytes` TextAssets and caches templates/meshes. The vertex-colour field shader provides explicit SRP-Batcher-compatible URP shadow-caster and depth-only passes. Existing `.meta` GUIDs remain authoritative.
-- **Audio/UI:** `FieldAudio` reacts to settings changes; `FieldUI` and `FieldPad` generate responsive UI at runtime. `MenuGlyph` draws the settings category icons as original vector geometry.
+- **Audio/UI:** `FieldAudio` reacts to settings changes and separates subtitle body text from speaker labels; `FieldUI` and `FieldPad` generate responsive UI at runtime. `MenuGlyph` draws the settings category icons as original vector geometry.
 - **Save:** `AdventureSaveSystem` stores versioned JSON with validation and backup recovery. Checkpoint and resume positions are distinct.
 
 ## Scene/content reality
