@@ -9,7 +9,7 @@
 - Removed the duplicate `GameSettingsData` declaration. `GameSettingsService` is now the sole versioned settings owner; `GameSettings` is a compatibility facade and migrates the original PlayerPrefs JSON.
 - Fixed the duplicate `WeaponDefinition.NoiseRadius` property while preserving the existing serialized `noiseRadius` values.
 - Repaired checkpoint destination selection and same-/cross-scene recovery through `GameFlowController`.
-- Added mobile press-and-hold jump, variable jump height, separate air acceleration/deceleration and safe jump release.
+- Added mobile press-and-hold jump, variable jump height, separate air acceleration/deceleration, safe jump release and non-allocating ceiling-clearance checks that prevent standing through low obstacles.
 - Added bounded enemy search points after lost contact and connected Story/Standard/Tactical difficulty to enemy perception, cadence, damage and health.
 - Bound player weapon muzzle, tracer and recoil pivot at equip time; removed duplicate gunshot stimuli. Camera shake and haptics honor user settings.
 - Replaced brittle target-array index checks in `QuietLanding` with stable objective IDs.

@@ -11,6 +11,7 @@ This record describes source-level implementation in the canonical root Unity pr
 - CharacterController movement remains camera-relative with grounded acceleration/deceleration and distinct air acceleration/deceleration.
 - Jump input has a buffer and coyote-time window.
 - Mobile jump is press-and-hold; releasing early increases gravity while ascending to create variable jump height.
+- Crouch uses a non-allocating standing-capsule clearance query, remains forced under low ceilings and recovers to standing when clearance returns.
 - Mobile and desktop jump-held state is reset safely on focus/pause/input suspension.
 - Orbit camera handles obstruction, aim sensitivity, invert-Y, optional camera shake and reduced-motion behavior.
 

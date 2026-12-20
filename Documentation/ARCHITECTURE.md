@@ -7,7 +7,7 @@
 - **App:** `GameFlowController` is the single owner of scene transitions, pause and game phase.
 - **Settings:** `GameSettingsService` is the single versioned runtime/persistence owner. `GameSettings` is a compatibility facade; legacy PlayerPrefs data is migrated once.
 - **Input:** `MobileInputService` unifies touch UI and desktop fallback input. `FieldPad` owns pointer IDs and release cleanup; touch actions can be held/released.
-- **Player:** `ThirdPersonExplorer` uses camera-relative CharacterController motion, acceleration/deceleration, air control, buffered jump, coyote time and variable jump height.
+- **Player:** `ThirdPersonExplorer` uses camera-relative CharacterController motion, acceleration/deceleration, air control, buffered jump, coyote time, variable jump height and ceiling-safe crouch clearance.
 - **Camera:** `OrbitCamera` handles orbit, aim sensitivity, obstruction and optional reduced-motion-aware shake.
 - **Combat:** `WeaponController` owns ammo, reload, shot cadence, muzzle/tracer/recoil binding, damage and one perception stimulus per shot.
 - **AI:** `EnemyCombatBrain` uses Patrol, Investigate, Search, Engage and Dead states, NavMesh guards, line-of-sight checks and bounded local search.
