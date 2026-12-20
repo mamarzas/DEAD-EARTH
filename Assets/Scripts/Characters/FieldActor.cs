@@ -61,7 +61,6 @@ namespace DeadEarth.Characters
             if(!embodiment) embodiment=gameObject.AddComponent<ActorEmbodiment>();
             embodiment.Bind(rig.transform,null,null,null,Health,modelName);
             Health.Damaged+=(_,__,damage)=>{
-                embodiment?.ApplyImpact(damage);
                 float duration = enemyHitZone ? enemyHitZone.LastHitRegion switch {
                     EnemyHitRegion.Head => .38f, EnemyHitRegion.Leg => .31f, EnemyHitRegion.Arm => .27f, _ => .22f
                 } : .22f;
