@@ -1,0 +1,123 @@
+name: Acquire curated CC0 enemy character assets
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/acquire-enemy-assets.yml"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout DEAD-EARTH
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download and verify curated CC0 models
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_REPO="https://github.com/Touhid-HZ/shooter-asset-library.git"
+          TMP="$(mktemp -d)"
+          DEST="Assets/ThirdParty/EnemyLibrary/Source"
+          git clone --depth 1 "$SOURCE_REPO" "$TMP/source"
+
+          python3 - "$TMP/source" "$DEST" <<'PY'
+          from pathlib import Path
+          import hashlib, json, shutil, sys
+
+          source = Path(sys.argv[1])
+          dest = Path(sys.argv[2])
+          selected = [
+              ("enemies/q-easy-enemies-frog.glb", "Infected amphibian / ambush"),
+              ("enemies/q-easy-enemies-rat.glb", "Swarm crawler"),
+              ("enemies/q-easy-enemies-snake-angry.glb", "Aggressive crawler"),
+              ("enemies/q-easy-enemies-snake.glb", "Crawler"),
+              ("enemies/q-easy-enemies-spider.glb", "Wall / ceiling ambusher"),
+              ("enemies/q-easy-enemies-wasp.glb", "Flying nuisance"),
+              ("enemies/q-monsters-bat.glb", "Flying infected"),
+              ("enemies/q-monsters-dragon.glb", "Heavy mutant silhouette"),
+              ("enemies/q-monsters-skeleton.glb", "Undead melee"),
+              ("enemies/q-monsters-slime.glb", "Mutated mass"),
+              ("enemies/q-toonshooter-b-alien.glb", "Special infected"),
+              ("enemies/q-toonshooter-b-demon.glb", "Heavy special"),
+              ("enemies/q-toonshooter-b-ninja.glb", "Fast special"),
+              ("enemies/q-toonshooter-b-orc.glb", "Brute"),
+              ("enemies/q-toonshooter-b-yeti.glb", "Heavy brute"),
+              ("enemies/q-toonshooter-s-pinkblob.glb", "Mutant variant"),
+              ("characters/q-toonshooter-character-enemy.glb", "Human hostile base"),
+              ("characters/q-toonshooter-character-hazmat.glb", "Hazmat hostile base"),
+              ("characters/q-toonshooter-character-soldier.glb", "Militia hostile base"),
+              ("characters/q-robot-robot.glb", "Armoured / experimental unit"),
+          ]
+
+          dest.mkdir(parents=True, exist_ok=True)
+          records = []
+          for relative, role in selected:
+              src = source / "assets" / relative
+              if not src.is_file():
+                  raise SystemExit(f"Missing upstream asset: {src}")
+              data = src.read_bytes()
+              if len(data) < 20 or data[:4] != b"glTF":
+                  raise SystemExit(f"Invalid GLB header: {relative}")
+              target = dest / Path(relative).name
+              target.write_bytes(data)
+              records.append({
+                  "file": target.name,
+                  "upstream_path": f"assets/{relative}",
+                  "role_hint": role,
+                  "bytes": len(data),
+                  "sha256": hashlib.sha256(data).hexdigest(),
+                  "format": "glb",
+                  "license": "CC0-1.0"
+              })
+
+          for name in ("LICENSE", "ATTRIBUTION.md"):
+              candidate = source / name
+              if candidate.is_file():
+                  shutil.copy2(candidate, dest / name)
+
+          manifest = {
+              "collection": "DEAD-EARTH curated enemy source library",
+              "upstream": "https://github.com/Touhid-HZ/shooter-asset-library",
+              "license": "CC0-1.0 (verify upstream notices before release)",
+              "asset_count": len(records),
+              "integration_status": "source-only; Unity import, rig, animation and visual QA pending",
+              "assets": records
+          }
+          (dest / "manifest.json").write_text(
+              json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8"
+          )
+          print(f"Verified and staged {len(records)} GLB source models.")
+          PY
+
+      - name: Create review branch and pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="import/cc0-enemy-library-${RUN_ID}"
+          git checkout -b "$BRANCH"
+          git add Assets/ThirdParty/EnemyLibrary/Source
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo "No new source assets to import."
+            exit 0
+          fi
+          git commit -m "Import curated CC0 enemy character source library"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Import curated CC0 enemy character source library" \
+            --body "Adds 20 curated GLB source models and their upstream license/attribution records under Assets/ThirdParty/EnemyLibrary/Source. This is a source-asset intake only: Unity import settings, humanoid rig mapping, animation retargeting, gameplay prefab wiring, mobile LOD/material optimization and visual QA remain separate required steps. No existing gameplay assets are overwritten."
