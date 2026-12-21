@@ -6,6 +6,7 @@ on:
       - "Assets/Scripts/Characters/ActorPhysiologyModel.cs"
       - "Assets/Scripts/Characters/ActorEmbodiment.cs"
       - "Assets/Scripts/Characters/ActorEnvironmentProbe.cs"
+      - "Assets/Scripts/Player/ThirdPersonExplorer.cs"
       - "Assets/Scripts/Combat/WeaponController.cs"
       - "Assets/Scripts/Combat/WeaponDefinition.cs"
       - "Assets/Scripts/Inventory/InventoryService.cs"
