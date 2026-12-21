@@ -90,6 +90,7 @@ namespace DeadEarth.Audio
         private int worldCursor, footCursor, twoDCursor;
         private AudioListener listener;
         private Transform listenerOcclusionRoot;
+        private float nextListenerRootRefresh;
 
         private AudioSource activeMusic, secondaryMusic;
         private AudioSource activeAmbience, secondaryAmbience;
@@ -136,6 +137,11 @@ namespace DeadEarth.Audio
             worldStates = CreateStates(worldPool);
             footstepStates = CreateStates(footstepPool);
             twoDStates = CreateStates(twoDPool);
+            foreach (AudioSource source in twoDPool)
+                if (source && !source.GetComponent<AudioLowPassFilter>())
+                    source.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = OpenCutoffHz;
+            for (int i = 0; i < twoDStates.Length; i++)
+                twoDStates[i].Filter = twoDPool[i] ? twoDPool[i].GetComponent<AudioLowPassFilter>() : null;
 
             LoadManifest();
             SyncSettings();
@@ -638,11 +644,16 @@ namespace DeadEarth.Audio
             {
                 listener = FindObjectOfType<AudioListener>();
                 listenerOcclusionRoot = null;
-                if (listener)
-                {
-                    GameObject player = GameObject.FindWithTag("Player");
-                    listenerOcclusionRoot = player ? player.transform : listener.transform.root;
-                }
+                nextListenerRootRefresh = 0f;
+            }
+
+            // The Director bootstraps before the player prefab is spawned. Refresh the
+            // hierarchy exclusion after spawn/respawn, without doing a tag lookup per frame.
+            if (listener && Time.unscaledTime >= nextListenerRootRefresh)
+            {
+                GameObject player = GameObject.FindWithTag("Player");
+                listenerOcclusionRoot = player ? player.transform : listener.transform.root;
+                nextListenerRootRefresh = Time.unscaledTime + 1f;
             }
         }
 
@@ -667,8 +678,10 @@ namespace DeadEarth.Audio
                 if (state.Is2D)
                 {
                     ProfileSettings(profile, out _, out _, out _, out _, out float tailSeconds);
-                    float tailGain = ClipTailGain(source, profile, tailSeconds, out _);
+                    float tailGain = ClipTailGain(source, profile, tailSeconds, out float tailCutoff);
                     source.volume = state.BaseVolume * Gain(state.Bus) * tailGain;
+                    if (state.Filter)
+                        state.Filter.cutoffFrequency = Mathf.Clamp(tailCutoff, 250f, OpenCutoffHz);
                     continue;
                 }
 
@@ -1007,10 +1020,12 @@ namespace DeadEarth.Audio
                 _ => string.Empty
             };
 
-            AudioBusId bus = id.StartsWith("w_") ? AudioBusId.WEAPONS :
+            AudioBusId bus = name == "Reload" ? AudioBusId.PLAYER_FOLEY :
+                id.StartsWith("w_") ? AudioBusId.WEAPONS :
                 id.StartsWith("imp_") ? AudioBusId.IMPACTS :
                 id.StartsWith("int_") ? AudioBusId.INTERACTION : AudioBusId.UI;
-            AudioSoundProfile profile = bus == AudioBusId.WEAPONS ? AudioSoundProfile.Weapon :
+            AudioSoundProfile profile = name == "Reload" ? AudioSoundProfile.Interaction :
+                bus == AudioBusId.WEAPONS ? AudioSoundProfile.Weapon :
                 bus == AudioBusId.IMPACTS ? AudioSoundProfile.Impact :
                 AudioSoundProfile.Interaction;
             float authoredRange = name switch
