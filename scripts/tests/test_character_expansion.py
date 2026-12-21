@@ -18,6 +18,9 @@ class CharacterExpansionAuditTests(unittest.TestCase):
 
     def test_committed_roster_has_thirty_two_complete_designs(self):
         self.assertEqual([], validate_catalog(self.catalog))
+        for entry in self.catalog["entries"]:
+            for field in ("backstory", "motivation", "secret", "characterArc", "voiceProfile", "combatBehavior"):
+                self.assertTrue(entry.get(field), f"{entry.get(chr(105)+chr(100))} missing {field}")
 
     def test_duplicate_ids_and_prefab_paths_are_rejected(self):
         broken = json.loads(json.dumps(self.catalog))
