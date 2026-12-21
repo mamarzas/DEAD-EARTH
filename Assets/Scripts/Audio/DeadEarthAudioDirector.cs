@@ -57,6 +57,7 @@ namespace DeadEarth.Audio
         private int worldCursor, footCursor;
         private AudioSource activeMusic, secondaryMusic;
         private AudioSource activeAmbience, secondaryAmbience;
+        private AudioBusId activeAmbienceBus = AudioBusId.WEATHER;
         private Coroutine musicFade, ambienceFade;
         private float musicBusGain = 0.8f;
 
@@ -191,6 +192,8 @@ namespace DeadEarth.Audio
             busGains[index] = Mathf.Clamp01(value);
             if (bus == AudioBusId.MUSIC && activeMusic && musicFade == null)
                 activeMusic.volume = busGains[index];
+            if (bus == activeAmbienceBus && activeAmbience && ambienceFade == null)
+                activeAmbience.volume = busGains[index];
         }
 
         private float Gain(AudioBusId bus) => busGains[Mathf.Clamp((int)bus, 0, busGains.Length - 1)];
@@ -467,6 +470,7 @@ namespace DeadEarth.Audio
             if (outgoing) outgoing.Stop();
             incoming.volume = Gain(bus);
             activeAmbience = incoming;
+            activeAmbienceBus = bus;
             ambienceFade = null;
         }
 
