@@ -7,8 +7,8 @@ namespace DeadEarth.World
 {
     /// <summary>
     /// Plays the Chapter 01 ambience beds once at authored world-time windows.
-    /// Each bed is faded to silence one second before its encoded end, preventing
-    /// the source file's final sample from ever becoming an audible hard cut.
+    /// The shared non-dialogue DSP applies an eased fade to a faint residual gain
+    /// through the natural clip end, without cutting the final encoded second early.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(AudioSource))]
@@ -182,6 +182,11 @@ namespace DeadEarth.World
             {
                 source.Stop();
                 source.volume = 0f;
+            }
+            if (routedSource)
+            {
+                routedSource.Stop();
+                routedSource = null;
             }
         }
     }
