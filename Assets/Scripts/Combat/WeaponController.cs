@@ -250,6 +250,8 @@ namespace DeadEarth.Combat
             currentSpreadBloom = Mathf.Min(weapon.MaximumSpreadBloom,
                 currentSpreadBloom + weapon.SpreadBloomPerShot);
             PerceptionNoiseBus.Emit(muzzle ? muzzle.position : transform.position, weapon.AudibleNoiseRadius, transform);
+            CombatNoiseBus.Emit(muzzle ? muzzle.position : transform.position,
+                weapon.AudibleNoiseRadius, gameObject);
             Fired?.Invoke();
             PublishAmmo();
         }
