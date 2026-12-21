@@ -101,9 +101,9 @@ namespace DeadEarth.EditorTools
                 if (root == null)
                 {
                     localErrors.Add("Prefab contents could not be loaded.");
-                    return;
                 }
-
+                else
+                {
                 Vector3 scale = root.transform.lossyScale;
                 if (scale.x <= 0.0001f || scale.y <= 0.0001f || scale.z <= 0.0001f)
                     localErrors.Add("Root transform has a zero or negative scale.");
@@ -250,6 +250,7 @@ namespace DeadEarth.EditorTools
                 }
                 else if (renderers.Length > 0)
                     localErrors.Add("No valid skinned-renderer bounds could be measured.");
+                }
             }
             catch (Exception exception)
             {
