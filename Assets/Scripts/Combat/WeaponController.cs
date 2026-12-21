@@ -258,7 +258,7 @@ namespace DeadEarth.Combat
             if (muzzleFlash) muzzleFlash.Play();
             LastShotAudioHandled = RouteAudioSource(
                 shotAudio, AudioBusId.WEAPONS, AudioSoundProfile.Weapon,
-                Mathf.Max(60f, weapon.AudibleNoiseRadius));
+                weapon && weapon.Id.ToLowerInvariant().Contains("k9") ? 200f : 300f);
             if (!LastShotAudioHandled && shotAudio)
             {
                 shotAudio.Play();
