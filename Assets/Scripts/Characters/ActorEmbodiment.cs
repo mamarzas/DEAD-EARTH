@@ -632,13 +632,14 @@ namespace DeadEarth.Characters
             float accelerationPitch = Mathf.Clamp(localAcceleration.z / 16f, -1f, 1f);
             float lean = forward * accelerationLean + accelerationPitch * accelerationLean * 0.45f;
             float sway = secondaryMotion * (Mathf.Clamp(localAcceleration.x / 16f, -1f, 1f) * 3.5f);
+            ActorPhysiologySnapshot bodyState = physiology.Snapshot;
 
             float pelvisPitch = -lean * 0.32f + crouch * crouchBend * 0.28f +
                 inspectWeight * 4f + reflectWeight * 5f +
                 narrativeTension * 0.7f - narrativeConfidence * 0.25f +
                 landingPulse * 5f + recoil * pitchRecoil * 5f;
             float pelvisRoll = -side * 2.5f - sway +
-                (1f - physiology.Snapshot.Balance) * 2.2f *
+                (1f - bodyState.Balance) * 2.2f *
                 Mathf.Sin(gaitPhase * 0.5f + idlePhase);
             Apply(ActorBone.Pelvis,
                 new Vector3(pelvisPitch, Mathf.Sin(gaitPhase * 0.5f) * speed01 * 1.8f,
@@ -671,7 +672,6 @@ namespace DeadEarth.Characters
             float reflect = reflectWeight;
             float armSwing = legSwing * (armCounterSwing / 24f) * speed01;
             float idleStillness = Mathf.Clamp01(1f - speed01 * 1.6f);
-            ActorPhysiologySnapshot bodyState = physiology.Snapshot;
             float breathingRadiansPerSecond = bodyState.BreathingRatePerMinute *
                 (Mathf.PI * 2f / 60f);
             float idleBreath = Mathf.Sin(Time.time * breathingRadiansPerSecond + idlePhase) *
