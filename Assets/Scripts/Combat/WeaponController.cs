@@ -40,6 +40,7 @@ namespace DeadEarth.Combat
         private Quaternion recoilBaseRotation;
         private Vector2 recoilOffset;
         private Vector2 recoilVelocity;
+        private ActorEmbodiment ownerEmbodiment;
 
         public int MagazineAmmo => magazineAmmo;
         public int ReserveAmmo => reserveAmmo;
@@ -57,6 +58,7 @@ namespace DeadEarth.Combat
         {
             reserveAmmo = Mathf.Clamp(reserveAmmo, 0, 9999);
             if (!aimCamera) aimCamera = Camera.main;
+            ownerEmbodiment = GetComponent<ActorEmbodiment>();
             if (!ownerRoot) ownerRoot = transform.root;
             if (weapon) magazineAmmo = weapon.MagazineSize;
             if (recoilPivot) recoilBaseRotation = recoilPivot.localRotation;
@@ -181,7 +183,11 @@ namespace DeadEarth.Combat
             reloading = true;
             ReloadStarted?.Invoke();
             if (reloadAudio) reloadAudio.Play();
-            yield return new WaitForSeconds(weapon.ReloadSeconds);
+            ActorPhysiologySnapshot bodyState = ownerEmbodiment
+                ? ownerEmbodiment.Physiology : default;
+            float reloadPenalty = bodyState.RightArmInjury * 0.55f +
+                bodyState.LeftArmInjury * 0.28f + bodyState.MuscleFatigue * 0.14f;
+            yield return new WaitForSeconds(weapon.ReloadSeconds * (1f + reloadPenalty));
 
             if (!weapon) { reloading = false; reloadRoutine = null; yield break; }
             int loaded = Mathf.Min(weapon.MagazineSize - magazineAmmo, reserveAmmo);
@@ -200,7 +206,13 @@ namespace DeadEarth.Combat
 
             nextShotTime = Time.time + weapon.SecondsPerShot;
             magazineAmmo--;
-            float spread = (IsAiming ? weapon.AimSpread : weapon.HipSpread) + currentSpreadBloom;
+            ActorPhysiologySnapshot bodyState = ownerEmbodiment
+                ? ownerEmbodiment.Physiology : default;
+            float injurySpread = bodyState.RightArmInjury * 2.4f +
+                bodyState.LeftArmInjury * 0.75f + bodyState.MuscleFatigue * 0.55f +
+                bodyState.Stress * 0.22f;
+            float spread = (IsAiming ? weapon.AimSpread : weapon.HipSpread) +
+                currentSpreadBloom + injurySpread;
             Vector3 origin = aimCamera.transform.position;
             Quaternion spreadRotation = Quaternion.Euler(UnityEngine.Random.Range(-spread, spread),
                 UnityEngine.Random.Range(-spread, spread), 0f);
@@ -264,8 +276,14 @@ namespace DeadEarth.Combat
         private void ApplyRecoil()
         {
             if (!recoilPivot) return;
-            float pitch = weapon.Recoil * 0.35f * UnityEngine.Random.Range(0.82f, 1.18f);
-            float yaw = weapon.Recoil * 0.25f * UnityEngine.Random.Range(-0.32f, 0.32f);
+            ActorPhysiologySnapshot bodyState = ownerEmbodiment
+                ? ownerEmbodiment.Physiology : default;
+            float recoilPenalty = 1f + bodyState.RightArmInjury * 0.42f +
+                bodyState.LeftArmInjury * 0.16f + bodyState.MuscleFatigue * 0.18f;
+            float pitch = weapon.Recoil * 0.35f * recoilPenalty *
+                UnityEngine.Random.Range(0.82f, 1.18f);
+            float yaw = weapon.Recoil * 0.25f * recoilPenalty *
+                UnityEngine.Random.Range(-0.32f, 0.32f);
             recoilOffset.x = Mathf.Clamp(recoilOffset.x - pitch, -weapon.MaximumRecoil, weapon.MaximumRecoil);
             recoilOffset.y = Mathf.Clamp(recoilOffset.y + yaw, -weapon.MaximumRecoil, weapon.MaximumRecoil);
         }
