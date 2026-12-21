@@ -1011,7 +1011,7 @@ namespace DeadEarth.Audio
             if (activeMusic.clip == next && activeMusic.isPlaying) return;
 
             AudioSource incoming = activeMusic == primary ? secondaryMusic : primary;
-            EnsureLowPass(outgoing: activeMusic);
+            EnsureLowPass(activeMusic);
             EnsureLowPass(incoming);
             if (musicFade != null) StopCoroutine(musicFade);
             musicFade = StartCoroutine(
