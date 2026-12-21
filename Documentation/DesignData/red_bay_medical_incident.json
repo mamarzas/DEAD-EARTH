@@ -1,0 +1,617 @@
+{
+  "schemaVersion": 1,
+  "incidentId": "incident.redbay.medical-transfer",
+  "regionId": "region.redbay.medical-facility",
+  "rulesetRevision": "cwm.redbay.vertical-slice.1",
+  "designTruth": "Author-only: staff attempted to move a subset of patients toward a protected service level after power instability. A later intruder disturbed the route. The evidence intentionally cannot establish whether the transfer reached the lower level.",
+  "eventGraph": [
+    {
+      "eventId": "evt.facility.power-instability",
+      "tick": 10,
+      "sequence": 1,
+      "eventType": "infrastructure.power_instability",
+      "sourceId": "node.redbay.substation",
+      "targetIds": [
+        "node.redbay.medical-facility"
+      ],
+      "parentEventIds": [],
+      "persistence": "campaign",
+      "payload": {
+        "severity": "high"
+      }
+    },
+    {
+      "eventId": "evt.staff.transfer-attempt",
+      "tick": 14,
+      "sequence": 1,
+      "eventType": "human.patient_transfer_attempt",
+      "sourceId": "actor.clinic.staff_unknown",
+      "targetIds": [
+        "object.patient_trolley",
+        "door.service-west"
+      ],
+      "parentEventIds": [
+        "evt.facility.power-instability"
+      ],
+      "persistence": "campaign",
+      "payload": {
+        "destination": "level.lower-service"
+      }
+    },
+    {
+      "eventId": "evt.route.obstructed",
+      "tick": 16,
+      "sequence": 1,
+      "eventType": "object.route_obstructed",
+      "sourceId": "actor.unknown",
+      "targetIds": [
+        "door.service-west"
+      ],
+      "parentEventIds": [
+        "evt.staff.transfer-attempt"
+      ],
+      "persistence": "campaign",
+      "payload": {
+        "mechanism": "jammed_latch_or_impact",
+        "causeUnresolved": true
+      }
+    },
+    {
+      "eventId": "evt.intruder.scene-disturbance",
+      "tick": 31,
+      "sequence": 1,
+      "eventType": "human.scene_disturbance",
+      "sourceId": null,
+      "targetIds": [
+        "object.transfer-sheet",
+        "surface.dust-west"
+      ],
+      "parentEventIds": [],
+      "persistence": "campaign",
+      "payload": {
+        "identityUnknown": true
+      }
+    },
+    {
+      "eventId": "evt.ajax.echo-discovery",
+      "tick": 100,
+      "sequence": 1,
+      "eventType": "player.evidence_discovered",
+      "sourceId": "actor.ajax",
+      "targetIds": [
+        "trace.echo-nurse-station"
+      ],
+      "parentEventIds": [],
+      "persistence": "campaign",
+      "payload": {
+        "interactionDepth": "examined"
+      }
+    },
+    {
+      "eventId": "evt.ajax.local-fire",
+      "tick": 140,
+      "sequence": 1,
+      "eventType": "player.ignition",
+      "sourceId": "actor.ajax",
+      "targetIds": [
+        "object.storage-fuel-residue"
+      ],
+      "parentEventIds": [],
+      "persistence": "campaign",
+      "payload": {
+        "cause": "player-action",
+        "spreadClass": "small-local"
+      }
+    },
+    {
+      "eventId": "evt.fire.smoke-change",
+      "tick": 141,
+      "sequence": 1,
+      "eventType": "environment.smoke_plume_changed",
+      "sourceId": "process.local-fire",
+      "targetIds": [
+        "region.redbay.medical-facility"
+      ],
+      "parentEventIds": [
+        "evt.ajax.local-fire"
+      ],
+      "persistence": "session",
+      "payload": {
+        "visibilityBand": "reduced",
+        "odorBand": "high"
+      }
+    }
+  ],
+  "traces": [
+    {
+      "traceId": "trace.trolley-displaced",
+      "traceClass": "object_displacement",
+      "creationEventIds": [
+        "evt.staff.transfer-attempt"
+      ],
+      "location": [
+        12.4,
+        0.2,
+        8.1
+      ],
+      "materialProfile": "material.rubber-metal",
+      "discoverability": [
+        "visual",
+        "tactile"
+      ],
+      "criticality": "optional",
+      "initialIntegrity": 0.92,
+      "notes": "Trolley points toward the service corridor; direction is suggestive, not proof of destination."
+    },
+    {
+      "traceId": "trace.service-door-damage",
+      "traceClass": "mechanical_damage",
+      "creationEventIds": [
+        "evt.route.obstructed"
+      ],
+      "location": [
+        14.1,
+        0,
+        8.8
+      ],
+      "materialProfile": "material.painted-steel",
+      "discoverability": [
+        "visual",
+        "tactile"
+      ],
+      "criticality": "optional",
+      "initialIntegrity": 0.88,
+      "notes": "Damage pattern does not uniquely distinguish forced entry from failed hardware."
+    },
+    {
+      "traceId": "trace.dust-footprints-west",
+      "traceClass": "surface_impression",
+      "creationEventIds": [
+        "evt.staff.transfer-attempt",
+        "evt.intruder.scene-disturbance"
+      ],
+      "location": [
+        9.3,
+        0,
+        6.2
+      ],
+      "materialProfile": "material.dry-dust",
+      "discoverability": [
+        "visual"
+      ],
+      "criticality": "optional",
+      "initialIntegrity": 0.8,
+      "notes": "Mixed direction and age; overlapping impressions are correlated evidence."
+    },
+    {
+      "traceId": "trace.transfer-sheet",
+      "traceClass": "document",
+      "creationEventIds": [
+        "evt.staff.transfer-attempt",
+        "evt.intruder.scene-disturbance"
+      ],
+      "location": [
+        5.5,
+        0.8,
+        2.1
+      ],
+      "materialProfile": "material.paper",
+      "discoverability": [
+        "visual",
+        "tactile",
+        "document"
+      ],
+      "criticality": "optional",
+      "initialIntegrity": 0.68,
+      "notes": "Water damage obscures one destination field."
+    },
+    {
+      "traceId": "trace.echo-nurse-station",
+      "traceClass": "audio_memory",
+      "creationEventIds": [
+        "evt.staff.transfer-attempt"
+      ],
+      "location": [
+        3.2,
+        1.1,
+        1.5
+      ],
+      "materialProfile": "material.digital-audio",
+      "discoverability": [
+        "acoustic"
+      ],
+      "criticality": "optional",
+      "initialIntegrity": 1,
+      "notes": "Authored fragment is partial and subjective context is not guaranteed."
+    },
+    {
+      "traceId": "trace.lower-level-barricade",
+      "traceClass": "structural_modification",
+      "creationEventIds": [
+        "evt.staff.transfer-attempt"
+      ],
+      "location": [
+        14.8,
+        -2.8,
+        10.2
+      ],
+      "materialProfile": "material.wood-metal",
+      "discoverability": [
+        "visual",
+        "tactile"
+      ],
+      "criticality": "optional",
+      "initialIntegrity": 0.9,
+      "notes": "Barricade may predate the transfer attempt; chronology is uncertain."
+    },
+    {
+      "traceId": "trace.ajax-fire-residue",
+      "traceClass": "thermal_residue",
+      "creationEventIds": [
+        "evt.ajax.local-fire",
+        "evt.fire.smoke-change"
+      ],
+      "location": [
+        18.1,
+        0,
+        4.7
+      ],
+      "materialProfile": "material.soot-residue",
+      "discoverability": [
+        "visual",
+        "olfactory",
+        "tactile"
+      ],
+      "criticality": "ambient",
+      "initialIntegrity": 1,
+      "notes": "New player-caused trace; must not be conflated with historical incident evidence."
+    }
+  ],
+  "observationDefinitions": [
+    {
+      "observationId": "obs.trolley-direction",
+      "traceId": "trace.trolley-displaced",
+      "interactionDepth": "examined",
+      "channels": [
+        "visual",
+        "tactile"
+      ],
+      "factKey": "observation.trolley.orientation",
+      "quality": 0.9
+    },
+    {
+      "observationId": "obs.door-damage",
+      "traceId": "trace.service-door-damage",
+      "interactionDepth": "examined",
+      "channels": [
+        "visual",
+        "tactile"
+      ],
+      "factKey": "observation.door.damage-pattern",
+      "quality": 0.8
+    },
+    {
+      "observationId": "obs.dust-overlap",
+      "traceId": "trace.dust-footprints-west",
+      "interactionDepth": "reconstructed",
+      "channels": [
+        "visual"
+      ],
+      "factKey": "observation.dust.overlapping-impressions",
+      "quality": 0.55
+    },
+    {
+      "observationId": "obs.transfer-sheet",
+      "traceId": "trace.transfer-sheet",
+      "interactionDepth": "examined",
+      "channels": [
+        "visual",
+        "document"
+      ],
+      "factKey": "observation.document.destination-partial",
+      "quality": 0.62
+    },
+    {
+      "observationId": "obs.echo-fragment",
+      "traceId": "trace.echo-nurse-station",
+      "interactionDepth": "reconstructed",
+      "channels": [
+        "acoustic"
+      ],
+      "factKey": "observation.audio.partial-transfer-reference",
+      "quality": 0.7
+    },
+    {
+      "observationId": "obs.lower-barricade",
+      "traceId": "trace.lower-level-barricade",
+      "interactionDepth": "examined",
+      "channels": [
+        "visual",
+        "tactile"
+      ],
+      "factKey": "observation.barricade.chronology-unknown",
+      "quality": 0.5
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesisId": "hypothesis.staff-organized-transfer",
+      "claimKey": "claim.staff-organized-transfer",
+      "priorOdds": 1,
+      "evidenceFamilies": [
+        {
+          "familyId": "family.object-movement",
+          "likelihoodRatios": {
+            "obs.trolley-direction": 2.2
+          },
+          "contributionCap": 1.1
+        },
+        {
+          "familyId": "family.document-audio",
+          "likelihoodRatios": {
+            "obs.transfer-sheet": 2.8,
+            "obs.echo-fragment": 1.8
+          },
+          "contributionCap": 1.4
+        },
+        {
+          "familyId": "family.route-condition",
+          "likelihoodRatios": {
+            "obs.door-damage": 0.9,
+            "obs.lower-barricade": 1.1
+          },
+          "contributionCap": 0.5
+        }
+      ]
+    },
+    {
+      "hypothesisId": "hypothesis.uncoordinated-escape",
+      "claimKey": "claim.patient-escape-uncoordinated",
+      "priorOdds": 0.8,
+      "evidenceFamilies": [
+        {
+          "familyId": "family.object-movement",
+          "likelihoodRatios": {
+            "obs.trolley-direction": 1.4
+          },
+          "contributionCap": 0.8
+        },
+        {
+          "familyId": "family.document-audio",
+          "likelihoodRatios": {
+            "obs.transfer-sheet": 0.8,
+            "obs.echo-fragment": 0.7
+          },
+          "contributionCap": 1
+        },
+        {
+          "familyId": "family.route-condition",
+          "likelihoodRatios": {
+            "obs.door-damage": 1.4,
+            "obs.dust-overlap": 1.3
+          },
+          "contributionCap": 0.7
+        }
+      ]
+    },
+    {
+      "hypothesisId": "hypothesis.later-intruder",
+      "claimKey": "claim.later-intruder-altered-scene",
+      "priorOdds": 0.6,
+      "evidenceFamilies": [
+        {
+          "familyId": "family.object-movement",
+          "likelihoodRatios": {
+            "obs.trolley-direction": 0.8
+          },
+          "contributionCap": 0.5
+        },
+        {
+          "familyId": "family.document-audio",
+          "likelihoodRatios": {
+            "obs.transfer-sheet": 1.3
+          },
+          "contributionCap": 0.5
+        },
+        {
+          "familyId": "family.route-condition",
+          "likelihoodRatios": {
+            "obs.door-damage": 1.8,
+            "obs.dust-overlap": 2.4
+          },
+          "contributionCap": 1.1
+        }
+      ]
+    }
+  ],
+  "actorMemoryCases": [
+    {
+      "observerId": "actor.blacktide.clinic-west",
+      "stimulusEventId": "evt.ajax.local-fire",
+      "sensorChannel": "auditory",
+      "initialConfidence": 0.72,
+      "decayLambda": 0.12,
+      "uncertaintyRadius": 7.5,
+      "maxRelayHops": 1
+    },
+    {
+      "observerId": "actor.blacktide.clinic-lower",
+      "stimulusEventId": "evt.fire.smoke-change",
+      "sensorChannel": "olfactory",
+      "initialConfidence": 0.48,
+      "decayLambda": 0.2,
+      "uncertaintyRadius": 11,
+      "maxRelayHops": 1
+    }
+  ],
+  "environmentProfiles": [
+    {
+      "profileId": "material.dry-dust",
+      "susceptibility": {
+        "rain": 0.9,
+        "flowing_water": 1,
+        "wind": 0.35,
+        "heat": 0.05,
+        "uv": 0.1,
+        "foot_traffic": 0.85,
+        "scavenger": 0.2,
+        "human_interference": 0.9
+      },
+      "exposureChannels": [
+        "rain",
+        "flowing_water",
+        "wind",
+        "foot_traffic",
+        "human_interference"
+      ]
+    },
+    {
+      "profileId": "material.paper",
+      "susceptibility": {
+        "rain": 1,
+        "flowing_water": 1,
+        "wind": 0.15,
+        "heat": 0.7,
+        "uv": 0.55,
+        "foot_traffic": 0.2,
+        "scavenger": 0.3,
+        "human_interference": 0.8
+      },
+      "exposureChannels": [
+        "rain",
+        "flowing_water",
+        "heat",
+        "uv",
+        "human_interference"
+      ]
+    },
+    {
+      "profileId": "material.painted-steel",
+      "susceptibility": {
+        "rain": 0.03,
+        "flowing_water": 0.08,
+        "wind": 0.01,
+        "heat": 0.04,
+        "uv": 0.01,
+        "foot_traffic": 0.02,
+        "scavenger": 0.01,
+        "human_interference": 0.5
+      },
+      "exposureChannels": [
+        "flowing_water",
+        "heat",
+        "human_interference"
+      ]
+    },
+    {
+      "profileId": "material.digital-audio",
+      "susceptibility": {
+        "rain": 0,
+        "flowing_water": 0,
+        "wind": 0,
+        "heat": 0.05,
+        "uv": 0,
+        "foot_traffic": 0,
+        "human_interference": 0.2
+      },
+      "exposureChannels": [
+        "heat",
+        "human_interference"
+      ]
+    },
+    {
+      "profileId": "material.rubber-metal",
+      "susceptibility": {
+        "rain": 0.04,
+        "flowing_water": 0.08,
+        "wind": 0.01,
+        "heat": 0.08,
+        "uv": 0.02,
+        "foot_traffic": 0.03,
+        "scavenger": 0.02,
+        "human_interference": 0.35
+      },
+      "exposureChannels": [
+        "heat",
+        "human_interference"
+      ]
+    },
+    {
+      "profileId": "material.wood-metal",
+      "susceptibility": {
+        "rain": 0.18,
+        "flowing_water": 0.3,
+        "wind": 0.05,
+        "heat": 0.45,
+        "uv": 0.12,
+        "foot_traffic": 0.08,
+        "scavenger": 0.1,
+        "human_interference": 0.55
+      },
+      "exposureChannels": [
+        "rain",
+        "flowing_water",
+        "heat",
+        "human_interference"
+      ]
+    },
+    {
+      "profileId": "material.soot-residue",
+      "susceptibility": {
+        "rain": 0.75,
+        "flowing_water": 0.95,
+        "wind": 0.5,
+        "heat": 0.05,
+        "uv": 0.08,
+        "foot_traffic": 0.65,
+        "scavenger": 0.25,
+        "human_interference": 0.5
+      },
+      "exposureChannels": [
+        "rain",
+        "flowing_water",
+        "wind",
+        "foot_traffic",
+        "human_interference"
+      ]
+    }
+  ],
+  "acceptanceCases": [
+    {
+      "caseId": "case.idempotent-fire",
+      "given": "Ajax triggers the same ignition producer twice with the same idempotency key",
+      "when": "the event ledger commits both requests",
+      "then": "one fire event and one set of derived consequences exist"
+    },
+    {
+      "caseId": "case.no-enemy-omniscience",
+      "given": "a Blacktide did not perceive the historical transfer attempt",
+      "when": "it enters the facility",
+      "then": "its memory contains no transfer facts from that hidden event"
+    },
+    {
+      "caseId": "case.correlated-dust-clues",
+      "given": "two footprint details originate from the same overlapping impression field",
+      "when": "the hypothesis engine evaluates them",
+      "then": "they contribute one capped evidence-family update, not two independent confirmations"
+    },
+    {
+      "caseId": "case.rain-degrades-materials",
+      "given": "outdoor dust and protected indoor steel traces exist",
+      "when": "a rain exposure interval is applied",
+      "then": "dust integrity decreases materially more than steel damage integrity"
+    },
+    {
+      "caseId": "case.old-save-migration",
+      "given": "a valid schema-v3 campaign save has no worldMemory payload",
+      "when": "it is loaded by a future compatible version",
+      "then": "campaign state remains intact and world memory initializes empty"
+    },
+    {
+      "caseId": "case.hypothesis-not-truth",
+      "given": "the player pins the later-intruder hypothesis",
+      "when": "the investigation is saved",
+      "then": "the world event graph and authored incident truth remain unchanged"
+    }
+  ]
+}

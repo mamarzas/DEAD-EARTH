@@ -1,0 +1,433 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dead-earth.example/schemas/causal-world-memory-incident.schema.json",
+  "title": "DEAD-EARTH Causal World Memory Incident",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "incidentId",
+    "regionId",
+    "rulesetRevision",
+    "eventGraph",
+    "traces",
+    "observationDefinitions",
+    "hypotheses",
+    "acceptanceCases"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "incidentId": {
+      "$ref": "#/$defs/id"
+    },
+    "regionId": {
+      "$ref": "#/$defs/id"
+    },
+    "rulesetRevision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "designTruth": {
+      "type": "string",
+      "description": "Author-only context. Must never be exposed as a player observation."
+    },
+    "eventGraph": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "traces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/trace"
+      }
+    },
+    "observationDefinitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/observation"
+      }
+    },
+    "hypotheses": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "$ref": "#/$defs/hypothesis"
+      }
+    },
+    "actorMemoryCases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/actorMemory"
+      }
+    },
+    "environmentProfiles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/environmentProfile"
+      }
+    },
+    "acceptanceCases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/acceptance"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$"
+    },
+    "vector3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "tick",
+        "sequence",
+        "eventType",
+        "sourceId",
+        "targetIds",
+        "parentEventIds",
+        "persistence"
+      ],
+      "properties": {
+        "eventId": {
+          "$ref": "#/$defs/id"
+        },
+        "tick": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "eventType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targetIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "parentEventIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "position": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/vector3"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "persistence": {
+          "enum": [
+            "transient",
+            "session",
+            "campaign"
+          ]
+        },
+        "payload": {
+          "type": "object"
+        }
+      }
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "traceId",
+        "traceClass",
+        "creationEventIds",
+        "location",
+        "materialProfile",
+        "discoverability",
+        "criticality"
+      ],
+      "properties": {
+        "traceId": {
+          "$ref": "#/$defs/id"
+        },
+        "traceClass": {
+          "type": "string"
+        },
+        "creationEventIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "location": {
+          "$ref": "#/$defs/vector3"
+        },
+        "materialProfile": {
+          "$ref": "#/$defs/id"
+        },
+        "discoverability": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "visual",
+              "acoustic",
+              "olfactory",
+              "tactile",
+              "document"
+            ]
+          }
+        },
+        "criticality": {
+          "enum": [
+            "mission",
+            "optional",
+            "ambient"
+          ]
+        },
+        "initialIntegrity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observationId",
+        "traceId",
+        "interactionDepth",
+        "channels",
+        "factKey"
+      ],
+      "properties": {
+        "observationId": {
+          "$ref": "#/$defs/id"
+        },
+        "traceId": {
+          "$ref": "#/$defs/id"
+        },
+        "interactionDepth": {
+          "enum": [
+            "noticed",
+            "examined",
+            "reconstructed"
+          ]
+        },
+        "channels": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "visual",
+              "acoustic",
+              "olfactory",
+              "tactile",
+              "document"
+            ]
+          }
+        },
+        "factKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quality": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "hypothesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hypothesisId",
+        "claimKey",
+        "priorOdds",
+        "evidenceFamilies"
+      ],
+      "properties": {
+        "hypothesisId": {
+          "$ref": "#/$defs/id"
+        },
+        "claimKey": {
+          "type": "string"
+        },
+        "priorOdds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "evidenceFamilies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "familyId",
+              "likelihoodRatios"
+            ],
+            "properties": {
+              "familyId": {
+                "$ref": "#/$defs/id"
+              },
+              "likelihoodRatios": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "contributionCap": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "actorMemory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observerId",
+        "stimulusEventId",
+        "sensorChannel",
+        "initialConfidence",
+        "decayLambda",
+        "maxRelayHops"
+      ],
+      "properties": {
+        "observerId": {
+          "$ref": "#/$defs/id"
+        },
+        "stimulusEventId": {
+          "$ref": "#/$defs/id"
+        },
+        "sensorChannel": {
+          "enum": [
+            "visual",
+            "auditory",
+            "olfactory",
+            "tactile",
+            "squad_report"
+          ]
+        },
+        "initialConfidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "decayLambda": {
+          "type": "number",
+          "minimum": 0
+        },
+        "uncertaintyRadius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxRelayHops": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      }
+    },
+    "environmentProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profileId",
+        "susceptibility"
+      ],
+      "properties": {
+        "profileId": {
+          "$ref": "#/$defs/id"
+        },
+        "susceptibility": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "exposureChannels": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "rain",
+              "flowing_water",
+              "wind",
+              "heat",
+              "uv",
+              "foot_traffic",
+              "scavenger",
+              "human_interference"
+            ]
+          }
+        }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseId",
+        "given",
+        "when",
+        "then"
+      ],
+      "properties": {
+        "caseId": {
+          "$ref": "#/$defs/id"
+        },
+        "given": {
+          "type": "string"
+        },
+        "when": {
+          "type": "string"
+        },
+        "then": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
