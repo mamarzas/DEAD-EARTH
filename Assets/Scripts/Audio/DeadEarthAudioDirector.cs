@@ -470,6 +470,25 @@ namespace DeadEarth.Audio
             ambienceFade = null;
         }
 
+        public bool PlayLegacySfx3D(string name, Vector3 position, float maxDistance = 48f)
+        {
+            string id = name switch
+            {
+                "Rifle" => "w_r_single",
+                "Pistol" => "w_p_fire",
+                "Reload" => "w_r_rel",
+                "Impact" => "imp_conc",
+                "Hurt" => "imp_armor",
+                "Hostile" => "w_enemy_shot",
+                "Equip" => "int_wep_pick",
+                _ => string.Empty
+            };
+            if (string.IsNullOrEmpty(id)) return false;
+            AudioBusId bus = id.StartsWith("w_") ? AudioBusId.WEAPONS :
+                id.StartsWith("imp_") ? AudioBusId.IMPACTS : AudioBusId.INTERACTION;
+            return PlayManifest3D(id, position, bus, 1f, 2f, maxDistance);
+        }
+
         public void PlayLegacySfx(string name, AudioSource fallback)
         {
             string id = name switch
