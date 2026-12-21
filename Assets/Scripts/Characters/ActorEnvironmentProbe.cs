@@ -33,6 +33,16 @@ namespace DeadEarth.Characters
 
         public float CarriedLoadKg => carriedLoadKg;
 
+        private void OnEnable()
+        {
+            CombatNoiseBus.NoiseEmitted += OnCombatNoiseHeard;
+        }
+
+        private void OnDisable()
+        {
+            CombatNoiseBus.NoiseEmitted -= OnCombatNoiseHeard;
+        }
+
         public void Bind(ActorEmbodiment target)
         {
             embodiment = target;
@@ -87,6 +97,23 @@ namespace DeadEarth.Characters
                 carriedLoadKg / Mathf.Max(1f, maximumCarryWeightKg));
 
             embodiment.SetEnvironment(temperature, wetness, normalizedLoad);
+        }
+
+        private void OnCombatNoiseHeard(Vector3 position, float radius, GameObject source)
+        {
+            if (!embodiment || !source || source.transform.root == transform.root ||
+                radius < 10f)
+                return;
+
+            float distance = Vector3.Distance(transform.position, position);
+            if (distance >= radius)
+                return;
+
+            float proximity = 1f - Mathf.Clamp01(distance / radius);
+            float impulse = 0.035f + proximity * 0.16f;
+            embodiment.AddStressImpulse(impulse);
+            embodiment.SetThreatLevel(proximity * 0.82f,
+                Mathf.Lerp(0.7f, 2.4f, proximity));
         }
 
         private float EstimateAmbientTemperature()
