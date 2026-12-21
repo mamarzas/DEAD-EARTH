@@ -11,7 +11,7 @@ namespace DeadEarth.EditorTools
         CharacterArchetypeCatalogData catalog;
         readonly Dictionary<string, bool> prefabExists = new Dictionary<string, bool>();
 
-        [MenuItem("DEAD-EARTH/Characters/20-Character Expansion Validator")]
+        [MenuItem("DEAD-EARTH/Characters/32-Character Expansion Validator")]
         static void Open()
         {
             GetWindow<CharacterArchetypeCatalogTools>("Character Expansion");
@@ -34,7 +34,7 @@ namespace DeadEarth.EditorTools
 
         void OnGUI()
         {
-            EditorGUILayout.LabelField("DEAD-EARTH | 20-character expansion", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("DEAD-EARTH | 32-character expansion", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox("Semi-realistic roster definitions are stored as data. A prefab is marked ready only when a real imported model exists at its declared path; this tool never creates fake placeholder characters.", MessageType.Info);
             if (GUILayout.Button("Refresh catalog")) RefreshCatalog();
             if (catalog == null)
@@ -48,7 +48,7 @@ namespace DeadEarth.EditorTools
             EditorGUILayout.LabelField("Definition validation", errors.Count == 0 ? "PASS" : "FAIL");
             int ready = 0;
             foreach (bool exists in prefabExists.Values) if (exists) ready++;
-            EditorGUILayout.LabelField("Imported model prefabs", ready + " / 20");
+            EditorGUILayout.LabelField("Imported model prefabs", ready + " / 32");
             if (errors.Count > 0)
                 foreach (string error in errors) EditorGUILayout.HelpBox(error, MessageType.Error);
 
@@ -71,7 +71,7 @@ namespace DeadEarth.EditorTools
 
             if (GUILayout.Button("Validate and write report to Console"))
             {
-                if (errors.Count == 0) Debug.Log("DEAD-EARTH 20-character catalog: definitions PASS.");
+                if (errors.Count == 0) Debug.Log("DEAD-EARTH 32-character catalog: definitions PASS.");
                 else foreach (string error in errors) Debug.LogError(error);
                 foreach (CharacterArchetypeDefinition entry in catalog.entries)
                 {
