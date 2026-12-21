@@ -57,6 +57,8 @@ physical-device verification.
 
 The proposed unified event-history, evidence-inference and adaptive-world architecture is documented in [Documentation/CAUSAL_WORLD_MEMORY_DESIGN.md](Documentation/CAUSAL_WORLD_MEMORY_DESIGN.md). This is a design contract and phased vertical-slice plan, not a claim that those systems are already implemented in the runtime.
 
+The implementation-level contracts are in [Documentation/CAUSAL_WORLD_MEMORY_TECHNICAL_SPEC.md](Documentation/CAUSAL_WORLD_MEMORY_TECHNICAL_SPEC.md). The Red Bay medical incident fixture is defined by [Documentation/DesignData/red_bay_medical_incident.json](Documentation/DesignData/red_bay_medical_incident.json) and [its JSON Schema](Documentation/Schemas/causal-world-memory-incident.schema.json). The fixture defines a causal event graph, seven traces, six player-observation gates, three competing hypotheses, material exposure profiles, bounded actor-memory cases and acceptance tests. These are authored design fixtures, not runtime features.
+
 ## Verification boundary — 2026-12-20
 
 - GitHub Actions repository invariant/readiness validation passes on the repair branch.
