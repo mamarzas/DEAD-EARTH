@@ -16,7 +16,7 @@ Vegetation should read as humid temperate broadleaf forest, not a conifer-only b
 
 - coastal escarpments to frame the shore;
 - broad forested hills and three atmospheric ridge layers;
-- a combined distant canopy mesh (240 low-poly, irregular broadleaf silhouettes);
+- a combined distant canopy mesh (240 low-poly, irregular broadleaf silhouettes) placed only on the forested hillside;
 - Caspian water and a winding ravine river ribbon.
 
 The vista is intentionally non-colliding and excluded from NavMesh sources. The existing `Landing.json` mission route, enemy placements, outpost and 24 m prop streaming remain unchanged. Meshes are combined by visual layer to avoid hundreds of separate renderers. Vista geometry is released with the existing `LandingIsland.Dispose` mesh lifecycle.
