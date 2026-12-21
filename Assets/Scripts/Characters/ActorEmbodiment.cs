@@ -683,8 +683,8 @@ namespace DeadEarth.Characters
             Apply(ActorBone.Chest,
                 new Vector3(-lean * 0.24f + focus * 0.25f + inspect * 3f +
                     reflect * 2.5f + idleBreath + narrativeTension * 1.35f -
-                    narrativeConfidence * 0.75f - recoil * pitchRecoil * 8f -
-                    ascent * 2f + deathWeight * 4f,
+                    narrativeConfidence * 0.75f + bodyState.TorsoInjury * 3.2f -
+                    recoil * pitchRecoil * 8f - ascent * 2f + deathWeight * 4f,
                     lateralRecoil * 4f, -side * 1.5f - sway * 0.35f + coldShiver +
                     (1f - bodyState.Balance) * Mathf.Sin(Time.time * 1.7f + idlePhase) * 1.8f));
             ApplyHeadPose(recoil, lateralRecoil);
@@ -744,7 +744,7 @@ namespace DeadEarth.Characters
             Apply(ActorBone.LeftFoot, new Vector3(Mathf.Max(0f, leftLeg) * 0.25f -
                 airWeight * 8f + landingPulse * 9f + leftLegInjury * 2f, 0f, side * 1.2f));
             Apply(ActorBone.RightFoot, new Vector3(Mathf.Max(0f, rightLeg) * 0.25f -
-                airWeight * 8f + landingPulse * 9f, 0f, side * 1.2f));
+                airWeight * 8f + landingPulse * 9f + rightLegInjury * 2f, 0f, side * 1.2f));
 
         }
 
@@ -759,10 +759,12 @@ namespace DeadEarth.Characters
         {
             ActorPhysiologySnapshot bodyState = physiology.Snapshot;
             float stride = legSwing * 0.82f * (1f - bodyState.MuscleFatigue * 0.12f);
-            float frontLeft = gait * stride;
-            float frontRight = oppositeGait * stride;
-            float hindLeft = oppositeGait * stride;
-            float hindRight = gait * stride;
+            float leftStride = stride * (1f - bodyState.LeftLegInjury * 0.34f);
+            float rightStride = stride * (1f - bodyState.RightLegInjury * 0.34f);
+            float frontLeft = gait * leftStride;
+            float frontRight = oppositeGait * rightStride;
+            float hindLeft = oppositeGait * leftStride;
+            float hindRight = gait * rightStride;
 
             float crouch = Mathf.Clamp01(crouchWeight + sitWeight);
             float ascent = Mathf.Clamp01(verticalSpeed / 6f);
@@ -785,13 +787,13 @@ namespace DeadEarth.Characters
             ApplyHeadPose(recoil, 0f);
 
             Apply(ActorBone.FrontLeftThigh, new Vector3(frontLeft + frontFlex +
-                airWeight * (ascent * 4f - descent * 3f), 0f, 0f));
+                airWeight * (ascent * 4f - descent * 3f) + bodyState.LeftLegInjury * 3f, 0f, 0f));
             Apply(ActorBone.FrontRightThigh, new Vector3(frontRight + frontFlex +
-                airWeight * (ascent * 4f - descent * 3f), 0f, 0f));
+                airWeight * (ascent * 4f - descent * 3f) + bodyState.RightLegInjury * 3f, 0f, 0f));
             Apply(ActorBone.HindLeftThigh, new Vector3(hindLeft + hindFlex +
-                airWeight * (ascent * 5f - descent * 4f), 0f, 0f));
+                airWeight * (ascent * 5f - descent * 4f) + bodyState.LeftLegInjury * 3f, 0f, 0f));
             Apply(ActorBone.HindRightThigh, new Vector3(hindRight + hindFlex +
-                airWeight * (ascent * 5f - descent * 4f), 0f, 0f));
+                airWeight * (ascent * 5f - descent * 4f) + bodyState.RightLegInjury * 3f, 0f, 0f));
 
             Apply(ActorBone.FrontLeftShin, new Vector3(Mathf.Max(0f, -frontLeft) * 0.65f +
                 crouch * 7f + sitWeight * 10f + airWeight * ascent * 3f, 0f, 0f));
@@ -831,8 +833,9 @@ namespace DeadEarth.Characters
                 Mathf.Sin(Time.time * 1.8f + idlePhase) * 17f +
                 narrativeTension * Mathf.Sin(Time.time * 0.72f + idlePhase) * 3.2f +
                 (1f - searchWeight) * idleDrift;
+            float headGuard = physiology.Snapshot.HeadInjury * 4f;
             float lookPitch = inspectWeight * 5f + reflectWeight * 7f +
-                narrativeTension * 1.1f - narrativeConfidence * 0.55f;
+                narrativeTension * 1.1f - narrativeConfidence * 0.55f + headGuard;
             float listenTilt = listenWeight * 6f;
             Transform activeLookTarget = HasTemporaryLookTarget
                 ? temporaryLookTarget : lookTarget;
