@@ -64,3 +64,30 @@ All 20 3D prompts target a consistent semi-realistic AAA survival-game look, 1.7
 ## Verification boundary
 
 The JSON is structurally validated during authoring. Unity Editor compilation, native resource import, model generation, Humanoid mapping, animation retargeting, PlayMode, Android build and device profiling remain pending. The editor tool provides a one-click audit once opened in the pinned Unity Editor.
+
+
+## Model compatibility gate (new)
+
+Before a character prefab is accepted, run **DEAD-EARTH > Characters > Run 20-Character Model Compatibility Audit** in the pinned Unity Editor. The audit is read-only: it does not repair or rewrite assets.
+
+Hard failures include:
+- missing prefab, Animator or valid Humanoid Avatar;
+- missing required hips/head/limb mappings;
+- no SkinnedMeshRenderer, missing mesh, UV0, bind poses or bone references;
+- null/out-of-hierarchy skin bones, bind-pose/bone-count mismatch, empty/non-triangle submeshes;
+- missing material slots/shaders;
+- non-Humanoid ModelImporter, non-positive import scale or enabled mesh compression.
+
+Warnings include:
+- suspicious human-scale bounds, low vertex count, absent normals/tangents, absent blend shapes;
+- unrecognized base-colour, normal or metallic/roughness texture slots;
+- animation import disabled or unset skinning root.
+
+The audit intentionally does not auto-fix, decimate, compress, simplify, remap or replace any geometry. A warning about blend shapes means facial variants need explicit blend-shape support or modular face/teeth meshes; the validator does not invent those features. A passing audit is a compatibility gate, not a substitute for animation retargeting, deformation tests, visual review, PlayMode or Android device profiling.
+
+EditMode tests added:
+- 20 unique and complete character definitions;
+- exact 12/4/4 faction distribution and valid catalog invariants;
+- duplicate IDs and prefab paths are rejected.
+
+**Current asset state remains pending:** the 20 visual designs/prompts are in the catalog; actual 3D meshes/prefabs have not been generated or imported. The account currently has 4 Creations3D credits and game-model generation costs 4 credits each. No purchase was authorized. The audit therefore reports all 20 model files as missing until real assets are supplied.
