@@ -48,6 +48,7 @@ namespace DeadEarth.World
             RenderSettings.fogMode=FogMode.ExponentialSquared;
             RenderSettings.fogDensity=.021f;
             Floor(level);
+            surfaces.AddRange(RedBayVista.Build(root, Models.Surface));
             Box(new Vector3(0,-.25f,139),new Vector3(36,.5f,288),0);
             Box(new Vector3(-18.4f,2,139),new Vector3(.8f,5,290));
             Box(new Vector3(18.4f,2,139),new Vector3(.8f,5,290));
