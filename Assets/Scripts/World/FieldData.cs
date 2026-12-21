@@ -179,8 +179,14 @@ namespace DeadEarth.World
                         ambience == "Rotor" ? AudioBusId.MACHINERY : AudioBusId.WEATHER, 3f);
                 if (!routed)
                 {
-                    weather.clip=Load("Ambience/"+ambience);
-                    if (weather.clip) weather.Play();
+                    AudioClip legacyAmbience = Load("Ambience/" + ambience);
+                    if (director && legacyAmbience)
+                        director.CrossFadeLoopClip(weather, legacyAmbience, AudioBusId.WEATHER, 2.5f);
+                    else
+                    {
+                        weather.clip = legacyAmbience;
+                        if (weather.clip) weather.Play();
+                    }
                 }
             }
         }
