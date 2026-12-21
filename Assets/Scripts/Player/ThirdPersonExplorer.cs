@@ -41,6 +41,9 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
 
     public Vector2 MoveInput { get; private set; }
     public float GroundSpeed => new Vector3(planarVelocity.x, 0f, planarVelocity.z).magnitude;
+    public bool IsAiming => aiming;
+    public bool IsSprinting => sprinting;
+    public bool IsCrouching => crouch;
     public float Stride => crouch ? 0.64f : sprinting && GroundSpeed > 2.35f ? 1.46f : GroundSpeed > 2.35f ? 1.09f : 0.78f;
     public event System.Action Stepped;
     public event System.Action Jumped;
