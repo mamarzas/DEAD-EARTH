@@ -44,7 +44,7 @@ namespace DeadEarth.EditorTools
             }
 
             List<string> errors = CharacterArchetypeCatalog.Validate(catalog);
-            EditorGUILayout.LabelField("Entries", catalog.entries == null ? 0 : catalog.entries.Length.ToString());
+            EditorGUILayout.LabelField("Entries", catalog.entries == null ? "0" : catalog.entries.Length.ToString());
             EditorGUILayout.LabelField("Definition validation", errors.Count == 0 ? "PASS" : "FAIL");
             int ready = 0;
             foreach (bool exists in prefabExists.Values) if (exists) ready++;
