@@ -19,7 +19,7 @@ namespace DeadEarth.Characters
         public string id, displayNameEn, displayNameFa, faction, alignment, role, gender;
         public string baseModelKey, prefabPath, hair, facialHair, face, teeth, wardrobe, gear, silhouette;
         public string narrative, gameplayIdentity, assetState, generationPrompt;
-        public string backstory, motivation, secret, characterArc, voiceProfile;
+        public string backstory, motivation, secret, characterArc, voiceProfile, combatBehavior;
     }
 
     public static class CharacterArchetypeCatalog
@@ -56,8 +56,14 @@ namespace DeadEarth.Characters
                     string.IsNullOrWhiteSpace(entry.baseModelKey) ||
                     string.IsNullOrWhiteSpace(entry.generationPrompt) ||
                     string.IsNullOrWhiteSpace(entry.narrative) ||
-                    string.IsNullOrWhiteSpace(entry.assetState))
-                    errors.Add("Incomplete bilingual/story/visual definition: " + entry.id);
+                    string.IsNullOrWhiteSpace(entry.assetState) ||
+                    string.IsNullOrWhiteSpace(entry.backstory) ||
+                    string.IsNullOrWhiteSpace(entry.motivation) ||
+                    string.IsNullOrWhiteSpace(entry.secret) ||
+                    string.IsNullOrWhiteSpace(entry.characterArc) ||
+                    string.IsNullOrWhiteSpace(entry.voiceProfile) ||
+                    string.IsNullOrWhiteSpace(entry.combatBehavior))
+                    errors.Add("Incomplete bilingual/story/visual/behavior definition: " + entry.id);
                 if (entry.alignment != "ally" && entry.alignment != "hostile")
                     errors.Add("Invalid alignment: " + entry.id);
                 if (entry.faction != "BLACKTIDE" && entry.faction != "SURVIVORS" && entry.faction != "INFECTED")
