@@ -12,6 +12,39 @@ Player footsteps now resolve a ground material/collider label instead of guessin
 
 The player also receives `NeuroBodyAudio`. Its breathing and heartbeat loops read the existing `ActorEmbodiment.Physiology` snapshot and movement aim state. This layer intentionally contains breathing/heartbeat textures only; it does not fabricate spoken dialogue, character grunts, or pain acting.
 
+## Shared 360-degree acoustics
+
+All `ActorEmbodiment` instances automatically receive `CharacterAudioEmitter` during `Bind`; this is not tied to Ajax, a faction, a particular enemy profile, or the `FieldActor` model name. Player weapons, enemy weapons/charge loops, actor impacts, footsteps and Echo Trace emit through a shared pooled runtime. New actor code can call `CharacterAudioEmitter.PlayOneShot`, `PlayClip`, or `PlaySource` instead of maintaining its own one-off spatial playback path.
+
+World audio is emitted at the sound's world-space origin and listened to from the active `AudioListener` (normally the third-person camera). Unity's 3D panner follows listener yaw for left/right, front/back and rear positioning. If a spatializer/HRTF plugin is selected in Project Settings, the Director enables Unity's spatialize flag for the stronger headphone direction cues; without a plugin, Unity's built-in 3D panner remains the fallback.
+
+### Occlusion and material transmission
+
+`AudioAcousticPropagation` runs three small offset `RaycastNonAlloc` paths from listener to source. Up to two nearest blockers per path contribute transmission and a low-pass frequency. Repeated hard obstacles multiply attenuation. This is a lightweight real-time obstruction model, not a full wave/portal simulation or ray-traced reverb.
+
+The resolver looks for `AudioAcousticSurface` on a collider or its parent first. Otherwise, it infers a conservative preset from Physic Material name, collider tag and object name:
+
+| Surface | Approx. transmission | Low-pass |
+|---|---:|---:|
+| Concrete / brick / stone | 0.075 | 850 Hz |
+| Metal | 0.09 | 1,050 Hz |
+| Wood | 0.24 | 1,750 Hz |
+| Glass / window | 0.38 | 2,850 Hz |
+| Foliage / bush / grass | 0.76 | 6,800 Hz |
+| Fabric / curtain | 0.58 | 4,200 Hz |
+
+For reliable building acoustics, add `AudioAcousticSurface` to the principal wall/door/window collider or its parent, then configure its Transmission and LowPassHz for the actual construction. A solid concrete wall should be strongly attenuating; a closed wooden door should leak more sound; a glass window should pass more high frequencies. Avoid attaching the component to every tiny decoration.
+
+### Sound-specific distance and end-of-clip shaping
+
+Non-dialogue profiles use manual distance attenuation with a flat Unity rolloff curve, so the Director can apply its own frequency-dependent curve. Weapon transients begin losing high frequencies earlier and more aggressively than footsteps; impacts and interaction sounds use intermediate curves; machinery and environment beds remain broader; music is the softest profile and retains more high-frequency detail over distance.
+
+The final 6% of a source's authored range is a dedicated near-silence tail. A non-dialogue clip also gets a short end-of-clip gain envelope and a low-pass sweep, with a very faint residual (about -60 dB linear gain scale is not claimed; the code uses 0.001 relative gain) up to its natural end. There is no abrupt early stop at the fade start. Distance tails only end at the configured maximum range. Dialogue and transcript-bearing Echo Trace playback are deliberately excluded from this custom spectral fade/near-silence effect.
+
+The same typed stimulus classification (weapon, footstep, landing, impact) feeds enemy hearing. AI uses the same material transmission sample with category-specific weighting, so a nearby gunshot may still be detected through a barrier that masks a crouched footstep. This does not emit a second sound stimulus; it only changes what an AI listener can infer.
+
+For Android performance, active sources are pooled; the acoustic query uses static NonAlloc hit buffers; spatial obstruction checks refresh every 0.14 seconds per playing source; the player-root lookup refreshes at 1-second intervals after the listener is available.
+
 ## Companion import package
 
 The complete AudioForge web-tool source and generated OGG library are supplied in the companion file `DEAD-EARTH_AUDIOFORGE_INTEGRATION.zip`. Extract it at the repository root. It contains:
