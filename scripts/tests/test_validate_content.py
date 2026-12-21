@@ -85,19 +85,28 @@ class ContentValidationTests(unittest.TestCase):
             self.assertFalse(report["passed"])
             self.assertTrue(any("missing profile" in error for error in report["errors"]))
 
-    def test_missing_localization_and_non_finite_profile_values_are_rejected(self):
+    def test_missing_localization_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             self.make_project(root)
             path = root / "Assets/Resources/EnemyProfiles/Chapter01.json"
             data = json.loads(path.read_text(encoding="utf-8"))
             data["profiles"][0]["displayNameFa"] = ""
-            data["profiles"][0]["healthScale"] = float("nan")
             path.write_text(json.dumps(data), encoding="utf-8")
             report = build_report(root)
             self.assertFalse(report["passed"])
             self.assertTrue(any("displayNameFa" in error for error in report["errors"]))
-            self.assertTrue(any("healthScale" in error for error in report["errors"]))
+
+    def test_non_finite_json_constants_are_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.make_project(root)
+            path = root / "Assets/Resources/EnemyProfiles/Chapter01.json"
+            text = path.read_text(encoding="utf-8").replace('"healthScale": 1', '"healthScale": NaN')
+            path.write_text(text, encoding="utf-8")
+            report = build_report(root)
+            self.assertFalse(report["passed"])
+            self.assertTrue(any("non-standard numeric constant" in error for error in report["errors"]))
 
     def test_duplicate_json_keys_are_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
