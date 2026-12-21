@@ -193,7 +193,7 @@ namespace DeadEarth.UI
             else
                 ui.Action(L(Save.CanContinue&&Save.Current.campaignChapter==1?"CONTINUE CHAPTER 01":"DEPLOY CHAPTER 01",
                     Save.CanContinue&&Save.Current.campaignChapter==1?"ادامه فصل اول":"شروع فصل اول"),
-                    width-270,642,216,44,()=>{if(Save.CanContinue&&Save.Current.campaignChapter==1)Flow.ContinueGame();else StartRun();},true);
+                    width-270,642,216,44,()=>{if(Save.CanContinue&&Save.Current.campaignChapter==1)Flow.ContinueGame();else if(Save.CanContinue)Draw("new");else Flow.StartNewGame();},true);
         }
 
         void DrawHome()
