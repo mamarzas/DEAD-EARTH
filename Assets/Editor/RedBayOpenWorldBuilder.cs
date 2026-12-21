@@ -304,8 +304,8 @@ namespace DeadEarth.EditorTools
             var sea = GameObject.CreatePrimitive(PrimitiveType.Cube);
             sea.name = "Caspian Sea | western water shelf";
             sea.transform.SetParent(root, false);
-            sea.transform.localPosition = new Vector3(-490f, 1.05f, 440f);
-            sea.transform.localScale = new Vector3(420f, .7f, 1050f);
+            sea.transform.localPosition = new Vector3(-490f, 1.75f, 440f);
+            sea.transform.localScale = new Vector3(420f, .3f, 1050f);
             sea.GetComponent<MeshRenderer>().sharedMaterial = water;
             sea.GetComponent<Collider>().enabled = false;
 
@@ -338,8 +338,8 @@ namespace DeadEarth.EditorTools
                 }
                 if (i == 0) continue;
                 int t = (i - 1) * 6, p0 = (i - 1) * 2, p1 = i * 2;
-                triangles[t] = p0; triangles[t+1] = p1; triangles[t+2] = p0+1;
-                triangles[t+3] = p0+1; triangles[t+4] = p1; triangles[t+5] = p1+1;
+                triangles[t] = p0; triangles[t+1] = p0+1; triangles[t+2] = p1;
+                triangles[t+3] = p0+1; triangles[t+4] = p1+1; triangles[t+5] = p1;
             }
             var mesh = new Mesh { name = "Red Bay | packed earth trail" };
             mesh.vertices = vertices; mesh.triangles = triangles;
