@@ -1,0 +1,39 @@
+name: NeuroBody source validation
+
+on:
+  pull_request:
+    paths:
+      - "Assets/Scripts/Characters/ActorPhysiologyModel.cs"
+      - "Assets/Scripts/Characters/ActorEmbodiment.cs"
+      - "Assets/Scripts/Characters/ActorEnvironmentProbe.cs"
+      - "Assets/Scripts/Combat/WeaponController.cs"
+      - "Assets/Scripts/Combat/WeaponDefinition.cs"
+      - "Assets/Scripts/Inventory/InventoryService.cs"
+      - "Assets/Scripts/Inventory/ItemDefinition.cs"
+      - "Assets/Tests/EditMode/ActorPhysiologyModelTests.cs"
+      - "Tools/NeuroBody.Validation/**"
+      - ".github/workflows/neurobody-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: neurobody-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  physiology-model:
+    name: Compile and validate production physiology model
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Check whitespace errors
+        run: git diff --check
+      - name: Compile production model and run behavioral contracts
+        run: dotnet run --project Tools/NeuroBody.Validation/NeuroBody.Validation.csproj --configuration Release
