@@ -77,7 +77,7 @@ namespace DeadEarth.UI
             if (page=="files")
             {
                 string who=names[person];
-                DrawTextureCover(Resources.Load<Texture2D>("Art/Dossiers/"+who),ui.Width/2-513,34,1026,526);
+                DrawTextureCover(LoadDossierArt(who),ui.Width/2-513,34,1026,526);
                 ui.Action(L("BACK","بازگشت"),x,606,216,66,()=>Draw("home"));
                 ui.Action("<",ui.Width/2-146,606,85,66,()=>{person=(person+names.Length-1)%names.Length;Draw("files");});
                 ui.Action(">",ui.Width/2+61,606,85,66,()=>{person=(person+1)%names.Length;Draw("files");});
@@ -130,6 +130,26 @@ namespace DeadEarth.UI
                 ui.Label(L("Leave the field operation?","از عملیات خارج می‌شوید؟"),x,233,760,86,36);
                 Entry(L("CONFIRM EXIT","تأیید خروج"),370,()=>Application.Quit(),true);
             }
+        }
+
+        Texture2D LoadDossierArt(string dossier)
+        {
+            Texture2D portrait=Resources.Load<Texture2D>("Art/Dossiers/"+dossier);
+            if(portrait) return portrait;
+
+            string campaignAsset=null;
+            switch(dossier)
+            {
+                case "Ajax": campaignAsset="AjaxField"; break;
+                case "Shadow": campaignAsset="ShadowRecon"; break;
+                case "Eldraski": campaignAsset="EldraskiLab"; break;
+                case "Cypher": campaignAsset="CypherRadio"; break;
+                case "Sentry":
+                case "Warden": campaignAsset="EnemyPatrol"; break;
+            }
+            return string.IsNullOrEmpty(campaignAsset)
+                ? null
+                : Resources.Load<Texture2D>("Art/Campaign/"+campaignAsset);
         }
 
         void DrawCampaignDossier()
@@ -239,7 +259,7 @@ namespace DeadEarth.UI
             NavAction(L("CREDITS","عوامل"),MenuGlyphKind.Dossier,left,row+285,menuW,52,()=>{audioBus.Fx("Confirm");Draw("credits");});
             NavAction(L("EXIT GAME","خروج از بازی"),MenuGlyphKind.Exit,left,row+342,menuW,39,()=>{audioBus.Fx("Confirm");Draw("exit");});
 
-            Texture2D ajax=Resources.Load<Texture2D>("Art/Dossiers/Ajax");
+            Texture2D ajax=LoadDossierArt("Ajax");
             ui.Fill(399,108,395,500,new Color(.015f,.035f,.052f,.58f));
             if(ajax) DrawTextureCover(ajax,402,110,389,494);
             ui.Fill(402,494,389,110,new Color(.008f,.018f,.028f,.88f));
