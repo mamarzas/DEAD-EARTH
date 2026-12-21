@@ -54,6 +54,7 @@ namespace DeadEarth.Characters
         LineRenderer tracer;
         EnemyHitZone enemyHitZone;
         ActorEmbodiment embodiment;
+        ActorEnvironmentProbe environmentProbe;
         float tracerOff;
         AdventureSaveData save => AdventureSaveSystem.Instance.Current;
 
@@ -75,6 +76,9 @@ namespace DeadEarth.Characters
             embodiment=GetComponent<ActorEmbodiment>();
             if(!embodiment) embodiment=gameObject.AddComponent<ActorEmbodiment>();
             embodiment.Bind(skeletonRoot,null,null,null,Health,modelName,actorSpecies);
+            environmentProbe = GetComponent<ActorEnvironmentProbe>();
+            if (!environmentProbe) environmentProbe = gameObject.AddComponent<ActorEnvironmentProbe>();
+            environmentProbe.Bind(embodiment);
             Health.Damaged+=(_,__,___)=>{
                 float duration = enemyHitZone ? enemyHitZone.LastHitRegion switch {
                     EnemyHitRegion.Head => .38f, EnemyHitRegion.Leg => .31f, EnemyHitRegion.Arm => .27f, _ => .22f
@@ -169,10 +173,10 @@ namespace DeadEarth.Characters
             Rig(models,sound,primaryWeapon);
 
             Inventory = gameObject.AddComponent<InventoryService>();
-            Inventory.RegisterDefinition("field-medkit", 3);
-            Inventory.RegisterDefinition("water-ration", 6);
-            Inventory.RegisterDefinition("battery-cell", 6);
-            Inventory.RegisterDefinition("field-notes", 12);
+            Inventory.RegisterDefinition("field-medkit", 3, 0.72f);
+            Inventory.RegisterDefinition("water-ration", 6, 0.55f);
+            Inventory.RegisterDefinition("battery-cell", 6, 0.16f);
+            Inventory.RegisterDefinition("field-notes", 12, 0.28f);
             Inventory.Restore(save.inventoryItemIds, save.inventoryQuantities);
             Inventory.Changed += PersistInventory;
 
@@ -207,6 +211,7 @@ namespace DeadEarth.Characters
                 embodiment.TriggerAction(bodyAction, duration, focusTarget);
             };
             Weapon=gameObject.AddComponent<WeaponController>();
+            RefreshNeuroBodyInputs();
             Weapon.Fired+=()=>{bus.Fx(save.rifleEquipped?"Rifle":"Pistol");fireUntil=Time.time+.16f;Snapshot();};
             Weapon.ReloadStarted+=()=>bus.Fx("Reload");
             Weapon.ReloadFinished+=Snapshot;
@@ -305,6 +310,7 @@ namespace DeadEarth.Characters
             if(primary)Weapon.Equip(primaryWeapon,view,save.rifleClip,save.rifleReserve);
             else Weapon.Equip(sidearm,view,save.pistolClip,save.pistolReserve);
             Weapon.BindVisuals(primary ? ar.transform : handgun.transform, tracer);
+            RefreshNeuroBodyInputs();
         }
 
         void PersistInventory()
@@ -312,6 +318,18 @@ namespace DeadEarth.Characters
             if (Inventory == null) return;
             Inventory.Capture(out save.inventoryItemIds, out save.inventoryQuantities);
             AdventureSaveSystem.SaveCurrent();
+            RefreshNeuroBodyInputs();
+        }
+
+        private void RefreshNeuroBodyInputs()
+        {
+            if (!environmentProbe)
+                return;
+
+            float carriedWeight = Inventory != null ? Inventory.TotalWeightKg : 0f;
+            if (Weapon && Weapon.CurrentWeapon)
+                carriedWeight += Weapon.CurrentWeapon.WeightKg;
+            environmentProbe.SetCarriedLoadKg(carriedWeight);
         }
 
         public void Snapshot()
@@ -337,6 +355,8 @@ namespace DeadEarth.Characters
             }
 
             Health.RestoreFull();
+            if (embodiment)
+                embodiment.RecoverInjuries(1f);
             Use();
             Snapshot();
             bus.Fx("Health");
