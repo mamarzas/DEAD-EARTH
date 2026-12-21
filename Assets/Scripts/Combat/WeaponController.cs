@@ -360,7 +360,7 @@ namespace DeadEarth.Combat
             AudioSource routed = audioEmitter
                 ? audioEmitter.PlaySource(authoredSource, bus, profile, maxDistance)
                 : null;
-            return routed;
+            return routed != null;
         }
 
         private void PublishAmmo() => AmmoChanged?.Invoke(magazineAmmo, reserveAmmo);
