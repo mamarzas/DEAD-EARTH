@@ -11,11 +11,12 @@ internal static class Program
         Run("recovery response", RecoveryResponse);
         Run("cold wet loaded environment", ColdWetLoadedEnvironment);
         Run("impact impulse", ImpactImpulse);
+        Run("threat stress response", ThreatStressResponse);
         Run("localized limb injury", LocalizedLimbInjury);
         Run("injury recovery", InjuryRecovery);
         Run("localized injury raises demand", InjuryRaisesDemand);
         Run("input bounds and NaN safety", InputBounds);
-        Console.WriteLine($"NeuroBody validation: {passed}/9 checks passed.");
+        Console.WriteLine($"NeuroBody validation: {passed}/10 checks passed.");
     }
 
     private static void Run(string name, Action test)
@@ -73,6 +74,8 @@ internal static class Program
         var state = model.Snapshot;
         Check(state.BodyTemperatureC < 36.8f, "cold and wet reduce temperature estimate");
         Check(state.Balance < 0.8f, "wet ground and load reduce balance");
+        Near(state.SurfaceWetness, 1f, 0.001f, "wetness snapshot");
+        Near(state.CarriedLoad, 1f, 0.001f, "carried-load snapshot");
     }
 
     private static void ImpactImpulse()
@@ -82,6 +85,15 @@ internal static class Program
         var state = model.Snapshot;
         Check(state.Stress > 0f && state.Adrenaline > 0f, "impact autonomic response");
         Check(state.Balance < 1f, "impact destabilizes actor");
+    }
+
+    private static void ThreatStressResponse()
+    {
+        var model = new ActorPhysiologyModel();
+        for (var i = 0; i < 80; i++)
+            model.Step(0.1f, 0f, 0f, 0.9f, 18f, 0f, 0f);
+        Check(model.Snapshot.Stress > 0.5f, "nearby threat raises stress");
+        Check(model.Snapshot.Adrenaline > 0.2f, "threat raises adrenaline");
     }
 
     private static void LocalizedLimbInjury()
