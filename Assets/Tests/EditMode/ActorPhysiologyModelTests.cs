@@ -103,6 +103,49 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void LocalizedArmInjuryIsTrackedIndependently()
+        {
+            var model = new ActorPhysiologyModel();
+            model.AddLocalizedInjury(ActorInjuryRegion.RightArm, 0.8f);
+
+            ActorPhysiologySnapshot state = model.Snapshot;
+            Assert.Greater(state.RightArmInjury, 0f);
+            Assert.That(state.LeftArmInjury, Is.EqualTo(0f).Within(0.001f));
+            Assert.Greater(state.OverallInjury, 0f);
+        }
+
+        [Test]
+        public void LocalizedLegInjuryReducesBalanceAndTreatmentClearsIt()
+        {
+            var model = new ActorPhysiologyModel();
+            model.AddLocalizedInjury(ActorInjuryRegion.LeftLeg, 0.9f);
+            model.Step(0.1f, 0f, 0f, 0f, 18f, 0f, 0f);
+            ActorPhysiologySnapshot injured = model.Snapshot;
+
+            Assert.Less(injured.Balance, 1f);
+            Assert.Greater(injured.LeftLegInjury, 0f);
+
+            model.RecoverLocalizedInjuries(1f);
+            Assert.That(model.Snapshot.LeftLegInjury, Is.EqualTo(0f).Within(0.001f));
+        }
+
+        [Test]
+        public void LocalizedInjuryRaisesCardiorespiratoryDemand()
+        {
+            var healthy = new ActorPhysiologyModel();
+            var injured = new ActorPhysiologyModel();
+            injured.AddLocalizedInjury(ActorInjuryRegion.RightArm, 0.9f);
+
+            for (int i = 0; i < 80; i++)
+            {
+                healthy.Step(0.1f, 0.2f, 0f, 0f, 18f, 0f, 0f);
+                injured.Step(0.1f, 0.2f, 0f, 0f, 18f, 0f, 0f);
+            }
+
+            Assert.Greater(injured.Snapshot.HeartRateBpm, healthy.Snapshot.HeartRateBpm);
+        }
+
+        [Test]
         public void ExtremeInputsCannotPushStateOutsideSafeBounds()
         {
             var model = new ActorPhysiologyModel();
