@@ -96,6 +96,13 @@ namespace DeadEarth.World
             AudioClip legacy = Load("SFX/" + name);
             if (legacy) effects.PlayOneShot(legacy);
         }
+
+        public void FxAt(string name, Vector3 position, float maxDistance = 48f)
+        {
+            var director = DeadEarthAudioDirector.Instance;
+            if (director && director.PlayLegacySfx3D(name, position, maxDistance)) return;
+            Fx(name);
+        }
         public void Footfall(Vector3 point,float speed,bool quiet,float pan,bool enemy=false,Transform actor=null)
         {
             string surface = ResolveFootSurface(actor, point);
