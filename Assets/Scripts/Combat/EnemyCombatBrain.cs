@@ -59,6 +59,7 @@ namespace DeadEarth.Combat
         [SerializeField] private AudioSource shotAudio;
         private CharacterAudioEmitter audioEmitter;
         private AudioSource routedChargeVoice;
+        private AudioClip routedChargeClip;
         [SerializeField] private LineRenderer tracer;
         [SerializeField, Min(0.01f)] private float tracerDuration = 0.05f;
 
@@ -1332,6 +1333,7 @@ namespace DeadEarth.Combat
                 routedChargeVoice = audioEmitter.PlaySource(
                     chargeAudio, AudioBusId.ENEMY, AudioSoundProfile.Generic, 58f,
                     transform.position + Vector3.up * 1.2f, true);
+            if (routedChargeVoice) routedChargeClip = chargeAudio.clip;
 
             if (!routedChargeVoice && !chargeAudio.isPlaying)
                 chargeAudio.Play();
@@ -1339,9 +1341,10 @@ namespace DeadEarth.Combat
 
         private void StopChargeAudio()
         {
-            if (routedChargeVoice && routedChargeVoice.isPlaying)
-                routedChargeVoice.Stop();
+            if (routedChargeVoice && routedChargeClip && audioEmitter)
+                audioEmitter.StopRouted(routedChargeVoice, routedChargeClip);
             routedChargeVoice = null;
+            routedChargeClip = null;
             if (chargeAudio && chargeAudio.isPlaying)
                 chargeAudio.Stop();
         }
