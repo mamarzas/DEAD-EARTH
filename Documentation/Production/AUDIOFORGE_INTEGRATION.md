@@ -6,7 +6,7 @@
 
 ## What this integration changes
 
-The runtime integration adds a persistent audio director with named buses, pooled 3D sources, distance attenuation, simple raycast occlusion, crossfaded music/ambience, manifest-driven clip loading, and legacy fallbacks. The existing `FieldAudio` remains the campaign-facing API, so mission code does not need to be rewritten.
+The runtime integration adds a persistent audio director with named buses, pooled 3D and 2D sources, listener-relative 360-degree panning, distance attenuation, material-aware raycast occlusion, profile-based spectral rolloff, soft residual tails, crossfaded music/ambience, manifest-driven clip loading, and legacy fallbacks. The existing `FieldAudio` remains the campaign-facing API, so mission code does not need to be rewritten.
 
 Player footsteps now resolve a ground material/collider label instead of guessing the surface from world Z. The player and enemy paths share the new foley playback pool. Existing gameplay noise emission remains in the movement/AI systems; the audio director does not emit a second hearing event.
 
@@ -67,6 +67,7 @@ The procedural clips are first-pass design prototypes, not final artist-approved
 
 - The source ZIP was inspected and the audio catalog was rendered locally: 293 OGG outputs, zero render failures.
 - Static review was performed on the Unity C# integration.
+- Added PlayMode coverage for open-path transmission, concrete-wall attenuation/filtering, partial glass transmission, and generic per-actor emitter creation in `Assets/Tests/PlayMode/AudioAcousticPropagationTests.cs`.
 - Unity Editor import/compile, EditMode/PlayMode tests, scene wiring, Android IL2CPP build, and physical-device listening/QA have not been run in this environment.
 - The AudioForge Vite production build has not been verified here; after extraction run `npm ci` and `npm run build` inside `Tools/AudioForge`.
 
