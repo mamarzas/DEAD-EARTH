@@ -56,7 +56,7 @@ public sealed class EchoTraceInteractable : MonoBehaviour, IInteractable, IActor
                     1f,
                     0.5f,
                     34f,
-                    AudioSoundProfile.Environment,
+                    AudioSoundProfile.Dialogue,
                     transform))
             {
                 if (playbackSource) playbackSource.Stop();
