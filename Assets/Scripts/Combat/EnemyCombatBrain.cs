@@ -25,6 +25,7 @@ namespace DeadEarth.Combat
         [SerializeField, Min(0.25f)] private float suspicionDecaySeconds = 2.2f;
         [SerializeField] private float eyeHeight = 1.55f;
         [SerializeField] private LayerMask lineOfSightMask = ~0;
+        [SerializeField] private LayerMask audioOcclusionMask = Physics.DefaultRaycastLayers;
 
         [Header("Combat pacing")]
         [SerializeField, Min(1f)] private float attackRange = 19f;
@@ -510,7 +511,7 @@ namespace DeadEarth.Combat
                 position + Vector3.up * 0.75f,
                 transform,
                 source,
-                lineOfSightMask);
+                audioOcclusionMask);
 
             float transmission = acoustic.Transmission;
             // Gunfire carries more low-frequency energy through hard barriers; footsteps
