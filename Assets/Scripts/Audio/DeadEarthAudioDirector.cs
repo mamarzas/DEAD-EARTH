@@ -597,7 +597,7 @@ namespace DeadEarth.Audio
 
             SpatialVoiceState state = twoDStates[index];
             state.Source = source;
-            state.Filter = null;
+            state.Filter = source.GetComponent<AudioLowPassFilter>();
             state.BaseVolume = Mathf.Clamp01(volume);
             state.MinDistance = 0f;
             state.MaxDistance = 0f;
