@@ -42,8 +42,12 @@ class CausalWorldMemoryTests(unittest.TestCase):
 
     def test_causal_cycle_is_rejected(self) -> None:
         broken = copy.deepcopy(self.incident)
+        for event in broken["eventGraph"]:
+            event["tick"] = 1
+            event["sequence"] = 1
         broken["eventGraph"][0]["parentEventIds"] = ["evt.fire.smoke-change"]
-        with self.assertRaises(IncidentValidationError):
+        broken["eventGraph"][-1]["parentEventIds"] = ["evt.facility.power-instability"]
+        with self.assertRaisesRegex(IncidentValidationError, "causal cycle"):
             validate_incident(broken)
 
     def test_trace_must_reference_existing_material_profile(self) -> None:
