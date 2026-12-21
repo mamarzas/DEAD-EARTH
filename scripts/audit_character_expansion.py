@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static checks for the 20-character DEAD-EARTH expansion catalogue.
+"""Static checks for the 32-character DEAD-EARTH expansion catalogue.
 
 This checks authored data and repository paths only. It cannot inspect Unity
 prefab serialization, skinning, Humanoid mapping, textures or runtime behavior.
@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 CATALOG_RELATIVE = Path("Assets/Resources/CharacterArchetypes/Expansion20.json")
-EXPECTED_FACTIONS = {"BLACKTIDE": 12, "SURVIVORS": 4, "INFECTED": 4}
+EXPECTED_FACTIONS = {"BLACKTIDE": 18, "SURVIVORS": 7, "INFECTED": 7}
 REQUIRED_TEXT_FIELDS = (
     "displayNameEn", "displayNameFa", "role", "hair", "facialHair", "face",
     "teeth", "wardrobe", "gear", "silhouette", "narrative", "generationPrompt",
@@ -27,8 +27,8 @@ def validate_catalog(catalog: dict) -> list[str]:
     if catalog.get("version") != 1:
         errors.append("Catalog version must be 1.")
     entries = catalog.get("entries")
-    if not isinstance(entries, list) or len(entries) != 20:
-        errors.append("Expansion must contain exactly 20 character entries.")
+    if not isinstance(entries, list) or len(entries) != 32:
+        errors.append("Expansion must contain exactly 32 character entries.")
         if not isinstance(entries, list):
             return errors
 
