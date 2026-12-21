@@ -342,7 +342,11 @@ namespace DeadEarth.Characters
         }
         public void Heal()
         {
-            if (!HasKit || !Health.IsAlive || Health.CurrentHealth >= Health.MaximumHealth)
+            bool hasLocalizedInjury = embodiment &&
+                embodiment.Physiology.OverallInjury > 0.01f;
+            bool needsTreatment = Health &&
+                (Health.CurrentHealth < Health.MaximumHealth || hasLocalizedInjury);
+            if (!HasKit || !Health.IsAlive || !needsTreatment)
                 return;
 
             if (HasStoryMedicalKit)
@@ -396,6 +400,14 @@ namespace DeadEarth.Characters
         {
             if ((!rig && !animatorRig) || Time.timeScale==0) return;
             if (tracer.enabled&&Time.time>tracerOff)tracer.enabled=false;
+            if (Brain && embodiment)
+            {
+                float threat = Brain.Alerted ? 0.86f :
+                    Brain.Suspicious ? 0.42f :
+                    Brain.Investigating ? 0.26f : 0f;
+                if (threat > 0f)
+                    embodiment.SetThreatLevel(threat, 0.35f);
+            }
             string next="Idle";
             float speed=movement?movement.GroundSpeed:agent&&agent.enabled?agent.velocity.magnitude:0f;
             if(agent&&Brain&&Brain.enabled&&speed>.1f&&Brain.PlayerDistance<11f)
