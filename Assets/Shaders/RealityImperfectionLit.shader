@@ -16,6 +16,7 @@ Shader "DeadEarth/RealityImperfectionLit"
         _DirtStrength("Grime Strength", Range(0,1)) = 0.55
         _MossStrength("Moss Strength", Range(0,1)) = 0.45
         _EdgeWearStrength("Edge Wear Strength", Range(0,1)) = 0.38
+        _UseVertexMasks("Use Baked Vertex Masks", Range(0,1)) = 0
         _VegetationWind("Vegetation Wind Mode", Range(0,1)) = 0
         _WindFlexibility("Wind Flexibility", Range(0,1)) = 0.12
         _WindFrequency("Wind Frequency", Range(0.1,8)) = 1.7
@@ -53,6 +54,7 @@ Shader "DeadEarth/RealityImperfectionLit"
                 half _DirtStrength;
                 half _MossStrength;
                 half _EdgeWearStrength;
+                half _UseVertexMasks;
                 half _VegetationWind;
                 half _WindFlexibility;
                 half _WindFrequency;
@@ -104,7 +106,7 @@ Shader "DeadEarth/RealityImperfectionLit"
                 float2 windDirection = normalize(_RealityWindDirection.xz + float2(0.0001, 0.0001));
                 float phase = dot(positionWS.xz, windDirection) * 0.13 + _Time.y * _WindFrequency;
                 float sway = sin(phase) + sin(phase * 0.47 + 1.7) * 0.35;
-                float windMask = saturate(input.color.a) * _VegetationWind;
+                float windMask = saturate(input.color.a) * _VegetationWind * _UseVertexMasks;
                 float windAmount = sway * _RealityWind * _WindFlexibility * windMask;
                 positionWS.xz += windDirection * windAmount;
                 positionWS.y += abs(windAmount) * 0.35;
@@ -144,10 +146,11 @@ Shader "DeadEarth/RealityImperfectionLit"
 
                 half wetness = saturate(max(_RealityWetness,
                     _RealityRain * saturate(normalWS.y) * 0.72h));
-                half grime = saturate(input.color.r * _DirtStrength);
-                half moss = saturate(input.color.g * _MossStrength * wetness);
-                half edgeWear = saturate(input.color.b * _EdgeWearStrength);
-                half pooledWater = saturate(input.color.a * (1.0h - _VegetationWind) *
+                half4 bakedMasks = input.color * _UseVertexMasks;
+                half grime = saturate(bakedMasks.r * _DirtStrength);
+                half moss = saturate(bakedMasks.g * _MossStrength * wetness);
+                half edgeWear = saturate(bakedMasks.b * _EdgeWearStrength);
+                half pooledWater = saturate(bakedMasks.a * (1.0h - _VegetationWind) *
                     wetness * saturate(normalWS.y));
                 half packedSmoothness = 1.0h - orm.g;
 
