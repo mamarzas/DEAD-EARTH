@@ -38,7 +38,7 @@ See [Documentation/ENEMY_MODEL_AUDIT.md](Documentation/ENEMY_MODEL_AUDIT.md) for
 
 The authored campaign catalog contains 5 chapters and 15 missions, 6 meaningful choices, and 27 authored dialogue beats (24 with existing voice clips plus 3 new caption-only character beats). The currently wired Unity gameplay scene covers Chapter 01 missions 01-01 through 01-03. Chapters 02-05 do not yet have playable Unity scenes/content. Completing the campaign catalog is not the same as implementing every mission.
 
-The Red Bay chapter now includes a deterministic, non-colliding Caspian/Hyrcanian vista pass; see [Documentation/RED_BAY_VISTA.md](Documentation/RED_BAY_VISTA.md). This is scenic backdrop geometry, not an expansion of the playable NavMesh.
+The Red Bay chapter now has a 1 km open-world authoring pipeline with a 1,025 x 1,025 heightmap, five terrain layers, 1,450 broadleaf tree instances, a Caspian coast, five landmark zones, a trail network and a pre-baked terrain NavMesh. Run **DEAD-EARTH > World > Assemble Red Bay Open World (1 km)** in Unity 6000.7.1f1. See [Documentation/RED_BAY_OPEN_WORLD.md](Documentation/RED_BAY_OPEN_WORLD.md) and [Documentation/RED_BAY_VISTA.md](Documentation/RED_BAY_VISTA.md). The world builder remains an Editor-time step; Unity PlayMode and Android performance validation are still required.
 
 Chapter 01 runtime data is generated from `Assets/Resources/Landing.json` and currently describes 1,703 props, 13 objective targets, 10 enemies and 15 world sectors.
 
