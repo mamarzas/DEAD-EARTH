@@ -17,7 +17,7 @@ class RealityImperfectionContractTests(unittest.TestCase):
     def test_vertex_channel_contract_is_complete(self):
         for token in ("grime", "moss", "edgeWear", "waterReceptivity"):
             self.assertIn(token, BAKER)
-        for channel in ("input.color.r", "input.color.g", "input.color.b", "input.color.a"):
+        for channel in ("bakedMasks.r", "bakedMasks.g", "bakedMasks.b", "bakedMasks.a"):
             self.assertIn(channel, SHADER)
 
     def test_weather_inputs_are_bounded_and_published_globally(self):
