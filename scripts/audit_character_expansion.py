@@ -17,6 +17,7 @@ EXPECTED_FACTIONS = {"BLACKTIDE": 18, "SURVIVORS": 7, "INFECTED": 7}
 REQUIRED_TEXT_FIELDS = (
     "displayNameEn", "displayNameFa", "role", "hair", "facialHair", "face",
     "teeth", "wardrobe", "gear", "silhouette", "narrative", "generationPrompt",
+    "backstory", "motivation", "secret", "characterArc", "voiceProfile", "combatBehavior",
 )
 
 
