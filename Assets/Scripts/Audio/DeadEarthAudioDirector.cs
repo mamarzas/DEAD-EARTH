@@ -993,7 +993,10 @@ namespace DeadEarth.Audio
 
             if (!secondaryMusic)
             {
-                secondaryMusic = primary.gameObject.AddComponent<AudioSource>();
+                Transform parent = primary.transform.parent ? primary.transform.parent : transform;
+                var musicNode = new GameObject("Music_Crossfade_Source");
+                musicNode.transform.SetParent(parent, false);
+                secondaryMusic = musicNode.AddComponent<AudioSource>();
                 secondaryMusic.playOnAwake = false;
                 secondaryMusic.spatialBlend = 0f;
                 secondaryMusic.loop = true;
@@ -1008,9 +1011,19 @@ namespace DeadEarth.Audio
             if (activeMusic.clip == next && activeMusic.isPlaying) return;
 
             AudioSource incoming = activeMusic == primary ? secondaryMusic : primary;
+            EnsureLowPass(outgoing: activeMusic);
+            EnsureLowPass(incoming);
             if (musicFade != null) StopCoroutine(musicFade);
             musicFade = StartCoroutine(
                 FadeMusic(activeMusic, incoming, next, Mathf.Max(0.1f, seconds)));
+        }
+
+        private static AudioLowPassFilter EnsureLowPass(AudioSource source)
+        {
+            if (!source) return null;
+            AudioLowPassFilter filter = source.GetComponent<AudioLowPassFilter>();
+            if (!filter) filter = source.gameObject.AddComponent<AudioLowPassFilter>();
+            return filter;
         }
 
         private IEnumerator FadeMusic(
@@ -1023,6 +1036,9 @@ namespace DeadEarth.Audio
             incoming.clip = next;
             incoming.loop = true;
             incoming.volume = 0f;
+            AudioLowPassFilter incomingFilter = EnsureLowPass(incoming);
+            AudioLowPassFilter outgoingFilter = EnsureLowPass(outgoing);
+            if (incomingFilter) incomingFilter.cutoffFrequency = 3600f;
             incoming.Play();
 
             float startOut = outgoing ? outgoing.volume : 0f;
@@ -1034,11 +1050,17 @@ namespace DeadEarth.Audio
                 float eased = Mathf.SmoothStep(0f, 1f, k);
                 if (outgoing)
                     outgoing.volume = startOut * Mathf.Lerp(1f, MinimumAudibleGain, eased);
+                if (outgoingFilter)
+                    outgoingFilter.cutoffFrequency = Mathf.Lerp(OpenCutoffHz, 3600f, eased);
+                if (incomingFilter)
+                    incomingFilter.cutoffFrequency = Mathf.Lerp(3600f, OpenCutoffHz, eased);
                 incoming.volume = Gain(AudioBusId.MUSIC) * eased;
                 yield return null;
             }
 
             if (outgoing) outgoing.Stop();
+            if (outgoingFilter) outgoingFilter.cutoffFrequency = OpenCutoffHz;
+            if (incomingFilter) incomingFilter.cutoffFrequency = OpenCutoffHz;
             incoming.volume = Gain(AudioBusId.MUSIC);
             activeMusic = incoming;
             musicFade = null;
