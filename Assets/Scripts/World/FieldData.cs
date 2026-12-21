@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using DeadEarth.Characters;
 using DeadEarth.Settings;
+using DeadEarth.Audio;
 
 namespace DeadEarth.World
 {
@@ -52,6 +53,7 @@ namespace DeadEarth.World
 
         public FieldAudio(GameObject root, TextAsset collection)
         {
+            DeadEarthAudioDirector.EnsureInstance();
             book=JsonUtility.FromJson<RadioBook>(collection.text);
             music=root.AddComponent<AudioSource>(); weather=root.AddComponent<AudioSource>();
             calls=root.AddComponent<AudioSource>(); effects=root.AddComponent<AudioSource>();
@@ -69,17 +71,50 @@ namespace DeadEarth.World
             calls.volume=cfg.dialogueVolume;
             effects.volume=cfg.sfxVolume;
             foreach(var source in movement) source.volume=cfg.sfxVolume;
+            var director = DeadEarthAudioDirector.EnsureInstance();
+            director.SetBusVolume(AudioBusId.MUSIC, cfg.musicVolume * 0.75f);
+            director.SetBusVolume(AudioBusId.WATER, cfg.ambienceVolume);
+            director.SetBusVolume(AudioBusId.WEATHER, cfg.ambienceVolume);
+            director.SetBusVolume(AudioBusId.NATURE, cfg.ambienceVolume);
+            director.SetBusVolume(AudioBusId.DIALOGUE, cfg.dialogueVolume);
+            director.SetBusVolume(AudioBusId.RADIO, cfg.dialogueVolume);
+            director.SetBusVolume(AudioBusId.FOOTSTEPS, cfg.sfxVolume);
+            director.SetBusVolume(AudioBusId.WEAPONS, cfg.sfxVolume);
+            director.SetBusVolume(AudioBusId.IMPACTS, cfg.sfxVolume);
+            director.SetBusVolume(AudioBusId.INTERACTION, cfg.sfxVolume);
+            director.SetBusVolume(AudioBusId.UI, cfg.sfxVolume);
         }
         AudioClip Load(string path)
         {
             if (!cache.TryGetValue(path,out var clip)) cache[path]=clip=Resources.Load<AudioClip>("Audio/"+path);
             return clip;
         }
-        public void Fx(string name) => effects.PlayOneShot(Load("SFX/"+name));
-        public void Footfall(Vector3 point,float speed,bool quiet,float pan,bool enemy=false)
+        public void Fx(string name)
         {
-            string surface=point.z<59f ? "Sand" : point.z>209f&&point.z<239f ? "Stone" : "Leaves";
-            AudioClip clip=Load("SFX/"+surface);
+            var director = DeadEarthAudioDirector.Instance;
+            if (director) { director.PlayLegacySfx(name, effects); return; }
+            AudioClip legacy = Load("SFX/" + name);
+            if (legacy) effects.PlayOneShot(legacy);
+        }
+        public void Footfall(Vector3 point,float speed,bool quiet,float pan,bool enemy=false,Transform actor=null)
+        {
+            string surface = ResolveFootSurface(actor, point);
+            var director = DeadEarthAudioDirector.Instance;
+            if (director)
+            {
+                DeadEarthAudioDirector.FootMotionState motion = quiet
+                    ? DeadEarthAudioDirector.FootMotionState.CrouchWalk
+                    : speed > 4.6f ? DeadEarthAudioDirector.FootMotionState.Sprint
+                    : speed > 2.35f ? DeadEarthAudioDirector.FootMotionState.Run
+                    : DeadEarthAudioDirector.FootMotionState.Walk;
+                director.PlayFootstep(point + Vector3.up * 0.06f, surface, motion, !enemy, actor);
+                return;
+            }
+
+            // Compatibility fallback for scenes opened without the AudioForge library.
+            string legacy = surface == "stone" || surface == "concrete" ? "Stone" :
+                surface == "leaves_dry" || surface == "leaves_wet" || surface == "grass" ? "Leaves" : "Sand";
+            AudioClip clip=Load("SFX/"+legacy);
             if(!clip) clip=Load("SFX/Select");
             if(!clip) return;
             float gain=enemy ? .19f : quiet ? .27f : speed>4.6f ? .8f : speed>2.35f ? .63f : .49f;
@@ -88,10 +123,45 @@ namespace DeadEarth.World
             source.panStereo=Mathf.Clamp(pan,-1f,1f);
             source.PlayOneShot(clip,gain*UnityEngine.Random.Range(.87f,1f));
         }
+
+        private static string ResolveFootSurface(Transform actor, Vector3 point)
+        {
+            Vector3 origin = (actor ? actor.position : point) + Vector3.up * 0.55f;
+            if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 2.5f,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                string key = ((hit.collider.sharedMaterial ? hit.collider.sharedMaterial.name : "") + " " +
+                    hit.collider.tag + " " + hit.collider.name).ToLowerInvariant();
+                if (key.Contains("sand") || key.Contains("beach")) return "sand";
+                if (key.Contains("mud")) return "mud";
+                if (key.Contains("grass")) return "grass";
+                if (key.Contains("snow")) return "snow";
+                if (key.Contains("wood") || key.Contains("timber")) return "wood";
+                if (key.Contains("metal") || key.Contains("steel")) return "metal";
+                if (key.Contains("concrete") || key.Contains("cement")) return "concrete";
+                if (key.Contains("water")) return "shallow_water";
+                if (key.Contains("cave")) return "cave";
+                if (key.Contains("leaf") || key.Contains("leaves")) return "leaves_dry";
+                if (key.Contains("stone") || key.Contains("rock")) return "stone";
+                if (key.Contains("soil") || key.Contains("dirt") || key.Contains("earth")) return "forest_soil";
+            }
+            return "forest_soil";
+        }
         public void Score(string name,string ambience)
         {
-            if (!music.clip || music.clip.name!=name) { music.clip=Load("Music/"+name);music.Play(); }
-            if (!weather.clip || weather.clip.name!=ambience) { weather.clip=Load("Ambience/"+ambience);weather.Play(); }
+            if (!music.clip || music.clip.name != name)
+            {
+                var director = DeadEarthAudioDirector.Instance;
+                string mapped = name;
+                switch ((name ?? "").ToLowerInvariant())
+                {
+                    case "menu": mapped = "MainTheme"; break;
+                    case "canopy": mapped = "Forest"; break;
+                }
+                if (director) director.CrossFadeMusic(music, mapped, 2.4f);
+                else { music.clip=Load("Music/"+name); if (music.clip) music.Play(); }
+            }
+            if (!weather.clip || weather.clip.name!=ambience) { weather.clip=Load("Ambience/"+ambience); if (weather.clip) weather.Play(); }
         }
         public string Transcript(string key) => book.Get(key)?.Text ?? "";
         public void Say(string key)
@@ -103,7 +173,9 @@ namespace DeadEarth.World
             Caption=line.Text;
             CaptionBody=GameSettings.Current.language=="fa"?line.fa:line.en;
             VoiceEnd=Time.unscaledTime+line.seconds+.37f;
-            calls.clip=Load("Voice/"+key); calls.Play();
+            var director = DeadEarthAudioDirector.Instance;
+            if (director) director.PlayVoice(key, Vector3.zero, true);
+            else { calls.clip=Load("Voice/"+key); if (calls.clip) calls.Play(); }
         }
         public void SayCallout(EnemyCallout callout)
         {
@@ -117,6 +189,8 @@ namespace DeadEarth.World
             CaptionBody = text;
             VoiceEnd = Time.unscaledTime + callout.Duration;
             calls.Stop();
+            var director = DeadEarthAudioDirector.Instance;
+            if (director) director.PlayEnemyCallout3D(callout);
         }
 
         private void HandleSettingsChanged(GameSettingsData settings) => UpdateVolume();
