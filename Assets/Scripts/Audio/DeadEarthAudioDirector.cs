@@ -941,6 +941,18 @@ namespace DeadEarth.Audio
             AudioSoundProfile profile = bus == AudioBusId.WEAPONS ? AudioSoundProfile.Weapon :
                 bus == AudioBusId.IMPACTS ? AudioSoundProfile.Impact :
                 AudioSoundProfile.Interaction;
+            float authoredRange = name switch
+            {
+                "Rifle" => 300f,
+                "Pistol" => 200f,
+                "Hostile" => 320f,
+                "Impact" => 120f,
+                "Hurt" => 110f,
+                "Reload" => 30f,
+                "Equip" => 30f,
+                _ => maxDistance
+            };
+            maxDistance = Mathf.Max(maxDistance, authoredRange);
 
             if (!string.IsNullOrEmpty(id) &&
                 PlayManifest3D(id, position, bus, 1f, 2f, maxDistance, sourceRoot, profile))
