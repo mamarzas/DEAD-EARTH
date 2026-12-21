@@ -218,10 +218,9 @@ namespace DeadEarth.World
 
         static void AddTree(MeshData mesh, Vector3 origin, float height, float radius, int seed)
         {
-            const int sides = 5;
+            const int sides = 6;
             float lean = Noise(seed, 4, .11f, 12f) * .45f - .22f;
             Vector3 top = origin + new Vector3(lean, height, .1f);
-            Vector3 baseA = origin + Vector3.up * .25f;
             float trunk = radius * .12f;
             for (int i = 0; i < sides; i++)
             {
@@ -229,26 +228,46 @@ namespace DeadEarth.World
                 float a1 = (i + 1) * Mathf.PI * 2f / sides;
                 Vector3 p0 = origin + new Vector3(Mathf.Cos(a0) * trunk, .2f, Mathf.Sin(a0) * trunk);
                 Vector3 p1 = origin + new Vector3(Mathf.Cos(a1) * trunk, .2f, Mathf.Sin(a1) * trunk);
-                mesh.Triangle(p0, p1, top, new Color(.18f,.12f,.075f));
+                mesh.Triangle(p0, top, p1, new Color(.18f,.12f,.075f));
             }
 
-            AddCanopy(mesh, origin + Vector3.up * (height * .52f), radius, height * .48f,
-                new Color(.045f,.105f,.052f));
-            AddCanopy(mesh, origin + Vector3.up * (height * .76f), radius * .72f, height * .37f,
-                Color.Lerp(ForestDark, ForestLight, Noise(seed, 11, .13f, 5f)));
+            // Hyrcanian references are humid temperate broadleaf forests, not pine plantations:
+            // use rounded, irregular crowns with overlapping lobes instead of pointed cones.
+            Vector3 crown = origin + new Vector3(lean, height * .63f, .05f);
+            Color leaf = Color.Lerp(ForestDark, ForestLight, Noise(seed, 11, .13f, 5f));
+            AddBroadleafCrown(mesh, crown, radius * 1.08f, height * .36f, leaf, seed);
+            for (int lobe = 0; lobe < 3; lobe++)
+            {
+                float angle = lobe * Mathf.PI * 2f / 3f + Noise(seed, lobe, .2f, 8f);
+                Vector3 offset = new Vector3(Mathf.Cos(angle), .12f, Mathf.Sin(angle)) * radius * .48f;
+                AddBroadleafCrown(mesh, crown + offset, radius * .66f, height * .25f,
+                    Color.Lerp(leaf, ForestLight, .12f + lobe * .04f), seed + lobe + 1);
+            }
         }
 
-        static void AddCanopy(MeshData mesh, Vector3 center, float radius, float height, Color color)
+        static void AddBroadleafCrown(MeshData mesh, Vector3 center, float radius,
+            float height, Color color, int seed)
         {
-            const int sides = 6;
+            const int sides = 8;
             Vector3 top = center + Vector3.up * height;
+            Vector3 bottom = center - Vector3.up * (height * .72f);
+            Vector3[] ring = new Vector3[sides];
             for (int i = 0; i < sides; i++)
             {
-                float a0 = i * Mathf.PI * 2f / sides;
-                float a1 = (i + 1) * Mathf.PI * 2f / sides;
-                Vector3 p0 = center + new Vector3(Mathf.Cos(a0) * radius, 0, Mathf.Sin(a0) * radius);
-                Vector3 p1 = center + new Vector3(Mathf.Cos(a1) * radius, 0, Mathf.Sin(a1) * radius);
-                mesh.Triangle(p0, p1, top, color);
+                float angle = i * Mathf.PI * 2f / sides;
+                float variation = .82f + Noise(seed + i * 7, seed - i * 3, .17f, 9f) * .36f;
+                ring[i] = center + new Vector3(Mathf.Cos(angle) * radius * variation,
+                    (Noise(seed, i, .12f, 2f) - .5f) * height * .18f,
+                    Mathf.Sin(angle) * radius * variation);
+            }
+
+            for (int i = 0; i < sides; i++)
+            {
+                int next = (i + 1) % sides;
+                Color facet = Color.Lerp(color, ForestLight, (i % 3) * .055f);
+                // Winding faces away from the crown centre so the low-poly canopy is visible outside.
+                mesh.Triangle(ring[i], top, ring[next], facet);
+                mesh.Triangle(ring[i], ring[next], bottom, facet * .92f);
             }
         }
 
