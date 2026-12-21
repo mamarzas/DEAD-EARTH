@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine;
 using DeadEarth.Input;
 using DeadEarth.Characters;
+using DeadEarth.Audio;
 
 namespace DeadEarth.Combat
 {
@@ -41,7 +42,10 @@ namespace DeadEarth.Combat
         private Vector2 recoilOffset;
         private Vector2 recoilVelocity;
         private ActorEmbodiment ownerEmbodiment;
+        private CharacterAudioEmitter audioEmitter;
 
+        public bool LastShotAudioHandled { get; private set; }
+        public bool LastReloadAudioHandled { get; private set; }
         public int MagazineAmmo => magazineAmmo;
         public int ReserveAmmo => reserveAmmo;
         public bool IsReloading => reloading;
@@ -59,6 +63,7 @@ namespace DeadEarth.Combat
             reserveAmmo = Mathf.Clamp(reserveAmmo, 0, 9999);
             if (!aimCamera) aimCamera = Camera.main;
             ownerEmbodiment = GetComponent<ActorEmbodiment>();
+            audioEmitter = CharacterAudioEmitter.Ensure(gameObject);
             if (!ownerRoot) ownerRoot = transform.root;
             if (weapon) magazineAmmo = weapon.MagazineSize;
             if (recoilPivot) recoilBaseRotation = recoilPivot.localRotation;
@@ -181,8 +186,14 @@ namespace DeadEarth.Combat
         private IEnumerator ReloadRoutine()
         {
             reloading = true;
+            LastReloadAudioHandled = RouteAudioSource(
+                reloadAudio, AudioBusId.PLAYER_FOLEY, AudioSoundProfile.Interaction, 22f);
+            if (!LastReloadAudioHandled && reloadAudio)
+            {
+                reloadAudio.Play();
+                LastReloadAudioHandled = true;
+            }
             ReloadStarted?.Invoke();
-            if (reloadAudio) reloadAudio.Play();
             ActorPhysiologySnapshot bodyState = ownerEmbodiment
                 ? ownerEmbodiment.Physiology : default;
             float reloadPenalty = bodyState.RightArmInjury * 0.55f +
@@ -245,11 +256,22 @@ namespace DeadEarth.Combat
             ShowTracer(endPoint);
             if (aimCamera) aimCamera.GetComponent<OrbitCamera>()?.AddShake(weapon.Recoil * 0.04f);
             if (muzzleFlash) muzzleFlash.Play();
-            if (shotAudio) shotAudio.Play();
+            LastShotAudioHandled = RouteAudioSource(
+                shotAudio, AudioBusId.WEAPONS, AudioSoundProfile.Weapon,
+                Mathf.Max(60f, weapon.AudibleNoiseRadius));
+            if (!LastShotAudioHandled && shotAudio)
+            {
+                shotAudio.Play();
+                LastShotAudioHandled = true;
+            }
             ApplyRecoil();
             currentSpreadBloom = Mathf.Min(weapon.MaximumSpreadBloom,
                 currentSpreadBloom + weapon.SpreadBloomPerShot);
-            PerceptionNoiseBus.Emit(muzzle ? muzzle.position : transform.position, weapon.AudibleNoiseRadius, transform);
+            PerceptionNoiseBus.Emit(
+                muzzle ? muzzle.position : transform.position,
+                weapon.AudibleNoiseRadius,
+                transform,
+                AcousticStimulusKind.Weapon);
             Fired?.Invoke();
             PublishAmmo();
         }
@@ -325,6 +347,20 @@ namespace DeadEarth.Combat
                 (candidate == ownerRoot || candidate.IsChildOf(ownerRoot));
             return belongsToOwner ||
                 (ownerLayers.value & (1 << candidate.gameObject.layer)) != 0;
+        }
+
+        private bool RouteAudioSource(
+            AudioSource authoredSource,
+            AudioBusId bus,
+            AudioSoundProfile profile,
+            float maxDistance)
+        {
+            if (!authoredSource || !authoredSource.clip) return false;
+            if (!audioEmitter) audioEmitter = CharacterAudioEmitter.Ensure(gameObject);
+            AudioSource routed = audioEmitter
+                ? audioEmitter.PlaySource(authoredSource, bus, profile, maxDistance)
+                : null;
+            return routed;
         }
 
         private void PublishAmmo() => AmmoChanged?.Invoke(magazineAmmo, reserveAmmo);
