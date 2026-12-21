@@ -650,7 +650,8 @@ namespace DeadEarth.Characters
             float pelvisPitch = -lean * 0.32f + crouch * crouchBend * 0.28f +
                 inspectWeight * 4f + reflectWeight * 5f +
                 narrativeTension * 0.7f - narrativeConfidence * 0.25f +
-                landingPulse * 5f + recoil * pitchRecoil * 5f;
+                landingPulse * 5f + recoil * pitchRecoil * 5f +
+                bodyState.CarriedLoad * 0.9f;
             float pelvisRoll = -side * 2.5f - sway +
                 (1f - bodyState.Balance) * 2.2f *
                 Mathf.Sin(gaitPhase * 0.5f + idlePhase);
@@ -671,6 +672,7 @@ namespace DeadEarth.Characters
                     sitWeight * 10f + inspectWeight * 7f + reflectWeight * 5f +
                     escortWeight * 1.5f + narrativeTension * 1.6f -
                     narrativeConfidence * 0.75f + physiology.Snapshot.MuscleFatigue * 2.4f +
+                    bodyState.CarriedLoad * 2.8f +
                     (1f - bodyState.Balance) * 1.8f + deathWeight * 12f,
                     -side * 1.2f, side * 2.4f + sway * 0.55f + limpAsymmetry));
 
@@ -697,6 +699,7 @@ namespace DeadEarth.Characters
                 new Vector3(-lean * 0.24f + focus * 0.25f + inspect * 3f +
                     reflect * 2.5f + idleBreath + narrativeTension * 1.35f -
                     narrativeConfidence * 0.75f + bodyState.TorsoInjury * 3.2f -
+                    bodyState.CarriedLoad * 0.45f -
                     recoil * pitchRecoil * 8f - ascent * 2f + deathWeight * 4f,
                     lateralRecoil * 4f, -side * 1.5f - sway * 0.35f + coldShiver +
                     (1f - bodyState.Balance) * Mathf.Sin(Time.time * 1.7f + idlePhase) * 1.8f));
@@ -792,7 +795,7 @@ namespace DeadEarth.Characters
             Apply(ActorBone.Spine, new Vector3(-forward * 5f +
                 Mathf.Sin(gaitPhase * 2f) * speed01 * 3f + crouch * 5f + sitWeight * 7f +
                 narrativeTension * 1.1f - narrativeConfidence * 0.35f +
-                bodyState.MuscleFatigue * 1.6f,
+                bodyState.MuscleFatigue * 1.6f + bodyState.CarriedLoad * 1.2f,
                 0f, -side * 3f));
             Apply(ActorBone.Chest, new Vector3(forward * 2f - crouch * 2f +
                 narrativeTension * 0.6f - narrativeConfidence * 0.25f,
@@ -840,13 +843,16 @@ namespace DeadEarth.Characters
 
         private void ApplyHeadPose(float recoil, float lateralRecoil)
         {
+            ActorPhysiologySnapshot bodyState = physiology.Snapshot;
             float idleDrift = Mathf.Sin(Time.time * 0.43f + idlePhase) *
                 (0.85f + narrativeTension * 0.55f) * Mathf.Clamp01(1f - GroundSpeed / 1.5f);
+            float threatScan = bodyState.Stress *
+                Mathf.Sin(Time.time * 1.35f + idlePhase) * 2.1f;
             float lookYaw = searchWeight *
                 Mathf.Sin(Time.time * 1.8f + idlePhase) * 17f +
                 narrativeTension * Mathf.Sin(Time.time * 0.72f + idlePhase) * 3.2f +
-                (1f - searchWeight) * idleDrift;
-            float headGuard = physiology.Snapshot.HeadInjury * 4f;
+                (1f - searchWeight) * idleDrift + threatScan;
+            float headGuard = bodyState.HeadInjury * 4f;
             float lookPitch = inspectWeight * 5f + reflectWeight * 7f +
                 narrativeTension * 1.1f - narrativeConfidence * 0.55f + headGuard;
             float listenTilt = listenWeight * 6f;
