@@ -107,6 +107,10 @@ namespace DeadEarth.Characters
         private float narrativeTensionTarget;
         private float narrativeConfidence;
         private float narrativeConfidenceTarget;
+        private readonly ActorPhysiologyModel physiology = new ActorPhysiologyModel();
+        private float ambientTemperatureC = 18f;
+        private float surfaceWetness;
+        private float carriedLoad;
         private bool grounded;
         private bool wasGrounded;
         private bool hasPositionSample;
@@ -206,6 +210,7 @@ namespace DeadEarth.Characters
         public Transform CurrentFocusTarget => HasTemporaryLookTarget ? temporaryLookTarget : lookTarget;
         public bool IsGrounded => grounded;
         public float GroundSpeed => new Vector2(localPlanarVelocity.x, localPlanarVelocity.z).magnitude;
+        public ActorPhysiologySnapshot Physiology => physiology.Snapshot;
 
         private void Awake()
         {
@@ -303,6 +308,23 @@ namespace DeadEarth.Characters
             narrativeConfidenceTarget = Mathf.Clamp01(confidence);
         }
 
+        /// <summary>
+        /// Supplies ambient conditions and carried load to the physiology model.
+        /// Wetness and load are normalized from zero to one.
+        /// </summary>
+        public void SetEnvironment(float ambientTemperature, float wetness, float load)
+        {
+            ambientTemperatureC = Mathf.Clamp(ambientTemperature, -40f, 55f);
+            surfaceWetness = Mathf.Clamp01(wetness);
+            carriedLoad = Mathf.Clamp01(load);
+        }
+
+        /// <summary>Injects a short stress response, for example from a nearby blast or threat cue.</summary>
+        public void AddStressImpulse(float amount)
+        {
+            physiology.AddStressImpulse(amount);
+        }
+
         public void SetAction(ActorAction next)
         {
             action = next;
@@ -349,6 +371,7 @@ namespace DeadEarth.Characters
                 return;
 
             impactPulse = Mathf.Clamp01(Mathf.Max(impactPulse, 0.28f + damage.Amount / 55f));
+            physiology.AddImpactImpulse(Mathf.Clamp01(0.28f + damage.Amount / 65f));
             Vector3 incoming = damage.Direction;
             if (incoming.sqrMagnitude < 0.0001f && damage.Point != Vector3.zero)
                 incoming = (damage.Point - visualRoot.position).normalized;
@@ -396,6 +419,13 @@ namespace DeadEarth.Characters
 
             float deltaTime = Mathf.Max(0.0001f, Time.deltaTime);
             SampleMotion(deltaTime);
+
+            float exertion = Mathf.Clamp01(GroundSpeed / Mathf.Max(0.1f, referenceRunSpeed));
+            float injury = health
+                ? 1f - Mathf.Clamp01(health.CurrentHealth / Mathf.Max(1f, health.MaximumHealth))
+                : 0f;
+            physiology.Step(deltaTime, exertion, injury, narrativeTensionTarget,
+                ambientTemperatureC, surfaceWetness, carriedLoad);
             if (!HasTemporaryLookTarget)
             {
                 temporaryLookTarget = null;
@@ -408,7 +438,9 @@ namespace DeadEarth.Characters
             landingPulse = Mathf.MoveTowards(landingPulse, 0f, deltaTime * 3.8f);
 
             float speed = GroundSpeed;
+            ActorPhysiologySnapshot bodyState = physiology.Snapshot;
             float speed01 = Mathf.Clamp01(speed / Mathf.Max(0.1f, referenceRunSpeed));
+            speed01 *= 1f - bodyState.MuscleFatigue * 0.12f;
             speed01 *= 1f - deathWeight;
             float runWeight = effectiveAction == ActorAction.Run ? 1f : Mathf.InverseLerp(2.4f, referenceRunSpeed, speed);
             float legSwing = Mathf.Lerp(walkLegSwing, runLegSwing, runWeight) * speed01;
@@ -540,7 +572,9 @@ namespace DeadEarth.Characters
                 inspectWeight * 4f + reflectWeight * 5f +
                 narrativeTension * 0.7f - narrativeConfidence * 0.25f +
                 landingPulse * 5f + recoil * pitchRecoil * 5f;
-            float pelvisRoll = -side * 2.5f - sway;
+            float pelvisRoll = -side * 2.5f - sway +
+                (1f - physiology.Snapshot.Balance) * 2.2f *
+                Mathf.Sin(gaitPhase * 0.5f + idlePhase);
             Apply(ActorBone.Pelvis,
                 new Vector3(pelvisPitch, Mathf.Sin(gaitPhase * 0.5f) * speed01 * 1.8f,
                     pelvisRoll),
@@ -551,7 +585,8 @@ namespace DeadEarth.Characters
                 new Vector3(lean * 0.42f + crouch * crouchBend * 0.30f -
                     sitWeight * 10f + inspectWeight * 7f + reflectWeight * 5f +
                     escortWeight * 1.5f + narrativeTension * 1.6f -
-                    narrativeConfidence * 0.75f + deathWeight * 12f,
+                    narrativeConfidence * 0.75f + physiology.Snapshot.MuscleFatigue * 2.4f +
+                    (1f - physiology.Snapshot.Balance) * 1.8f + deathWeight * 12f,
                     -side * 1.2f, side * 2.4f + sway * 0.55f));
 
             float focus = focusWeight * focusPosture;
@@ -565,15 +600,20 @@ namespace DeadEarth.Characters
             float reflect = reflectWeight;
             float armSwing = legSwing * (armCounterSwing / 24f) * speed01;
             float idleStillness = Mathf.Clamp01(1f - speed01 * 1.6f);
-            float idleBreath = Mathf.Sin(Time.time * 1.35f + idlePhase) *
-                (0.45f + narrativeTension * 0.22f) * idleStillness;
+            ActorPhysiologySnapshot bodyState = physiology.Snapshot;
+            float breathingRadiansPerSecond = bodyState.BreathingRatePerMinute *
+                (Mathf.PI * 2f / 60f);
+            float idleBreath = Mathf.Sin(Time.time * breathingRadiansPerSecond + idlePhase) *
+                (0.35f + narrativeTension * 0.18f + bodyState.MuscleFatigue * 0.24f) *
+                idleStillness;
             float infectedHang = anatomy.Species == ActorSpecies.Infected ? 7f : 0f;
             Apply(ActorBone.Chest,
                 new Vector3(-lean * 0.24f + focus * 0.25f + inspect * 3f +
                     reflect * 2.5f + idleBreath + narrativeTension * 1.35f -
                     narrativeConfidence * 0.75f - recoil * pitchRecoil * 8f -
                     ascent * 2f + deathWeight * 4f,
-                    lateralRecoil * 4f, -side * 1.5f - sway * 0.35f));
+                    lateralRecoil * 4f, -side * 1.5f - sway * 0.35f +
+                    (1f - bodyState.Balance) * Mathf.Sin(Time.time * 1.7f + idlePhase) * 1.8f));
             ApplyHeadPose(recoil, lateralRecoil);
 
             float hitAngle = recoil * 5f;
@@ -752,7 +792,9 @@ namespace DeadEarth.Characters
             float grip = Mathf.Max(
                 Mathf.Max(interactWeight * 0.85f - inspectWeight * 0.55f, carryWeight),
                 inspectWeight * 0.22f);
+            ActorPhysiologySnapshot bodyState = physiology.Snapshot;
             grip = Mathf.Max(grip, narrativeTension * 0.12f);
+            grip = Mathf.Max(grip, bodyState.Stress * 0.10f + bodyState.Adrenaline * 0.08f);
             if (grip <= 0.001f)
             {
                 foreach (KeyValuePair<Transform, FingerChannel> pair in fingerChannels)
@@ -823,11 +865,18 @@ namespace DeadEarth.Characters
             if (anatomy == null)
                 return "Anatomy rig is not bound.";
 
+            ActorPhysiologySnapshot state = physiology.Snapshot;
             return anatomy.BuildReport() +
                 "\nMovement source: " + (characterController ? "CharacterController" :
                     navAgent ? "NavMeshAgent" : "root transform sampling") +
                 "\nAnimation source: " + (animator ? "Animator" :
-                    legacyAnimation ? "Legacy Animation" : "procedural pose only");
+                    legacyAnimation ? "Legacy Animation" : "procedural pose only") +
+                "\nNeuroBody: HR " + state.HeartRateBpm.ToString("0") + " bpm | breathing " +
+                    state.BreathingRatePerMinute.ToString("0") + "/min | fatigue " +
+                    (state.MuscleFatigue * 100f).ToString("0") + "% | stress " +
+                    (state.Stress * 100f).ToString("0") + "% | balance " +
+                    (state.Balance * 100f).ToString("0") + "% | temp " +
+                    state.BodyTemperatureC.ToString("0.0") + " C";
         }
     }
 }
