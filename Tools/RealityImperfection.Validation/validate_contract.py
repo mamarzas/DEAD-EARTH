@@ -27,7 +27,7 @@ class RealityImperfectionContractTests(unittest.TestCase):
 
     def test_per_object_variation_and_surface_response_exist(self):
         for token in ("HashObject", "_DirtColor", "_MossColor", "_WearColor",
-                      "pooledWater", "surfaceData.smoothness"):
+                      "_UseVertexMasks", "pooledWater", "surfaceData.smoothness"):
             self.assertIn(token, SHADER)
 
     def test_mobile_shader_budget_guards(self):
