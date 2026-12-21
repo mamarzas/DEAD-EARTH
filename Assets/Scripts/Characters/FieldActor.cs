@@ -118,6 +118,8 @@ namespace DeadEarth.Characters
             movement=gameObject.AddComponent<ThirdPersonExplorer>();movement.SetCamera(camera.transform);
             embodiment.Bind(rig.transform,body,null,movement,Health,modelName,actorSpecies);
             embodiment.SetLookTarget(view.transform);
+            if (string.Equals(modelName, "Ajax", StringComparison.OrdinalIgnoreCase))
+                embodiment.SetNarrativeTone(0.16f, 0.82f);
             movement.Stepped+=()=>{
                 footstepPan=-footstepPan;
                 MobileInputService input=MobileInputService.Instance;
@@ -375,6 +377,18 @@ namespace DeadEarth.Characters
                         Brain.InCover ? 0.3f : 0.12f;
                     embodiment.SetNarrativeTone(awareness,
                         Brain.Alerted ? 0.68f : 0.22f);
+                }
+                else if (body && string.Equals(modelName, "Ajax", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Ajax gets a restrained, player-driven neuromotor undertone:
+                    // exertion and accumulated injury affect posture, not mesh shape.
+                    float injury = Health != null
+                        ? 1f - Mathf.Clamp01(Health.CurrentHealth / Mathf.Max(1f, Health.MaximumHealth))
+                        : 0f;
+                    float exertion = Mathf.Clamp01(speed / 4.8f);
+                    float tension = Mathf.Clamp01(0.14f + injury * 0.48f + exertion * 0.10f);
+                    float confidence = Mathf.Clamp01(0.82f - injury * 0.42f - exertion * 0.06f);
+                    embodiment.SetNarrativeTone(tension, confidence);
                 }
                 embodiment.SetAction(action);
             }
