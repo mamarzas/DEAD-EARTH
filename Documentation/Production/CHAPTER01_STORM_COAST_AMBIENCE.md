@@ -13,17 +13,18 @@ Cold storm-battered northern coast after a crash; distant surf and wind, sparse 
 ## Runtime integration
 - `Chapter01AmbienceDirector` schedules candidate A in the morning window and candidate B in the later-day window using `DayNightCycle.TimeOfDay`.
 - Each bed plays once per in-game day and is intentionally non-looping.
+- Playback now routes through the shared `DeadEarthAudioDirector.PlayTimedClip2D` environment profile; the source is pooled with the other non-dialogue 2D voices.
 - The fade envelope is driven by `AudioSettings.dspTime`, not frame delta.
-- Fade-in is 2 seconds. Tail fade begins exactly 7 seconds before the encoded clip end and reaches digital silence 1 second before the encoded end (a 6-second fade for clips longer than 7 seconds). AudioSource is stopped at that silence point; the last encoded second is never played.
+- Fade-in is 2 seconds. Tail fade begins 7 seconds before the encoded clip end and reaches a very faint residual gain (0.001) at the natural clip end. The source is not scheduled to stop early and the final encoded second is not discarded.
 - If a clip is shorter than the fade lead, the envelope safely clamps to the available duration.
-- The director reads `GameSettingsService.Current.ambienceVolume`.
+- The Director applies `GameSettingsService.Current.ambienceVolume` through the WEATHER bus.
 - Inspector wiring required: one AudioSource, the Chapter 01 DayNightCycle, and the two imported AudioClips. Do not attach this director to Ajax or alter Ajax assets.
 
 ## Source and approval status
 - Both Suno generations were previously confirmed complete.
 - In this pass, candidate B could still be retrieved from Suno; candidate A returned `audio not found` / `invalid_asset`. A fresh MP3 URL was obtained for B, but the execution environment could not fetch the signed S3 URL (network DNS unavailable), so no binary audio file was imported or committed.
 - No Suno download credit was spent by the failed retrieval/download attempt.
-- The Unity runtime fade code and this handoff document are committed. The MP3s are not yet in the repository and AudioClip fields remain unassigned.
+- The Unity schedule and shared DSP-time fade integration are committed. The MP3s are not yet in the repository and AudioClip fields remain unassigned.
 - No Unity Editor compile, scene wiring, Play Mode, Android build, listening approval, loudness normalization, or device QA is claimed.
 
 ## Acceptance gates
