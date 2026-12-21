@@ -1,10 +1,7 @@
 name: Import season-one project archive
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/import-season-one-assets.yml"
+  workflow_dispatch:
 
 permissions:
   contents: write
