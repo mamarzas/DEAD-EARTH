@@ -90,20 +90,13 @@ namespace DeadEarth.UI
 
             if (page=="chapters")
             {
-                ui.Label(L("01   /   THE QUIET LANDING","فصل اول: فرود خاموش"),x,215,750,65,46);
-                for(int i=0;i<3;i++)
-                    ui.Label(CampaignContent.Missions[i].id+"    "+
-                        L(new[]{"Shore Landing","Fog Forest","Forest Escape"}[i],CampaignContent.Missions[i].title),
-                        x,311+45*i,720,45,30);
-                if (Save.CanContinue && Save.Current.campaignChapter==1)
-                    Entry(L("CONTINUE","ادامه"),495,Flow.ContinueGame,true);
-                else if(!Save.NewerSavePresent)
-                    Entry(L("START","شروع"),495,StartRun,true);
+                DrawCampaignDossier();
+                return;
             }
 
             if (page=="archive")
             {
-                var transcript=ui.Label("",x,421,862,155,29);
+                var transcript=ui.Label("",x,421,690,155,27);
                 ui.Label(L("ECHO ARCHIVE","آرشیو پژواک"),x,181,665,76,41);
                 void Record(float y,string id,string title,string line)
                 {
@@ -114,6 +107,12 @@ namespace DeadEarth.UI
                 }
                 Record(275,"trace.coastal",L("COASTAL RELAY","رله ساحل"),"tape");
                 Record(345,"trace.perimeter",L("PERIMETER","محدوده"),"dlg.trace.01");
+
+                Texture2D device=Resources.Load<Texture2D>("Art/Campaign/EchoTraceDevice");
+                DrawTextureCover(device,ui.Width-520,205,440,320);
+                ui.Fill(ui.Width-520,468,440,57,new Color(.008f,.018f,.028f,.88f));
+                ui.Label(L("ECHO TRACE  /  FIELD RECORDER","رد پژواک  /  ثبت‌کننده میدانی"),
+                    ui.Width-500,475,400,40,18);
             }
 
             if (page=="credits")
@@ -131,6 +130,70 @@ namespace DeadEarth.UI
                 ui.Label(L("Leave the field operation?","از عملیات خارج می‌شوید؟"),x,233,760,86,36);
                 Entry(L("CONFIRM EXIT","تأیید خروج"),370,()=>Application.Quit(),true);
             }
+        }
+
+        void DrawCampaignDossier()
+        {
+            float width=ui.Width;
+            string[] art={"AjaxField","CoastToForest","Blacksite","CypherRadio","DispersalCore"};
+            string[] titleEn={"THE QUIET LANDING","FOGLINE","BLACK SITE","BROKEN COMMAND","LAST SIGNAL"};
+            string[] titleFa={"فرود خاموش","خط مه","حریم سیاه","فرمان شکسته","آخرین سیگنال"};
+            string[] missionEn={
+                "01-01 Shore Landing  /  01-02 Fog Forest  /  01-03 Forest Escape",
+                "02-01 Ridge Rally  /  02-02 Silent Convoy  /  02-03 Relay Station",
+                "03-01 Perimeter  /  03-02 Ash Archive  /  03-03 The Witness",
+                "04-01 Broken Command  /  04-02 Shadow Signal  /  04-03 Crow's Tribunal",
+                "05-01 Core Descent  /  05-02 Last Transmission  /  05-03 Last Signal"
+            };
+            string[] missionFa={
+                "ساحل فرود  /  جنگل مه‌آلود  /  فرار از جنگل",
+                "خط مه  /  کاروان خاموش  /  ایستگاه تکرارگر",
+                "حریم سیاه  /  آرشیو خاکستر  /  شاهد",
+                "فرمان شکسته  /  سیگنال سایه  /  دادگاه کرو",
+                "نزول به هسته  /  آخرین مخابره  /  آخرین سیگنال"
+            };
+
+            ui.Fill(0,0,width,ui.Height,new Color(.006f,.016f,.026f,.94f));
+            ui.Label(L("CAMPAIGN DOSSIER","پرونده کمپین"),52,24,740,52,38);
+            ui.Label(L("5 CHAPTERS  /  15 AUTHORED MISSIONS","۵ فصل  /  ۱۵ مأموریت طراحی‌شده"),
+                55,77,760,28,17);
+            ui.Action(L("BACK","بازگشت"),width-235,31,180,46,()=>Draw("home"));
+
+            float gap=14f;
+            float cardWidth=(width-116f-gap)*.5f;
+            float cardHeight=158f;
+            for(int chapter=1;chapter<=5;chapter++)
+            {
+                int index=chapter-1;
+                int column=index%2;
+                int row=index/2;
+                float x=52f+column*(cardWidth+gap);
+                float y=122f+row*171f;
+                ui.Fill(x,y,cardWidth,cardHeight,new Color(.018f,.043f,.061f,.94f));
+                ui.Fill(x,y,4,cardHeight,chapter==1?Ember:new Color(.24f,.34f,.39f,.8f));
+
+                Texture2D image=Resources.Load<Texture2D>("Art/Campaign/"+art[index]);
+                DrawTextureCover(image,x+9,y+8,166,142);
+                ui.Fill(x+9,y+112,166,38,new Color(.006f,.016f,.026f,.82f));
+                ui.Label("CHAPTER 0"+chapter,x+20,y+115,145,30,14,true);
+
+                ui.Label(L(titleEn[index],titleFa[index]),x+190,y+12,cardWidth-208,31,23);
+                string status=chapter==1
+                    ?L("PLAYABLE  /  3 MISSIONS","قابل بازی  /  ۳ مأموریت")
+                    :L("IN DEVELOPMENT  /  ART PREVIEW ONLY","در دست ساخت  /  فقط پیش‌نمایش هنری");
+                ui.Label(status,x+192,y+48,cardWidth-210,24,15,chapter==1);
+                ui.Label(L(missionEn[index],missionFa[index]),x+192,y+78,cardWidth-212,66,15);
+            }
+
+            ui.Label(L("Only Chapter 01 is currently playable. Chapters 02–05 are story and art previews.",
+                "در حال حاضر فقط فصل اول قابل بازی است؛ فصل‌های ۲ تا ۵ پیش‌نمایش داستان و تصویر هستند."),
+                54,646,width-340,34,16);
+            if(Save.NewerSavePresent)
+                ui.Label(L("SAVE FROM A NEWER BUILD","ذخیره مربوط به نسخه جدیدتر است"),width-270,646,220,34,15);
+            else
+                ui.Action(L(Save.CanContinue&&Save.Current.campaignChapter==1?"CONTINUE CHAPTER 01":"DEPLOY CHAPTER 01",
+                    Save.CanContinue&&Save.Current.campaignChapter==1?"ادامه فصل اول":"شروع فصل اول"),
+                    width-270,642,216,44,()=>{if(Save.CanContinue&&Save.Current.campaignChapter==1)Flow.ContinueGame();else StartRun();},true);
         }
 
         void DrawHome()
