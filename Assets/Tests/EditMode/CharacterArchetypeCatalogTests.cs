@@ -8,13 +8,13 @@ namespace DeadEarth.Tests
     public sealed class CharacterArchetypeCatalogTests
     {
         [Test]
-        public void ExpansionCatalogContainsTwentyUniqueCompleteDesigns()
+        public void ExpansionCatalogContainsThirtyTwoUniqueCompleteDesigns()
         {
             TextAsset asset = Resources.Load<TextAsset>(CharacterArchetypeCatalog.ResourceKey);
             Assert.IsNotNull(asset, "Expansion20 resource must be included in Resources.");
             CharacterArchetypeCatalogData catalog = JsonUtility.FromJson<CharacterArchetypeCatalogData>(asset.text);
             Assert.IsNotNull(catalog);
-            Assert.AreEqual(20, catalog.entries.Length);
+            Assert.AreEqual(32, catalog.entries.Length);
 
             var ids = new HashSet<string>();
             var paths = new HashSet<string>();
@@ -51,9 +51,9 @@ namespace DeadEarth.Tests
                 else if (entry.faction == "SURVIVORS") survivors++;
                 else if (entry.faction == "INFECTED") infected++;
             }
-            Assert.AreEqual(12, blacktide);
-            Assert.AreEqual(4, survivors);
-            Assert.AreEqual(4, infected);
+            Assert.AreEqual(18, blacktide);
+            Assert.AreEqual(7, survivors);
+            Assert.AreEqual(7, infected);
         }
 
         [Test]
