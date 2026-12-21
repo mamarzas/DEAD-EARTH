@@ -130,16 +130,20 @@ namespace DeadEarth.Audio
                 {
                     heartbeatSource.Stop();
                     heartbeatSource.clip = heart;
-                    heartbeatSource.Play();
                     activeHeartbeat = heart;
                 }
+                if (!heartbeatSource.isPlaying) heartbeatSource.Play();
                 heartbeatSource.volume = Mathf.Lerp(heartbeatSource.volume, 0.08f + danger * 0.15f, Time.deltaTime * 2f);
                 heartbeatSource.pitch = Mathf.Clamp(bpm / 90f, 0.85f, 1.22f);
             }
             else
             {
                 heartbeatSource.volume = Mathf.MoveTowards(heartbeatSource.volume, 0f, Time.deltaTime * 0.2f);
-                if (heartbeatSource.volume <= 0.005f) heartbeatSource.Stop();
+                if (heartbeatSource.volume <= 0.005f)
+                {
+                    heartbeatSource.Stop();
+                    activeHeartbeat = null;
+                }
             }
 
             ActorAction action = embodiment ? embodiment.CurrentAction : ActorAction.Idle;
