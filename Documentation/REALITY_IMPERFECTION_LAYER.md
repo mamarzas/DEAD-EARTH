@@ -31,6 +31,8 @@ These are authoring masks, not a claim that mesh topology can infer every physic
 
 Shader: `DeadEarth/RealityImperfectionLit`
 
+Enable **Use Baked Vertex Masks** on a material only after its mesh has been processed by the baker. It defaults off so an unbaked mesh with missing vertex-color data does not receive full-strength masks. For foliage, use the alpha channel as the wind stiffness mask and enable Vegetation Wind Mode.
+
 The shader combines:
 - per-object deterministic albedo variation;
 - lower-surface grime;
