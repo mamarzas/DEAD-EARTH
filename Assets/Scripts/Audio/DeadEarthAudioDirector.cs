@@ -423,9 +423,13 @@ namespace DeadEarth.Audio
 
         public bool CrossFadeLoop(AudioSource primary, string assetId, AudioBusId bus, float seconds = 2.5f)
         {
-            if (!primary || string.IsNullOrWhiteSpace(assetId)) return false;
-            AudioClip next = LoadById(assetId);
-            if (!next) return false;
+            if (string.IsNullOrWhiteSpace(assetId)) return false;
+            return CrossFadeLoopClip(primary, LoadById(assetId), bus, seconds);
+        }
+
+        public bool CrossFadeLoopClip(AudioSource primary, AudioClip next, AudioBusId bus, float seconds = 2.5f)
+        {
+            if (!primary || !next) return false;
             if (!activeAmbience) activeAmbience = primary;
             if (!secondaryAmbience)
             {
