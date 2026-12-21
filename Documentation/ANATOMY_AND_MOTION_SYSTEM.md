@@ -165,3 +165,41 @@ The current implementation deliberately avoids introducing a new runtime package
 **Implemented in this pass:** Listen / Inspect / Search / Signal / Escort / Reflect pose channels; successful mission-object, loot and Echo Trace cues; object-specific head/neck focus during inspection; smooth narrative tension/confidence independent of locomotion; chapter-pressure and saved-trust body tone; trust-dependent Eldraski spacing; Eldraski speaker gesture; Blacktide awareness tone and posture mapping; EditMode source tests for timed overrides, focus targets and distinct interaction cues.
 
 **Still planned:** nearby witness reactions after archived evidence, animated reactions inside the full-screen evidence UI, contact-aware hand IK, physical object attachment, authored face/eye animation, and actual imported dog/wolf content. These need their own gameplay data, animation assets and Unity-side validation.
+
+
+## NeuroBody physiology layer — first implementation
+
+The procedural embodiment now owns a lightweight, deterministic physiology model through
+`ActorPhysiologyModel`. It advances from the actor's sampled locomotion speed, health ratio
+and narrative pressure, then exposes an immutable `ActorPhysiologySnapshot` containing:
+
+- heart-rate estimate (BPM);
+- stress and adrenaline (normalized 0–1);
+- accumulated muscle fatigue (normalized 0–1);
+- body-temperature estimate (°C);
+- balance reserve (normalized 0–1);
+- breathing rate (breaths per minute).
+
+The model is deliberately presentation-oriented, not a medical simulator. It uses bounded,
+smoothed state transitions and no per-frame allocations. Physical damage adds a short impact
+and autonomic-response impulse. Rest reduces fatigue and cardiorespiratory load over time.
+Fatigue, balance, breathing, stress and adrenaline feed the existing procedural pose layer:
+breathing changes chest motion, fatigue subtly changes gait and torso posture, balance loss
+adds restrained sway, and stress/adrenaline influence grip tension.
+
+World systems can supply ambient temperature, surface wetness and carried-load intensity via
+`ActorEmbodiment.SetEnvironment(temperatureC, wetness01, carriedLoad01)`. Threat or blast
+systems can add a short response via `AddStressImpulse(amount01)`. These inputs are optional;
+the defaults preserve the existing actor behavior when no environment provider is connected.
+
+The snapshot is available at runtime through `ActorEmbodiment.Physiology`. The current game
+wiring automatically supplies movement, health and damage. A weather/surface provider and
+equipment-weight provider still need to call `SetEnvironment` before cold, wet-ground and
+heavy-load effects can be driven by live world data.
+
+### Model boundary
+
+Heart rate, breathing and temperature are game-state estimates, not clinical values. This
+pass does not implement oxygen saturation, blood pressure, muscle-fiber simulation, motor-unit
+recruitment, neural conduction, anatomical injury localization, or facial action units. It
+also does not claim that a posture change equals realistic skin or muscle deformation.
