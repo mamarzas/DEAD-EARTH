@@ -35,6 +35,8 @@ Shader "DeadEarth/RealityImperfectionLit"
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma multi_compile_instancing
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
@@ -110,7 +112,11 @@ Shader "DeadEarth/RealityImperfectionLit"
                 output.positionWS = positionWS;
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
-                output.tangentWS = half4(TransformObjectToWorldDir(input.tangentOS.xyz),
+                float3 tangentWS = TransformObjectToWorldDir(input.tangentOS.xyz);
+                if (dot(tangentWS, tangentWS) < 0.0001)
+                    tangentWS = cross(output.normalWS,
+                        abs(output.normalWS.y) < 0.99 ? float3(0, 1, 0) : float3(1, 0, 0));
+                output.tangentWS = half4(normalize(tangentWS),
                     input.tangentOS.w * GetOddNegativeScale());
                 output.color = input.color;
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
@@ -141,7 +147,9 @@ Shader "DeadEarth/RealityImperfectionLit"
                 half grime = saturate(input.color.r * _DirtStrength);
                 half moss = saturate(input.color.g * _MossStrength * wetness);
                 half edgeWear = saturate(input.color.b * _EdgeWearStrength);
-                half pooledWater = saturate(input.color.a * wetness * saturate(normalWS.y));
+                half pooledWater = saturate(input.color.a * (1.0h - _VegetationWind) *
+                    wetness * saturate(normalWS.y));
+                half packedSmoothness = 1.0h - orm.g;
 
                 half3 albedo = baseSample.rgb * variation;
                 albedo = lerp(albedo, _DirtColor.rgb, grime * 0.58h);
@@ -154,7 +162,8 @@ Shader "DeadEarth/RealityImperfectionLit"
                 surfaceData.metallic = lerp(_Metallic, orm.b, _UseORM);
                 surfaceData.specular = half3(0.04h, 0.04h, 0.04h);
                 surfaceData.smoothness = saturate(
-                    _Smoothness + wetness * 0.32h + pooledWater * 0.22h - grime * 0.08h);
+                    lerp(_Smoothness, packedSmoothness, _UseORM) +
+                    wetness * 0.32h + pooledWater * 0.22h - grime * 0.08h);
                 surfaceData.normalTS = normalTS;
                 surfaceData.occlusion = lerp(1.0h, orm.r, _UseORM);
                 surfaceData.emission = 0;
