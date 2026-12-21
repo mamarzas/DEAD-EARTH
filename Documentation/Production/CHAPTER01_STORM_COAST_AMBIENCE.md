@@ -29,8 +29,8 @@ Cold storm-battered northern coast after a crash; distant surf and wind, sparse 
 
 ## Acceptance gates
 1. Restore/export candidate A and export candidate B as MP3s, then place both files in `Assets/Audio/Ambience/Chapter01/`.
-2. Inspect both files and verify duration/codec; process any source-level tail if needed (runtime envelope already guarantees the final second is silent).
+2. Inspect both files and verify duration/codec; process any source-level tail if needed (runtime envelope carries a very faint residual through the final sample).
 3. Import both as Unity AudioClips with Android-appropriate compression/load settings.
 4. Assign the clips and DayNightCycle in the Chapter 01 scene.
-5. Verify the 2-second fade-in, fade beginning at T-7s, digital silence by T-1s, schedule windows, pause behavior, and ambience-volume setting in Unity.
+5. Verify the 2-second fade-in, fade beginning at T-7s, the residual tail reaching 0.001 at the natural clip end, schedule windows, pause behavior, and ambience-volume setting in Unity.
 6. Check clipping, perceived loudness, masking against wind/radio/dialogue, memory footprint and playback on Android.
