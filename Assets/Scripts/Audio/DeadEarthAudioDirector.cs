@@ -56,7 +56,8 @@ namespace DeadEarth.Audio
         private float[] worldAge, footAge;
         private int worldCursor, footCursor;
         private AudioSource activeMusic, secondaryMusic;
-        private Coroutine musicFade;
+        private AudioSource activeAmbience, secondaryAmbience;
+        private Coroutine musicFade, ambienceFade;
         private float musicBusGain = 0.8f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -420,6 +421,50 @@ namespace DeadEarth.Audio
             musicFade = null;
         }
 
+        public bool CrossFadeLoop(AudioSource primary, string assetId, AudioBusId bus, float seconds = 2.5f)
+        {
+            if (!primary || string.IsNullOrWhiteSpace(assetId)) return false;
+            AudioClip next = LoadById(assetId);
+            if (!next) return false;
+            if (!activeAmbience) activeAmbience = primary;
+            if (!secondaryAmbience)
+            {
+                secondaryAmbience = primary.gameObject.AddComponent<AudioSource>();
+                secondaryAmbience.playOnAwake = false;
+                secondaryAmbience.spatialBlend = 0f;
+                secondaryAmbience.loop = true;
+            }
+            if (activeAmbience.clip == next && activeAmbience.isPlaying) return true;
+            AudioSource incoming = activeAmbience == primary ? secondaryAmbience : primary;
+            if (ambienceFade != null) StopCoroutine(ambienceFade);
+            ambienceFade = StartCoroutine(FadeLoop(activeAmbience, incoming, next, bus, Mathf.Max(0.1f, seconds)));
+            return true;
+        }
+
+        private IEnumerator FadeLoop(AudioSource outgoing, AudioSource incoming, AudioClip next,
+            AudioBusId bus, float seconds)
+        {
+            incoming.Stop();
+            incoming.clip = next;
+            incoming.loop = true;
+            incoming.volume = 0f;
+            incoming.Play();
+            float startOut = outgoing ? outgoing.volume : 0f;
+            float t = 0f;
+            while (t < seconds)
+            {
+                t += Time.unscaledDeltaTime;
+                float k = Mathf.Clamp01(t / seconds);
+                if (outgoing) outgoing.volume = startOut * (1f - k);
+                incoming.volume = Gain(bus) * k;
+                yield return null;
+            }
+            if (outgoing) outgoing.Stop();
+            incoming.volume = Gain(bus);
+            activeAmbience = incoming;
+            ambienceFade = null;
+        }
+
         public void PlayLegacySfx(string name, AudioSource fallback)
         {
             string id = name switch
@@ -427,8 +472,6 @@ namespace DeadEarth.Audio
                 "Rifle" => "w_r_single",
                 "Pistol" => "w_p_fire",
                 "Reload" => "w_r_rel",
-                "Jump" => "ui_select",
-                "Land" => "int_item_pick",
                 "Alert" => "ui_low_ammo",
                 "Confirm" => "ui_confirm",
                 "Select" => "ui_select",
