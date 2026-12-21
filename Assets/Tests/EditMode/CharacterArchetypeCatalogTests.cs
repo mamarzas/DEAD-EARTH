@@ -26,6 +26,12 @@ namespace DeadEarth.Tests
                 Assert.IsNotEmpty(entry.displayNameFa);
                 Assert.IsNotEmpty(entry.narrative);
                 Assert.IsNotEmpty(entry.generationPrompt);
+                Assert.IsNotEmpty(entry.backstory);
+                Assert.IsNotEmpty(entry.motivation);
+                Assert.IsNotEmpty(entry.secret);
+                Assert.IsNotEmpty(entry.characterArc);
+                Assert.IsNotEmpty(entry.voiceProfile);
+                Assert.IsNotEmpty(entry.combatBehavior);
                 Assert.IsNotEmpty(entry.hair);
                 Assert.IsNotEmpty(entry.facialHair);
                 Assert.IsNotEmpty(entry.face);
