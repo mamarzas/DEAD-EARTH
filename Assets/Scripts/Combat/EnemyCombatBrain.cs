@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.AI;
 using DeadEarth.Characters;
+using DeadEarth.Audio;
 using DeadEarth.Input;
 using DeadEarth.Settings;
 
@@ -55,6 +56,8 @@ namespace DeadEarth.Combat
         [SerializeField] private ParticleSystem attackChargeEffect;
         [SerializeField] private AudioSource chargeAudio;
         [SerializeField] private AudioSource shotAudio;
+        private CharacterAudioEmitter audioEmitter;
+        private AudioSource routedChargeVoice;
         [SerializeField] private LineRenderer tracer;
         [SerializeField, Min(0.01f)] private float tracerDuration = 0.05f;
 
@@ -137,7 +140,7 @@ namespace DeadEarth.Combat
         private void OnEnable()
         {
             PerceptionNoiseBus.Emitted += OnNoiseHeard;
-            CombatNoiseBus.NoiseEmitted += OnCombatNoiseHeard;
+            CombatNoiseBus.AcousticEmitted += OnCombatNoiseHeard;
             if (GameSettingsService.Instance)
                 GameSettingsService.Instance.Changed += OnSettingsChanged;
             if (difficultyConfigured) ApplyDifficulty();
@@ -168,6 +171,7 @@ namespace DeadEarth.Combat
         {
             agent = GetComponent<NavMeshAgent>();
             health = GetComponent<HealthComponent>();
+            audioEmitter = CharacterAudioEmitter.Ensure(gameObject);
             baseHealthMaximum = health ? health.MaximumHealth : 100f;
 
             if (health)
@@ -466,15 +470,23 @@ namespace DeadEarth.Combat
 
         private void OnNoiseHeard(PerceptionNoiseBus.Stimulus stimulus)
         {
-            InvestigateNoise(stimulus.Position, stimulus.Radius, stimulus.Source);
+            InvestigateNoise(stimulus.Position, stimulus.Radius, stimulus.Source, stimulus.Kind);
         }
 
-        private void OnCombatNoiseHeard(Vector3 position, float radius, GameObject source)
+        private void OnCombatNoiseHeard(CombatNoiseBus.Stimulus stimulus)
         {
-            InvestigateNoise(position, radius, source ? source.transform : null);
+            InvestigateNoise(
+                stimulus.Position,
+                stimulus.Radius,
+                stimulus.Source ? stimulus.Source.transform : null,
+                stimulus.Kind);
         }
 
-        private void InvestigateNoise(Vector3 position, float radius, Transform source)
+        private void InvestigateNoise(
+            Vector3 position,
+            float radius,
+            Transform source,
+            AcousticStimulusKind kind)
         {
             bool announceSuspicion = state == BrainState.Patrol || state == BrainState.Suspicious;
             if (state == BrainState.Dead || !agent || !agent.enabled || !agent.isOnNavMesh)
@@ -493,10 +505,32 @@ namespace DeadEarth.Combat
             if (distance <= 0.05f || distance > radius) return;
 
             float strength = Mathf.Clamp01(1f - distance / radius);
-            if (Physics.Raycast(origin, toNoise / distance, out RaycastHit obstruction,
-                distance, lineOfSightMask, QueryTriggerInteraction.Ignore) &&
-                !IsTargetCollider(obstruction.transform) && !IsSquadCollider(obstruction.transform))
-                strength *= 0.58f;
+            AudioAcousticSample acoustic = AudioAcousticPropagation.Evaluate(
+                origin,
+                position + Vector3.up * 0.75f,
+                transform,
+                source,
+                lineOfSightMask);
+
+            float transmission = acoustic.Transmission;
+            // Gunfire carries more low-frequency energy through hard barriers; footsteps
+            // are more easily masked by walls, foliage and doors.
+            switch (kind)
+            {
+                case AcousticStimulusKind.Weapon:
+                    transmission = Mathf.Pow(transmission, 0.74f);
+                    break;
+                case AcousticStimulusKind.Footstep:
+                    transmission = Mathf.Pow(transmission, 1.22f);
+                    break;
+                case AcousticStimulusKind.Landing:
+                    transmission = Mathf.Pow(transmission, 1.12f);
+                    break;
+                case AcousticStimulusKind.Impact:
+                    transmission = Mathf.Pow(transmission, 0.9f);
+                    break;
+            }
+            strength *= transmission;
 
             float confidence = Mathf.Clamp01(0.18f + strength * 0.72f);
             if (confidence < 0.22f) return;
@@ -781,7 +815,7 @@ namespace DeadEarth.Combat
                 windingUp = true;
                 windupEndsAt = Time.time + shotWindup;
                 if (attackChargeEffect) attackChargeEffect.Play();
-                if (chargeAudio) chargeAudio.Play();
+                StartChargeAudio();
             }
         }
 
@@ -1162,7 +1196,7 @@ namespace DeadEarth.Combat
         {
             if (attackChargeEffect)
                 attackChargeEffect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-            if (chargeAudio && chargeAudio.isPlaying) chargeAudio.Stop();
+            StopChargeAudio();
             if (!target || !CanSeeTarget(out _)) return;
 
             Vector3 origin = muzzle ? muzzle.position : transform.position + Vector3.up * eyeHeight;
@@ -1185,7 +1219,11 @@ namespace DeadEarth.Combat
             }
 
             if (muzzleFlash) muzzleFlash.Play();
-            if (shotAudio) shotAudio.Play();
+            if (!RouteShotAudio(origin))
+            {
+                AudioClip legacyShot = shotAudio ? shotAudio.clip : null;
+                if (legacyShot && shotAudio) shotAudio.Play();
+            }
             if (tracer && muzzle)
             {
                 tracer.enabled = true;
@@ -1194,7 +1232,7 @@ namespace DeadEarth.Combat
                 tracer.SetPosition(1, endPoint);
                 tracerHideAt = Time.time + tracerDuration;
             }
-            CombatNoiseBus.Emit(origin, isHeavy ? 52f : 38f, gameObject);
+            CombatNoiseBus.Emit(origin, isHeavy ? 52f : 38f, gameObject, AcousticStimulusKind.Weapon);
             Shot?.Invoke(endPoint);
         }
 
@@ -1283,13 +1321,60 @@ namespace DeadEarth.Combat
                 squad.RaiseCallout(this, characterProfile, kind);
         }
 
+        private void StartChargeAudio()
+        {
+            StopChargeAudio();
+            if (!chargeAudio) return;
+
+            if (!audioEmitter) audioEmitter = CharacterAudioEmitter.Ensure(gameObject);
+            if (chargeAudio.clip && audioEmitter)
+                routedChargeVoice = audioEmitter.PlaySource(
+                    chargeAudio, AudioBusId.ENEMY, AudioSoundProfile.Generic, 58f,
+                    transform.position + Vector3.up * 1.2f, true);
+
+            if (!routedChargeVoice && !chargeAudio.isPlaying)
+                chargeAudio.Play();
+        }
+
+        private void StopChargeAudio()
+        {
+            if (routedChargeVoice && routedChargeVoice.isPlaying)
+                routedChargeVoice.Stop();
+            routedChargeVoice = null;
+            if (chargeAudio && chargeAudio.isPlaying)
+                chargeAudio.Stop();
+        }
+
+        private bool RouteShotAudio(Vector3 origin)
+        {
+            if (!audioEmitter) audioEmitter = CharacterAudioEmitter.Ensure(gameObject);
+
+            if (shotAudio && shotAudio.clip && audioEmitter)
+            {
+                AudioSource routed = audioEmitter.PlaySource(
+                    shotAudio, AudioBusId.WEAPONS, AudioSoundProfile.Weapon,
+                    isHeavy ? 230f : 170f, origin);
+                if (routed) return true;
+            }
+
+            DeadEarthAudioDirector director = DeadEarthAudioDirector.Instance;
+            return director && director.PlayManifest3D(
+                "w_enemy_shot",
+                origin,
+                AudioBusId.WEAPONS,
+                isHeavy ? 1f : 0.88f,
+                8f,
+                isHeavy ? 230f : 170f,
+                transform,
+                AudioSoundProfile.Weapon);
+        }
+
         private void CancelWindup()
         {
             windingUp = false;
             if (attackChargeEffect)
                 attackChargeEffect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-            if (chargeAudio && chargeAudio.isPlaying)
-                chargeAudio.Stop();
+            StopChargeAudio();
         }
 
         private void OnDeath()
@@ -1310,7 +1395,7 @@ namespace DeadEarth.Combat
         private void OnDisable()
         {
             PerceptionNoiseBus.Emitted -= OnNoiseHeard;
-            CombatNoiseBus.NoiseEmitted -= OnCombatNoiseHeard;
+            CombatNoiseBus.AcousticEmitted -= OnCombatNoiseHeard;
             if (GameSettingsService.Instance)
                 GameSettingsService.Instance.Changed -= OnSettingsChanged;
             CancelWindup();
