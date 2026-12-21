@@ -44,7 +44,7 @@ Every entry includes English/Persian names, faction/alignment, hair, facial hair
 - Editor roster inspection: `DEAD-EARTH > Characters > 20-Character Expansion Validator`
 - Each archetype declares a stable future prefab path under `Assets/_Project/Art/Characters/Expansion20/<id>/`.
 - Existing Ajax identity, active prefabs, Chapter 01 patrol positions, Sentry/Warden models and the existing 10 bilingual Chapter 01 profiles are untouched.
-- The roster is an expansion catalogue, not a claim that all 20 models are already active in Chapter 01 gameplay.
+- The roster is an expansion catalogue, not a claim that all 32 models are already active in Chapter 01 gameplay.
 
 ## Asset-generation and acceptance status
 
