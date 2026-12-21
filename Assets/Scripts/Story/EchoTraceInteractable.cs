@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using DeadEarth.Audio;
 using DeadEarth.Story;
 using DeadEarth.Characters;
 
@@ -46,8 +47,25 @@ public sealed class EchoTraceInteractable : MonoBehaviour, IInteractable, IActor
 
         if (playbackSource && definition.AudioFragment)
         {
-            playbackSource.Stop();
-            playbackSource.PlayOneShot(definition.AudioFragment);
+            DeadEarthAudioDirector director = DeadEarthAudioDirector.EnsureInstance();
+            if (director && definition.AudioFragment &&
+                director.PlayClip3D(
+                    definition.AudioFragment,
+                    transform.position,
+                    AudioBusId.ECHO_TRACE,
+                    1f,
+                    0.5f,
+                    34f,
+                    AudioSoundProfile.Environment,
+                    transform))
+            {
+                if (playbackSource) playbackSource.Stop();
+            }
+            else if (playbackSource)
+            {
+                playbackSource.Stop();
+                playbackSource.PlayOneShot(definition.AudioFragment);
+            }
         }
 
         Revealed?.Invoke(definition, isNewDiscovery);
