@@ -585,7 +585,7 @@ namespace DeadEarth.Characters
                 new Vector3(lean * 0.42f + crouch * crouchBend * 0.30f -
                     sitWeight * 10f + inspectWeight * 7f + reflectWeight * 5f +
                     escortWeight * 1.5f + narrativeTension * 1.6f -
-                    narrativeConfidence * 0.75f + physiology.Snapshot.MuscleFatigue * 2.4f +
+                    - narrativeConfidence * 0.75f + physiology.Snapshot.MuscleFatigue * 2.4f +
                     (1f - physiology.Snapshot.Balance) * 1.8f + deathWeight * 12f,
                     -side * 1.2f, side * 2.4f + sway * 0.55f));
 
