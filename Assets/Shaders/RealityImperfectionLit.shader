@@ -104,8 +104,13 @@ Shader "DeadEarth/RealityImperfectionLit"
 
                 float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 float2 windDirection = normalize(_RealityWindDirection.xz + float2(0.0001, 0.0001));
-                float phase = dot(positionWS.xz, windDirection) * 0.13 + _Time.y * _WindFrequency;
-                float sway = sin(phase) + sin(phase * 0.47 + 1.7) * 0.35;
+                float3 objectOrigin = float3(unity_ObjectToWorld._m03,
+                    unity_ObjectToWorld._m13, unity_ObjectToWorld._m23);
+                float phase = dot(positionWS.xz, windDirection) * 0.13 +
+                    _Time.y * _WindFrequency + HashObject(objectOrigin) * 6.28318;
+                float sway = sin(phase) + sin(phase * 0.47 + 1.7) * 0.35 +
+                    sin(phase * 0.23 + input.positionOS.y * 1.1 +
+                        input.positionOS.x * 0.7) * 0.12;
                 float windMask = saturate(input.color.a) * _VegetationWind * _UseVertexMasks;
                 float windAmount = sway * _RealityWind * _WindFlexibility * windMask;
                 positionWS.xz += windDirection * windAmount;
