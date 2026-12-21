@@ -2,11 +2,6 @@ name: Safe Archive Extraction Audit
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - fix/unity-runtime-input-assets-2026-12
-    paths:
-      - .github/workflows/archive-audit-report.yml
 
 permissions:
   contents: write
