@@ -227,6 +227,34 @@ def main():
     except (json.JSONDecodeError, KeyError, TypeError) as exc:
         errors.append(f"Invalid Landing.json model manifest: {exc}")
 
+    campaign_art_names = (
+        "AjaxField", "CoastToForest", "Blacksite", "CypherRadio", "DispersalCore",
+        "EldraskiLab", "ShadowRecon", "EchoTraceDevice", "EnemyPatrol",
+    )
+    campaign_art_root = ROOT / "Assets/Resources/Art/Campaign"
+    missing_campaign_art = [
+        name for name in campaign_art_names
+        if not (campaign_art_root / f"{name}.jpg").is_file()
+        or not (campaign_art_root / f"{name}.jpg.meta").is_file()
+    ]
+    require(not missing_campaign_art,
+            "Campaign dossier art lacks image/meta: " + ", ".join(missing_campaign_art))
+    try:
+        art_manifest = json.loads(read_text("Documentation/Production/CAMPAIGN_ART_MANIFEST.json"))
+        manifest_names = {Path(item["runtimeFile"]).stem for item in art_manifest.get("assets", [])}
+        require(manifest_names == set(campaign_art_names),
+                "Campaign art manifest must describe all nine canonical art resources.")
+    except (json.JSONDecodeError, KeyError, TypeError, OSError) as exc:
+        errors.append(f"Invalid campaign art provenance manifest: {exc}")
+    title_console = read_text("Assets/Scripts/UI/TitleConsole.cs")
+    require("DrawCampaignDossier()" in title_console and
+            'Resources.Load<Texture2D>("Art/Campaign/"+art[index])' in title_console and
+            'Resources.Load<Texture2D>("Art/Campaign/EchoTraceDevice")' in title_console and
+            "LoadDossierArt(" in title_console and
+            all(f'"{name}"' in title_console for name in
+                ("AjaxField", "ShadowRecon", "EldraskiLab", "CypherRadio", "EnemyPatrol")),
+            "Campaign art must be wired into chapter cards, character dossiers and Echo Trace archive UI.")
+
     class_declarations = {}
     for source in (ROOT / "Assets/Scripts").rglob("*.cs"):
         text = source.read_text(encoding="utf-8")
