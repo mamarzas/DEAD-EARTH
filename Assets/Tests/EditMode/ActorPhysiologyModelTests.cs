@@ -60,6 +60,8 @@ namespace DeadEarth.Tests
             ActorPhysiologySnapshot state = model.Snapshot;
             Assert.Less(state.BodyTemperatureC, 36.8f);
             Assert.Less(state.Balance, 0.8f);
+            Assert.That(state.SurfaceWetness, Is.EqualTo(1f).Within(0.001f));
+            Assert.That(state.CarriedLoad, Is.EqualTo(1f).Within(0.001f));
         }
 
         [Test]
