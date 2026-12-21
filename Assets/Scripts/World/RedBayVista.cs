@@ -120,8 +120,16 @@ namespace DeadEarth.World
                         Vector3 d = RidgePoint(side, zIndex - 1, xIndex, rows, cols);
                         Color color = Color.Lerp(RockDark, RockLight, n * .7f + t * .2f);
                         if (side == 1) color = Color.Lerp(ForestDark, ForestLight, n * .75f);
-                        mesh.Triangle(a, b, c, color);
-                        mesh.Triangle(a, c, d, color);
+                        if (side == 0)
+                        {
+                            mesh.Triangle(a, c, b, color);
+                            mesh.Triangle(a, d, c, color);
+                        }
+                        else
+                        {
+                            mesh.Triangle(a, b, c, color);
+                            mesh.Triangle(a, c, d, color);
+                        }
                     }
                 }
             }
@@ -250,8 +258,8 @@ namespace DeadEarth.World
             Vector3 b = new Vector3(-16f, -1.3f, -90f);
             Vector3 c = new Vector3(-16f, -1.3f, 390f);
             Vector3 d = new Vector3(-330f, -1.3f, 390f);
-            mesh.Triangle(a, b, c, SeaShallow);
-            mesh.Triangle(a, c, d, SeaDeep);
+            mesh.Triangle(a, c, b, SeaShallow);
+            mesh.Triangle(a, d, c, SeaDeep);
         }
 
         static void BuildRiver(MeshData mesh)
@@ -267,8 +275,8 @@ namespace DeadEarth.World
                 Vector3 b = new Vector3(x0 + 4f, 1.4f, z0);
                 Vector3 c = new Vector3(x1 + 4f, 1.4f, z1);
                 Vector3 d = new Vector3(x1 - 4f, 1.4f, z1);
-                mesh.Triangle(a, b, c, SeaShallow);
-                mesh.Triangle(a, c, d, SeaDeep);
+                mesh.Triangle(a, c, b, SeaShallow);
+                mesh.Triangle(a, d, c, SeaDeep);
             }
         }
     }
