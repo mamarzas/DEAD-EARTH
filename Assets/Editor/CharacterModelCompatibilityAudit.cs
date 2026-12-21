@@ -287,7 +287,7 @@ namespace DeadEarth.EditorTools
 
         static void Log(CharacterModelCompatibilityReport report)
         {
-            Debug.Log("DEAD-EARTH 20-character model audit: " + report.CheckedModels +
+            Debug.Log("DEAD-EARTH 32-character model audit: " + report.CheckedModels +
                       " checked, " + report.CompatibleModels + " compatible, " +
                       report.MissingModels.Count + " missing, " + report.Errors.Count +
                       " errors, " + report.Warnings.Count + " warnings.");
