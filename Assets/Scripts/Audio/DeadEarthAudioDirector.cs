@@ -72,6 +72,11 @@ namespace DeadEarth.Audio
             public AudioSoundProfile Profile;
             public Transform SourceRoot;
             public bool Is2D;
+            public bool TimedEnvelope;
+            public double DspStartedAt;
+            public float FadeInSeconds;
+            public float FadeOutLeadSeconds;
+            public float MinimumEndGain;
         }
 
         private static readonly AnimationCurve FlatRolloff =
@@ -608,7 +613,40 @@ namespace DeadEarth.Audio
             state.Profile = profile;
             state.SourceRoot = null;
             state.Is2D = true;
+            state.TimedEnvelope = false;
+            state.DspStartedAt = 0d;
+            state.FadeInSeconds = 0f;
+            state.FadeOutLeadSeconds = 0f;
+            state.MinimumEndGain = 0.001f;
             twoDStates[index] = state;
+            return source;
+        }
+
+        public AudioSource PlayTimedClip2D(
+            AudioClip clip,
+            AudioBusId bus,
+            float volume = 1f,
+            AudioSoundProfile profile = AudioSoundProfile.Environment,
+            float fadeInSeconds = 2f,
+            float fadeOutLeadSeconds = 7f,
+            float minimumEndGain = 0.001f)
+        {
+            AudioSource source = PlayClip2D(clip, bus, volume, profile);
+            if (!source) return null;
+
+            for (int i = 0; i < twoDPool.Length; i++)
+            {
+                if (twoDPool[i] != source) continue;
+                SpatialVoiceState state = twoDStates[i];
+                state.TimedEnvelope = true;
+                state.DspStartedAt = AudioSettings.dspTime;
+                state.FadeInSeconds = Mathf.Max(0f, fadeInSeconds);
+                state.FadeOutLeadSeconds = Mathf.Max(0f, fadeOutLeadSeconds);
+                state.MinimumEndGain = Mathf.Clamp(minimumEndGain, 0.0001f, 0.01f);
+                twoDStates[i] = state;
+                source.volume = 0f;
+                return source;
+            }
             return source;
         }
 
@@ -678,7 +716,10 @@ namespace DeadEarth.Audio
                 if (state.Is2D)
                 {
                     ProfileSettings(profile, out _, out _, out _, out _, out float tailSeconds);
-                    float tailGain = ClipTailGain(source, profile, tailSeconds, out float tailCutoff);
+                    float tailCutoff;
+                    float tailGain = state.TimedEnvelope
+                        ? TimedEnvelopeGain(source, state, out tailCutoff)
+                        : ClipTailGain(source, profile, tailSeconds, out tailCutoff);
                     source.volume = state.BaseVolume * Gain(state.Bus) * tailGain;
                     if (state.Filter)
                         state.Filter.cutoffFrequency = Mathf.Clamp(tailCutoff, 250f, OpenCutoffHz);
@@ -695,6 +736,39 @@ namespace DeadEarth.Audio
                 RefreshSpatialState(ref state);
                 states[i] = state;
             }
+        }
+
+        private static float TimedEnvelopeGain(
+            AudioSource source,
+            SpatialVoiceState state,
+            out float cutoffHz)
+        {
+            cutoffHz = OpenCutoffHz;
+            if (!source || !source.clip || source.loop) return 1f;
+
+            float elapsed = Mathf.Max(0f, (float)(AudioSettings.dspTime - state.DspStartedAt));
+            float fadeIn = state.FadeInSeconds <= 0f
+                ? 1f
+                : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / state.FadeInSeconds));
+
+            float fadeOut = 1f;
+            if (state.FadeOutLeadSeconds > 0f)
+            {
+                float fadeStart = Mathf.Max(0f, source.clip.length - state.FadeOutLeadSeconds);
+                if (elapsed >= fadeStart)
+                {
+                    float duration = Mathf.Max(0.001f, source.clip.length - fadeStart);
+                    float progress = Mathf.Clamp01((elapsed - fadeStart) / duration);
+                    float eased = Mathf.SmoothStep(0f, 1f, progress);
+                    fadeOut = Mathf.Lerp(1f, Mathf.Clamp(state.MinimumEndGain, 0.0001f, 0.01f), eased);
+                    cutoffHz = Mathf.Lerp(
+                        OpenCutoffHz,
+                        state.Profile == AudioSoundProfile.Weapon ? 520f : 680f,
+                        eased);
+                }
+            }
+
+            return fadeIn * fadeOut;
         }
 
         private void RefreshSpatialState(ref SpatialVoiceState state)
