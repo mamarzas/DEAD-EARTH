@@ -38,6 +38,8 @@ See [Documentation/ENEMY_MODEL_AUDIT.md](Documentation/ENEMY_MODEL_AUDIT.md) for
 
 The authored campaign catalog contains 5 chapters and 15 missions, 6 meaningful choices, and 27 authored dialogue beats (24 with existing voice clips plus 3 new caption-only character beats). The currently wired Unity gameplay scene covers Chapter 01 missions 01-01 through 01-03. Chapters 02-05 do not yet have playable Unity scenes/content. Completing the campaign catalog is not the same as implementing every mission.
 
+The Red Bay chapter now includes a deterministic, non-colliding Caspian/Hyrcanian vista pass; see [Documentation/RED_BAY_VISTA.md](Documentation/RED_BAY_VISTA.md). This is scenic backdrop geometry, not an expansion of the playable NavMesh.
+
 Chapter 01 runtime data is generated from `Assets/Resources/Landing.json` and currently describes 1,703 props, 13 objective targets, 10 enemies and 15 world sectors.
 
 ## Current main-branch audit
