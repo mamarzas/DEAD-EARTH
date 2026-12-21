@@ -19,6 +19,7 @@ namespace DeadEarth.Characters
         public string id, displayNameEn, displayNameFa, faction, alignment, role, gender;
         public string baseModelKey, prefabPath, hair, facialHair, face, teeth, wardrobe, gear, silhouette;
         public string narrative, gameplayIdentity, assetState, generationPrompt;
+        public string backstory, motivation, secret, characterArc, voiceProfile;
     }
 
     public static class CharacterArchetypeCatalog
@@ -36,8 +37,8 @@ namespace DeadEarth.Characters
             var errors = new List<string>();
             if (catalog == null) { errors.Add("Character archetype catalog is missing or invalid JSON."); return errors; }
             if (catalog.version != 1) errors.Add("Unsupported character archetype catalog version.");
-            if (catalog.entries == null || catalog.entries.Length != 20)
-                errors.Add("Expansion roster must contain exactly 20 entries.");
+            if (catalog.entries == null || catalog.entries.Length != 32)
+                errors.Add("Expansion roster must contain exactly 32 entries.");
 
             var ids = new HashSet<string>(StringComparer.Ordinal);
             var prefabPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -76,14 +77,14 @@ namespace DeadEarth.Characters
                 if (!string.IsNullOrEmpty(entry.id) && entry.id.IndexOf("ajax", StringComparison.OrdinalIgnoreCase) >= 0)
                     errors.Add("Expansion roster must not contain or replace the Ajax hero: " + entry.id);
             }
-            if (catalog.entries.Length == 20)
+            if (catalog.entries.Length == 32)
             {
-                if (!factionCounts.TryGetValue("BLACKTIDE", out int blacktide) || blacktide != 12)
-                    errors.Add("Expected exactly 12 BLACKTIDE characters.");
-                if (!factionCounts.TryGetValue("SURVIVORS", out int survivors) || survivors != 4)
-                    errors.Add("Expected exactly 4 SURVIVORS characters.");
-                if (!factionCounts.TryGetValue("INFECTED", out int infected) || infected != 4)
-                    errors.Add("Expected exactly 4 INFECTED characters.");
+                if (!factionCounts.TryGetValue("BLACKTIDE", out int blacktide) || blacktide != 18)
+                    errors.Add("Expected exactly 18 BLACKTIDE characters.");
+                if (!factionCounts.TryGetValue("SURVIVORS", out int survivors) || survivors != 7)
+                    errors.Add("Expected exactly 7 SURVIVORS characters.");
+                if (!factionCounts.TryGetValue("INFECTED", out int infected) || infected != 7)
+                    errors.Add("Expected exactly 7 INFECTED characters.");
             }
             return errors;
         }
