@@ -83,7 +83,7 @@ namespace DeadEarth.Characters
                 float duration = enemyHitZone ? enemyHitZone.LastHitRegion switch {
                     EnemyHitRegion.Head => .38f, EnemyHitRegion.Leg => .31f, EnemyHitRegion.Arm => .27f, _ => .22f
                 } : .22f;
-                hitUntil=Time.time+duration;bus.Fx(body?"Hurt":"Impact");
+                hitUntil=Time.time+duration;bus.FxAt(body?"Hurt":"Impact",transform.position);
             };
             tracer=gameObject.AddComponent<LineRenderer>();
             tracer.sharedMaterial=models.Surface;tracer.positionCount=2;tracer.useWorldSpace=true;
@@ -213,8 +213,8 @@ namespace DeadEarth.Characters
             };
             Weapon=gameObject.AddComponent<WeaponController>();
             RefreshNeuroBodyInputs();
-            Weapon.Fired+=()=>{bus.Fx(save.rifleEquipped?"Rifle":"Pistol");fireUntil=Time.time+.16f;Snapshot();};
-            Weapon.ReloadStarted+=()=>bus.Fx("Reload");
+            Weapon.Fired+=()=>{bus.FxAt(save.rifleEquipped?"Rifle":"Pistol",transform.position,60f);fireUntil=Time.time+.16f;Snapshot();};
+            Weapon.ReloadStarted+=()=>bus.FxAt("Reload",transform.position,20f);
             Weapon.ReloadFinished+=Snapshot;
             gameObject.AddComponent<PlayerCheckpointController>();
             if(save.hasLoadout)
@@ -388,7 +388,7 @@ namespace DeadEarth.Characters
             Brain=gameObject.AddComponent<EnemyCombatBrain>();
             var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
             Brain.Configure(target,posts,barrel,modelName=="Warden",squad,setup.id,profile,missionStage);
-            Brain.Shot+=p=>{bus.Fx("Hostile");Line(p);fireUntil=Time.time+.16f;};
+            Brain.Shot+=p=>{bus.FxAt("Hostile",transform.position,65f);Line(p);fireUntil=Time.time+.16f;};
             Health.Died+=()=>{
                 hit.enabled=false; agent.enabled=false;
                 var ids=save.clearedPatrolIds;
