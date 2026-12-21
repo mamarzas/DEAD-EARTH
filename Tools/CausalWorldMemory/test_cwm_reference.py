@@ -92,6 +92,25 @@ class CausalWorldMemoryTests(unittest.TestCase):
         steel = degrade_trace(0.9, {"rain": 0.03}, rain)
         self.assertLess(dust, steel)
 
+    def test_degraded_trace_reduces_evidence_weight(self) -> None:
+        intact = evaluate_incident_hypotheses(
+            self.incident, ["obs.transfer-sheet"], {"trace.transfer-sheet": 1.0}
+        )
+        degraded = evaluate_incident_hypotheses(
+            self.incident, ["obs.transfer-sheet"], {"trace.transfer-sheet": 0.1}
+        )
+        intact_scores = {item.hypothesis_id: item.log_odds for item in intact}
+        degraded_scores = {item.hypothesis_id: item.log_odds for item in degraded}
+        self.assertNotEqual(intact_scores, degraded_scores)
+
+    def test_event_ledger_rejects_parent_after_child(self) -> None:
+        ledger = EventLedger()
+        ledger.append({"eventId": "evt.test.parent", "parentEventIds": [], "tick": 5, "sequence": 0},
+                      "producer.parent")
+        with self.assertRaisesRegex(IncidentValidationError, "parent occurs after child"):
+            ledger.append({"eventId": "evt.test.child", "parentEventIds": ["evt.test.parent"],
+                           "tick": 4, "sequence": 0}, "producer.child")
+
     def test_actor_memory_decay_never_increases_confidence(self) -> None:
         original = ActorMemory(0.8, 4.0, 1)
         decayed = decay_memory(original, elapsed=5.0, decay_lambda=0.12)
