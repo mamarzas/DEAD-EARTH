@@ -31,13 +31,16 @@ namespace DeadEarth.Characters
         public float LeftLegInjury { get; private set; }
         public float RightLegInjury { get; private set; }
         public float OverallInjury { get; private set; }
+        public float SurfaceWetness { get; private set; }
+        public float CarriedLoad { get; private set; }
 
         internal ActorPhysiologySnapshot(
             float heartRateBpm, float stress, float muscleFatigue,
             float bodyTemperatureC, float adrenaline, float balance,
             float breathingRatePerMinute, float headInjury, float torsoInjury,
             float leftArmInjury, float rightArmInjury, float leftLegInjury,
-            float rightLegInjury, float overallInjury)
+            float rightLegInjury, float overallInjury,
+            float surfaceWetness, float carriedLoad)
         {
             HeartRateBpm = heartRateBpm;
             Stress = stress;
@@ -53,6 +56,8 @@ namespace DeadEarth.Characters
             LeftLegInjury = leftLegInjury;
             RightLegInjury = rightLegInjury;
             OverallInjury = overallInjury;
+            SurfaceWetness = surfaceWetness;
+            CarriedLoad = carriedLoad;
         }
     }
 
@@ -78,6 +83,8 @@ namespace DeadEarth.Characters
         private float rightArmInjury;
         private float leftLegInjury;
         private float rightLegInjury;
+        private float surfaceWetness;
+        private float carriedLoad;
 
         public ActorPhysiologySnapshot Snapshot
         {
@@ -91,7 +98,7 @@ namespace DeadEarth.Characters
                     heartRateBpm, stress, muscleFatigue, bodyTemperatureC,
                     adrenaline, balance, breathingRatePerMinute, headInjury,
                     torsoInjury, leftArmInjury, rightArmInjury, leftLegInjury,
-                    rightLegInjury, Clamp01(overallInjury));
+                    rightLegInjury, Clamp01(overallInjury), surfaceWetness, carriedLoad);
             }
         }
 
@@ -175,6 +182,8 @@ namespace DeadEarth.Characters
             threat = Clamp01(threat);
             wetness = Clamp01(wetness);
             carriedLoad = Clamp01(carriedLoad);
+            this.surfaceWetness = wetness;
+            this.carriedLoad = carriedLoad;
             ambientTemperatureC = Clamp(ambientTemperatureC, -40f, 55f);
 
             // Local injuries recover very slowly without treatment, and more slowly while active.
