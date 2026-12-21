@@ -40,6 +40,8 @@ namespace DeadEarth.Characters
                 errors.Add("Expansion roster must contain exactly 20 entries.");
 
             var ids = new HashSet<string>(StringComparer.Ordinal);
+            var prefabPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var factionCounts = new Dictionary<string, int>(StringComparer.Ordinal);
             if (catalog.entries == null) return errors;
             foreach (CharacterArchetypeDefinition entry in catalog.entries)
             {
@@ -51,14 +53,37 @@ namespace DeadEarth.Characters
                     string.IsNullOrWhiteSpace(entry.faction) ||
                     string.IsNullOrWhiteSpace(entry.role) ||
                     string.IsNullOrWhiteSpace(entry.baseModelKey) ||
-                    string.IsNullOrWhiteSpace(entry.generationPrompt))
-                    errors.Add("Incomplete bilingual/visual definition: " + entry.id);
+                    string.IsNullOrWhiteSpace(entry.generationPrompt) ||
+                    string.IsNullOrWhiteSpace(entry.narrative) ||
+                    string.IsNullOrWhiteSpace(entry.assetState))
+                    errors.Add("Incomplete bilingual/story/visual definition: " + entry.id);
                 if (entry.alignment != "ally" && entry.alignment != "hostile")
                     errors.Add("Invalid alignment: " + entry.id);
-                if (string.IsNullOrWhiteSpace(entry.hair) || string.IsNullOrWhiteSpace(entry.face) ||
-                    string.IsNullOrWhiteSpace(entry.teeth) || string.IsNullOrWhiteSpace(entry.wardrobe) ||
-                    string.IsNullOrWhiteSpace(entry.gear))
+                if (entry.faction != "BLACKTIDE" && entry.faction != "SURVIVORS" && entry.faction != "INFECTED")
+                    errors.Add("Unknown faction: " + entry.id);
+                else
+                    factionCounts[entry.faction] = factionCounts.TryGetValue(entry.faction, out int count) ? count + 1 : 1;
+                if (string.IsNullOrWhiteSpace(entry.prefabPath) ||
+                    !entry.prefabPath.StartsWith("Assets/_Project/Art/Characters/Expansion20/", StringComparison.Ordinal))
+                    errors.Add("Prefab path is outside the expansion asset boundary: " + entry.id);
+                else if (!prefabPaths.Add(entry.prefabPath))
+                    errors.Add("Duplicate prefab path: " + entry.prefabPath);
+                if (string.IsNullOrWhiteSpace(entry.hair) || string.IsNullOrWhiteSpace(entry.facialHair) ||
+                    string.IsNullOrWhiteSpace(entry.face) || string.IsNullOrWhiteSpace(entry.teeth) ||
+                    string.IsNullOrWhiteSpace(entry.wardrobe) || string.IsNullOrWhiteSpace(entry.gear) ||
+                    string.IsNullOrWhiteSpace(entry.silhouette))
                     errors.Add("Missing appearance variation: " + entry.id);
+                if (entry.id.IndexOf("ajax", StringComparison.OrdinalIgnoreCase) >= 0)
+                    errors.Add("Expansion roster must not contain or replace the Ajax hero: " + entry.id);
+            }
+            if (catalog.entries.Length == 20)
+            {
+                if (!factionCounts.TryGetValue("BLACKTIDE", out int blacktide) || blacktide != 12)
+                    errors.Add("Expected exactly 12 BLACKTIDE characters.");
+                if (!factionCounts.TryGetValue("SURVIVORS", out int survivors) || survivors != 4)
+                    errors.Add("Expected exactly 4 SURVIVORS characters.");
+                if (!factionCounts.TryGetValue("INFECTED", out int infected) || infected != 4)
+                    errors.Add("Expected exactly 4 INFECTED characters.");
             }
             return errors;
         }
