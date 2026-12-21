@@ -16,7 +16,7 @@ class CharacterExpansionAuditTests(unittest.TestCase):
             (ROOT / "Assets/Resources/CharacterArchetypes/Expansion20.json").read_text(encoding="utf-8")
         )
 
-    def test_committed_roster_has_twenty_complete_designs(self):
+    def test_committed_roster_has_thirty_two_complete_designs(self):
         self.assertEqual([], validate_catalog(self.catalog))
 
     def test_duplicate_ids_and_prefab_paths_are_rejected(self):
