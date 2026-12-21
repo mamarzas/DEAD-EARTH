@@ -117,7 +117,7 @@ namespace DeadEarth.World
                     clip,
                     AudioBusId.WEATHER,
                     1f,
-                    AudioSoundProfile.Environment,
+                    AudioSoundProfile.Music,
                     fadeInSeconds,
                     fadeOutLeadSeconds,
                     minimumTailGain,
