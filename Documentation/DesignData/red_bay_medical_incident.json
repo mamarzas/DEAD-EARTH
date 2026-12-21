@@ -518,6 +518,62 @@
         "heat",
         "human_interference"
       ]
+    },
+    {
+      "profileId": "material.rubber-metal",
+      "susceptibility": {
+        "rain": 0.04,
+        "flowing_water": 0.08,
+        "wind": 0.01,
+        "heat": 0.08,
+        "uv": 0.02,
+        "foot_traffic": 0.03,
+        "scavenger": 0.02,
+        "human_interference": 0.35
+      },
+      "exposureChannels": [
+        "heat",
+        "human_interference"
+      ]
+    },
+    {
+      "profileId": "material.wood-metal",
+      "susceptibility": {
+        "rain": 0.18,
+        "flowing_water": 0.3,
+        "wind": 0.05,
+        "heat": 0.45,
+        "uv": 0.12,
+        "foot_traffic": 0.08,
+        "scavenger": 0.1,
+        "human_interference": 0.55
+      },
+      "exposureChannels": [
+        "rain",
+        "flowing_water",
+        "heat",
+        "human_interference"
+      ]
+    },
+    {
+      "profileId": "material.soot-residue",
+      "susceptibility": {
+        "rain": 0.75,
+        "flowing_water": 0.95,
+        "wind": 0.5,
+        "heat": 0.05,
+        "uv": 0.08,
+        "foot_traffic": 0.65,
+        "scavenger": 0.25,
+        "human_interference": 0.5
+      },
+      "exposureChannels": [
+        "rain",
+        "flowing_water",
+        "wind",
+        "foot_traffic",
+        "human_interference"
+      ]
     }
   ],
   "acceptanceCases": [
