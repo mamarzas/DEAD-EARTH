@@ -58,3 +58,35 @@
 ## محدودیت اعتبارسنجی
 
 بررسی حاضر از روی کد و ساختار مخزن انجام شده است. Unity Editor، صحنهٔ اجرایی، مدل rigged نهایی و دستگاه Android در این محیط اجرا نشده‌اند؛ بنابراین صحت بصری و عملکرد نهایی هنوز نیازمند QA واقعی است.
+
+
+## NeuroBody physiology implementation update
+
+A first physiology-inspired state model is now present in
+`Assets/Scripts/Characters/ActorPhysiologyModel.cs` and is owned by
+`ActorEmbodiment`.
+
+**Now implemented in source:**
+- bounded heart-rate and breathing-rate estimates driven by exertion, stress, injury and load;
+- stress/adrenaline impulses for physical impacts, plus gradual recovery;
+- accumulated muscle-fatigue state with rest recovery;
+- slow body-temperature drift from ambient temperature, exertion and wetness;
+- balance reserve reduced by fatigue, injury, load, wetness and stress;
+- public immutable runtime snapshot for gameplay/UI consumers;
+- direct pose feedback: breathing cadence, fatigue posture/gait, balance sway and stress-driven grip;
+- external environment/load input through `SetEnvironment`, and stress input through `AddStressImpulse`.
+
+**Automatically connected:** actor movement speed, current health ratio, and received damage events.
+**Not yet connected to live world data:** ambient weather/temperature, wet-ground state, and
+equipment mass. Their public input contract is available, but a world/equipment provider must
+supply those values before those effects can occur during play.
+
+This remains a lightweight game-feel model, not biological simulation or medical diagnosis.
+It does not implement oxygen saturation, blood pressure, real muscle contraction, motor-unit
+recruitment, nerve latency, facial action units, or region-specific injury mechanics. The
+existing skinned-mesh deformation and final visual quality constraints described above remain
+unchanged.
+
+EditMode source tests were added for resting ranges, exertion response, recovery, cold/wet/load
+effects, impact response and input clamping. They are committed but have not been executed in
+this environment; source presence is not a test-pass claim.
