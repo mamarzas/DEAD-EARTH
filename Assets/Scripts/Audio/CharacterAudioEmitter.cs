@@ -94,10 +94,10 @@ namespace DeadEarth.Audio
             return routed;
         }
 
-        public void StopRouted(AudioSource routedSource)
+        public bool StopRouted(AudioSource routedSource, AudioClip expectedClip)
         {
-            if (routedSource && routedSource.isPlaying)
-                routedSource.Stop();
+            DeadEarthAudioDirector director = DeadEarthAudioDirector.Instance;
+            return director && director.StopSource(routedSource, expectedClip, transform);
         }
     }
 }
