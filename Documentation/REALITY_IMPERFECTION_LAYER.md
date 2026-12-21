@@ -20,7 +20,7 @@ Vertex color channel contract:
 
 | Channel | Meaning | Bake heuristic |
 | --- | --- | --- |
-| R | Grime / lower-wall accumulation | Local-height falloff with deterministic variation |
+| R | Grime / lower-wall and crease accumulation | Local-height falloff, vertex crease estimate and deterministic variation |
 | G | Moss propensity | Lower areas, vertical exposure and deterministic variation |
 | B | Edge wear | Disagreement between incident triangle normals and vertex normal |
 | A | Water receptivity | Upward-facing surface mask |
