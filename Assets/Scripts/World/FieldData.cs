@@ -133,16 +133,18 @@ namespace DeadEarth.World
                 string key = ((hit.collider.sharedMaterial ? hit.collider.sharedMaterial.name : "") + " " +
                     hit.collider.tag + " " + hit.collider.name).ToLowerInvariant();
                 if (key.Contains("sand") || key.Contains("beach")) return "sand";
-                if (key.Contains("mud")) return "mud";
+                if (key.Contains("mud") || key.Contains("wet soil") || key.Contains("wetsoil")) return "mud";
                 if (key.Contains("grass")) return "grass";
                 if (key.Contains("snow")) return "snow";
                 if (key.Contains("wood") || key.Contains("timber")) return "wood";
-                if (key.Contains("metal") || key.Contains("steel")) return "metal";
+                if (key.Contains("metal") || key.Contains("steel") || key.Contains("iron")) return "metal";
                 if (key.Contains("concrete") || key.Contains("cement")) return "concrete";
                 if (key.Contains("water")) return "shallow_water";
                 if (key.Contains("cave")) return "cave";
                 if (key.Contains("leaf") || key.Contains("leaves")) return "leaves_dry";
-                if (key.Contains("stone") || key.Contains("rock")) return "stone";
+                if (key.Contains("stone") || key.Contains("rock") || key.Contains("basalt") ||
+                    key.Contains("gravel") || key.Contains("wetbasalt")) return "stone";
+                if (key.Contains("industrial") || key.Contains("factory")) return "industrial";
                 if (key.Contains("soil") || key.Contains("dirt") || key.Contains("earth")) return "forest_soil";
             }
             return "forest_soil";
@@ -155,13 +157,32 @@ namespace DeadEarth.World
                 string mapped = name;
                 switch ((name ?? "").ToLowerInvariant())
                 {
-                    case "menu": mapped = "MainTheme"; break;
-                    case "canopy": mapped = "Forest"; break;
+                    case "menu": mapped = "main"; break;
+                    case "canopy": mapped = "forest"; break;
                 }
                 if (director) director.CrossFadeMusic(music, mapped, 2.4f);
                 else { music.clip=Load("Music/"+name); if (music.clip) music.Play(); }
             }
-            if (!weather.clip || weather.clip.name!=ambience) { weather.clip=Load("Ambience/"+ambience); if (weather.clip) weather.Play(); }
+            if (!weather.clip || weather.clip.name != ambience)
+            {
+                var director = DeadEarthAudioDirector.Instance;
+                string ambienceId = ambience switch
+                {
+                    "Coast" => "w_breeze",
+                    "Rotor" => "m_heli_loop",
+                    "Jungle" => "n_forest_bed",
+                    _ => string.Empty
+                };
+                bool routed = !string.IsNullOrEmpty(ambienceId) &&
+                    director && director.CrossFadeLoop(weather, ambienceId,
+                        ambience == "Jungle" ? AudioBusId.NATURE :
+                        ambience == "Rotor" ? AudioBusId.MACHINERY : AudioBusId.WEATHER, 3f);
+                if (!routed)
+                {
+                    weather.clip=Load("Ambience/"+ambience);
+                    if (weather.clip) weather.Play();
+                }
+            }
         }
         public string Transcript(string key) => book.Get(key)?.Text ?? "";
         public void Say(string key)
