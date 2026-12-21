@@ -75,6 +75,34 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void InjuryRaisesCardiorespiratoryLoadAndReducesBalance()
+        {
+            var model = new ActorPhysiologyModel();
+            for (int i = 0; i < 80; i++)
+                model.Step(0.1f, 0f, 0.75f, 0.1f, 18f, 0f, 0f);
+
+            ActorPhysiologySnapshot state = model.Snapshot;
+            Assert.Greater(state.HeartRateBpm, 68f);
+            Assert.Less(state.Balance, 0.9f);
+        }
+
+        [Test]
+        public void ImpactInstabilityPersistsBrieflyAndThenRecovers()
+        {
+            var model = new ActorPhysiologyModel();
+            model.AddImpactImpulse(1f);
+            model.Step(0.1f, 0f, 0f, 0f, 18f, 0f, 0f);
+            ActorPhysiologySnapshot impacted = model.Snapshot;
+
+            for (int i = 0; i < 300; i++)
+                model.Step(0.1f, 0f, 0f, 0f, 18f, 0f, 0f);
+
+            ActorPhysiologySnapshot recovered = model.Snapshot;
+            Assert.Less(impacted.Balance, 1f);
+            Assert.Greater(recovered.Balance, impacted.Balance);
+        }
+
+        [Test]
         public void ExtremeInputsCannotPushStateOutsideSafeBounds()
         {
             var model = new ActorPhysiologyModel();
