@@ -113,6 +113,14 @@ namespace DeadEarth.Audio
 
         private void Update()
         {
+            if (embodiment)
+            {
+                ActorPhysiologySnapshot state = embodiment.Physiology;
+                stress01 = state.Stress;
+                fatigue01 = state.MuscleFatigue;
+            }
+            if (movement) aiming = movement.IsAiming;
+
             float speed = movement ? movement.GroundSpeed : embodiment ? embodiment.GroundSpeed : 0f;
             float hpLoss = health ? 1f - health.Normalized : 0f;
             float danger = Mathf.Clamp01(Mathf.Max(stress01 * 0.75f, hpLoss * 0.85f) + (speed > 4.8f ? 0.2f : 0f));
