@@ -75,6 +75,15 @@ namespace DeadEarth.World
                 // Editor ScriptedImporter. Keep these out of the legacy custom .bytes reader.
                 prefab = Resources.Load<GameObject>("Models/Imported/Weapons/" + name);
 
+                // Additive native character-prefab path. Existing .bytes assets remain untouched.
+                if (!prefab)
+                    prefab = Resources.Load<GameObject>("Models/Imported/Characters/" + name);
+
+                // Reuse the full-detail character on mobile until a separately approved derivative exists.
+                if (!prefab && name.EndsWith("Mobile", StringComparison.Ordinal))
+                    prefab = Resources.Load<GameObject>("Models/Imported/Characters/" +
+                        name.Substring(0, name.Length - "Mobile".Length));
+
                 // Preserve the original lightweight .bytes pipeline for all existing world assets.
                 if (!prefab)
                 {
