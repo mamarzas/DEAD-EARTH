@@ -203,3 +203,49 @@ Heart rate, breathing and temperature are game-state estimates, not clinical val
 pass does not implement oxygen saturation, blood pressure, muscle-fiber simulation, motor-unit
 recruitment, neural conduction, anatomical injury localization, or facial action units. It
 also does not claim that a posture change equals realistic skin or muscle deformation.
+
+ 
+## NeuroBody integrated systems pass
+
+The physiology layer now drives more than pose decoration. The production model is engine-independent
+and is linked directly into a small .NET validation runner so its numerical behavior can be checked
+without loading a scene.
+
+### Regional injury and treatment
+- Damage points are mapped to the nearest semantic anatomy slot and classified as head, torso,
+  left/right arm, or left/right leg injury.
+- Regional injury accumulates independently and is exposed in the immutable physiology snapshot.
+- Arm injury changes protective arm posture, grip presentation, firing spread, recoil response and
+  reload duration. Leg injury produces asymmetric gait, reduced stride, lower movement speed and
+  slower turning. Torso/head injuries alter protective posture.
+- A medical treatment restores health and clears localized injury state. Minor passive recovery is
+  intentionally much slower than treatment.
+
+### Environment and equipment
+- `ActorEnvironmentProbe` samples the nearest ground collider and recognizes water, wet, mud,
+  snow/ice and shore/sand naming conventions. It estimates ambient temperature from the day/night
+  cycle and publishes normalized wetness and carried load.
+- Live weather can override the estimate through `ActorEnvironmentProbe.SetClimate`.
+- Inventory slots contribute mass through `InventoryService.TotalWeightKg`; the active weapon
+  contributes its configured `WeaponDefinition.WeightKg`.
+- Fatigue, leg injury and load reduce locomotion speed. Wet surfaces reduce acceleration and turning
+  response; the body pose layer also increases balance sway.
+
+### Threat response
+- Local combat noise is published for player and hostile gunfire.
+- Nearby hostile noise adds a stress impulse and a short-lived threat level. Enemy actors also
+  receive threat input from their own suspicious, investigating and engaged AI states.
+- Threat raises the modeled stress/adrenaline response and feeds the existing procedural pose and
+  weapon handling layers.
+
+### Validation
+The standalone project at `Tools/NeuroBody.Validation` compiles the exact production
+`ActorPhysiologyModel.cs` and runs ten behavioral contracts covering rest, exertion, recovery,
+temperature/wetness/load, impacts, threat, regional injury, treatment and input bounds.
+The EditMode suite mirrors the runtime model contracts for the full project test assembly.
+
+### Current boundaries
+The model remains a bounded gameplay approximation. Oxygen saturation, blood pressure, actual
+muscle-fiber and motor-unit simulation, nerve conduction, facial action units, contact-aware IK,
+and physical skinned-mesh deformation are not implemented. Surface wetness uses collider/tag/
+material naming unless a live weather provider supplies authoritative climate data.
