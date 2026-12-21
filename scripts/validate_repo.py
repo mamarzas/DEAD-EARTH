@@ -248,6 +248,18 @@ def main():
             "WeaponDefinition must expose exactly one NoiseRadius property.")
 
     island_source = read_text("Assets/Scripts/World/LandingIsland.cs")
+    vista_source = read_text("Assets/Scripts/World/RedBayVista.cs")
+    require(exists("Assets/Scripts/World/RedBayVista.cs.meta") and
+            "RedBayVista.Build(root, Models.Surface)" in island_source,
+            "Red Bay vista must be integrated and carry stable Unity metadata.")
+    for marker in ("BuildCoastalRidge", "BuildForestHills", "BuildTreeLine",
+                   "BuildSea", "BuildRiver", "UploadMeshData(true)"):
+        require(marker in vista_source, f"Red Bay vista generation contract missing: {marker}")
+    require("NavMeshBuildSource" not in vista_source and "Collider" not in vista_source,
+            "Distant Red Bay vista geometry must remain non-colliding and outside NavMesh sources.")
+    require("surfaces.AddRange(RedBayVista.Build" in island_source and
+            "foreach(var mesh in surfaces) Object.Destroy(mesh);" in island_source,
+            "Red Bay vista meshes must follow LandingIsland's owned-mesh disposal lifecycle.")
     model_source = read_text("Assets/Scripts/World/FieldModels.cs")
     for marker in ("LoadSector(", "UnloadSector(", "ActivePropCount", "UpdateNavMeshDataAsync"):
         require(marker in island_source, f"World streaming/navigation contract missing: {marker}")
@@ -255,6 +267,24 @@ def main():
             "World model instances must use a bounded pool.")
     require("ActiveWorldPropCount" in read_text("Assets/Tests/PlayMode/LandingIntegration.cs"),
             "PlayMode suite must cover world-sector streaming.")
+    world_builder = read_text("Assets/Editor/RedBayOpenWorldBuilder.cs")
+    require(exists("Assets/Editor/RedBayOpenWorldBuilder.cs.meta") and
+            "Assemble Red Bay Open World (1 km)" in world_builder,
+            "Red Bay open-world builder must exist and carry stable Unity metadata.")
+    for marker in ("HeightResolution = 1025", "AlphaResolution = 1024",
+                   "TreeCount = 1450", "BuildSplatmap", "BuildNavigationSource",
+                   "BuildNavMeshData", "RedBay_OpenWorld.prefab",
+                   "Fisherman's Cove", "Black Pine Radar Station",
+                   "Flooded River Crossing", "Ridge Watchtower", "The Salt Wreck"):
+        require(marker in world_builder,
+                f"Red Bay open-world content contract missing: {marker}")
+    nav_bootstrap = read_text("Assets/Scripts/World/RedBayNavMeshBootstrap.cs")
+    require(exists("Assets/Scripts/World/RedBayNavMeshBootstrap.cs.meta") and
+            "NavMesh.AddNavMeshData(navMeshData)" in nav_bootstrap and
+            "instance.Remove()" in nav_bootstrap,
+            "Red Bay baked navigation must be activated and released safely.")
+    require(exists("Documentation/RED_BAY_OPEN_WORLD.md"),
+            "Red Bay open-world build and validation gates must be documented.")
 
 
     require("UpdateNavMeshDataAsync" in island_source and "ActivateNavigation()" in island_source,
