@@ -47,6 +47,17 @@ The current main baseline and prioritized remaining work are tracked in
 That audit distinguishes source-level implementation from Unity Editor, Android and
 physical-device verification.
 
+## Authored-content quality gate
+
+The license-free CI audit also runs `scripts/validate_content.py`. It cross-checks the Chapter 01 world targets, enemy spawn/profile identities, bilingual enemy profile fields, campaign objective references, choice data, dialogue line IDs/durations, finite placement values and referenced model payloads. This catches content drift before Unity import; it does not validate rigging, animation, scene rendering, pacing or runtime behavior.
+
+Run locally with:
+
+```bash
+python scripts/validate_content.py
+python -m unittest discover -s scripts/tests -p "test_*.py" -v
+```
+
 ## Verification boundary — 2026-12-20
 
 - GitHub Actions repository invariant/readiness validation passes on the repair branch.
