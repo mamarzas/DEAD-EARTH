@@ -207,7 +207,7 @@ namespace DeadEarth.World
             {
                 float u = Noise(i * 1.73f, i * .37f, .19f, 8f);
                 float v = Noise(i * .61f, i * 2.11f, .17f, 42f);
-                float x = 26f + u * 112f;
+                float x = 86f + u * 52f;
                 float z = -42f + v * 395f;
                 float ground = HillPoint(x, z).y + .8f;
                 float height = 5.5f + Noise(x, z, .12f, 4f) * 8f;
