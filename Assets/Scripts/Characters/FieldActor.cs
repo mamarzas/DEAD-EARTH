@@ -79,11 +79,14 @@ namespace DeadEarth.Characters
             environmentProbe = GetComponent<ActorEnvironmentProbe>();
             if (!environmentProbe) environmentProbe = gameObject.AddComponent<ActorEnvironmentProbe>();
             environmentProbe.Bind(embodiment);
-            Health.Damaged+=(_,__,___)=>{
+            Health.Damaged+=(current,maximum,damage)=>{
                 float duration = enemyHitZone ? enemyHitZone.LastHitRegion switch {
                     EnemyHitRegion.Head => .38f, EnemyHitRegion.Leg => .31f, EnemyHitRegion.Arm => .27f, _ => .22f
                 } : .22f;
-                hitUntil=Time.time+duration;bus.FxAt(body?"Hurt":"Impact",transform.position,48f,transform);
+                hitUntil=Time.time+duration;
+                Vector3 impactPosition = damage.Point.sqrMagnitude > 0.001f
+                    ? damage.Point : transform.position + Vector3.up * 1.1f;
+                bus.FxAt(body?"Hurt":"Impact",impactPosition,48f,transform);
             };
             tracer=gameObject.AddComponent<LineRenderer>();
             tracer.sharedMaterial=models.Surface;tracer.positionCount=2;tracer.useWorldSpace=true;
@@ -213,7 +216,7 @@ namespace DeadEarth.Characters
             };
             Weapon=gameObject.AddComponent<WeaponController>();
             RefreshNeuroBodyInputs();
-            Weapon.Fired+=()=>{if(!Weapon.LastShotAudioHandled)bus.FxAt(save.rifleEquipped?"Rifle":"Pistol",transform.position,60f,transform);fireUntil=Time.time+.16f;Snapshot();};
+            Weapon.Fired+=()=>{if(!Weapon.LastShotAudioHandled)bus.FxAt(save.rifleEquipped?"Rifle":"Pistol",Weapon.AudioOriginPosition,60f,transform);fireUntil=Time.time+.16f;Snapshot();};
             Weapon.ReloadStarted+=()=>{if(!Weapon.LastReloadAudioHandled)bus.FxAt("Reload",transform.position,20f,transform);};
             Weapon.ReloadFinished+=Snapshot;
             gameObject.AddComponent<PlayerCheckpointController>();
