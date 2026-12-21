@@ -107,6 +107,8 @@ namespace DeadEarth.Characters
         private float narrativeTensionTarget;
         private float narrativeConfidence;
         private float narrativeConfidenceTarget;
+        private float threatLevel;
+        private float threatLevelUntil;
         private readonly ActorPhysiologyModel physiology = new ActorPhysiologyModel();
         private float ambientTemperatureC = 18f;
         private float surfaceWetness;
@@ -325,6 +327,14 @@ namespace DeadEarth.Characters
             physiology.AddStressImpulse(amount);
         }
 
+        /// <summary>Applies a short-lived threat signal from nearby hostile activity.</summary>
+        public void SetThreatLevel(float level, float duration = 1.5f)
+        {
+            threatLevel = Mathf.Max(threatLevel, Mathf.Clamp01(level));
+            threatLevelUntil = Mathf.Max(threatLevelUntil,
+                Time.time + Mathf.Clamp(duration, 0.1f, 10f));
+        }
+
         public void SetAction(ActorAction next)
         {
             action = next;
@@ -489,7 +499,10 @@ namespace DeadEarth.Characters
             float injury = health
                 ? 1f - Mathf.Clamp01(health.CurrentHealth / Mathf.Max(1f, health.MaximumHealth))
                 : 0f;
-            physiology.Step(deltaTime, exertion, injury, narrativeTensionTarget,
+            if (Time.time >= threatLevelUntil)
+                threatLevel = Mathf.MoveTowards(threatLevel, 0f, deltaTime * 0.48f);
+            physiology.Step(deltaTime, exertion, injury,
+                Mathf.Max(narrativeTensionTarget, threatLevel),
                 ambientTemperatureC, surfaceWetness, carriedLoad);
             if (!HasTemporaryLookTarget)
             {
