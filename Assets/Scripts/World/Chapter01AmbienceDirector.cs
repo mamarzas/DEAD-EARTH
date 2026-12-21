@@ -33,6 +33,7 @@ namespace DeadEarth.World
 
         private AudioSource source;
         private AudioSource routedSource;
+        private AudioClip routedClip;
         private Coroutine playback;
         private bool morningPlayed;
         private bool laterPlayed;
@@ -104,11 +105,10 @@ namespace DeadEarth.World
                 StopCoroutine(playback);
                 playback = null;
             }
-            if (routedSource)
-            {
-                routedSource.Stop();
-                routedSource = null;
-            }
+            if (routedSource && routedClip)
+                DeadEarthAudioDirector.Instance?.StopSource(routedSource, routedClip, transform);
+            routedSource = null;
+            routedClip = null;
 
             DeadEarthAudioDirector director = DeadEarthAudioDirector.EnsureInstance();
             if (director)
@@ -120,8 +120,13 @@ namespace DeadEarth.World
                     AudioSoundProfile.Environment,
                     fadeInSeconds,
                     fadeOutLeadSeconds,
-                    minimumTailGain);
-                if (routedSource) return;
+                    minimumTailGain,
+                    transform);
+                if (routedSource)
+                {
+                    routedClip = clip;
+                    return;
+                }
             }
 
             playback = StartCoroutine(PlayWithTailFade(clip));
@@ -183,11 +188,10 @@ namespace DeadEarth.World
                 source.Stop();
                 source.volume = 0f;
             }
-            if (routedSource)
-            {
-                routedSource.Stop();
-                routedSource = null;
-            }
+            if (routedSource && routedClip)
+                DeadEarthAudioDirector.Instance?.StopSource(routedSource, routedClip, transform);
+            routedSource = null;
+            routedClip = null;
         }
     }
 }
