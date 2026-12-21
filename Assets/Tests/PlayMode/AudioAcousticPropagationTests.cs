@@ -9,6 +9,8 @@ namespace DeadEarth.Tests
 {
     public sealed class AudioAcousticPropagationTests
     {
+        private const int OcclusionTestLayer = 31;
+        private static readonly int OcclusionTestMask = 1 << OcclusionTestLayer;
         private readonly List<GameObject> created = new List<GameObject>();
 
         private GameObject Create(string name, Vector3 position)
@@ -36,7 +38,7 @@ namespace DeadEarth.Tests
                 new Vector3(0f, 0f, 12f),
                 null,
                 null,
-                Physics.DefaultRaycastLayers);
+                OcclusionTestMask);
 
             Assert.That(sample.Transmission, Is.EqualTo(1f).Within(0.0001f));
             Assert.That(sample.LowPassHz, Is.EqualTo(20000f).Within(0.1f));
@@ -47,6 +49,7 @@ namespace DeadEarth.Tests
         public void AuthoredConcreteSurfaceStronglyBlocksAllAcousticPaths()
         {
             GameObject wall = Create("ConcreteWall", new Vector3(0f, 0f, 6f));
+            wall.layer = OcclusionTestLayer;
             BoxCollider collider = wall.AddComponent<BoxCollider>();
             collider.size = new Vector3(5f, 4f, 0.6f);
             wall.AddComponent<AudioAcousticSurface>().Configure(0.075f, 850f);
@@ -68,6 +71,7 @@ namespace DeadEarth.Tests
         public void PartiallyTransmittingSurfaceKeepsAFilteredResidual()
         {
             GameObject window = Create("WindowGlass", new Vector3(0f, 0f, 6f));
+            window.layer = OcclusionTestLayer;
             BoxCollider collider = window.AddComponent<BoxCollider>();
             collider.size = new Vector3(5f, 4f, 0.2f);
             window.AddComponent<AudioAcousticSurface>().Configure(0.38f, 2850f);
