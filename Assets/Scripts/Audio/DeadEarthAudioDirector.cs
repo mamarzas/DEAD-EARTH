@@ -118,7 +118,7 @@ namespace DeadEarth.Audio
             var cfg = DeadEarth.Settings.GameSettings.Current;
             SetBusVolume(AudioBusId.DIALOGUE, cfg.dialogueVolume);
             SetBusVolume(AudioBusId.RADIO, cfg.dialogueVolume);
-            SetBusVolume(AudioBusId.PLAYER_BODY, 0.38f);
+            SetBusVolume(AudioBusId.PLAYER_BODY, cfg.sfxVolume * 0.42f);
             SetBusVolume(AudioBusId.FOOTSTEPS, cfg.sfxVolume);
             SetBusVolume(AudioBusId.WEAPONS, cfg.sfxVolume);
             SetBusVolume(AudioBusId.IMPACTS, cfg.sfxVolume);
@@ -194,6 +194,7 @@ namespace DeadEarth.Audio
         }
 
         private float Gain(AudioBusId bus) => busGains[Mathf.Clamp((int)bus, 0, busGains.Length - 1)];
+        public float GetBusVolume(AudioBusId bus) => Gain(bus);
 
         public AudioClip LoadClip(string folder, string fileBaseName)
         {
