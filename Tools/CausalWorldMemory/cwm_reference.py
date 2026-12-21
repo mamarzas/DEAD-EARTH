@@ -80,6 +80,10 @@ def validate_incident(document: Mapping[str, Any]) -> None:
         _require(isinstance(event.get("tick"), int) and event["tick"] >= 0, f"invalid tick: {event_id}")
         _require(isinstance(event.get("sequence"), int) and event["sequence"] >= 0, f"invalid sequence: {event_id}")
         _require(isinstance(event.get("parentEventIds"), list), f"invalid parents: {event_id}")
+        _require(len(event["parentEventIds"]) == len(set(event["parentEventIds"])),
+                 f"duplicate causal parent: {event_id}")
+        _require(isinstance(event.get("targetIds", []), list), f"invalid targetIds: {event_id}")
+        _require(isinstance(event.get("payload", {}), dict), f"invalid payload: {event_id}")
         _require(event.get("persistence") in {"transient", "session", "campaign"}, f"invalid persistence: {event_id}")
         if "position" in event and event["position"] is not None:
             _require(
@@ -226,10 +230,18 @@ def evaluate_hypothesis(
 def evaluate_incident_hypotheses(
     incident: Mapping[str, Any],
     discovered_observation_ids: Iterable[str],
+    trace_integrity: Mapping[str, float] | None = None,
 ) -> list[HypothesisResult]:
-    """Evaluate every authored hypothesis using only discovered observations."""
-    observations = {item["observationId"]: float(item.get("quality", 1.0))
-                    for item in incident["observationDefinitions"]}
+    """Evaluate discovered observations, discounted by their current trace integrity."""
+    integrity = trace_integrity or {}
+    traces = {item["traceId"]: float(item.get("initialIntegrity", 1.0))
+              for item in incident["traces"]}
+    observations = {
+        item["observationId"]: float(item.get("quality", 1.0)) * min(
+            1.0, max(0.0, float(integrity.get(item["traceId"], traces[item["traceId"]])))
+        )
+        for item in incident["observationDefinitions"]
+    }
     discovered = set(discovered_observation_ids)
     qualities = {key: value for key, value in observations.items() if key in discovered}
     results = [evaluate_hypothesis(hypothesis, qualities) for hypothesis in incident["hypotheses"]]
@@ -308,8 +320,15 @@ class EventLedger:
                      f"idempotency conflict for key {idempotency_key}")
             return existing
         _require(event_id not in self._events, f"duplicate eventId: {event_id}")
+        tick = event.get("tick")
+        sequence = event.get("sequence", 0)
+        _require(isinstance(tick, int) and tick >= 0, "event tick must be a non-negative integer")
+        _require(isinstance(sequence, int) and sequence >= 0, "event sequence must be a non-negative integer")
         for parent_id in event.get("parentEventIds", []):
             _require(parent_id in self._events, f"parent must be committed before child: {parent_id}")
+            parent = self._events[parent_id]
+            _require((parent.get("tick", 0), parent.get("sequence", 0)) <= (tick, sequence),
+                     f"causal parent occurs after child: {parent_id}")
         self._events[event_id] = dict(event)
         self._idempotency[idempotency_key] = event_id
         return self._events[event_id]
