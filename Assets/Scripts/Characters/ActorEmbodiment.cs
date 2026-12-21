@@ -381,6 +381,71 @@ namespace DeadEarth.Characters
                 : Vector3.back;
 
             lastHitBone = FindNearestMappedBone(damage.Point);
+            physiology.AddLocalizedInjury(
+                ResolveInjuryRegion(lastHitBone),
+                Mathf.Clamp01(damage.Amount / 90f));
+        }
+
+        public void RecoverInjuries(float amount)
+        {
+            physiology.RecoverLocalizedInjuries(amount);
+        }
+
+        private ActorInjuryRegion ResolveInjuryRegion(Transform hitBone)
+        {
+            if (!hitBone || anatomy == null)
+                return ActorInjuryRegion.Torso;
+
+            foreach (KeyValuePair<ActorBone, Transform> pair in anatomy.MappedBones)
+            {
+                if (pair.Value != hitBone)
+                    continue;
+
+                switch (pair.Key)
+                {
+                    case ActorBone.Head:
+                    case ActorBone.Neck:
+                    case ActorBone.Muzzle:
+                        return ActorInjuryRegion.Head;
+
+                    case ActorBone.LeftUpperArm:
+                    case ActorBone.LeftLowerArm:
+                    case ActorBone.LeftHand:
+                        return ActorInjuryRegion.LeftArm;
+
+                    case ActorBone.RightUpperArm:
+                    case ActorBone.RightLowerArm:
+                    case ActorBone.RightHand:
+                        return ActorInjuryRegion.RightArm;
+
+                    case ActorBone.LeftThigh:
+                    case ActorBone.LeftShin:
+                    case ActorBone.LeftFoot:
+                    case ActorBone.FrontLeftThigh:
+                    case ActorBone.FrontLeftShin:
+                    case ActorBone.FrontLeftFoot:
+                    case ActorBone.HindLeftThigh:
+                    case ActorBone.HindLeftShin:
+                    case ActorBone.HindLeftFoot:
+                        return ActorInjuryRegion.LeftLeg;
+
+                    case ActorBone.RightThigh:
+                    case ActorBone.RightShin:
+                    case ActorBone.RightFoot:
+                    case ActorBone.FrontRightThigh:
+                    case ActorBone.FrontRightShin:
+                    case ActorBone.FrontRightFoot:
+                    case ActorBone.HindRightThigh:
+                    case ActorBone.HindRightShin:
+                    case ActorBone.HindRightFoot:
+                        return ActorInjuryRegion.RightLeg;
+
+                    default:
+                        return ActorInjuryRegion.Torso;
+                }
+            }
+
+            return ActorInjuryRegion.Torso;
         }
 
         private Transform FindNearestMappedBone(Vector3 worldPoint)
@@ -581,13 +646,19 @@ namespace DeadEarth.Characters
                 new Vector3(0f, Mathf.Abs(Mathf.Sin(gaitPhase * 2f)) * pelvisBob * speed01 -
                     landingPulse * 0.012f, 0f));
 
+            float leftLegInjury = bodyState.LeftLegInjury;
+            float rightLegInjury = bodyState.RightLegInjury;
+            float leftArmInjury = bodyState.LeftArmInjury;
+            float rightArmInjury = bodyState.RightArmInjury;
+            float limpAsymmetry = (leftLegInjury - rightLegInjury) * 2.8f;
+
             Apply(ActorBone.Spine,
                 new Vector3(lean * 0.42f + crouch * crouchBend * 0.30f -
                     sitWeight * 10f + inspectWeight * 7f + reflectWeight * 5f +
                     escortWeight * 1.5f + narrativeTension * 1.6f -
-                    - narrativeConfidence * 0.75f + physiology.Snapshot.MuscleFatigue * 2.4f +
-                    (1f - physiology.Snapshot.Balance) * 1.8f + deathWeight * 12f,
-                    -side * 1.2f, side * 2.4f + sway * 0.55f));
+                    narrativeConfidence * 0.75f + physiology.Snapshot.MuscleFatigue * 2.4f +
+                    (1f - bodyState.Balance) * 1.8f + deathWeight * 12f,
+                    -side * 1.2f, side * 2.4f + sway * 0.55f + limpAsymmetry));
 
             float focus = focusWeight * focusPosture;
             float ascent = Mathf.Clamp01(verticalSpeed / 6f);
@@ -645,33 +716,33 @@ namespace DeadEarth.Characters
                     airWeight * (3f + ascent * 8f) + descent * 3f -
                     leftListen + inspect * 8f - reflect * 2f,
                     0f, -carry * 0.35f - infectedHang + leftArmHit -
-                    listen * 7f + narrativeTension * 1.15f + coldShiver));
+                    listen * 7f + narrativeTension * 1.15f + coldShiver + leftArmInjury * 4f));
             Apply(ActorBone.RightUpperArm,
                 new Vector3(gait * armSwing - interact - carry -
                     airWeight * (3f + ascent * 8f) + descent * 3f -
                     rightInspect - rightSignal - reflect * 2f,
                     0f, carry * 0.35f + infectedHang + rightArmHit +
-                    signal * 9f + narrativeTension * 1.15f - coldShiver));
+                    signal * 9f + narrativeTension * 1.15f - coldShiver - rightArmInjury * 4f));
             Apply(ActorBone.LeftLowerArm,
                 new Vector3(interactWeight * 18f + carryWeight * 20f +
-                    listen * 18f + inspect * 14f + narrativeTension * 1.6f, 0f, 0f));
+                    listen * 18f + inspect * 14f + narrativeTension * 1.6f + leftArmInjury * 13f, 0f, 0f));
             Apply(ActorBone.RightLowerArm,
                 new Vector3(interactWeight * 26f + carryWeight * 20f +
-                    inspect * 16f - signal * 8f + narrativeTension * 1.6f, 0f, 0f));
+                    inspect * 16f - signal * 8f + narrativeTension * 1.6f + rightArmInjury * 13f, 0f, 0f));
 
             float crouchLeg = crouch * crouchBend;
-            float leftLeg = gait * legSwing;
-            float rightLeg = oppositeGait * legSwing;
+            float leftLeg = gait * legSwing * (1f - leftLegInjury * 0.34f);
+            float rightLeg = oppositeGait * legSwing * (1f - rightLegInjury * 0.34f);
             Apply(ActorBone.LeftThigh, new Vector3(leftLeg + crouchLeg + sitWeight * 18f +
-                leftLegHit + airWeight * (ascent * 5f - descent * 4f), 0f, -side * 1.2f));
+                leftLegHit + airWeight * (ascent * 5f - descent * 4f) + leftLegInjury * 3f, 0f, -side * 1.2f));
             Apply(ActorBone.RightThigh, new Vector3(rightLeg + crouchLeg + sitWeight * 18f +
-                rightLegHit + airWeight * (ascent * 5f - descent * 4f), 0f, -side * 1.2f));
+                rightLegHit + airWeight * (ascent * 5f - descent * 4f) + rightLegInjury * 3f, 0f, -side * 1.2f));
             Apply(ActorBone.LeftShin, new Vector3(Mathf.Max(0f, -leftLeg) * 0.72f +
                 crouch * crouchBend * 0.9f + sitWeight * 28f, 0f, 0f));
             Apply(ActorBone.RightShin, new Vector3(Mathf.Max(0f, -rightLeg) * 0.72f +
                 crouch * crouchBend * 0.9f + sitWeight * 28f, 0f, 0f));
             Apply(ActorBone.LeftFoot, new Vector3(Mathf.Max(0f, leftLeg) * 0.25f -
-                airWeight * 8f + landingPulse * 9f, 0f, side * 1.2f));
+                airWeight * 8f + landingPulse * 9f + leftLegInjury * 2f, 0f, side * 1.2f));
             Apply(ActorBone.RightFoot, new Vector3(Mathf.Max(0f, rightLeg) * 0.25f -
                 airWeight * 8f + landingPulse * 9f, 0f, side * 1.2f));
 
