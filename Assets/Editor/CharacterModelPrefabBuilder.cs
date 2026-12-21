@@ -33,10 +33,10 @@ namespace DeadEarth.EditorTools
                 }
 
                 string folder = System.IO.Path.GetDirectoryName(entry.prefabPath)?.Replace("\\", "/");
-                if (string.IsNullOrEmpty(folder) || !AssetDatabase.IsValidFolder(folder))
+                if (string.IsNullOrEmpty(folder) || !EnsureAssetFolder(folder))
                 {
                     waiting++;
-                    Debug.LogWarning("[MODEL PENDING] " + entry.id + ": import the source model into " + folder);
+                    Debug.LogWarning("[MODEL PENDING] " + entry.id + ": could not prepare source folder " + folder);
                     continue;
                 }
 
@@ -93,6 +93,24 @@ namespace DeadEarth.EditorTools
                 "\nRejected: " + rejected +
                 "\n\nRun the Model Compatibility Audit after import.",
                 "Close");
+        }
+
+        static bool EnsureAssetFolder(string folder)
+        {
+            string[] parts = folder.Split('/');
+            if (parts.Length == 0 || parts[0] != "Assets") return false;
+            string current = "Assets";
+            for (int i = 1; i < parts.Length; i++)
+            {
+                string next = current + "/" + parts[i];
+                if (!AssetDatabase.IsValidFolder(next))
+                {
+                    if (string.IsNullOrWhiteSpace(AssetDatabase.CreateFolder(current, parts[i])))
+                        return false;
+                }
+                current = next;
+            }
+            return AssetDatabase.IsValidFolder(current);
         }
 
         static GameObject FindSourceModel(string folder, CharacterArchetypeDefinition entry)
