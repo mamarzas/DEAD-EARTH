@@ -146,7 +146,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         if (!wasGrounded && controller.isGrounded)
         {
             Landed?.Invoke();
-            CombatNoiseBus.Emit(transform.position, verticalSpeed < -8f ? 13f : 8f, gameObject);
+            CombatNoiseBus.Emit(transform.position, verticalSpeed < -8f ? 13f : 8f, gameObject, AcousticStimulusKind.Landing);
         }
 
         if (controller.isGrounded && inputDirection.sqrMagnitude > 0.05f)
@@ -157,7 +157,8 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
                 footstepTimer = 0f;
                 Stepped?.Invoke();
                 CombatNoiseBus.Emit(transform.position,
-                    crouch ? 2f : sprinting ? sprintNoiseRadius : walkingNoiseRadius, gameObject);
+                    crouch ? 2f : sprinting ? sprintNoiseRadius : walkingNoiseRadius,
+                    gameObject, AcousticStimulusKind.Footstep);
             }
         }
         else
