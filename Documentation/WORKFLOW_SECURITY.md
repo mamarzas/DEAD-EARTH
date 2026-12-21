@@ -7,6 +7,7 @@ The workflows below can copy large archives or third-party assets into repositor
 - `.github/workflows/import-season-one-assets.yml`
 - `.github/workflows/organize-fieldplayer.yml`
 - `.github/workflows/extract-uploaded-zip.yml`
+- `.github/workflows/archive-audit-report.yml`
 
 A change to a workflow definition is not authorization to run its import operation. These workflows therefore use `workflow_dispatch` rather than triggering when their own YAML file is pushed to `main`.
 
