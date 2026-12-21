@@ -51,6 +51,9 @@ namespace DeadEarth.Combat
         public bool IsReloading => reloading;
         public bool IsAiming { get; private set; }
         public WeaponDefinition CurrentWeapon => weapon;
+        public Vector3 AudioOriginPosition => muzzle
+            ? muzzle.position
+            : transform.position + transform.forward * 0.38f + Vector3.up * 1.28f;
         public void BlockUntil(float time) => nextShotTime = Mathf.Max(nextShotTime, time);
         public event Action<int, int> AmmoChanged;
         public event Action<RaycastHit> HitConfirmed;
@@ -187,7 +190,8 @@ namespace DeadEarth.Combat
         {
             reloading = true;
             LastReloadAudioHandled = RouteAudioSource(
-                reloadAudio, AudioBusId.PLAYER_FOLEY, AudioSoundProfile.Interaction, 22f);
+                reloadAudio, AudioBusId.PLAYER_FOLEY, AudioSoundProfile.Interaction, 22f,
+                transform.position + transform.forward * 0.22f + Vector3.up * 1.25f);
             if (!LastReloadAudioHandled && reloadAudio)
             {
                 reloadAudio.Play();
@@ -258,7 +262,8 @@ namespace DeadEarth.Combat
             if (muzzleFlash) muzzleFlash.Play();
             LastShotAudioHandled = RouteAudioSource(
                 shotAudio, AudioBusId.WEAPONS, AudioSoundProfile.Weapon,
-                weapon && weapon.Id.ToLowerInvariant().Contains("k9") ? 200f : 300f);
+                weapon && weapon.Id.ToLowerInvariant().Contains("k9") ? 200f : 300f,
+                AudioOriginPosition);
             if (!LastShotAudioHandled && shotAudio)
             {
                 shotAudio.Play();
@@ -353,12 +358,13 @@ namespace DeadEarth.Combat
             AudioSource authoredSource,
             AudioBusId bus,
             AudioSoundProfile profile,
-            float maxDistance)
+            float maxDistance,
+            Vector3? worldPosition = null)
         {
             if (!authoredSource || !authoredSource.clip) return false;
             if (!audioEmitter) audioEmitter = CharacterAudioEmitter.Ensure(gameObject);
             AudioSource routed = audioEmitter
-                ? audioEmitter.PlaySource(authoredSource, bus, profile, maxDistance)
+                ? audioEmitter.PlaySource(authoredSource, bus, profile, maxDistance, worldPosition)
                 : null;
             return routed != null;
         }
