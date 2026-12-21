@@ -73,7 +73,7 @@ namespace DeadEarth.Characters
                     string.IsNullOrWhiteSpace(entry.wardrobe) || string.IsNullOrWhiteSpace(entry.gear) ||
                     string.IsNullOrWhiteSpace(entry.silhouette))
                     errors.Add("Missing appearance variation: " + entry.id);
-                if (entry.id.IndexOf("ajax", StringComparison.OrdinalIgnoreCase) >= 0)
+                if (!string.IsNullOrEmpty(entry.id) && entry.id.IndexOf("ajax", StringComparison.OrdinalIgnoreCase) >= 0)
                     errors.Add("Expansion roster must not contain or replace the Ajax hero: " + entry.id);
             }
             if (catalog.entries.Length == 20)
