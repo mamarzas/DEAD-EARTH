@@ -67,13 +67,27 @@ namespace DeadEarth.Audio
             LayerMask obstructionMask,
             float raySpread = 0.075f)
         {
+            return Evaluate(
+                listenerPosition, sourcePosition, listenerRoot, listenerRoot,
+                sourceRoot, obstructionMask, raySpread);
+        }
+
+        public static AudioAcousticSample Evaluate(
+            Vector3 listenerPosition,
+            Vector3 sourcePosition,
+            Transform listenerOrientation,
+            Transform listenerHierarchyRoot,
+            Transform sourceRoot,
+            LayerMask obstructionMask,
+            float raySpread = 0.075f)
+        {
             Vector3 mainDelta = sourcePosition - listenerPosition;
             float mainDistance = mainDelta.magnitude;
             if (mainDistance <= 0.25f)
                 return AudioAcousticSample.Open;
 
             Vector3 direction = mainDelta / mainDistance;
-            Vector3 right = listenerRoot ? listenerRoot.right : Vector3.Cross(Vector3.up, direction);
+            Vector3 right = listenerOrientation ? listenerOrientation.right : Vector3.Cross(Vector3.up, direction);
             right = Vector3.ProjectOnPlane(right, direction);
             if (right.sqrMagnitude < 0.0001f)
                 right = Vector3.Cross(direction, Vector3.forward);
@@ -124,7 +138,7 @@ namespace DeadEarth.Audio
                         Collider candidate = Hits[i].collider;
                         if (!candidate || candidate.isTrigger)
                             continue;
-                        if (IsInside(candidate.transform, listenerRoot) ||
+                        if (IsInside(candidate.transform, listenerHierarchyRoot) ||
                             IsInside(candidate.transform, sourceRoot))
                             continue;
 
