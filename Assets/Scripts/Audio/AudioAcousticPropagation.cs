@@ -23,6 +23,11 @@ namespace DeadEarth.Audio
         }
     }
 
+    public enum AcousticStimulusKind
+    {
+        Generic, Footstep, Landing, Weapon, Impact
+    }
+
     public struct AudioAcousticSample
     {
         public readonly float Transmission;
