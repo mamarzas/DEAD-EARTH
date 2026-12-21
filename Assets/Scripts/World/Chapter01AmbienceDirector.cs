@@ -116,7 +116,7 @@ namespace DeadEarth.World
                 routedSource = director.PlayTimedClip2D(
                     clip,
                     AudioBusId.WEATHER,
-                    CurrentAmbienceVolume(),
+                    1f,
                     AudioSoundProfile.Environment,
                     fadeInSeconds,
                     fadeOutLeadSeconds,
