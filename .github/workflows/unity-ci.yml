@@ -33,6 +33,8 @@ jobs:
         run: python -m unittest discover -s scripts/tests -p "test_*.py" -v
       - name: Audit enemy model inventory
         run: python scripts/audit_enemy_assets.py --target 20
+      - name: Validate authored campaign and enemy content
+        run: python scripts/validate_content.py
       - name: Validate repository and publish readiness gates
         id: gates
         run: python scripts/validate_repo.py --github-output "$GITHUB_OUTPUT"
