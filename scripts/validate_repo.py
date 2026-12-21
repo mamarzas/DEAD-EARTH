@@ -241,8 +241,11 @@ def main():
     title_console = read_text("Assets/Scripts/UI/TitleConsole.cs")
     require("DrawCampaignDossier()" in title_console and
             'Resources.Load<Texture2D>("Art/Campaign/"+art[index])' in title_console and
-            'Resources.Load<Texture2D>("Art/Campaign/EchoTraceDevice")' in title_console,
-            "Campaign art must be wired into the campaign dossier and Echo Trace archive UI.")
+            'Resources.Load<Texture2D>("Art/Campaign/EchoTraceDevice")' in title_console and
+            "LoadDossierArt(" in title_console and
+            all(f'"{name}"' in title_console for name in
+                ("AjaxField", "ShadowRecon", "EldraskiLab", "CypherRadio", "EnemyPatrol")),
+            "Campaign art must be wired into chapter cards, character dossiers and Echo Trace archive UI.")
 
     class_declarations = {}
     for source in (ROOT / "Assets/Scripts").rglob("*.cs"):
