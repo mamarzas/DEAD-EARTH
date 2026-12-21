@@ -141,7 +141,10 @@ namespace DeadEarth.Audio
                     activeHeartbeat = heart;
                 }
                 if (!heartbeatSource.isPlaying) heartbeatSource.Play();
-                heartbeatSource.volume = Mathf.Lerp(heartbeatSource.volume, 0.08f + danger * 0.15f, Time.deltaTime * 2f);
+                    float bodyGain = DeadEarthAudioDirector.Instance
+                    ? DeadEarthAudioDirector.Instance.GetBusVolume(AudioBusId.PLAYER_BODY) : 0.42f;
+                heartbeatSource.volume = Mathf.Lerp(heartbeatSource.volume,
+                    (0.08f + danger * 0.15f) * bodyGain, Time.deltaTime * 2f);
                 heartbeatSource.pitch = Mathf.Clamp(bpm / 90f, 0.85f, 1.22f);
             }
             else
@@ -172,7 +175,10 @@ namespace DeadEarth.Audio
             }
             float breathGain = (0.12f + fatigue01 * 0.18f + (speed > 3f ? 0.12f : 0f)) *
                 (aiming || action == ActorAction.Crouch ? 0.58f : 1f);
-            breathSource.volume = Mathf.Lerp(breathSource.volume, breathGain, Time.deltaTime * 2f);
+            float breathBusGain = DeadEarthAudioDirector.Instance
+                ? DeadEarthAudioDirector.Instance.GetBusVolume(AudioBusId.PLAYER_BODY) : 0.42f;
+            breathSource.volume = Mathf.Lerp(breathSource.volume,
+                breathGain * breathBusGain, Time.deltaTime * 2f);
             breathSource.pitch = Mathf.Lerp(0.96f, 1.18f, fatigue01);
 
             bool carrying = action == ActorAction.Carry;
@@ -207,7 +213,9 @@ namespace DeadEarth.Audio
         private void PlayBreath(AudioClip clip, float gain)
         {
             if (!oneShotSource || !clip || Time.time - lastBreathCue < 0.3f) return;
-            oneShotSource.PlayOneShot(clip, gain);
+            float bodyGain = DeadEarthAudioDirector.Instance
+                ? DeadEarthAudioDirector.Instance.GetBusVolume(AudioBusId.PLAYER_BODY) : 0.42f;
+            oneShotSource.PlayOneShot(clip, gain * bodyGain);
             lastBreathCue = Time.time;
         }
     }
