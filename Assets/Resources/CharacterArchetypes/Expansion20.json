@@ -23,7 +23,13 @@
       "narrative": "A fast shoreline patrolman who reports every unexplained signal before engaging.",
       "gameplayIdentity": "Scout",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Tarin Vale. Faction: BLACKTIDE. Role: Scout. Face: narrow cheekbones, hooked nose, small healed brow cut. Hair: short black undercut, rain-flattened. Facial hair: close stubble. Teeth: slightly chipped upper incisor. Clothing: salt-dark slate ripstop, faded olive light carrier. Equipment: shoulder radio, coiled cable, compact field pack. Silhouette: lean forward silhouette, exposed shoulder line. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Tarin Vale. Faction: BLACKTIDE. Role: Scout. Face: narrow cheekbones, hooked nose, small healed brow cut. Hair: short black undercut, rain-flattened. Facial hair: close stubble. Teeth: slightly chipped upper incisor. Clothing: salt-dark slate ripstop, faded olive light carrier. Equipment: shoulder radio, coiled cable, compact field pack. Silhouette: lean forward silhouette, exposed shoulder line. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "از خانوادهٔ ماهیگیر می‌آید و در طوفان، تغییر موج و نویز رادیو را پیش از دیدن خطر تشخیص می‌دهد.",
+      "motivation": "پیش از درگیری، منشأ هر سیگنال ناشناس را پیدا کند و از تکرار یک کمین ساحلی جلوگیری کند.",
+      "secret": "یک بار گروهی از بازماندگان را به‌اشتباه تهدید تشخیص داد و گزارشش باعث بازداشت آن‌ها شد.",
+      "characterArc": "از گزارش‌گر محتاط به کسی می‌رسد که باید میان دستور و شاهد زنده یکی را انتخاب کند.",
+      "voiceProfile": "جمله‌های کوتاه، مکث پیش از اعلام تماس، واژگان دقیق جهت و فاصله.",
+      "combatBehavior": "ابتدا موقعیت را علامت می‌زند، از پوشش فاصله می‌گیرد و در صورت تغییر میدان عقب‌نشینی می‌کند."
     },
     {
       "id": "bt-02-rifleman",
@@ -45,7 +51,13 @@
       "narrative": "A disciplined rifle operator who follows orders but quietly records contradictory dispatches.",
       "gameplayIdentity": "Rifleman",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult woman. Character: Darya Kest. Faction: BLACKTIDE. Role: Rifleman. Face: square jaw, deep-set hazel eyes, sun-freckled nose. Hair: dark chestnut braid tucked under helmet. Facial hair: none. Teeth: even natural teeth, one silver premolar. Clothing: weathered slate uniform, balanced olive plate carrier. Equipment: two magazine pouches, utility belt, compact helmet. Silhouette: balanced shoulders, standard patrol profile. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult woman. Character: Darya Kest. Faction: BLACKTIDE. Role: Rifleman. Face: square jaw, deep-set hazel eyes, sun-freckled nose. Hair: dark chestnut braid tucked under helmet. Facial hair: none. Teeth: even natural teeth, one silver premolar. Clothing: weathered slate uniform, balanced olive plate carrier. Equipment: two magazine pouches, utility belt, compact helmet. Silhouette: balanced shoulders, standard patrol profile. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "در خانواده‌ای امدادگر بزرگ شده و به ثبت دقیق رویدادها عادت دارد.",
+      "motivation": "نسخهٔ اصلی پیام‌ها را حفظ کند تا نیروهای خط مقدم قربانی فرمان‌های جعلی نشوند.",
+      "secret": "دفترچهٔ ضدآب او شامل فرمان‌هایی است که امضای دیجیتال‌شان با صدای ضبط‌شده تطبیق ندارد.",
+      "characterArc": "از انضباط بی‌چون‌وچرا به مسئولیت‌پذیری در برابر حقیقت می‌رسد.",
+      "voiceProfile": "آرام، شمرده، دقیق و بدون تهدیدهای نمایشی.",
+      "combatBehavior": "فاصلهٔ استاندارد را حفظ می‌کند، از پوشش استفاده می‌کند و تنها با تأیید هدف شلیک می‌کند."
     },
     {
       "id": "bt-03-lookout",
@@ -67,7 +79,13 @@
       "narrative": "A ridge observer trained to delay detection until the patrol has a clear route.",
       "gameplayIdentity": "Lookout",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Nima Soren. Faction: BLACKTIDE. Role: Lookout. Face: long face, sharp nose, tired grey eyes. Hair: wavy dark hair visible at hood edge. Facial hair: short moustache and jaw stubble. Teeth: slightly yellowed teeth, small lateral gap. Clothing: waterproof charcoal shell over field olive layers. Equipment: compact binocular pouch, slim antenna, map sleeve. Silhouette: high collar and raised optic silhouette. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Nima Soren. Faction: BLACKTIDE. Role: Lookout. Face: long face, sharp nose, tired grey eyes. Hair: wavy dark hair visible at hood edge. Facial hair: short moustache and jaw stubble. Teeth: slightly yellowed teeth, small lateral gap. Clothing: waterproof charcoal shell over field olive layers. Equipment: compact binocular pouch, slim antenna, map sleeve. Silhouette: high collar and raised optic silhouette. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "سال‌ها نقشه‌بردار ارتفاعات بوده و خط افق و فاصلهٔ مه‌آلود را می‌شناسد.",
+      "motivation": "گشت را از کمین حفظ کند و زمان کافی برای جابه‌جایی فراهم آورد.",
+      "secret": "نقشه‌ای از خانه‌های تخلیه‌نشده دارد که در گزارش رسمی وجود ندارند.",
+      "characterArc": "باید تصمیم بگیرد دیده‌بان ساختار بماند یا شاهد مردمی شود که دیده است.",
+      "voiceProfile": "کم‌حرف، توصیفی، با مکث‌های طولانی و اشاره به نشانه‌های دوردست.",
+      "combatBehavior": "تا زمانی که هدف واضح نیست درگیری نمی‌کند؛ هشدار و رصد را به شلیک ترجیح می‌دهد."
     },
     {
       "id": "bt-04-patrol-lead",
@@ -89,7 +107,13 @@
       "narrative": "A former evacuation officer who now commands the Red Bay containment cordon.",
       "gameplayIdentity": "Patrol Lead",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Ilian Voss. Faction: BLACKTIDE. Role: Patrol Lead. Face: broad brow, broken nose set crooked, pale eyes. Hair: close-cropped ash-brown hair. Facial hair: neat salt-and-pepper beard. Teeth: worn front teeth, one darkened canine. Clothing: reinforced slate jacket, command-cut carrier. Equipment: dual-band radio, command handset, folded route board. Silhouette: upright command posture, asymmetrical radio shoulder. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Ilian Voss. Faction: BLACKTIDE. Role: Patrol Lead. Face: broad brow, broken nose set crooked, pale eyes. Hair: close-cropped ash-brown hair. Facial hair: neat salt-and-pepper beard. Teeth: worn front teeth, one darkened canine. Clothing: reinforced slate jacket, command-cut carrier. Equipment: dual-band radio, command handset, folded route board. Silhouette: upright command posture, asymmetrical radio shoulder. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "فرماندهٔ تخلیه بوده و تصمیم بستن یک مسیر را هنوز با خود حمل می‌کند.",
+      "motivation": "از فروپاشی کامل کمربند قرنطینه جلوگیری کند.",
+      "secret": "گزارش تخلیهٔ او زمان و تعداد افراد را عمداً گرد کرده است.",
+      "characterArc": "از توجیه تصمیم اضطراری به پذیرش بهای انسانی آن می‌رسد.",
+      "voiceProfile": "رسمی و کنترل‌شده؛ هنگام شنیدن نام روستاها بیش از حد دقیق می‌شود.",
+      "combatBehavior": "گشت را هماهنگ می‌کند، موقعیت نیروها را نگه می‌دارد و از تعقیب بی‌هدف جلوگیری می‌کند."
     },
     {
       "id": "bt-05-heavy-guard",
@@ -111,7 +135,13 @@
       "narrative": "A durable escort who guards sealed transfer crates and rarely leaves cover.",
       "gameplayIdentity": "Heavy Guard",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Boris Kade. Faction: BLACKTIDE. Role: Heavy Guard. Face: wide jaw, heavy brow, flattened nose. Hair: shaved head with visible stubble. Facial hair: thick dark beard. Teeth: uneven lower teeth, chipped molar. Clothing: layered armored vest, reinforced rain trousers. Equipment: heavy carrier, spare battery pack, knee protection. Silhouette: broad shoulder mass, slow grounded stance. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Boris Kade. Faction: BLACKTIDE. Role: Heavy Guard. Face: wide jaw, heavy brow, flattened nose. Hair: shaved head with visible stubble. Facial hair: thick dark beard. Teeth: uneven lower teeth, chipped molar. Clothing: layered armored vest, reinforced rain trousers. Equipment: heavy carrier, spare battery pack, knee protection. Silhouette: broad shoulder mass, slow grounded stance. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "رانندهٔ باربری بوده و پس از مشاهدهٔ محموله‌های ثبت‌نشده به نگهبانی منتقل شده است.",
+      "motivation": "از محفظه‌های مهروموم‌شده محافظت کند، چون باور دارد بازشدن آن‌ها خطرناک است.",
+      "secret": "بارنامه‌ای دارد که محمولهٔ واقعی را تجهیزات تخلیهٔ اضطراری معرفی می‌کند.",
+      "characterArc": "میان اطاعت از وظیفه و بازکردن راه برای غیرنظامیان انتخاب می‌کند.",
+      "voiceProfile": "صدای بم، کم‌کلمه، با نفس‌گیری محسوس پس از حرکت.",
+      "combatBehavior": "آهسته پیشروی می‌کند، پوشش را حفظ می‌کند و با فشار مستقیم فضا را می‌بندد."
     },
     {
       "id": "bt-06-flanker",
@@ -133,7 +163,13 @@
       "narrative": "A side-route specialist who circles through the flooded tree line.",
       "gameplayIdentity": "Flanker",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Ramin Dast. Faction: BLACKTIDE. Role: Flanker. Face: angular face, narrow chin, alert brown eyes. Hair: curly dark hair, short sides. Facial hair: thin moustache. Teeth: small gap between incisors. Clothing: lightweight wet-weather combat shirt, minimal carrier. Equipment: slim side pack, low-profile holster, taped forearm. Silhouette: narrow asymmetric shoulder line, agile stance. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Ramin Dast. Faction: BLACKTIDE. Role: Flanker. Face: angular face, narrow chin, alert brown eyes. Hair: curly dark hair, short sides. Facial hair: thin moustache. Teeth: small gap between incisors. Clothing: lightweight wet-weather combat shirt, minimal carrier. Equipment: slim side pack, low-profile holster, taped forearm. Silhouette: narrow asymmetric shoulder line, agile stance. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "مسیرهای فرعی جنگل را از سال‌های کار در جاده‌های محلی می‌شناسد.",
+      "motivation": "از مسیرهای جانبی برای زنده‌ماندن و حفظ دسترسی به راه‌های امن استفاده کند.",
+      "secret": "در یک عملیات، مسیر گروهی را لو داده که بعداً ناپدید شده‌اند.",
+      "characterArc": "باید از فرصت‌طلبی به پذیرش مسئولیت انتخاب‌های گذشته برسد.",
+      "voiceProfile": "سریع، کنایه‌آمیز و کم‌حوصله.",
+      "combatBehavior": "از جناح نزدیک می‌شود، پس از کشف‌شدن جابه‌جا می‌شود و درگیری طولانی را ترک می‌کند."
     },
     {
       "id": "bt-07-field-medic",
@@ -155,7 +191,13 @@
       "narrative": "A combat medic who has treated both patrols and detained civilians.",
       "gameplayIdentity": "Field Medic",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult woman. Character: Sadaf Mehr. Faction: BLACKTIDE. Role: Field Medic. Face: soft oval face, small scar under left eye, focused gaze. Hair: dark hair in a tight low bun. Facial hair: none. Teeth: natural teeth, one gold-capped premolar. Clothing: field jacket with faded medical panel and worn gloves. Equipment: trauma pouch, shears, rolled bandage, compact radio. Silhouette: medical satchel creates a distinct hip silhouette. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult woman. Character: Sadaf Mehr. Faction: BLACKTIDE. Role: Field Medic. Face: soft oval face, small scar under left eye, focused gaze. Hair: dark hair in a tight low bun. Facial hair: none. Teeth: natural teeth, one gold-capped premolar. Clothing: field jacket with faded medical panel and worn gloves. Equipment: trauma pouch, shears, rolled bandage, compact radio. Silhouette: medical satchel creates a distinct hip silhouette. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "پزشک درمانگاه ساحلی بوده و درمان سرباز و بازداشت‌شده را از هم جدا نمی‌کرد.",
+      "motivation": "دارو و زمان را طوری تقسیم کند که بیشترین افراد زنده بمانند.",
+      "secret": "گزارش علائم اولیهٔ آلودگی را پیش از اعلام رسمی ثبت کرده است.",
+      "characterArc": "باید میان حفظ جایگاه در ساختار و افشای پنهان‌کاری پزشکی یکی را برگزیند.",
+      "voiceProfile": "آرام و بالینی، با دستورهای روشن و بدون لحن قهرمانانه.",
+      "combatBehavior": "از درگیری دوری می‌کند، مجروحان را پوشش می‌دهد و در صورت تهدید عقب می‌نشیند."
     },
     {
       "id": "bt-08-radio-tech",
@@ -177,7 +219,13 @@
       "narrative": "A relay technician who discovered that purge orders were transmitted before authorization.",
       "gameplayIdentity": "Radio Technician",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Kian Rusk. Faction: BLACKTIDE. Role: Radio Technician. Face: slender face, thick brows, wire-frame glasses. Hair: medium-length black hair swept back. Facial hair: short boxed beard. Teeth: slightly crooked front tooth. Clothing: utility overshirt, cable-worn gloves, olive harness. Equipment: antenna pack, cable spool, handset, tool pouch. Silhouette: tall antenna and diagonal cable profile. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Kian Rusk. Faction: BLACKTIDE. Role: Radio Technician. Face: slender face, thick brows, wire-frame glasses. Hair: medium-length black hair swept back. Facial hair: short boxed beard. Teeth: slightly crooked front tooth. Clothing: utility overshirt, cable-worn gloves, olive harness. Equipment: antenna pack, cable spool, handset, tool pouch. Silhouette: tall antenna and diagonal cable profile. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "شبکهٔ رله را نصب کرده و نویز هر فرستنده را می‌شناسد.",
+      "motivation": "خرابی‌های عمدی را مستند کند و مسیر واقعی فرمان‌ها را بازسازی کند.",
+      "secret": "قطعات سوخته‌ای را نگه داشته که زمان صدور فرمان پاکسازی را ثابت می‌کنند.",
+      "characterArc": "از تکنسین خاموش به شاهدی تبدیل می‌شود که حاضر است مدارک را تحویل دهد.",
+      "voiceProfile": "فنی، دقیق و پر از اصطلاحات سادهٔ تعمیراتی.",
+      "combatBehavior": "از خط دید دور می‌ماند و با خاموش‌کردن رله یا تغییر مسیر سیگنال میدان را کنترل می‌کند."
     },
     {
       "id": "bt-09-rain-patrol",
@@ -199,7 +247,13 @@
       "narrative": "A coastal patrol member accustomed to moving through violent Caspian storms.",
       "gameplayIdentity": "Rain Patrol",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult woman. Character: Mara Venn. Faction: BLACKTIDE. Role: Rain Patrol. Face: high cheekbones, broad nose, pale green eyes. Hair: dark auburn hair mostly hidden by hood. Facial hair: none. Teeth: small chipped canine. Clothing: heavy waterproof shell, soaked hems, dark cargo trousers. Equipment: hood, sealed radio pouch, rain gaiters. Silhouette: hooded upper silhouette with compact shoulder line. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult woman. Character: Mara Venn. Faction: BLACKTIDE. Role: Rain Patrol. Face: high cheekbones, broad nose, pale green eyes. Hair: dark auburn hair mostly hidden by hood. Facial hair: none. Teeth: small chipped canine. Clothing: heavy waterproof shell, soaked hems, dark cargo trousers. Equipment: hood, sealed radio pouch, rain gaiters. Silhouette: hooded upper silhouette with compact shoulder line. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "امدادگر ساحلی بوده و در طوفان مسیر را با نشانه‌های طبیعی حفظ می‌کند.",
+      "motivation": "از گشت ساحلی و مسیر انتقال شبانه محافظت کند.",
+      "secret": "در شب نخست قرنطینه به گروهی از غیرنظامیان اجازهٔ عبور داده، اما سکوت کرده است.",
+      "characterArc": "باید میان اعتراف و حفظ امنیت خود تصمیم بگیرد.",
+      "voiceProfile": "صدای محکم، کوتاه و پر از اصطلاحات آب‌وهوا و جزرومد.",
+      "combatBehavior": "در هوای بد دید و صدا را می‌سنجد و در باران از مسیرهای پوشیده استفاده می‌کند."
     },
     {
       "id": "bt-10-night-patrol",
@@ -221,7 +275,13 @@
       "narrative": "A low-light perimeter guard whose discipline makes him difficult to distract.",
       "gameplayIdentity": "Night Patrol",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Soren Pike. Faction: BLACKTIDE. Role: Night Patrol. Face: lean face, deep-set eyes, faint cheek scar. Hair: black buzz cut. Facial hair: thin chin beard. Teeth: uneven natural teeth. Clothing: matte charcoal shell, subdued olive carrier. Equipment: low-profile goggles, dimmed lamp, radio battery. Silhouette: tight dark head silhouette, compact kit. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Soren Pike. Faction: BLACKTIDE. Role: Night Patrol. Face: lean face, deep-set eyes, faint cheek scar. Hair: black buzz cut. Facial hair: thin chin beard. Teeth: uneven natural teeth. Clothing: matte charcoal shell, subdued olive carrier. Equipment: low-profile goggles, dimmed lamp, radio battery. Silhouette: tight dark head silhouette, compact kit. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "نگهبان محیطی است که سال‌ها در شیفت شب کار کرده است.",
+      "motivation": "خط محیطی را بدون ایجاد هشدار کاذب حفظ کند.",
+      "secret": "برادرش در فهرست انتقال ثبت شده اما هیچ مقصدی برای او وجود ندارد.",
+      "characterArc": "از نگهبانی کور به تشخیص منشأ فرمان و صدا می‌رسد.",
+      "voiceProfile": "آهسته و کم‌حجم، با حساسیت به سکوت و صدای محیط.",
+      "combatBehavior": "به صداهای فریبنده بی‌درنگ واکنش نمی‌دهد و مسیر گشت را حفظ می‌کند."
     },
     {
       "id": "bt-11-veteran",
@@ -243,7 +303,13 @@
       "narrative": "A veteran of the first containment test who remembers the official casualty list was incomplete.",
       "gameplayIdentity": "Veteran",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Farhad Orl. Faction: BLACKTIDE. Role: Veteran. Face: weathered face, crow's feet, old nose fracture. Hair: receding dark-grey hair. Facial hair: full close grey beard. Teeth: missing upper premolar, worn enamel. Clothing: patched field uniform, repaired carrier straps. Equipment: old compass, patched pack, worn gloves. Silhouette: slightly stooped veteran outline. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Farhad Orl. Faction: BLACKTIDE. Role: Veteran. Face: weathered face, crow's feet, old nose fracture. Hair: receding dark-grey hair. Facial hair: full close grey beard. Teeth: missing upper premolar, worn enamel. Clothing: patched field uniform, repaired carrier straps. Equipment: old compass, patched pack, worn gloves. Silhouette: slightly stooped veteran outline. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "در نخستین آزمایش قرنطینه حضور داشته و فهرست رسمی تلفات را ناقص می‌داند.",
+      "motivation": "مانع تکرار بی‌نظمی عملیاتی شود، حتی اگر از ساختار متنفر باشد.",
+      "secret": "نام قربانیان حذف‌شده را پشت پلاک شناسایی خود حک کرده است.",
+      "characterArc": "باید بپذیرد که ماندن در ساختار نیز نوعی مشارکت در ادامهٔ آن است.",
+      "voiceProfile": "خش‌دار، شمرده و سرشار از خاطره‌های کوتاه و تلخ.",
+      "combatBehavior": "پوشش را می‌شناسد، بی‌جهت حرکت نمی‌کند و در دفاع از موضع صبور است."
     },
     {
       "id": "bt-12-breacher",
@@ -265,7 +331,13 @@
       "narrative": "A door-entry specialist assigned to the abandoned radar station.",
       "gameplayIdentity": "Breacher",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult woman. Character: Leyla Dorn. Faction: BLACKTIDE. Role: Breacher. Face: strong jaw, straight brows, small cheek scar. Hair: short black textured crop. Facial hair: none. Teeth: straight teeth with one visible chip. Clothing: reinforced shoulder jacket, compact armor. Equipment: heavy gloves, compact tool pouch, reinforced elbow pads. Silhouette: reinforced shoulder profile, compact stance. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult woman. Character: Leyla Dorn. Faction: BLACKTIDE. Role: Breacher. Face: strong jaw, straight brows, small cheek scar. Hair: short black textured crop. Facial hair: none. Teeth: straight teeth with one visible chip. Clothing: reinforced shoulder jacket, compact armor. Equipment: heavy gloves, compact tool pouch, reinforced elbow pads. Silhouette: reinforced shoulder profile, compact stance. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "متخصص ورود و نجات بوده و صدای داخل اتاق را پیش از شکستن در بررسی می‌کند.",
+      "motivation": "راهی باز کند که کمترین آسیب را به افراد پشت مانع بزند.",
+      "secret": "در گذشته به دستور فرمانده درِ پناهگاهی را باز نکرد و بعد فهمید افراد داخل زنده بوده‌اند.",
+      "characterArc": "مهارت ورود را از ابزار سرکوب به ابزار نجات بازمی‌گرداند.",
+      "voiceProfile": "محکم، فنی و حساس به صدای پشت در.",
+      "combatBehavior": "موانع را تحلیل می‌کند و به جای هجوم مستقیم، مسیرهای کم‌خطر را می‌سنجد."
     },
     {
       "id": "sur-13-rescue-swimmer",
@@ -287,7 +359,13 @@
       "narrative": "A coastal rescue swimmer who still searches wreckage for people after the evacuation order.",
       "gameplayIdentity": "Rescue Swimmer",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Elias Venn. Faction: SURVIVORS. Role: Rescue Swimmer. Face: sun-weathered face, broad nose, kind tired eyes. Hair: wet sandy-brown hair, medium length. Facial hair: rough ginger-brown beard. Teeth: slightly crooked teeth, one chipped incisor. Clothing: faded orange rescue shell over soaked work clothes. Equipment: rescue harness, rope coil, flare pouch, waterproof watch. Silhouette: rope and rescue harness frame the torso. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Elias Venn. Faction: SURVIVORS. Role: Rescue Swimmer. Face: sun-weathered face, broad nose, kind tired eyes. Hair: wet sandy-brown hair, medium length. Facial hair: rough ginger-brown beard. Teeth: slightly crooked teeth, one chipped incisor. Clothing: faded orange rescue shell over soaked work clothes. Equipment: rescue harness, rope coil, flare pouch, waterproof watch. Silhouette: rope and rescue harness frame the torso. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "شناگر امداد بوده و پس از ناپدیدشدن یک قایق، هر شب لاشه‌ها را جست‌وجو می‌کند.",
+      "motivation": "هیچ‌کس را در شمارش نهایی جا نگذارد.",
+      "secret": "طناب گره‌خورده‌ای از عملیاتی دارد که در آن جریان آب را اشتباه خواند.",
+      "characterArc": "از احساس گناه به پذیرش محدودیت‌های نجات می‌رسد.",
+      "voiceProfile": "گرم، مستقیم و حساس به نام افراد.",
+      "combatBehavior": "از آب و مسیرهای ساحلی استفاده می‌کند و از درگیری غیرضروری پرهیز دارد."
     },
     {
       "id": "sur-14-village-guide",
@@ -309,7 +387,13 @@
       "narrative": "A village guide who knows the river crossings and hidden paths through the Hyrcanian forest.",
       "gameplayIdentity": "Village Guide",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult woman. Character: Nastaran Dary. Faction: SURVIVORS. Role: Village Guide. Face: round face, expressive dark eyes, small mole near lip. Hair: long dark hair in a practical braid. Facial hair: none. Teeth: natural teeth, slight front-tooth overlap. Clothing: worn wool overshirt, waxed canvas coat, work trousers. Equipment: handmade map case, fishing knife sheath prop, woven satchel. Silhouette: layered coat and shoulder satchel silhouette. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult woman. Character: Nastaran Dary. Faction: SURVIVORS. Role: Village Guide. Face: round face, expressive dark eyes, small mole near lip. Hair: long dark hair in a practical braid. Facial hair: none. Teeth: natural teeth, slight front-tooth overlap. Clothing: worn wool overshirt, waxed canvas coat, work trousers. Equipment: handmade map case, fishing knife sheath prop, woven satchel. Silhouette: layered coat and shoulder satchel silhouette. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "در روستاهای دامنه بزرگ شده و مسیرهای جنگل را از نشانه‌های طبیعی می‌شناسد.",
+      "motivation": "خانواده‌ها را از مسیرهایی عبور دهد که در نقشه‌های رسمی حذف شده‌اند.",
+      "secret": "یکی از مسیرهایش به‌دلیل یک تصمیم اشتباه باعث جدایی دو خانواده شده است.",
+      "characterArc": "می‌آموزد که راهنمایی خوب یعنی گفتن خطر، نه تضمین امنیت.",
+      "voiceProfile": "محلی، دقیق و پر از نام درخت‌ها و گذرگاه‌ها.",
+      "combatBehavior": "مسیر امن و پناهگاه را پیدا می‌کند و از جابه‌جایی در زمین ناپایدار جلوگیری می‌کند."
     },
     {
       "id": "sur-15-scientist",
@@ -331,7 +415,13 @@
       "narrative": "A former nanochemical researcher carrying evidence that the disaster was not an accident.",
       "gameplayIdentity": "Field Scientist",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Dr. Arman Saye. Faction: SURVIVORS. Role: Field Scientist. Face: narrow face, prominent nose, tired intelligent eyes. Hair: salt-and-pepper curls, thinning crown. Facial hair: short silver beard. Teeth: slightly yellowed teeth, one crown. Clothing: stained field lab coat over practical outdoor layers. Equipment: sample case, nitrile gloves, field recorder, ID lanyard. Silhouette: coat hem and instrument case silhouette. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: Dr. Arman Saye. Faction: SURVIVORS. Role: Field Scientist. Face: narrow face, prominent nose, tired intelligent eyes. Hair: salt-and-pepper curls, thinning crown. Facial hair: short silver beard. Teeth: slightly yellowed teeth, one crown. Clothing: stained field lab coat over practical outdoor layers. Equipment: sample case, nitrile gloves, field recorder, ID lanyard. Silhouette: coat hem and instrument case silhouette. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "پژوهشگر نانوشیمی بوده و نسخه‌ای از داده‌ها را پیش از مصادرهٔ آزمایشگاه خارج کرده است.",
+      "motivation": "مدرکی قابل‌راستی‌آزمایی برای اثبات عمدی‌بودن فاجعه فراهم کند.",
+      "secret": "بخشی از داده‌ها را برای حفظ اعتبار علمی خود حذف کرده است.",
+      "characterArc": "از دفاع از نام علمی خود به پذیرش مسئولیت علمی و عمومی می‌رسد.",
+      "voiceProfile": "تحلیلی و دقیق، اما هنگام صحبت از آزمایش‌ها تدافعی می‌شود.",
+      "combatBehavior": "در میدان از ابزار اندازه‌گیری و نمونه‌برداری استفاده می‌کند و از تماس نزدیک دوری می‌کند."
     },
     {
       "id": "sur-16-river-boatwoman",
@@ -353,7 +443,13 @@
       "narrative": "A river boat operator who ferries survivors through the flooded valley.",
       "gameplayIdentity": "River Boatwoman",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult woman. Character: Pari Nouri. Faction: SURVIVORS. Role: River Boatwoman. Face: angular cheeks, strong nose, wind-reddened skin. Hair: short wavy black hair under knitted cap. Facial hair: none. Teeth: small gap between front teeth. Clothing: faded fisher sweater, rubberized waders, patched vest. Equipment: river rope, waterproof pouch, compact lantern. Silhouette: wader boots and rolled sleeves silhouette. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult woman. Character: Pari Nouri. Faction: SURVIVORS. Role: River Boatwoman. Face: angular cheeks, strong nose, wind-reddened skin. Hair: short wavy black hair under knitted cap. Facial hair: none. Teeth: small gap between front teeth. Clothing: faded fisher sweater, rubberized waders, patched vest. Equipment: river rope, waterproof pouch, compact lantern. Silhouette: wader boots and rolled sleeves silhouette. Natural human anatomy and believable practical clothing; no sci-fi armor. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "قایقران رودخانه بوده و مسیر آب را با باران و بازشدن دریچه‌ها می‌سنجد.",
+      "motivation": "بازماندگان را از درهٔ سیلابی عبور دهد و سوخت محدود را حفظ کند.",
+      "secret": "برادرش در انتقال شبانه ناپدید شده و او بارها بارنامه‌ها را جست‌وجو کرده است.",
+      "characterArc": "میان نجات یک گروه و حفظ قایق برای سفر بعدی تصمیم می‌گیرد.",
+      "voiceProfile": "آرام، محکم و پر از اصطلاحات جریان و عمق آب.",
+      "combatBehavior": "در محیط آبی برتری دارد اما در خشکی از درگیری دوری می‌کند."
     },
     {
       "id": "inf-17-shoreline-drifter",
@@ -375,7 +471,13 @@
       "narrative": "An early shoreline exposure case drawn toward the sound of radios and moving water.",
       "gameplayIdentity": "Shoreline Infected",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: The Drowned. Faction: INFECTED. Role: Shoreline Infected. Face: water-swollen face, asymmetrical cheek damage, cloudy eyes. Hair: sparse sea-matted hair, irregular patches. Facial hair: patchy salt-stiff beard. Teeth: broken uneven teeth, missing incisors. Clothing: torn civilian raincoat, waterlogged shirt, salt-stained trousers. Equipment: frayed belt, torn sleeve, drift-net strands caught on clothing. Silhouette: slumped shoulders, dragging wet coat hem. Nanochemical infection must look biological and restrained, not fantasy monster, no gore. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: The Drowned. Faction: INFECTED. Role: Shoreline Infected. Face: water-swollen face, asymmetrical cheek damage, cloudy eyes. Hair: sparse sea-matted hair, irregular patches. Facial hair: patchy salt-stiff beard. Teeth: broken uneven teeth, missing incisors. Clothing: torn civilian raincoat, waterlogged shirt, salt-stained trousers. Equipment: frayed belt, torn sleeve, drift-net strands caught on clothing. Silhouette: slumped shoulders, dragging wet coat hem. Nanochemical infection must look biological and restrained, not fantasy monster, no gore. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "از نخستین افراد در معرض عامل در خط ساحل بوده و واکنش‌های حسی‌اش به آب و رادیو گره خورده است.",
+      "motivation": "رفتار تکراری محرک‌محور او از خاطرات باقی‌مانده و آسیب عصبی ناشی می‌شود، نه قصد تاکتیکی.",
+      "secret": "کارت کاری نیمه‌پاک‌شده هویت پیش از آلودگی را نشان می‌دهد.",
+      "characterArc": "کشف هویت او نگاه بازیکن به قربانیان اولیه را تغییر می‌دهد.",
+      "voiceProfile": "واکنش صوتی تکه‌تکه و تکرار محرک‌محور؛ گفتار منسجم ندارد.",
+      "combatBehavior": "به صدای رادیو و حرکت آب جذب می‌شود و در خشکی مسیرش قابل پیش‌بینی‌تر است."
     },
     {
       "id": "inf-18-forest-stalker",
@@ -397,7 +499,13 @@
       "narrative": "A forest exposure case that remains still until footsteps pass nearby.",
       "gameplayIdentity": "Forest Infected",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult woman. Character: The Rootwalker. Faction: INFECTED. Role: Forest Infected. Face: gaunt face, deep eye sockets, mud-darkened skin. Hair: matted dark hair tangled with leaves. Facial hair: none. Teeth: crooked teeth, one exposed broken canine. Clothing: torn green field jacket, muddy work trousers. Equipment: root fibres, torn backpack straps, broken boot lace. Silhouette: low crouched posture, uneven shoulder height. Nanochemical infection must look biological and restrained, not fantasy monster, no gore. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult woman. Character: The Rootwalker. Faction: INFECTED. Role: Forest Infected. Face: gaunt face, deep eye sockets, mud-darkened skin. Hair: matted dark hair tangled with leaves. Facial hair: none. Teeth: crooked teeth, one exposed broken canine. Clothing: torn green field jacket, muddy work trousers. Equipment: root fibres, torn backpack straps, broken boot lace. Silhouette: low crouched posture, uneven shoulder height. Nanochemical infection must look biological and restrained, not fantasy monster, no gore. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "نگهبان مسیر جنگلی بوده و پس از مواجهه دوره‌های سکون و واکنش ناگهانی پیدا کرده است.",
+      "motivation": "به ارتعاش قدم‌ها و حرکت شاخه‌ها واکنش نشان می‌دهد.",
+      "secret": "بند کفش امدادی و نقشهٔ دستی به هویت انسانی او اشاره می‌کنند.",
+      "characterArc": "بازیکن می‌آموزد با سکوت و مشاهده می‌توان از یک برخورد مرگبار دوری کرد.",
+      "voiceProfile": "تقریباً بی‌کلام؛ صدای تنفس و حرکت مهم‌تر از دیالوگ است.",
+      "combatBehavior": "در سکون پنهان می‌ماند و به ارتعاش نزدیک واکنش سریع نشان می‌دهد."
     },
     {
       "id": "inf-19-flooded-bloater",
@@ -419,7 +527,13 @@
       "narrative": "A containment worker exposed in the flooded service tunnel; slow but physically imposing.",
       "gameplayIdentity": "Flooded Infected",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: The Siltbound. Faction: INFECTED. Role: Flooded Infected. Face: swollen broad face, scarred scalp, clouded eyes. Hair: nearly bald, sparse grey hair. Facial hair: coarse patchy beard. Teeth: few damaged visible teeth, irregular jaw. Clothing: waterlogged work overalls, split rubber coat, soaked boots. Equipment: mud-caked tool belt, torn flotation strap. Silhouette: heavy torso mass, uneven stance. Nanochemical infection must look biological and restrained, not fantasy monster, no gore. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: The Siltbound. Faction: INFECTED. Role: Flooded Infected. Face: swollen broad face, scarred scalp, clouded eyes. Hair: nearly bald, sparse grey hair. Facial hair: coarse patchy beard. Teeth: few damaged visible teeth, irregular jaw. Clothing: waterlogged work overalls, split rubber coat, soaked boots. Equipment: mud-caked tool belt, torn flotation strap. Silhouette: heavy torso mass, uneven stance. Nanochemical infection must look biological and restrained, not fantasy monster, no gore. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "کارگر نگهداری تونل خدماتی بوده و هنگام بالا آمدن آب در فضای بسته گرفتار شده است.",
+      "motivation": "رفتار کند و سنگین او از پوشش خیس و آسیب حرکتی ناشی می‌شود.",
+      "secret": "کارت شناسایی او در فهرست کارکنان تخلیه‌شده ثبت شده، با آن‌که هرگز خارج نشده است.",
+      "characterArc": "پرونده‌اش جعل گزارش تخلیه را آشکار می‌کند.",
+      "voiceProfile": "گفتار ندارد؛ صداهای خفه و حرکت سنگین، حضورش را اعلام می‌کنند.",
+      "combatBehavior": "کند، مقاوم و محدود به راهروهای تنگ؛ تغییر مسیرش آهسته و قابل‌خواندن است."
     },
     {
       "id": "inf-20-containment-runner",
@@ -441,7 +555,13 @@
       "narrative": "A fast-moving containment-site casualty whose exposure symptoms began during evacuation.",
       "gameplayIdentity": "Runner Infected",
       "assetState": "design_ready_model_not_generated",
-      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: The Runner. Faction: INFECTED. Role: Runner Infected. Face: hollow cheeks, tense jaw, pale unfocused eyes. Hair: short dark hair with shaved sides. Facial hair: thin unkempt moustache. Teeth: jagged chipped teeth, one missing lateral incisor. Clothing: torn office shirt, damaged security jacket, wet trousers. Equipment: broken access badge, torn sleeve, loose belt. Silhouette: forward pitched narrow silhouette, long reach. Nanochemical infection must look biological and restrained, not fantasy monster, no gore. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people."
+      "generationPrompt": "Create a single full-body semi-realistic AAA survival-game human character for DEAD-EARTH, grounded southern Caspian coast post-collapse setting. Adult man. Character: The Runner. Faction: INFECTED. Role: Runner Infected. Face: hollow cheeks, tense jaw, pale unfocused eyes. Hair: short dark hair with shaved sides. Facial hair: thin unkempt moustache. Teeth: jagged chipped teeth, one missing lateral incisor. Clothing: torn office shirt, damaged security jacket, wet trousers. Equipment: broken access badge, torn sleeve, loose belt. Silhouette: forward pitched narrow silhouette, long reach. Nanochemical infection must look biological and restrained, not fantasy monster, no gore. Realistic skin pores, subtle asymmetry, physically based fabric and worn materials, rain and salt exposure, clear hands and feet, neutral A-pose, full figure uncropped, 1.78 m scale, neutral studio grey background, high-quality PBR, no text, no logos, no flags, no watermark, no weapon in hands, no Ajax likeness, no extra people.",
+      "backstory": "هنگام انتقال از منطقهٔ قرنطینه در معرض عامل قرار گرفته و علائم حرکتی پیش از رسیدن به مرکز درمان آغاز شده است.",
+      "motivation": "به محرک‌های ناگهانی واکنش سریع نشان می‌دهد و پس از تعقیب مکث می‌کند.",
+      "secret": "نوار شناسایی او در فهرست اتوبوسی ثبت شده که هرگز به مقصد نرسید.",
+      "characterArc": "مواجهه با او سرنوشت گروه انتقال را روشن می‌کند.",
+      "voiceProfile": "نفس‌های بریده و واکنش‌های کوتاه؛ گفتار منسجم ندارد.",
+      "combatBehavior": "تعقیب کوتاه و انفجاری، سپس مکث برای بازیابی تعادل؛ قابل‌فریب با صدا."
     },
     {
       "id": "bt-13-signal-interceptor",
@@ -468,7 +588,8 @@
       "motivation": "Survive the cordon without surrendering the last person or truth they can still protect.",
       "secret": "A personal record, concealed choice, or contradiction in the official evacuation/containment record can reveal the character's true role.",
       "characterArc": "Encounter → evidence → moral choice → persistent campaign consequence.",
-      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks."
+      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks.",
+      "combatBehavior": "Signal Interceptor; واکنش‌های محدود، قابل‌خواندن و متناسب با تجهیزات و تجربهٔ شخصیت."
     },
     {
       "id": "bt-14-breach-specialist",
@@ -495,7 +616,8 @@
       "motivation": "Survive the cordon without surrendering the last person or truth they can still protect.",
       "secret": "A personal record, concealed choice, or contradiction in the official evacuation/containment record can reveal the character's true role.",
       "characterArc": "Encounter → evidence → moral choice → persistent campaign consequence.",
-      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks."
+      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks.",
+      "combatBehavior": "Breach Specialist; واکنش‌های محدود، قابل‌خواندن و متناسب با تجهیزات و تجربهٔ شخصیت."
     },
     {
       "id": "bt-15-tracker",
@@ -522,7 +644,8 @@
       "motivation": "Survive the cordon without surrendering the last person or truth they can still protect.",
       "secret": "A personal record, concealed choice, or contradiction in the official evacuation/containment record can reveal the character's true role.",
       "characterArc": "Encounter → evidence → moral choice → persistent campaign consequence.",
-      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks."
+      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks.",
+      "combatBehavior": "Tracker; واکنش‌های محدود، قابل‌خواندن و متناسب با تجهیزات و تجربهٔ شخصیت."
     },
     {
       "id": "bt-16-detention-warden",
@@ -549,7 +672,8 @@
       "motivation": "Survive the cordon without surrendering the last person or truth they can still protect.",
       "secret": "A personal record, concealed choice, or contradiction in the official evacuation/containment record can reveal the character's true role.",
       "characterArc": "Encounter → evidence → moral choice → persistent campaign consequence.",
-      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks."
+      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks.",
+      "combatBehavior": "Detention Warden; واکنش‌های محدود، قابل‌خواندن و متناسب با تجهیزات و تجربهٔ شخصیت."
     },
     {
       "id": "bt-17-comms-officer",
@@ -576,7 +700,8 @@
       "motivation": "Survive the cordon without surrendering the last person or truth they can still protect.",
       "secret": "A personal record, concealed choice, or contradiction in the official evacuation/containment record can reveal the character's true role.",
       "characterArc": "Encounter → evidence → moral choice → persistent campaign consequence.",
-      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks."
+      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks.",
+      "combatBehavior": "Communications Officer; واکنش‌های محدود، قابل‌خواندن و متناسب با تجهیزات و تجربهٔ شخصیت."
     },
     {
       "id": "bt-18-dock-enforcer",
@@ -603,7 +728,8 @@
       "motivation": "Survive the cordon without surrendering the last person or truth they can still protect.",
       "secret": "A personal record, concealed choice, or contradiction in the official evacuation/containment record can reveal the character's true role.",
       "characterArc": "Encounter → evidence → moral choice → persistent campaign consequence.",
-      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks."
+      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks.",
+      "combatBehavior": "Dock Enforcer; واکنش‌های محدود، قابل‌خواندن و متناسب با تجهیزات و تجربهٔ شخصیت."
     },
     {
       "id": "sv-05-evacuation-guide",
@@ -630,7 +756,8 @@
       "motivation": "Keep a fragile civilian network alive and preserve evidence that can save others.",
       "secret": "A personal record, concealed choice, or contradiction in the official evacuation/containment record can reveal the character's true role.",
       "characterArc": "Encounter → evidence → moral choice → persistent campaign consequence.",
-      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks."
+      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks.",
+      "combatBehavior": "Evacuation Guide; واکنش‌های محدود، قابل‌خواندن و متناسب با تجهیزات و تجربهٔ شخصیت."
     },
     {
       "id": "sv-06-mechanic",
@@ -657,7 +784,8 @@
       "motivation": "Keep a fragile civilian network alive and preserve evidence that can save others.",
       "secret": "A personal record, concealed choice, or contradiction in the official evacuation/containment record can reveal the character's true role.",
       "characterArc": "Encounter → evidence → moral choice → persistent campaign consequence.",
-      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks."
+      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks.",
+      "combatBehavior": "Field Mechanic; واکنش‌های محدود، قابل‌خواندن و متناسب با تجهیزات و تجربهٔ شخصیت."
     },
     {
       "id": "sv-07-radio-amateur",
@@ -684,7 +812,8 @@
       "motivation": "Keep a fragile civilian network alive and preserve evidence that can save others.",
       "secret": "A personal record, concealed choice, or contradiction in the official evacuation/containment record can reveal the character's true role.",
       "characterArc": "Encounter → evidence → moral choice → persistent campaign consequence.",
-      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks."
+      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks.",
+      "combatBehavior": "Radio Amateur; واکنش‌های محدود، قابل‌خواندن و متناسب با تجهیزات و تجربهٔ شخصیت."
     },
     {
       "id": "inf-05-echo-carrier",
@@ -711,7 +840,8 @@
       "motivation": "A damaged human memory and sensory response persist beneath an unstable infected state.",
       "secret": "A personal record, concealed choice, or contradiction in the official evacuation/containment record can reveal the character's true role.",
       "characterArc": "Encounter → evidence → moral choice → persistent campaign consequence.",
-      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks."
+      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks.",
+      "combatBehavior": "Echo Carrier; واکنش‌های محدود، قابل‌خواندن و متناسب با تجهیزات و تجربهٔ شخصیت."
     },
     {
       "id": "inf-06-brine-stalker",
@@ -738,7 +868,8 @@
       "motivation": "A damaged human memory and sensory response persist beneath an unstable infected state.",
       "secret": "A personal record, concealed choice, or contradiction in the official evacuation/containment record can reveal the character's true role.",
       "characterArc": "Encounter → evidence → moral choice → persistent campaign consequence.",
-      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks."
+      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks.",
+      "combatBehavior": "Brine Stalker; واکنش‌های محدود، قابل‌خواندن و متناسب با تجهیزات و تجربهٔ شخصیت."
     },
     {
       "id": "inf-07-ash-sentinel",
@@ -765,7 +896,8 @@
       "motivation": "A damaged human memory and sensory response persist beneath an unstable infected state.",
       "secret": "A personal record, concealed choice, or contradiction in the official evacuation/containment record can reveal the character's true role.",
       "characterArc": "Encounter → evidence → moral choice → persistent campaign consequence.",
-      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks."
+      "voiceProfile": "Grounded regional cadence; restrained delivery; distinct tempo and vocabulary; no generic military barks.",
+      "combatBehavior": "Ash Sentinel; واکنش‌های محدود، قابل‌خواندن و متناسب با تجهیزات و تجربهٔ شخصیت."
     }
   ]
 }
