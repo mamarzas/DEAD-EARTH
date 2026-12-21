@@ -35,7 +35,7 @@ class CharacterExpansionAuditTests(unittest.TestCase):
         broken["entries"][0]["faction"] = "SURVIVORS"
         errors = validate_catalog(broken)
         self.assertTrue(any("SURVIVORS must be allied" in error for error in errors))
-        self.assertTrue(any("Expected 12 BLACKTIDE" in error for error in errors))
+        self.assertTrue(any("Expected 18 BLACKTIDE" in error for error in errors))
 
     def test_missing_teeth_or_hair_design_is_rejected(self):
         broken = json.loads(json.dumps(self.catalog))
