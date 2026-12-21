@@ -185,13 +185,14 @@ namespace DeadEarth.Characters
             body=gameObject.AddComponent<CharacterController>();body.radius=.32f;body.height=1.87f;body.center=Vector3.up*.94f;
             movement=gameObject.AddComponent<ThirdPersonExplorer>();movement.SetCamera(camera.transform);
             embodiment.Bind(skeletonRoot,body,null,movement,Health,modelName,actorSpecies);
+            if (!GetComponent<NeuroBodyAudio>()) gameObject.AddComponent<NeuroBodyAudio>();
             embodiment.SetLookTarget(view.transform);
             if (string.Equals(modelName, "Ajax", StringComparison.OrdinalIgnoreCase))
                 embodiment.SetNarrativeTone(0.16f, 0.82f);
             movement.Stepped+=()=>{
                 footstepPan=-footstepPan;
                 MobileInputService input=MobileInputService.Instance;
-                bus.Footfall(transform.position,movement.GroundSpeed,input&&input.Crouch,footstepPan);
+                bus.Footfall(transform.position,movement.GroundSpeed,input&&input.Crouch,footstepPan,false,transform);
             };
             movement.Jumped+=()=>bus.Fx("Jump");
             movement.Landed+=()=>{landUntil=Time.time+.24f;bus.Fx("Land");};
@@ -413,7 +414,7 @@ namespace DeadEarth.Characters
             if(agent&&Brain&&Brain.enabled&&speed>.1f&&Brain.PlayerDistance<11f)
             {
                 stepDistance+=speed*Time.deltaTime;
-                if(stepDistance>.88f){stepDistance=0f;bus.Footfall(transform.position,speed,false,Brain.Pan,true);}
+                if(stepDistance>.88f){stepDistance=0f;bus.Footfall(transform.position,speed,false,Brain.Pan,true,transform);}
             }
             if(!Health.IsAlive)next="Fall";
             else if (Time.time<hitUntil)next="Hit";
