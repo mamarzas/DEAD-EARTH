@@ -1194,6 +1194,7 @@ namespace DeadEarth.Combat
                 tracer.SetPosition(1, endPoint);
                 tracerHideAt = Time.time + tracerDuration;
             }
+            CombatNoiseBus.Emit(origin, isHeavy ? 52f : 38f, gameObject);
             Shot?.Invoke(endPoint);
         }
 
