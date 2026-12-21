@@ -97,10 +97,14 @@ namespace DeadEarth.World
             if (legacy) effects.PlayOneShot(legacy);
         }
 
-        public void FxAt(string name, Vector3 position, float maxDistance = 48f)
+        public void FxAt(
+            string name,
+            Vector3 position,
+            float maxDistance = 48f,
+            Transform sourceRoot = null)
         {
             var director = DeadEarthAudioDirector.Instance;
-            if (director && director.PlayLegacySfx3D(name, position, maxDistance)) return;
+            if (director && director.PlayLegacySfx3D(name, position, maxDistance, sourceRoot)) return;
             Fx(name);
         }
         public void Footfall(Vector3 point,float speed,bool quiet,float pan,bool enemy=false,Transform actor=null)
