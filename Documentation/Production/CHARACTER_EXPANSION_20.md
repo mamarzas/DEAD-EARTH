@@ -1,8 +1,8 @@
-# DEAD-EARTH — Expansion Roster 20
+# DEAD-EARTH — Expansion Roster 32
 
 **Target:** Unity 6000.7.1f1, URP, offline Android  
 **Visual direction:** semi-realistic cinematic survival realism  
-**Scope:** 20 new non-Ajax character archetypes, authored together as one roster batch.
+**Scope:** 32 non-Ajax character archetypes, authored together as one roster batch.
 
 ## Narrative fit
 
@@ -10,7 +10,7 @@ Red Bay is a quarantined southern-Caspian coastal zone. The cast is shaped by th
 
 The southern Caspian setting supports damp field layers, fishing/rescue equipment, salt-weathered fabric, rain shells, river gear and practical forest clothing. The Hyrcanian forest's dense broadleaf canopy and humid environment inform the forest-tracker and survivor silhouettes. Background references: UNESCO Hyrcanian Forests and published Mazandaran coastal geography.
 
-## The 20 new character definitions
+## The 32 character definitions
 
 | # | ID | Faction | Character / role |
 |---:|---|---|---|
@@ -48,7 +48,7 @@ Every entry includes English/Persian names, faction/alignment, hair, facial hair
 
 ## Asset-generation and acceptance status
 
-**Important: this commit contains the 20 complete character designs and their generation prompts, not 20 finished 3D meshes.** The connected Creations3D account currently reports 4 credits, while its game-model generation cost is 4 credits per model. A 20-model batch would require 80 credits. No purchase or external charge was authorized, so no partial one-model generation was submitted and no credits were spent.
+**Important: this commit contains the 32 complete character designs and their generation prompts, not 20 finished 3D meshes.** The connected Creations3D account currently reports 4 credits, while its game-model generation cost is 4 credits per model. A 20-model batch would require 80 credits. No purchase or external charge was authorized, so no partial one-model generation was submitted and no credits were spent.
 
 All 20 3D prompts target a consistent semi-realistic AAA survival-game look, 1.78 m human scale, full-body neutral A-pose, PBR materials, believable anatomy, and distinct hair/face/teeth/clothing/equipment. Model assets remain pending until the 20 outputs can be generated and inspected. No generated model is promoted to production without checking mesh, UVs, PBR maps, scale, rig/weights, deformation, materials and Unity import.
 
@@ -86,11 +86,11 @@ Warnings include:
 The audit intentionally does not auto-fix, decimate, compress, simplify, remap or replace any geometry. A warning about blend shapes means facial variants need explicit blend-shape support or modular face/teeth meshes; the validator does not invent those features. A passing audit is a compatibility gate, not a substitute for animation retargeting, deformation tests, visual review, PlayMode or Android device profiling.
 
 EditMode tests added:
-- 20 unique and complete character definitions;
-- exact 12/4/4 faction distribution and valid catalog invariants;
+- 32 unique and complete character definitions;
+- exact 18/7/7 faction distribution and valid catalog invariants;
 - duplicate IDs and prefab paths are rejected.
 
-**Current asset state remains pending:** the 20 visual designs/prompts are in the catalog; actual 3D meshes/prefabs have not been generated or imported. The account currently has 4 Creations3D credits and game-model generation costs 4 credits each. No purchase was authorized. The audit therefore reports all 20 model files as missing until real assets are supplied.
+**Current asset state remains pending:** the 32 visual designs/prompts are in the catalog; actual 3D meshes/prefabs have not been generated or imported. The account currently has 4 Creations3D credits and game-model generation costs 4 credits each. No purchase was authorized. The audit therefore reports all 32 model files as missing until real assets are supplied.
 
 
 ## Safe prefab import (new)
@@ -103,3 +103,12 @@ EditMode tests added:
 5. Run **DEAD-EARTH > Characters > Run 20-Character Model Compatibility Audit**.
 
 The builder only creates missing prefab wrappers, never overwrites an existing prefab, never edits the source model or importer settings, and never applies decimation, mesh compression, texture resizing or LOD reduction. The compatibility audit remains read-only. Source assets that fail validation stay in their original import location for review.
+
+
+## Expanded narrative and 32-character production update
+
+The catalogue now contains 32 character definitions with an 18 BLACKTIDE / 7 SURVIVORS / 7 INFECTED distribution. Every entry includes structured backstory, motivation, secret, character arc, voice profile and combat-behavior profile in addition to the visual design fields. The Persian dossier and relationship bible is stored at Documentation/CHARACTERS/CHARACTER_DOSSIER_BIBLE_FA.md. It covers the 32 roster characters and the eight central campaign characters, including relationship conflicts and implementation rules.
+
+The 12 additional roster entries are Mina Rook, Oren Vask, Soren Pell, Vera Noll, Hadi Mercer, Petra Sol, Roya Daryan, Arman Khosravi, Niloofar Saye, The Husher, Brine Stalker and Ash Sentinel. All 32 models remain pending generation/import. At 4 credits per model, generating the full 32-model roster requires 128 credits; no purchase was made.
+
+The legacy filename Expansion20.json and Expansion20 resource key are retained to avoid breaking existing Resources references. The runtime catalog and editor validator now expect 32 entries.
