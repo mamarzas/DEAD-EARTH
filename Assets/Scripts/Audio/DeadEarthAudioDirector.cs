@@ -629,7 +629,8 @@ namespace DeadEarth.Audio
             AudioSoundProfile profile = AudioSoundProfile.Environment,
             float fadeInSeconds = 2f,
             float fadeOutLeadSeconds = 7f,
-            float minimumEndGain = 0.001f)
+            float minimumEndGain = 0.001f,
+            Transform sourceRoot = null)
         {
             AudioSource source = PlayClip2D(clip, bus, volume, profile);
             if (!source) return null;
@@ -643,11 +644,48 @@ namespace DeadEarth.Audio
                 state.FadeInSeconds = Mathf.Max(0f, fadeInSeconds);
                 state.FadeOutLeadSeconds = Mathf.Max(0f, fadeOutLeadSeconds);
                 state.MinimumEndGain = Mathf.Clamp(minimumEndGain, 0.0001f, 0.01f);
+                state.SourceRoot = sourceRoot;
                 twoDStates[i] = state;
                 source.volume = 0f;
                 return source;
             }
             return source;
+        }
+
+        /// <summary>
+        /// Stops a pooled voice only if it still represents the caller's original clip
+        /// and owner. Prevents stale AudioSource references from cutting off another
+        /// actor's sound after the pool recycles that source.
+        /// </summary>
+        public bool StopSource(AudioSource source, AudioClip expectedClip, Transform expectedOwner)
+        {
+            if (!source || !expectedClip || !source.isPlaying || source.clip != expectedClip)
+                return false;
+
+            if (StopSourceInPool(worldStates, source, expectedOwner)) return true;
+            if (StopSourceInPool(footstepStates, source, expectedOwner)) return true;
+            if (StopSourceInPool(twoDStates, source, expectedOwner)) return true;
+            return false;
+        }
+
+        private static bool StopSourceInPool(
+            SpatialVoiceState[] states,
+            AudioSource source,
+            Transform expectedOwner)
+        {
+            if (states == null) return false;
+            for (int i = 0; i < states.Length; i++)
+            {
+                SpatialVoiceState state = states[i];
+                if (state.Source != source || state.SourceRoot != expectedOwner)
+                    continue;
+                source.Stop();
+                state.SourceRoot = null;
+                state.TimedEnvelope = false;
+                states[i] = state;
+                return true;
+            }
+            return false;
         }
 
         public bool PlayManifest3D(
