@@ -231,12 +231,17 @@ namespace DeadEarth.EditorTools
                 float forest = Mathf.SmoothStep(-20f, 65f, wx) * (1f - Mathf.SmoothStep(390f, 470f, wx));
                 float grass = Mathf.SmoothStep(18f, 52f, h) * (1f - Mathf.SmoothStep(105f, 145f, slope));
                 float rock = Mathf.SmoothStep(92f, 150f, h) * .8f + Mathf.SmoothStep(30f, 52f, slope);
-                float[] w = { beach * .35f, wet * .95f, forest * .72f, grass * .66f, Mathf.Clamp01(rock) };
-                w[0] += beach * .22f;
-                w[1] += .035f;
-                float total = 0f;
-                for (int i = 0; i < w.Length; i++) total += w[i];
-                for (int i = 0; i < w.Length; i++) map[z, x, i] = w[i] / total;
+                float w0 = beach * .57f;
+                float w1 = wet * .95f + .035f;
+                float w2 = forest * .72f;
+                float w3 = grass * .66f;
+                float w4 = Mathf.Clamp01(rock);
+                float total = w0 + w1 + w2 + w3 + w4;
+                map[z, x, 0] = w0 / total;
+                map[z, x, 1] = w1 / total;
+                map[z, x, 2] = w2 / total;
+                map[z, x, 3] = w3 / total;
+                map[z, x, 4] = w4 / total;
             }
             return map;
         }
