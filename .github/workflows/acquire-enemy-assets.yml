@@ -2,10 +2,6 @@ name: Acquire curated CC0 enemy character assets
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/acquire-enemy-assets.yml"
 
 permissions:
   contents: write

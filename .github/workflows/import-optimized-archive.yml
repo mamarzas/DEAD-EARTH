@@ -1,10 +1,7 @@
 name: Rebuild and import optimized archive
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/import-optimized-archive.yml"
+  workflow_dispatch:
 
 permissions:
   contents: write

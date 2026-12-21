@@ -1,10 +1,7 @@
 name: Organize imported FieldPlayer project
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/organize-fieldplayer.yml"
+  workflow_dispatch:
 
 permissions:
   contents: write

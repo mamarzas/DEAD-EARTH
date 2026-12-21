@@ -2,10 +2,6 @@ name: Extract uploaded project ZIP
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/extract-uploaded-zip.yml"
 
 permissions:
   contents: write
@@ -65,7 +61,7 @@ jobs:
             exit 0
           fi
           git commit -m "Extract uploaded project ZIP for review"
-          git push --force origin import/unzipped-source-archive
+          git push --force-with-lease origin import/unzipped-source-archive
           if ! gh pr list --head import/unzipped-source-archive --base main --json number --jq '.[0].number' | grep -q .; then
             gh pr create --base main --head import/unzipped-source-archive \
               --title "Extract uploaded project ZIP for review" \

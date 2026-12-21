@@ -34,6 +34,10 @@ remain required before making performance or visual-quality claims.
 
 See [Documentation/ENEMY_MODEL_AUDIT.md](Documentation/ENEMY_MODEL_AUDIT.md) for the repository license review, verified character counts, source-intake status and import gates. Chapter 01 currently has 10 enemy spawn entries but only 2 distinct runtime enemy model families (`Sentry` and `Warden`). Source candidates are not counted until they are actually imported and validated.
 
+## Import workflow safety
+
+Archive and third-party asset import workflows are manual-only. See [Documentation/WORKFLOW_SECURITY.md](Documentation/WORKFLOW_SECURITY.md) for the execution policy and remaining archive-hardening requirements.
+
 ## Campaign scope
 
 The authored campaign catalog contains 5 chapters and 15 missions, 6 meaningful choices, and 27 authored dialogue beats (24 with existing voice clips plus 3 new caption-only character beats). The currently wired Unity gameplay scene covers Chapter 01 missions 01-01 through 01-03. Chapters 02-05 do not yet have playable Unity scenes/content. Completing the campaign catalog is not the same as implementing every mission. The Unity Campaign Dossier now presents all five chapter key-art panels while explicitly marking Chapters 02–05 as previews, not playable content. The Echo Archive also uses the Echo Trace device concept image. See [Documentation/ART_ASSET_INTEGRATION.md](Documentation/ART_ASSET_INTEGRATION.md) and the provenance record at [Documentation/Production/CAMPAIGN_ART_MANIFEST.json](Documentation/Production/CAMPAIGN_ART_MANIFEST.json); redistribution rights still need owner confirmation before release.
