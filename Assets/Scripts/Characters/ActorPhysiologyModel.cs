@@ -48,6 +48,7 @@ namespace DeadEarth.Characters
         private float adrenaline = 0.04f;
         private float balance = 1f;
         private float breathingRatePerMinute = 12f;
+        private float impactInstability;
 
         public ActorPhysiologySnapshot Snapshot => new ActorPhysiologySnapshot(
             heartRateBpm, stress, muscleFatigue, bodyTemperatureC,
@@ -67,6 +68,7 @@ namespace DeadEarth.Characters
             float impulse = Mathf.Clamp01(severity);
             AddStressImpulse(impulse * 0.42f);
             adrenaline = Mathf.Clamp01(adrenaline + impulse * 0.48f);
+            impactInstability = Mathf.Max(impactInstability, impulse * 0.12f);
             balance = Mathf.Clamp01(balance - impulse * 0.12f);
         }
 
@@ -108,6 +110,8 @@ namespace DeadEarth.Characters
             muscleFatigue = Mathf.Clamp01(muscleFatigue +
                 (fatigueGain - fatigueRecovery) * dt);
 
+            impactInstability = Mathf.MoveTowards(impactInstability, 0f, dt * 0.22f);
+
             // Temperature is intentionally slow-moving. Wet clothing increases heat loss.
             float thermalTarget = 36.8f + (ambientTemperatureC - 18f) * 0.025f -
                 wetness * 0.22f + exertion * 0.035f;
@@ -127,7 +131,8 @@ namespace DeadEarth.Characters
                 targetBreathing, dt * (targetBreathing > breathingRatePerMinute ? 12f : 5f));
 
             balance = Mathf.Clamp01(1f - muscleFatigue * 0.24f - injury * 0.22f -
-                carriedLoad * 0.18f - wetness * 0.16f - stress * 0.07f);
+                carriedLoad * 0.18f - wetness * 0.16f - stress * 0.07f -
+                impactInstability);
         }
     }
 }
