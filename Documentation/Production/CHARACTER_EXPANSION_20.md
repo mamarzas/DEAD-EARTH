@@ -91,3 +91,15 @@ EditMode tests added:
 - duplicate IDs and prefab paths are rejected.
 
 **Current asset state remains pending:** the 20 visual designs/prompts are in the catalog; actual 3D meshes/prefabs have not been generated or imported. The account currently has 4 Creations3D credits and game-model generation costs 4 credits each. No purchase was authorized. The audit therefore reports all 20 model files as missing until real assets are supplied.
+
+
+## Safe prefab import (new)
+
+1. Place each approved source model inside its character folder:
+   `Assets/_Project/Art/Characters/Expansion20/<character-id>/`.
+2. Name the source file exactly as the character `id` or `baseModelKey` in the JSON catalog (for example `bt-01-scout.glb` or `BT_Scout.fbx`).
+3. Confirm Unity imports a valid Humanoid Avatar and a skinned mesh. The batch builder will reject a missing/invalid Avatar, absent skinning data, bind-pose mismatch, or empty material/shader slot.
+4. Run **DEAD-EARTH > Characters > Build Missing Prefabs From Imported Models**.
+5. Run **DEAD-EARTH > Characters > Run 20-Character Model Compatibility Audit**.
+
+The builder only creates missing prefab wrappers, never overwrites an existing prefab, never edits the source model or importer settings, and never applies decimation, mesh compression, texture resizing or LOD reduction. The compatibility audit remains read-only. Source assets that fail validation stay in their original import location for review.
