@@ -141,7 +141,7 @@ namespace DeadEarth.Audio
                     activeHeartbeat = heart;
                 }
                 if (!heartbeatSource.isPlaying) heartbeatSource.Play();
-                    float bodyGain = DeadEarthAudioDirector.Instance
+                float bodyGain = DeadEarthAudioDirector.Instance
                     ? DeadEarthAudioDirector.Instance.GetBusVolume(AudioBusId.PLAYER_BODY) : 0.42f;
                 heartbeatSource.volume = Mathf.Lerp(heartbeatSource.volume,
                     (0.08f + danger * 0.15f) * bodyGain, Time.deltaTime * 2f);
