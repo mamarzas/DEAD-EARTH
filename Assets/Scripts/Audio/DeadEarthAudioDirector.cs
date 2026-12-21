@@ -186,7 +186,10 @@ namespace DeadEarth.Audio
         public void SetBusVolume(AudioBusId bus, float value)
         {
             int index = (int)bus;
-            if (index >= 0 && index < busGains.Length) busGains[index] = Mathf.Clamp01(value);
+            if (index < 0 || index >= busGains.Length) return;
+            busGains[index] = Mathf.Clamp01(value);
+            if (bus == AudioBusId.MUSIC && activeMusic && musicFade == null)
+                activeMusic.volume = busGains[index];
         }
 
         private float Gain(AudioBusId bus) => busGains[Mathf.Clamp((int)bus, 0, busGains.Length - 1)];
@@ -251,10 +254,18 @@ namespace DeadEarth.Audio
 
         private void Update()
         {
-            foreach (var pair in nextOcclusionCheck)
+            RefreshOcclusion(worldPool);
+            RefreshOcclusion(footstepPool);
+        }
+
+        private void RefreshOcclusion(AudioSource[] pool)
+        {
+            if (pool == null) return;
+            for (int i = 0; i < pool.Length; i++)
             {
-                AudioSource source = pair.Key;
-                if (!source || !source.isPlaying || Time.unscaledTime < pair.Value) continue;
+                AudioSource source = pool[i];
+                if (!source || !source.isPlaying) continue;
+                if (nextOcclusionCheck.TryGetValue(source, out float next) && Time.unscaledTime < next) continue;
                 ApplyOcclusion(source, source.transform.position);
             }
         }
