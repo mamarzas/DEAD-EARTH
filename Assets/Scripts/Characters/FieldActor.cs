@@ -35,6 +35,7 @@ namespace DeadEarth.Characters
         public bool HasKit => HasStoryMedicalKit ||
             (Inventory != null && Inventory.Has("field-medkit", 1));
         Animation rig;
+        Animator animatorRig;
         string playing;
         float useUntil,hitUntil,landUntil,swapUntil,fireUntil,stepDistance,interactionUntil;
         bool interactionIsPickup;
@@ -61,14 +62,18 @@ namespace DeadEarth.Characters
             modelLibrary=models;
             primaryWeapon=playerPrimary;
             string source=Settings.GameSettings.Current.qualityLevel==0?modelName+"Mobile":modelName;
-            rig=models.Spawn(source,transform).GetComponent<Animation>();
-            mount=rig.transform.Find("Hips/Spine/Arms/Mount");
+            GameObject visual = models.Spawn(source, transform);
+            animatorRig = visual.GetComponentInChildren<Animator>(true);
+            rig = animatorRig ? null : visual.GetComponentInChildren<Animation>(true);
+            Transform skeletonRoot = animatorRig ? animatorRig.transform :
+                rig ? rig.transform : visual.transform;
+            mount = ResolveWeaponMount(skeletonRoot, animatorRig);
             ar=models.Spawn(playerPrimary ? VisualName(playerPrimary) : VisualName(rifle),mount);
             ApplyVisualCalibration(ar,playerPrimary ? playerPrimary : rifle);
             Health=gameObject.AddComponent<HealthComponent>();
             embodiment=GetComponent<ActorEmbodiment>();
             if(!embodiment) embodiment=gameObject.AddComponent<ActorEmbodiment>();
-            embodiment.Bind(rig.transform,null,null,null,Health,modelName,actorSpecies);
+            embodiment.Bind(skeletonRoot,null,null,null,Health,modelName,actorSpecies);
             Health.Damaged+=(_,__,___)=>{
                 float duration = enemyHitZone ? enemyHitZone.LastHitRegion switch {
                     EnemyHitRegion.Head => .38f, EnemyHitRegion.Leg => .31f, EnemyHitRegion.Arm => .27f, _ => .22f
@@ -78,6 +83,64 @@ namespace DeadEarth.Characters
             tracer=gameObject.AddComponent<LineRenderer>();
             tracer.sharedMaterial=models.Surface;tracer.positionCount=2;tracer.useWorldSpace=true;
             tracer.startColor=tracer.endColor=new Color(1,.45f,.08f);tracer.widthMultiplier=.018f;tracer.enabled=false;
+        }
+
+        static Transform ResolveWeaponMount(Transform skeletonRoot, Animator animator)
+        {
+            if (skeletonRoot)
+            {
+                foreach (Transform child in skeletonRoot.GetComponentsInChildren<Transform>(true))
+                {
+                    string key = ActorAnatomyRig.Normalize(child.name);
+                    if (key == "mount" || key == "weaponmount" || key == "riflemount")
+                        return child;
+                }
+            }
+
+            Transform hand = animator && animator.isHuman
+                ? animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+            if (!hand && skeletonRoot)
+            {
+                foreach (Transform child in skeletonRoot.GetComponentsInChildren<Transform>(true))
+                {
+                    string key = ActorAnatomyRig.Normalize(child.name);
+                    if (key == "righthand" || key == "handr" || key == "rhand")
+                    {
+                        hand = child;
+                        break;
+                    }
+                }
+            }
+
+            Transform parent = hand ? hand : skeletonRoot;
+            if (!parent) return null;
+            Transform mount = parent.Find("WeaponMount");
+            if (!mount)
+            {
+                mount = new GameObject("WeaponMount").transform;
+                mount.SetParent(parent, false);
+                if (!hand) mount.localPosition = new Vector3(.24f, 1.28f, .22f);
+            }
+            return mount;
+        }
+
+        string ResolveAnimatorState(string requested)
+        {
+            if (!animatorRig || !animatorRig.runtimeAnimatorController) return null;
+            string[] candidates = requested switch
+            {
+                "Run" or "Stalk" or "Strafe" => new[] { "Run", "Walk", "Idle" },
+                "Pickup" => new[] { "Pickup", "Use", "Interact", "Idle" },
+                "Listen" or "Search" => new[] { "Listen", "Search", "Idle", "Walk" },
+                "Swap" or "Land" => new[] { "Land", "Idle" },
+                "Fire" => new[] { "Fire", "Aim", "Idle" },
+                "Reload" => new[] { "Reload", "Idle" },
+                "Low" => new[] { "Crouch", "Low", "Idle" },
+                _ => new[] { requested, "Idle", "Walk" }
+            };
+            foreach (string candidate in candidates)
+                if (animatorRig.HasState(0, Animator.StringToHash(candidate))) return candidate;
+            return null;
         }
 
         static string VisualName(WeaponDefinition definition) =>
@@ -116,7 +179,8 @@ namespace DeadEarth.Characters
             handgun=models.Spawn(VisualName(sidearm),mount);ApplyVisualCalibration(handgun,sidearm);handgun.SetActive(false);
             body=gameObject.AddComponent<CharacterController>();body.radius=.32f;body.height=1.87f;body.center=Vector3.up*.94f;
             movement=gameObject.AddComponent<ThirdPersonExplorer>();movement.SetCamera(camera.transform);
-            embodiment.Bind(rig.transform,body,null,movement,Health,modelName,actorSpecies);
+            embodiment.Bind(animatorRig ? animatorRig.transform : rig ? rig.transform : visual.transform,
+                body,null,movement,Health,modelName,actorSpecies);
             embodiment.SetLookTarget(view.transform);
             movement.Stepped+=()=>{
                 footstepPan=-footstepPan;
@@ -292,7 +356,8 @@ namespace DeadEarth.Characters
             var posts=new[]{ Point(setup.Location), Point(new Vector3(setup.x2,0,setup.z2)) };
             transform.position=posts[0].position;
             agent=gameObject.AddComponent<NavMeshAgent>();agent.speed=1.63f;agent.stoppingDistance=.45f;agent.radius=.35f;
-            embodiment.Bind(rig.transform,null,agent,null,Health,modelName,actorSpecies);
+            embodiment.Bind(animatorRig ? animatorRig.transform : rig ? rig.transform : visual.transform,
+                null,agent,null,Health,modelName,actorSpecies);
             embodiment.SetLookTarget(target);
             Brain=gameObject.AddComponent<EnemyCombatBrain>();
             var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
@@ -308,7 +373,7 @@ namespace DeadEarth.Characters
 
         void Update()
         {
-            if (!rig || Time.timeScale==0) return;
+            if ((!rig && !animatorRig) || Time.timeScale==0) return;
             if (tracer.enabled&&Time.time>tracerOff)tracer.enabled=false;
             string next="Idle";
             float speed=movement?movement.GroundSpeed:agent&&agent.enabled?agent.velocity.magnitude:0f;
@@ -379,30 +444,46 @@ namespace DeadEarth.Characters
                 embodiment.SetAction(action);
             }
 
-            string animationName=next;
-            AnimationState state=rig[animationName];
-            if(state==null)
+            if (rig)
             {
-                animationName=next=="Run"||next=="Stalk"||next=="Strafe" ? "Walk" :
-                    next=="Pickup" ? "Use" :
-                    next=="Listen"||next=="Search" ? (speed>.12f?"Walk":"Idle") :
-                    next=="Swap"||next=="Land" ? "Idle" :
-                    next=="Fire" ? "Aim" : "Idle";
-                state=rig[animationName];
+                string animationName=next;
+                AnimationState state=rig[animationName];
+                if(state==null)
+                {
+                    animationName=next=="Run"||next=="Stalk"||next=="Strafe" ? "Walk" :
+                        next=="Pickup" ? "Use" :
+                        next=="Listen"||next=="Search" ? (speed>.12f?"Walk":"Idle") :
+                        next=="Swap"||next=="Land" ? "Idle" :
+                        next=="Fire" ? "Aim" : "Idle";
+                    state=rig[animationName];
+                }
+                if(state==null)return;
+                if(next=="Walk"||next=="Run"||next=="Stalk"||next=="Strafe"||
+                    ((next=="Listen"||next=="Search")&&speed>.12f))
+                {
+                    float stride=movement?movement.Stride:.88f;
+                    state.speed=Mathf.Clamp(state.length*speed/(stride*2f),.52f,1.6f);
+                }
+                if(next=="Reload"&&Weapon.CurrentWeapon)
+                    state.speed=state.length/Mathf.Max(.1f,Weapon.CurrentWeapon.ReloadSeconds);
+                if(playing==animationName)return;
+                state.time=0f;
+                rig.CrossFade(animationName,next=="Fire"||next=="Land"?.05f:.14f);
+                playing=animationName;
             }
-            if(state==null)return;
-            if(next=="Walk"||next=="Run"||next=="Stalk"||next=="Strafe"||
-                ((next=="Listen"||next=="Search")&&speed>.12f))
+            else if (animatorRig && animatorRig.runtimeAnimatorController)
             {
-                float stride=movement?movement.Stride:.88f;
-                state.speed=Mathf.Clamp(state.length*speed/(stride*2f),.52f,1.6f);
+                string animatorState = ResolveAnimatorState(next);
+                if (!string.IsNullOrEmpty(animatorState) && playing != animatorState)
+                {
+                    animatorRig.speed = next=="Walk" || next=="Run" || next=="Stalk" || next=="Strafe"
+                        ? Mathf.Clamp(speed / (next=="Run" ? 4.8f : 2.2f), .65f, 1.35f)
+                        : 1f;
+                    animatorRig.CrossFadeInFixedTime(animatorState,
+                        next=="Fire"||next=="Land"?.05f:.14f);
+                    playing = animatorState;
+                }
             }
-            if(next=="Reload"&&Weapon.CurrentWeapon)
-                state.speed=state.length/Mathf.Max(.1f,Weapon.CurrentWeapon.ReloadSeconds);
-            if(playing==animationName)return;
-            state.time=0f;
-            rig.CrossFade(animationName,next=="Fire"||next=="Land"?.05f:.14f);
-            playing=animationName;
         }
         bool CanStand()
         {

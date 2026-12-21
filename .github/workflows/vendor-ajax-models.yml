@@ -1,0 +1,67 @@
+name: Vendor Ajax rigged model assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      original_glb_url:
+        description: Public HTTPS URL of the immutable Tripo source GLB
+        required: true
+        type: string
+      rigged_glb_url:
+        description: Public HTTPS URL of the rigged Ajax GLB
+        required: true
+        type: string
+      target_branch:
+        description: Existing branch to receive the new source assets
+        required: true
+        default: feature/ajax-humanoid-integration
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_branch }}
+          fetch-depth: 0
+
+      - name: Download and validate source and rigged GLBs
+        env:
+          ORIGINAL_URL: ${{ inputs.original_glb_url }}
+          RIGGED_URL: ${{ inputs.rigged_glb_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p ArtSource/Ajax
+          curl --fail --location --retry 3 "$ORIGINAL_URL" -o ArtSource/Ajax/AjaxReference.glb
+          curl --fail --location --retry 3 "$RIGGED_URL" -o ArtSource/Ajax/AjaxRigged.glb
+          python - <<'PY'
+          from pathlib import Path
+          for path in (Path("ArtSource/Ajax/AjaxReference.glb"), Path("ArtSource/Ajax/AjaxRigged.glb")):
+              data = path.read_bytes()
+              if len(data) < 20 or data[:4] != b"glTF":
+                  raise SystemExit(f"Invalid GLB header: {path}")
+              version = int.from_bytes(data[4:8], "little")
+              declared = int.from_bytes(data[8:12], "little")
+              if version != 2 or declared != len(data):
+                  raise SystemExit(f"Invalid GLB v2 length/version: {path}")
+              print(f"{path}: {len(data)} bytes, GLB v{version}")
+          PY
+
+      - name: Record asset checksums
+        run: |
+          cd ArtSource/Ajax
+          sha256sum AjaxReference.glb AjaxRigged.glb > SHA256SUMS.txt
+
+      - name: Commit only the new Ajax source assets
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ArtSource/Ajax/AjaxReference.glb ArtSource/Ajax/AjaxRigged.glb ArtSource/Ajax/SHA256SUMS.txt
+          git commit -m "assets: vendor Ajax reference and rigged source models"
+          git push origin "${{ inputs.target_branch }}"
