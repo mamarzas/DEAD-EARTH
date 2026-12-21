@@ -13,6 +13,7 @@ class RealityImperfectionContractTests(unittest.TestCase):
         self.assertIn("Object.Instantiate(source)", BAKER)
         self.assertIn("AssetDatabase.CreateAsset(baked, assetPath)", BAKER)
         self.assertIn("filter.sharedMesh = baked", BAKER)
+        self.assertIn("creaseAccumulation", BAKER)
 
     def test_vertex_channel_contract_is_complete(self):
         for token in ("grime", "moss", "edgeWear", "waterReceptivity"):
@@ -26,7 +27,7 @@ class RealityImperfectionContractTests(unittest.TestCase):
             self.assertIn(token, CONTROLLER + SHADER)
 
     def test_per_object_variation_and_surface_response_exist(self):
-        for token in ("HashObject", "_DirtColor", "_MossColor", "_WearColor",
+        for token in ("HashObject", "input.positionOS.y", "_DirtColor", "_MossColor", "_WearColor",
                       "_UseVertexMasks", "pooledWater", "surfaceData.smoothness"):
             self.assertIn(token, SHADER)
 
