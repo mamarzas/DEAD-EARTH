@@ -55,7 +55,12 @@ namespace DeadEarth.World
         {
             DeadEarthAudioDirector.EnsureInstance();
             book=JsonUtility.FromJson<RadioBook>(collection.text);
-            music=root.AddComponent<AudioSource>(); weather=root.AddComponent<AudioSource>();
+            Transform musicNode = new GameObject("Field_Music_Source").transform;
+            musicNode.SetParent(root.transform, false);
+            music = musicNode.gameObject.AddComponent<AudioSource>();
+            Transform weatherNode = new GameObject("Field_Weather_Source").transform;
+            weatherNode.SetParent(root.transform, false);
+            weather = weatherNode.gameObject.AddComponent<AudioSource>();
             calls=root.AddComponent<AudioSource>(); effects=root.AddComponent<AudioSource>();
             for(int i=0;i<movement.Length;i++) movement[i]=root.AddComponent<AudioSource>();
             music.loop=weather.loop=true;
@@ -239,6 +244,15 @@ namespace DeadEarth.World
             Stop();
         }
 
-        public void Stop(){calls.Stop();foreach(var source in movement)source.Stop();VoiceEnd=0;Caption=CaptionBody=Cue="";speakerOverride=portraitOverride=null;}
+        public void Stop()
+        {
+            calls.Stop();
+            music.Stop();
+            weather.Stop();
+            foreach(var source in movement) source.Stop();
+            VoiceEnd=0;
+            Caption=CaptionBody=Cue="";
+            speakerOverride=portraitOverride=null;
+        }
     }
 }
