@@ -44,6 +44,14 @@ def main():
         if not condition:
             errors.append(message)
 
+    try:
+        from audit_character_expansion import validate_catalog
+        expansion_catalog = json.loads(read_text("Assets/Resources/CharacterArchetypes/Expansion20.json"))
+        for issue in validate_catalog(expansion_catalog):
+            errors.append("Character expansion: " + issue)
+    except (ImportError, json.JSONDecodeError, TypeError) as exc:
+        errors.append(f"Character expansion static audit could not run: {exc}")
+
     require("CanStand()" in read_text("Assets/Scripts/Characters/FieldActor.cs") and
             "SetForcedCrouch" in read_text("Assets/Scripts/Input/MobileInputService.cs") and
             "CrouchCannotStandUnderLowCeiling" in read_text("Assets/Tests/PlayMode/LandingIntegration.cs"),
