@@ -240,6 +240,18 @@ def main():
             "WeaponDefinition must expose exactly one NoiseRadius property.")
 
     island_source = read_text("Assets/Scripts/World/LandingIsland.cs")
+    vista_source = read_text("Assets/Scripts/World/RedBayVista.cs")
+    require(exists("Assets/Scripts/World/RedBayVista.cs.meta") and
+            "RedBayVista.Build(root, Models.Surface)" in island_source,
+            "Red Bay vista must be integrated and carry stable Unity metadata.")
+    for marker in ("BuildCoastalRidge", "BuildForestHills", "BuildTreeLine",
+                   "BuildSea", "BuildRiver", "UploadMeshData(true)"):
+        require(marker in vista_source, f"Red Bay vista generation contract missing: {marker}")
+    require("NavMeshBuildSource" not in vista_source and "Collider" not in vista_source,
+            "Distant Red Bay vista geometry must remain non-colliding and outside NavMesh sources.")
+    require("surfaces.AddRange(RedBayVista.Build" in island_source and
+            "foreach(var mesh in surfaces) Object.Destroy(mesh);" in island_source,
+            "Red Bay vista meshes must follow LandingIsland's owned-mesh disposal lifecycle.")
     model_source = read_text("Assets/Scripts/World/FieldModels.cs")
     for marker in ("LoadSector(", "UnloadSector(", "ActivePropCount", "UpdateNavMeshDataAsync"):
         require(marker in island_source, f"World streaming/navigation contract missing: {marker}")
