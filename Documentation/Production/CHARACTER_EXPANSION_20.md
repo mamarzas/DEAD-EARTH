@@ -1,0 +1,66 @@
+# DEAD-EARTH — Expansion Roster 20
+
+**Target:** Unity 6000.7.1f1, URP, offline Android  
+**Visual direction:** semi-realistic cinematic survival realism  
+**Scope:** 20 new non-Ajax character archetypes, authored together as one roster batch.
+
+## Narrative fit
+
+Red Bay is a quarantined southern-Caspian coastal zone. The cast is shaped by the wreck shoreline, Hyrcanian forest, radar/communications outpost, village routes and flooded river valley. The BLACKTIDE containment force remains a human hostile faction. Nanochemical exposure cases are a separate infected family and are not silently mixed into BLACKTIDE patrols. Civilian and rescue survivors are allies and potential story witnesses.
+
+The southern Caspian setting supports damp field layers, fishing/rescue equipment, salt-weathered fabric, rain shells, river gear and practical forest clothing. The Hyrcanian forest's dense broadleaf canopy and humid environment inform the forest-tracker and survivor silhouettes. Background references: UNESCO Hyrcanian Forests and published Mazandaran coastal geography.
+
+## The 20 new character definitions
+
+| # | ID | Faction | Character / role |
+|---:|---|---|---|
+| 1 | bt-01-scout | BLACKTIDE | Tarin Vale — Scout |
+| 2 | bt-02-rifleman | BLACKTIDE | Darya Kest — Rifleman |
+| 3 | bt-03-lookout | BLACKTIDE | Nima Soren — Lookout |
+| 4 | bt-04-patrol-lead | BLACKTIDE | Ilian Voss — Patrol Lead |
+| 5 | bt-05-heavy-guard | BLACKTIDE | Boris Kade — Heavy Guard |
+| 6 | bt-06-flanker | BLACKTIDE | Ramin Dast — Flanker |
+| 7 | bt-07-field-medic | BLACKTIDE | Sadaf Mehr — Field Medic |
+| 8 | bt-08-radio-tech | BLACKTIDE | Kian Rusk — Radio Technician |
+| 9 | bt-09-rain-patrol | BLACKTIDE | Mara Venn — Rain Patrol |
+| 10 | bt-10-night-patrol | BLACKTIDE | Soren Pike — Night Patrol |
+| 11 | bt-11-veteran | BLACKTIDE | Farhad Orl — Veteran |
+| 12 | bt-12-breacher | BLACKTIDE | Leyla Dorn — Breacher |
+| 13 | sur-13-rescue-swimmer | SURVIVORS | Elias Venn — Rescue Swimmer |
+| 14 | sur-14-village-guide | SURVIVORS | Nastaran Dary — Village Guide |
+| 15 | sur-15-scientist | SURVIVORS | Dr. Arman Saye — Field Scientist |
+| 16 | sur-16-river-boatwoman | SURVIVORS | Pari Nouri — River Boatwoman |
+| 17 | inf-17-shoreline-drifter | INFECTED | The Drowned — Shoreline Infected |
+| 18 | inf-18-forest-stalker | INFECTED | The Rootwalker — Forest Infected |
+| 19 | inf-19-flooded-bloater | INFECTED | The Siltbound — Flooded Infected |
+| 20 | inf-20-containment-runner | INFECTED | The Runner — Runner Infected |
+
+Every entry includes English/Persian names, faction/alignment, hair, facial hair, face, teeth, wardrobe, equipment, silhouette, narrative hook and a full semi-realistic 3D generation prompt. Facial and dental variation is intentionally restrained and human; infected variants use non-graphic nanochemical exposure cues.
+
+## Unity integration
+
+- Runtime data: `Assets/Resources/CharacterArchetypes/Expansion20.json`
+- Typed catalog reader and structural validator: `Assets/Scripts/Characters/CharacterArchetypeCatalog.cs`
+- Editor roster inspection: `DEAD-EARTH > Characters > 20-Character Expansion Validator`
+- Each archetype declares a stable future prefab path under `Assets/_Project/Art/Characters/Expansion20/<id>/`.
+- Existing Ajax identity, active prefabs, Chapter 01 patrol positions, Sentry/Warden models and the existing 10 bilingual Chapter 01 profiles are untouched.
+- The roster is an expansion catalogue, not a claim that all 20 models are already active in Chapter 01 gameplay.
+
+## Asset-generation and acceptance status
+
+**Important: this commit contains the 20 complete character designs and their generation prompts, not 20 finished 3D meshes.** The connected Creations3D account currently reports 4 credits, while its game-model generation cost is 4 credits per model. A 20-model batch would require 80 credits. No purchase or external charge was authorized, so no partial one-model generation was submitted and no credits were spent.
+
+All 20 3D prompts target a consistent semi-realistic AAA survival-game look, 1.78 m human scale, full-body neutral A-pose, PBR materials, believable anatomy, and distinct hair/face/teeth/clothing/equipment. Model assets remain pending until the 20 outputs can be generated and inspected. No generated model is promoted to production without checking mesh, UVs, PBR maps, scale, rig/weights, deformation, materials and Unity import.
+
+## Quality and preservation rules
+
+- Never overwrite Ajax, the live Sentry/Warden prefabs or the existing model payloads.
+- Do not use the legacy `.bytes` loader for arbitrary skinned GLBs.
+- Do not label an image or an unrigged GLB as a production-ready rigged character.
+- Do not reduce geometry, textures, material detail or appearance to meet a guessed Android limit. Profile actual full-quality assets on the target device and make any quality-tier decision explicit.
+- Keep infected characters as a separate model/animation family unless a narrative change explicitly approves otherwise.
+- The editor validator reports missing model prefabs instead of generating placeholder geometry.
+
+## Verification boundary
+
+The JSON is structurally validated during authoring. Unity Editor compilation, native resource import, model generation, Humanoid mapping, animation retargeting, PlayMode, Android build and device profiling remain pending. The editor tool provides a one-click audit once opened in the pinned Unity Editor.
