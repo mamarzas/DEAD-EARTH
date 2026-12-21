@@ -71,6 +71,7 @@ namespace DeadEarth.Audio
             public AudioBusId Bus;
             public AudioSoundProfile Profile;
             public Transform SourceRoot;
+            public bool Is2D;
         }
 
         private static readonly AnimationCurve FlatRolloff =
@@ -83,11 +84,12 @@ namespace DeadEarth.Audio
             new Dictionary<string, AudioManifestItem>(StringComparer.Ordinal);
 
         private AudioSource radio2D, dialogue2D;
-        private AudioSource[] worldPool, footstepPool;
-        private SpatialVoiceState[] worldStates, footstepStates;
-        private float[] worldAge, footAge;
-        private int worldCursor, footCursor;
+        private AudioSource[] worldPool, footstepPool, twoDPool;
+        private SpatialVoiceState[] worldStates, footstepStates, twoDStates;
+        private float[] worldAge, footAge, twoDAge;
+        private int worldCursor, footCursor, twoDCursor;
         private AudioListener listener;
+        private Transform listenerOcclusionRoot;
 
         private AudioSource activeMusic, secondaryMusic;
         private AudioSource activeAmbience, secondaryAmbience;
@@ -130,8 +132,10 @@ namespace DeadEarth.Audio
 
             worldPool = CreatePool("World3D", 32, root, out worldAge);
             footstepPool = CreatePool("Footsteps3D", 16, root, out footAge);
+            twoDPool = CreatePool("UI2D", 12, root, out twoDAge);
             worldStates = CreateStates(worldPool);
             footstepStates = CreateStates(footstepPool);
+            twoDStates = CreateStates(twoDPool);
 
             LoadManifest();
             SyncSettings();
@@ -523,6 +527,7 @@ namespace DeadEarth.Audio
             state.Bus = bus;
             state.Profile = profile;
             state.SourceRoot = sourceRoot;
+            state.Is2D = false;
             worldStates[index] = state;
             return source;
         }
@@ -548,9 +553,57 @@ namespace DeadEarth.Audio
         public bool PlayManifest2D(string id, AudioBusId bus = AudioBusId.UI, float volume = 1f)
         {
             AudioClip clip = LoadById(id);
-            if (!clip || !dialogue2D) return false;
-            dialogue2D.PlayOneShot(clip, Gain(bus) * Mathf.Clamp01(volume));
-            return true;
+            if (!clip) return false;
+            AudioSoundProfile profile = ResolveProfile(bus, AudioSoundProfile.Automatic);
+            if (profile == AudioSoundProfile.Dialogue)
+            {
+                if (!dialogue2D) return false;
+                dialogue2D.PlayOneShot(clip, Gain(bus) * Mathf.Clamp01(volume));
+                return true;
+            }
+            return PlayClip2D(clip, bus, volume, profile) != null;
+        }
+
+        public AudioSource PlayClip2D(
+            AudioClip clip,
+            AudioBusId bus,
+            float volume = 1f,
+            AudioSoundProfile profile = AudioSoundProfile.Automatic)
+        {
+            if (!clip || twoDPool == null || twoDPool.Length == 0) return null;
+            profile = ResolveProfile(bus, profile);
+            if (profile == AudioSoundProfile.Dialogue)
+            {
+                if (!dialogue2D) return null;
+                dialogue2D.PlayOneShot(clip, Gain(bus) * Mathf.Clamp01(volume));
+                return dialogue2D;
+            }
+
+            int index = BorrowIndex(twoDPool, twoDAge, ref twoDCursor, Vector3.zero);
+            AudioSource source = twoDPool[index];
+            source.spatialBlend = 0f;
+            source.panStereo = 0f;
+            source.loop = false;
+            source.clip = clip;
+            source.pitch = 1f;
+            source.volume = Mathf.Clamp01(volume) * Gain(bus);
+            source.Play();
+
+            SpatialVoiceState state = twoDStates[index];
+            state.Source = source;
+            state.Filter = null;
+            state.BaseVolume = Mathf.Clamp01(volume);
+            state.MinDistance = 0f;
+            state.MaxDistance = 0f;
+            state.NextAcousticCheck = 0f;
+            state.OcclusionGain = 1f;
+            state.OcclusionCutoffHz = OpenCutoffHz;
+            state.Bus = bus;
+            state.Profile = profile;
+            state.SourceRoot = null;
+            state.Is2D = true;
+            twoDStates[index] = state;
+            return source;
         }
 
         public bool PlayManifest3D(
@@ -582,7 +635,15 @@ namespace DeadEarth.Audio
         private void RefreshListener()
         {
             if (!listener || !listener.isActiveAndEnabled)
+            {
                 listener = FindObjectOfType<AudioListener>();
+                listenerOcclusionRoot = null;
+                if (listener)
+                {
+                    GameObject player = GameObject.FindWithTag("Player");
+                    listenerOcclusionRoot = player ? player.transform : listener.transform.root;
+                }
+            }
         }
 
         private void Update()
@@ -590,6 +651,7 @@ namespace DeadEarth.Audio
             RefreshListener();
             RefreshPool(worldStates);
             RefreshPool(footstepStates);
+            RefreshPool(twoDStates);
         }
 
         private void RefreshPool(SpatialVoiceState[] states)
@@ -602,6 +664,14 @@ namespace DeadEarth.Audio
                 if (!source || !source.isPlaying) continue;
 
                 AudioSoundProfile profile = state.Profile;
+                if (state.Is2D)
+                {
+                    ProfileSettings(profile, out _, out _, out _, out _, out float tailSeconds);
+                    float tailGain = ClipTailGain(source, profile, tailSeconds, out _);
+                    source.volume = state.BaseVolume * Gain(state.Bus) * tailGain;
+                    continue;
+                }
+
                 if (profile == AudioSoundProfile.Dialogue)
                 {
                     source.volume = state.BaseVolume * Gain(state.Bus);
@@ -645,6 +715,7 @@ namespace DeadEarth.Audio
                     listener.transform.position,
                     source.transform.position,
                     listener.transform,
+                    listenerOcclusionRoot,
                     state.SourceRoot,
                     occlusionMask);
 
@@ -786,6 +857,7 @@ namespace DeadEarth.Audio
             state.Bus = AudioBusId.FOOTSTEPS;
             state.Profile = AudioSoundProfile.Footstep;
             state.SourceRoot = actor;
+            state.Is2D = false;
             footstepStates[index] = state;
         }
 
@@ -1005,7 +1077,13 @@ namespace DeadEarth.Audio
             if (fallback)
             {
                 AudioClip legacy = Resources.Load<AudioClip>("Audio/SFX/" + name);
-                if (legacy) fallback.PlayOneShot(legacy);
+                if (legacy)
+                {
+                    AudioBusId fallbackBus = name == "Rifle" || name == "Pistol" || name == "Reload"
+                        ? AudioBusId.WEAPONS
+                        : name == "Impact" || name == "Hurt" ? AudioBusId.IMPACTS : AudioBusId.UI;
+                    PlayClip2D(legacy, fallbackBus);
+                }
             }
         }
     }
