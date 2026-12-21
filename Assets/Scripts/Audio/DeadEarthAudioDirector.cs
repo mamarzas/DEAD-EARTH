@@ -12,6 +12,13 @@ namespace DeadEarth.Audio
         NATURE, ENEMY, WEAPONS, IMPACTS, INTERACTION, MACHINERY, ECHO_TRACE, MUSIC, UI
     }
 
+    /// <summary>Defines how distance and the final audible tail should shape a sound.</summary>
+    public enum AudioSoundProfile
+    {
+        Automatic, Generic, Footstep, Weapon, Impact, Interaction, Machinery,
+        Environment, Music, Dialogue
+    }
+
     [Serializable]
     public sealed class AudioManifestItem
     {
@@ -33,33 +40,59 @@ namespace DeadEarth.Audio
     }
 
     /// <summary>
-    /// Runtime playback for the AudioForge library. All paths are Resources-relative;
-    /// missing optional clips fall back to the existing DEAD-EARTH legacy library.
+    /// Persistent, character-agnostic audio runtime. World sounds are emitted from their
+    /// actual source positions, attenuated relative to the AudioListener, filtered by
+    /// shared acoustic geometry, and routed through semantic sound profiles.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class DeadEarthAudioDirector : MonoBehaviour
     {
         public static DeadEarthAudioDirector Instance { get; private set; }
 
+        private const float OpenCutoffHz = 20000f;
+        private const float MinimumAudibleGain = 0.0012f;
+        private const float FinalDistanceTailStart = 0.94f;
+
         [SerializeField] private string manifestPath = "Audio/DEAD-EARTH_AUDIO/audio_manifest";
         [SerializeField] private LayerMask occlusionMask = Physics.DefaultRaycastLayers;
-        [SerializeField, Range(100f, 12000f)] private float occludedCutoffHz = 850f;
-        [SerializeField, Range(4000f, 22000f)] private float openCutoffHz = 20000f;
-        [SerializeField, Min(0.05f)] private float occlusionInterval = 0.12f;
+        [SerializeField, Min(0.05f)] private float acousticRefreshInterval = 0.14f;
+        [SerializeField, Range(0.01f, 0.3f)] private float acousticSmoothing = 0.22f;
+
+        private struct SpatialVoiceState
+        {
+            public AudioSource Source;
+            public AudioLowPassFilter Filter;
+            public float BaseVolume;
+            public float MinDistance;
+            public float MaxDistance;
+            public float NextAcousticCheck;
+            public float OcclusionGain;
+            public float OcclusionCutoffHz;
+            public AudioBusId Bus;
+            public AudioSoundProfile Profile;
+            public Transform SourceRoot;
+        }
+
+        private static readonly AnimationCurve FlatRolloff =
+            AnimationCurve.Linear(0f, 1f, 1f, 1f);
 
         private readonly float[] busGains = new float[17];
-        private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>(StringComparer.Ordinal);
-        private readonly Dictionary<string, AudioManifestItem> entries = new Dictionary<string, AudioManifestItem>(StringComparer.Ordinal);
-        private readonly Dictionary<AudioSource, float> nextOcclusionCheck = new Dictionary<AudioSource, float>();
+        private readonly Dictionary<string, AudioClip> clips =
+            new Dictionary<string, AudioClip>(StringComparer.Ordinal);
+        private readonly Dictionary<string, AudioManifestItem> entries =
+            new Dictionary<string, AudioManifestItem>(StringComparer.Ordinal);
+
         private AudioSource radio2D, dialogue2D;
         private AudioSource[] worldPool, footstepPool;
+        private SpatialVoiceState[] worldStates, footstepStates;
         private float[] worldAge, footAge;
         private int worldCursor, footCursor;
+        private AudioListener listener;
+
         private AudioSource activeMusic, secondaryMusic;
         private AudioSource activeAmbience, secondaryAmbience;
         private AudioBusId activeAmbienceBus = AudioBusId.WEATHER;
         private Coroutine musicFade, ambienceFade;
-        private float musicBusGain = 0.8f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Bootstrap()
@@ -77,22 +110,32 @@ namespace DeadEarth.Audio
 
         private void Awake()
         {
-            if (Instance && Instance != this) { Destroy(gameObject); return; }
+            if (Instance && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             Instance = this;
             DontDestroyOnLoad(gameObject);
-            for (int i = 0; i < busGains.Length; i++) busGains[i] = 1f;
+            for (int i = 0; i < busGains.Length; i++)
+                busGains[i] = 1f;
 
             Transform root = new GameObject("AudioSources").transform;
             root.SetParent(transform, false);
+
             radio2D = CreateSource("Radio_2D", root, false);
             AddRadioFilters(radio2D);
             dialogue2D = CreateSource("Dialogue_UI_2D", root, false);
 
             worldPool = CreatePool("World3D", 32, root, out worldAge);
-            footstepPool = CreatePool("Footsteps3D", 12, root, out footAge);
-            foreach (var source in footstepPool) source.minDistance = 0.3f;
+            footstepPool = CreatePool("Footsteps3D", 16, root, out footAge);
+            worldStates = CreateStates(worldPool);
+            footstepStates = CreateStates(footstepPool);
+
             LoadManifest();
             SyncSettings();
+            RefreshListener();
         }
 
         private void OnEnable()
@@ -120,6 +163,7 @@ namespace DeadEarth.Audio
             SetBusVolume(AudioBusId.DIALOGUE, cfg.dialogueVolume);
             SetBusVolume(AudioBusId.RADIO, cfg.dialogueVolume);
             SetBusVolume(AudioBusId.PLAYER_BODY, cfg.sfxVolume * 0.42f);
+            SetBusVolume(AudioBusId.PLAYER_FOLEY, cfg.sfxVolume);
             SetBusVolume(AudioBusId.FOOTSTEPS, cfg.sfxVolume);
             SetBusVolume(AudioBusId.WEAPONS, cfg.sfxVolume);
             SetBusVolume(AudioBusId.IMPACTS, cfg.sfxVolume);
@@ -128,11 +172,10 @@ namespace DeadEarth.Audio
             SetBusVolume(AudioBusId.WATER, cfg.ambienceVolume);
             SetBusVolume(AudioBusId.WEATHER, cfg.ambienceVolume);
             SetBusVolume(AudioBusId.NATURE, cfg.ambienceVolume);
-            SetBusVolume(AudioBusId.ENEMY, cfg.dialogueVolume);
+            SetBusVolume(AudioBusId.ENEMY, cfg.sfxVolume);
             SetBusVolume(AudioBusId.ECHO_TRACE, cfg.sfxVolume);
             SetBusVolume(AudioBusId.UI, cfg.sfxVolume);
-            musicBusGain = Mathf.Clamp01(cfg.musicVolume * 0.75f);
-            SetBusVolume(AudioBusId.MUSIC, musicBusGain);
+            SetBusVolume(AudioBusId.MUSIC, cfg.musicVolume);
             AudioListener.volume = Mathf.Clamp01(cfg.masterVolume);
         }
 
@@ -146,13 +189,20 @@ namespace DeadEarth.Audio
             src.spatialBlend = spatial ? 1f : 0f;
             src.reverbZoneMix = spatial ? 1f : 0f;
             src.dopplerLevel = 0f;
+            src.spread = 0f;
+            src.panStereo = 0f;
+
             if (spatial)
             {
-                src.rolloffMode = AudioRolloffMode.Logarithmic;
+                src.rolloffMode = AudioRolloffMode.Custom;
+                src.SetCustomCurve(AudioSourceCurveType.CustomRolloff, FlatRolloff);
+                // Unity's spatializer plugin (when enabled by the project) adds HRTF cues.
+                // Built-in 3D panning remains active when no spatializer plugin is installed.
+                src.spatialize = !string.IsNullOrEmpty(AudioSettings.GetSpatializerPluginName());
                 src.minDistance = 1f;
-                src.maxDistance = 35f;
+                src.maxDistance = 40f;
                 var lowPass = go.AddComponent<AudioLowPassFilter>();
-                lowPass.cutoffFrequency = 22000f;
+                lowPass.cutoffFrequency = OpenCutoffHz;
             }
             return src;
         }
@@ -161,8 +211,22 @@ namespace DeadEarth.Audio
         {
             var pool = new AudioSource[count];
             ages = new float[count];
-            for (int i = 0; i < count; i++) pool[i] = CreateSource(prefix + "_" + i, parent, true);
+            for (int i = 0; i < count; i++)
+                pool[i] = CreateSource(prefix + "_" + i, parent, true);
             return pool;
+        }
+
+        private static SpatialVoiceState[] CreateStates(AudioSource[] sources)
+        {
+            var states = new SpatialVoiceState[sources.Length];
+            for (int i = 0; i < sources.Length; i++)
+            {
+                states[i].Source = sources[i];
+                states[i].Filter = sources[i] ? sources[i].GetComponent<AudioLowPassFilter>() : null;
+                states[i].OcclusionGain = 1f;
+                states[i].OcclusionCutoffHz = OpenCutoffHz;
+            }
+            return states;
         }
 
         private static void AddRadioFilters(AudioSource source)
@@ -177,12 +241,22 @@ namespace DeadEarth.Audio
         {
             entries.Clear();
             TextAsset json = Resources.Load<TextAsset>(manifestPath);
-            if (!json) { Debug.LogWarning("DEAD-EARTH AudioForge manifest is missing: " + manifestPath, this); return; }
+            if (!json)
+            {
+                Debug.LogWarning("DEAD-EARTH AudioForge manifest is missing: " + manifestPath, this);
+                return;
+            }
+
             AudioManifestBook book = JsonUtility.FromJson<AudioManifestBook>(json.text);
             if (book == null || book.entries == null) return;
+
             foreach (var entry in book.entries)
-                if (entry != null && !string.IsNullOrEmpty(entry.id) && !string.IsNullOrEmpty(entry.resourcesPath))
-                    entries[entry.id] = entry;
+            {
+                if (entry == null || string.IsNullOrEmpty(entry.id) ||
+                    string.IsNullOrEmpty(entry.resourcesPath))
+                    continue;
+                entries[entry.id] = entry;
+            }
         }
 
         public void SetBusVolume(AudioBusId bus, float value)
@@ -190,13 +264,16 @@ namespace DeadEarth.Audio
             int index = (int)bus;
             if (index < 0 || index >= busGains.Length) return;
             busGains[index] = Mathf.Clamp01(value);
+
             if (bus == AudioBusId.MUSIC && activeMusic && musicFade == null)
                 activeMusic.volume = busGains[index];
             if (bus == activeAmbienceBus && activeAmbience && ambienceFade == null)
                 activeAmbience.volume = busGains[index];
         }
 
-        private float Gain(AudioBusId bus) => busGains[Mathf.Clamp((int)bus, 0, busGains.Length - 1)];
+        private float Gain(AudioBusId bus) =>
+            busGains[Mathf.Clamp((int)bus, 0, busGains.Length - 1)];
+
         public float GetBusVolume(AudioBusId bus) => Gain(bus);
 
         public AudioClip LoadClip(string folder, string fileBaseName)
@@ -217,62 +294,255 @@ namespace DeadEarth.Audio
             return clip;
         }
 
-        private AudioSource Borrow(AudioSource[] pool, float[] ages, ref int cursor, Vector3 position)
+        private static AudioSoundProfile ResolveProfile(AudioBusId bus, AudioSoundProfile requested)
+        {
+            if (requested != AudioSoundProfile.Automatic) return requested;
+            switch (bus)
+            {
+                case AudioBusId.DIALOGUE:
+                case AudioBusId.RADIO:
+                    return AudioSoundProfile.Dialogue;
+                case AudioBusId.FOOTSTEPS:
+                case AudioBusId.PLAYER_FOLEY:
+                    return AudioSoundProfile.Footstep;
+                case AudioBusId.WEAPONS:
+                    return AudioSoundProfile.Weapon;
+                case AudioBusId.IMPACTS:
+                    return AudioSoundProfile.Impact;
+                case AudioBusId.INTERACTION:
+                case AudioBusId.ECHO_TRACE:
+                    return AudioSoundProfile.Interaction;
+                case AudioBusId.MACHINERY:
+                    return AudioSoundProfile.Machinery;
+                case AudioBusId.WEATHER:
+                case AudioBusId.WATER:
+                case AudioBusId.NATURE:
+                    return AudioSoundProfile.Environment;
+                case AudioBusId.MUSIC:
+                    return AudioSoundProfile.Music;
+                default:
+                    return AudioSoundProfile.Generic;
+            }
+        }
+
+        private static void ProfileSettings(
+            AudioSoundProfile profile,
+            out float distanceExponent,
+            out float filterStart,
+            out float filterExponent,
+            out float farCutoffHz,
+            out float tailSeconds)
+        {
+            switch (profile)
+            {
+                case AudioSoundProfile.Weapon:
+                    distanceExponent = 2.15f;
+                    filterStart = 0.10f;
+                    filterExponent = 1.8f;
+                    farCutoffHz = 1150f;
+                    tailSeconds = 0.12f;
+                    break;
+                case AudioSoundProfile.Impact:
+                    distanceExponent = 1.9f;
+                    filterStart = 0.16f;
+                    filterExponent = 1.75f;
+                    farCutoffHz = 950f;
+                    tailSeconds = 0.10f;
+                    break;
+                case AudioSoundProfile.Footstep:
+                    distanceExponent = 1.55f;
+                    filterStart = 0.30f;
+                    filterExponent = 1.35f;
+                    farCutoffHz = 1650f;
+                    tailSeconds = 0.065f;
+                    break;
+                case AudioSoundProfile.Interaction:
+                    distanceExponent = 1.3f;
+                    filterStart = 0.26f;
+                    filterExponent = 1.25f;
+                    farCutoffHz = 1450f;
+                    tailSeconds = 0.10f;
+                    break;
+                case AudioSoundProfile.Machinery:
+                    distanceExponent = 1.08f;
+                    filterStart = 0.44f;
+                    filterExponent = 1.15f;
+                    farCutoffHz = 720f;
+                    tailSeconds = 0.22f;
+                    break;
+                case AudioSoundProfile.Environment:
+                    distanceExponent = 0.98f;
+                    filterStart = 0.52f;
+                    filterExponent = 1.0f;
+                    farCutoffHz = 900f;
+                    tailSeconds = 0.26f;
+                    break;
+                case AudioSoundProfile.Music:
+                    distanceExponent = 0.82f;
+                    filterStart = 0.70f;
+                    filterExponent = 0.9f;
+                    farCutoffHz = 3600f;
+                    tailSeconds = 0.75f;
+                    break;
+                default:
+                    distanceExponent = 1.3f;
+                    filterStart = 0.34f;
+                    filterExponent = 1.2f;
+                    farCutoffHz = 1250f;
+                    tailSeconds = 0.14f;
+                    break;
+            }
+        }
+
+        private static float DistanceGain(float normalizedDistance, float exponent)
+        {
+            float t = Mathf.Clamp01(normalizedDistance);
+            float core = Mathf.Clamp01(t / FinalDistanceTailStart);
+            float gain = Mathf.Lerp(1f, MinimumAudibleGain, Mathf.Pow(core, exponent));
+            if (t <= FinalDistanceTailStart) return gain;
+
+            float finalTail = Mathf.InverseLerp(FinalDistanceTailStart, 1f, t);
+            return MinimumAudibleGain * (1f - Mathf.SmoothStep(0f, 1f, finalTail));
+        }
+
+        private static float DistanceCutoff(
+            float normalizedDistance,
+            float filterStart,
+            float exponent,
+            float farCutoffHz)
+        {
+            float t = Mathf.InverseLerp(filterStart, 0.985f, Mathf.Clamp01(normalizedDistance));
+            float shaped = Mathf.Pow(Mathf.SmoothStep(0f, 1f, t), exponent);
+            return Mathf.Lerp(OpenCutoffHz, farCutoffHz, shaped);
+        }
+
+        private static float ClipTailGain(AudioSource source, AudioSoundProfile profile, float tailSeconds,
+            out float tailCutoffHz)
+        {
+            tailCutoffHz = OpenCutoffHz;
+            if (!source || !source.clip || source.loop || tailSeconds <= 0f)
+                return 1f;
+
+            float pitch = Mathf.Max(0.1f, Mathf.Abs(source.pitch));
+            float remaining = (source.clip.length - source.time) / pitch;
+            if (remaining >= tailSeconds) return 1f;
+
+            float t = 1f - Mathf.Clamp01(remaining / tailSeconds);
+            float eased = Mathf.SmoothStep(0f, 1f, t);
+            // A tiny last trace remains throughout the designed tail; the voice then
+            // reaches a true zero only at its natural end, without a hard audible edge.
+            tailCutoffHz = Mathf.Lerp(OpenCutoffHz, profile == AudioSoundProfile.Weapon ? 520f : 680f, eased);
+            return Mathf.Lerp(1f, 0.001f, eased);
+        }
+
+        private int BorrowIndex(AudioSource[] pool, float[] ages, ref int cursor, Vector3 position)
         {
             int chosen = -1;
             for (int i = 0; i < pool.Length; i++)
             {
                 int index = (cursor + i) % pool.Length;
-                if (!pool[index].isPlaying) { chosen = index; break; }
+                if (!pool[index].isPlaying)
+                {
+                    chosen = index;
+                    break;
+                }
             }
+
             if (chosen < 0)
             {
                 chosen = 0;
-                for (int i = 1; i < ages.Length; i++) if (ages[i] < ages[chosen]) chosen = i;
+                for (int i = 1; i < ages.Length; i++)
+                    if (ages[i] < ages[chosen]) chosen = i;
             }
+
             cursor = (chosen + 1) % pool.Length;
             ages[chosen] = Time.unscaledTime;
             AudioSource source = pool[chosen];
             source.Stop();
             source.transform.position = position;
             source.loop = false;
+            return chosen;
+        }
+
+        private static void ConfigureSpatialSource(
+            AudioSource source,
+            float minDistance,
+            float maxDistance,
+            AudioSoundProfile profile)
+        {
+            source.spatialBlend = 1f;
+            source.panStereo = 0f;
+            source.spread = profile == AudioSoundProfile.Environment || profile == AudioSoundProfile.Music ? 45f : 0f;
+            source.minDistance = Mathf.Max(0.2f, minDistance);
+            source.maxDistance = Mathf.Max(source.minDistance + 0.5f, maxDistance);
+            if (profile == AudioSoundProfile.Dialogue)
+            {
+                // Dialogue remains naturally positional but is deliberately exempt from
+                // the non-dialogue spectral distance fade and occlusion DSP.
+                source.rolloffMode = AudioRolloffMode.Logarithmic;
+            }
+            else
+            {
+                source.rolloffMode = AudioRolloffMode.Custom;
+                source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, FlatRolloff);
+            }
+        }
+
+        private AudioSource PlayOnWorldPool(
+            AudioClip clip,
+            Vector3 position,
+            AudioBusId bus,
+            float volume,
+            float minDistance,
+            float maxDistance,
+            AudioSoundProfile profile,
+            Transform sourceRoot,
+            float pitch,
+            bool loop)
+        {
+            if (!clip || worldPool == null || worldPool.Length == 0) return null;
+            int index = BorrowIndex(worldPool, worldAge, ref worldCursor, position);
+            AudioSource source = worldPool[index];
+            SpatialVoiceState state = worldStates[index];
+
+            ConfigureSpatialSource(source, minDistance, maxDistance, profile);
+            source.clip = clip;
+            source.loop = loop;
+            source.pitch = Mathf.Clamp(pitch, 0.1f, 3f);
+            source.volume = Mathf.Clamp01(volume) * Gain(bus);
+            source.Play();
+
+            state.Source = source;
+            state.Filter = source.GetComponent<AudioLowPassFilter>();
+            state.BaseVolume = Mathf.Clamp01(volume);
+            state.MinDistance = Mathf.Max(0.2f, minDistance);
+            state.MaxDistance = Mathf.Max(state.MinDistance + 0.5f, maxDistance);
+            state.NextAcousticCheck = 0f;
+            state.OcclusionGain = 1f;
+            state.OcclusionCutoffHz = OpenCutoffHz;
+            state.Bus = bus;
+            state.Profile = profile;
+            state.SourceRoot = sourceRoot;
+            worldStates[index] = state;
             return source;
         }
 
-        private void ApplyOcclusion(AudioSource source, Vector3 position)
+        public AudioSource PlayClip3D(
+            AudioClip clip,
+            Vector3 position,
+            AudioBusId bus,
+            float volume = 1f,
+            float minDistance = 1f,
+            float maxDistance = 40f,
+            AudioSoundProfile profile = AudioSoundProfile.Automatic,
+            Transform sourceRoot = null,
+            float pitch = 1f,
+            bool loop = false)
         {
-            Camera camera = Camera.main;
-            AudioLowPassFilter filter = source ? source.GetComponent<AudioLowPassFilter>() : null;
-            if (!filter) return;
-            if (!camera) { filter.cutoffFrequency = openCutoffHz; return; }
-            Vector3 delta = position - camera.transform.position;
-            float distance = delta.magnitude;
-            bool blocked = distance > 1f && Physics.Raycast(camera.transform.position, delta.normalized,
-                Mathf.Max(0f, distance - 0.35f), occlusionMask, QueryTriggerInteraction.Ignore);
-            float target = blocked ? occludedCutoffHz :
-                distance < 5f ? openCutoffHz :
-                distance < 15f ? 16000f :
-                distance < 30f ? 8000f : Mathf.Clamp(9000f * (20f / distance), 700f, 12000f);
-            filter.cutoffFrequency = Mathf.Lerp(filter.cutoffFrequency, target, 0.7f);
-            nextOcclusionCheck[source] = Time.unscaledTime + occlusionInterval;
-        }
-
-        private void Update()
-        {
-            RefreshOcclusion(worldPool);
-            RefreshOcclusion(footstepPool);
-        }
-
-        private void RefreshOcclusion(AudioSource[] pool)
-        {
-            if (pool == null) return;
-            for (int i = 0; i < pool.Length; i++)
-            {
-                AudioSource source = pool[i];
-                if (!source || !source.isPlaying) continue;
-                if (nextOcclusionCheck.TryGetValue(source, out float next) && Time.unscaledTime < next) continue;
-                ApplyOcclusion(source, source.transform.position);
-            }
+            profile = ResolveProfile(bus, profile);
+            return PlayOnWorldPool(
+                clip, position, bus, volume, minDistance, maxDistance,
+                profile, sourceRoot, pitch, loop);
         }
 
         public bool PlayManifest2D(string id, AudioBusId bus = AudioBusId.UI, float volume = 1f)
@@ -283,20 +553,119 @@ namespace DeadEarth.Audio
             return true;
         }
 
-        public bool PlayManifest3D(string id, Vector3 position, AudioBusId bus, float volume = 1f,
-            float minDistance = 1f, float maxDistance = 35f)
+        public bool PlayManifest3D(
+            string id,
+            Vector3 position,
+            AudioBusId bus,
+            float volume = 1f,
+            float minDistance = 1f,
+            float maxDistance = 35f,
+            Transform sourceRoot = null,
+            AudioSoundProfile profile = AudioSoundProfile.Automatic)
         {
             AudioClip clip = LoadById(id);
             if (!clip) return false;
-            AudioSource source = Borrow(worldPool, worldAge, ref worldCursor, position);
-            source.minDistance = Mathf.Max(0.2f, minDistance);
-            source.maxDistance = Mathf.Max(source.minDistance + 1f, maxDistance);
-            source.volume = Gain(bus) * Mathf.Clamp01(volume);
-            source.pitch = UnityEngine.Random.Range(0.97f, 1.03f);
-            source.clip = clip;
-            ApplyOcclusion(source, position);
-            source.Play();
-            return true;
+
+            if (entries.TryGetValue(id, out AudioManifestItem item) &&
+                Mathf.Approximately(minDistance, 1f) && Mathf.Approximately(maxDistance, 35f))
+            {
+                if (item.minDistance > 0f) minDistance = item.minDistance;
+                if (item.maxDistance > minDistance) maxDistance = item.maxDistance;
+            }
+
+            profile = ResolveProfile(bus, profile);
+            return PlayClip3D(
+                clip, position, bus, volume, minDistance, maxDistance,
+                profile, sourceRoot) != null;
+        }
+
+        private void RefreshListener()
+        {
+            if (!listener || !listener.isActiveAndEnabled)
+                listener = FindObjectOfType<AudioListener>();
+        }
+
+        private void Update()
+        {
+            RefreshListener();
+            RefreshPool(worldStates);
+            RefreshPool(footstepStates);
+        }
+
+        private void RefreshPool(SpatialVoiceState[] states)
+        {
+            if (states == null || states.Length == 0) return;
+            for (int i = 0; i < states.Length; i++)
+            {
+                SpatialVoiceState state = states[i];
+                AudioSource source = state.Source;
+                if (!source || !source.isPlaying) continue;
+
+                AudioSoundProfile profile = state.Profile;
+                if (profile == AudioSoundProfile.Dialogue)
+                {
+                    source.volume = state.BaseVolume * Gain(state.Bus);
+                    if (state.Filter) state.Filter.cutoffFrequency = OpenCutoffHz;
+                    continue;
+                }
+
+                RefreshSpatialState(ref state);
+                states[i] = state;
+            }
+        }
+
+        private void RefreshSpatialState(ref SpatialVoiceState state)
+        {
+            AudioSource source = state.Source;
+            if (!source || !source.isPlaying) return;
+
+            if (!listener)
+            {
+                source.volume = state.BaseVolume * Gain(state.Bus);
+                if (state.Filter) state.Filter.cutoffFrequency = OpenCutoffHz;
+                return;
+            }
+
+            float distance = Vector3.Distance(listener.transform.position, source.transform.position);
+            float maxDistance = Mathf.Max(state.MinDistance + 0.5f, state.MaxDistance);
+            if (distance > maxDistance)
+            {
+                if (!source.loop) source.Stop();
+                else source.volume = 0f;
+                return;
+            }
+
+            float normalized = Mathf.InverseLerp(state.MinDistance, maxDistance, distance);
+            ProfileSettings(state.Profile, out float exponent, out float filterStart,
+                out float filterExponent, out float farCutoffHz, out float tailSeconds);
+
+            if (Time.unscaledTime >= state.NextAcousticCheck)
+            {
+                AudioAcousticSample sample = AudioAcousticPropagation.Evaluate(
+                    listener.transform.position,
+                    source.transform.position,
+                    listener.transform,
+                    state.SourceRoot,
+                    occlusionMask);
+
+                state.OcclusionGain = Mathf.Lerp(state.OcclusionGain, sample.Transmission, acousticSmoothing);
+                state.OcclusionCutoffHz = Mathf.Lerp(
+                    state.OcclusionCutoffHz <= 0f ? OpenCutoffHz : state.OcclusionCutoffHz,
+                    sample.LowPassHz,
+                    acousticSmoothing);
+                state.NextAcousticCheck = Time.unscaledTime + acousticRefreshInterval;
+            }
+
+            float distanceGain = DistanceGain(normalized, exponent);
+            float tailGain = ClipTailGain(source, state.Profile, tailSeconds, out float tailCutoff);
+            float outputGain = state.BaseVolume * Gain(state.Bus) *
+                distanceGain * Mathf.Clamp01(state.OcclusionGain) * tailGain;
+
+            float frequencyCutoff = DistanceCutoff(normalized, filterStart, filterExponent, farCutoffHz);
+            frequencyCutoff = Mathf.Min(frequencyCutoff, state.OcclusionCutoffHz, tailCutoff);
+            source.volume = Mathf.Clamp01(outputGain);
+            if (state.Filter)
+                state.Filter.cutoffFrequency = Mathf.Clamp(frequencyCutoff, 250f, OpenCutoffHz);
         }
 
         public void PlayVoice(string commsId, Vector3 mouthPosition, bool radio)
@@ -304,32 +673,38 @@ namespace DeadEarth.Audio
             AudioClip clip = LoadById(commsId);
             if (!clip) clip = Resources.Load<AudioClip>("Audio/Voice/" + commsId);
             if (!clip) return;
+
             if (radio)
             {
                 radio2D.Stop();
                 radio2D.clip = clip;
+                radio2D.loop = false;
                 radio2D.volume = Gain(AudioBusId.RADIO);
                 radio2D.Play();
             }
             else
             {
-                AudioSource source = Borrow(worldPool, worldAge, ref worldCursor, mouthPosition);
-                source.clip = clip;
-                source.volume = Gain(AudioBusId.DIALOGUE);
-                source.minDistance = 1f;
-                source.maxDistance = 40f;
-                ApplyOcclusion(source, mouthPosition);
-                source.Play();
+                PlayClip3D(
+                    clip, mouthPosition, AudioBusId.DIALOGUE, 1f, 1f, 40f,
+                    AudioSoundProfile.Dialogue);
             }
         }
 
         public void PlayEnemyCallout3D(EnemyCallout callout)
         {
-            // Callout subtitles remain authoritative. Do not substitute an unrelated grunt
-            // when no actor-specific, recorded callout exists.
-            string id = "enemy_profile_" + callout.ProfileId + "_" + callout.Kind.ToString().ToLowerInvariant();
-            PlayManifest3D(id, callout.Position + Vector3.up * 1.55f, AudioBusId.ENEMY, 1f, 4f,
-                Mathf.Clamp(callout.AudibleRange, 5f, 40f));
+            // Voice/callout dialogue remains spatial, but bypasses the non-dialogue
+            // spectral rolloff and near-silence tail by explicit profile policy.
+            string id = "enemy_profile_" + callout.ProfileId + "_" +
+                callout.Kind.ToString().ToLowerInvariant();
+            PlayManifest3D(
+                id,
+                callout.Position + Vector3.up * 1.55f,
+                AudioBusId.DIALOGUE,
+                1f,
+                4f,
+                Mathf.Clamp(callout.AudibleRange, 5f, 40f),
+                null,
+                AudioSoundProfile.Dialogue);
         }
 
         public enum FootMotionState
@@ -350,38 +725,75 @@ namespace DeadEarth.Audio
             }
         }
 
-        public void PlayFootstep(Vector3 position, string surfaceId, FootMotionState motion, bool isPlayer, Transform actor)
+        public void PlayFootstep(
+            Vector3 position,
+            string surfaceId,
+            FootMotionState motion,
+            bool isPlayer,
+            Transform actor)
         {
             string surface = NormalizeSurface(surfaceId);
             string movement = motion switch
             {
                 FootMotionState.CrouchWalk or FootMotionState.CrouchRun => "crouch_walk",
-                FootMotionState.Run or FootMotionState.Climb or FootMotionState.JumpTakeoff or FootMotionState.Landing => "run",
-                FootMotionState.Sprint or FootMotionState.HardLanding or FootMotionState.Fall or FootMotionState.DropDown or FootMotionState.Slip => "sprint",
+                FootMotionState.Run or FootMotionState.Climb or
+                    FootMotionState.JumpTakeoff or FootMotionState.Landing => "run",
+                FootMotionState.Sprint or FootMotionState.HardLanding or
+                    FootMotionState.Fall or FootMotionState.DropDown or FootMotionState.Slip => "sprint",
                 _ => "walk"
             };
 
             AudioClip clip = LoadById("foley_" + surface + "_" + movement);
-            if (!clip && movement != "run") clip = LoadById("foley_" + surface + "_run");
-            if (!clip) clip = LoadById("foley_" + surface + "_walk");
-            if (!clip) clip = Resources.Load<AudioClip>("Audio/SFX/" + (surface == "leaves_dry" ? "Leaves" : surface == "stone" ? "Stone" : "Sand"));
+            if (!clip && movement != "run")
+                clip = LoadById("foley_" + surface + "_run");
+            if (!clip)
+                clip = LoadById("foley_" + surface + "_walk");
+            if (!clip)
+            {
+                string legacySurface = surface == "leaves_dry" ? "Leaves" :
+                    surface == "stone" || surface == "concrete" ? "Stone" : "Sand";
+                clip = Resources.Load<AudioClip>("Audio/SFX/" + legacySurface);
+            }
             if (!clip) return;
 
-            AudioSource source = Borrow(footstepPool, footAge, ref footCursor, position);
-            source.minDistance = 0.3f;
-            source.maxDistance = isPlayer ? 15f : 38f;
-            float gain = movement == "crouch_walk" ? 0.34f : movement == "sprint" ? 1.05f : movement == "run" ? 0.82f : 0.64f;
-            source.volume = Gain(AudioBusId.FOOTSTEPS) * gain * UnityEngine.Random.Range(0.9f, 1f);
-            source.pitch = UnityEngine.Random.Range(0.94f, 1.06f);
+            float gain = movement == "crouch_walk" ? 0.34f :
+                movement == "sprint" ? 1.05f :
+                movement == "run" ? 0.82f : 0.64f;
+            gain *= UnityEngine.Random.Range(0.9f, 1f);
+
+            int index = BorrowIndex(footstepPool, footAge, ref footCursor, position);
+            AudioSource source = footstepPool[index];
+            ConfigureSpatialSource(
+                source,
+                0.3f,
+                isPlayer ? 18f : 42f,
+                AudioSoundProfile.Footstep);
             source.clip = clip;
-            ApplyOcclusion(source, position);
+            source.loop = false;
+            source.volume = Gain(AudioBusId.FOOTSTEPS) * gain;
+            source.pitch = UnityEngine.Random.Range(0.94f, 1.06f);
             source.Play();
+
+            SpatialVoiceState state = footstepStates[index];
+            state.Source = source;
+            state.Filter = source.GetComponent<AudioLowPassFilter>();
+            state.BaseVolume = gain;
+            state.MinDistance = 0.3f;
+            state.MaxDistance = isPlayer ? 18f : 42f;
+            state.NextAcousticCheck = 0f;
+            state.OcclusionGain = 1f;
+            state.OcclusionCutoffHz = OpenCutoffHz;
+            state.Bus = AudioBusId.FOOTSTEPS;
+            state.Profile = AudioSoundProfile.Footstep;
+            state.SourceRoot = actor;
+            footstepStates[index] = state;
         }
 
         public void CrossFadeMusic(AudioSource primary, string clipName, float seconds = 2.5f)
         {
             if (!primary || string.IsNullOrWhiteSpace(clipName)) return;
             if (!activeMusic) activeMusic = primary;
+
             if (!secondaryMusic)
             {
                 secondaryMusic = primary.gameObject.AddComponent<AudioSource>();
@@ -390,7 +802,8 @@ namespace DeadEarth.Audio
                 secondaryMusic.loop = true;
             }
 
-            string token = clipName.Trim().ToLowerInvariant().Replace(" ", "_").Replace("-", "_");
+            string token = clipName.Trim().ToLowerInvariant()
+                .Replace(" ", "_").Replace("-", "_");
             if (!token.StartsWith("mus_")) token = "mus_" + token;
             AudioClip next = LoadById(token);
             if (!next) next = Resources.Load<AudioClip>("Audio/Music/" + clipName);
@@ -399,42 +812,60 @@ namespace DeadEarth.Audio
 
             AudioSource incoming = activeMusic == primary ? secondaryMusic : primary;
             if (musicFade != null) StopCoroutine(musicFade);
-            musicFade = StartCoroutine(FadeMusic(activeMusic, incoming, next, Mathf.Max(0.1f, seconds)));
+            musicFade = StartCoroutine(
+                FadeMusic(activeMusic, incoming, next, Mathf.Max(0.1f, seconds)));
         }
 
-        private IEnumerator FadeMusic(AudioSource outgoing, AudioSource incoming, AudioClip next, float seconds)
+        private IEnumerator FadeMusic(
+            AudioSource outgoing,
+            AudioSource incoming,
+            AudioClip next,
+            float seconds)
         {
             incoming.Stop();
             incoming.clip = next;
             incoming.loop = true;
             incoming.volume = 0f;
             incoming.Play();
+
             float startOut = outgoing ? outgoing.volume : 0f;
             float t = 0f;
             while (t < seconds)
             {
                 t += Time.unscaledDeltaTime;
                 float k = Mathf.Clamp01(t / seconds);
-                if (outgoing) outgoing.volume = startOut * (1f - k);
-                incoming.volume = Gain(AudioBusId.MUSIC) * k;
+                float eased = Mathf.SmoothStep(0f, 1f, k);
+                if (outgoing)
+                    outgoing.volume = startOut * Mathf.Lerp(1f, MinimumAudibleGain, eased);
+                incoming.volume = Gain(AudioBusId.MUSIC) * eased;
                 yield return null;
             }
+
             if (outgoing) outgoing.Stop();
             incoming.volume = Gain(AudioBusId.MUSIC);
             activeMusic = incoming;
             musicFade = null;
         }
 
-        public bool CrossFadeLoop(AudioSource primary, string assetId, AudioBusId bus, float seconds = 2.5f)
+        public bool CrossFadeLoop(
+            AudioSource primary,
+            string assetId,
+            AudioBusId bus,
+            float seconds = 2.5f)
         {
             if (string.IsNullOrWhiteSpace(assetId)) return false;
             return CrossFadeLoopClip(primary, LoadById(assetId), bus, seconds);
         }
 
-        public bool CrossFadeLoopClip(AudioSource primary, AudioClip next, AudioBusId bus, float seconds = 2.5f)
+        public bool CrossFadeLoopClip(
+            AudioSource primary,
+            AudioClip next,
+            AudioBusId bus,
+            float seconds = 2.5f)
         {
             if (!primary || !next) return false;
             if (!activeAmbience) activeAmbience = primary;
+
             if (!secondaryAmbience)
             {
                 secondaryAmbience = primary.gameObject.AddComponent<AudioSource>();
@@ -442,31 +873,43 @@ namespace DeadEarth.Audio
                 secondaryAmbience.spatialBlend = 0f;
                 secondaryAmbience.loop = true;
             }
-            if (activeAmbience.clip == next && activeAmbience.isPlaying) return true;
+
+            if (activeAmbience.clip == next && activeAmbience.isPlaying)
+                return true;
+
             AudioSource incoming = activeAmbience == primary ? secondaryAmbience : primary;
             if (ambienceFade != null) StopCoroutine(ambienceFade);
-            ambienceFade = StartCoroutine(FadeLoop(activeAmbience, incoming, next, bus, Mathf.Max(0.1f, seconds)));
+            ambienceFade = StartCoroutine(
+                FadeLoop(activeAmbience, incoming, next, bus, Mathf.Max(0.1f, seconds)));
             return true;
         }
 
-        private IEnumerator FadeLoop(AudioSource outgoing, AudioSource incoming, AudioClip next,
-            AudioBusId bus, float seconds)
+        private IEnumerator FadeLoop(
+            AudioSource outgoing,
+            AudioSource incoming,
+            AudioClip next,
+            AudioBusId bus,
+            float seconds)
         {
             incoming.Stop();
             incoming.clip = next;
             incoming.loop = true;
             incoming.volume = 0f;
             incoming.Play();
+
             float startOut = outgoing ? outgoing.volume : 0f;
             float t = 0f;
             while (t < seconds)
             {
                 t += Time.unscaledDeltaTime;
                 float k = Mathf.Clamp01(t / seconds);
-                if (outgoing) outgoing.volume = startOut * (1f - k);
-                incoming.volume = Gain(bus) * k;
+                float eased = Mathf.SmoothStep(0f, 1f, k);
+                if (outgoing)
+                    outgoing.volume = startOut * Mathf.Lerp(1f, MinimumAudibleGain, eased);
+                incoming.volume = Gain(bus) * eased;
                 yield return null;
             }
+
             if (outgoing) outgoing.Stop();
             incoming.volume = Gain(bus);
             activeAmbience = incoming;
@@ -474,7 +917,11 @@ namespace DeadEarth.Audio
             ambienceFade = null;
         }
 
-        public bool PlayLegacySfx3D(string name, Vector3 position, float maxDistance = 48f)
+        public bool PlayLegacySfx3D(
+            string name,
+            Vector3 position,
+            float maxDistance = 48f,
+            Transform sourceRoot = null)
         {
             string id = name switch
             {
@@ -487,10 +934,29 @@ namespace DeadEarth.Audio
                 "Equip" => "int_wep_pick",
                 _ => string.Empty
             };
-            if (string.IsNullOrEmpty(id)) return false;
+
             AudioBusId bus = id.StartsWith("w_") ? AudioBusId.WEAPONS :
-                id.StartsWith("imp_") ? AudioBusId.IMPACTS : AudioBusId.INTERACTION;
-            return PlayManifest3D(id, position, bus, 1f, 2f, maxDistance);
+                id.StartsWith("imp_") ? AudioBusId.IMPACTS :
+                id.StartsWith("int_") ? AudioBusId.INTERACTION : AudioBusId.UI;
+            AudioSoundProfile profile = bus == AudioBusId.WEAPONS ? AudioSoundProfile.Weapon :
+                bus == AudioBusId.IMPACTS ? AudioSoundProfile.Impact :
+                AudioSoundProfile.Interaction;
+
+            if (!string.IsNullOrEmpty(id) &&
+                PlayManifest3D(id, position, bus, 1f, 2f, maxDistance, sourceRoot, profile))
+                return true;
+
+            AudioClip legacy = Resources.Load<AudioClip>("Audio/SFX/" + name);
+            if (!legacy) return false;
+            return PlayClip3D(
+                legacy,
+                position,
+                bus,
+                1f,
+                0.5f,
+                maxDistance,
+                profile,
+                sourceRoot) != null;
         }
 
         public void PlayLegacySfx(string name, AudioSource fallback)
@@ -515,10 +981,15 @@ namespace DeadEarth.Audio
                 "Hostile" => "ui_low_ammo",
                 _ => string.Empty
             };
-            if (!string.IsNullOrEmpty(id) && PlayManifest2D(id,
-                id.StartsWith("w_") ? AudioBusId.WEAPONS : id.StartsWith("imp_") ? AudioBusId.IMPACTS :
-                id.StartsWith("int_") ? AudioBusId.INTERACTION : id.StartsWith("et_") ? AudioBusId.ECHO_TRACE : AudioBusId.UI))
+
+            if (!string.IsNullOrEmpty(id) && PlayManifest2D(
+                id,
+                id.StartsWith("w_") ? AudioBusId.WEAPONS :
+                id.StartsWith("imp_") ? AudioBusId.IMPACTS :
+                id.StartsWith("int_") ? AudioBusId.INTERACTION :
+                id.StartsWith("et_") ? AudioBusId.ECHO_TRACE : AudioBusId.UI))
                 return;
+
             if (fallback)
             {
                 AudioClip legacy = Resources.Load<AudioClip>("Audio/SFX/" + name);
