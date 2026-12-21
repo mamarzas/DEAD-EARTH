@@ -150,6 +150,7 @@ def build_report(root: Path) -> dict[str, Any]:
         _required_text(line, ("mission", "speaker", "name", "en", "fa"), label, errors)
         _finite_number(line, "seconds", label, errors, positive=True)
 
+    all_objective_ids: set[str] = set()
     for index, mission in enumerate(missions):
         label = f"Landing.missions[{index}]"
         _required_text(mission, ("en", "fa", "premise", "location"), label, errors)
@@ -163,8 +164,13 @@ def build_report(root: Path) -> dict[str, Any]:
             isinstance(value, str) and value.strip() for value in objective_ids
         ):
             errors.append(f"{label}.ids must be an array of non-empty strings")
-        elif len(objective_ids) != len(set(objective_ids)):
-            errors.append(f"{label}.ids contains duplicate objective ids")
+        else:
+            if len(objective_ids) != len(set(objective_ids)):
+                errors.append(f"{label}.ids contains duplicate objective ids")
+            overlap = all_objective_ids.intersection(objective_ids)
+            if overlap:
+                errors.append(f"{label}.ids repeats objective ids from another mission: " + ", ".join(sorted(overlap)))
+            all_objective_ids.update(objective_ids)
 
     # The first three missions are the only Chapter 01 objectives currently
     # represented by the shipped Landing target table.
@@ -189,8 +195,9 @@ def build_report(root: Path) -> dict[str, Any]:
     for index, prop in enumerate(props):
         label = f"Landing.props[{index}]"
         _required_text(prop, ("kind",), label, errors)
-        for field in ("x", "y", "z", "a", "s", "r", "h"):
+        for field in ("x", "y", "z", "a", "r", "h"):
             _finite_number(prop, field, label, errors)
+        _finite_number(prop, "s", label, errors, positive=True)
 
     model_names = {
         str(item.get("model", "")).strip()
@@ -201,6 +208,11 @@ def build_report(root: Path) -> dict[str, Any]:
         str(item.get("kind", "")).strip()
         for item in props
         if str(item.get("kind", "")).strip()
+    )
+    model_names.update(
+        str(item.get("portraitResource", "")).strip()
+        for item in profiles
+        if str(item.get("portraitResource", "")).strip()
     )
     missing_models = sorted(
         name for name in model_names
