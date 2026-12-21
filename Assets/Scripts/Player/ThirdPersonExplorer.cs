@@ -1,5 +1,6 @@
 using UnityEngine;
 using DeadEarth.Input;
+using DeadEarth.Characters;
 
 [RequireComponent(typeof(CharacterController))]
 public sealed class ThirdPersonExplorer : MonoBehaviour
@@ -27,6 +28,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     [SerializeField] private Transform cameraTransform;
 
     private CharacterController controller;
+    private ActorEmbodiment embodiment;
     private float verticalSpeed;
     private float jumpBufferRemaining;
     private float coyoteTimeRemaining;
@@ -47,6 +49,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+        embodiment = GetComponent<ActorEmbodiment>();
         if (!cameraTransform && Camera.main) cameraTransform = Camera.main.transform;
     }
 
@@ -79,21 +82,31 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
             : Mathf.Lerp(minimumStickSpeed, 1f, Mathf.InverseLerp(0.1f, 1f, stickAmount));
         float stanceScale = crouch ? 0.48f : 1f;
         float sprintScale = sprinting && !crouch ? sprintMultiplier : 1f;
+        ActorPhysiologySnapshot bodyState = embodiment
+            ? embodiment.Physiology : default;
+        float legInjury = Mathf.Max(bodyState.LeftLegInjury, bodyState.RightLegInjury);
+        float mobilityScale = Mathf.Clamp(1f - bodyState.MuscleFatigue * 0.14f -
+            legInjury * 0.34f - bodyState.CarriedLoad * 0.18f, 0.52f, 1f);
         desiredVelocity = inputDirection.sqrMagnitude > 0.001f
-            ? inputDirection.normalized * moveSpeed * analogScale * stanceScale * sprintScale
+            ? inputDirection.normalized * moveSpeed * analogScale * stanceScale *
+                sprintScale * mobilityScale
             : Vector3.zero;
 
         bool grounded = controller.isGrounded;
         float rate = grounded
             ? desiredVelocity.sqrMagnitude > 0.001f ? acceleration : deceleration
             : desiredVelocity.sqrMagnitude > 0.001f ? airAcceleration : airDeceleration;
+        rate *= Mathf.Lerp(1f, 0.78f, bodyState.SurfaceWetness);
         planarVelocity = Vector3.MoveTowards(planarVelocity, desiredVelocity, rate * Time.deltaTime);
 
         if (aiming || inputDirection.sqrMagnitude > 0.001f)
         {
             Quaternion wanted = Quaternion.LookRotation(aiming ? forward : inputDirection, Vector3.up);
+            float effectiveTurnSpeed = turnSpeed *
+                Mathf.Lerp(1f, 0.84f, bodyState.SurfaceWetness) *
+                (1f - legInjury * 0.16f);
             transform.rotation = Quaternion.Slerp(transform.rotation, wanted,
-                1f - Mathf.Exp(-turnSpeed * Time.deltaTime));
+                1f - Mathf.Exp(-effectiveTurnSpeed * Time.deltaTime));
         }
 
         bool jumpPressed = mobile ? mobile.ConsumeJump() : ReadLegacyJump();

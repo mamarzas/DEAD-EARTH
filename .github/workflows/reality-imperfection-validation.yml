@@ -1,0 +1,35 @@
+name: Reality Imperfection source validation
+
+on:
+  pull_request:
+    paths:
+      - "Assets/Editor/RealityImperfectionBaker.cs"
+      - "Assets/Scripts/World/RealityImperfectionController.cs"
+      - "Assets/Shaders/RealityImperfectionLit.shader"
+      - "Documentation/REALITY_IMPERFECTION_LAYER.md"
+      - "Tools/RealityImperfection.Validation/**"
+      - ".github/workflows/reality-imperfection-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reality-imperfection-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-contracts:
+    name: Validate baked-mask and mobile-shader contracts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check whitespace errors
+        run: git diff --check
+      - name: Run source-contract checks
+        run: python Tools/RealityImperfection.Validation/validate_contract.py

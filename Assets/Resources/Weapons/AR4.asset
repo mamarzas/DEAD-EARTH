@@ -20,6 +20,7 @@ MonoBehaviour:
   noiseRadius: 34
   magazineSize: 30
   reloadSeconds: 1.7
+  weightKg: 3.2
   hipSpreadDegrees: 1.7
   aimSpreadDegrees: 0.35
   spreadBloomPerShot: 0.15
