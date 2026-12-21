@@ -1,0 +1,61 @@
+{
+  "revision": 1,
+  "origin": "Project-owner supplied campaign art recovered from the existing review branch; original source names retained for traceability.",
+  "rights": "External creation source and redistribution rights have not been independently verified. Confirm rights before public or commercial release.",
+  "assets": [
+    {
+      "id": "dead-earth-campaign-01",
+      "runtimeFile": "AjaxField.jpg",
+      "usage": "Chapter 01 hero key art",
+      "kind": "concept/key-art; not a 3D model"
+    },
+    {
+      "id": "dead-earth-campaign-02",
+      "runtimeFile": "CoastToForest.jpg",
+      "usage": "Chapter 02 coastal-to-forest environment concept",
+      "kind": "concept/key-art; not a 3D model"
+    },
+    {
+      "id": "dead-earth-campaign-03",
+      "runtimeFile": "Blacksite.jpg",
+      "usage": "Chapter 03 Black Site environment concept",
+      "kind": "concept/key-art; not a 3D model"
+    },
+    {
+      "id": "dead-earth-campaign-04",
+      "runtimeFile": "CypherRadio.jpg",
+      "usage": "Chapter 04 command and radio key art",
+      "kind": "concept/key-art; not a 3D model"
+    },
+    {
+      "id": "dead-earth-campaign-05",
+      "runtimeFile": "DispersalCore.jpg",
+      "usage": "Chapter 05 finale environment concept",
+      "kind": "concept/key-art; not a 3D model"
+    },
+    {
+      "id": "dead-earth-campaign-06",
+      "runtimeFile": "EldraskiLab.jpg",
+      "usage": "Scientist and laboratory visual reference",
+      "kind": "concept/key-art; not a 3D model"
+    },
+    {
+      "id": "dead-earth-campaign-07",
+      "runtimeFile": "ShadowRecon.jpg",
+      "usage": "Recon character visual reference",
+      "kind": "concept/key-art; not a 3D model"
+    },
+    {
+      "id": "dead-earth-campaign-08",
+      "runtimeFile": "EchoTraceDevice.jpg",
+      "usage": "Echo Trace device visual reference",
+      "kind": "concept/key-art; not a 3D model"
+    },
+    {
+      "id": "dead-earth-campaign-09",
+      "runtimeFile": "EnemyPatrol.jpg",
+      "usage": "Enemy archetype visual reference",
+      "kind": "concept/key-art; not a 3D model"
+    }
+  ]
+}
