@@ -431,6 +431,21 @@ namespace DeadEarth.Audio
             return Mathf.Lerp(OpenCutoffHz, farCutoffHz, shaped);
         }
 
+        private static float TailCutoffForProfile(AudioSoundProfile profile)
+        {
+            switch (profile)
+            {
+                case AudioSoundProfile.Weapon: return 520f;
+                case AudioSoundProfile.Impact: return 680f;
+                case AudioSoundProfile.Footstep: return 1400f;
+                case AudioSoundProfile.Interaction: return 1800f;
+                case AudioSoundProfile.Machinery: return 2400f;
+                case AudioSoundProfile.Environment: return 3200f;
+                case AudioSoundProfile.Music: return 5200f;
+                default: return 1050f;
+            }
+        }
+
         private static float ClipTailGain(AudioSource source, AudioSoundProfile profile, float tailSeconds,
             out float tailCutoffHz)
         {
@@ -446,7 +461,7 @@ namespace DeadEarth.Audio
             float eased = Mathf.SmoothStep(0f, 1f, t);
             // A tiny last trace remains throughout the designed tail; the voice then
             // reaches a true zero only at its natural end, without a hard audible edge.
-            tailCutoffHz = Mathf.Lerp(OpenCutoffHz, profile == AudioSoundProfile.Weapon ? 520f : 680f, eased);
+            tailCutoffHz = Mathf.Lerp(OpenCutoffHz, TailCutoffForProfile(profile), eased);
             return Mathf.Lerp(1f, 0.001f, eased);
         }
 
@@ -801,7 +816,7 @@ namespace DeadEarth.Audio
                     fadeOut = Mathf.Lerp(1f, Mathf.Clamp(state.MinimumEndGain, 0.0001f, 0.01f), eased);
                     cutoffHz = Mathf.Lerp(
                         OpenCutoffHz,
-                        state.Profile == AudioSoundProfile.Weapon ? 520f : 680f,
+                        TailCutoffForProfile(state.Profile),
                         eased);
                 }
             }
