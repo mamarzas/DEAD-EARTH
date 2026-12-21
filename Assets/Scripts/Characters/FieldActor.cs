@@ -79,11 +79,14 @@ namespace DeadEarth.Characters
             environmentProbe = GetComponent<ActorEnvironmentProbe>();
             if (!environmentProbe) environmentProbe = gameObject.AddComponent<ActorEnvironmentProbe>();
             environmentProbe.Bind(embodiment);
-            Health.Damaged+=(_,__,___)=>{
+            Health.Damaged+=(current,maximum,damage)=>{
                 float duration = enemyHitZone ? enemyHitZone.LastHitRegion switch {
                     EnemyHitRegion.Head => .38f, EnemyHitRegion.Leg => .31f, EnemyHitRegion.Arm => .27f, _ => .22f
                 } : .22f;
-                hitUntil=Time.time+duration;bus.Fx(body?"Hurt":"Impact");
+                hitUntil=Time.time+duration;
+                Vector3 impactPosition = damage.Point.sqrMagnitude > 0.001f
+                    ? damage.Point : transform.position + Vector3.up * 1.1f;
+                bus.FxAt(body?"Hurt":"Impact",impactPosition,48f,transform);
             };
             tracer=gameObject.AddComponent<LineRenderer>();
             tracer.sharedMaterial=models.Surface;tracer.positionCount=2;tracer.useWorldSpace=true;
@@ -185,16 +188,17 @@ namespace DeadEarth.Characters
             body=gameObject.AddComponent<CharacterController>();body.radius=.32f;body.height=1.87f;body.center=Vector3.up*.94f;
             movement=gameObject.AddComponent<ThirdPersonExplorer>();movement.SetCamera(camera.transform);
             embodiment.Bind(skeletonRoot,body,null,movement,Health,modelName,actorSpecies);
+            if (!GetComponent<NeuroBodyAudio>()) gameObject.AddComponent<NeuroBodyAudio>();
             embodiment.SetLookTarget(view.transform);
             if (string.Equals(modelName, "Ajax", StringComparison.OrdinalIgnoreCase))
                 embodiment.SetNarrativeTone(0.16f, 0.82f);
             movement.Stepped+=()=>{
                 footstepPan=-footstepPan;
                 MobileInputService input=MobileInputService.Instance;
-                bus.Footfall(transform.position,movement.GroundSpeed,input&&input.Crouch,footstepPan);
+                bus.Footfall(transform.position,movement.GroundSpeed,input&&input.Crouch,footstepPan,false,transform);
             };
-            movement.Jumped+=()=>bus.Fx("Jump");
-            movement.Landed+=()=>{landUntil=Time.time+.24f;bus.Fx("Land");};
+            movement.Jumped+=()=>bus.FxAt("Jump",transform.position,24f,transform);
+            movement.Landed+=()=>{landUntil=Time.time+.24f;bus.FxAt("Land",transform.position,24f,transform);};
             Probe=gameObject.AddComponent<InteractionProbe>();Probe.SetView(view);
             Probe.Interacted += target => {
                 IActorEmbodimentCue cue = target as IActorEmbodimentCue;
@@ -212,8 +216,8 @@ namespace DeadEarth.Characters
             };
             Weapon=gameObject.AddComponent<WeaponController>();
             RefreshNeuroBodyInputs();
-            Weapon.Fired+=()=>{bus.Fx(save.rifleEquipped?"Rifle":"Pistol");fireUntil=Time.time+.16f;Snapshot();};
-            Weapon.ReloadStarted+=()=>bus.Fx("Reload");
+            Weapon.Fired+=()=>{if(!Weapon.LastShotAudioHandled)bus.FxAt(save.rifleEquipped?"Rifle":"Pistol",Weapon.AudioOriginPosition,60f,transform);fireUntil=Time.time+.16f;Snapshot();};
+            Weapon.ReloadStarted+=()=>{if(!Weapon.LastReloadAudioHandled)bus.FxAt("Reload",transform.position,20f,transform);};
             Weapon.ReloadFinished+=Snapshot;
             gameObject.AddComponent<PlayerCheckpointController>();
             if(save.hasLoadout)
@@ -387,7 +391,7 @@ namespace DeadEarth.Characters
             Brain=gameObject.AddComponent<EnemyCombatBrain>();
             var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
             Brain.Configure(target,posts,barrel,modelName=="Warden",squad,setup.id,profile,missionStage);
-            Brain.Shot+=p=>{bus.Fx("Hostile");Line(p);fireUntil=Time.time+.16f;};
+            Brain.Shot+=p=>{Line(p);fireUntil=Time.time+.16f;};
             Health.Died+=()=>{
                 hit.enabled=false; agent.enabled=false;
                 var ids=save.clearedPatrolIds;
@@ -413,7 +417,7 @@ namespace DeadEarth.Characters
             if(agent&&Brain&&Brain.enabled&&speed>.1f&&Brain.PlayerDistance<11f)
             {
                 stepDistance+=speed*Time.deltaTime;
-                if(stepDistance>.88f){stepDistance=0f;bus.Footfall(transform.position,speed,false,Brain.Pan,true);}
+                if(stepDistance>.88f){stepDistance=0f;bus.Footfall(transform.position,speed,false,Brain.Pan,true,transform);}
             }
             if(!Health.IsAlive)next="Fall";
             else if (Time.time<hitUntil)next="Hit";

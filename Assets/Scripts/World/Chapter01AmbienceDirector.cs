@@ -1,13 +1,14 @@
 using System.Collections;
 using UnityEngine;
 using DeadEarth.Settings;
+using DeadEarth.Audio;
 
 namespace DeadEarth.World
 {
     /// <summary>
     /// Plays the Chapter 01 ambience beds once at authored world-time windows.
-    /// Each bed is faded to silence one second before its encoded end, preventing
-    /// the source file's final sample from ever becoming an audible hard cut.
+    /// The shared non-dialogue DSP applies an eased fade to a faint residual gain
+    /// through the natural clip end, without cutting the final encoded second early.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(AudioSource))]
@@ -25,9 +26,14 @@ namespace DeadEarth.World
         [SerializeField] private AudioClip laterCoast;
         [SerializeField, Min(0f)] private float fadeInSeconds = 2f;
         [SerializeField, Min(0.1f)] private float fadeOutLeadSeconds = 7f;
-        [SerializeField, Min(0f)] private float silenceBeforeClipEndSeconds = 1f;
+        [SerializeField, Range(0.0001f, 0.01f)] private float minimumTailGain = 0.001f;
+        // Kept only to deserialize older scene values. The previous digital-silence lead
+        // is intentionally no longer used; the final residual now reaches the natural end.
+        [SerializeField, HideInInspector] private float silenceBeforeClipEndSeconds = 1f;
 
         private AudioSource source;
+        private AudioSource routedSource;
+        private AudioClip routedClip;
         private Coroutine playback;
         private bool morningPlayed;
         private bool laterPlayed;
@@ -94,7 +100,35 @@ namespace DeadEarth.World
         private void PlayBed(AudioClip clip)
         {
             if (!clip) return;
-            if (playback != null) StopCoroutine(playback);
+            if (playback != null)
+            {
+                StopCoroutine(playback);
+                playback = null;
+            }
+            if (routedSource && routedClip)
+                DeadEarthAudioDirector.Instance?.StopSource(routedSource, routedClip, transform);
+            routedSource = null;
+            routedClip = null;
+
+            DeadEarthAudioDirector director = DeadEarthAudioDirector.EnsureInstance();
+            if (director)
+            {
+                routedSource = director.PlayTimedClip2D(
+                    clip,
+                    AudioBusId.WEATHER,
+                    1f,
+                    AudioSoundProfile.Music,
+                    fadeInSeconds,
+                    fadeOutLeadSeconds,
+                    minimumTailGain,
+                    transform);
+                if (routedSource)
+                {
+                    routedClip = clip;
+                    return;
+                }
+            }
+
             playback = StartCoroutine(PlayWithTailFade(clip));
         }
 
@@ -109,14 +143,9 @@ namespace DeadEarth.World
             // actual playback time and does not drift with frame rate or timeScale.
             double startedAt = AudioSettings.dspTime;
             float clipDuration = clip.length;
-            float silenceLead = Mathf.Clamp(silenceBeforeClipEndSeconds, 0f, clipDuration);
             float fadeStartAt = Mathf.Max(0f, clipDuration - fadeOutLeadSeconds);
-            float fadeEndAt = Mathf.Max(fadeStartAt, clipDuration - silenceLead);
-            float fadeDuration = fadeEndAt - fadeStartAt;
+            float fadeDuration = clipDuration - fadeStartAt;
             float actualFadeIn = Mathf.Min(fadeInSeconds, fadeStartAt);
-
-            // Schedule a hard stop only after the fade has reached digital silence.
-            source.SetScheduledEndTime(startedAt + fadeEndAt);
 
             while (source.isPlaying)
             {
@@ -125,13 +154,14 @@ namespace DeadEarth.World
                 float tail = 1f;
 
                 if (elapsed >= fadeStartAt)
-                    tail = fadeDuration <= 0f ? 0f : 1f - Mathf.Clamp01((elapsed - fadeStartAt) / fadeDuration);
+                {
+                    float progress = fadeDuration <= 0f
+                        ? 1f
+                        : Mathf.Clamp01((elapsed - fadeStartAt) / fadeDuration);
+                    tail = Mathf.Lerp(1f, minimumTailGain, Mathf.SmoothStep(0f, 1f, progress));
+                }
 
                 source.volume = CurrentAmbienceVolume() * fadeIn * tail;
-
-                if (elapsed >= fadeEndAt)
-                    break;
-
                 yield return null;
             }
 
@@ -158,6 +188,10 @@ namespace DeadEarth.World
                 source.Stop();
                 source.volume = 0f;
             }
+            if (routedSource && routedClip)
+                DeadEarthAudioDirector.Instance?.StopSource(routedSource, routedClip, transform);
+            routedSource = null;
+            routedClip = null;
         }
     }
 }

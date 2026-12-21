@@ -41,6 +41,9 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
 
     public Vector2 MoveInput { get; private set; }
     public float GroundSpeed => new Vector3(planarVelocity.x, 0f, planarVelocity.z).magnitude;
+    public bool IsAiming => aiming;
+    public bool IsSprinting => sprinting;
+    public bool IsCrouching => crouch;
     public float Stride => crouch ? 0.64f : sprinting && GroundSpeed > 2.35f ? 1.46f : GroundSpeed > 2.35f ? 1.09f : 0.78f;
     public event System.Action Stepped;
     public event System.Action Jumped;
@@ -143,7 +146,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         if (!wasGrounded && controller.isGrounded)
         {
             Landed?.Invoke();
-            CombatNoiseBus.Emit(transform.position, verticalSpeed < -8f ? 13f : 8f, gameObject);
+            CombatNoiseBus.Emit(transform.position, verticalSpeed < -8f ? 13f : 8f, gameObject, AcousticStimulusKind.Landing);
         }
 
         if (controller.isGrounded && inputDirection.sqrMagnitude > 0.05f)
@@ -154,7 +157,8 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
                 footstepTimer = 0f;
                 Stepped?.Invoke();
                 CombatNoiseBus.Emit(transform.position,
-                    crouch ? 2f : sprinting ? sprintNoiseRadius : walkingNoiseRadius, gameObject);
+                    crouch ? 2f : sprinting ? sprintNoiseRadius : walkingNoiseRadius,
+                    gameObject, AcousticStimulusKind.Footstep);
             }
         }
         else

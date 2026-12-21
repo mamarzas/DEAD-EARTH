@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using DeadEarth.Combat;
 using DeadEarth.Input;
+using DeadEarth.Audio;
 
 namespace DeadEarth.Characters
 {
@@ -245,6 +246,10 @@ namespace DeadEarth.Characters
             string identity = null,
             ActorSpecies speciesOverride = ActorSpecies.Auto)
         {
+            // Every embodied actor receives the same spatial audio interface. No character
+            // name or faction checks are used, so future NPC/enemy types inherit it too.
+            CharacterAudioEmitter.Ensure(gameObject);
+
             if (health)
                 health.Damaged -= HandleDamage;
 
