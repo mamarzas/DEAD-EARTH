@@ -126,15 +126,15 @@ namespace DeadEarth.EditorTools
                 float lowZone = 1f - Mathf.SmoothStep(0.08f, 0.46f, height01);
                 float noise = Hash01(vertex, seed);
 
-                float creaseAccumulation = Mathf.Clamp01(edgeDisagreement * 1.8f);
-                float grime = Mathf.Clamp01(
-                    lowZone * (0.66f + noise * 0.34f) + creaseAccumulation * 0.18f);
                 float verticalExposure = 1f - Mathf.Abs(normal.y);
                 float moss = Mathf.Clamp01(
                     lowZone * 0.34f + verticalExposure * 0.38f + noise * 0.12f);
                 float edgeDisagreement = edgeCount[i] > 0
                     ? edgeSum[i] / edgeCount[i]
                     : 0f;
+                float creaseAccumulation = Mathf.Clamp01(edgeDisagreement * 1.8f);
+                float grime = Mathf.Clamp01(
+                    lowZone * (0.66f + noise * 0.34f) + creaseAccumulation * 0.18f);
                 float edgeWear = Mathf.Clamp01(
                     (edgeDisagreement - 0.025f) * 2.8f + noise * 0.045f);
                 float waterReceptivity = Mathf.Clamp01(
