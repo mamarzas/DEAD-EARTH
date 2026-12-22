@@ -1,6 +1,6 @@
 # DEAD-EARTH — Campaign Narrative & Cinematic Gameplay Blueprint
 
-**Status:** narrative/design blueprint; not a claim of implemented or tested gameplay.  
+**Status:** supporting design blueprint; the authoritative five-chapter story is `CAMPAIGN_MASTER_NARRATIVE_FA.md`. This file is not proof of implemented or tested gameplay.  
 **Genre:** offline third-person cinematic tactical action / survival shooter.  
 **Core question:** when command, memory and identity can be manipulated, who deserves your trust?
 
@@ -16,7 +16,8 @@ Echo Trace is the narrative signature: Ajax scans signal residue, tunes a record
 - **Medix — combat medic:** field triage and human cost. His choices and limited supplies make rescue decisions tangible.
 - **Blaze — assault specialist:** breach and direct-action capability. His confidence creates both momentum and friction.
 - **Dr. Eldraski — scientist:** key witness to the island project; knows what the signal system was built to do.
-- **General Crow / Dr. Marlowe — antagonist:** the production team must resolve whether these are alternative identities, separate characters, or one public commander and one hidden architect before final dialogue and cinematics are locked.
+- **General Crow — public military commander:** controls the island's field operation and argues that the project is a deterrence tool.
+- **Dr. Marlowe — hidden scientific/political architect:** designed the system's coercive application. Crow and Marlowe are separate collaborators, not alternative identities.
 
 ## 3. Five-chapter campaign arc
 1. **The Quiet Landing:** storm insertion, crash, shore survival, first patrol, first Echo Trace and first contradiction in Cypher's briefing.
@@ -78,7 +79,7 @@ Use three understandable variables: **evidence recovered**, **squad trust**, **s
 - **Sacrifice:** Ajax prioritizes evacuation / survivors at personal cost.
 - **Expose the truth:** evidence is transmitted and the operation's real purpose becomes public.
 - **Escape:** Ajax and selected survivors leave, but the full truth remains unresolved.
-These are future campaign targets, not MVP deliverables.
+These are future campaign targets, not MVP deliverables. The authoritative ending conditions and canonical story beats are maintained in `CAMPAIGN_MASTER_NARRATIVE_FA.md` and `CAMPAIGN_RUNTIME_INTEGRATION.md`.
 
 ## 9. Production rules
 - Every cinematic beat must return control predictably; skippable on replay.
