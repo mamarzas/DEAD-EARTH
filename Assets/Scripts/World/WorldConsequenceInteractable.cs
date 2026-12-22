@@ -33,7 +33,7 @@ namespace DeadEarth.World
             AdventureSaveSystem save = AdventureSaveSystem.Instance;
             if (string.IsNullOrWhiteSpace(actionId)) return string.Empty;
             bool completed = save != null && save.HasCompletedWorldAction(actionId);
-            if (completed) return hideAfterComplete ? string.Empty : promptKey + ".completed";
+            if (completed) return string.Empty;
             return promptKey;
         }
 
@@ -87,6 +87,9 @@ namespace DeadEarth.World
                 Collider[] colliders = GetComponentsInChildren<Collider>(true);
                 for (int i = 0; i < colliders.Length; i++)
                     if (colliders[i]) colliders[i].enabled = false;
+                Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
+                for (int i = 0; i < renderers.Length; i++)
+                    if (renderers[i]) renderers[i].enabled = false;
             }
         }
 
