@@ -42,12 +42,13 @@ namespace DeadEarth.World
                 return;
 
             WorldConsequenceSignalKind signalKind = ToSignalKind(action);
-            if (!WorldConsequenceRuntime.ReportSignalOnce(signalKind, actionId, strength))
-                return;
-
             if (!save.TryCompleteWorldAction(actionId))
                 return;
 
+            // The action ID is committed before the consequence call so a retry after
+            // an interruption cannot apply the same authored world action twice.
+            if (!WorldConsequenceRuntime.ReportSignalOnce(signalKind, actionId, strength))
+                Debug.LogWarning("World action was recorded but its consequence could not be applied: " + actionId);
             save.Save();
             if (hideAfterComplete)
             {
