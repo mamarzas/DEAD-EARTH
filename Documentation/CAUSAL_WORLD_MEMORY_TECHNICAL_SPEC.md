@@ -3,7 +3,7 @@
 **Document class:** implementation-level systems specification  
 **Revision:** 1.0  
 **Target region:** Red Bay, Chapter 01  
-**Status:** proposed contract; no runtime implementation is implied  
+**Status:** technical contract; runtime v1 implements bounded campaign events and provenance-linked Echo Trace player observations. Actor memory, trace degradation, hypotheses and regional simulation remain unimplemented.  
 **Related design:** [CAUSAL_WORLD_MEMORY_DESIGN.md](CAUSAL_WORLD_MEMORY_DESIGN.md)  
 **Reference scenario:** [red_bay_medical_incident.json](DesignData/red_bay_medical_incident.json)
 
