@@ -55,9 +55,36 @@ namespace DeadEarth.App
             LoadChapter(scene);
         }
 
+        public static string ResolveSceneOrFallback(string requestedScene, string fallbackScene,
+            System.Func<string, bool> canLoad)
+        {
+            if (string.IsNullOrWhiteSpace(requestedScene) || canLoad == null)
+                return string.Empty;
+            if (canLoad(requestedScene))
+                return requestedScene;
+
+            bool isChapter = requestedScene.StartsWith("Chapter", System.StringComparison.Ordinal);
+            return isChapter && !string.IsNullOrWhiteSpace(fallbackScene) &&
+                canLoad(fallbackScene) ? fallbackScene : string.Empty;
+        }
+
         public void LoadChapter(string sceneName)
         {
             if (State == GameFlowState.Loading || string.IsNullOrWhiteSpace(sceneName)) return;
+
+            string requestedScene = sceneName;
+            sceneName = ResolveSceneOrFallback(requestedScene, firstChapterScene,
+                Application.CanStreamedLevelBeLoaded);
+            if (string.IsNullOrEmpty(sceneName))
+            {
+                GoTo(GameFlowState.MainMenu);
+                Debug.LogError("No playable scene is available for request: " + requestedScene);
+                return;
+            }
+            if (!string.Equals(requestedScene, sceneName, System.StringComparison.Ordinal))
+                Debug.LogWarning("Scene '" + requestedScene + "' is not authored yet. Reusing playable fallback scene '" +
+                    sceneName + "' so campaign logic can continue.");
+
             Time.timeScale = 1f;
             GoTo(GameFlowState.Loading);
             try
