@@ -148,7 +148,7 @@ namespace DeadEarth.World
                 return false;
             }
             if (saveImmediately) AdventureSaveSystem.SaveCurrent();
-            return applied;
+            return true;
         }
 
         WorldConsequenceState GetOrCreateRegion(string regionId)
