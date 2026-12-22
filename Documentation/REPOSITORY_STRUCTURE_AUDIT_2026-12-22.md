@@ -10,6 +10,7 @@
 1. Removed the malformed root-level nested path whose directory name contained a full GitHub Actions workflow and whose leaf was `extract-zip.yml`. It was not a workflow under `.github/workflows/`; its embedded script extracted a ZIP into the repository and then ran `git add -A` and `git push` with write permission. The normal named archive workflows under `.github/workflows/` were left intact.
 2. Removed `Assets/Scripts/Characters/AbstractEnemyBrain.cs` and its `.meta` from the canonical Unity project. It was an unreferenced, three-state Idle/Pursue/Return prototype. The active `EnemyCombatBrain` already owns the real patrol, suspicion, investigation, search, engagement, death, acoustic hearing and squad-coordination path. No serialized component reference to the removed script GUID was found in the repository's indexed content. The historical project copies were not modified.
 3. Added a structural audit to catch duplicate Unity GUIDs, missing metadata on core Unity files, broken scene paths/GUIDs in `EditorBuildSettings.asset`, suspicious root entries and unresolved script GUIDs that require Editor review.
+4. Fixed a spatial-audio ownership bug: attached looping 3D voices now retain their local offset and follow a moving emitter, while one-shot sounds remain at the world position where they were emitted. Added a PlayMode regression test and a static contract so this distinction cannot silently regress.
 4. Added isolated Python tests for duplicate GUID detection, missing core metadata, scene GUID mismatches and a valid build-scene contract.
 
 ## Findings — keep versus remove
@@ -57,7 +58,7 @@ The structural audit is intentionally conservative:
 - `CampaignDirector` remains the single campaign-progress owner. `QuestJournal` must not duplicate it.
 - `DialogueRunner` is not a substitute for wiring the authored campaign dialogue triggers and their actual presentation layer.
 - Inventory, item economy, weapon progression, checkpoint recovery and save data need end-to-end cold-start / reload / process-death tests.
-- The audio stack now has a persistent bus director, pooled 2D/3D voices, distance profiles, low-pass filtering, geometry-based occlusion and shared acoustic attenuation for enemy hearing. It still needs Unity scene validation and Android headphone/speaker testing; a declared spatializer plug-in must not be assumed present.
+- The audio stack now has a persistent bus director, pooled 2D/3D voices, distance profiles, low-pass filtering, geometry-based occlusion and shared acoustic attenuation for enemy hearing. Attached looping 3D voices now follow their owner in local space; a PlayMode regression test was added for this. The full audio stack still needs Unity scene validation and Android headphone/speaker testing; a declared spatializer plug-in must not be assumed present.
 - The legacy input backend remains `UnityEngine.Input`; do not partially migrate only one control path to the Input System.
 
 ### P1 — World and content
