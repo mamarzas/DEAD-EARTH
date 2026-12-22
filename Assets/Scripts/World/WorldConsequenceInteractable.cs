@@ -10,7 +10,9 @@ namespace DeadEarth.World
         InfectionNestDestroyed = 3,
         AlarmDisabled = 4,
         SafehouseSecured = 5,
-        EvidenceDocumented = 6
+        EvidenceDocumented = 6,
+        GeneratorRestored = 7,
+        AlarmTriggered = 8
     }
 
     /// <summary>
@@ -93,10 +95,12 @@ namespace DeadEarth.World
             switch (value)
             {
                 case WorldConsequenceAction.GeneratorDestroyed: return WorldConsequenceSignalKind.GeneratorDestroyed;
+                case WorldConsequenceAction.GeneratorRestored: return WorldConsequenceSignalKind.GeneratorRestored;
                 case WorldConsequenceAction.SuppliesRecovered: return WorldConsequenceSignalKind.SuppliesRecovered;
                 case WorldConsequenceAction.SurvivorRescued: return WorldConsequenceSignalKind.SurvivorRescued;
                 case WorldConsequenceAction.InfectionNestDestroyed: return WorldConsequenceSignalKind.InfectionNestDestroyed;
                 case WorldConsequenceAction.AlarmDisabled: return WorldConsequenceSignalKind.AlarmDisabled;
+                case WorldConsequenceAction.AlarmTriggered: return WorldConsequenceSignalKind.AlarmTriggered;
                 case WorldConsequenceAction.SafehouseSecured: return WorldConsequenceSignalKind.SafehouseSecured;
                 case WorldConsequenceAction.EvidenceDocumented: return WorldConsequenceSignalKind.EvidenceDocumented;
                 default: return WorldConsequenceSignalKind.NoiseHeard;
