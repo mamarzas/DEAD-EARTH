@@ -59,6 +59,22 @@ namespace DeadEarth.Audio
             hbActive = Load("PLAYER/HEARTBEAT", "HB_Active_90_120BPM_Loop");
             hbStress = Load("PLAYER/HEARTBEAT", "HB_HighStress_120_150BPM_Loop");
             hbCritical = Load("PLAYER/HEARTBEAT", "HB_Critical_150_180BPM_Loop");
+
+            AudioClip[] expected =
+            {
+                calm, deep, run, aim, stealth, pant, chest, pressure,
+                gasp, waterExit, cough, heavyExhale,
+                hbRest, hbActive, hbStress, hbCritical
+            };
+            int missing = 0;
+            for (int i = 0; i < expected.Length; i++)
+                if (!expected[i]) missing++;
+
+            if (missing > 0)
+                Debug.LogWarning(
+                    "NeuroBodyAudio: " + missing + "/" + expected.Length +
+                    " breathing/heartbeat clips are unavailable. Import the AudioForge companion audio library; " +
+                    "missing body sounds will not be replaced with unrelated SFX.", this);
         }
 
         private AudioSource CreateInternalSource(string name)
