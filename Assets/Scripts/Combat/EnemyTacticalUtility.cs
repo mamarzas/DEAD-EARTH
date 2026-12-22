@@ -67,7 +67,7 @@ namespace DeadEarth.Combat
                            (context.HasVisualContact ? 0.10f : 0.28f) +
                            (distance > preferredRange * 0.75f ? 0.15f : 0f) +
                            confidence * 0.12f -
-                           (context.IsHeavy ? -0.10f : 0f) +
+                           (context.IsHeavy ? 0.10f : 0f) +
                            Bias(context.FlankBias);
 
                 case EnemyTacticalAction.Advance:
