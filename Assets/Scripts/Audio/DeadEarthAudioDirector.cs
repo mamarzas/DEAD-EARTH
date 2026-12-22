@@ -71,6 +71,8 @@ namespace DeadEarth.Audio
             public AudioBusId Bus;
             public AudioSoundProfile Profile;
             public Transform SourceRoot;
+            public Vector3 SourceLocalPosition;
+            public bool FollowSource;
             public bool Is2D;
             public bool TimedEnvelope;
             public double DspStartedAt;
@@ -553,6 +555,10 @@ namespace DeadEarth.Audio
             state.Bus = bus;
             state.Profile = profile;
             state.SourceRoot = sourceRoot;
+            state.FollowSource = loop && sourceRoot;
+            state.SourceLocalPosition = sourceRoot
+                ? sourceRoot.InverseTransformPoint(position)
+                : Vector3.zero;
             state.Is2D = false;
             worldStates[index] = state;
             return source;
@@ -627,6 +633,8 @@ namespace DeadEarth.Audio
             state.Bus = bus;
             state.Profile = profile;
             state.SourceRoot = null;
+            state.SourceLocalPosition = Vector3.zero;
+            state.FollowSource = false;
             state.Is2D = true;
             state.TimedEnvelope = false;
             state.DspStartedAt = 0d;
@@ -696,6 +704,8 @@ namespace DeadEarth.Audio
                     continue;
                 source.Stop();
                 state.SourceRoot = null;
+                state.SourceLocalPosition = Vector3.zero;
+                state.FollowSource = false;
                 state.TimedEnvelope = false;
                 states[i] = state;
                 return true;
@@ -828,6 +838,19 @@ namespace DeadEarth.Audio
         {
             AudioSource source = state.Source;
             if (!source || !source.isPlaying) return;
+
+            // Looped character/world voices are anchored to their owner in local space.
+            // One-shots remain fixed at the point where the sound was emitted.
+            if (state.FollowSource)
+            {
+                if (!state.SourceRoot || !state.SourceRoot.gameObject.activeInHierarchy)
+                {
+                    source.Stop();
+                    state.FollowSource = false;
+                    return;
+                }
+                source.transform.position = state.SourceRoot.TransformPoint(state.SourceLocalPosition);
+            }
 
             if (!listener)
             {
@@ -997,6 +1020,8 @@ namespace DeadEarth.Audio
             state.Bus = AudioBusId.FOOTSTEPS;
             state.Profile = AudioSoundProfile.Footstep;
             state.SourceRoot = actor;
+            state.SourceLocalPosition = Vector3.zero;
+            state.FollowSource = false;
             state.Is2D = false;
             footstepStates[index] = state;
         }
