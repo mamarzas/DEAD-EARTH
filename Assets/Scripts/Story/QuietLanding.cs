@@ -747,6 +747,11 @@ namespace DeadEarth.Story
             if(completedId=="escape.smoke"){smokeUntil=Time.time+15;audioBus.Fx("Smoke");}
             player.Snapshot();Save.SetCheckpoint(player.transform,"Chapter01",objectiveId);
             if(!Director.CompleteObjective(objectiveId))return;
+            if (completedId == "escape.smoke")
+            {
+                Director.RequestDialogueBeat("dlg.escape.01");
+                Director.RequestDialogueBeat("dlg.shadow.warning.01");
+            }
             audioBus.Fx("Checkpoint");
             if(Director.AreObjectivesComplete(Director.CurrentMission))return;
             Play();
