@@ -75,7 +75,7 @@ namespace DeadEarth.Combat
                     float excess = Mathf.Clamp01((distance - preferredRange) / preferredRange);
                     return 0.30f + excess * 0.62f +
                            (context.IsHeavy ? 0.20f : 0f) -
-                           (context.UnderFire ? -0.16f : 0f) +
+                           (context.UnderFire ? 0.16f : 0f) +
                            Bias(context.AdvanceBias);
 
                 case EnemyTacticalAction.Retreat:
