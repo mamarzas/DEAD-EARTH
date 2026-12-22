@@ -27,6 +27,29 @@ namespace DeadEarth.World
 
         public static WorldConsequenceRuntime Instance => instance;
 
+        public static float RegionalEnemyAlert
+        {
+            get
+            {
+                if (instance == null) return 0f;
+                WorldConsequenceState state = instance.GetOrCreateRegion(GetRegionId());
+                return Mathf.Clamp01(state.enemyAlert);
+            }
+        }
+
+        public static float RegionalInfectionPressure
+        {
+            get
+            {
+                if (instance == null) return 0f;
+                WorldConsequenceState state = instance.GetOrCreateRegion(GetRegionId());
+                return Mathf.Clamp01(state.infectionPressure);
+            }
+        }
+
+        public static float EnemyPerceptionMultiplier => 1f + RegionalEnemyAlert * 0.30f;
+
+
         void Awake()
         {
             if (instance != null && instance != this) { Destroy(this); return; }
