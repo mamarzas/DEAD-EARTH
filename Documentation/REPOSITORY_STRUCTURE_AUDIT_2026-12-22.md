@@ -11,7 +11,7 @@
 2. Removed `Assets/Scripts/Characters/AbstractEnemyBrain.cs` and its `.meta` from the canonical Unity project. It was an unreferenced, three-state Idle/Pursue/Return prototype. The active `EnemyCombatBrain` already owns the real patrol, suspicion, investigation, search, engagement, death, acoustic hearing and squad-coordination path. No serialized component reference to the removed script GUID was found in the repository's indexed content. The historical project copies were not modified.
 3. Added a structural audit to catch duplicate Unity GUIDs, missing metadata on core Unity files, broken scene paths/GUIDs in `EditorBuildSettings.asset`, suspicious root entries and unresolved script GUIDs that require Editor review.
 4. Fixed a spatial-audio ownership bug: attached looping 3D voices now retain their local offset and follow a moving emitter, while one-shot sounds remain at the world position where they were emitted. Added a PlayMode regression test and a static contract so this distinction cannot silently regress.
-4. Added isolated Python tests for duplicate GUID detection, missing core metadata, scene GUID mismatches and a valid build-scene contract.
+5. Added isolated Python tests for duplicate GUID detection, missing core metadata, scene GUID mismatches and a valid build-scene contract.
 
 ## Findings — keep versus remove
 
@@ -24,7 +24,7 @@
 | `DialogueRunner` / `DialogueNode` | Reusable branching dialogue graph; not yet the Chapter 01 campaign presentation owner | Keep as an extension point; do not create a second campaign-state owner |
 | ZIP archives and split archive parts | Source/recovery material used by archive audit/import processes | Retain until provenance and every consumer are formally retired |
 | `DEAD-EARTH/` and `IMPORT_EXTRACTED/DEAD-EARTH/` | Historical duplicate project trees; not canonical Unity roots | Retain as references; never merge wholesale over root `Assets/` |
-| Assets without `.meta` | 42 files in the audited root snapshot: 23 GLB, 17 FBX, one JSON layout and one README | Preserve payloads. Let the pinned Unity Editor generate missing import metadata, inspect GUIDs/importer settings and commit the results; this script never invents Unity GUIDs |
+| Assets without `.meta` | 41 Unity payloads in the audited root snapshot: 23 GLB, 17 FBX and one JSON layout. One adjacent README also has no `.meta`, which is normal for documentation. | Preserve payloads. Let the pinned Unity Editor generate missing import metadata, inspect GUIDs/importer settings and commit the results; this script never invents Unity GUIDs |
 
 ## Structural validation contract
 
@@ -68,7 +68,7 @@ The structural audit is intentionally conservative:
 
 ## Acceptance sequence
 
-1. Open the repository root in Unity `6000.7.1f1`; generate and review `packages-lock.json`, `ProjectSettings.asset`, and the 42 missing import metadata files.
+1. Open the repository root in Unity `6000.7.1f1`; generate and review `packages-lock.json`, `ProjectSettings.asset`, and the 41 Unity payload metadata files.
 2. Perform a clean import and repair all missing scripts, package errors and GUID-resolution problems.
 3. Run all EditMode and PlayMode tests; add tests for save recovery, campaign choices, AI acoustics and player lifecycle.
 4. Build an Android ARM64 IL2CPP development player.
