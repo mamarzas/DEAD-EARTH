@@ -21,6 +21,7 @@ namespace DeadEarth.Combat
         public bool UnderFire;
         public bool HasCoverOption;
         public bool HasFlankOption;
+        public bool HasRetreatOption;
         public bool IsHeavy;
         public float CoverBias, FlankBias, AdvanceBias, RetreatBias;
     }
@@ -79,7 +80,7 @@ namespace DeadEarth.Combat
 
                 case EnemyTacticalAction.Retreat:
                     // Retreat is a survival action, not a random alternative at healthy state.
-                    if (health >= 0.35f) return float.NegativeInfinity;
+                    if (health >= 0.35f || !context.HasRetreatOption) return float.NegativeInfinity;
                     return 1.15f + (0.35f - health) * 1.60f +
                            (context.UnderFire ? 0.25f : 0f) +
                            Bias(context.RetreatBias);
