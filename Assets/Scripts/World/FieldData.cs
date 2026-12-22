@@ -28,10 +28,11 @@ namespace DeadEarth.World
         {
             public string speaker,name,id,en,fa;
             public float seconds;
+            public bool radio;
             public string Text => GameSettings.Current.language=="fa" ? name+": "+fa : speaker+": "+en;
         }
         public Line[] lines;
-        public Line Get(string key) => Array.Find(lines,l=>l.id==key);
+        public Line Get(string key) => lines == null || string.IsNullOrEmpty(key) ? null : Array.Find(lines, l => l != null && l.id == key);
     }
 
     public sealed class FieldAudio : IDisposable
@@ -54,7 +55,9 @@ namespace DeadEarth.World
         public FieldAudio(GameObject root, TextAsset collection)
         {
             DeadEarthAudioDirector.EnsureInstance();
-            book=JsonUtility.FromJson<RadioBook>(collection.text);
+            book = collection ? JsonUtility.FromJson<RadioBook>(collection.text) : null;
+            if (book == null) book = new RadioBook();
+            if (book.lines == null) book.lines = Array.Empty<RadioBook.Line>();
             Transform musicNode = new GameObject("Field_Music_Source").transform;
             musicNode.SetParent(root.transform, false);
             music = musicNode.gameObject.AddComponent<AudioSource>();
@@ -170,13 +173,10 @@ namespace DeadEarth.World
             if (!music.clip || music.clip.name != name)
             {
                 var director = DeadEarthAudioDirector.Instance;
-                string mapped = name;
-                switch ((name ?? "").ToLowerInvariant())
-                {
-                    case "menu": mapped = "main"; break;
-                    case "canopy": mapped = "forest"; break;
-                }
-                if (director) director.CrossFadeMusic(music, mapped, 2.4f);
+                // Pass the real legacy resource name. The AudioForge manifest is an
+                // optional enhancement; when it is absent, Menu.ogg and Canopy.ogg
+                // must still resolve instead of being remapped to nonexistent files.
+                if (director) director.CrossFadeMusic(music, name, 2.4f);
                 else { music.clip=Load("Music/"+name); if (music.clip) music.Play(); }
             }
             if (!weather.clip || weather.clip.name != ambience)
@@ -217,7 +217,7 @@ namespace DeadEarth.World
             CaptionBody=GameSettings.Current.language=="fa"?line.fa:line.en;
             VoiceEnd=Time.unscaledTime+line.seconds+.37f;
             var director = DeadEarthAudioDirector.Instance;
-            if (director) director.PlayVoice(key, Vector3.zero, true);
+            if (director) director.PlayVoice(key, Vector3.zero, line.radio);
             else { calls.clip=Load("Voice/"+key); if (calls.clip) calls.Play(); }
         }
         public void SayCallout(EnemyCallout callout)
