@@ -1361,8 +1361,10 @@ namespace DeadEarth.Combat
                 if (routed) return true;
             }
 
-            DeadEarthAudioDirector director = DeadEarthAudioDirector.Instance;
-            return director && director.PlayManifest3D(
+            DeadEarthAudioDirector director = DeadEarthAudioDirector.EnsureInstance();
+            if (!director) return false;
+
+            if (director.PlayManifest3D(
                 "w_enemy_shot",
                 origin,
                 AudioBusId.WEAPONS,
@@ -1370,7 +1372,23 @@ namespace DeadEarth.Combat
                 8f,
                 isHeavy ? 230f : 170f,
                 transform,
-                AudioSoundProfile.Weapon);
+                AudioSoundProfile.Weapon))
+                return true;
+
+            // The AudioForge manifest is a companion import and may be absent.
+            // Enemy prefabs in the greybox do not carry authored AudioSources, so
+            // without this resource fallback every enemy shot would be silent.
+            AudioClip fallback = Resources.Load<AudioClip>("Audio/SFX/Rifle");
+            return fallback && director.PlayClip3D(
+                fallback,
+                origin,
+                AudioBusId.WEAPONS,
+                isHeavy ? 1f : 0.88f,
+                8f,
+                isHeavy ? 230f : 170f,
+                AudioSoundProfile.Weapon,
+                transform,
+                isHeavy ? 0.92f : 1f) != null;
         }
 
         private void CancelWindup()
