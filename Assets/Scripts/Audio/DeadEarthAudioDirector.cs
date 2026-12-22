@@ -91,6 +91,8 @@ namespace DeadEarth.Audio
             new Dictionary<string, AudioManifestItem>(StringComparer.Ordinal);
         private readonly HashSet<string> missingVoiceWarnings =
             new HashSet<string>(StringComparer.Ordinal);
+        // Legacy caption-only IDs remain supported; the active Comms catalog adds
+        // new caption-only lines through RegisterCaptionOnlyVoiceId at runtime.
         private static readonly HashSet<string> CaptionOnlyVoiceIds =
             new HashSet<string>(StringComparer.Ordinal)
             {
@@ -98,6 +100,12 @@ namespace DeadEarth.Audio
                 "dlg.cypher.doubt.01",
                 "dlg.shadow.warning.01"
             };
+
+        public static void RegisterCaptionOnlyVoiceId(string commsId)
+        {
+            if (!string.IsNullOrWhiteSpace(commsId))
+                CaptionOnlyVoiceIds.Add(commsId);
+        }
 
         private AudioSource radio2D, dialogue2D;
         private AudioSource[] worldPool, footstepPool, twoDPool;

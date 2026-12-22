@@ -84,15 +84,20 @@ def main():
     comms_lines = comms.get("lines", [])
     comms_ids = {line.get("id") for line in comms_lines}
     campaign_source = read_text("Assets/Scripts/Story/CampaignContent.cs")
-    caption_only_voice_ids = {
+    legacy_caption_only_ids = {
         "dlg.ajax.memory.01", "dlg.cypher.doubt.01", "dlg.shadow.warning.01"
     }
-    for dialogue_id in caption_only_voice_ids:
-        require(dialogue_id in campaign_source and dialogue_id in comms_ids,
-                f"Chapter 01 narrative beat missing campaign/comms entry: {dialogue_id}")
+    caption_only_voice_ids = {
+        line.get("id") for line in comms_lines
+        if isinstance(line, dict) and line.get("captionOnly") is True
+    }
+    for dialogue_id in legacy_caption_only_ids:
+        require(dialogue_id in campaign_source and dialogue_id in comms_ids and
+                dialogue_id in caption_only_voice_ids,
+                f"Legacy caption-only dialogue must be registered and explicitly flagged: {dialogue_id}")
 
-    # Audio inventory and event-routing checks. Three explicitly authored beats are
-    # caption-only; every other Comms entry must resolve to a real OGG in Resources.
+    # Audio inventory and event-routing checks. Text-only lines are declared by
+    # Comms metadata and are never treated as missing OGG files.
     require(len(comms_lines) == len(comms_ids),
             "Comms.json contains duplicate or missing dialogue IDs.")
     for line in comms_lines:
@@ -101,6 +106,8 @@ def main():
                 f"Comms line must declare radio/local routing: {dialogue_id}")
         require(float(line.get("seconds", 0) or 0) > 0,
                 f"Comms line must declare a positive subtitle duration: {dialogue_id}")
+        require(isinstance(line.get("captionOnly", False), bool),
+                f"Comms captionOnly metadata must be boolean: {dialogue_id}")
         if dialogue_id not in caption_only_voice_ids:
             voice_path = ROOT / "Assets/Resources/Audio/Voice" / (dialogue_id + ".ogg")
             require(voice_path.is_file() and voice_path.stat().st_size > 1000 and
