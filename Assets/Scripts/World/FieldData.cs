@@ -31,7 +31,7 @@ namespace DeadEarth.World
             public string Text => GameSettings.Current.language=="fa" ? name+": "+fa : speaker+": "+en;
         }
         public Line[] lines;
-        public Line Get(string key) => Array.Find(lines,l=>l.id==key);
+        public Line Get(string key) => lines == null || string.IsNullOrEmpty(key) ? null : Array.Find(lines, l => l != null && l.id == key);
     }
 
     public sealed class FieldAudio : IDisposable
