@@ -32,11 +32,13 @@
 
 | شیء در صحنه | Action |
 |---|---|
-| ژنراتور قابل تخریب/فعال‌سازی | GeneratorDestroyed |
+| ژنراتور تخریب‌شده | GeneratorDestroyed |
+| تعمیر/روشن‌کردن ژنراتور | GeneratorRestored |
 | جعبه تدارکات | SuppliesRecovered |
 | نقطه نجات NPC | SurvivorRescued |
 | لانه آلودگی | InfectionNestDestroyed |
-| پنل آژیر | AlarmDisabled |
+| پنل آژیر برای خاموش‌کردن | AlarmDisabled |
+| فعال‌کردن آژیر | AlarmTriggered |
 | ورودی یا میز کنترل پناهگاه | SafehouseSecured |
 | مدرک یا ترمینال اطلاعاتی | EvidenceDocumented |
 
