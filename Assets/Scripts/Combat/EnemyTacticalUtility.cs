@@ -55,7 +55,7 @@ namespace DeadEarth.Combat
                            (context.UnderFire ? 0.82f : 0f) +
                            (1f - health) * 0.45f +
                            (context.Role == EnemySquadRole.Anchor ? 0.17f : 0f) -
-                           (context.IsHeavy ? -0.10f : 0f) +
+                           (context.IsHeavy ? 0.10f : 0f) +
                            Bias(context.CoverBias);
 
                 case EnemyTacticalAction.Flank:
