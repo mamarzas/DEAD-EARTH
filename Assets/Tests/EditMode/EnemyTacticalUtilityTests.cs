@@ -137,11 +137,14 @@ namespace DeadEarth.Tests
                 PreferredRange = 11.5f,
                 IntelConfidence = 0.8f,
                 HasVisualContact = true,
+                UnderFire = true,
                 HasCoverOption = true
             };
 
             Assert.AreEqual(EnemyTacticalAction.HoldAndFire,
-                EnemyTacticalUtility.Choose(context, EnemyTacticalAction.HoldAndFire, 0.5f));
+                EnemyTacticalUtility.Choose(context, EnemyTacticalAction.HoldAndFire, 0.1f));
+            Assert.AreEqual(EnemyTacticalAction.MoveToCover,
+                EnemyTacticalUtility.Choose(context, EnemyTacticalAction.HoldAndFire, 0f));
         }
 
         [Test]
