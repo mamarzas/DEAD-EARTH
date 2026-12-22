@@ -117,8 +117,10 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
         bool observationAdded;
         string memoryError;
+        int chapter = Mathf.Max(1, Current.campaignChapter);
+        string memoryRegionId = chapter == 1 ? "redbay" : "chapter-" + chapter.ToString("00");
         if (!WorldMemoryLedger.TryRecordPlayerTraceObservation(
-                Current.worldMemory, traceId, "redbay", string.Empty, "echo-interaction",
+                Current.worldMemory, traceId, memoryRegionId, string.Empty, "echo-interaction",
                 out observationAdded, out memoryError) && !string.IsNullOrEmpty(memoryError))
         {
             Debug.LogWarning("World-memory observation was not recorded; trace discovery is retained. " + memoryError);
