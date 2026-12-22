@@ -28,6 +28,7 @@ namespace DeadEarth.World
         {
             public string speaker,name,id,en,fa;
             public float seconds;
+            public bool radio;
             public string Text => GameSettings.Current.language=="fa" ? name+": "+fa : speaker+": "+en;
         }
         public Line[] lines;
@@ -216,7 +217,7 @@ namespace DeadEarth.World
             CaptionBody=GameSettings.Current.language=="fa"?line.fa:line.en;
             VoiceEnd=Time.unscaledTime+line.seconds+.37f;
             var director = DeadEarthAudioDirector.Instance;
-            if (director) director.PlayVoice(key, Vector3.zero, true);
+            if (director) director.PlayVoice(key, Vector3.zero, line.radio);
             else { calls.clip=Load("Voice/"+key); if (calls.clip) calls.Play(); }
         }
         public void SayCallout(EnemyCallout callout)
