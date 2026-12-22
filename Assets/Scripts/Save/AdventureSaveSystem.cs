@@ -170,7 +170,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
     public bool TryCompleteWorldAction(string actionId)
     {
-        if (string.IsNullOrWhiteSpace(actionId) || actionId.Length > 96 ||
+        if (string.IsNullOrWhiteSpace(actionId) || actionId.Length > 80 ||
             HasCompletedWorldAction(actionId) || Current.completedWorldActionIds == null ||
             Current.completedWorldActionIds.Length >= 256)
             return false;
