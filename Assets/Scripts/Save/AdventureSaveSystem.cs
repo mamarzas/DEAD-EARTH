@@ -34,6 +34,7 @@ public sealed class AdventureSaveData
     public string[] completedQuestIds = Array.Empty<string>();
     public string[] discoveredTraceIds = Array.Empty<string>();
     public WorldMemorySaveData worldMemory = WorldMemoryLedger.CreateEmpty();
+    public WorldConsequenceSaveData worldConsequences = new WorldConsequenceSaveData();
     public string[] completedCampaignMissionIds = Array.Empty<string>();
     public string[] unlockedWeaponIds = new[] { "K9" };
     public string selectedPrimaryWeaponId = "AR4";
@@ -44,12 +45,13 @@ public sealed class AdventureSaveData
     public string[] inventoryItemIds = Array.Empty<string>();
     public int[] inventoryQuantities = Array.Empty<int>();
     public string[] collectedWorldLootIds = Array.Empty<string>();
+    public string[] completedWorldActionIds = Array.Empty<string>();
     public long savedAtUtcTicks;
 }
 
 public sealed class AdventureSaveSystem : MonoBehaviour
 {
-    const int CurrentSchemaVersion = 4;
+    const int CurrentSchemaVersion = 5;
     const string FileName = "adventure-save.json";
     const string BackupSuffix = ".bak";
     public static AdventureSaveSystem Instance { get; private set; }
@@ -65,6 +67,8 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         Load();
+        if (GetComponent<WorldConsequenceRuntime>() == null)
+            gameObject.AddComponent<WorldConsequenceRuntime>();
     }
 
     public void CapturePlayer(Transform player, string sceneName)
@@ -158,6 +162,34 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         return true;
     }
 
+    public bool HasCompletedWorldAction(string actionId)
+    {
+        return !string.IsNullOrWhiteSpace(actionId) && Current.completedWorldActionIds != null &&
+            Array.IndexOf(Current.completedWorldActionIds, actionId) >= 0;
+    }
+
+    public bool TryCompleteWorldAction(string actionId)
+    {
+        if (string.IsNullOrWhiteSpace(actionId) || actionId.Length > 80 ||
+            HasCompletedWorldAction(actionId) || Current.completedWorldActionIds == null ||
+            Current.completedWorldActionIds.Length >= 256)
+            return false;
+
+        for (int i = 0; i < actionId.Length; i++)
+        {
+            char c = actionId[i];
+            if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                  (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-'))
+                return false;
+        }
+
+        string[] updated = new string[Current.completedWorldActionIds.Length + 1];
+        Array.Copy(Current.completedWorldActionIds, updated, Current.completedWorldActionIds.Length);
+        updated[updated.Length - 1] = actionId;
+        Current.completedWorldActionIds = updated;
+        return true;
+    }
+
     public bool RemoveCollectedWorldLoot(string pickupId)
     {
         if (string.IsNullOrWhiteSpace(pickupId) || Current.collectedWorldLootIds == null)
@@ -194,6 +226,12 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         try
         {
             Current.worldMemory = WorldMemoryLedger.Sanitize(Current.worldMemory);
+            if (Current.worldConsequences == null)
+                Current.worldConsequences = new WorldConsequenceSaveData();
+            if (Current.worldConsequences.regions == null)
+                Current.worldConsequences.regions = Array.Empty<WorldConsequenceState>();
+            for (int i = 0; i < Current.worldConsequences.regions.Length; i++)
+                WorldConsequenceModel.Sanitize(Current.worldConsequences.regions[i]);
             Current.schemaVersion = CurrentSchemaVersion;
             Current.savedAtUtcTicks = DateTime.UtcNow.Ticks;
             using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
@@ -315,10 +353,25 @@ public sealed class AdventureSaveSystem : MonoBehaviour
             if (loaded.inventoryQuantities == null) loaded.inventoryQuantities = Array.Empty<int>();
             if (loaded.collectedWorldLootIds == null)
                 loaded.collectedWorldLootIds = Array.Empty<string>();
+            if (loaded.completedWorldActionIds == null)
+                loaded.completedWorldActionIds = Array.Empty<string>();
+            if (loaded.completedWorldActionIds.Length > 256)
+                Array.Resize(ref loaded.completedWorldActionIds, 256);
 
             // Schema v4 introduces an optional world-memory payload. Legacy v1-v3
             // saves keep all existing campaign progress and start with an empty ledger.
             loaded.worldMemory = WorldMemoryLedger.Sanitize(loaded.worldMemory);
+
+            // Schema v5 adds bounded regional consequence state. Older campaign saves
+            // receive a clean regional baseline without losing any existing progress.
+            if (loaded.worldConsequences == null)
+                loaded.worldConsequences = new WorldConsequenceSaveData();
+            if (loaded.worldConsequences.schemaVersion != 1)
+                loaded.worldConsequences = new WorldConsequenceSaveData();
+            if (loaded.worldConsequences.regions == null)
+                loaded.worldConsequences.regions = Array.Empty<WorldConsequenceState>();
+            for (int i = 0; i < loaded.worldConsequences.regions.Length; i++)
+                WorldConsequenceModel.Sanitize(loaded.worldConsequences.regions[i]);
 
             int inventoryEntries = Mathf.Min(
                 loaded.inventoryItemIds.Length, loaded.inventoryQuantities.Length);
