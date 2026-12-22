@@ -847,7 +847,7 @@ namespace DeadEarth.Combat
                 RetreatBias = characterProfile != null ? characterProfile.retreatBias : 0f
             };
 
-            EnemyTacticalAction selected = EnemyTacticalUtility.Choose(context);
+            EnemyTacticalAction selected = EnemyTacticalUtility.Choose(context, activeAction);
 
             switch (selected)
             {
