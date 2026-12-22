@@ -169,6 +169,19 @@ namespace DeadEarth.Story
             Director.ChoiceRequested+=OnChoice;
             Director.DialogueRequested+=OnDialogue;
             Director.MissionReadyToAdvance+=OnComplete;
+            if (Director.CurrentMission.chapter > 1)
+            {
+                CampaignDialogueBeat[] missionBeats = CampaignContent.Dialogues;
+                for (int i = 0; i < missionBeats.Length; i++)
+                {
+                    if (missionBeats[i] != null &&
+                        missionBeats[i].missionId == Director.CurrentMission.id)
+                    {
+                        Director.RequestDialogueBeat(missionBeats[i].id);
+                        break;
+                    }
+                }
+            }
             yield return null; // Let the player restore its independent resume snapshot.
             ready=true;
             Resolve();
