@@ -30,8 +30,9 @@ namespace DeadEarth.World
         {
             AdventureSaveSystem save = AdventureSaveSystem.Instance;
             if (string.IsNullOrWhiteSpace(actionId)) return string.Empty;
-            return hideAfterComplete && save != null && save.HasCompletedWorldAction(actionId)
-                ? string.Empty : promptKey;
+            bool completed = save != null && save.HasCompletedWorldAction(actionId);
+            if (completed) return hideAfterComplete ? string.Empty : promptKey + ".completed";
+            return promptKey;
         }
 
         public void Interact(GameObject actor)
@@ -41,6 +42,8 @@ namespace DeadEarth.World
                 save.HasCompletedWorldAction(actionId))
                 return;
 
+            if (!System.Enum.IsDefined(typeof(WorldConsequenceAction), action))
+                return;
             WorldConsequenceSignalKind signalKind = ToSignalKind(action);
             if (!save.TryCompleteWorldAction(actionId))
                 return;
