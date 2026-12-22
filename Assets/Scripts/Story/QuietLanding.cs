@@ -113,10 +113,36 @@ namespace DeadEarth.Story
                 yield break;
             }
 
-            level = layout ? JsonUtility.FromJson<LandingData>(layout.text) : null;
-            if (level == null) level = new LandingData();
-            if (Director.CurrentMission.chapter > 1 || level.targets == null || level.targets.Length < 2)
+            // Each mission prefers its own layout. 01-01 keeps the established Landing.json route.
+            level = CampaignMissionLayoutLibrary.Find(Director.CurrentMission.id);
+            if (level == null)
+            {
+                level = layout ? JsonUtility.FromJson<LandingData>(layout.text) : null;
+                if (level == null) level = new LandingData();
+                if (Director.CurrentMission.id != "01-01")
+                {
+                    level.targets = CampaignFallbackMissionFactory.BuildTargets(Director.CurrentMission);
+                    level.props = Array.Empty<LandingData.Site>();
+                    level.enemies = Array.Empty<LandingData.Patrol>();
+                }
+            }
+
+            if (level.targets == null || level.targets.Length < 2)
                 level.targets = CampaignFallbackMissionFactory.BuildTargets(Director.CurrentMission);
+
+            if (Director.CurrentMission.id != "01-01")
+            {
+                string[] expectedObjectives = Director.CurrentMission.objectiveIds;
+                bool targetsMatch = level.targets.Length == expectedObjectives.Length;
+                for (int i = 0; targetsMatch && i < expectedObjectives.Length; i++)
+                    targetsMatch = level.targets[i] != null && level.targets[i].id == expectedObjectives[i];
+                if (!targetsMatch)
+                {
+                    Debug.LogError("Mission layout objective order does not match CampaignContent for " +
+                        Director.CurrentMission.id + ". Using safe objective fallback.");
+                    level.targets = CampaignFallbackMissionFactory.BuildTargets(Director.CurrentMission);
+                }
+            }
             if (level.targets == null || level.targets.Length < 2)
             {
                 Debug.LogError("The current campaign mission has no usable objectives or fallback data.");
@@ -131,6 +157,7 @@ namespace DeadEarth.Story
             enemyProfiles=EnemyCharacterProfileBook.Parse(profilesAsset?profilesAsset.text:string.Empty);
             bool intro=!Save.Current.hasPlayerPosition && Save.Current.campaignMissionId=="01-01";
             island=new LandingIsland(transform,level);
+            CampaignMissionPresentation.Apply(Director.CurrentMission.id, island.Models.Surface);
             while (!island.NavigationReady) yield return null;
             island.ActivateNavigation();
             player=Instantiate(ajax,new Vector3(0,.02f,0),Quaternion.identity);

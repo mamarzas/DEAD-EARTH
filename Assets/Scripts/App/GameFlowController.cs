@@ -50,7 +50,7 @@ namespace DeadEarth.App
             save.Load();
             if (!save.CanContinue) return;
             string scene = save.Current.lastScene;
-            if (string.IsNullOrWhiteSpace(scene) || !scene.StartsWith("Chapter", System.StringComparison.Ordinal)
+            if (string.IsNullOrWhiteSpace(scene) || !CampaignMissionSceneCatalog.IsCampaignScene(scene)
                 || !Application.CanStreamedLevelBeLoaded(scene)) scene = firstChapterScene;
             LoadChapter(scene);
         }
@@ -63,8 +63,8 @@ namespace DeadEarth.App
             if (canLoad(requestedScene))
                 return requestedScene;
 
-            bool isChapter = requestedScene.StartsWith("Chapter", System.StringComparison.Ordinal);
-            return isChapter && !string.IsNullOrWhiteSpace(fallbackScene) &&
+            bool isCampaignScene = CampaignMissionSceneCatalog.IsCampaignScene(requestedScene);
+            return isCampaignScene && !string.IsNullOrWhiteSpace(fallbackScene) &&
                 canLoad(fallbackScene) ? fallbackScene : string.Empty;
         }
 

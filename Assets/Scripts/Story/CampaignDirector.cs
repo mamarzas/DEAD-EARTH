@@ -58,7 +58,7 @@ namespace DeadEarth.Story
             if (mission==null || AdventureSaveSystem.Instance==null || !IsMissionUnlocked(mission)) return;
             AdventureSaveData d=AdventureSaveSystem.Instance.Current;
             bool changingMission = d.campaignMissionId != mission.id;
-            string nextScene = "Chapter" + mission.chapter.ToString("00");
+            string nextScene = CampaignMissionSceneCatalog.SceneNameFor(mission);
             bool changingScene = !string.Equals(d.lastScene, nextScene, StringComparison.Ordinal);
             if (changingScene && GameFlowController.Instance == null)
             {

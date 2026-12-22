@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using DeadEarth.Story;
 using DeadEarth.App;
@@ -53,6 +54,49 @@ namespace DeadEarth.Tests
             string resolved = GameFlowController.ResolveSceneOrFallback(
                 "Credits", "Chapter01", scene => scene == "Chapter01");
             Assert.IsEmpty(resolved);
+        }
+
+        [Test]
+        public void EveryMissionMapsToAUniqueBuildableScene()
+        {
+            var sceneNames = new HashSet<string>();
+            Assert.AreEqual(15, CampaignContent.Missions.Length);
+            foreach (CampaignMission mission in CampaignContent.Missions)
+            {
+                string sceneName = CampaignMissionSceneCatalog.SceneNameFor(mission);
+                Assert.IsNotEmpty(sceneName, mission.id);
+                Assert.IsTrue(sceneNames.Add(sceneName), "Duplicate scene mapping: " + sceneName);
+                Assert.IsTrue(Application.CanStreamedLevelBeLoaded(sceneName),
+                    "Mission scene must be included in Build Settings: " + sceneName);
+            }
+            Assert.AreEqual("Chapter01", CampaignMissionSceneCatalog.SceneNameForId("01-01"));
+            Assert.IsEmpty(CampaignMissionSceneCatalog.SceneNameForId("not-a-mission"));
+        }
+
+        [Test]
+        public void EveryLaterMissionHasItsOwnLayoutAndCanonicalObjectiveOrder()
+        {
+            string error;
+            Assert.IsTrue(CampaignMissionLayoutLibrary.ValidateAgainstCampaign(out error), error);
+            for (int i = 1; i < CampaignContent.Missions.Length; i++)
+            {
+                CampaignMission mission = CampaignContent.Missions[i];
+                LandingData layout = CampaignMissionLayoutLibrary.Find(mission.id);
+                Assert.IsNotNull(layout, mission.id);
+                Assert.AreEqual(mission.objectiveIds.Length, layout.targets.Length, mission.id);
+                Assert.GreaterOrEqual(layout.props.Length, 8, mission.id);
+                Assert.GreaterOrEqual(layout.enemies.Length, 2, mission.id);
+                for (int j = 0; j < mission.objectiveIds.Length; j++)
+                    Assert.AreEqual(mission.objectiveIds[j], layout.targets[j].id, mission.id);
+            }
+        }
+
+        [Test]
+        public void MissingMissionSceneFallsBackToTheFirstPlayableCampaignScene()
+        {
+            string resolved = GameFlowController.ResolveSceneOrFallback(
+                "Mission0503", "Chapter01", scene => scene == "Chapter01");
+            Assert.AreEqual("Chapter01", resolved);
         }
 
         [Test]

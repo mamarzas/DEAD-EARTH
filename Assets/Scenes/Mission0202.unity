@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 400100}
+  - component: {fileID: 1140100}
+  m_Layer: 0
+  m_Name: MISSION 02-02 - SILENT CONVOY
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &400100
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 0}
+--- !u!114 &1140100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa7c77e7322753c08f4322eff003cd19, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  communications: {fileID: 4900000, guid: b49f4e84346953ffb7642d09a5011e5d, type: 3}
+  layout: {fileID: 4900000, guid: b91692efcc715726a9652a2cfba723a3, type: 3}
+  ajax: {fileID: 1140100, guid: 4e29cb02b425571c933fe03609004eb5, type: 3}
+  sentry: {fileID: 1140100, guid: 2cd771d1044e58439eb3fa4a86bd3b9c, type: 3}
+  warden: {fileID: 1140100, guid: e91cdbadd59c53e8afdae235f276cfd7, type: 3}
+  coastal: {fileID: 11400000, guid: 356a0dc6f6ed560197878ef9b9026d28, type: 2}
+  perimeter: {fileID: 11400000, guid: 1ea8b44456c65aeca5f46d24d19d2511, type: 2}
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 400100}
