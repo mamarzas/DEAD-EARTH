@@ -96,7 +96,7 @@ namespace DeadEarth.Tests
             CharacterAudioEmitter emitter = CharacterAudioEmitter.Ensure(actor);
             AudioClip clip = AudioClip.Create("attached_loop_test", 44100, 1, 44100, true);
 
-            AudioSource source = emitter.PlayClip(
+            AudioSource loop = emitter.PlayClip(
                 clip,
                 AudioBusId.PLAYER_FOLEY,
                 AudioSoundProfile.Generic,
@@ -105,19 +105,33 @@ namespace DeadEarth.Tests
                 30f,
                 1f,
                 true);
+            AudioSource oneShot = emitter.PlayClip(
+                clip,
+                AudioBusId.PLAYER_FOLEY,
+                AudioSoundProfile.Generic,
+                0.5f,
+                0.2f,
+                30f,
+                1f,
+                false);
 
-            Assert.IsNotNull(source, "The shared audio director should accept an attached loop.");
+            Assert.IsNotNull(loop, "The shared audio director should accept an attached loop.");
+            Assert.IsNotNull(oneShot, "The shared audio director should accept an attached one-shot.");
+            Vector3 originalMouthPosition = new Vector3(0f, 1.05f, 0f);
             actor.transform.SetPositionAndRotation(
                 new Vector3(7f, 0f, -3f),
                 Quaternion.Euler(0f, 90f, 0f));
 
             yield return null;
 
-            Vector3 expected = actor.transform.TransformPoint(new Vector3(0f, 1.05f, 0f));
-            Assert.That(Vector3.Distance(source.transform.position, expected), Is.LessThan(0.001f),
-                "Looping 3D character audio must follow its owner; emitted one-shots remain stationary.");
+            Vector3 expectedLoopPosition = actor.transform.TransformPoint(originalMouthPosition);
+            Assert.That(Vector3.Distance(loop.transform.position, expectedLoopPosition), Is.LessThan(0.001f),
+                "A looping 3D voice must follow its owner while preserving its local attachment offset.");
+            Assert.That(Vector3.Distance(oneShot.transform.position, originalMouthPosition), Is.LessThan(0.001f),
+                "A one-shot 3D voice must stay at the world position where it was emitted.");
 
-            emitter.StopRouted(source, clip);
+            emitter.StopRouted(loop, clip);
+            emitter.StopRouted(oneShot, clip);
             Object.Destroy(clip);
         }
 
