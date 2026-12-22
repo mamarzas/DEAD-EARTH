@@ -49,7 +49,7 @@ namespace DeadEarth.Combat
         private float nextCalloutAt;
         public event Action<EnemyCallout> CalloutRaised;
         public int MemberCount => members.Count;
-        public int PendingIntelCount => messages.Count;
+        public int StoredIntelCount => messages.Count;
 
         public void RaiseCallout(EnemyCombatBrain source, EnemyCharacterProfile profile, EnemyCalloutKind kind)
         {
@@ -129,7 +129,7 @@ namespace DeadEarth.Combat
 
         public void PublishObservation(EnemyCombatBrain source, Vector3 position, float confidence)
         {
-            if (!source || !IsFinite(position)) return;
+            if (!source || !IsFinite(position) || !IsFinite(confidence)) return;
             Member sourceMember = FindMember(source);
             if (sourceMember == null) return;
 
@@ -137,6 +137,7 @@ namespace DeadEarth.Combat
             if (confidence < 0.12f) return;
 
             float now = Time.time;
+            PruneExpiredMessages(now);
             int sourceId = source.GetInstanceID();
 
             for (int i = 0; i < members.Count; i++)
@@ -226,8 +227,10 @@ namespace DeadEarth.Combat
                     }
                 }
 
-                if (weakestIndex >= 0)
-                    messages.RemoveAt(weakestIndex);
+                if (weakestIndex < 0 || weakestValue >= incoming.Confidence)
+                    return;
+
+                messages.RemoveAt(weakestIndex);
             }
 
             messages.Add(incoming);
