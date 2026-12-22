@@ -1,4 +1,6 @@
 using UnityEngine;
+using DeadEarth.Audio;
+using DeadEarth.Characters;
 
 namespace DeadEarth.World
 {
@@ -55,6 +57,10 @@ namespace DeadEarth.World
             if (!WorldConsequenceRuntime.ReportSignalOnce(signalKind, actionId, strength))
                 Debug.LogWarning("World action was recorded but its consequence could not be applied: " + actionId);
 
+            float noiseRadius = GetActionNoiseRadius(action);
+            if (noiseRadius > 0f)
+                PerceptionNoiseBus.Emit(transform.position, noiseRadius, transform, AcousticStimulusKind.Impact);
+
             if (save.Current.worldMemory == null)
                 save.Current.worldMemory = WorldMemoryLedger.CreateEmpty();
             int chapter = Mathf.Max(1, save.Current.campaignChapter);
@@ -90,6 +96,18 @@ namespace DeadEarth.World
                 Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
                 for (int i = 0; i < renderers.Length; i++)
                     if (renderers[i]) renderers[i].enabled = false;
+            }
+        }
+
+        static float GetActionNoiseRadius(WorldConsequenceAction value)
+        {
+            switch (value)
+            {
+                case WorldConsequenceAction.AlarmTriggered: return 70f;
+                case WorldConsequenceAction.GeneratorDestroyed: return 48f;
+                case WorldConsequenceAction.GeneratorRestored: return 28f;
+                case WorldConsequenceAction.InfectionNestDestroyed: return 36f;
+                default: return 0f;
             }
         }
 
