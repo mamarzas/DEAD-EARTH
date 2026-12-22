@@ -30,6 +30,32 @@ namespace DeadEarth.Tests
             yield return null;
         }
 
+
+        [TestCase("sand", 1, "Dune1")]
+        [TestCase("grass", 4, "Brush4")]
+        [TestCase("forest_soil", 2, "Brush2")]
+        [TestCase("leaves_wet", 3, "Brush3")]
+        [TestCase("stone", 1, "Shale1")]
+        [TestCase("concrete", 4, "Shale4")]
+        [TestCase("wood", 2, "Plank2")]
+        [TestCase("shallow_water", 3, "Wash3")]
+        [TestCase("metal", 2, "Shale2")]
+        public void LegacyFootstepFallbackSelectsTheCorrectMaterialBank(
+            string surface, int variation, string expectedAsset)
+        {
+            Assert.AreEqual(expectedAsset,
+                DeadEarthAudioDirector.ResolveLegacyFootstepClipName(surface, variation));
+        }
+
+        [Test]
+        public void LegacyFootstepFallbackClampsVariationToAvailableTakes()
+        {
+            Assert.AreEqual("Dune1",
+                DeadEarthAudioDirector.ResolveLegacyFootstepClipName("sand", 0));
+            Assert.AreEqual("Wash4",
+                DeadEarthAudioDirector.ResolveLegacyFootstepClipName("water", 99));
+        }
+
         [Test]
         public void OpenPathHasFullTransmissionAndNoOcclusion()
         {
