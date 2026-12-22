@@ -60,6 +60,7 @@ namespace DeadEarth.Tests
                 UnderFire = true,
                 HasCoverOption = false,
                 HasFlankOption = false,
+                HasRetreatOption = true,
                 IsHeavy = false
             };
 
@@ -106,6 +107,146 @@ namespace DeadEarth.Tests
             };
 
             Assert.AreEqual(EnemyTacticalAction.Flank, EnemyTacticalUtility.Choose(context));
+        }
+
+        [Test]
+        public void LowConfidenceCannotAuthorizeAnUnseenFlank()
+        {
+            var context = new EnemyTacticalContext
+            {
+                Role = EnemySquadRole.Flanker,
+                Health01 = 0.9f,
+                DistanceToThreat = 18f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.12f,
+                HasVisualContact = false,
+                HasFlankOption = true
+            };
+
+            Assert.AreNotEqual(EnemyTacticalAction.Flank, EnemyTacticalUtility.Choose(context));
+        }
+
+        [Test]
+        public void CurrentFeasibleActionIsRetainedWhenScoresAreNearlyTied()
+        {
+            var context = new EnemyTacticalContext
+            {
+                Role = EnemySquadRole.Anchor,
+                Health01 = 0.9f,
+                DistanceToThreat = 12f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.8f,
+                HasVisualContact = true,
+                UnderFire = true,
+                HasCoverOption = true
+            };
+
+            Assert.AreEqual(EnemyTacticalAction.HoldAndFire,
+                EnemyTacticalUtility.Choose(context, EnemyTacticalAction.HoldAndFire, 0.1f));
+            Assert.AreEqual(EnemyTacticalAction.MoveToCover,
+                EnemyTacticalUtility.Choose(context, EnemyTacticalAction.HoldAndFire, 0f));
+        }
+
+        [Test]
+        public void HysteresisNeverRetainsAnActionWhosePrerequisiteDisappeared()
+        {
+            var context = new EnemyTacticalContext
+            {
+                Role = EnemySquadRole.Flanker,
+                Health01 = 0.9f,
+                DistanceToThreat = 12f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.9f,
+                HasVisualContact = true,
+                HasFlankOption = false
+            };
+
+            Assert.AreNotEqual(EnemyTacticalAction.Flank,
+                EnemyTacticalUtility.Choose(context, EnemyTacticalAction.Flank, 10f));
+        }
+
+        [Test]
+        public void NonFiniteInputsDoNotPoisonDecisionScores()
+        {
+            var context = new EnemyTacticalContext
+            {
+                Health01 = float.NaN,
+                DistanceToThreat = float.PositiveInfinity,
+                PreferredRange = float.NaN,
+                IntelConfidence = float.NaN,
+                CoverBias = float.NaN,
+                FlankBias = float.PositiveInfinity,
+                AdvanceBias = float.NegativeInfinity,
+                RetreatBias = float.NaN
+            };
+
+            Assert.AreEqual(EnemyTacticalAction.HoldAndFire, EnemyTacticalUtility.Choose(context));
+        }
+
+        [Test]
+        public void HeavyRoleReceivesTheAuthoredCoverAndFlankTradeoff()
+        {
+            var light = new EnemyTacticalContext
+            {
+                Role = EnemySquadRole.Flanker,
+                Health01 = 0.8f,
+                DistanceToThreat = 16f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.8f,
+                HasVisualContact = true,
+                HasCoverOption = true,
+                HasFlankOption = true,
+                IsHeavy = false
+            };
+            var heavy = light;
+            heavy.Role = EnemySquadRole.Heavy;
+            heavy.IsHeavy = true;
+
+            Assert.Less(EnemyTacticalUtility.Score(EnemyTacticalAction.MoveToCover, heavy),
+                EnemyTacticalUtility.Score(EnemyTacticalAction.MoveToCover, light));
+            Assert.Less(EnemyTacticalUtility.Score(EnemyTacticalAction.Flank, heavy),
+                EnemyTacticalUtility.Score(EnemyTacticalAction.Flank, light));
+        }
+
+        [Test]
+        public void RetreatIsInfeasibleWithoutAReachableEscapeDestination()
+        {
+            var context = new EnemyTacticalContext
+            {
+                Role = EnemySquadRole.Support,
+                Health01 = 0.05f,
+                DistanceToThreat = 7f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.9f,
+                HasVisualContact = true,
+                UnderFire = true,
+                HasRetreatOption = false
+            };
+
+            Assert.IsTrue(float.IsNegativeInfinity(
+                EnemyTacticalUtility.Score(EnemyTacticalAction.Retreat, context)));
+            Assert.AreNotEqual(EnemyTacticalAction.Retreat, EnemyTacticalUtility.Choose(context));
+        }
+
+        [Test]
+        public void SuppressionReducesTheUtilityOfAdvancing()
+        {
+            var context = new EnemyTacticalContext
+            {
+                Role = EnemySquadRole.Heavy,
+                Health01 = 0.9f,
+                DistanceToThreat = 24f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.8f,
+                HasVisualContact = true,
+                UnderFire = false,
+                IsHeavy = true
+            };
+            float safeAdvanceScore = EnemyTacticalUtility.Score(EnemyTacticalAction.Advance, context);
+            context.UnderFire = true;
+            float suppressedAdvanceScore = EnemyTacticalUtility.Score(EnemyTacticalAction.Advance, context);
+
+            Assert.Less(suppressedAdvanceScore, safeAdvanceScore);
         }
 
         [Test]

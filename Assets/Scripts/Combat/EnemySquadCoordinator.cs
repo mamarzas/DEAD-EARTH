@@ -11,6 +11,8 @@ namespace DeadEarth.Combat
     /// </summary>
     public sealed class EnemySquadCoordinator : MonoBehaviour
     {
+        private const int MaxPendingMessages = 96;
+        private const int MaxPendingMessagesPerRecipient = 8;
         private sealed class Member
         {
             public EnemyCombatBrain Brain;
@@ -41,12 +43,13 @@ namespace DeadEarth.Combat
         [SerializeField, Min(0.5f)] private float coverClaimLifetime = 8f;
 
         private readonly List<Member> members = new List<Member>(12);
-        private readonly List<IntelMessage> messages = new List<IntelMessage>(32);
+        private readonly List<IntelMessage> messages = new List<IntelMessage>(MaxPendingMessages);
         private readonly List<CoverClaim> coverClaims = new List<CoverClaim>(12);
 
         private float nextCalloutAt;
         public event Action<EnemyCallout> CalloutRaised;
         public int MemberCount => members.Count;
+        public int StoredIntelCount => messages.Count;
 
         public void RaiseCallout(EnemyCombatBrain source, EnemyCharacterProfile profile, EnemyCalloutKind kind)
         {
@@ -126,7 +129,7 @@ namespace DeadEarth.Combat
 
         public void PublishObservation(EnemyCombatBrain source, Vector3 position, float confidence)
         {
-            if (!source || !IsFinite(position)) return;
+            if (!source || !IsFinite(position) || !IsFinite(confidence)) return;
             Member sourceMember = FindMember(source);
             if (sourceMember == null) return;
 
@@ -134,6 +137,7 @@ namespace DeadEarth.Combat
             if (confidence < 0.12f) return;
 
             float now = Time.time;
+            PruneExpiredMessages(now);
             int sourceId = source.GetInstanceID();
 
             for (int i = 0; i < members.Count; i++)
@@ -147,7 +151,7 @@ namespace DeadEarth.Combat
                 float distance = Vector3.Distance(source.transform.position, recipient.transform.position);
                 if (distance > communicationRange) continue;
 
-                messages.Add(new IntelMessage
+                EnqueueIntel(new IntelMessage
                 {
                     RecipientId = recipient.GetInstanceID(),
                     SourceId = sourceId,
@@ -156,8 +160,80 @@ namespace DeadEarth.Combat
                     DeliverAt = now + 0.10f + distance * 0.014f,
                     ExpiresAt = now + reportLifetime,
                     Delivered = false
-                });
+                }, now);
             }
+        }
+
+        private void EnqueueIntel(IntelMessage incoming, float now)
+        {
+            // Coalesce repeated reports from the same observer to the same recipient.
+            // This preserves the newest evidence without allowing radio spam to grow memory.
+            for (int i = 0; i < messages.Count; i++)
+            {
+                IntelMessage existing = messages[i];
+                if (existing.RecipientId != incoming.RecipientId ||
+                    existing.SourceId != incoming.SourceId || existing.Delivered)
+                    continue;
+
+                existing.Position = incoming.Position;
+                existing.Confidence = incoming.Confidence;
+                existing.DeliverAt = incoming.DeliverAt;
+                existing.ExpiresAt = incoming.ExpiresAt;
+                return;
+            }
+
+            int recipientCount = 0;
+            int weakestRecipientIndex = -1;
+            float weakestRecipientConfidence = float.PositiveInfinity;
+            for (int i = 0; i < messages.Count; i++)
+            {
+                IntelMessage existing = messages[i];
+                if (existing.RecipientId != incoming.RecipientId || existing.Delivered ||
+                    now >= existing.ExpiresAt)
+                    continue;
+
+                recipientCount++;
+                if (existing.Confidence < weakestRecipientConfidence)
+                {
+                    weakestRecipientConfidence = existing.Confidence;
+                    weakestRecipientIndex = i;
+                }
+            }
+
+            if (recipientCount >= MaxPendingMessagesPerRecipient)
+            {
+                if (weakestRecipientIndex < 0 ||
+                    weakestRecipientConfidence >= incoming.Confidence)
+                    return;
+
+                messages.RemoveAt(weakestRecipientIndex);
+            }
+
+            if (messages.Count >= MaxPendingMessages)
+            {
+                int weakestIndex = -1;
+                float weakestValue = float.PositiveInfinity;
+                for (int i = 0; i < messages.Count; i++)
+                {
+                    IntelMessage existing = messages[i];
+                    float remaining = Mathf.Clamp01(
+                        (existing.ExpiresAt - now) / Mathf.Max(0.1f, reportLifetime));
+                    float value = existing.Confidence * remaining;
+                    if (existing.Delivered) value *= 0.25f;
+                    if (value < weakestValue)
+                    {
+                        weakestValue = value;
+                        weakestIndex = i;
+                    }
+                }
+
+                if (weakestIndex < 0 || weakestValue >= incoming.Confidence)
+                    return;
+
+                messages.RemoveAt(weakestIndex);
+            }
+
+            messages.Add(incoming);
         }
 
         public bool TryConsumeIntel(
@@ -280,11 +356,7 @@ namespace DeadEarth.Combat
         private void Update()
         {
             float now = Time.time;
-            for (int i = messages.Count - 1; i >= 0; i--)
-            {
-                if (now >= messages[i].ExpiresAt)
-                    messages.RemoveAt(i);
-            }
+            PruneExpiredMessages(now);
 
             for (int i = coverClaims.Count - 1; i >= 0; i--)
             {
@@ -295,6 +367,15 @@ namespace DeadEarth.Combat
             for (int i = members.Count - 1; i >= 0; i--)
             {
                 if (!members[i].Brain) members.RemoveAt(i);
+            }
+        }
+
+        private void PruneExpiredMessages(float now)
+        {
+            for (int i = messages.Count - 1; i >= 0; i--)
+            {
+                if (now >= messages[i].ExpiresAt)
+                    messages.RemoveAt(i);
             }
         }
 
