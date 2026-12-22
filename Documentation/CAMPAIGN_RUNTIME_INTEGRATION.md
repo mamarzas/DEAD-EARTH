@@ -21,6 +21,8 @@ The full campaign catalog, stable mission/objective IDs, radio lines and choice 
 ## Player-facing loop
 Briefing/radio cue → traverse and scout → optional stealth or combat → interact with mission prop → collect and compare evidence → resolve an explicit choice → update journal/checkpoint → advance mission. A mission advances only after every objective ID in its authored list is completed. Duplicate objective, choice, evidence and radio-beat IDs are idempotent.
 
+The Director's Bible v2 is authored in `Documentation/CAMPAIGN_DIRECTORS_BIBLE_V2_FA.md`. Runtime story cards and objective dialogue routing are defined in `Assets/Resources/Campaign/DirectorScripts.json` and loaded by `CampaignStoryScriptLibrary`. `QuietLanding` listens to `CampaignDirector.ObjectiveCompleted`, requests the corresponding dialogue through the existing campaign dialogue queue, displays the bilingual mission debrief, and plays the matching ending card after `ResolveEnding`. The current release adds 36 objective-cued lines for Chapters 02-05 and three two-line ending sequences. New lines are caption-only; no new voice recordings are implied.
+
 ## Choices and endings
 Choice results are saved as stable IDs and update three readable narrative dimensions: evidence score, squad trust and survivor outcomes. A separate stealth-evidence flag tracks the exposed-truth route. Ending resolution is deterministic:
 - **Truth:** evidence score ≥ 5, stealth evidence present and Eldraski alive.
@@ -39,7 +41,7 @@ These are transparent gates, not a hidden morality score. A production UI must e
 7. Wire mission debrief to `AdvanceMission` only after `MissionReadyToAdvance`; do not auto-advance during active combat.
 
 ## Save compatibility
-Save schema v2 adds campaign mission, objective, choice, radio-beat, dialogue-beat, evidence, trust, survivor, ally and ending state. Schema v1 files remain loadable; absent v2 arrays and values are initialized safely. Unknown future schemas remain rejected and backup recovery remains enabled.
+The current save contract is schema v3 and stores campaign mission, objective, choice, radio-beat, dialogue-beat, evidence, trust, survivor, ally and ending state. Schema v1 files remain loadable; absent v2 arrays and values are initialized safely. Unknown future schemas remain rejected and backup recovery remains enabled.
 
 ## Current integration boundary (main, 2026-12-20)
 The canonical root now contains a Unity project manifest, a pinned Editor version,
@@ -47,10 +49,12 @@ The canonical root now contains a Unity project manifest, a pinned Editor versio
 and EditMode/PlayMode test assemblies. The scenes are lightweight bootstrap assets;
 most Chapter 01 world, actor and UI content is composed by runtime code.
 
-This is not a complete 15-mission playable campaign. The current Unity gameplay path
-covers Chapter 01 missions 01-01 through 01-03. Chapters 02-05 still have no playable
-Unity scenes/content. The authored campaign catalog is data and narrative, not proof
-of implementation.
+This is not a complete 15-mission production campaign. Chapter 01 missions 01-01 through
+01-03 have the current authored gameplay path. Mission IDs in Chapters 02-05 can progress
+through the shared Chapter01 fallback greybox; the new objective cues and debriefs execute
+there, but those chapters still lack dedicated authored scenes, final environment art,
+bespoke encounter layouts and final character performances. The director manifest is
+runtime-connected narrative content, not proof that all fifteen production levels are done.
 
 The Unity-generated `Packages/packages-lock.json` and
 `ProjectSettings/ProjectSettings.asset` are still absent. The pinned project must be

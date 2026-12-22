@@ -53,6 +53,8 @@ namespace DeadEarth.Story
         float weaponUnlockUntil;
         RawImage caller;
         string lastVoice;
+        string pendingEndingId = string.Empty;
+        string pendingFinalObjectiveDialogueId = string.Empty;
         Coroutine sequence;
         Action afterFilm;
         readonly Queue<string> calls=new Queue<string>();
@@ -111,10 +113,36 @@ namespace DeadEarth.Story
                 yield break;
             }
 
-            level = layout ? JsonUtility.FromJson<LandingData>(layout.text) : null;
-            if (level == null) level = new LandingData();
-            if (Director.CurrentMission.chapter > 1 || level.targets == null || level.targets.Length < 2)
+            // Each mission prefers its own layout. 01-01 keeps the established Landing.json route.
+            level = CampaignMissionLayoutLibrary.Find(Director.CurrentMission.id);
+            if (level == null)
+            {
+                level = layout ? JsonUtility.FromJson<LandingData>(layout.text) : null;
+                if (level == null) level = new LandingData();
+                if (Director.CurrentMission.id != "01-01")
+                {
+                    level.targets = CampaignFallbackMissionFactory.BuildTargets(Director.CurrentMission);
+                    level.props = Array.Empty<LandingData.Site>();
+                    level.enemies = Array.Empty<LandingData.Patrol>();
+                }
+            }
+
+            if (level.targets == null || level.targets.Length < 2)
                 level.targets = CampaignFallbackMissionFactory.BuildTargets(Director.CurrentMission);
+
+            if (Director.CurrentMission.id != "01-01")
+            {
+                string[] expectedObjectives = Director.CurrentMission.objectiveIds;
+                bool targetsMatch = level.targets.Length == expectedObjectives.Length;
+                for (int i = 0; targetsMatch && i < expectedObjectives.Length; i++)
+                    targetsMatch = level.targets[i] != null && level.targets[i].id == expectedObjectives[i];
+                if (!targetsMatch)
+                {
+                    Debug.LogError("Mission layout objective order does not match CampaignContent for " +
+                        Director.CurrentMission.id + ". Using safe objective fallback.");
+                    level.targets = CampaignFallbackMissionFactory.BuildTargets(Director.CurrentMission);
+                }
+            }
             if (level.targets == null || level.targets.Length < 2)
             {
                 Debug.LogError("The current campaign mission has no usable objectives or fallback data.");
@@ -129,6 +157,7 @@ namespace DeadEarth.Story
             enemyProfiles=EnemyCharacterProfileBook.Parse(profilesAsset?profilesAsset.text:string.Empty);
             bool intro=!Save.Current.hasPlayerPosition && Save.Current.campaignMissionId=="01-01";
             island=new LandingIsland(transform,level);
+            CampaignMissionPresentation.Apply(Director.CurrentMission.id, island.Models.Surface);
             while (!island.NavigationReady) yield return null;
             island.ActivateNavigation();
             player=Instantiate(ajax,new Vector3(0,.02f,0),Quaternion.identity);
@@ -169,6 +198,7 @@ namespace DeadEarth.Story
             }
             Director.ChoiceRequested+=OnChoice;
             Director.DialogueRequested+=OnDialogue;
+            Director.ObjectiveCompleted+=OnObjectiveCompleted;
             Director.MissionReadyToAdvance+=OnComplete;
             if (Director.CurrentMission.chapter > 1)
             {
@@ -283,6 +313,32 @@ namespace DeadEarth.Story
                 objects[i].SetActive(i>=index || level.targets[i].id=="shore.reach_relay" || level.targets[i].id=="forest.free_eldraski");
         }
         void OnDialogue(CampaignDialogueBeat beat) => calls.Enqueue(beat.id);
+        void RemoveQueuedCall(string dialogueId)
+        {
+            int queued = calls.Count;
+            for (int i = 0; i < queued; i++)
+            {
+                string pending = calls.Dequeue();
+                if (!string.Equals(pending, dialogueId, StringComparison.Ordinal))
+                    calls.Enqueue(pending);
+            }
+        }
+        void OnObjectiveCompleted(string objectiveId)
+        {
+            CampaignMission mission = Director != null ? Director.CurrentMission : null;
+            if (mission == null || string.IsNullOrWhiteSpace(objectiveId)) return;
+
+            // Keep the final beat for the debrief card. Earlier beats stay in the
+            // normal subtitle queue and never delay objective completion.
+            if (Director.AreObjectivesComplete(mission))
+            {
+                pendingFinalObjectiveDialogueId =
+                    CampaignStoryScriptLibrary.GetFinalObjectiveDialogueId(mission.id);
+                return;
+            }
+
+            CampaignStoryScriptLibrary.RequestObjectiveBeats(mission.id, objectiveId, Director);
+        }
         void OnEnemyCalloutRaised(EnemyCallout callout) => enemyCalls.Enqueue(callout);
         void OnComplete(CampaignMission mission)
         {
@@ -311,6 +367,7 @@ namespace DeadEarth.Story
             {
                 Director.ChoiceRequested-=OnChoice;
                 Director.DialogueRequested-=OnDialogue;
+                Director.ObjectiveCompleted-=OnObjectiveCompleted;
                 Director.MissionReadyToAdvance-=OnComplete;
             }
             if(enemySquad)enemySquad.CalloutRaised-=OnEnemyCalloutRaised;
@@ -345,9 +402,13 @@ namespace DeadEarth.Story
             {
                 ui.Clear();
                 bool crash=key=="loop"||key=="mayday";
-                string art=Target.id=="forest.free_eldraski"?"Station":Target.id=="escape.extract"?"Egress":crash?"Mayday":key=="dlg.open.02"?"Shore":"Approach";
+                bool endingBeat = key.StartsWith("dlg.ending.", StringComparison.Ordinal);
+                string art=endingBeat || Target.id=="escape.extract"?"Egress":Target.id=="forest.free_eldraski"?"Station":crash?"Mayday":key=="dlg.open.02"?"Shore":"Approach";
                 var picture=Resources.Load<Texture2D>("Art/"+art);
                 ui.Cover(picture);ui.Fill(0,0,ui.Width,44,Color.black);ui.Fill(0,ui.Height-81,ui.Width,81,Color.black);
+                if (endingBeat && !string.IsNullOrWhiteSpace(pendingEndingId))
+                    ui.Label(Format(CampaignStoryScriptLibrary.GetEndingTitle(
+                        pendingEndingId, GameSettings.Current.language == "fa")),88,87,ui.Width-176,66,42,true);
                 ui.Action(L("SKIP","رد کردن"),ui.Width-183,61,148,59,SkipFilm);
                 audioBus.Score(art=="Station"?"Reveal":art=="Egress"?"Ending":crash?"Mayday":"Insertion",art=="Approach"?"Rotor":"Coast");
                 if(key=="loop")audioBus.Fx("Interference");
@@ -852,18 +913,43 @@ namespace DeadEarth.Story
             bool end=IsFinalMission();
             ui.Cover(Resources.Load<Texture2D>(end?"Art/Egress":"Art/Station"));
             ui.Fill(0,0,ui.Width,ui.Height,Night);
-            ui.Label(Director.CurrentMission.id+"   /   "+L("MISSION COMPLETE","پایان مأموریت"),83,133,1069,95,61);
-            ui.Label(L("Evidence: ","مدرک: ")+Save.Current.campaignEvidenceIds.Length+"     /     "+L("Squad trust: ","اعتماد: ")+Save.Current.campaignSquadTrust,83,269,938,92,35);
-            ui.Action(end?L("MAIN MENU","منوی اصلی"):L("NEXT MISSION","مأموریت بعدی"),83,444,406,76,ContinueMission,true);
+            ui.Label(Director.CurrentMission.id+"   /   "+L("MISSION COMPLETE","پایان مأموریت"),83,105,1069,85,56);
+            ui.Label(L("Evidence: ","مدرک: ")+Save.Current.campaignEvidenceIds.Length+"     /     "+L("Squad trust: ","اعتماد: ")+Save.Current.campaignSquadTrust,83,202,938,54,28);
+            string finalObjectiveBeat = !string.IsNullOrWhiteSpace(pendingFinalObjectiveDialogueId)
+                ? pendingFinalObjectiveDialogueId
+                : CampaignStoryScriptLibrary.GetFinalObjectiveDialogueId(Director.CurrentMission.id);
+            if (!string.IsNullOrWhiteSpace(finalObjectiveBeat))
+            {
+                // Commit the last objective beat before displaying the debrief. Re-deriving
+                // the ID from the saved objective list makes cold-resume debriefs deterministic.
+                Director.RequestDialogueBeat(finalObjectiveBeat);
+                RemoveQueuedCall(finalObjectiveBeat);
+                audioBus.Say(finalObjectiveBeat);
+                string finalLine = string.Join(": ", new[] { audioBus.Speaker, audioBus.CaptionBody });
+                ui.Label(Format(finalLine),83,268,1069,68,22,true);
+            }
+            pendingFinalObjectiveDialogueId = string.Empty;
+            string debrief = CampaignStoryScriptLibrary.GetMissionDebrief(
+                Director.CurrentMission.id, GameSettings.Current.language == "fa");
+            if (!string.IsNullOrWhiteSpace(debrief))
+                ui.Label(Format(debrief),83,344,1069,92,22);
+            ui.Action(end?L("MAIN MENU","منوی اصلی"):L("NEXT MISSION","مأموریت بعدی"),83,459,406,72,ContinueMission,true);
         }
         void ContinueMission()
         {
             if (IsFinalMission())
             {
                 Director.RecordCurrentMissionCompletion();
-                Director.ResolveEnding();
+                string endingId = Director.ResolveEnding();
                 player.RefreshUnlockedWeapons();
-                Flow.ReturnToMenu();
+                string[] endingBeats = CampaignStoryScriptLibrary.GetEndingDialogueIds(endingId);
+                for (int i = 0; i < endingBeats.Length; i++)
+                    Director.RequestDialogueBeat(endingBeats[i]);
+                calls.Clear();
+                if (endingBeats.Length > 0)
+                    Film(endingBeats, () => ShowEndingCard(endingId));
+                else
+                    Flow.ReturnToMenu();
                 return;
             }
 
@@ -896,6 +982,19 @@ namespace DeadEarth.Story
             });
             ui.Action(L("SAVE AND EXIT","ذخیره و خروج"),93,507,441,66,Flow.ReturnToMenu);
         }
+        void ShowEndingCard(string endingId)
+        {
+            pendingEndingId = endingId ?? string.Empty;
+            Begin(Page.Debrief);
+            ui.Cover(Resources.Load<Texture2D>("Art/Egress"));
+            ui.Fill(0,0,ui.Width,ui.Height,Night);
+            ui.Label(Format(CampaignStoryScriptLibrary.GetEndingTitle(
+                endingId, GameSettings.Current.language == "fa")),83,108,1069,92,52,true);
+            ui.Label(Format(CampaignStoryScriptLibrary.GetEndingEpilogue(
+                endingId, GameSettings.Current.language == "fa")),83,247,1069,164,29);
+            ui.Action(L("RETURN TO MENU","بازگشت به منو"),83,492,406,76,Flow.ReturnToMenu,true);
+        }
+
         void SettingsPage(){Begin(Page.Settings);ui.Settings(SettingsPage,Pause,BeginHudEdit);}
 
         void BeginHudEdit()

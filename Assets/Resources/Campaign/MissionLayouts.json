@@ -1,0 +1,2349 @@
+{
+  "schemaVersion": 1,
+  "layouts": [
+    {
+      "missionId": "01-02",
+      "environment": "جنگل هیرکانی و کلبه مخابراتی",
+      "designNote": "مسیر شکسته میان پوشش درختی، کلبه ارتباطی و محوطه آزادسازی شاهد؛ سه خط دید کوتاه و دو نقطه گشت.",
+      "data": {
+        "props": [
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 30,
+            "a": 13,
+            "s": 1.15,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Fern"
+          },
+          {
+            "x": 13,
+            "y": 0.35,
+            "z": 70,
+            "a": 54,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Kapok"
+          },
+          {
+            "x": -14,
+            "y": 0.35,
+            "z": 112,
+            "a": 95,
+            "s": 1.55,
+            "r": 0,
+            "h": 0,
+            "kind": "Radio"
+          },
+          {
+            "x": 14,
+            "y": 0.35,
+            "z": 170,
+            "a": 136,
+            "s": 1.25,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Cache"
+          },
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 218,
+            "a": 177,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Shelter"
+          },
+          {
+            "x": 12,
+            "y": 0.35,
+            "z": 270,
+            "a": 218,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Watch"
+          },
+          {
+            "x": -7,
+            "y": 0.35,
+            "z": 88,
+            "a": 259,
+            "s": 1.55,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Debris"
+          },
+          {
+            "x": 7,
+            "y": 0.35,
+            "z": 133,
+            "a": 300,
+            "s": 1.25,
+            "r": 0,
+            "h": 0,
+            "kind": "Crate"
+          },
+          {
+            "x": -6,
+            "y": 0.35,
+            "z": 192,
+            "a": 341,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Palm"
+          },
+          {
+            "x": 6,
+            "y": 0.35,
+            "z": 238,
+            "a": 22,
+            "s": 1.35,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Map"
+          }
+        ],
+        "targets": [
+          {
+            "id": "forest.map",
+            "x": -7,
+            "z": 42,
+            "model": "Map",
+            "en": "Complete the field objective",
+            "fa": "تکمیل هدف میدانی",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "forest.patrol",
+            "x": 4,
+            "z": 91,
+            "model": "Map",
+            "en": "Reconnoitre the marked approach",
+            "fa": "شناسایی مسیر و نشانه‌های مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "forest.disruptor",
+            "x": -5,
+            "z": 151,
+            "model": "Map",
+            "en": "Complete the field objective",
+            "fa": "تکمیل هدف میدانی",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "forest.free_eldraski",
+            "x": 8,
+            "z": 211,
+            "model": "Eldraski",
+            "en": "Secure the witness and keep the route open",
+            "fa": "ایمن‌سازی شاهد و باز نگه‌داشتن مسیر",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "forest.trace",
+            "x": 0,
+            "z": 266,
+            "model": "Map",
+            "en": "Complete the field objective",
+            "fa": "تکمیل هدف میدانی",
+            "action": "Interact",
+            "command": "تعامل"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "M0102_PATROL_01",
+            "model": "Sentry",
+            "x": 10,
+            "z": 79,
+            "x2": -10,
+            "z2": 98
+          },
+          {
+            "id": "M0102_PATROL_02",
+            "model": "Warden",
+            "x": -11,
+            "z": 178,
+            "x2": 10,
+            "z2": 194
+          },
+          {
+            "id": "M0102_PATROL_03",
+            "model": "Sentry",
+            "x": 10,
+            "z": 242,
+            "x2": -8,
+            "z2": 260
+          }
+        ]
+      }
+    },
+    {
+      "missionId": "01-03",
+      "environment": "دره رودخانه و غار نمناک",
+      "designNote": "مسیر فرار خطی با دو گلوگاه سنگی، حاشیه نیزار و سکوی استخراج باز؛ فاصله دید با مه شکسته می‌شود.",
+      "data": {
+        "props": [
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 30,
+            "a": 13,
+            "s": 1.15,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Reeds"
+          },
+          {
+            "x": 13,
+            "y": 0.35,
+            "z": 70,
+            "a": 54,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Basalt"
+          },
+          {
+            "x": -14,
+            "y": 0.35,
+            "z": 112,
+            "a": 95,
+            "s": 1.55,
+            "r": 0,
+            "h": 0,
+            "kind": "Debris"
+          },
+          {
+            "x": 14,
+            "y": 0.35,
+            "z": 170,
+            "a": 136,
+            "s": 1.25,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Wreck"
+          },
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 218,
+            "a": 177,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Flare"
+          },
+          {
+            "x": 12,
+            "y": 0.35,
+            "z": 270,
+            "a": 218,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Reef"
+          },
+          {
+            "x": -7,
+            "y": 0.35,
+            "z": 88,
+            "a": 259,
+            "s": 1.55,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Trunk"
+          },
+          {
+            "x": 7,
+            "y": 0.35,
+            "z": 133,
+            "a": 300,
+            "s": 1.25,
+            "r": 0,
+            "h": 0,
+            "kind": "Fern"
+          },
+          {
+            "x": -6,
+            "y": 0.35,
+            "z": 192,
+            "a": 341,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Ridge"
+          },
+          {
+            "x": 6,
+            "y": 0.35,
+            "z": 238,
+            "a": 22,
+            "s": 1.35,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Map"
+          }
+        ],
+        "targets": [
+          {
+            "id": "escape.smoke",
+            "x": 0,
+            "z": 42,
+            "model": "Flare",
+            "en": "Reach the extraction route",
+            "fa": "رسیدن به مسیر استخراج",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "escape.cave",
+            "x": -8,
+            "z": 108,
+            "model": "Flare",
+            "en": "Reach the extraction route",
+            "fa": "رسیدن به مسیر استخراج",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "escape.scout",
+            "x": 7,
+            "z": 187,
+            "model": "Flare",
+            "en": "Reach the extraction route",
+            "fa": "رسیدن به مسیر استخراج",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "escape.extract",
+            "x": 0,
+            "z": 263,
+            "model": "Flare",
+            "en": "Reach the extraction route",
+            "fa": "رسیدن به مسیر استخراج",
+            "action": "Interact",
+            "command": "تعامل"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "M0103_PATROL_01",
+            "model": "Sentry",
+            "x": 10,
+            "z": 88,
+            "x2": -10,
+            "z2": 107
+          },
+          {
+            "id": "M0103_PATROL_02",
+            "model": "Warden",
+            "x": -11,
+            "z": 190,
+            "x2": 10,
+            "z2": 211
+          }
+        ]
+      }
+    },
+    {
+      "missionId": "02-01",
+      "environment": "خط‌الرأس شمالی و دیده‌بانی جنگلی",
+      "designNote": "مسیر رفت‌وبرگشت روی یال، نقطه تجمع محافظت‌شده و برج دیده‌بانی با میدان دید محدود.",
+      "data": {
+        "props": [
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 30,
+            "a": 26,
+            "s": 1.15,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Ridge"
+          },
+          {
+            "x": 13,
+            "y": 0.35,
+            "z": 70,
+            "a": 67,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Watch"
+          },
+          {
+            "x": -14,
+            "y": 0.35,
+            "z": 112,
+            "a": 108,
+            "s": 1.55,
+            "r": 0,
+            "h": 0,
+            "kind": "Reeds"
+          },
+          {
+            "x": 14,
+            "y": 0.35,
+            "z": 170,
+            "a": 149,
+            "s": 1.25,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Radio"
+          },
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 218,
+            "a": 190,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Cache"
+          },
+          {
+            "x": 12,
+            "y": 0.35,
+            "z": 270,
+            "a": 231,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Basalt"
+          },
+          {
+            "x": -7,
+            "y": 0.35,
+            "z": 88,
+            "a": 272,
+            "s": 1.55,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Kapok"
+          },
+          {
+            "x": 7,
+            "y": 0.35,
+            "z": 133,
+            "a": 313,
+            "s": 1.25,
+            "r": 0,
+            "h": 0,
+            "kind": "Trunk"
+          },
+          {
+            "x": -6,
+            "y": 0.35,
+            "z": 192,
+            "a": 354,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Debris"
+          },
+          {
+            "x": 6,
+            "y": 0.35,
+            "z": 238,
+            "a": 35,
+            "s": 1.35,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Map"
+          }
+        ],
+        "targets": [
+          {
+            "id": "fogline.rally",
+            "x": -9,
+            "z": 48,
+            "model": "Map",
+            "en": "Reconnoitre the marked approach",
+            "fa": "شناسایی مسیر و نشانه‌های مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "fogline.patrols",
+            "x": 9,
+            "z": 154,
+            "model": "Map",
+            "en": "Reconnoitre the marked approach",
+            "fa": "شناسایی مسیر و نشانه‌های مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "fogline.signal_cache",
+            "x": 0,
+            "z": 258,
+            "model": "Cache",
+            "en": "Recover and verify the evidence",
+            "fa": "بازیابی و بررسی مدارک",
+            "action": "Interact",
+            "command": "تعامل"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "M0201_PATROL_01",
+            "model": "Sentry",
+            "x": 10,
+            "z": 91,
+            "x2": -10,
+            "z2": 110
+          },
+          {
+            "id": "M0201_PATROL_02",
+            "model": "Warden",
+            "x": -11,
+            "z": 189,
+            "x2": 10,
+            "z2": 210
+          },
+          {
+            "id": "M0201_PATROL_03",
+            "model": "Sentry",
+            "x": 10,
+            "z": 244,
+            "x2": -8,
+            "z2": 262
+          }
+        ]
+      }
+    },
+    {
+      "missionId": "02-02",
+      "environment": "جاده جنگلی و محوطه توقف کاروان",
+      "designNote": "دو مسیر موازی کنار جاده، موانع باریک و فضای باز برای مشاهده و ایمن‌سازی محفظه سرنشینان.",
+      "data": {
+        "props": [
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 30,
+            "a": 26,
+            "s": 1.15,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Wreck"
+          },
+          {
+            "x": 13,
+            "y": 0.35,
+            "z": 70,
+            "a": 67,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Crate"
+          },
+          {
+            "x": -14,
+            "y": 0.35,
+            "z": 112,
+            "a": 108,
+            "s": 1.55,
+            "r": 0,
+            "h": 0,
+            "kind": "Bags"
+          },
+          {
+            "x": 14,
+            "y": 0.35,
+            "z": 170,
+            "a": 149,
+            "s": 1.25,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Cache"
+          },
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 218,
+            "a": 190,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Radio"
+          },
+          {
+            "x": 12,
+            "y": 0.35,
+            "z": 270,
+            "a": 231,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Cabin"
+          },
+          {
+            "x": -7,
+            "y": 0.35,
+            "z": 88,
+            "a": 272,
+            "s": 1.55,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Debris"
+          },
+          {
+            "x": 7,
+            "y": 0.35,
+            "z": 133,
+            "a": 313,
+            "s": 1.25,
+            "r": 0,
+            "h": 0,
+            "kind": "Fan"
+          },
+          {
+            "x": -6,
+            "y": 0.35,
+            "z": 192,
+            "a": 354,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Tracker"
+          },
+          {
+            "x": 6,
+            "y": 0.35,
+            "z": 238,
+            "a": 35,
+            "s": 1.35,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Map"
+          }
+        ],
+        "targets": [
+          {
+            "id": "convoy.observe",
+            "x": 0,
+            "z": 42,
+            "model": "Cache",
+            "en": "Reconnoitre the marked approach",
+            "fa": "شناسایی مسیر و نشانه‌های مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "convoy.disable",
+            "x": -10,
+            "z": 145,
+            "model": "Jammer",
+            "en": "Operate the marked control system",
+            "fa": "کار با سامانه کنترلی مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "convoy.rescue",
+            "x": 8,
+            "z": 260,
+            "model": "Eldraski",
+            "en": "Secure the witness and keep the route open",
+            "fa": "ایمن‌سازی شاهد و باز نگه‌داشتن مسیر",
+            "action": "Interact",
+            "command": "تعامل"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "M0202_PATROL_01",
+            "model": "Sentry",
+            "x": 10,
+            "z": 84,
+            "x2": -10,
+            "z2": 103
+          },
+          {
+            "id": "M0202_PATROL_02",
+            "model": "Warden",
+            "x": -11,
+            "z": 180,
+            "x2": 10,
+            "z2": 202
+          },
+          {
+            "id": "M0202_PATROL_03",
+            "model": "Sentry",
+            "x": 9,
+            "z": 238,
+            "x2": -9,
+            "z2": 259
+          }
+        ]
+      }
+    },
+    {
+      "missionId": "02-03",
+      "environment": "تپه مخابراتی و سازه رله",
+      "designNote": "نفوذ از دامنه، عبور از محوطه آنتن و خروج از مسیر پشتی؛ سازه‌ها پوشش کم‌ارتفاع می‌سازند.",
+      "data": {
+        "props": [
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 30,
+            "a": 26,
+            "s": 1.15,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Mast"
+          },
+          {
+            "x": 13,
+            "y": 0.35,
+            "z": 70,
+            "a": 67,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Radio"
+          },
+          {
+            "x": -14,
+            "y": 0.35,
+            "z": 112,
+            "a": 108,
+            "s": 1.55,
+            "r": 0,
+            "h": 0,
+            "kind": "Jammer"
+          },
+          {
+            "x": 14,
+            "y": 0.35,
+            "z": 170,
+            "a": 149,
+            "s": 1.25,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Crate"
+          },
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 218,
+            "a": 190,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Cache"
+          },
+          {
+            "x": 12,
+            "y": 0.35,
+            "z": 270,
+            "a": 231,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Watch"
+          },
+          {
+            "x": -7,
+            "y": 0.35,
+            "z": 88,
+            "a": 272,
+            "s": 1.55,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Debris"
+          },
+          {
+            "x": 7,
+            "y": 0.35,
+            "z": 133,
+            "a": 313,
+            "s": 1.25,
+            "r": 0,
+            "h": 0,
+            "kind": "Basalt"
+          },
+          {
+            "x": -6,
+            "y": 0.35,
+            "z": 192,
+            "a": 354,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Tracker"
+          },
+          {
+            "x": 6,
+            "y": 0.35,
+            "z": 238,
+            "a": 35,
+            "s": 1.35,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Cabin"
+          }
+        ],
+        "targets": [
+          {
+            "id": "relay.infiltrate",
+            "x": -7,
+            "z": 45,
+            "model": "Radio",
+            "en": "Restore communications and secure the transmission",
+            "fa": "بازیابی ارتباطات و تکمیل مخابره",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "relay.copy",
+            "x": 6,
+            "z": 151,
+            "model": "Jammer",
+            "en": "Recover and verify the evidence",
+            "fa": "بازیابی و بررسی مدارک",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "relay.escape",
+            "x": 0,
+            "z": 264,
+            "model": "Radio",
+            "en": "Restore communications and secure the transmission",
+            "fa": "بازیابی ارتباطات و تکمیل مخابره",
+            "action": "Interact",
+            "command": "تعامل"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "M0203_PATROL_01",
+            "model": "Sentry",
+            "x": 10,
+            "z": 89,
+            "x2": -10,
+            "z2": 108
+          },
+          {
+            "id": "M0203_PATROL_02",
+            "model": "Warden",
+            "x": -11,
+            "z": 186,
+            "x2": 10,
+            "z2": 207
+          },
+          {
+            "id": "M0203_PATROL_03",
+            "model": "Sentry",
+            "x": 10,
+            "z": 243,
+            "x2": -8,
+            "z2": 261
+          }
+        ]
+      }
+    },
+    {
+      "missionId": "03-01",
+      "environment": "پیرامون پایگاه سیاه و مسیر خدماتی",
+      "designNote": "سه مسیر ورودی با موانع بتنی، یک مسیر خدماتی باریک و محوطه امنیتی کنترل‌شده.",
+      "data": {
+        "props": [
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 30,
+            "a": 39,
+            "s": 1.15,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Basalt"
+          },
+          {
+            "x": 13,
+            "y": 0.35,
+            "z": 70,
+            "a": 80,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Crate"
+          },
+          {
+            "x": -14,
+            "y": 0.35,
+            "z": 112,
+            "a": 121,
+            "s": 1.55,
+            "r": 0,
+            "h": 0,
+            "kind": "Cabin"
+          },
+          {
+            "x": 14,
+            "y": 0.35,
+            "z": 170,
+            "a": 162,
+            "s": 1.25,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Watch"
+          },
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 218,
+            "a": 203,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Jammer"
+          },
+          {
+            "x": 12,
+            "y": 0.35,
+            "z": 270,
+            "a": 244,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Radio"
+          },
+          {
+            "x": -7,
+            "y": 0.35,
+            "z": 88,
+            "a": 285,
+            "s": 1.55,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Debris"
+          },
+          {
+            "x": 7,
+            "y": 0.35,
+            "z": 133,
+            "a": 326,
+            "s": 1.25,
+            "r": 0,
+            "h": 0,
+            "kind": "Map"
+          },
+          {
+            "x": -6,
+            "y": 0.35,
+            "z": 192,
+            "a": 7,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Cache"
+          },
+          {
+            "x": 6,
+            "y": 0.35,
+            "z": 238,
+            "a": 48,
+            "s": 1.35,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Trunk"
+          }
+        ],
+        "targets": [
+          {
+            "id": "blacksite.route",
+            "x": 0,
+            "z": 42,
+            "model": "Map",
+            "en": "Reconnoitre the marked approach",
+            "fa": "شناسایی مسیر و نشانه‌های مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "blacksite.security",
+            "x": 10,
+            "z": 146,
+            "model": "Map",
+            "en": "Reconnoitre the marked approach",
+            "fa": "شناسایی مسیر و نشانه‌های مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "blacksite.enter",
+            "x": -8,
+            "z": 261,
+            "model": "Map",
+            "en": "Complete the field objective",
+            "fa": "تکمیل هدف میدانی",
+            "action": "Interact",
+            "command": "تعامل"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "M0301_PATROL_01",
+            "model": "Sentry",
+            "x": 10,
+            "z": 88,
+            "x2": -10,
+            "z2": 107
+          },
+          {
+            "id": "M0301_PATROL_02",
+            "model": "Warden",
+            "x": -11,
+            "z": 181,
+            "x2": 10,
+            "z2": 202
+          },
+          {
+            "id": "M0301_PATROL_03",
+            "model": "Warden",
+            "x": 10,
+            "z": 242,
+            "x2": -8,
+            "z2": 260
+          }
+        ]
+      }
+    },
+    {
+      "missionId": "03-02",
+      "environment": "آرشیو زیرزمینی و سالن پردازش",
+      "designNote": "چهار نقطه تعامل در دو محور؛ قفسه‌های داده و تجهیزات برق به‌صورت پوشش و گلوگاه چیده شده‌اند.",
+      "data": {
+        "props": [
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 30,
+            "a": 39,
+            "s": 1.15,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Cache"
+          },
+          {
+            "x": 13,
+            "y": 0.35,
+            "z": 70,
+            "a": 80,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Map"
+          },
+          {
+            "x": -14,
+            "y": 0.35,
+            "z": 112,
+            "a": 121,
+            "s": 1.55,
+            "r": 0,
+            "h": 0,
+            "kind": "Radio"
+          },
+          {
+            "x": 14,
+            "y": 0.35,
+            "z": 170,
+            "a": 162,
+            "s": 1.25,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Crate"
+          },
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 218,
+            "a": 203,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Debris"
+          },
+          {
+            "x": 12,
+            "y": 0.35,
+            "z": 270,
+            "a": 244,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Tracker"
+          },
+          {
+            "x": -7,
+            "y": 0.35,
+            "z": 88,
+            "a": 285,
+            "s": 1.55,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Watch"
+          },
+          {
+            "x": 7,
+            "y": 0.35,
+            "z": 133,
+            "a": 326,
+            "s": 1.25,
+            "r": 0,
+            "h": 0,
+            "kind": "Cabin"
+          },
+          {
+            "x": -6,
+            "y": 0.35,
+            "z": 192,
+            "a": 7,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Map"
+          },
+          {
+            "x": 6,
+            "y": 0.35,
+            "z": 238,
+            "a": 48,
+            "s": 1.35,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Radio"
+          }
+        ],
+        "targets": [
+          {
+            "id": "archive.power",
+            "x": -9,
+            "z": 42,
+            "model": "Jammer",
+            "en": "Recover and verify the evidence",
+            "fa": "بازیابی و بررسی مدارک",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "archive.echo",
+            "x": 8,
+            "z": 105,
+            "model": "Cache",
+            "en": "Recover and verify the evidence",
+            "fa": "بازیابی و بررسی مدارک",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "archive.records",
+            "x": -6,
+            "z": 184,
+            "model": "Cache",
+            "en": "Recover and verify the evidence",
+            "fa": "بازیابی و بررسی مدارک",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "archive.transmit",
+            "x": 8,
+            "z": 263,
+            "model": "Jammer",
+            "en": "Recover and verify the evidence",
+            "fa": "بازیابی و بررسی مدارک",
+            "action": "Interact",
+            "command": "تعامل"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "M0302_PATROL_01",
+            "model": "Sentry",
+            "x": 10,
+            "z": 82,
+            "x2": -10,
+            "z2": 100
+          },
+          {
+            "id": "M0302_PATROL_02",
+            "model": "Warden",
+            "x": -11,
+            "z": 157,
+            "x2": 10,
+            "z2": 178
+          },
+          {
+            "id": "M0302_PATROL_03",
+            "model": "Sentry",
+            "x": 10,
+            "z": 235,
+            "x2": -8,
+            "z2": 256
+          }
+        ]
+      }
+    },
+    {
+      "missionId": "03-03",
+      "environment": "آزمایشگاه ایزوله و راهروی تخلیه",
+      "designNote": "محیط فشرده و خوانا؛ اتاق شاهد، نقطه رمزگشایی و راهروی خروج با پوشش محدود.",
+      "data": {
+        "props": [
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 30,
+            "a": 39,
+            "s": 1.15,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Cabin"
+          },
+          {
+            "x": 13,
+            "y": 0.35,
+            "z": 70,
+            "a": 80,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Cache"
+          },
+          {
+            "x": -14,
+            "y": 0.35,
+            "z": 112,
+            "a": 121,
+            "s": 1.55,
+            "r": 0,
+            "h": 0,
+            "kind": "Map"
+          },
+          {
+            "x": 14,
+            "y": 0.35,
+            "z": 170,
+            "a": 162,
+            "s": 1.25,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Radio"
+          },
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 218,
+            "a": 203,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Medic"
+          },
+          {
+            "x": 12,
+            "y": 0.35,
+            "z": 270,
+            "a": 244,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Debris"
+          },
+          {
+            "x": -7,
+            "y": 0.35,
+            "z": 88,
+            "a": 285,
+            "s": 1.55,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Crate"
+          },
+          {
+            "x": 7,
+            "y": 0.35,
+            "z": 133,
+            "a": 326,
+            "s": 1.25,
+            "r": 0,
+            "h": 0,
+            "kind": "Watch"
+          },
+          {
+            "x": -6,
+            "y": 0.35,
+            "z": 192,
+            "a": 7,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Tracker"
+          },
+          {
+            "x": 6,
+            "y": 0.35,
+            "z": 238,
+            "a": 48,
+            "s": 1.35,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Flare"
+          }
+        ],
+        "targets": [
+          {
+            "id": "witness.secure",
+            "x": 8,
+            "z": 48,
+            "model": "Eldraski",
+            "en": "Secure the witness and keep the route open",
+            "fa": "ایمن‌سازی شاهد و باز نگه‌داشتن مسیر",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "witness.decrypt",
+            "x": -8,
+            "z": 154,
+            "model": "Eldraski",
+            "en": "Secure the witness and keep the route open",
+            "fa": "ایمن‌سازی شاهد و باز نگه‌داشتن مسیر",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "witness.evacuate",
+            "x": 0,
+            "z": 262,
+            "model": "Eldraski",
+            "en": "Secure the witness and keep the route open",
+            "fa": "ایمن‌سازی شاهد و باز نگه‌داشتن مسیر",
+            "action": "Interact",
+            "command": "تعامل"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "M0303_PATROL_01",
+            "model": "Sentry",
+            "x": 10,
+            "z": 92,
+            "x2": -10,
+            "z2": 110
+          },
+          {
+            "id": "M0303_PATROL_02",
+            "model": "Warden",
+            "x": -11,
+            "z": 188,
+            "x2": 10,
+            "z2": 207
+          }
+        ]
+      }
+    },
+    {
+      "missionId": "04-01",
+      "environment": "مرکز فرماندهی و اتاق بایگانی",
+      "designNote": "مسیرهای متقاطع و دو لایه پوشش؛ اتاق مقایسه فرمان، میز داده و خروجی پشتی از هم جدا شده‌اند.",
+      "data": {
+        "props": [
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 30,
+            "a": 52,
+            "s": 1.15,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Radio"
+          },
+          {
+            "x": 13,
+            "y": 0.35,
+            "z": 70,
+            "a": 93,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Map"
+          },
+          {
+            "x": -14,
+            "y": 0.35,
+            "z": 112,
+            "a": 134,
+            "s": 1.55,
+            "r": 0,
+            "h": 0,
+            "kind": "Cache"
+          },
+          {
+            "x": 14,
+            "y": 0.35,
+            "z": 170,
+            "a": 175,
+            "s": 1.25,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Crate"
+          },
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 218,
+            "a": 216,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Watch"
+          },
+          {
+            "x": 12,
+            "y": 0.35,
+            "z": 270,
+            "a": 257,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Jammer"
+          },
+          {
+            "x": -7,
+            "y": 0.35,
+            "z": 88,
+            "a": 298,
+            "s": 1.55,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Basalt"
+          },
+          {
+            "x": 7,
+            "y": 0.35,
+            "z": 133,
+            "a": 339,
+            "s": 1.25,
+            "r": 0,
+            "h": 0,
+            "kind": "Debris"
+          },
+          {
+            "x": -6,
+            "y": 0.35,
+            "z": 192,
+            "a": 20,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Tracker"
+          },
+          {
+            "x": 6,
+            "y": 0.35,
+            "z": 238,
+            "a": 61,
+            "s": 1.35,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Cabin"
+          }
+        ],
+        "targets": [
+          {
+            "id": "command.compare",
+            "x": -7,
+            "z": 50,
+            "model": "Radio",
+            "en": "Reconnoitre the marked approach",
+            "fa": "شناسایی مسیر و نشانه‌های مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "command.challenge",
+            "x": 7,
+            "z": 151,
+            "model": "Crow",
+            "en": "Operate the marked control system",
+            "fa": "کار با سامانه کنترلی مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "command.route",
+            "x": 0,
+            "z": 262,
+            "model": "Radio",
+            "en": "Reconnoitre the marked approach",
+            "fa": "شناسایی مسیر و نشانه‌های مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "M0401_PATROL_01",
+            "model": "Sentry",
+            "x": 10,
+            "z": 86,
+            "x2": -10,
+            "z2": 105
+          },
+          {
+            "id": "M0401_PATROL_02",
+            "model": "Warden",
+            "x": -11,
+            "z": 180,
+            "x2": 10,
+            "z2": 202
+          },
+          {
+            "id": "M0401_PATROL_03",
+            "model": "Sentry",
+            "x": 10,
+            "z": 241,
+            "x2": -8,
+            "z2": 261
+          }
+        ]
+      }
+    },
+    {
+      "missionId": "04-02",
+      "environment": "دره راداری و مسیر فرستنده پنهان",
+      "designNote": "دو پهنه دید متضاد، مسیر فرعی پشت صخره و محل مواجهه در نقطه‌ای با راه خروج مشخص.",
+      "data": {
+        "props": [
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 30,
+            "a": 52,
+            "s": 1.15,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Watch"
+          },
+          {
+            "x": 13,
+            "y": 0.35,
+            "z": 70,
+            "a": 93,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Radio"
+          },
+          {
+            "x": -14,
+            "y": 0.35,
+            "z": 112,
+            "a": 134,
+            "s": 1.55,
+            "r": 0,
+            "h": 0,
+            "kind": "Cache"
+          },
+          {
+            "x": 14,
+            "y": 0.35,
+            "z": 170,
+            "a": 175,
+            "s": 1.25,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Crate"
+          },
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 218,
+            "a": 216,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Reeds"
+          },
+          {
+            "x": 12,
+            "y": 0.35,
+            "z": 270,
+            "a": 257,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Debris"
+          },
+          {
+            "x": -7,
+            "y": 0.35,
+            "z": 88,
+            "a": 298,
+            "s": 1.55,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Tracker"
+          },
+          {
+            "x": 7,
+            "y": 0.35,
+            "z": 133,
+            "a": 339,
+            "s": 1.25,
+            "r": 0,
+            "h": 0,
+            "kind": "Basalt"
+          },
+          {
+            "x": -6,
+            "y": 0.35,
+            "z": 192,
+            "a": 20,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Map"
+          },
+          {
+            "x": 6,
+            "y": 0.35,
+            "z": 238,
+            "a": 61,
+            "s": 1.35,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Flare"
+          }
+        ],
+        "targets": [
+          {
+            "id": "shadow.track",
+            "x": 0,
+            "z": 44,
+            "model": "Tracker",
+            "en": "Reconnoitre the marked approach",
+            "fa": "شناسایی مسیر و نشانه‌های مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "shadow.confront",
+            "x": 10,
+            "z": 154,
+            "model": "Shadow",
+            "en": "Secure the witness and keep the route open",
+            "fa": "ایمن‌سازی شاهد و باز نگه‌داشتن مسیر",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "shadow.choose",
+            "x": -9,
+            "z": 260,
+            "model": "Radio",
+            "en": "Secure the witness and keep the route open",
+            "fa": "ایمن‌سازی شاهد و باز نگه‌داشتن مسیر",
+            "action": "Interact",
+            "command": "تعامل"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "M0402_PATROL_01",
+            "model": "Sentry",
+            "x": 10,
+            "z": 88,
+            "x2": -10,
+            "z2": 107
+          },
+          {
+            "id": "M0402_PATROL_02",
+            "model": "Warden",
+            "x": -11,
+            "z": 184,
+            "x2": 10,
+            "z2": 205
+          },
+          {
+            "id": "M0402_PATROL_03",
+            "model": "Sentry",
+            "x": 9,
+            "z": 240,
+            "x2": -9,
+            "z2": 260
+          }
+        ]
+      }
+    },
+    {
+      "missionId": "04-03",
+      "environment": "دژ ساحلی و اتاق فرمان",
+      "designNote": "حیاط بیرونی، پوشش سنگی و مسیر دورزن؛ نقطه کلید در فضای داخلی از راه خروج جداست.",
+      "data": {
+        "props": [
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 30,
+            "a": 52,
+            "s": 1.15,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Wreck"
+          },
+          {
+            "x": 13,
+            "y": 0.35,
+            "z": 70,
+            "a": 93,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Watch"
+          },
+          {
+            "x": -14,
+            "y": 0.35,
+            "z": 112,
+            "a": 134,
+            "s": 1.55,
+            "r": 0,
+            "h": 0,
+            "kind": "Jammer"
+          },
+          {
+            "x": 14,
+            "y": 0.35,
+            "z": 170,
+            "a": 175,
+            "s": 1.25,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Radio"
+          },
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 218,
+            "a": 216,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Crate"
+          },
+          {
+            "x": 12,
+            "y": 0.35,
+            "z": 270,
+            "a": 257,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Map"
+          },
+          {
+            "x": -7,
+            "y": 0.35,
+            "z": 88,
+            "a": 298,
+            "s": 1.55,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Cache"
+          },
+          {
+            "x": 7,
+            "y": 0.35,
+            "z": 133,
+            "a": 339,
+            "s": 1.25,
+            "r": 0,
+            "h": 0,
+            "kind": "Cabin"
+          },
+          {
+            "x": -6,
+            "y": 0.35,
+            "z": 192,
+            "a": 20,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Debris"
+          },
+          {
+            "x": 6,
+            "y": 0.35,
+            "z": 238,
+            "a": 61,
+            "s": 1.35,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Tracker"
+          }
+        ],
+        "targets": [
+          {
+            "id": "crow.disable",
+            "x": 0,
+            "z": 42,
+            "model": "Jammer",
+            "en": "Operate the marked control system",
+            "fa": "کار با سامانه کنترلی مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "crow.capture_or_escape",
+            "x": -10,
+            "z": 145,
+            "model": "Crow",
+            "en": "Reach the extraction route",
+            "fa": "رسیدن به مسیر استخراج",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "crow.obtain_key",
+            "x": 9,
+            "z": 260,
+            "model": "Cache",
+            "en": "Complete the field objective",
+            "fa": "تکمیل هدف میدانی",
+            "action": "Interact",
+            "command": "تعامل"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "M0403_PATROL_01",
+            "model": "Sentry",
+            "x": 10,
+            "z": 85,
+            "x2": -10,
+            "z2": 104
+          },
+          {
+            "id": "M0403_PATROL_02",
+            "model": "Warden",
+            "x": -11,
+            "z": 181,
+            "x2": 10,
+            "z2": 202
+          },
+          {
+            "id": "M0403_PATROL_03",
+            "model": "Warden",
+            "x": 10,
+            "z": 241,
+            "x2": -8,
+            "z2": 259
+          }
+        ]
+      }
+    },
+    {
+      "missionId": "05-01",
+      "environment": "هسته جزیره و اتاق توان",
+      "designNote": "چیدمان سه‌مرحله‌ای پیرامون اتاق توان؛ مسیر دسترسی به هم‌ترازی و دریچه اصلی پیوسته می‌ماند.",
+      "data": {
+        "props": [
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 30,
+            "a": 65,
+            "s": 1.15,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Jammer"
+          },
+          {
+            "x": 13,
+            "y": 0.35,
+            "z": 70,
+            "a": 106,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Radio"
+          },
+          {
+            "x": -14,
+            "y": 0.35,
+            "z": 112,
+            "a": 147,
+            "s": 1.55,
+            "r": 0,
+            "h": 0,
+            "kind": "Cache"
+          },
+          {
+            "x": 14,
+            "y": 0.35,
+            "z": 170,
+            "a": 188,
+            "s": 1.25,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Crate"
+          },
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 218,
+            "a": 229,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Watch"
+          },
+          {
+            "x": 12,
+            "y": 0.35,
+            "z": 270,
+            "a": 270,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Map"
+          },
+          {
+            "x": -7,
+            "y": 0.35,
+            "z": 88,
+            "a": 311,
+            "s": 1.55,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Debris"
+          },
+          {
+            "x": 7,
+            "y": 0.35,
+            "z": 133,
+            "a": 352,
+            "s": 1.25,
+            "r": 0,
+            "h": 0,
+            "kind": "Basalt"
+          },
+          {
+            "x": -6,
+            "y": 0.35,
+            "z": 192,
+            "a": 33,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Mast"
+          },
+          {
+            "x": 6,
+            "y": 0.35,
+            "z": 238,
+            "a": 74,
+            "s": 1.35,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Tracker"
+          }
+        ],
+        "targets": [
+          {
+            "id": "core.restore_power",
+            "x": -8,
+            "z": 46,
+            "model": "Jammer",
+            "en": "Operate the marked control system",
+            "fa": "کار با سامانه کنترلی مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "core.align",
+            "x": 8,
+            "z": 154,
+            "model": "Jammer",
+            "en": "Operate the marked control system",
+            "fa": "کار با سامانه کنترلی مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "core.open",
+            "x": 0,
+            "z": 262,
+            "model": "Jammer",
+            "en": "Operate the marked control system",
+            "fa": "کار با سامانه کنترلی مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "M0501_PATROL_01",
+            "model": "Sentry",
+            "x": 10,
+            "z": 92,
+            "x2": -10,
+            "z2": 111
+          },
+          {
+            "id": "M0501_PATROL_02",
+            "model": "Warden",
+            "x": -11,
+            "z": 188,
+            "x2": 10,
+            "z2": 209
+          },
+          {
+            "id": "M0501_PATROL_03",
+            "model": "Warden",
+            "x": 10,
+            "z": 242,
+            "x2": -8,
+            "z2": 260
+          }
+        ]
+      }
+    },
+    {
+      "missionId": "05-02",
+      "environment": "مرکز مخابره و سکوی ارسال",
+      "designNote": "سه موضع متصل برای انتخاب کانال، ارسال داده و حفظ خط؛ پوشش اطراف سکوی مخابره محدود و خواناست.",
+      "data": {
+        "props": [
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 30,
+            "a": 65,
+            "s": 1.15,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Radio"
+          },
+          {
+            "x": 13,
+            "y": 0.35,
+            "z": 70,
+            "a": 106,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Mast"
+          },
+          {
+            "x": -14,
+            "y": 0.35,
+            "z": 112,
+            "a": 147,
+            "s": 1.55,
+            "r": 0,
+            "h": 0,
+            "kind": "Cache"
+          },
+          {
+            "x": 14,
+            "y": 0.35,
+            "z": 170,
+            "a": 188,
+            "s": 1.25,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Crate"
+          },
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 218,
+            "a": 229,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Watch"
+          },
+          {
+            "x": 12,
+            "y": 0.35,
+            "z": 270,
+            "a": 270,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Map"
+          },
+          {
+            "x": -7,
+            "y": 0.35,
+            "z": 88,
+            "a": 311,
+            "s": 1.55,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Debris"
+          },
+          {
+            "x": 7,
+            "y": 0.35,
+            "z": 133,
+            "a": 352,
+            "s": 1.25,
+            "r": 0,
+            "h": 0,
+            "kind": "Jammer"
+          },
+          {
+            "x": -6,
+            "y": 0.35,
+            "z": 192,
+            "a": 33,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Tracker"
+          },
+          {
+            "x": 6,
+            "y": 0.35,
+            "z": 238,
+            "a": 74,
+            "s": 1.35,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Flare"
+          }
+        ],
+        "targets": [
+          {
+            "id": "signal.choose_channel",
+            "x": 0,
+            "z": 44,
+            "model": "Cypher",
+            "en": "Secure the witness and keep the route open",
+            "fa": "ایمن‌سازی شاهد و باز نگه‌داشتن مسیر",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "signal.upload",
+            "x": -10,
+            "z": 151,
+            "model": "Jammer",
+            "en": "Restore communications and secure the transmission",
+            "fa": "بازیابی ارتباطات و تکمیل مخابره",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "signal.hold_line",
+            "x": 8,
+            "z": 262,
+            "model": "Radio",
+            "en": "Restore communications and secure the transmission",
+            "fa": "بازیابی ارتباطات و تکمیل مخابره",
+            "action": "Interact",
+            "command": "تعامل"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "M0502_PATROL_01",
+            "model": "Sentry",
+            "x": 10,
+            "z": 88,
+            "x2": -10,
+            "z2": 106
+          },
+          {
+            "id": "M0502_PATROL_02",
+            "model": "Warden",
+            "x": -11,
+            "z": 183,
+            "x2": 10,
+            "z2": 205
+          },
+          {
+            "id": "M0502_PATROL_03",
+            "model": "Sentry",
+            "x": 9,
+            "z": 241,
+            "x2": -9,
+            "z2": 260
+          }
+        ]
+      }
+    },
+    {
+      "missionId": "05-03",
+      "environment": "هسته انتشار و سکوی خروج",
+      "designNote": "دو موضع نهایی با فاصله کافی برای تصمیم، تعامل و خروج؛ مسیر پایانی عمداً ساده و خواناست.",
+      "data": {
+        "props": [
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 30,
+            "a": 65,
+            "s": 1.15,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Jammer"
+          },
+          {
+            "x": 13,
+            "y": 0.35,
+            "z": 70,
+            "a": 106,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Radio"
+          },
+          {
+            "x": -14,
+            "y": 0.35,
+            "z": 112,
+            "a": 147,
+            "s": 1.55,
+            "r": 0,
+            "h": 0,
+            "kind": "Cache"
+          },
+          {
+            "x": 14,
+            "y": 0.35,
+            "z": 170,
+            "a": 188,
+            "s": 1.25,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Mast"
+          },
+          {
+            "x": -13,
+            "y": 0.35,
+            "z": 218,
+            "a": 229,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Watch"
+          },
+          {
+            "x": 12,
+            "y": 0.35,
+            "z": 270,
+            "a": 270,
+            "s": 1.35,
+            "r": 0,
+            "h": 0,
+            "kind": "Map"
+          },
+          {
+            "x": -7,
+            "y": 0.35,
+            "z": 88,
+            "a": 311,
+            "s": 1.55,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Debris"
+          },
+          {
+            "x": 7,
+            "y": 0.35,
+            "z": 133,
+            "a": 352,
+            "s": 1.25,
+            "r": 0,
+            "h": 0,
+            "kind": "Crate"
+          },
+          {
+            "x": -6,
+            "y": 0.35,
+            "z": 192,
+            "a": 33,
+            "s": 1.15,
+            "r": 0,
+            "h": 0,
+            "kind": "Flare"
+          },
+          {
+            "x": 6,
+            "y": 0.35,
+            "z": 238,
+            "a": 74,
+            "s": 1.35,
+            "r": 0.62,
+            "h": 1.65,
+            "kind": "Tracker"
+          }
+        ],
+        "targets": [
+          {
+            "id": "final.protocol",
+            "x": -6,
+            "z": 52,
+            "model": "Jammer",
+            "en": "Operate the marked control system",
+            "fa": "کار با سامانه کنترلی مشخص‌شده",
+            "action": "Interact",
+            "command": "تعامل"
+          },
+          {
+            "id": "final.resolve",
+            "x": 6,
+            "z": 262,
+            "model": "Marlowe",
+            "en": "Complete the field objective",
+            "fa": "تکمیل هدف میدانی",
+            "action": "Interact",
+            "command": "تعامل"
+          }
+        ],
+        "enemies": [
+          {
+            "id": "M0503_PATROL_01",
+            "model": "Warden",
+            "x": 10,
+            "z": 125,
+            "x2": -10,
+            "z2": 146
+          },
+          {
+            "id": "M0503_PATROL_02",
+            "model": "Sentry",
+            "x": -11,
+            "z": 212,
+            "x2": 10,
+            "z2": 232
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -17,6 +17,7 @@ namespace DeadEarth.World
         [Serializable] public class Site : Position { public float y, a, s, r, h; public string kind; }
         [Serializable] public class Task : Position { public string id,en,fa,model,action,command; }
         [Serializable] public class Patrol : Position { public string id,model;public float x2,z2; }
+        public string missionId, environment;
         public Site[] props;
         public Task[] targets;
         public Patrol[] enemies;
@@ -28,7 +29,7 @@ namespace DeadEarth.World
         {
             public string speaker,name,id,en,fa;
             public float seconds;
-            public bool radio;
+            public bool radio, captionOnly;
             public string Text => GameSettings.Current.language=="fa" ? name+": "+fa : speaker+": "+en;
         }
         public Line[] lines;
@@ -58,6 +59,12 @@ namespace DeadEarth.World
             book = collection ? JsonUtility.FromJson<RadioBook>(collection.text) : null;
             if (book == null) book = new RadioBook();
             if (book.lines == null) book.lines = Array.Empty<RadioBook.Line>();
+            for (int i = 0; i < book.lines.Length; i++)
+            {
+                RadioBook.Line line = book.lines[i];
+                if (line != null && line.captionOnly)
+                    DeadEarthAudioDirector.RegisterCaptionOnlyVoiceId(line.id);
+            }
             Transform musicNode = new GameObject("Field_Music_Source").transform;
             musicNode.SetParent(root.transform, false);
             music = musicNode.gameObject.AddComponent<AudioSource>();
@@ -216,9 +223,14 @@ namespace DeadEarth.World
             Caption=line.Text;
             CaptionBody=GameSettings.Current.language=="fa"?line.fa:line.en;
             VoiceEnd=Time.unscaledTime+line.seconds+.37f;
-            var director = DeadEarthAudioDirector.Instance;
-            if (director) director.PlayVoice(key, Vector3.zero, line.radio);
-            else { calls.clip=Load("Voice/"+key); if (calls.clip) calls.Play(); }
+            // Captions remain fully readable even when the approved Comms metadata
+            // deliberately marks a line as text-only and no voice asset is shipped.
+            if (!line.captionOnly)
+            {
+                var director = DeadEarthAudioDirector.Instance;
+                if (director) director.PlayVoice(key, Vector3.zero, line.radio);
+                else { calls.clip=Load("Voice/"+key); if (calls.clip) calls.Play(); }
+            }
         }
         public void SayCallout(EnemyCallout callout)
         {

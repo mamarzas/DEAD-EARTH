@@ -123,7 +123,8 @@ namespace DeadEarth.Tests
             {
                 var cue=book.Get(line.id);
                 Assert.AreEqual(line.text,cue.en);Assert.IsNotEmpty(cue.fa);
-                Assert.IsNotNull(Resources.Load<AudioClip>("Audio/Voice/"+line.id));
+                if (!line.captionOnly)
+                    Assert.IsNotNull(Resources.Load<AudioClip>("Audio/Voice/"+line.id), line.id);
             }
         }
     }
