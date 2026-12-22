@@ -828,6 +828,9 @@ namespace DeadEarth.Combat
             bool hasCover = TryFindCoverPosition(out Vector3 coverPosition, out Vector3 peekPosition);
             bool hasFlank = role == EnemySquadRole.Flanker &&
                             TryFindFlankPosition(out Vector3 flankPosition);
+            Vector3 retreatPosition = Vector3.zero;
+            bool hasRetreat = health && health.Normalized < 0.35f &&
+                              TryFindRetreatPosition(out retreatPosition);
 
             EnemyTacticalContext context = new EnemyTacticalContext
             {
@@ -840,6 +843,7 @@ namespace DeadEarth.Combat
                 UnderFire = Time.time - lastDamagedAt < 2.4f,
                 HasCoverOption = hasCover,
                 HasFlankOption = hasFlank,
+                HasRetreatOption = hasRetreat,
                 IsHeavy = isHeavy,
                 CoverBias = characterProfile != null ? characterProfile.coverBias : 0f,
                 FlankBias = characterProfile != null ? characterProfile.flankBias : 0f,
@@ -854,7 +858,7 @@ namespace DeadEarth.Combat
                 case EnemyTacticalAction.Retreat:
                     if (hasCover && ReserveCover(coverPosition))
                         CommitCover(coverPosition, peekPosition);
-                    else if (TryFindRetreatPosition(out Vector3 retreatPosition))
+                    else if (hasRetreat)
                         BeginTacticalMove(EnemyTacticalAction.Retreat, retreatPosition);
                     else
                         HoldPosition();
