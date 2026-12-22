@@ -40,7 +40,15 @@ This pass:
 - wires the existing enemy brain to pass its current action;
 - adds regression cases for hysteresis, expired feasibility, low-confidence flank denial and non-finite inputs.
 
-This is a targeted quality improvement, not a complete tactical AI rewrite. It does not add suppressive fire, squad bounding, role loadouts, authored cover slots or tactical animation.
+Additional hardening in the same pass:
+- corrects and regression-tests the heavy-role scoring tradeoff so heavy units are not accidentally rewarded for cover/flank actions;
+- requires a reachable retreat destination before retreat can win the utility selector;
+- reduces advance utility while the actor is under fire;
+- caps squad intel storage at 96 messages globally and 8 pending reports per recipient;
+- coalesces repeated pending reports from the same observer to the same recipient, retaining the newest evidence rather than growing the queue;
+- adds source-level regression coverage for queue coalescing and high-volume group publication.
+
+This is still a focused tactical foundation, not a complete tactical AI rewrite. It does not add suppressive fire, squad bounding, role loadouts, authored cover slots, tactical animation, or a full provenance-aware world-memory runtime.
 
 ## Required next work
 
