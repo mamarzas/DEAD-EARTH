@@ -210,7 +210,7 @@ namespace DeadEarth.World
                 return Fail("Ruleset revision is invalid.", out error);
             if (proposed.persistenceTier != (int)WorldMemoryPersistenceTier.Campaign)
                 return Fail("Only campaign-persistent events may enter this save ledger.", out error);
-            if (proposed.tick <= 0 || proposed.sequence < 0)
+            if (proposed.tick <= 0 || proposed.tick == long.MaxValue || proposed.sequence < 0)
                 return Fail("Event ordering values are invalid.", out error);
             if (proposed.hasPosition &&
                 (!IsFinite(proposed.positionX) || !IsFinite(proposed.positionY) || !IsFinite(proposed.positionZ)))
@@ -380,10 +380,16 @@ namespace DeadEarth.World
         static long GetNextTick(WorldMemorySaveData state)
         {
             long next = state.nextTick > 0 ? state.nextTick : 1;
-            if (state.events != null && state.events.Length > 0)
+            if (state.events != null)
             {
-                long afterLast = state.events[state.events.Length - 1].tick + 1;
-                if (afterLast > next) next = afterLast;
+                for (int i = state.events.Length - 1; i >= 0; i--)
+                {
+                    WorldMemoryEventData last = state.events[i];
+                    if (last == null) continue;
+                    long afterLast = last.tick >= long.MaxValue - 1 ? long.MaxValue : last.tick + 1;
+                    if (afterLast > next) next = afterLast;
+                    break;
+                }
             }
             return next;
         }
