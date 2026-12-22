@@ -52,6 +52,33 @@ namespace DeadEarth.World
             // an interruption cannot apply the same authored world action twice.
             if (!WorldConsequenceRuntime.ReportSignalOnce(signalKind, actionId, strength))
                 Debug.LogWarning("World action was recorded but its consequence could not be applied: " + actionId);
+
+            if (save.Current.worldMemory == null)
+                save.Current.worldMemory = WorldMemoryLedger.CreateEmpty();
+            int chapter = Mathf.Max(1, save.Current.campaignChapter);
+            string regionId = chapter == 1 ? "redbay" : "chapter-" + chapter.ToString("00");
+            WorldMemoryEventData worldEvent = new WorldMemoryEventData
+            {
+                eventId = "world-action." + actionId,
+                idempotencyKey = "world-action:" + actionId,
+                regionId = regionId,
+                eventType = "world.action.completed",
+                sourceId = actionId,
+                detailCode = action.ToString(),
+                rulesetRevision = "cwm.runtime.v1",
+                targetIds = new[] { actionId },
+                parentEventIds = System.Array.Empty<string>(),
+                tick = save.Current.worldMemory.nextTick,
+                sequence = 0,
+                persistenceTier = (int)WorldMemoryPersistenceTier.Campaign
+            };
+            WorldMemoryEventData committed;
+            bool eventAdded;
+            string memoryError;
+            if (!WorldMemoryLedger.TryAppendCampaignEvent(
+                save.Current.worldMemory, worldEvent, out committed, out eventAdded, out memoryError))
+                Debug.LogWarning("World action was saved, but its memory event was not appended: " + memoryError);
+
             save.Save();
             if (hideAfterComplete)
             {
