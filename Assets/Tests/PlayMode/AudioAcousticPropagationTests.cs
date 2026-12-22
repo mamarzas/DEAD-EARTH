@@ -4,6 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 using DeadEarth.Audio;
+using DeadEarth.World;
 
 namespace DeadEarth.Tests
 {
@@ -54,6 +55,24 @@ namespace DeadEarth.Tests
                 DeadEarthAudioDirector.ResolveLegacyFootstepClipName("sand", 0));
             Assert.AreEqual("Wash4",
                 DeadEarthAudioDirector.ResolveLegacyFootstepClipName("water", 99));
+        }
+
+
+        [Test]
+        public void DialogueMetadataSeparatesRadioCommsFromLocalVoices()
+        {
+            TextAsset comms = Resources.Load<TextAsset>("Comms");
+            Assert.IsNotNull(comms, "The canonical Comms resource must be present.");
+            RadioBook book = JsonUtility.FromJson<RadioBook>(comms.text);
+
+            Assert.IsTrue(book.Get("dlg.open.01").radio,
+                "Cypher's remote insertion order should use the radio band-pass.");
+            Assert.IsFalse(book.Get("dlg.eldraski.01").radio,
+                "Eldraski's face-to-face explanation must not sound like a radio transmission.");
+            Assert.IsFalse(book.Get("dlg.crow.01").radio,
+                "Crow's local confrontation must use clean dialogue playback.");
+            Assert.IsTrue(book.Get("dlg.trace.01").radio,
+                "The recovered field recording should retain its filtered transmission character.");
         }
 
         [Test]
