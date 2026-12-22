@@ -285,6 +285,16 @@ namespace DeadEarth.Story
                 objects[i].SetActive(i>=index || level.targets[i].id=="shore.reach_relay" || level.targets[i].id=="forest.free_eldraski");
         }
         void OnDialogue(CampaignDialogueBeat beat) => calls.Enqueue(beat.id);
+        void RemoveQueuedCall(string dialogueId)
+        {
+            int queued = calls.Count;
+            for (int i = 0; i < queued; i++)
+            {
+                string pending = calls.Dequeue();
+                if (!string.Equals(pending, dialogueId, StringComparison.Ordinal))
+                    calls.Enqueue(pending);
+            }
+        }
         void OnObjectiveCompleted(string objectiveId)
         {
             CampaignMission mission = Director != null ? Director.CurrentMission : null;

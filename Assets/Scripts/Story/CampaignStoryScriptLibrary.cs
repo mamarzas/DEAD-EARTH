@@ -123,6 +123,30 @@ namespace DeadEarth.Story
             return persian ? mission.debriefFa ?? string.Empty : mission.debriefEn ?? string.Empty;
         }
 
+        /// <summary>
+        /// Returns the narrative line mapped to the final objective of a mission.
+        /// QuietLanding presents this line on the debrief card so its queue is not
+        /// interrupted by the mission-complete screen transition.
+        /// </summary>
+        public static string GetFinalObjectiveDialogueId(string missionId)
+        {
+            CampaignMission canonical = CampaignDirector.FindMission(missionId);
+            CampaignStoryMissionScript script = FindMission(missionId);
+            if (canonical == null || script == null || canonical.objectiveIds == null ||
+                canonical.objectiveIds.Length == 0 || script.objectiveBeats == null)
+                return string.Empty;
+
+            string finalObjectiveId = canonical.objectiveIds[canonical.objectiveIds.Length - 1];
+            for (int i = 0; i < script.objectiveBeats.Length; i++)
+            {
+                CampaignStoryObjectiveBeat beat = script.objectiveBeats[i];
+                if (beat != null && beat.objectiveId == finalObjectiveId &&
+                    beat.dialogueBeatIds != null && beat.dialogueBeatIds.Length > 0)
+                    return beat.dialogueBeatIds[0] ?? string.Empty;
+            }
+            return string.Empty;
+        }
+
         public static CampaignStoryEndingScript FindEnding(string endingId)
         {
             CampaignStoryScriptFile content = Content;

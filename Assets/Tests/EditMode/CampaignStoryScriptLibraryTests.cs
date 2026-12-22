@@ -54,6 +54,30 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void FinalObjectiveDialogueCanBeRecoveredForEachLaterMissionDebrief()
+        {
+            foreach (CampaignMission mission in CampaignContent.Missions)
+            {
+                if (mission.chapter <= 1) continue;
+
+                CampaignStoryScriptFile content = CampaignStoryScriptLibrary.Content;
+                CampaignStoryMissionScript script = null;
+                for (int i = 0; i < content.missions.Length; i++)
+                    if (content.missions[i].missionId == mission.id)
+                        script = content.missions[i];
+
+                string expectedObjective = mission.objectiveIds[mission.objectiveIds.Length - 1];
+                CampaignStoryObjectiveBeat expectedCue = null;
+                foreach (CampaignStoryObjectiveBeat cue in script.objectiveBeats)
+                    if (cue.objectiveId == expectedObjective) expectedCue = cue;
+
+                Assert.IsNotNull(expectedCue, mission.id);
+                Assert.AreEqual(expectedCue.dialogueBeatIds[0],
+                    CampaignStoryScriptLibrary.GetFinalObjectiveDialogueId(mission.id), mission.id);
+            }
+        }
+
+        [Test]
         public void EndingDialogueAndBilingualEpilogueAreAvailable()
         {
             foreach (string endingId in new[] { "ending.truth", "ending.sacrifice", "ending.escape" })
