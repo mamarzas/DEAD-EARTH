@@ -338,8 +338,9 @@ namespace DeadEarth.Combat
                 lastDirectObservationAt = Time.time;
 
                 bool crouched = MobileInputService.Instance && MobileInputService.Instance.Crouch;
+                float effectiveSightRange = sightRange * WorldConsequenceRuntime.EnemyPerceptionMultiplier;
                 float distanceFactor = Mathf.Lerp(1.35f, 0.72f,
-                    Mathf.Clamp01(distance / Mathf.Max(1f, sightRange)));
+                    Mathf.Clamp01(distance / Mathf.Max(1f, effectiveSightRange)));
                 if (crouched) distanceFactor *= 0.62f;
 
                 awareness = Mathf.Min(1f,
@@ -437,7 +438,8 @@ namespace DeadEarth.Combat
             Vector3 toTarget = destination - origin;
             distance = toTarget.magnitude;
 
-            if (distance > sightRange || distance <= 0.001f) return false;
+            float effectiveSightRange = sightRange * WorldConsequenceRuntime.EnemyPerceptionMultiplier;
+            if (distance > effectiveSightRange || distance <= 0.001f) return false;
             if (Vector3.Angle(transform.forward, toTarget) > fieldOfView * 0.5f) return false;
 
             return TryGetFirstNonSelfHit(origin, toTarget / distance, distance, out RaycastHit hit) &&
