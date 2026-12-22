@@ -79,6 +79,22 @@ namespace DeadEarth.World
                 if (!prefab)
                     prefab = Resources.Load<GameObject>("Models/Imported/Characters/" + name);
 
+                // Ajax derivatives are optional. If a tier has not been imported yet,
+                // fall back to the existing full-detail character rather than a procedural stand-in.
+                if (!prefab && name.EndsWith("Low", StringComparison.Ordinal))
+                {
+                    string baseName = name.Substring(0, name.Length - "Low".Length);
+                    prefab = Resources.Load<GameObject>("Models/Imported/Characters/" + baseName + "Mobile");
+                    if (!prefab)
+                        prefab = Resources.Load<GameObject>("Models/Imported/Characters/" + baseName);
+                }
+
+                if (!prefab && name.EndsWith("Medium", StringComparison.Ordinal))
+                {
+                    string baseName = name.Substring(0, name.Length - "Medium".Length);
+                    prefab = Resources.Load<GameObject>("Models/Imported/Characters/" + baseName);
+                }
+
                 // Reuse the full-detail character on mobile until a separately approved derivative exists.
                 if (!prefab && name.EndsWith("Mobile", StringComparison.Ordinal))
                     prefab = Resources.Load<GameObject>("Models/Imported/Characters/" +

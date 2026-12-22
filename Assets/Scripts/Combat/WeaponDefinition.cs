@@ -78,6 +78,25 @@ namespace DeadEarth.Combat
         public float MaximumRecoil => maximumRecoil;
         public LayerMask HitMask => hitMask;
 
+        /// <summary>Initializes a runtime-only weapon definition when authored weapon assets are absent.</summary>
+        public void ConfigureRuntimeFallback(string id, string modelName, WeaponSlot weaponSlot,
+            FireMode mode, float baseDamage, int magazine, float effectiveRange)
+        {
+            weaponId = string.IsNullOrWhiteSpace(id) ? "fallback-weapon" : id;
+            visualModelName = string.IsNullOrWhiteSpace(modelName) ? "AR4" : modelName;
+            displayName = weaponId;
+            displayNameFa = "سلاح موقت";
+            slot = weaponSlot;
+            fireMode = mode;
+            damage = Mathf.Clamp(baseDamage, 1f, 250f);
+            magazineSize = Mathf.Clamp(magazine, 1, 200);
+            range = Mathf.Clamp(effectiveRange, 1f, 500f);
+            roundsPerMinute = mode == FireMode.Automatic ? 600f : 360f;
+            noiseRadius = 32f;
+            reloadSeconds = 1.8f;
+            weightKg = weaponSlot == WeaponSlot.Primary ? 3.1f : 0.9f;
+        }
+
         private void OnValidate()
         {
             roundsPerMinute = Mathf.Clamp(roundsPerMinute, 60f, 1200f);

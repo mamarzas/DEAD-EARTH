@@ -89,6 +89,15 @@ namespace DeadEarth.Audio
             new Dictionary<string, AudioClip>(StringComparer.Ordinal);
         private readonly Dictionary<string, AudioManifestItem> entries =
             new Dictionary<string, AudioManifestItem>(StringComparer.Ordinal);
+        private readonly HashSet<string> missingVoiceWarnings =
+            new HashSet<string>(StringComparer.Ordinal);
+        private static readonly HashSet<string> CaptionOnlyVoiceIds =
+            new HashSet<string>(StringComparer.Ordinal)
+            {
+                "dlg.ajax.memory.01",
+                "dlg.cypher.doubt.01",
+                "dlg.shadow.warning.01"
+            };
 
         private AudioSource radio2D, dialogue2D;
         private AudioSource[] worldPool, footstepPool, twoDPool;
@@ -906,7 +915,15 @@ namespace DeadEarth.Audio
         {
             AudioClip clip = LoadById(commsId);
             if (!clip) clip = Resources.Load<AudioClip>("Audio/Voice/" + commsId);
-            if (!clip) return;
+            if (!clip)
+            {
+                if (!CaptionOnlyVoiceIds.Contains(commsId ?? string.Empty) &&
+                    missingVoiceWarnings.Add(commsId ?? string.Empty))
+                    Debug.LogWarning(
+                        "DEAD-EARTH voice asset is missing for '" + commsId +
+                        "'. Its caption can still be displayed, but no spoken audio will play.", this);
+                return;
+            }
 
             if (radio)
             {
@@ -915,6 +932,12 @@ namespace DeadEarth.Audio
                 radio2D.loop = false;
                 radio2D.volume = Gain(AudioBusId.RADIO);
                 radio2D.Play();
+            }
+            else if (mouthPosition.sqrMagnitude <= 0.0001f)
+            {
+                // Scripted/local dialogue has no authored mouth transform in the
+                // current campaign UI. Keep it centered and clean, not radio-filtered.
+                dialogue2D.PlayOneShot(clip, Gain(AudioBusId.DIALOGUE));
             }
             else
             {
@@ -959,6 +982,24 @@ namespace DeadEarth.Audio
             }
         }
 
+        public static string ResolveLegacyFootstepClipName(string surface, int variation)
+        {
+            string bank = (surface ?? string.Empty).ToLowerInvariant() switch
+            {
+                "sand" or "dune" or "snow" => "Dune",
+                "grass" or "leaves" or "leaves_dry" or "leaves_wet" or
+                    "mud" or "forest_soil" or "foliage" => "Brush",
+                "stone" or "rock" or "shale" or "concrete" or "cave" => "Shale",
+                "wood" or "timber" or "plank" => "Plank",
+                "water" or "shallow_water" or "wash" => "Wash",
+                // No metal-specific shoe bank exists yet; shale is the closest
+                // hard-surface transient. Do not misuse brass casing-bounce audio.
+                "metal" or "steel" or "iron" or "industrial" => "Shale",
+                _ => "Brush"
+            };
+            return bank + Mathf.Clamp(variation, 1, 4);
+        }
+
         public void PlayFootstep(
             Vector3 position,
             string surfaceId,
@@ -984,9 +1025,20 @@ namespace DeadEarth.Audio
                 clip = LoadById("foley_" + surface + "_walk");
             if (!clip)
             {
-                string legacySurface = surface == "leaves_dry" ? "Leaves" :
-                    surface == "stone" || surface == "concrete" ? "Stone" : "Sand";
-                clip = Resources.Load<AudioClip>("Audio/SFX/" + legacySurface);
+                int variation = UnityEngine.Random.Range(1, 5);
+                string legacyVariant = ResolveLegacyFootstepClipName(surface, variation);
+                clip = Resources.Load<AudioClip>("Audio/SFX/" + legacyVariant);
+
+                // Keep compatibility with projects that only contain the original three
+                // generic footstep clips. New canonical assets use four distinct takes
+                // per surface, restored from the authored source library.
+                if (!clip)
+                {
+                    string legacySurface = surface == "leaves_dry" ? "Leaves" :
+                        surface == "stone" || surface == "concrete" || surface == "metal" ||
+                        surface == "industrial" || surface == "cave" ? "Stone" : "Sand";
+                    clip = Resources.Load<AudioClip>("Audio/SFX/" + legacySurface);
+                }
             }
             if (!clip) return;
 

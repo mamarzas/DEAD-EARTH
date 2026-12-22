@@ -39,6 +39,7 @@ def main():
     args = parser.parse_args()
 
     errors = []
+    warnings = []
 
     def require(condition, message):
         if not condition:
@@ -80,11 +81,68 @@ def main():
             "Android preparation must enforce landscape orientation and disable portrait rotation.")
 
     comms = json.loads((ROOT / "Assets/Resources/Comms.json").read_text(encoding="utf-8"))
-    comms_ids = {line.get("id") for line in comms.get("lines", [])}
+    comms_lines = comms.get("lines", [])
+    comms_ids = {line.get("id") for line in comms_lines}
     campaign_source = read_text("Assets/Scripts/Story/CampaignContent.cs")
-    for dialogue_id in ("dlg.ajax.memory.01", "dlg.cypher.doubt.01", "dlg.shadow.warning.01"):
+    caption_only_voice_ids = {
+        "dlg.ajax.memory.01", "dlg.cypher.doubt.01", "dlg.shadow.warning.01"
+    }
+    for dialogue_id in caption_only_voice_ids:
         require(dialogue_id in campaign_source and dialogue_id in comms_ids,
                 f"Chapter 01 narrative beat missing campaign/comms entry: {dialogue_id}")
+
+    # Audio inventory and event-routing checks. Three explicitly authored beats are
+    # caption-only; every other Comms entry must resolve to a real OGG in Resources.
+    require(len(comms_lines) == len(comms_ids),
+            "Comms.json contains duplicate or missing dialogue IDs.")
+    for line in comms_lines:
+        dialogue_id = line.get("id", "")
+        require(isinstance(line.get("radio"), bool),
+                f"Comms line must declare radio/local routing: {dialogue_id}")
+        require(float(line.get("seconds", 0) or 0) > 0,
+                f"Comms line must declare a positive subtitle duration: {dialogue_id}")
+        if dialogue_id not in caption_only_voice_ids:
+            voice_path = ROOT / "Assets/Resources/Audio/Voice" / (dialogue_id + ".ogg")
+            require(voice_path.is_file() and voice_path.stat().st_size > 1000 and
+                    voice_path.read_bytes()[:4] == b"OggS",
+                    f"Comms line has no valid voice OGG: {dialogue_id}")
+
+    voice_files = {p.stem for p in (ROOT / "Assets/Resources/Audio/Voice").glob("*.ogg")}
+    require(voice_files == comms_ids - caption_only_voice_ids,
+            "Voice OGG inventory must match all spoken Comms entries exactly.")
+
+    for family in ("Dune", "Brush", "Shale", "Plank", "Wash", "Harness", "Brass"):
+        for variation in range(1, 5):
+            relative = f"Assets/Resources/Audio/SFX/{family}{variation}.ogg"
+            path = ROOT / relative
+            require(path.is_file() and path.read_bytes()[:4] == b"OggS",
+                    f"Missing material Foley or equipment variation: {relative}")
+
+    audio_director = read_text("Assets/Scripts/Audio/DeadEarthAudioDirector.cs")
+    field_audio = read_text("Assets/Scripts/World/FieldData.cs")
+    enemy_audio = read_text("Assets/Scripts/Combat/EnemyCombatBrain.cs")
+    require("ResolveLegacyFootstepClipName" in audio_director and
+            'Resources.Load<AudioClip>("Audio/SFX/" + legacyVariant)' in audio_director,
+            "Material-specific footstep variants must be used when the AudioForge manifest is absent.")
+    require('director.CrossFadeMusic(music, name, 2.4f)' in field_audio,
+            "Music fallback must preserve canonical Menu/Canopy resource names.")
+    require('Resources.Load<AudioClip>("Audio/SFX/Rifle")' in enemy_audio and
+            "director.PlayClip3D(" in enemy_audio,
+            "Enemy gunfire must retain a spatial legacy fallback without the AudioForge manifest.")
+    require("line.radio" in field_audio and "CaptionOnlyVoiceIds" in audio_director,
+            "Radio filtering must be metadata-driven and caption-only lines must not log false missing-voice warnings.")
+
+    audio_root = ROOT / "Assets/Resources/Audio"
+    audio_files = list(audio_root.rglob("*.ogg"))
+    for path in audio_files:
+        require(path.stat().st_size > 1000 and path.read_bytes()[:4] == b"OggS",
+                f"Invalid or truncated OGG asset: {path.relative_to(ROOT)}")
+    if not exists("Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json"):
+        warnings.append("AudioForge manifest and 293 design assets are not imported; runtime uses legacy fallbacks.")
+    if not exists("Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/BREATHING/BR_Calm_Nasal_Loop.ogg"):
+        warnings.append("NeuroBodyAudio breathing/heartbeat library is absent; the physiological sound layer is silent.")
+    warnings.append("Enemy profile voice-callout assets are intentionally unassigned until actor VO is recorded.")
+
     quiet_landing = read_text("Assets/Scripts/Story/QuietLanding.cs")
     require("dlg.ajax.memory.01" in quiet_landing and "dlg.cypher.doubt.01" in quiet_landing and
             "dlg.shadow.warning.01" in quiet_landing,
@@ -434,6 +492,9 @@ def main():
         return 1
 
     print("DEAD-EARTH repository validation PASSED (static checks only).")
+    print(f"Audio inventory: {len(audio_files)} OGG files; {len(voice_files)} spoken VO clips; {len(caption_only_voice_ids)} intentional caption-only beats.")
+    for warning in warnings:
+        print(f"AUDIO WARNING: {warning}")
     print(f"Unity tests ready: {'yes' if unity_tests_ready else 'no'}")
     print(f"Android build ready: {'yes' if android_build_ready else 'no'}")
     for blocker in blockers:

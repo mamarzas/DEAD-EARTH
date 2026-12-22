@@ -44,6 +44,9 @@ namespace DeadEarth.Story
         int index,frequency;
         float nextUi,smokeUntil;
         bool ready;
+        bool ownsCommunications, ownsCoastalTrace, ownsPerimeterTrace;
+        bool ownsAjaxTemplate, ownsSentryTemplate, ownsWardenTemplate;
+        WeaponDefinition runtimeFallbackRifle, runtimeFallbackSidearm;
         string choice;
         string weaponUnlockNotice;
         string hudEditStatus = "";
@@ -71,6 +74,7 @@ namespace DeadEarth.Story
         public int ActiveIndex => index;
         public bool WorldReady => ready;
         public bool IndustrialOutpostLoaded => island != null && island.OutpostLoaded;
+        public bool IndustrialOutpostFallbackUsed => island != null && island.OutpostFallbackUsed;
         public int IndustrialOutpostPlacementCount => island != null ? island.OutpostPlacementCount : 0;
         public int IndustrialOutpostMeshCount => island != null ? island.OutpostMeshCount : 0;
         public int IndustrialOutpostColliderCount => island != null ? island.OutpostColliderCount : 0;
@@ -81,6 +85,11 @@ namespace DeadEarth.Story
         void Awake()
         {
             GameRoot.Ensure();
+            if (!communications)
+            {
+                communications = new TextAsset("{\"lines\":[]}");
+                ownsCommunications = true;
+            }
             ui=new FieldUI(transform);
             var cameraObject=new GameObject("Shoulder",typeof(Camera),typeof(AudioListener));
             cameraObject.tag="MainCamera";
@@ -96,15 +105,34 @@ namespace DeadEarth.Story
         IEnumerator Start()
         {
             yield return null;
-            level=JsonUtility.FromJson<LandingData>(layout.text);
+            if (Director.CurrentMission == null)
+            {
+                Flow.ReturnToMenu();
+                yield break;
+            }
+
+            level = layout ? JsonUtility.FromJson<LandingData>(layout.text) : null;
+            if (level == null) level = new LandingData();
+            if (Director.CurrentMission.chapter > 1 || level.targets == null || level.targets.Length < 2)
+                level.targets = CampaignFallbackMissionFactory.BuildTargets(Director.CurrentMission);
+            if (level.targets == null || level.targets.Length < 2)
+            {
+                Debug.LogError("The current campaign mission has no usable objectives or fallback data.");
+                Flow.ReturnToMenu();
+                yield break;
+            }
+            if (level.props == null) level.props = Array.Empty<LandingData.Site>();
+            if (level.enemies == null) level.enemies = Array.Empty<LandingData.Patrol>();
+
+            EnsureRuntimeFallbackAssets();
             TextAsset profilesAsset=Resources.Load<TextAsset>("EnemyProfiles/Chapter01");
             enemyProfiles=EnemyCharacterProfileBook.Parse(profilesAsset?profilesAsset.text:string.Empty);
-            if(Director.CurrentMission==null||Director.CurrentMission.chapter!=1){Flow.ReturnToMenu();yield break;}
             bool intro=!Save.Current.hasPlayerPosition && Save.Current.campaignMissionId=="01-01";
             island=new LandingIsland(transform,level);
             while (!island.NavigationReady) yield return null;
             island.ActivateNavigation();
             player=Instantiate(ajax,new Vector3(0,.02f,0),Quaternion.identity);
+            player.gameObject.SetActive(true);
             player.Player(island.Models,audioBus,view);
             var orbit=view.gameObject.AddComponent<OrbitCamera>();orbit.SetTarget(player.transform);orbit.Exclude(8);
             foreach (var p in level.targets)
@@ -132,13 +160,29 @@ namespace DeadEarth.Story
             foreach(var a in level.enemies)
             {
                 if(Array.IndexOf(Save.Current.clearedPatrolIds,a.id)>=0)continue;
-                var npc=Instantiate(a.model=="Sentry"?sentry:warden,a.Location,Quaternion.identity);
+                FieldActor enemyTemplate = a.model=="Sentry" ? sentry : warden;
+                var npc=Instantiate(enemyTemplate,a.Location,Quaternion.identity);
+                npc.gameObject.SetActive(true);
                 npc.Enemy(island.Models,audioBus,player.transform,a,enemySquad,enemyProfiles.Find(a.id),EnemyCampaignScaling.StageForMission(Director.CurrentMission != null ? Director.CurrentMission.id : "01-01"));
+                if (!island.NavigationAvailable && npc.Brain) npc.Brain.enabled = false;
                 hostiles.Add(npc);
             }
             Director.ChoiceRequested+=OnChoice;
             Director.DialogueRequested+=OnDialogue;
             Director.MissionReadyToAdvance+=OnComplete;
+            if (Director.CurrentMission.chapter > 1)
+            {
+                CampaignDialogueBeat[] missionBeats = CampaignContent.Dialogues;
+                for (int i = 0; i < missionBeats.Length; i++)
+                {
+                    if (missionBeats[i] != null &&
+                        missionBeats[i].missionId == Director.CurrentMission.id)
+                    {
+                        Director.RequestDialogueBeat(missionBeats[i].id);
+                        break;
+                    }
+                }
+            }
             yield return null; // Let the player restore its independent resume snapshot.
             ready=true;
             Resolve();
@@ -149,6 +193,63 @@ namespace DeadEarth.Story
             if (Director.AreObjectivesComplete(Director.CurrentMission)) Results();
             else if (intro) Film(new[]{"dlg.open.01","check","grid","loop","mayday","dlg.open.02"},Play);
             else Play();
+        }
+
+        void EnsureRuntimeFallbackAssets()
+        {
+            if (!runtimeFallbackRifle)
+            {
+                runtimeFallbackRifle = ScriptableObject.CreateInstance<WeaponDefinition>();
+                runtimeFallbackRifle.ConfigureRuntimeFallback("fallback-rifle", "AR4",
+                    WeaponSlot.Primary, FireMode.Automatic, 22f, 30, 95f);
+            }
+            if (!runtimeFallbackSidearm)
+            {
+                runtimeFallbackSidearm = ScriptableObject.CreateInstance<WeaponDefinition>();
+                runtimeFallbackSidearm.ConfigureRuntimeFallback("fallback-sidearm", "K9",
+                    WeaponSlot.Sidearm, FireMode.SemiAutomatic, 29f, 12, 48f);
+            }
+
+            if (!ajax)
+            {
+                ajax = CreateFallbackActorTemplate("Ajax");
+                ownsAjaxTemplate = true;
+            }
+            if (!sentry)
+            {
+                sentry = CreateFallbackActorTemplate("Sentry");
+                ownsSentryTemplate = true;
+            }
+            if (!warden)
+            {
+                warden = CreateFallbackActorTemplate("Warden");
+                ownsWardenTemplate = true;
+            }
+
+            ajax.ConfigureFallback("Ajax", runtimeFallbackRifle, runtimeFallbackSidearm);
+            sentry.ConfigureFallback("Sentry", runtimeFallbackRifle, runtimeFallbackSidearm);
+            warden.ConfigureFallback("Warden", runtimeFallbackRifle, runtimeFallbackSidearm);
+
+            if (!coastal)
+            {
+                coastal = ScriptableObject.CreateInstance<EchoTraceDefinition>();
+                coastal.ConfigureRuntimeFallback("echo.coastal.fallback", "Coastal relay trace", "dlg.trace.01");
+                ownsCoastalTrace = true;
+            }
+            if (!perimeter)
+            {
+                perimeter = ScriptableObject.CreateInstance<EchoTraceDefinition>();
+                perimeter.ConfigureRuntimeFallback("echo.perimeter.fallback", "Perimeter trace", "dlg.archive.01");
+                ownsPerimeterTrace = true;
+            }
+        }
+
+        FieldActor CreateFallbackActorTemplate(string actorName)
+        {
+            GameObject template = new GameObject("Runtime fallback actor - " + actorName);
+            FieldActor actor = template.AddComponent<FieldActor>();
+            actor.ConfigureFallback(actorName, runtimeFallbackRifle, runtimeFallbackSidearm);
+            return actor;
         }
 
         void SpawnFieldMedkitPickup()
@@ -185,7 +286,8 @@ namespace DeadEarth.Story
         void OnEnemyCalloutRaised(EnemyCallout callout) => enemyCalls.Enqueue(callout);
         void OnComplete(CampaignMission mission)
         {
-            if(mission.id=="01-03") Film(new[]{"evac","proof"},Results);
+            if (mission.id == "01-03" || IsFinalMission())
+                Film(new[]{"evac","proof"},Results);
             else Results();
         }
         void Capture()
@@ -195,6 +297,14 @@ namespace DeadEarth.Story
         }
         void OnApplicationPause(bool pause) { if (pause&&ready){Capture();if(page==Page.Play)Pause();} }
         void OnApplicationQuit()=>Capture();
+        bool IsFinalMission()
+        {
+            CampaignMission[] missions = CampaignContent.Missions;
+            return Director != null && missions != null && missions.Length > 0 &&
+                Director.CurrentMission != null &&
+                Director.CurrentMission.id == missions[missions.Length - 1].id;
+        }
+
         void OnDestroy()
         {
             if(Director)
@@ -206,6 +316,14 @@ namespace DeadEarth.Story
             if(enemySquad)enemySquad.CalloutRaised-=OnEnemyCalloutRaised;
             audioBus?.Dispose();
             island?.Dispose();
+            if (ownsCommunications && communications) Destroy(communications);
+            if (ownsCoastalTrace && coastal) Destroy(coastal);
+            if (ownsPerimeterTrace && perimeter) Destroy(perimeter);
+            if (ownsAjaxTemplate && ajax) Destroy(ajax.gameObject);
+            if (ownsSentryTemplate && sentry) Destroy(sentry.gameObject);
+            if (ownsWardenTemplate && warden) Destroy(warden.gameObject);
+            if (runtimeFallbackRifle) Destroy(runtimeFallbackRifle);
+            if (runtimeFallbackSidearm) Destroy(runtimeFallbackSidearm);
         }
 
         void Begin(Page next)
@@ -597,9 +715,26 @@ namespace DeadEarth.Story
                 if(Save.HasDiscoveredTrace(Clip.TraceId))Ask();
                 else {frequency=coastalTrace?24:73;Trace();}
             }
-            else if(interactedObjectiveId=="forest.free_eldraski")Film(new[]{"dlg.eldraski.01","dlg.eldraski.02","dlg.eldraski.03","dlg.cypher.doubt.01"},FinishTask);
+            else if(interactedObjectiveId=="forest.free_eldraski")
+                Film(new[]{"dlg.eldraski.01","dlg.eldraski.02","dlg.eldraski.03","dlg.cypher.doubt.01"},FinishTask);
+            else if (TryBeginMissionChoice(interactedObjectiveId)) return;
             else FinishTask();
         }
+        bool TryBeginMissionChoice(string objectiveId)
+        {
+            switch (objectiveId)
+            {
+                case "convoy.rescue": choice = "choice.convoy"; break;
+                case "command.challenge": choice = "choice.cypher"; break;
+                case "shadow.choose": choice = "choice.shadow"; break;
+                case "signal.upload": choice = "choice.evidence"; break;
+                default: return false;
+            }
+
+            Ask();
+            return true;
+        }
+
         void FinishTask()
         {
             string completedId=Target.id;
@@ -612,6 +747,11 @@ namespace DeadEarth.Story
             if(completedId=="escape.smoke"){smokeUntil=Time.time+15;audioBus.Fx("Smoke");}
             player.Snapshot();Save.SetCheckpoint(player.transform,"Chapter01",objectiveId);
             if(!Director.CompleteObjective(objectiveId))return;
+            if (completedId == "escape.smoke")
+            {
+                Director.RequestDialogueBeat("dlg.escape.01");
+                Director.RequestDialogueBeat("dlg.shadow.warning.01");
+            }
             audioBus.Fx("Checkpoint");
             if(Director.AreObjectivesComplete(Director.CurrentMission))return;
             Play();
@@ -681,17 +821,27 @@ namespace DeadEarth.Story
         }
         void OnChoice(CampaignChoice c)
         {
-            Begin(Page.Choice);bool kit=c.id=="choice.medkit";
-            audioBus.Score("Trust","Jungle");audioBus.Say(kit?"wounded":"dlg.trace.02");
+            Begin(Page.Choice);
+            string voice = c.id switch
+            {
+                "choice.medkit" => "wounded",
+                "choice.convoy" => "dlg.convoy.01",
+                "choice.cypher" => "dlg.command.01",
+                "choice.shadow" => "dlg.shadow.01",
+                "choice.evidence" => "dlg.final.01",
+                _ => "dlg.trace.02"
+            };
+            audioBus.Score("Trust","Jungle");
+            audioBus.Say(voice);
             ui.Fill(0,0,ui.Width,ui.Height,Night);
             ui.Label(L("DECISION","تصمیم"),92,82,1000,70,48);
             ui.Label(audioBus.Caption,92,171,1066,91,30);
-            ui.Label(L(kit?"One kit left. Give it to the pilot to save him, or keep it for your own recovery.":"Eldraski wants to keep the raw data. Command wants him to surrender it.",c.prompt),92,267,1066,111,33);
+            ui.Label(Format(c.prompt),92,267,1066,111,33);
             bool? selected=null;
             var current=ui.Label("",775,391,402,72,27,true);
             void Pick(bool a){selected=a;current.text=Format(a?"A":"B");}
-            ui.Action(L(kit?"A   /   TREAT THE PILOT":"A   /   TRUST ELDRASKI",c.optionA),92,394,630,74,()=>Pick(true));
-            ui.Action(L(kit?"B   /   KEEP THE KIT":"B   /   SURRENDER THE FILE",c.optionB),92,480,630,74,()=>Pick(false));
+            ui.Action("A   /   "+c.optionA,92,394,630,74,()=>Pick(true));
+            ui.Action("B   /   "+c.optionB,92,480,630,74,()=>Pick(false));
             ui.Action(L("CONFIRM","تأیید"),781,479,390,76,()=>{
                 if(selected.HasValue&&Director.ResolveChoice(c.id,selected.Value))FinishTask();
             },true);
@@ -699,7 +849,7 @@ namespace DeadEarth.Story
         void Results()
         {
             Begin(Page.Debrief);audioBus.Score("Transition","Coast");
-            bool end=Director.CurrentMission.id=="01-03";
+            bool end=IsFinalMission();
             ui.Cover(Resources.Load<Texture2D>(end?"Art/Egress":"Art/Station"));
             ui.Fill(0,0,ui.Width,ui.Height,Night);
             ui.Label(Director.CurrentMission.id+"   /   "+L("MISSION COMPLETE","پایان مأموریت"),83,133,1069,95,61);
@@ -708,14 +858,21 @@ namespace DeadEarth.Story
         }
         void ContinueMission()
         {
-            if(Director.CurrentMission.id=="01-03")
+            if (IsFinalMission())
             {
                 Director.RecordCurrentMissionCompletion();
+                Director.ResolveEnding();
                 player.RefreshUnlockedWeapons();
                 Flow.ReturnToMenu();
                 return;
             }
-            if(!Director.AdvanceMission())return;
+
+            if (!Director.AdvanceMission()) return;
+            // A missing chapter scene is routed to Chapter01 by GameFlowController.
+            // If the mission stays in the same chapter, explicitly reload the shared
+            // greybox so its generated objective set is rebuilt for the next mission.
+            if (Flow.State == GameFlowState.Loading) return;
+
             WeaponDefinition unlocked=player.RefreshUnlockedWeapons();
             if(unlocked)
             {
@@ -723,13 +880,7 @@ namespace DeadEarth.Story
                     L(unlocked.DisplayName,unlocked.DisplayNameFa);
                 weaponUnlockUntil=Time.unscaledTime+6f;
             }
-            Play();
-            if(Target.id=="forest.map")calls.Enqueue(player.HasKit?"leave":"rescue");
-            if(Target.id=="escape.smoke")
-            {
-                Director.RequestDialogueBeat("dlg.escape.01");
-                Director.RequestDialogueBeat("dlg.shadow.warning.01");
-            }
+            Flow.LoadChapter("Chapter01");
         }
         void Pause()
         {

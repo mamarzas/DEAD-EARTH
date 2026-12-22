@@ -35,7 +35,9 @@ namespace DeadEarth.World
         public int ActivePropCount { get; private set; }
         public int ActiveSectorCount => activePropsBySector.Count;
         public bool NavigationReady => navigationBuild == null || navigationBuild.isDone;
+        public bool NavigationAvailable => active.valid;
         public bool OutpostLoaded { get; private set; }
+        public bool OutpostFallbackUsed { get; private set; }
         public int OutpostPlacementCount { get; private set; }
         public int OutpostMeshCount { get; private set; }
         public int OutpostColliderCount { get; private set; }
@@ -81,28 +83,51 @@ namespace DeadEarth.World
                 }
             }
             BuildIndustrialOutpost();
-            if (NavMesh.GetSettingsCount()==0) throw new InvalidOperationException("No navigation settings in project.");
+            if (NavMesh.GetSettingsCount() == 0)
+            {
+                Debug.LogWarning("No NavMesh agent settings are configured. Red Bay will remain playable as a static greybox; enemy navigation is disabled.");
+                return;
+            }
+
             var settings = NavMesh.GetSettingsByIndex(0);
             navigation = new NavMeshData(settings.agentTypeID);
             navigationBuild = NavMeshBuilder.UpdateNavMeshDataAsync(
                 navigation, settings, sources,
                 new Bounds(new Vector3(0, 2, 139), new Vector3(40, 12, 294)));
             if (navigationBuild == null)
-                throw new InvalidOperationException("Red Bay asynchronous navigation build could not start.");
+            {
+                Object.Destroy(navigation);
+                navigation = null;
+                Debug.LogWarning("Red Bay runtime NavMesh build could not start. Continuing without navigation data.");
+            }
         }
 
         public void ActivateNavigation()
         {
             if (!NavigationReady)
-                throw new InvalidOperationException("Navigation cannot be activated before its build completes.");
+            {
+                Debug.LogWarning("Red Bay navigation activation was requested before the build completed.");
+                return;
+            }
             if (!navigation)
-                throw new InvalidOperationException("Red Bay navigation build produced no data.");
+            {
+                Debug.LogWarning("Red Bay has no generated NavMesh data. Static traversal remains available.");
+                return;
+            }
+
             if (!active.valid) active = NavMesh.AddNavMeshData(navigation);
             if (!active.valid)
-                throw new InvalidOperationException("Red Bay navigation data could not be activated.");
+            {
+                Debug.LogWarning("Red Bay NavMesh could not be activated. Continuing without enemy pathfinding.");
+                return;
+            }
+
             NavMeshTriangulation triangulation = NavMesh.CalculateTriangulation();
             if (triangulation.vertices == null || triangulation.vertices.Length < 3)
-                throw new InvalidOperationException("Red Bay navigation build contains no walkable surface.");
+            {
+                active.Remove();
+                Debug.LogWarning("Red Bay NavMesh contains no walkable polygons. Continuing without enemy pathfinding.");
+            }
         }
 
         Transform Sector(int n)
@@ -176,14 +201,16 @@ namespace DeadEarth.World
             TextAsset layoutAsset = Resources.Load<TextAsset>(OutpostResourcePath + "/OutpostLayout");
             if (!layoutAsset)
             {
-                Debug.LogError("Red Bay outpost layout is missing from Resources/" + OutpostResourcePath + ".");
+                Debug.LogWarning("Red Bay outpost layout is missing. Building a procedural industrial blockout instead.");
+                BuildFallbackIndustrialOutpost();
                 return;
             }
 
             OutpostLayout layout = JsonUtility.FromJson<OutpostLayout>(layoutAsset.text);
             if (layout == null || layout.placements == null || layout.placements.Length == 0)
             {
-                Debug.LogError("Red Bay outpost layout contains no placements.");
+                Debug.LogWarning("Red Bay outpost layout is empty. Building a procedural industrial blockout instead.");
+                BuildFallbackIndustrialOutpost();
                 return;
             }
 
@@ -201,6 +228,7 @@ namespace DeadEarth.World
             industrialOutpost.transform.localPosition = OutpostOrigin;
             industrialOutpost.transform.localRotation = Quaternion.identity;
 
+            int sourceStart = sources.Count;
             int missingAssets = 0;
             foreach (OutpostPiece placement in layout.placements)
             {
@@ -283,8 +311,78 @@ namespace DeadEarth.World
                 OutpostColliderCount == OutpostMeshCount;
 
             if (!OutpostLoaded)
-                Debug.LogError("Red Bay outpost is incomplete. Loaded " + OutpostPlacementCount +
-                    "/" + layout.placements.Length + " placements, with " + missingAssets + " missing assets.");
+            {
+                Debug.LogWarning("Red Bay modular outpost is incomplete. Replacing it with a procedural blockout.");
+                if (sources.Count > sourceStart)
+                    sources.RemoveRange(sourceStart, sources.Count - sourceStart);
+                if (industrialOutpost) Object.Destroy(industrialOutpost);
+                industrialOutpost = null;
+                OutpostPlacementCount = OutpostMeshCount = OutpostColliderCount = 0;
+                BuildFallbackIndustrialOutpost();
+            }
+        }
+
+        void BuildFallbackIndustrialOutpost()
+        {
+            Material concrete = CreateOutpostMaterial("Red Bay - Fallback Concrete",
+                new Color(.29f, .32f, .30f, 1f), .04f, .2f);
+            Material metal = CreateOutpostMaterial("Red Bay - Fallback Metal",
+                new Color(.12f, .17f, .18f, 1f), .42f, .3f);
+
+            industrialOutpost = new GameObject("Red Bay - Procedural Communications Outpost");
+            industrialOutpost.transform.SetParent(root, false);
+            industrialOutpost.transform.localPosition = OutpostOrigin;
+            industrialOutpost.transform.localRotation = Quaternion.identity;
+
+            AddFallbackOutpostPiece("Walkable concrete apron",
+                new Vector3(0f, .25f, 0f), new Vector3(18f, .5f, 15f), concrete, true);
+            AddFallbackOutpostPiece("Main communications block",
+                new Vector3(0f, 2.45f, -.6f), new Vector3(10f, 4.4f, 8f), concrete, false);
+            AddFallbackOutpostPiece("Reinforced roof",
+                new Vector3(0f, 4.8f, -.6f), new Vector3(11f, .4f, 9f), metal, false);
+            AddFallbackOutpostPiece("North perimeter wall",
+                new Vector3(0f, 1.15f, 7.1f), new Vector3(18f, 2.3f, .35f), metal, false);
+            AddFallbackOutpostPiece("South perimeter wall",
+                new Vector3(0f, 1.15f, -7.1f), new Vector3(18f, 2.3f, .35f), metal, false);
+            AddFallbackOutpostPiece("East perimeter wall",
+                new Vector3(8.8f, 1.15f, 0f), new Vector3(.35f, 2.3f, 14f), metal, false);
+            AddFallbackOutpostPiece("West perimeter wall",
+                new Vector3(-8.8f, 1.15f, 0f), new Vector3(.35f, 2.3f, 14f), metal, false);
+            AddFallbackOutpostPiece("Relay mast",
+                new Vector3(5.5f, 4.1f, 2.8f), new Vector3(.45f, 8.2f, .45f), metal, false);
+            AddFallbackOutpostPiece("Field storage crate",
+                new Vector3(-6.1f, .65f, 3.2f), new Vector3(1.3f, 1.3f, 1.3f), concrete, false);
+
+            OutpostFallbackUsed = true;
+            OutpostLoaded = OutpostMeshCount > 0 &&
+                OutpostColliderCount == OutpostMeshCount;
+        }
+
+        void AddFallbackOutpostPiece(string pieceName, Vector3 position, Vector3 scale,
+            Material material, bool walkable)
+        {
+            GameObject piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            piece.name = pieceName;
+            piece.transform.SetParent(industrialOutpost.transform, false);
+            piece.transform.localPosition = position;
+            piece.transform.localScale = scale;
+
+            MeshRenderer renderer = piece.GetComponent<MeshRenderer>();
+            if (renderer && material) renderer.sharedMaterial = material;
+
+            OutpostPlacementCount++;
+            if (piece.GetComponent<MeshFilter>() && piece.GetComponent<MeshRenderer>())
+                OutpostMeshCount++;
+            if (piece.GetComponent<Collider>())
+                OutpostColliderCount++;
+
+            sources.Add(new NavMeshBuildSource
+            {
+                shape = NavMeshBuildSourceShape.Box,
+                size = Vector3.one,
+                transform = piece.transform.localToWorldMatrix,
+                area = walkable ? 0 : 1
+            });
         }
 
         Material CreateOutpostMaterial(string materialName, Color tint, float metallic, float smoothness)
