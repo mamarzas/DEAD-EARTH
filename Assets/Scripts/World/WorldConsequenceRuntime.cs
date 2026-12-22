@@ -99,10 +99,23 @@ namespace DeadEarth.World
             if (runtime == null)
                 runtime = AdventureSaveSystem.Instance.GetComponent<WorldConsequenceRuntime>();
             if (runtime == null) runtime = AdventureSaveSystem.Instance.gameObject.AddComponent<WorldConsequenceRuntime>();
-            return runtime.ApplySignal(kind, sourceId, strength, saveImmediately);
+            return runtime.ApplySignal(kind, sourceId, strength, saveImmediately, null);
         }
 
-        bool ApplySignal(WorldConsequenceSignalKind kind, string sourceId, float strength, bool saveImmediately)
+        public static bool ReportSignalOnce(WorldConsequenceSignalKind kind, string stableSignalId, float strength = 1f)
+        {
+            if (AdventureSaveSystem.Instance == null || string.IsNullOrWhiteSpace(stableSignalId))
+                return false;
+            WorldConsequenceRuntime runtime = instance;
+            if (runtime == null)
+                runtime = AdventureSaveSystem.Instance.GetComponent<WorldConsequenceRuntime>();
+            if (runtime == null)
+                runtime = AdventureSaveSystem.Instance.gameObject.AddComponent<WorldConsequenceRuntime>();
+            string stableId = "action-" + SanitizeSource(stableSignalId);
+            return runtime.ApplySignal(kind, stableSignalId, strength, true, stableId);
+        }
+
+        bool ApplySignal(WorldConsequenceSignalKind kind, string sourceId, float strength, bool saveImmediately, string explicitSignalId)
         {
             WorldConsequenceState state = GetOrCreateRegion(GetRegionId());
             if (state.processedSignalIds == null) state.processedSignalIds = Array.Empty<string>();
@@ -118,7 +131,9 @@ namespace DeadEarth.World
             }
 
             signalSequence++;
-            string id = "runtime-" + DateTime.UtcNow.Ticks.ToString() + "-" + signalSequence.ToString();
+            string id = string.IsNullOrEmpty(explicitSignalId)
+                ? "runtime-" + SanitizeSource(sourceId) + "-" + DateTime.UtcNow.Ticks.ToString() + "-" + signalSequence.ToString()
+                : explicitSignalId;
             WorldConsequenceSignal signal = new WorldConsequenceSignal
             {
                 signalId = id,
@@ -176,6 +191,20 @@ namespace DeadEarth.World
             AdventureSaveSystem save = AdventureSaveSystem.Instance;
             int chapter = save != null && save.Current != null ? Mathf.Max(1, save.Current.campaignChapter) : 1;
             return chapter == 1 ? "redbay" : "chapter-" + chapter.ToString("00");
+        }
+
+        static string SanitizeSource(string source)
+        {
+            if (string.IsNullOrEmpty(source)) return "gameplay";
+            System.Text.StringBuilder result = new System.Text.StringBuilder(80);
+            for (int i = 0; i < source.Length && result.Length < 80; i++)
+            {
+                char c = source[i];
+                if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                    (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-')
+                    result.Append(c);
+            }
+            return result.Length == 0 ? "gameplay" : result.ToString();
         }
 
         void OnDestroy()
