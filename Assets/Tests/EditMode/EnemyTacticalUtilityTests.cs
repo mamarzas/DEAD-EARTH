@@ -11,10 +11,18 @@ namespace DeadEarth.Tests
         {
             var context = new EnemyTacticalContext
             {
-                Role = EnemySquadRole.Anchor, Health01 = 0.9f, DistanceToThreat = 12f,
-                PreferredRange = 11.5f, IntelConfidence = 0.8f, HasVisualContact = true,
-                UnderFire = true, HasCoverOption = true, HasFlankOption = false
+                Role = EnemySquadRole.Anchor,
+                Health01 = 0.9f,
+                DistanceToThreat = 12f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.8f,
+                HasVisualContact = true,
+                UnderFire = true,
+                HasCoverOption = true,
+                HasFlankOption = false,
+                IsHeavy = false
             };
+
             Assert.AreEqual(EnemyTacticalAction.MoveToCover, EnemyTacticalUtility.Choose(context));
         }
 
@@ -23,10 +31,18 @@ namespace DeadEarth.Tests
         {
             var context = new EnemyTacticalContext
             {
-                Role = EnemySquadRole.Flanker, Health01 = 0.95f, DistanceToThreat = 15f,
-                PreferredRange = 11.5f, IntelConfidence = 0.9f, HasVisualContact = true,
-                HasFlankOption = true
+                Role = EnemySquadRole.Flanker,
+                Health01 = 0.95f,
+                DistanceToThreat = 15f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.9f,
+                HasVisualContact = true,
+                UnderFire = false,
+                HasCoverOption = false,
+                HasFlankOption = true,
+                IsHeavy = false
             };
+
             Assert.AreEqual(EnemyTacticalAction.Flank, EnemyTacticalUtility.Choose(context));
         }
 
@@ -35,10 +51,19 @@ namespace DeadEarth.Tests
         {
             var context = new EnemyTacticalContext
             {
-                Role = EnemySquadRole.Support, Health01 = 0.08f, DistanceToThreat = 8f,
-                PreferredRange = 11.5f, IntelConfidence = 1f, HasVisualContact = true,
-                UnderFire = true, HasRetreatOption = true
+                Role = EnemySquadRole.Support,
+                Health01 = 0.08f,
+                DistanceToThreat = 8f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 1f,
+                HasVisualContact = true,
+                UnderFire = true,
+                HasCoverOption = false,
+                HasFlankOption = false,
+                HasRetreatOption = true,
+                IsHeavy = false
             };
+
             Assert.AreEqual(EnemyTacticalAction.Retreat, EnemyTacticalUtility.Choose(context));
         }
 
@@ -47,9 +72,18 @@ namespace DeadEarth.Tests
         {
             var context = new EnemyTacticalContext
             {
-                Role = EnemySquadRole.Flanker, Health01 = 0.9f, DistanceToThreat = 8f,
-                PreferredRange = 11.5f, IntelConfidence = 0.7f, HasVisualContact = true
+                Role = EnemySquadRole.Flanker,
+                Health01 = 0.9f,
+                DistanceToThreat = 8f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.7f,
+                HasVisualContact = true,
+                UnderFire = false,
+                HasCoverOption = false,
+                HasFlankOption = false,
+                IsHeavy = false
             };
+
             var action = EnemyTacticalUtility.Choose(context);
             Assert.AreNotEqual(EnemyTacticalAction.MoveToCover, action);
             Assert.AreNotEqual(EnemyTacticalAction.Flank, action);
@@ -60,10 +94,18 @@ namespace DeadEarth.Tests
         {
             var context = new EnemyTacticalContext
             {
-                Role = EnemySquadRole.Flanker, Health01 = 0.82f, DistanceToThreat = 16f,
-                PreferredRange = 11.5f, IntelConfidence = 0.68f, HasVisualContact = false,
-                HasCoverOption = true, HasFlankOption = true
+                Role = EnemySquadRole.Flanker,
+                Health01 = 0.82f,
+                DistanceToThreat = 16f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.68f,
+                HasVisualContact = false,
+                UnderFire = false,
+                HasCoverOption = true,
+                HasFlankOption = true,
+                IsHeavy = false
             };
+
             Assert.AreEqual(EnemyTacticalAction.Flank, EnemyTacticalUtility.Choose(context));
         }
 
@@ -72,10 +114,15 @@ namespace DeadEarth.Tests
         {
             var context = new EnemyTacticalContext
             {
-                Role = EnemySquadRole.Flanker, Health01 = 0.9f, DistanceToThreat = 18f,
-                PreferredRange = 11.5f, IntelConfidence = 0.12f, HasVisualContact = false,
+                Role = EnemySquadRole.Flanker,
+                Health01 = 0.9f,
+                DistanceToThreat = 18f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.12f,
+                HasVisualContact = false,
                 HasFlankOption = true
             };
+
             Assert.AreNotEqual(EnemyTacticalAction.Flank, EnemyTacticalUtility.Choose(context));
         }
 
@@ -84,10 +131,15 @@ namespace DeadEarth.Tests
         {
             var context = new EnemyTacticalContext
             {
-                Role = EnemySquadRole.Anchor, Health01 = 0.9f, DistanceToThreat = 12f,
-                PreferredRange = 11.5f, IntelConfidence = 0.8f, HasVisualContact = true,
+                Role = EnemySquadRole.Anchor,
+                Health01 = 0.9f,
+                DistanceToThreat = 12f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.8f,
+                HasVisualContact = true,
                 HasCoverOption = true
             };
+
             Assert.AreEqual(EnemyTacticalAction.HoldAndFire,
                 EnemyTacticalUtility.Choose(context, EnemyTacticalAction.HoldAndFire, 0.5f));
         }
@@ -97,10 +149,15 @@ namespace DeadEarth.Tests
         {
             var context = new EnemyTacticalContext
             {
-                Role = EnemySquadRole.Flanker, Health01 = 0.9f, DistanceToThreat = 12f,
-                PreferredRange = 11.5f, IntelConfidence = 0.9f, HasVisualContact = true,
+                Role = EnemySquadRole.Flanker,
+                Health01 = 0.9f,
+                DistanceToThreat = 12f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.9f,
+                HasVisualContact = true,
                 HasFlankOption = false
             };
+
             Assert.AreNotEqual(EnemyTacticalAction.Flank,
                 EnemyTacticalUtility.Choose(context, EnemyTacticalAction.Flank, 10f));
         }
@@ -110,11 +167,16 @@ namespace DeadEarth.Tests
         {
             var context = new EnemyTacticalContext
             {
-                Health01 = float.NaN, DistanceToThreat = float.PositiveInfinity,
-                PreferredRange = float.NaN, IntelConfidence = float.NaN,
-                CoverBias = float.NaN, FlankBias = float.PositiveInfinity,
-                AdvanceBias = float.NegativeInfinity, RetreatBias = float.NaN
+                Health01 = float.NaN,
+                DistanceToThreat = float.PositiveInfinity,
+                PreferredRange = float.NaN,
+                IntelConfidence = float.NaN,
+                CoverBias = float.NaN,
+                FlankBias = float.PositiveInfinity,
+                AdvanceBias = float.NegativeInfinity,
+                RetreatBias = float.NaN
             };
+
             Assert.AreEqual(EnemyTacticalAction.HoldAndFire, EnemyTacticalUtility.Choose(context));
         }
 
@@ -123,10 +185,18 @@ namespace DeadEarth.Tests
         {
             var context = new EnemyTacticalContext
             {
-                Role = EnemySquadRole.Flanker, Health01 = 0.55f, DistanceToThreat = 19f,
-                PreferredRange = 11.5f, IntelConfidence = 0.6f, HasVisualContact = false,
-                HasCoverOption = true, HasFlankOption = true
+                Role = EnemySquadRole.Flanker,
+                Health01 = 0.55f,
+                DistanceToThreat = 19f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.6f,
+                HasVisualContact = false,
+                UnderFire = false,
+                HasCoverOption = true,
+                HasFlankOption = true,
+                IsHeavy = false
             };
+
             Assert.AreEqual(EnemyTacticalUtility.Choose(context), EnemyTacticalUtility.Choose(context));
         }
 
@@ -139,16 +209,19 @@ namespace DeadEarth.Tests
             var beachFlankerObject = new GameObject("Beach flanker");
             var stationAnchorObject = new GameObject("Station anchor");
             var wardenObject = new GameObject("Station heavy");
+
             try
             {
                 var beachAnchor = beachAnchorObject.AddComponent<EnemyCombatBrain>();
                 var beachFlanker = beachFlankerObject.AddComponent<EnemyCombatBrain>();
                 var stationAnchor = stationAnchorObject.AddComponent<EnemyCombatBrain>();
                 var warden = wardenObject.AddComponent<EnemyCombatBrain>();
+
                 coordinator.Register(beachAnchor, "beach.a", false);
                 coordinator.Register(beachFlanker, "beach.b", false);
                 coordinator.Register(stationAnchor, "station.a", false);
                 coordinator.Register(warden, "station.b", true);
+
                 Assert.AreEqual(EnemySquadRole.Anchor, coordinator.RoleFor(beachAnchor, false));
                 Assert.AreEqual(EnemySquadRole.Flanker, coordinator.RoleFor(beachFlanker, false));
                 Assert.AreEqual(EnemySquadRole.Anchor, coordinator.RoleFor(stationAnchor, false));
