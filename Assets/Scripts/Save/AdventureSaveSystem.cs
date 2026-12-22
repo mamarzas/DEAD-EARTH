@@ -45,6 +45,7 @@ public sealed class AdventureSaveData
     public string[] inventoryItemIds = Array.Empty<string>();
     public int[] inventoryQuantities = Array.Empty<int>();
     public string[] collectedWorldLootIds = Array.Empty<string>();
+    public string[] completedWorldActionIds = Array.Empty<string>();
     public long savedAtUtcTicks;
 }
 
@@ -158,6 +159,34 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         Array.Copy(oldIds, updated, oldIds.Length);
         updated[updated.Length - 1] = pickupId;
         Current.collectedWorldLootIds = updated;
+        return true;
+    }
+
+    public bool HasCompletedWorldAction(string actionId)
+    {
+        return !string.IsNullOrWhiteSpace(actionId) && Current.completedWorldActionIds != null &&
+            Array.IndexOf(Current.completedWorldActionIds, actionId) >= 0;
+    }
+
+    public bool TryCompleteWorldAction(string actionId)
+    {
+        if (string.IsNullOrWhiteSpace(actionId) || actionId.Length > 96 ||
+            HasCompletedWorldAction(actionId) || Current.completedWorldActionIds == null ||
+            Current.completedWorldActionIds.Length >= 256)
+            return false;
+
+        for (int i = 0; i < actionId.Length; i++)
+        {
+            char c = actionId[i];
+            if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                  (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-'))
+                return false;
+        }
+
+        string[] updated = new string[Current.completedWorldActionIds.Length + 1];
+        Array.Copy(Current.completedWorldActionIds, updated, Current.completedWorldActionIds.Length);
+        updated[updated.Length - 1] = actionId;
+        Current.completedWorldActionIds = updated;
         return true;
     }
 
@@ -324,6 +353,10 @@ public sealed class AdventureSaveSystem : MonoBehaviour
             if (loaded.inventoryQuantities == null) loaded.inventoryQuantities = Array.Empty<int>();
             if (loaded.collectedWorldLootIds == null)
                 loaded.collectedWorldLootIds = Array.Empty<string>();
+            if (loaded.completedWorldActionIds == null)
+                loaded.completedWorldActionIds = Array.Empty<string>();
+            if (loaded.completedWorldActionIds.Length > 256)
+                Array.Resize(ref loaded.completedWorldActionIds, 256);
 
             // Schema v4 introduces an optional world-memory payload. Legacy v1-v3
             // saves keep all existing campaign progress and start with an empty ledger.
