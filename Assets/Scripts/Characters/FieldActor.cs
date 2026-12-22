@@ -21,6 +21,16 @@ namespace DeadEarth.Characters
         public InventoryService Inventory { get; private set; }
         public ActorEmbodiment Embodiment => embodiment;
 
+        /// <summary>Fills only missing authored references on a runtime fallback actor template.</summary>
+        public void ConfigureFallback(string fallbackModelName, WeaponDefinition fallbackPrimary,
+            WeaponDefinition fallbackSidearm)
+        {
+            if (string.IsNullOrWhiteSpace(modelName))
+                modelName = string.IsNullOrWhiteSpace(fallbackModelName) ? "Ajax" : fallbackModelName;
+            if (!rifle) rifle = fallbackPrimary;
+            if (!sidearm) sidearm = fallbackSidearm;
+        }
+
         public void TriggerBodyAction(ActorAction action, float duration)
         {
             if (embodiment)
