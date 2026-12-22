@@ -74,7 +74,7 @@ namespace DeadEarth.App
 
             string requestedScene = sceneName;
             sceneName = ResolveSceneOrFallback(requestedScene, firstChapterScene,
-                Application.CanStreamedLevelBeLoaded);
+                scene => Application.CanStreamedLevelBeLoaded(scene));
             if (string.IsNullOrEmpty(sceneName))
             {
                 GoTo(GameFlowState.MainMenu);
