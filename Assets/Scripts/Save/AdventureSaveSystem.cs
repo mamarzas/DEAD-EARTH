@@ -197,6 +197,12 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         try
         {
             Current.worldMemory = WorldMemoryLedger.Sanitize(Current.worldMemory);
+            if (Current.worldConsequences == null)
+                Current.worldConsequences = new WorldConsequenceSaveData();
+            if (Current.worldConsequences.regions == null)
+                Current.worldConsequences.regions = Array.Empty<WorldConsequenceState>();
+            for (int i = 0; i < Current.worldConsequences.regions.Length; i++)
+                WorldConsequenceModel.Sanitize(Current.worldConsequences.regions[i]);
             Current.schemaVersion = CurrentSchemaVersion;
             Current.savedAtUtcTicks = DateTime.UtcNow.Ticks;
             using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
