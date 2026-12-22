@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using DeadEarth.Characters;
 using DeadEarth.Combat;
 
@@ -73,7 +74,8 @@ namespace DeadEarth.World
 
         void Update()
         {
-            if (AdventureSaveSystem.Instance == null || AdventureSaveSystem.Instance.NewerSavePresent)
+            if (AdventureSaveSystem.Instance == null || AdventureSaveSystem.Instance.NewerSavePresent ||
+                SceneManager.GetActiveScene().name == "MainMenu" || Time.timeScale <= 0f)
                 return;
 
             string region = GetRegionId();
@@ -83,7 +85,7 @@ namespace DeadEarth.World
                 simulationAccumulator = 0f;
             }
 
-            simulationAccumulator += Time.unscaledDeltaTime;
+            simulationAccumulator += Time.deltaTime;
             if (simulationAccumulator < SimulationIntervalSeconds) return;
 
             int intervals = Mathf.Min(10, Mathf.FloorToInt(simulationAccumulator / SimulationIntervalSeconds));
@@ -134,7 +136,7 @@ namespace DeadEarth.World
                 runtime = AdventureSaveSystem.Instance.GetComponent<WorldConsequenceRuntime>();
             if (runtime == null)
                 runtime = AdventureSaveSystem.Instance.gameObject.AddComponent<WorldConsequenceRuntime>();
-            string stableId = "action-" + SanitizeSource(stableSignalId);
+            string stableId = "action-" + SanitizeSource(stableSignalId, 80);
             return runtime.ApplySignal(kind, stableSignalId, strength, true, stableId);
         }
 
@@ -155,7 +157,7 @@ namespace DeadEarth.World
 
             signalSequence++;
             string id = string.IsNullOrEmpty(explicitSignalId)
-                ? "runtime-" + SanitizeSource(sourceId) + "-" + DateTime.UtcNow.Ticks.ToString() + "-" + signalSequence.ToString()
+                ? "runtime-" + SanitizeSource(sourceId, 32) + "-" + DateTime.UtcNow.Ticks.ToString() + "-" + signalSequence.ToString()
                 : explicitSignalId;
             WorldConsequenceSignal signal = new WorldConsequenceSignal
             {
@@ -216,11 +218,11 @@ namespace DeadEarth.World
             return chapter == 1 ? "redbay" : "chapter-" + chapter.ToString("00");
         }
 
-        static string SanitizeSource(string source)
+        static string SanitizeSource(string source, int maxLength)
         {
             if (string.IsNullOrEmpty(source)) return "gameplay";
-            System.Text.StringBuilder result = new System.Text.StringBuilder(80);
-            for (int i = 0; i < source.Length && result.Length < 80; i++)
+            System.Text.StringBuilder result = new System.Text.StringBuilder(maxLength);
+            for (int i = 0; i < source.Length && result.Length < maxLength; i++)
             {
                 char c = source[i];
                 if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
