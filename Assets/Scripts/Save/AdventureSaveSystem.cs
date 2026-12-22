@@ -34,6 +34,7 @@ public sealed class AdventureSaveData
     public string[] completedQuestIds = Array.Empty<string>();
     public string[] discoveredTraceIds = Array.Empty<string>();
     public WorldMemorySaveData worldMemory = WorldMemoryLedger.CreateEmpty();
+    public WorldConsequenceSaveData worldConsequences = new WorldConsequenceSaveData();
     public string[] completedCampaignMissionIds = Array.Empty<string>();
     public string[] unlockedWeaponIds = new[] { "K9" };
     public string selectedPrimaryWeaponId = "AR4";
@@ -49,7 +50,7 @@ public sealed class AdventureSaveData
 
 public sealed class AdventureSaveSystem : MonoBehaviour
 {
-    const int CurrentSchemaVersion = 4;
+    const int CurrentSchemaVersion = 5;
     const string FileName = "adventure-save.json";
     const string BackupSuffix = ".bak";
     public static AdventureSaveSystem Instance { get; private set; }
@@ -65,6 +66,8 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         Load();
+        if (GetComponent<WorldConsequenceRuntime>() == null)
+            gameObject.AddComponent<WorldConsequenceRuntime>();
     }
 
     public void CapturePlayer(Transform player, string sceneName)
@@ -319,6 +322,17 @@ public sealed class AdventureSaveSystem : MonoBehaviour
             // Schema v4 introduces an optional world-memory payload. Legacy v1-v3
             // saves keep all existing campaign progress and start with an empty ledger.
             loaded.worldMemory = WorldMemoryLedger.Sanitize(loaded.worldMemory);
+
+            // Schema v5 adds bounded regional consequence state. Older campaign saves
+            // receive a clean regional baseline without losing any existing progress.
+            if (loaded.worldConsequences == null)
+                loaded.worldConsequences = new WorldConsequenceSaveData();
+            if (loaded.worldConsequences.schemaVersion != 1)
+                loaded.worldConsequences = new WorldConsequenceSaveData();
+            if (loaded.worldConsequences.regions == null)
+                loaded.worldConsequences.regions = Array.Empty<WorldConsequenceState>();
+            for (int i = 0; i < loaded.worldConsequences.regions.Length; i++)
+                WorldConsequenceModel.Sanitize(loaded.worldConsequences.regions[i]);
 
             int inventoryEntries = Mathf.Min(
                 loaded.inventoryItemIds.Length, loaded.inventoryQuantities.Length);
