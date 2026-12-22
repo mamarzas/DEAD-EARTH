@@ -28,28 +28,27 @@ namespace DeadEarth.World
 
         public static WorldConsequenceRuntime Instance => instance;
 
-        public static float RegionalEnemyAlert
+        static WorldConsequenceState CurrentRegionState
         {
             get
             {
-                if (instance == null) return 0f;
-                WorldConsequenceState state = instance.GetOrCreateRegion(GetRegionId());
-                return Mathf.Clamp01(state.enemyAlert);
+                return instance == null ? null : instance.GetOrCreateRegion(GetRegionId());
             }
         }
 
-        public static float RegionalInfectionPressure
-        {
-            get
-            {
-                if (instance == null) return 0f;
-                WorldConsequenceState state = instance.GetOrCreateRegion(GetRegionId());
-                return Mathf.Clamp01(state.infectionPressure);
-            }
-        }
-
+        public static float RegionalEnemyAlert => CurrentRegionState != null
+            ? Mathf.Clamp01(CurrentRegionState.enemyAlert) : 0f;
+        public static float RegionalInfectionPressure => CurrentRegionState != null
+            ? Mathf.Clamp01(CurrentRegionState.infectionPressure) : 0f;
+        public static float RegionalPowerIntegrity => CurrentRegionState != null
+            ? Mathf.Clamp01(CurrentRegionState.powerIntegrity) : 1f;
+        public static float RegionalSupplyLevel => CurrentRegionState != null
+            ? Mathf.Clamp01(CurrentRegionState.supplyLevel) : 0.5f;
+        public static float RegionalSurvivorMorale => CurrentRegionState != null
+            ? Mathf.Clamp01(CurrentRegionState.survivorMorale) : 0.5f;
+        public static float RegionalEvidenceQuality => CurrentRegionState != null
+            ? Mathf.Clamp01(CurrentRegionState.evidenceQuality) : 0f;
         public static float EnemyPerceptionMultiplier => 1f + RegionalEnemyAlert * 0.30f;
-
 
         void Awake()
         {
@@ -144,6 +143,14 @@ namespace DeadEarth.World
         {
             WorldConsequenceState state = GetOrCreateRegion(GetRegionId());
             if (state.processedSignalIds == null) state.processedSignalIds = Array.Empty<string>();
+
+            // Stable action retries are checked before window compaction.
+            if (!string.IsNullOrEmpty(explicitSignalId))
+            {
+                for (int i = 0; i < state.processedSignalIds.Length; i++)
+                    if (state.processedSignalIds[i] == explicitSignalId)
+                        return true;
+            }
 
             // Keep a bounded replay window. Runtime-generated IDs are monotonic and unique;
             // the last 64 are enough to protect retries without allowing an unbounded save.
