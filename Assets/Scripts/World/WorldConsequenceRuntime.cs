@@ -1,0 +1,185 @@
+using System;
+using UnityEngine;
+using DeadEarth.Characters;
+
+namespace DeadEarth.World
+{
+    [Serializable]
+    public sealed class WorldConsequenceSaveData
+    {
+        public int schemaVersion = 1;
+        public WorldConsequenceState[] regions = Array.Empty<WorldConsequenceState>();
+    }
+
+    /// <summary>
+    /// Bridges deterministic regional rules to save data and gameplay events.
+    /// One-minute simulation cadence is deliberate: this is not frame-rate dependent.
+    /// </summary>
+    public sealed class WorldConsequenceRuntime : MonoBehaviour
+    {
+        const float SimulationIntervalSeconds = 60f;
+        const int RetainedSignalWindow = 64;
+        static WorldConsequenceRuntime instance;
+        float simulationAccumulator;
+        long signalSequence;
+        string activeRegionId = "redbay";
+
+        public static WorldConsequenceRuntime Instance => instance;
+
+        void Awake()
+        {
+            if (instance != null && instance != this) { Destroy(this); return; }
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+            EnsureSaveData();
+            activeRegionId = GetRegionId();
+        }
+
+        void OnEnable() { PerceptionNoiseBus.Emitted += OnPerceptionNoise; }
+        void OnDisable() { PerceptionNoiseBus.Emitted -= OnPerceptionNoise; }
+
+        void Update()
+        {
+            if (AdventureSaveSystem.Instance == null || AdventureSaveSystem.Instance.NewerSavePresent)
+                return;
+
+            string region = GetRegionId();
+            if (!string.Equals(region, activeRegionId, StringComparison.Ordinal))
+            {
+                activeRegionId = region;
+                simulationAccumulator = 0f;
+            }
+
+            simulationAccumulator += Time.unscaledDeltaTime;
+            if (simulationAccumulator < SimulationIntervalSeconds) return;
+
+            int intervals = Mathf.Min(10, Mathf.FloorToInt(simulationAccumulator / SimulationIntervalSeconds));
+            simulationAccumulator -= intervals * SimulationIntervalSeconds;
+            WorldConsequenceState state = GetOrCreateRegion(activeRegionId);
+            string error;
+            if (WorldConsequenceModel.Advance(state, intervals, out error))
+                AdventureSaveSystem.SaveCurrent();
+            else
+                Debug.LogWarning("Regional simulation step skipped: " + error);
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (paused) AdventureSaveSystem.SaveCurrent();
+        }
+
+        void OnApplicationQuit() { AdventureSaveSystem.SaveCurrent(); }
+
+        void OnPerceptionNoise(PerceptionNoiseBus.Stimulus stimulus)
+        {
+            float strength = Mathf.Clamp01(stimulus.Radius / 45f);
+            ReportSignal(WorldConsequenceSignalKind.NoiseHeard, "noise", strength, false);
+        }
+
+        public static bool ReportSignal(WorldConsequenceSignalKind kind, string sourceId, float strength = 1f, bool saveImmediately = true)
+        {
+            if (AdventureSaveSystem.Instance == null) return false;
+            WorldConsequenceRuntime runtime = instance;
+            if (runtime == null)
+                runtime = AdventureSaveSystem.Instance.GetComponent<WorldConsequenceRuntime>();
+            if (runtime == null) runtime = AdventureSaveSystem.Instance.gameObject.AddComponent<WorldConsequenceRuntime>();
+            return runtime.ApplySignal(kind, sourceId, strength, saveImmediately);
+        }
+
+        bool ApplySignal(WorldConsequenceSignalKind kind, string sourceId, float strength, bool saveImmediately)
+        {
+            string safeSource = SanitizeSource(sourceId);
+            WorldConsequenceState state = GetOrCreateRegion(GetRegionId());
+            if (state.processedSignalIds == null) state.processedSignalIds = Array.Empty<string>();
+
+            // Keep a bounded replay window. Runtime-generated IDs are monotonic and unique;
+            // the last 64 are enough to protect retries without allowing an unbounded save.
+            if (state.processedSignalIds.Length >= WorldConsequenceModel.MaxProcessedSignals)
+            {
+                int keep = Mathf.Min(RetainedSignalWindow, state.processedSignalIds.Length);
+                string[] compacted = new string[keep];
+                Array.Copy(state.processedSignalIds, state.processedSignalIds.Length - keep, compacted, 0, keep);
+                state.processedSignalIds = compacted;
+            }
+
+            signalSequence++;
+            string id = "runtime-" + DateTime.UtcNow.Ticks.ToString() + "-" + signalSequence.ToString();
+            WorldConsequenceSignal signal = new WorldConsequenceSignal
+            {
+                signalId = id,
+                kind = kind,
+                strength = Mathf.Clamp01(strength)
+            };
+            string error;
+            bool applied;
+            if (!WorldConsequenceModel.TryApply(state, signal, out applied, out error))
+            {
+                if (!string.IsNullOrEmpty(error)) Debug.LogWarning("Regional consequence ignored: " + error);
+                return false;
+            }
+            if (saveImmediately) AdventureSaveSystem.SaveCurrent();
+            return applied;
+        }
+
+        WorldConsequenceState GetOrCreateRegion(string regionId)
+        {
+            EnsureSaveData();
+            WorldConsequenceSaveData data = AdventureSaveSystem.Instance.Current.worldConsequences;
+            for (int i = 0; i < data.regions.Length; i++)
+            {
+                WorldConsequenceState state = data.regions[i];
+                if (state != null && state.regionId == regionId)
+                {
+                    WorldConsequenceModel.Sanitize(state);
+                    return state;
+                }
+            }
+
+            WorldConsequenceState created = WorldConsequenceModel.Create(regionId);
+            WorldConsequenceState[] next = new WorldConsequenceState[data.regions.Length + 1];
+            Array.Copy(data.regions, next, data.regions.Length);
+            next[next.Length - 1] = created;
+            data.regions = next;
+            return created;
+        }
+
+        static void EnsureSaveData()
+        {
+            AdventureSaveSystem save = AdventureSaveSystem.Instance;
+            if (save == null) return;
+            if (save.Current.worldConsequences == null)
+                save.Current.worldConsequences = new WorldConsequenceSaveData();
+            WorldConsequenceSaveData data = save.Current.worldConsequences;
+            if (data.schemaVersion != 1) data.schemaVersion = 1;
+            if (data.regions == null) data.regions = Array.Empty<WorldConsequenceState>();
+            for (int i = 0; i < data.regions.Length; i++)
+                WorldConsequenceModel.Sanitize(data.regions[i]);
+        }
+
+        static string GetRegionId()
+        {
+            AdventureSaveSystem save = AdventureSaveSystem.Instance;
+            int chapter = save != null && save.Current != null ? Mathf.Max(1, save.Current.campaignChapter) : 1;
+            return chapter == 1 ? "redbay" : "chapter-" + chapter.ToString("00");
+        }
+
+        static string SanitizeSource(string source)
+        {
+            if (string.IsNullOrEmpty(source)) return "gameplay";
+            System.Text.StringBuilder result = new System.Text.StringBuilder(48);
+            for (int i = 0; i < source.Length && result.Length < 48; i++)
+            {
+                char c = source[i];
+                if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+                    (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-')
+                    result.Append(c);
+            }
+            return result.Length == 0 ? "gameplay" : result.ToString();
+        }
+
+        void OnDestroy()
+        {
+            if (instance == this) instance = null;
+        }
+    }
+}
