@@ -1,0 +1,75 @@
+using UnityEngine;
+
+namespace DeadEarth.World
+{
+    public enum WorldConsequenceAction
+    {
+        GeneratorDestroyed = 0,
+        SuppliesRecovered = 1,
+        SurvivorRescued = 2,
+        InfectionNestDestroyed = 3,
+        AlarmDisabled = 4,
+        SafehouseSecured = 5,
+        EvidenceDocumented = 6
+    }
+
+    /// <summary>
+    /// Asset-ready bridge for authored generators, caches, rescue points, nests,
+    /// alarms, safehouses and evidence props. The stable action ID is saved once.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class WorldConsequenceInteractable : MonoBehaviour, IInteractable
+    {
+        [SerializeField] string actionId;
+        [SerializeField] WorldConsequenceAction action;
+        [SerializeField, Range(0f, 1f)] float strength = 1f;
+        [SerializeField] string promptKey = "interaction.world_action";
+        [SerializeField] bool hideAfterComplete = true;
+
+        public string GetPrompt()
+        {
+            AdventureSaveSystem save = AdventureSaveSystem.Instance;
+            if (string.IsNullOrWhiteSpace(actionId)) return string.Empty;
+            return hideAfterComplete && save != null && save.HasCompletedWorldAction(actionId)
+                ? string.Empty : promptKey;
+        }
+
+        public void Interact(GameObject actor)
+        {
+            AdventureSaveSystem save = AdventureSaveSystem.Instance;
+            if (save == null || string.IsNullOrWhiteSpace(actionId) ||
+                save.HasCompletedWorldAction(actionId))
+                return;
+
+            WorldConsequenceSignalKind signalKind = ToSignalKind(action);
+            if (!WorldConsequenceRuntime.ReportSignalOnce(signalKind, actionId, strength))
+                return;
+
+            if (!save.TryCompleteWorldAction(actionId))
+                return;
+
+            save.Save();
+            if (hideAfterComplete)
+            {
+                Collider[] colliders = GetComponentsInChildren<Collider>(true);
+                for (int i = 0; i < colliders.Length; i++)
+                    if (colliders[i]) colliders[i].enabled = false;
+            }
+        }
+
+        static WorldConsequenceSignalKind ToSignalKind(WorldConsequenceAction value)
+        {
+            switch (value)
+            {
+                case WorldConsequenceAction.GeneratorDestroyed: return WorldConsequenceSignalKind.GeneratorDestroyed;
+                case WorldConsequenceAction.SuppliesRecovered: return WorldConsequenceSignalKind.SuppliesRecovered;
+                case WorldConsequenceAction.SurvivorRescued: return WorldConsequenceSignalKind.SurvivorRescued;
+                case WorldConsequenceAction.InfectionNestDestroyed: return WorldConsequenceSignalKind.InfectionNestDestroyed;
+                case WorldConsequenceAction.AlarmDisabled: return WorldConsequenceSignalKind.AlarmDisabled;
+                case WorldConsequenceAction.SafehouseSecured: return WorldConsequenceSignalKind.SafehouseSecured;
+                case WorldConsequenceAction.EvidenceDocumented: return WorldConsequenceSignalKind.EvidenceDocumented;
+                default: return WorldConsequenceSignalKind.NoiseHeard;
+            }
+        }
+    }
+}
