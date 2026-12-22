@@ -959,6 +959,24 @@ namespace DeadEarth.Audio
             }
         }
 
+        public static string ResolveLegacyFootstepClipName(string surface, int variation)
+        {
+            string bank = (surface ?? string.Empty).ToLowerInvariant() switch
+            {
+                "sand" or "dune" or "snow" => "Dune",
+                "grass" or "leaves" or "leaves_dry" or "leaves_wet" or
+                    "mud" or "forest_soil" or "foliage" => "Brush",
+                "stone" or "rock" or "shale" or "concrete" or "cave" => "Shale",
+                "wood" or "timber" or "plank" => "Plank",
+                "water" or "shallow_water" or "wash" => "Wash",
+                // No metal-specific shoe bank exists yet; shale is the closest
+                // hard-surface transient. Do not misuse brass casing-bounce audio.
+                "metal" or "steel" or "iron" or "industrial" => "Shale",
+                _ => "Brush"
+            };
+            return bank + Mathf.Clamp(variation, 1, 4);
+        }
+
         public void PlayFootstep(
             Vector3 position,
             string surfaceId,
@@ -984,9 +1002,20 @@ namespace DeadEarth.Audio
                 clip = LoadById("foley_" + surface + "_walk");
             if (!clip)
             {
-                string legacySurface = surface == "leaves_dry" ? "Leaves" :
-                    surface == "stone" || surface == "concrete" ? "Stone" : "Sand";
-                clip = Resources.Load<AudioClip>("Audio/SFX/" + legacySurface);
+                int variation = UnityEngine.Random.Range(1, 5);
+                string legacyVariant = ResolveLegacyFootstepClipName(surface, variation);
+                clip = Resources.Load<AudioClip>("Audio/SFX/" + legacyVariant);
+
+                // Keep compatibility with projects that only contain the original three
+                // generic footstep clips. New canonical assets use four distinct takes
+                // per surface, restored from the authored source library.
+                if (!clip)
+                {
+                    string legacySurface = surface == "leaves_dry" ? "Leaves" :
+                        surface == "stone" || surface == "concrete" || surface == "metal" ||
+                        surface == "industrial" || surface == "cave" ? "Stone" : "Sand";
+                    clip = Resources.Load<AudioClip>("Audio/SFX/" + legacySurface);
+                }
             }
             if (!clip) return;
 
