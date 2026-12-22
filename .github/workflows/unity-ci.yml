@@ -39,6 +39,8 @@ jobs:
         run: python scripts/audit_enemy_assets.py --target 20
       - name: Audit 32-character expansion design catalogue
         run: python scripts/audit_character_expansion.py
+      - name: Validate full campaign director scripts
+        run: python scripts/validate_campaign_director_scripts.py
       - name: Audit canonical Unity project structure and GUID integrity
         run: python scripts/audit_unity_structure.py
       - name: Validate repository and publish readiness gates

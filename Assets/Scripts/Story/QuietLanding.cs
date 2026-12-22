@@ -53,6 +53,7 @@ namespace DeadEarth.Story
         float weaponUnlockUntil;
         RawImage caller;
         string lastVoice;
+        string pendingEndingId = string.Empty;
         Coroutine sequence;
         Action afterFilm;
         readonly Queue<string> calls=new Queue<string>();
@@ -169,6 +170,7 @@ namespace DeadEarth.Story
             }
             Director.ChoiceRequested+=OnChoice;
             Director.DialogueRequested+=OnDialogue;
+            Director.ObjectiveCompleted+=OnObjectiveCompleted;
             Director.MissionReadyToAdvance+=OnComplete;
             if (Director.CurrentMission.chapter > 1)
             {
@@ -283,6 +285,14 @@ namespace DeadEarth.Story
                 objects[i].SetActive(i>=index || level.targets[i].id=="shore.reach_relay" || level.targets[i].id=="forest.free_eldraski");
         }
         void OnDialogue(CampaignDialogueBeat beat) => calls.Enqueue(beat.id);
+        void OnObjectiveCompleted(string objectiveId)
+        {
+            CampaignMission mission = Director != null ? Director.CurrentMission : null;
+            // Last-objective narrative is presented in the debrief card; earlier beats
+            // stay in the normal in-game subtitle queue and never delay objective commit.
+            if (mission != null && !Director.AreObjectivesComplete(mission))
+                CampaignStoryScriptLibrary.RequestObjectiveBeats(mission.id, objectiveId, Director);
+        }
         void OnEnemyCalloutRaised(EnemyCallout callout) => enemyCalls.Enqueue(callout);
         void OnComplete(CampaignMission mission)
         {
@@ -311,6 +321,7 @@ namespace DeadEarth.Story
             {
                 Director.ChoiceRequested-=OnChoice;
                 Director.DialogueRequested-=OnDialogue;
+                Director.ObjectiveCompleted-=OnObjectiveCompleted;
                 Director.MissionReadyToAdvance-=OnComplete;
             }
             if(enemySquad)enemySquad.CalloutRaised-=OnEnemyCalloutRaised;
@@ -345,9 +356,13 @@ namespace DeadEarth.Story
             {
                 ui.Clear();
                 bool crash=key=="loop"||key=="mayday";
-                string art=Target.id=="forest.free_eldraski"?"Station":Target.id=="escape.extract"?"Egress":crash?"Mayday":key=="dlg.open.02"?"Shore":"Approach";
+                bool endingBeat = key.StartsWith("dlg.ending.", StringComparison.Ordinal);
+                string art=endingBeat || Target.id=="escape.extract"?"Egress":Target.id=="forest.free_eldraski"?"Station":crash?"Mayday":key=="dlg.open.02"?"Shore":"Approach";
                 var picture=Resources.Load<Texture2D>("Art/"+art);
                 ui.Cover(picture);ui.Fill(0,0,ui.Width,44,Color.black);ui.Fill(0,ui.Height-81,ui.Width,81,Color.black);
+                if (endingBeat && !string.IsNullOrWhiteSpace(pendingEndingId))
+                    ui.Label(Format(CampaignStoryScriptLibrary.GetEndingTitle(
+                        pendingEndingId, GameSettings.Current.language == "fa")),88,87,ui.Width-176,66,42,true);
                 ui.Action(L("SKIP","رد کردن"),ui.Width-183,61,148,59,SkipFilm);
                 audioBus.Score(art=="Station"?"Reveal":art=="Egress"?"Ending":crash?"Mayday":"Insertion",art=="Approach"?"Rotor":"Coast");
                 if(key=="loop")audioBus.Fx("Interference");
@@ -853,17 +868,25 @@ namespace DeadEarth.Story
             ui.Cover(Resources.Load<Texture2D>(end?"Art/Egress":"Art/Station"));
             ui.Fill(0,0,ui.Width,ui.Height,Night);
             ui.Label(Director.CurrentMission.id+"   /   "+L("MISSION COMPLETE","پایان مأموریت"),83,133,1069,95,61);
-            ui.Label(L("Evidence: ","مدرک: ")+Save.Current.campaignEvidenceIds.Length+"     /     "+L("Squad trust: ","اعتماد: ")+Save.Current.campaignSquadTrust,83,269,938,92,35);
-            ui.Action(end?L("MAIN MENU","منوی اصلی"):L("NEXT MISSION","مأموریت بعدی"),83,444,406,76,ContinueMission,true);
+            ui.Label(L("Evidence: ","مدرک: ")+Save.Current.campaignEvidenceIds.Length+"     /     "+L("Squad trust: ","اعتماد: ")+Save.Current.campaignSquadTrust,83,257,938,68,31);
+            string debrief = CampaignStoryScriptLibrary.GetMissionDebrief(
+                Director.CurrentMission.id, GameSettings.Current.language == "fa");
+            if (!string.IsNullOrWhiteSpace(debrief))
+                ui.Label(Format(debrief),83,333,1069,88,23);
+            ui.Action(end?L("MAIN MENU","منوی اصلی"):L("NEXT MISSION","مأموریت بعدی"),83,449,406,76,ContinueMission,true);
         }
         void ContinueMission()
         {
             if (IsFinalMission())
             {
                 Director.RecordCurrentMissionCompletion();
-                Director.ResolveEnding();
+                string endingId = Director.ResolveEnding();
                 player.RefreshUnlockedWeapons();
-                Flow.ReturnToMenu();
+                string[] endingBeats = CampaignStoryScriptLibrary.GetEndingDialogueIds(endingId);
+                if (endingBeats.Length > 0)
+                    Film(endingBeats, () => ShowEndingCard(endingId));
+                else
+                    Flow.ReturnToMenu();
                 return;
             }
 
@@ -896,6 +919,19 @@ namespace DeadEarth.Story
             });
             ui.Action(L("SAVE AND EXIT","ذخیره و خروج"),93,507,441,66,Flow.ReturnToMenu);
         }
+        void ShowEndingCard(string endingId)
+        {
+            pendingEndingId = endingId ?? string.Empty;
+            Begin(Page.Debrief);
+            ui.Cover(Resources.Load<Texture2D>("Art/Egress"));
+            ui.Fill(0,0,ui.Width,ui.Height,Night);
+            ui.Label(Format(CampaignStoryScriptLibrary.GetEndingTitle(
+                endingId, GameSettings.Current.language == "fa")),83,108,1069,92,52,true);
+            ui.Label(Format(CampaignStoryScriptLibrary.GetEndingEpilogue(
+                endingId, GameSettings.Current.language == "fa")),83,247,1069,164,29);
+            ui.Action(L("RETURN TO MENU","بازگشت به منو"),83,492,406,76,Flow.ReturnToMenu,true);
+        }
+
         void SettingsPage(){Begin(Page.Settings);ui.Settings(SettingsPage,Pause,BeginHudEdit);}
 
         void BeginHudEdit()

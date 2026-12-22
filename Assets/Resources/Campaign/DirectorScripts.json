@@ -1,0 +1,762 @@
+{
+  "schemaVersion": 1,
+  "product": "DEAD-EARTH",
+  "narrativeRevision": "director-script-v2",
+  "canonContract": {
+    "missionOrder": "CampaignContent.Missions",
+    "stableMissionIds": true,
+    "stableObjectiveIds": true,
+    "campaignOwner": "CampaignDirector",
+    "saveOwner": "AdventureSaveSystem",
+    "endingResolver": "CampaignDirector.ResolveEnding",
+    "noSceneClaim": "A narrative script does not make an unbuilt chapter scene playable."
+  },
+  "motifs": [
+    {
+      "id": "motif.three-knocks",
+      "nameFa": "سه ضربه",
+      "meaningFa": "الگوی اضطراری انسانی از پناهگاه ساحلی؛ شبکه آن را در بازسازی‌های صوتی تکرار کرده و معنای انسانی‌اش را مصادره کرده است."
+    },
+    {
+      "id": "motif.empty-register",
+      "nameFa": "دفتر خالی",
+      "meaningFa": "دفتر انتقال ساکنان؛ هر فصل بخشی از آن پیدا می‌شود و حذف نام‌ها را از یک آمار به انسان‌های مشخص تبدیل می‌کند."
+    },
+    {
+      "id": "motif.dead-lights",
+      "nameFa": "چراغ خاموش",
+      "meaningFa": "خاموشی رله‌ها با بازگشت تدریجی صدای طبیعت همراه است؛ نه یک سوئیچ ناگهانی."
+    },
+    {
+      "id": "motif.water-salt",
+      "nameFa": "آب و نمک",
+      "meaningFa": "آثار باقی‌مانده از زندگی ساحلی و حافظه‌ای که پاک شده، اما کاملاً از بین نرفته است."
+    }
+  ],
+  "missions": [
+    {
+      "missionId": "01-01",
+      "chapter": 1,
+      "title": "ساحل فرود",
+      "location": "خلیج سرخ / ساحل جنوبی",
+      "logline": "سقوط از یک حادثه به یک پرسش تبدیل می‌شود.",
+      "playerGoal": "بازیکن باید زنده بماند، تجهیزات را بازیابی کند و اولین تناقض میان گزارش تخلیه و دفتر ثبت را پیدا کند.",
+      "objectiveBeats": [],
+      "debriefEn": "Ajax leaves the coast with a raw record that contradicts the evacuation report. The first act of resistance is simply refusing to erase it.",
+      "debriefFa": "آژاکس از ساحل خارج می‌شود، اما فایل خام را نگه می‌دارد. همین نافرمانی کوچک، مسیر تمام کمپین را عوض می‌کند."
+    },
+    {
+      "missionId": "01-02",
+      "chapter": 1,
+      "title": "جنگل مه‌آلود",
+      "location": "جنگل جنوبی / کلبه مخابراتی",
+      "logline": "مه فقط دید را نمی‌گیرد؛ مرز میان سیگنال معتبر و جعلی را هم مبهم می‌کند.",
+      "playerGoal": "آژاکس نقشه را پیدا می‌کند، گشت را مشاهده می‌کند، مختل‌ساز را خاموش می‌کند، الدراسکی را آزاد می‌کند و رد دوم را بازسازی می‌کند.",
+      "objectiveBeats": [],
+      "debriefEn": "The jammer is silent, but the forest has already heard the team's voices. Eldraski joins the escape carrying knowledge he has not yet earned the right to be trusted with.",
+      "debriefFa": "الدراسکی همراه آژاکس می‌شود، اما هنوز همه حقیقت را نمی‌گوید. پاک‌سازی زودتر از موعد شروع می‌شود."
+    },
+    {
+      "missionId": "01-03",
+      "chapter": 1,
+      "title": "فرار از جنگل",
+      "location": "دره مه / غار رودخانه",
+      "logline": "تیم باید از منطقه خارج شود، در حالی که دشمن صدای آشنای آن‌ها را جعل می‌کند.",
+      "playerGoal": "دودزا، گذر از غار، قطع ردیاب و علامت‌دادن برای استخراج؛ بازیکن می‌تواند مسیر فرعی و مدرک تخلیه را بررسی کند.",
+      "objectiveBeats": [],
+      "debriefEn": "The team reaches extraction, but the three knocks arrive through an external channel. The island is not the only place listening.",
+      "debriefFa": "آژاکس و الدراسکی خارج می‌شوند؛ سه ضربه از یک کانال بیرونی شنیده می‌شود."
+    },
+    {
+      "missionId": "02-01",
+      "chapter": 2,
+      "title": "خط مه",
+      "location": "خط‌الرأس شمالی",
+      "logline": "تیم دوباره جمع می‌شود، اما گزارش‌ها به اندازه آدم‌ها قابل اعتماد نیستند.",
+      "playerGoal": "پناهگاه هواشناسی، فهرست مجروحان، شناسایی مسیر گشت و کشف پیام دارای زمان ثبت ناممکن.",
+      "objectiveBeats": [
+        {
+          "objectiveId": "fogline.rally",
+          "dialogueBeatIds": [
+            "dlg.story.02-01.rally"
+          ]
+        },
+        {
+          "objectiveId": "fogline.patrols",
+          "dialogueBeatIds": [
+            "dlg.story.02-01.patrols"
+          ]
+        },
+        {
+          "objectiveId": "fogline.signal_cache",
+          "dialogueBeatIds": [
+            "dlg.story.02-01.cache"
+          ]
+        }
+      ],
+      "debriefEn": "The squad regroups with incomplete names and a timestamp that precedes the event. Shadow's information remains useful, but its source is now a question.",
+      "debriefFa": "تیم یک بسته سیگنال می‌گیرد که پیش از وقوع رویداد ثبت شده؛ ایستگاه تکرارگر مقصد بعدی است."
+    },
+    {
+      "missionId": "02-02",
+      "chapter": 2,
+      "title": "کاروان خاموش",
+      "location": "جاده جنگلی شمال",
+      "logline": "کاروان فقط تجهیزات جابه‌جا نمی‌کند؛ نام‌ها و وضعیت آدم‌ها را هم جابه‌جا می‌کند.",
+      "playerGoal": "شناسایی کاروان، تصمیم درباره انحراف یا توقف، بازیابی دفتر انتقال و انتخاب میان نجات اسیر یا قطعات.",
+      "objectiveBeats": [
+        {
+          "objectiveId": "convoy.observe",
+          "dialogueBeatIds": [
+            "dlg.story.02-02.observe"
+          ]
+        },
+        {
+          "objectiveId": "convoy.disable",
+          "dialogueBeatIds": [
+            "dlg.story.02-02.disable"
+          ]
+        },
+        {
+          "objectiveId": "convoy.rescue",
+          "dialogueBeatIds": [
+            "dlg.story.02-02.rescue"
+          ]
+        }
+      ],
+      "debriefEn": "The convoy reveals that people were processed like cargo. The team leaves with either a living witness or technical evidence, never pretending the two are interchangeable.",
+      "debriefFa": "اسیر یا قطعات به تیم می‌رسد؛ هر دو مسیر به ایستگاه تکرارگر وصل می‌شوند اما اطلاعات متفاوتی می‌دهند."
+    },
+    {
+      "missionId": "02-03",
+      "chapter": 2,
+      "title": "ایستگاه تکرارگر",
+      "location": "ایستگاه تکرارگر",
+      "logline": "گواهی معتبر می‌تواند به دست فردی برسد که آن را صادر نکرده است.",
+      "playerGoal": "نفوذ از مسیرهای متفاوت، کپی‌کردن بسته، مقایسه گواهی سایه با درخواست لغو و خروج از ایستگاه.",
+      "objectiveBeats": [
+        {
+          "objectiveId": "relay.infiltrate",
+          "dialogueBeatIds": [
+            "dlg.story.02-03.infiltrate"
+          ]
+        },
+        {
+          "objectiveId": "relay.copy",
+          "dialogueBeatIds": [
+            "dlg.story.02-03.copy"
+          ]
+        },
+        {
+          "objectiveId": "relay.escape",
+          "dialogueBeatIds": [
+            "dlg.story.02-03.escape"
+          ]
+        }
+      ],
+      "debriefEn": "The relay accepts a certificate whose revocation never reached the registry. The clues now point toward a place where records can be compared.",
+      "debriefFa": "سه سرنخ به هم می‌رسند؛ پایگاه سیاه محل نگهداری نسخه اصلی اسناد است."
+    },
+    {
+      "missionId": "03-01",
+      "chapter": 3,
+      "title": "حریم سیاه",
+      "location": "پیرامون پایگاه سیاه",
+      "logline": "ساختمان‌ها پیش از ورود دشمن ساخته شده‌اند؛ اما نشانه‌ها می‌گویند خروج کارکنان مسدود شده است.",
+      "playerGoal": "انتخاب تونل خدمات، مسیر مرتفع یا دروازه؛ مشاهده رفتار روزمره نگهبانان و کشف دوربین‌هایی که خروجی‌ها را می‌پایند.",
+      "objectiveBeats": [
+        {
+          "objectiveId": "blacksite.route",
+          "dialogueBeatIds": [
+            "dlg.story.03-01.route"
+          ]
+        },
+        {
+          "objectiveId": "blacksite.security",
+          "dialogueBeatIds": [
+            "dlg.story.03-01.security"
+          ]
+        },
+        {
+          "objectiveId": "blacksite.enter",
+          "dialogueBeatIds": [
+            "dlg.story.03-01.enter"
+          ]
+        }
+      ],
+      "debriefEn": "The black site is orderly on the surface and sealed from within. Its corridors show that the official account was designed before the public story was written.",
+      "debriefFa": "آژاکس وارد تأسیسات می‌شود و به آرشیو دوگانه کاغذی/دیجیتال دسترسی می‌یابد."
+    },
+    {
+      "missionId": "03-02",
+      "chapter": 3,
+      "title": "آرشیو خاکستر",
+      "location": "آرشیو زیرزمینی",
+      "logline": "مدرک دیجیتال بدون سند فیزیکی کافی نیست؛ و سند فیزیکی نیز ممکن است ناقص باشد.",
+      "playerGoal": "برق‌رسانی به یکی از دو بخش، بازسازی Echo Traceها، تطبیق پرونده LIMEN با دستور تبدیل و بررسی سابقه پرونده خانواده آژاکس.",
+      "objectiveBeats": [
+        {
+          "objectiveId": "archive.power",
+          "dialogueBeatIds": [
+            "dlg.story.03-02.power"
+          ]
+        },
+        {
+          "objectiveId": "archive.echo",
+          "dialogueBeatIds": [
+            "dlg.story.03-02.echo"
+          ]
+        },
+        {
+          "objectiveId": "archive.records",
+          "dialogueBeatIds": [
+            "dlg.story.03-02.records"
+          ]
+        },
+        {
+          "objectiveId": "archive.transmit",
+          "dialogueBeatIds": [
+            "dlg.story.03-02.transmit"
+          ]
+        }
+      ],
+      "debriefEn": "Eldraski admits his complicity. Ajax finds the same approval language in the file that closed his family's case.",
+      "debriefFa": "تیم می‌فهمد توقف شبکه به ترتیب و تأیید انسانی نیاز دارد؛ مارلو برای بازگرداندن شاهد اقدام می‌کند."
+    },
+    {
+      "missionId": "03-03",
+      "chapter": 3,
+      "title": "شاهد",
+      "location": "آزمایشگاه ایزوله",
+      "logline": "شاهد فقط کسی نیست که حقیقت را می‌داند؛ کسی است که باید مسئولیت دانسته‌هایش را بپذیرد.",
+      "playerGoal": "حفاظت از الدراسکی، بازیابی سه جزء پروتکل توقف و تخلیه کارکنان باقی‌مانده؛ بازیکن میان سرعت و حفظ شاهدان تعادل می‌سازد.",
+      "objectiveBeats": [
+        {
+          "objectiveId": "witness.secure",
+          "dialogueBeatIds": [
+            "dlg.story.03-03.secure"
+          ]
+        },
+        {
+          "objectiveId": "witness.decrypt",
+          "dialogueBeatIds": [
+            "dlg.story.03-03.decrypt"
+          ]
+        },
+        {
+          "objectiveId": "witness.evacuate",
+          "dialogueBeatIds": [
+            "dlg.story.03-03.evacuate"
+          ]
+        }
+      ],
+      "debriefEn": "The team recovers a usable shutdown path, but the witness must remain accountable and alive if the operation is to continue.",
+      "debriefFa": "پروتکل ناقص اما قابل استفاده به دست می‌آید؛ مرکز فرماندهی باید درباره صدای جعلی پاسخ بدهد."
+    },
+    {
+      "missionId": "04-01",
+      "chapter": 4,
+      "title": "فرمان شکسته",
+      "location": "مرکز فرماندهی",
+      "logline": "صدای فرمانده ممکن است درست باشد، اما اختیار صادرکردن فرمان از او گرفته شده باشد.",
+      "playerGoal": "مقایسه صدای زنده، امضای دیجیتال و دفتر ثبت؛ تصمیم درباره حفظ آرشیو یا اطاعت موقت و یافتن مسیر دره راداری.",
+      "objectiveBeats": [
+        {
+          "objectiveId": "command.compare",
+          "dialogueBeatIds": [
+            "dlg.story.04-01.compare"
+          ]
+        },
+        {
+          "objectiveId": "command.challenge",
+          "dialogueBeatIds": [
+            "dlg.story.04-01.challenge"
+          ]
+        },
+        {
+          "objectiveId": "command.route",
+          "dialogueBeatIds": [
+            "dlg.story.04-01.route"
+          ]
+        }
+      ],
+      "debriefEn": "Cypher admits a real failure. The forged order is exposed, but the chain of command is not absolved.",
+      "debriefFa": "آژاکس نظام تأیید دوگانه را برای همه فرمان‌ها، حتی فرمان خودش، برقرار می‌کند."
+    },
+    {
+      "missionId": "04-02",
+      "chapter": 4,
+      "title": "سیگنال سایه",
+      "location": "دره راداری",
+      "logline": "نیت نجات‌بخش، پیامد آسیب‌زا را پاک نمی‌کند.",
+      "playerGoal": "ردیابی فرستنده، شنیدن پیام‌های مربوط به گروگان‌ها، رویارویی با سایه و تصمیم نجات یا رهاکردن.",
+      "objectiveBeats": [
+        {
+          "objectiveId": "shadow.track",
+          "dialogueBeatIds": [
+            "dlg.story.04-02.track"
+          ]
+        },
+        {
+          "objectiveId": "shadow.confront",
+          "dialogueBeatIds": [
+            "dlg.story.04-02.confront"
+          ]
+        },
+        {
+          "objectiveId": "shadow.choose",
+          "dialogueBeatIds": [
+            "dlg.story.04-02.choose"
+          ]
+        }
+      ],
+      "debriefEn": "Shadow's bargain is finally understood. Rescue means a chance to answer for it, not automatic forgiveness.",
+      "debriefFa": "فرستنده خاموش می‌شود؛ وضعیت حضور سایه برای پایان ثبت می‌شود."
+    },
+    {
+      "missionId": "04-03",
+      "chapter": 4,
+      "title": "دادگاه کرو",
+      "location": "دژ ساحلی",
+      "logline": "قدرت آشکار باید در برابر سند پاسخ بدهد، نه فقط در برابر سلاح.",
+      "playerGoal": "قطع شبکه فرماندهی، مواجهه گفت‌وگومحور با کرو، امکان دستگیری یا فرار او و بازیابی کلید هسته.",
+      "objectiveBeats": [
+        {
+          "objectiveId": "crow.disable",
+          "dialogueBeatIds": [
+            "dlg.story.04-03.disable"
+          ]
+        },
+        {
+          "objectiveId": "crow.capture_or_escape",
+          "dialogueBeatIds": [
+            "dlg.story.04-03.fate"
+          ]
+        },
+        {
+          "objectiveId": "crow.obtain_key",
+          "dialogueBeatIds": [
+            "dlg.story.04-03.key"
+          ]
+        }
+      ],
+      "debriefEn": "Crow's own signature contradicts his defence. Marlowe now has to address Ajax directly.",
+      "debriefFa": "کلید هسته به دست می‌آید و مارلو برای اولین بار مستقیماً با آژاکس تماس می‌گیرد."
+    },
+    {
+      "missionId": "05-01",
+      "chapter": 5,
+      "title": "نزول به هسته",
+      "location": "هسته جزیره",
+      "logline": "خطر نهایی با هشدارهای قابل فهم و تصمیم‌های قابل ردیابی ساخته می‌شود، نه با فشار نامرئی.",
+      "playerGoal": "بازگرداندن انرژی، هم‌ترازکردن سه منبع مدرک و بازکردن مسیر پروتکل؛ یادداشت‌های تعمیرات به‌عنوان روایت محیطی.",
+      "objectiveBeats": [
+        {
+          "objectiveId": "core.restore_power",
+          "dialogueBeatIds": [
+            "dlg.story.05-01.power"
+          ]
+        },
+        {
+          "objectiveId": "core.align",
+          "dialogueBeatIds": [
+            "dlg.story.05-01.align"
+          ]
+        },
+        {
+          "objectiveId": "core.open",
+          "dialogueBeatIds": [
+            "dlg.story.05-01.open"
+          ]
+        }
+      ],
+      "debriefEn": "The system is revealed as a human process with maintenance records, omissions and choices—not a magical machine.",
+      "debriefFa": "سه پروتکل پایان در دسترس قرار می‌گیرند؛ هیچ‌کدام بدون هزینه نیست."
+    },
+    {
+      "missionId": "05-02",
+      "chapter": 5,
+      "title": "آخرین مخابره",
+      "location": "مرکز مخابره",
+      "logline": "حقیقت باید قابل راستی‌آزمایی باشد و تخلیه باید واقعاً انجام شود.",
+      "playerGoal": "انتخاب کانال، ارسال نسخه‌های مستقل و آماده‌سازی مسیر خروج؛ گفت‌وگوی اختیاری با اعضای گروه.",
+      "objectiveBeats": [
+        {
+          "objectiveId": "signal.choose_channel",
+          "dialogueBeatIds": [
+            "dlg.story.05-02.channel"
+          ]
+        },
+        {
+          "objectiveId": "signal.upload",
+          "dialogueBeatIds": [
+            "dlg.story.05-02.upload"
+          ]
+        },
+        {
+          "objectiveId": "signal.hold_line",
+          "dialogueBeatIds": [
+            "dlg.story.05-02.hold"
+          ]
+        }
+      ],
+      "debriefEn": "The team sends independent records and prepares the exit. Each person makes one practical promise rather than a heroic speech.",
+      "debriefFa": "وضعیت ارسال و آمادگی تخلیه به اتاق پروتکل نهایی منتقل می‌شود."
+    },
+    {
+      "missionId": "05-03",
+      "chapter": 5,
+      "title": "آخرین سیگنال",
+      "location": "هسته انتشار / سکوی خروج",
+      "logline": "بازیکن تعیین می‌کند چه چیزی باید نجات یابد و چه چیزی دیگر نباید پنهان بماند.",
+      "playerGoal": "بررسی پروتکل‌ها، تأیید انتخاب نهایی و اجرای یکی از سه پایان رسمی؛ پیامدها باید پیش از تأیید روشن باشند.",
+      "objectiveBeats": [
+        {
+          "objectiveId": "final.protocol",
+          "dialogueBeatIds": [
+            "dlg.story.05-03.protocol"
+          ]
+        },
+        {
+          "objectiveId": "final.resolve",
+          "dialogueBeatIds": [
+            "dlg.story.05-03.resolve"
+          ]
+        }
+      ],
+      "debriefEn": "The final choice resolves the story's question: who controls the record, who is protected and what remains uncertain.",
+      "debriefFa": "پایان بر اساس دروازه‌های موجود CampaignDirector انتخاب می‌شود؛ شناسه و قواعد پایان تغییر نمی‌کنند."
+    }
+  ],
+  "endings": [
+    {
+      "endingId": "ending.truth",
+      "titleFa": "پروتکل حقیقت",
+      "titleEn": "The Truth Protocol",
+      "dialogueBeatIds": [
+        "dlg.ending.truth.01",
+        "dlg.ending.truth.02"
+      ],
+      "epilogueFa": "نسخه‌های مستقل بایگانی دریافت می‌شوند. سرنوشت سیاسی کرو و مارلو هنوز قطعی نیست، اما پرونده خانواده آژاکس دوباره باز می‌شود. مدیکس دفتر نام‌ها را برای بررسی عمومی تحویل می‌دهد.",
+      "epilogueEn": "Independent copies of the archive are received. Crow and Marlowe's political fate remains uncertain, but Ajax's family case is reopened. Medix submits the name register for public review."
+    },
+    {
+      "endingId": "ending.sacrifice",
+      "titleFa": "پروتکل فداکاری",
+      "titleEn": "The Sacrifice Protocol",
+      "dialogueBeatIds": [
+        "dlg.ending.sacrifice.01",
+        "dlg.ending.sacrifice.02"
+      ],
+      "epilogueFa": "شبکه متوقف می‌شود و گروه و بازماندگان خارج می‌شوند. ارتباط آخر آژاکس بی‌پاسخ می‌ماند؛ تیم از ساختن گزارشی قطعی درباره سرنوشت او خودداری می‌کند و دفتر را باز نگه می‌دارد.",
+      "epilogueEn": "The network is stopped and the team and survivors get out. Ajax's final channel goes unanswered; the team refuses to invent certainty about his fate and keeps the register open."
+    },
+    {
+      "endingId": "ending.escape",
+      "titleFa": "پروتکل فرار",
+      "titleEn": "The Escape Protocol",
+      "dialogueBeatIds": [
+        "dlg.ending.escape.01",
+        "dlg.ending.escape.02"
+      ],
+      "epilogueFa": "گروه و بخشی از بازماندگان نجات می‌یابند، اما مدارک کامل و توقف قطعی شبکه تضمین نشده است. چراغ رله‌ای دوردست هنوز ضعیف چشمک می‌زند. این یک نجات واقعی با مسئولیت ناتمام است.",
+      "epilogueEn": "The team and some survivors escape, but neither a complete archive nor a confirmed shutdown is secured. A distant relay still blinks weakly. It is a real rescue with unfinished responsibility."
+    }
+  ],
+  "dialogueCatalog": [
+    {
+      "id": "dlg.story.02-01.rally",
+      "missionId": "02-01",
+      "objectiveId": "fogline.rally",
+      "speaker": "Medix",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.02-01.patrols",
+      "missionId": "02-01",
+      "objectiveId": "fogline.patrols",
+      "speaker": "Ajax",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.02-01.cache",
+      "missionId": "02-01",
+      "objectiveId": "fogline.signal_cache",
+      "speaker": "Shadow",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.02-02.observe",
+      "missionId": "02-02",
+      "objectiveId": "convoy.observe",
+      "speaker": "Blaze",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.02-02.disable",
+      "missionId": "02-02",
+      "objectiveId": "convoy.disable",
+      "speaker": "Medix",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.02-02.rescue",
+      "missionId": "02-02",
+      "objectiveId": "convoy.rescue",
+      "speaker": "Survivor",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.02-03.infiltrate",
+      "missionId": "02-03",
+      "objectiveId": "relay.infiltrate",
+      "speaker": "Ajax",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.02-03.copy",
+      "missionId": "02-03",
+      "objectiveId": "relay.copy",
+      "speaker": "Shadow",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.02-03.escape",
+      "missionId": "02-03",
+      "objectiveId": "relay.escape",
+      "speaker": "Cypher",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.03-01.route",
+      "missionId": "03-01",
+      "objectiveId": "blacksite.route",
+      "speaker": "Eldraski",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.03-01.security",
+      "missionId": "03-01",
+      "objectiveId": "blacksite.security",
+      "speaker": "Ajax",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.03-01.enter",
+      "missionId": "03-01",
+      "objectiveId": "blacksite.enter",
+      "speaker": "Blaze",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.03-02.power",
+      "missionId": "03-02",
+      "objectiveId": "archive.power",
+      "speaker": "Eldraski",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.03-02.echo",
+      "missionId": "03-02",
+      "objectiveId": "archive.echo",
+      "speaker": "Eldraski",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.03-02.records",
+      "missionId": "03-02",
+      "objectiveId": "archive.records",
+      "speaker": "Ajax",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.03-02.transmit",
+      "missionId": "03-02",
+      "objectiveId": "archive.transmit",
+      "speaker": "Cypher",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.03-03.secure",
+      "missionId": "03-03",
+      "objectiveId": "witness.secure",
+      "speaker": "Eldraski",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.03-03.decrypt",
+      "missionId": "03-03",
+      "objectiveId": "witness.decrypt",
+      "speaker": "Eldraski",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.03-03.evacuate",
+      "missionId": "03-03",
+      "objectiveId": "witness.evacuate",
+      "speaker": "Medix",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.04-01.compare",
+      "missionId": "04-01",
+      "objectiveId": "command.compare",
+      "speaker": "Ajax",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.04-01.challenge",
+      "missionId": "04-01",
+      "objectiveId": "command.challenge",
+      "speaker": "Cypher",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.04-01.route",
+      "missionId": "04-01",
+      "objectiveId": "command.route",
+      "speaker": "Ajax",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.04-02.track",
+      "missionId": "04-02",
+      "objectiveId": "shadow.track",
+      "speaker": "Shadow recording",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.04-02.confront",
+      "missionId": "04-02",
+      "objectiveId": "shadow.confront",
+      "speaker": "Shadow",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.04-02.choose",
+      "missionId": "04-02",
+      "objectiveId": "shadow.choose",
+      "speaker": "Ajax",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.04-03.disable",
+      "missionId": "04-03",
+      "objectiveId": "crow.disable",
+      "speaker": "Blaze",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.04-03.fate",
+      "missionId": "04-03",
+      "objectiveId": "crow.capture_or_escape",
+      "speaker": "Crow",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.04-03.key",
+      "missionId": "04-03",
+      "objectiveId": "crow.obtain_key",
+      "speaker": "Marlowe",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.05-01.power",
+      "missionId": "05-01",
+      "objectiveId": "core.restore_power",
+      "speaker": "Eldraski",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.05-01.align",
+      "missionId": "05-01",
+      "objectiveId": "core.align",
+      "speaker": "Ajax",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.05-01.open",
+      "missionId": "05-01",
+      "objectiveId": "core.open",
+      "speaker": "Marlowe",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.05-02.channel",
+      "missionId": "05-02",
+      "objectiveId": "signal.choose_channel",
+      "speaker": "Cypher",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.05-02.upload",
+      "missionId": "05-02",
+      "objectiveId": "signal.upload",
+      "speaker": "Blaze",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.05-02.hold",
+      "missionId": "05-02",
+      "objectiveId": "signal.hold_line",
+      "speaker": "Medix",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.05-03.protocol",
+      "missionId": "05-03",
+      "objectiveId": "final.protocol",
+      "speaker": "Cypher",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.story.05-03.resolve",
+      "missionId": "05-03",
+      "objectiveId": "final.resolve",
+      "speaker": "Ajax",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.ending.truth.01",
+      "missionId": "05-03",
+      "objectiveId": null,
+      "speaker": "Ajax",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.ending.truth.02",
+      "missionId": "05-03",
+      "objectiveId": null,
+      "speaker": "Cypher",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.ending.sacrifice.01",
+      "missionId": "05-03",
+      "objectiveId": null,
+      "speaker": "Medix",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.ending.sacrifice.02",
+      "missionId": "05-03",
+      "objectiveId": null,
+      "speaker": "Cypher",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.ending.escape.01",
+      "missionId": "05-03",
+      "objectiveId": null,
+      "speaker": "Ajax",
+      "captionOnly": true
+    },
+    {
+      "id": "dlg.ending.escape.02",
+      "missionId": "05-03",
+      "objectiveId": null,
+      "speaker": "Cypher",
+      "captionOnly": true
+    }
+  ]
+}
