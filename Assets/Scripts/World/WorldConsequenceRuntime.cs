@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using DeadEarth.Characters;
+using DeadEarth.Combat;
 
 namespace DeadEarth.World
 {
@@ -35,8 +36,17 @@ namespace DeadEarth.World
             activeRegionId = GetRegionId();
         }
 
-        void OnEnable() { PerceptionNoiseBus.Emitted += OnPerceptionNoise; }
-        void OnDisable() { PerceptionNoiseBus.Emitted -= OnPerceptionNoise; }
+        void OnEnable()
+        {
+            PerceptionNoiseBus.Emitted += OnPerceptionNoise;
+            CombatNoiseBus.AcousticEmitted += OnCombatNoise;
+        }
+
+        void OnDisable()
+        {
+            PerceptionNoiseBus.Emitted -= OnPerceptionNoise;
+            CombatNoiseBus.AcousticEmitted -= OnCombatNoise;
+        }
 
         void Update()
         {
@@ -76,6 +86,12 @@ namespace DeadEarth.World
             ReportSignal(WorldConsequenceSignalKind.NoiseHeard, "noise", strength, false);
         }
 
+        void OnCombatNoise(CombatNoiseBus.Stimulus stimulus)
+        {
+            float strength = Mathf.Clamp01(stimulus.Radius / 55f);
+            ReportSignal(WorldConsequenceSignalKind.NoiseHeard, "combat-noise", strength, false);
+        }
+
         public static bool ReportSignal(WorldConsequenceSignalKind kind, string sourceId, float strength = 1f, bool saveImmediately = true)
         {
             if (AdventureSaveSystem.Instance == null) return false;
@@ -88,7 +104,6 @@ namespace DeadEarth.World
 
         bool ApplySignal(WorldConsequenceSignalKind kind, string sourceId, float strength, bool saveImmediately)
         {
-            string safeSource = SanitizeSource(sourceId);
             WorldConsequenceState state = GetOrCreateRegion(GetRegionId());
             if (state.processedSignalIds == null) state.processedSignalIds = Array.Empty<string>();
 
@@ -161,20 +176,6 @@ namespace DeadEarth.World
             AdventureSaveSystem save = AdventureSaveSystem.Instance;
             int chapter = save != null && save.Current != null ? Mathf.Max(1, save.Current.campaignChapter) : 1;
             return chapter == 1 ? "redbay" : "chapter-" + chapter.ToString("00");
-        }
-
-        static string SanitizeSource(string source)
-        {
-            if (string.IsNullOrEmpty(source)) return "gameplay";
-            System.Text.StringBuilder result = new System.Text.StringBuilder(48);
-            for (int i = 0; i < source.Length && result.Length < 48; i++)
-            {
-                char c = source[i];
-                if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-                    (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-')
-                    result.Append(c);
-            }
-            return result.Length == 0 ? "gameplay" : result.ToString();
         }
 
         void OnDestroy()
