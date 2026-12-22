@@ -73,7 +73,20 @@ namespace DeadEarth.Characters
             bus=sound;
             modelLibrary=models;
             primaryWeapon=playerPrimary;
-            string source=Settings.GameSettings.Current.qualityLevel==0?modelName+"Mobile":modelName;
+            int qualityLevel = Settings.GameSettings.Current.qualityLevel;
+            string source = modelName;
+            if (string.Equals(modelName, "Ajax", StringComparison.OrdinalIgnoreCase))
+            {
+                // Ajax quality derivatives are optional native prefabs. The original model
+                // remains the highest tier and is never modified by runtime quality changes.
+                source = qualityLevel <= 0 ? modelName + "Low" :
+                    qualityLevel == 1 ? modelName + "Medium" : modelName;
+            }
+            else if (qualityLevel == 0)
+            {
+                // Preserve the established mobile-variant convention for the rest of the roster.
+                source = modelName + "Mobile";
+            }
             GameObject visual = models.Spawn(source, transform);
             animatorRig = visual.GetComponentInChildren<Animator>(true);
             rig = animatorRig ? null : visual.GetComponentInChildren<Animation>(true);

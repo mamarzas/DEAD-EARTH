@@ -153,6 +153,7 @@ namespace DeadEarth.Settings
                     Current.graphicsPreset == GraphicsPreset.Quality ? qualityQualityIndex : balancedQualityIndex;
                 if (QualitySettings.names != null && QualitySettings.names.Length > 0)
                     QualitySettings.SetQualityLevel(Mathf.Clamp(index, 0, QualitySettings.names.Length - 1), true);
+                ApplyRuntimeGraphicsProfile(Current.graphicsPreset);
                 lastAppliedGraphicsPreset = Current.graphicsPreset;
             }
 
@@ -164,6 +165,62 @@ namespace DeadEarth.Settings
 
             if (!runtimeSettingsInitialized) QualitySettings.vSyncCount = 0;
             runtimeSettingsInitialized = true;
+        }
+
+        /// <summary>
+        /// Applies deterministic runtime budgets even when a project has incomplete or
+        /// differently named QualitySettings assets. Character mesh variants are selected
+        /// separately by FieldActor so this profile also benefits non-character rendering.
+        /// </summary>
+        private static void ApplyRuntimeGraphicsProfile(GraphicsPreset preset)
+        {
+            switch (preset)
+            {
+                case GraphicsPreset.Performance:
+                    QualitySettings.shadows = ShadowQuality.Disable;
+                    QualitySettings.shadowResolution = ShadowResolution.Low;
+                    QualitySettings.shadowDistance = 28f;
+                    QualitySettings.shadowCascades = 0;
+                    QualitySettings.pixelLightCount = 1;
+                    QualitySettings.antiAliasing = 0;
+                    QualitySettings.anisotropicFiltering = AnisotropicFiltering.Disable;
+                    QualitySettings.masterTextureLimit = 1;
+                    QualitySettings.lodBias = 0.7f;
+                    QualitySettings.maximumLODLevel = 1;
+                    QualitySettings.particleRaycastBudget = 16;
+                    QualitySettings.realtimeReflectionProbes = false;
+                    break;
+
+                case GraphicsPreset.Quality:
+                    QualitySettings.shadows = ShadowQuality.All;
+                    QualitySettings.shadowResolution = ShadowResolution.High;
+                    QualitySettings.shadowDistance = 110f;
+                    QualitySettings.shadowCascades = 4;
+                    QualitySettings.pixelLightCount = 4;
+                    QualitySettings.antiAliasing = 4;
+                    QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
+                    QualitySettings.masterTextureLimit = 0;
+                    QualitySettings.lodBias = 1.5f;
+                    QualitySettings.maximumLODLevel = 0;
+                    QualitySettings.particleRaycastBudget = 256;
+                    QualitySettings.realtimeReflectionProbes = true;
+                    break;
+
+                default:
+                    QualitySettings.shadows = ShadowQuality.HardOnly;
+                    QualitySettings.shadowResolution = ShadowResolution.Medium;
+                    QualitySettings.shadowDistance = 65f;
+                    QualitySettings.shadowCascades = 2;
+                    QualitySettings.pixelLightCount = 2;
+                    QualitySettings.antiAliasing = 2;
+                    QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
+                    QualitySettings.masterTextureLimit = 0;
+                    QualitySettings.lodBias = 1f;
+                    QualitySettings.maximumLODLevel = 0;
+                    QualitySettings.particleRaycastBudget = 64;
+                    QualitySettings.realtimeReflectionProbes = false;
+                    break;
+            }
         }
 
         private void SetMixerVolume(string parameter, float linear)
