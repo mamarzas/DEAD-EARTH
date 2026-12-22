@@ -36,18 +36,30 @@ namespace DeadEarth.World
             }
         }
 
-        public static float RegionalEnemyAlert => CurrentRegionState != null
-            ? Mathf.Clamp01(CurrentRegionState.enemyAlert) : 0f;
-        public static float RegionalInfectionPressure => CurrentRegionState != null
-            ? Mathf.Clamp01(CurrentRegionState.infectionPressure) : 0f;
-        public static float RegionalPowerIntegrity => CurrentRegionState != null
-            ? Mathf.Clamp01(CurrentRegionState.powerIntegrity) : 1f;
-        public static float RegionalSupplyLevel => CurrentRegionState != null
-            ? Mathf.Clamp01(CurrentRegionState.supplyLevel) : 0.5f;
-        public static float RegionalSurvivorMorale => CurrentRegionState != null
-            ? Mathf.Clamp01(CurrentRegionState.survivorMorale) : 0.5f;
-        public static float RegionalEvidenceQuality => CurrentRegionState != null
-            ? Mathf.Clamp01(CurrentRegionState.evidenceQuality) : 0f;
+        public static float RegionalEnemyAlert
+        {
+            get { WorldConsequenceState s = CurrentRegionState; return s != null ? Mathf.Clamp01(s.enemyAlert) : 0f; }
+        }
+        public static float RegionalInfectionPressure
+        {
+            get { WorldConsequenceState s = CurrentRegionState; return s != null ? Mathf.Clamp01(s.infectionPressure) : 0f; }
+        }
+        public static float RegionalPowerIntegrity
+        {
+            get { WorldConsequenceState s = CurrentRegionState; return s != null ? Mathf.Clamp01(s.powerIntegrity) : 1f; }
+        }
+        public static float RegionalSupplyLevel
+        {
+            get { WorldConsequenceState s = CurrentRegionState; return s != null ? Mathf.Clamp01(s.supplyLevel) : 0.5f; }
+        }
+        public static float RegionalSurvivorMorale
+        {
+            get { WorldConsequenceState s = CurrentRegionState; return s != null ? Mathf.Clamp01(s.survivorMorale) : 0.5f; }
+        }
+        public static float RegionalEvidenceQuality
+        {
+            get { WorldConsequenceState s = CurrentRegionState; return s != null ? Mathf.Clamp01(s.evidenceQuality) : 0f; }
+        }
         public static float EnemyPerceptionMultiplier => 1f + RegionalEnemyAlert * 0.30f;
 
         void Awake()
@@ -191,10 +203,7 @@ namespace DeadEarth.World
             {
                 WorldConsequenceState state = data.regions[i];
                 if (state != null && state.regionId == regionId)
-                {
-                    WorldConsequenceModel.Sanitize(state);
                     return state;
-                }
             }
 
             WorldConsequenceState created = WorldConsequenceModel.Create(regionId);
@@ -214,8 +223,6 @@ namespace DeadEarth.World
             WorldConsequenceSaveData data = save.Current.worldConsequences;
             if (data.schemaVersion != 1) data.schemaVersion = 1;
             if (data.regions == null) data.regions = Array.Empty<WorldConsequenceState>();
-            for (int i = 0; i < data.regions.Length; i++)
-                WorldConsequenceModel.Sanitize(data.regions[i]);
         }
 
         static string GetRegionId()
