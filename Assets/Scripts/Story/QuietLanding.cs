@@ -74,6 +74,7 @@ namespace DeadEarth.Story
         public int ActiveIndex => index;
         public bool WorldReady => ready;
         public bool IndustrialOutpostLoaded => island != null && island.OutpostLoaded;
+        public bool IndustrialOutpostFallbackUsed => island != null && island.OutpostFallbackUsed;
         public int IndustrialOutpostPlacementCount => island != null ? island.OutpostPlacementCount : 0;
         public int IndustrialOutpostMeshCount => island != null ? island.OutpostMeshCount : 0;
         public int IndustrialOutpostColliderCount => island != null ? island.OutpostColliderCount : 0;
