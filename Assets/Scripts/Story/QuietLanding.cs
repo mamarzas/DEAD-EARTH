@@ -54,6 +54,7 @@ namespace DeadEarth.Story
         RawImage caller;
         string lastVoice;
         string pendingEndingId = string.Empty;
+        string pendingFinalObjectiveDialogueId = string.Empty;
         Coroutine sequence;
         Action afterFilm;
         readonly Queue<string> calls=new Queue<string>();
@@ -298,10 +299,18 @@ namespace DeadEarth.Story
         void OnObjectiveCompleted(string objectiveId)
         {
             CampaignMission mission = Director != null ? Director.CurrentMission : null;
-            // Last-objective narrative is presented in the debrief card; earlier beats
-            // stay in the normal in-game subtitle queue and never delay objective commit.
-            if (mission != null && !Director.AreObjectivesComplete(mission))
-                CampaignStoryScriptLibrary.RequestObjectiveBeats(mission.id, objectiveId, Director);
+            if (mission == null || string.IsNullOrWhiteSpace(objectiveId)) return;
+
+            // Keep the final beat for the debrief card. Earlier beats stay in the
+            // normal subtitle queue and never delay objective completion.
+            if (Director.AreObjectivesComplete(mission))
+            {
+                pendingFinalObjectiveDialogueId =
+                    CampaignStoryScriptLibrary.GetFinalObjectiveDialogueId(mission.id);
+                return;
+            }
+
+            CampaignStoryScriptLibrary.RequestObjectiveBeats(mission.id, objectiveId, Director);
         }
         void OnEnemyCalloutRaised(EnemyCallout callout) => enemyCalls.Enqueue(callout);
         void OnComplete(CampaignMission mission)
@@ -877,13 +886,27 @@ namespace DeadEarth.Story
             bool end=IsFinalMission();
             ui.Cover(Resources.Load<Texture2D>(end?"Art/Egress":"Art/Station"));
             ui.Fill(0,0,ui.Width,ui.Height,Night);
-            ui.Label(Director.CurrentMission.id+"   /   "+L("MISSION COMPLETE","پایان مأموریت"),83,133,1069,95,61);
-            ui.Label(L("Evidence: ","مدرک: ")+Save.Current.campaignEvidenceIds.Length+"     /     "+L("Squad trust: ","اعتماد: ")+Save.Current.campaignSquadTrust,83,257,938,68,31);
+            ui.Label(Director.CurrentMission.id+"   /   "+L("MISSION COMPLETE","پایان مأموریت"),83,105,1069,85,56);
+            ui.Label(L("Evidence: ","مدرک: ")+Save.Current.campaignEvidenceIds.Length+"     /     "+L("Squad trust: ","اعتماد: ")+Save.Current.campaignSquadTrust,83,202,938,54,28);
+            string finalObjectiveBeat = !string.IsNullOrWhiteSpace(pendingFinalObjectiveDialogueId)
+                ? pendingFinalObjectiveDialogueId
+                : CampaignStoryScriptLibrary.GetFinalObjectiveDialogueId(Director.CurrentMission.id);
+            if (!string.IsNullOrWhiteSpace(finalObjectiveBeat))
+            {
+                // Commit the last objective beat before displaying the debrief. Re-deriving
+                // the ID from the saved objective list makes cold-resume debriefs deterministic.
+                Director.RequestDialogueBeat(finalObjectiveBeat);
+                RemoveQueuedCall(finalObjectiveBeat);
+                audioBus.Say(finalObjectiveBeat);
+                string finalLine = string.Join(": ", new[] { audioBus.Speaker, audioBus.CaptionBody });
+                ui.Label(Format(finalLine),83,268,1069,68,22,true);
+            }
+            pendingFinalObjectiveDialogueId = string.Empty;
             string debrief = CampaignStoryScriptLibrary.GetMissionDebrief(
                 Director.CurrentMission.id, GameSettings.Current.language == "fa");
             if (!string.IsNullOrWhiteSpace(debrief))
-                ui.Label(Format(debrief),83,333,1069,88,23);
-            ui.Action(end?L("MAIN MENU","منوی اصلی"):L("NEXT MISSION","مأموریت بعدی"),83,449,406,76,ContinueMission,true);
+                ui.Label(Format(debrief),83,344,1069,92,22);
+            ui.Action(end?L("MAIN MENU","منوی اصلی"):L("NEXT MISSION","مأموریت بعدی"),83,459,406,72,ContinueMission,true);
         }
         void ContinueMission()
         {
@@ -893,6 +916,9 @@ namespace DeadEarth.Story
                 string endingId = Director.ResolveEnding();
                 player.RefreshUnlockedWeapons();
                 string[] endingBeats = CampaignStoryScriptLibrary.GetEndingDialogueIds(endingId);
+                for (int i = 0; i < endingBeats.Length; i++)
+                    Director.RequestDialogueBeat(endingBeats[i]);
+                calls.Clear();
                 if (endingBeats.Length > 0)
                     Film(endingBeats, () => ShowEndingCard(endingId));
                 else
