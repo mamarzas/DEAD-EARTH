@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using UnityEngine;
+using DeadEarth.World;
 
 [Serializable]
 public sealed class AdventureSaveData
@@ -32,6 +33,7 @@ public sealed class AdventureSaveData
     public string campaignEnding = string.Empty;
     public string[] completedQuestIds = Array.Empty<string>();
     public string[] discoveredTraceIds = Array.Empty<string>();
+    public WorldMemorySaveData worldMemory = WorldMemoryLedger.CreateEmpty();
     public string[] completedCampaignMissionIds = Array.Empty<string>();
     public string[] unlockedWeaponIds = new[] { "K9" };
     public string selectedPrimaryWeaponId = "AR4";
@@ -47,7 +49,7 @@ public sealed class AdventureSaveData
 
 public sealed class AdventureSaveSystem : MonoBehaviour
 {
-    const int CurrentSchemaVersion = 3;
+    const int CurrentSchemaVersion = 4;
     const string FileName = "adventure-save.json";
     const string BackupSuffix = ".bak";
     public static AdventureSaveSystem Instance { get; private set; }
@@ -107,6 +109,23 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     public bool TryDiscoverTrace(string traceId)
     {
         if (string.IsNullOrWhiteSpace(traceId) || HasDiscoveredTrace(traceId)) return false;
+
+        // Campaign discovery remains authoritative. The world-memory observation is an
+        // optional, bounded projection and must never block the player's story progress.
+        if (Current.worldMemory == null)
+            Current.worldMemory = WorldMemoryLedger.CreateEmpty();
+
+        bool observationAdded;
+        string memoryError;
+        int chapter = Mathf.Max(1, Current.campaignChapter);
+        string memoryRegionId = chapter == 1 ? "redbay" : "chapter-" + chapter.ToString("00");
+        if (!WorldMemoryLedger.TryRecordPlayerTraceObservation(
+                Current.worldMemory, traceId, memoryRegionId, string.Empty, "echo-interaction",
+                out observationAdded, out memoryError) && !string.IsNullOrEmpty(memoryError))
+        {
+            Debug.LogWarning("World-memory observation was not recorded; trace discovery is retained. " + memoryError);
+        }
+
         string[] oldIds = Current.discoveredTraceIds ?? Array.Empty<string>();
         string[] updated = new string[oldIds.Length + 1];
         Array.Copy(oldIds, updated, oldIds.Length);
@@ -174,6 +193,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         string backup = SavePath + BackupSuffix;
         try
         {
+            Current.worldMemory = WorldMemoryLedger.Sanitize(Current.worldMemory);
             Current.schemaVersion = CurrentSchemaVersion;
             Current.savedAtUtcTicks = DateTime.UtcNow.Ticks;
             using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
@@ -295,6 +315,10 @@ public sealed class AdventureSaveSystem : MonoBehaviour
             if (loaded.inventoryQuantities == null) loaded.inventoryQuantities = Array.Empty<int>();
             if (loaded.collectedWorldLootIds == null)
                 loaded.collectedWorldLootIds = Array.Empty<string>();
+
+            // Schema v4 introduces an optional world-memory payload. Legacy v1-v3
+            // saves keep all existing campaign progress and start with an empty ledger.
+            loaded.worldMemory = WorldMemoryLedger.Sanitize(loaded.worldMemory);
 
             int inventoryEntries = Mathf.Min(
                 loaded.inventoryItemIds.Length, loaded.inventoryQuantities.Length);
