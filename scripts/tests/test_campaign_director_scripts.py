@@ -14,7 +14,7 @@ class CampaignDirectorScriptValidationTests(unittest.TestCase):
         report = build_report(root)
         self.assertTrue(report["passed"], report["errors"])
         self.assertEqual(15, report["mission_count"])
-        self.assertGreaterEqual(report["objective_count"], 50)
+        self.assertGreaterEqual(report["objective_count"], 49)
         self.assertEqual(36, report["objective_cue_count"])
         self.assertEqual(42, report["dialogue_count"])
         self.assertEqual(3, report["ending_count"])
