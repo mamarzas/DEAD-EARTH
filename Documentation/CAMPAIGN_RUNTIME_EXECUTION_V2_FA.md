@@ -39,7 +39,7 @@
 - برای چهارده مأموریت بعدی، scene مستقل با نام‌های Mission0102 تا Mission0503 ساخته و در ProjectSettings/EditorBuildSettings.asset فعال شده است.
 - CampaignMissionSceneCatalog نگاشت قطعی mission ID به scene name را نگه می‌دارد. CampaignDirector مالک پیشرفت باقی می‌ماند و GameFlowController تنها مالک انتقال صحنه است.
 - CampaignMissionLayoutLibrary فایل Assets/Resources/Campaign/MissionLayouts.json را بارگذاری می‌کند. هر مأموریت غیرآغازی layout مجزا با ترتیب objectiveهای canon، موقعیت مسیر، propهای محیطی و گشت‌های مستقل دارد.
-- CampaignMissionPresentation رنگ مه، نور محیطی و tint سطح را برای هر مأموریت تنظیم می‌کند. همه صحنه‌ها هنوز از پایه runtime مشترک Red Bay استفاده می‌کنند؛ تفاوت‌های فعلی در حد چیدمان و atmosphere بلوک‌اوت هستند، نه biome هنری مستقل.
+- CampaignMissionPresentation رنگ مه، نور محیطی و tint سطح را برای هر مأموریت تنظیم می‌کند. هر مأموریت علاوه بر route و set dressing داده‌محور، یک سازه شاخص procedural متناسب با موقعیت خود دارد (جنگل و کلبه، دره و دهانه غار، برج دیدبانی، محوطه کاروان، رله، حصار پایگاه، قفسه‌های آرشیو، آزمایشگاه، پناهگاه فرماندهی، رادار، دژ، هسته توان و سازه‌های مخابره). این هندسه‌ها blockout بصری بدون collider هستند تا مسیرهای کنترل و NavMesh تست‌شده را تغییر ندهند. پایه terrain و runtime هنوز مشترک Red Bay است؛ این‌ها biome هنری نهایی و کاملاً مستقل نیستند.
 - ابزار Unity در منوی DEAD-EARTH > Campaign > Build All 15 Mission Scenes برای بازسازی فایل‌های صحنه مفقود و ثبت آن‌ها در Build Settings در دسترس است. فایل موجود را بی‌اجازه overwrite نمی‌کند.
 
 ## 2.4 دیالوگ و صدا

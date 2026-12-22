@@ -52,8 +52,18 @@ namespace DeadEarth.Story
             CampaignMissionLayoutCollection content = Content;
             if (content == null || content.layouts == null || string.IsNullOrWhiteSpace(missionId)) return null;
             for (int i=0;i<content.layouts.Length;i++)
-                if (content.layouts[i] != null && content.layouts[i].missionId == missionId)
-                    return content.layouts[i].data;
+            {
+                CampaignMissionLayoutEntry entry = content.layouts[i];
+                if (entry != null && entry.missionId == missionId)
+                {
+                    if (entry.data != null)
+                    {
+                        entry.data.missionId = entry.missionId;
+                        entry.data.environment = entry.environment;
+                    }
+                    return entry.data;
+                }
+            }
             return null;
         }
         public static bool ValidateAgainstCampaign(out string validationError)

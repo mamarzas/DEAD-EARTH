@@ -86,6 +86,15 @@ def validate(root: Path) -> list[str]:
     if actual_missions != expected_missions:
         errors.append("Build Settings mission scene set does not match the canonical catalog.")
 
+    world_builder_path = root / "Assets/Scripts/World/CampaignMissionWorldBlockout.cs"
+    if not world_builder_path.exists():
+        errors.append("CampaignMissionWorldBlockout.cs is missing.")
+    else:
+        world_builder = world_builder_path.read_text(encoding="utf-8")
+        for mission in missions[1:]:
+            if f'case "{mission["id"]}"' not in world_builder:
+                errors.append(f"{mission['id']}: mission-specific world blockout is missing.")
+
     layouts_path = root / "Assets/Resources/Campaign/MissionLayouts.json"
     if not layouts_path.exists():
         return errors + ["Campaign/MissionLayouts.json is missing."]

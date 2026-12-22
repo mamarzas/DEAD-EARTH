@@ -83,6 +83,7 @@ namespace DeadEarth.Tests
                 CampaignMission mission = CampaignContent.Missions[i];
                 LandingData layout = CampaignMissionLayoutLibrary.Find(mission.id);
                 Assert.IsNotNull(layout, mission.id);
+                Assert.AreEqual(mission.id, layout.missionId, "Layout mission identity must be retained.");
                 Assert.AreEqual(mission.objectiveIds.Length, layout.targets.Length, mission.id);
                 Assert.GreaterOrEqual(layout.props.Length, 8, mission.id);
                 Assert.GreaterOrEqual(layout.enemies.Length, 2, mission.id);

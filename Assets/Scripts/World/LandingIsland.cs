@@ -64,7 +64,8 @@ namespace DeadEarth.World
                 {
                     // Clear the imported outpost footprint so legacy foliage and camp props
                     // cannot intersect the modular structures or their collision meshes.
-                    if (InsideOutpostClearance(p)) continue;
+                    if ((string.IsNullOrEmpty(level.missionId) || level.missionId == "01-01") &&
+                        InsideOutpostClearance(p)) continue;
                     TotalPropCount++;
                     int sectorIndex = Mathf.FloorToInt(p.z / Span);
                     Sector(sectorIndex);
@@ -82,7 +83,11 @@ namespace DeadEarth.World
                     }
                 }
             }
-            BuildIndustrialOutpost();
+            if (string.IsNullOrEmpty(level.missionId) || level.missionId == "01-01")
+                BuildIndustrialOutpost();
+            else
+                CampaignMissionWorldBlockout.Build(root, Models.Surface, level.missionId);
+
             if (NavMesh.GetSettingsCount() == 0)
             {
                 Debug.LogWarning("No NavMesh agent settings are configured. Red Bay will remain playable as a static greybox; enemy navigation is disabled.");
