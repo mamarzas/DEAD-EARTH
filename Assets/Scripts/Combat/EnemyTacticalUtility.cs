@@ -54,7 +54,7 @@ namespace DeadEarth.Combat
                            (context.UnderFire ? 0.82f : 0f) +
                            (1f - health) * 0.45f +
                            (context.Role == EnemySquadRole.Anchor ? 0.17f : 0f) -
-                           (context.IsHeavy ? 0.10f : 0f) +
+                           (context.IsHeavy ? -0.10f : 0f) +
                            Bias(context.CoverBias);
 
                 case EnemyTacticalAction.Flank:
@@ -66,7 +66,7 @@ namespace DeadEarth.Combat
                            (context.HasVisualContact ? 0.10f : 0.28f) +
                            (distance > preferredRange * 0.75f ? 0.15f : 0f) +
                            confidence * 0.12f -
-                           (context.IsHeavy ? 0.10f : 0f) +
+                           (context.IsHeavy ? -0.10f : 0f) +
                            Bias(context.FlankBias);
 
                 case EnemyTacticalAction.Advance:
@@ -74,12 +74,12 @@ namespace DeadEarth.Combat
                     float excess = Mathf.Clamp01((distance - preferredRange) / preferredRange);
                     return 0.30f + excess * 0.62f +
                            (context.IsHeavy ? 0.20f : 0f) -
-                           (context.UnderFire ? 0.16f : 0f) +
+                           (context.UnderFire ? -0.16f : 0f) +
                            Bias(context.AdvanceBias);
 
                 case EnemyTacticalAction.Retreat:
                     // Retreat is a survival action, not a random alternative at healthy state.
-                    if (health >= 0.35f && !context.UnderFire) return float.NegativeInfinity;
+                    if (health >= 0.35f) return float.NegativeInfinity;
                     return 1.15f + (0.35f - health) * 1.60f +
                            (context.UnderFire ? 0.25f : 0f) +
                            Bias(context.RetreatBias);
