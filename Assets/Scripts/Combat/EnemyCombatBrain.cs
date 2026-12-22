@@ -4,6 +4,7 @@ using DeadEarth.Characters;
 using DeadEarth.Audio;
 using DeadEarth.Input;
 using DeadEarth.Settings;
+using DeadEarth.World;
 
 namespace DeadEarth.Combat
 {
@@ -112,6 +113,7 @@ namespace DeadEarth.Combat
         private bool difficultyConfigured;
         private bool windingUp;
         private bool hasVisualContact;
+        private bool hadVisualContact;
         private bool repathAttempted;
         private Vector3 lastKnownPosition;
         private Vector3 lastReportedPosition;
@@ -151,6 +153,7 @@ namespace DeadEarth.Combat
             lastPerceptionAt = Time.time;
             nextPerceptionCheck = Time.time + 0.05f;
             hasVisualContact = false;
+            hadVisualContact = false;
             lastDirectObservationAt = -1f;
             estimatedTargetVelocity = Vector3.zero;
 
@@ -301,7 +304,15 @@ namespace DeadEarth.Combat
         private void UpdatePerception(float elapsed)
         {
             float distance;
-            hasVisualContact = CanSeeTarget(out distance);
+            bool seesTargetNow = CanSeeTarget(out distance);
+            if (seesTargetNow && !hadVisualContact)
+                WorldConsequenceRuntime.ReportSignal(
+                    WorldConsequenceSignalKind.EnemySighted,
+                    "enemy-" + GetInstanceID().ToString(),
+                    0.18f,
+                    false);
+            hadVisualContact = seesTargetNow;
+            hasVisualContact = seesTargetNow;
 
             if (hasVisualContact)
             {
