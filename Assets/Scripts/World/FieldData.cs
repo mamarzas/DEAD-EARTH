@@ -172,13 +172,10 @@ namespace DeadEarth.World
             if (!music.clip || music.clip.name != name)
             {
                 var director = DeadEarthAudioDirector.Instance;
-                string mapped = name;
-                switch ((name ?? "").ToLowerInvariant())
-                {
-                    case "menu": mapped = "main"; break;
-                    case "canopy": mapped = "forest"; break;
-                }
-                if (director) director.CrossFadeMusic(music, mapped, 2.4f);
+                // Pass the real legacy resource name. The AudioForge manifest is an
+                // optional enhancement; when it is absent, Menu.ogg and Canopy.ogg
+                // must still resolve instead of being remapped to nonexistent files.
+                if (director) director.CrossFadeMusic(music, name, 2.4f);
                 else { music.clip=Load("Music/"+name); if (music.clip) music.Play(); }
             }
             if (!weather.clip || weather.clip.name != ambience)
