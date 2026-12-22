@@ -44,6 +44,8 @@ namespace DeadEarth.Story
             d.checkpointId = d.checkpointScene = string.Empty;
             d.playerPosition = new float[3]; d.checkpointPosition = new float[3];
             d.clearedPatrolIds = d.discoveredTraceIds = Array.Empty<string>();
+            d.worldConsequences = new WorldConsequenceSaveData();
+            d.completedWorldActionIds = Array.Empty<string>();
             WeaponProgression.ResetForNewCampaign(d);
             d.campaignChapter=1; d.campaignMissionId="01-01"; d.campaignObjectiveIds=Array.Empty<string>();
             d.campaignChoiceIds=Array.Empty<string>(); d.campaignRadioBeatIds=Array.Empty<string>(); d.campaignDialogueBeatIds=Array.Empty<string>();
