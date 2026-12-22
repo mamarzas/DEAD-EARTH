@@ -191,7 +191,7 @@ namespace DeadEarth.Story
                 Target.id.StartsWith("escape.",StringComparison.Ordinal);
             if(weaponsStage&&!Save.Current.hasLoadout)player.Collect();
             if (Director.AreObjectivesComplete(Director.CurrentMission)) Results();
-            else if (intro) Film(new[]{"dlg.open.01","check","grid","loop","mayday","dlg.open.02"},Play);
+            else if (intro) Film(new[]{"dlg.open.01","check","grid","loop","mayday","dlg.open.02","dlg.ajax.memory.01"},Play);
             else Play();
         }
 
