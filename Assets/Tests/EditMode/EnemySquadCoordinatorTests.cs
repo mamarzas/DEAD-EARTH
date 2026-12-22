@@ -40,7 +40,7 @@ namespace DeadEarth.Tests
             for (int i = 0; i < 40; i++)
                 coordinator.PublishObservation(source, new Vector3(i, 0f, i * 0.5f), 0.9f);
 
-            Assert.AreEqual(1, coordinator.PendingIntelCount);
+            Assert.AreEqual(1, coordinator.StoredIntelCount);
         }
 
         [Test]
@@ -56,7 +56,7 @@ namespace DeadEarth.Tests
                 coordinator.PublishObservation(brains[i],
                     new Vector3(i * 0.5f, 0f, 4f), 0.7f + (i % 3) * 0.1f);
 
-            Assert.LessOrEqual(coordinator.PendingIntelCount, 96);
+            Assert.LessOrEqual(coordinator.StoredIntelCount, 96);
         }
 
         private EnemyCombatBrain CreateBrain(string name)
