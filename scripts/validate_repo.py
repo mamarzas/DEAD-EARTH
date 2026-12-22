@@ -275,6 +275,20 @@ def main():
     require(len(re.findall(r"\bpublic\s+float\s+NoiseRadius\s*=>", weapon_source)) == 1,
             "WeaponDefinition must expose exactly one NoiseRadius property.")
 
+    audio_director = read_text("Assets/Scripts/Audio/DeadEarthAudioDirector.cs")
+    audio_emitter = read_text("Assets/Scripts/Audio/CharacterAudioEmitter.cs")
+    audio_tests = read_text("Assets/Tests/PlayMode/AudioAcousticPropagationTests.cs")
+    enemy_brain_audio = read_text("Assets/Scripts/Combat/EnemyCombatBrain.cs")
+    require("state.FollowSource = loop && sourceRoot" in audio_director and
+            "state.SourceRoot.TransformPoint(state.SourceLocalPosition)" in audio_director and
+            "CharacterAttachedLoopFollowsActorInWorldSpace" in audio_tests,
+            "Looped 3D actor audio must follow its emitter while one-shots remain fixed, with a PlayMode regression test.")
+    require("AudioAcousticPropagation.Evaluate(" in audio_director and
+            "AudioAcousticPropagation.Evaluate(" in enemy_brain_audio and
+            "AudioAcousticSurface" in read_text("Assets/Scripts/Audio/AudioAcousticSurface.cs") and
+            "PlayClip3D(" in audio_emitter,
+            "Rendering and enemy hearing must share geometry-based acoustic propagation.")
+
     island_source = read_text("Assets/Scripts/World/LandingIsland.cs")
     vista_source = read_text("Assets/Scripts/World/RedBayVista.cs")
     require(exists("Assets/Scripts/World/RedBayVista.cs.meta") and
