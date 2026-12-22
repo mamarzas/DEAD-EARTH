@@ -32,7 +32,9 @@ namespace DeadEarth.World
         InfectionNestDestroyed = 5,
         AlarmDisabled = 6,
         SafehouseSecured = 7,
-        EvidenceDocumented = 8
+        EvidenceDocumented = 8,
+        GeneratorRestored = 9,
+        AlarmTriggered = 10
     }
 
     [Serializable]
@@ -144,6 +146,14 @@ namespace DeadEarth.World
                     break;
                 case WorldConsequenceSignalKind.EvidenceDocumented:
                     state.evidenceQuality += 0.16f * s;
+                    break;
+                case WorldConsequenceSignalKind.GeneratorRestored:
+                    state.powerIntegrity += 0.35f * s;
+                    state.infectionPressure -= 0.02f * s;
+                    break;
+                case WorldConsequenceSignalKind.AlarmTriggered:
+                    state.enemyAlert += 0.28f * s;
+                    state.survivorMorale -= 0.025f * s;
                     break;
             }
 
