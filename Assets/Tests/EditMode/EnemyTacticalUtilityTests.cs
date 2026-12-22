@@ -37,7 +37,7 @@ namespace DeadEarth.Tests
             {
                 Role = EnemySquadRole.Support, Health01 = 0.08f, DistanceToThreat = 8f,
                 PreferredRange = 11.5f, IntelConfidence = 1f, HasVisualContact = true,
-                UnderFire = true
+                UnderFire = true, HasRetreatOption = true
             };
             Assert.AreEqual(EnemyTacticalAction.Retreat, EnemyTacticalUtility.Choose(context));
         }
