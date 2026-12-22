@@ -54,7 +54,9 @@ namespace DeadEarth.World
         public FieldAudio(GameObject root, TextAsset collection)
         {
             DeadEarthAudioDirector.EnsureInstance();
-            book=JsonUtility.FromJson<RadioBook>(collection.text);
+            book = collection ? JsonUtility.FromJson<RadioBook>(collection.text) : null;
+            if (book == null) book = new RadioBook();
+            if (book.lines == null) book.lines = Array.Empty<RadioBook.Line>();
             Transform musicNode = new GameObject("Field_Music_Source").transform;
             musicNode.SetParent(root.transform, false);
             music = musicNode.gameObject.AddComponent<AudioSource>();
