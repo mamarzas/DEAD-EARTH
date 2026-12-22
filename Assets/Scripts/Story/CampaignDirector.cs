@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using DeadEarth.World;
 using DeadEarth.App;
 using DeadEarth.Progression;
 
@@ -93,7 +94,12 @@ namespace DeadEarth.Story
             AdventureSaveData d=AdventureSaveSystem.Instance!=null?AdventureSaveSystem.Instance.Current:null;
             if (d==null || Contains(d.campaignObjectiveIds,objectiveId)) return false;
             d.campaignObjectiveIds=Append(d.campaignObjectiveIds,objectiveId);
-            ObjectiveCompleted?.Invoke(objectiveId); AdventureSaveSystem.SaveCurrent();
+            ObjectiveCompleted?.Invoke(objectiveId);
+            if (objectiveId.IndexOf("safehouse", StringComparison.OrdinalIgnoreCase) >= 0)
+                WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.SafehouseSecured, objectiveId);
+            else if (objectiveId.IndexOf("nest", StringComparison.OrdinalIgnoreCase) >= 0)
+                WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.InfectionNestDestroyed, objectiveId);
+            AdventureSaveSystem.SaveCurrent();
             if (AreObjectivesComplete(CurrentMission)) MissionReadyToAdvance?.Invoke(CurrentMission);
             return true;
         }
@@ -157,6 +163,11 @@ namespace DeadEarth.Story
             if(chooseA?c.stealthA:c.stealthB) d.campaignStealthEvidence=true;
             if(choiceId=="choice.shadow") d.campaignShadowRescued=chooseA;
             if(choiceId=="choice.cypher") d.campaignCypherTrust+=chooseA?1:-1;
+            int survivorsSaved = chooseA ? c.survivorA : c.survivorB;
+            if (survivorsSaved > 0)
+                WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.SurvivorRescued, choiceId, Mathf.Clamp01(survivorsSaved / 3f));
+            if (choiceId == "choice.medkit" && chooseA)
+                WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.SuppliesRecovered, choiceId, 0.5f);
             AdventureSaveSystem.SaveCurrent(); ChoiceResolved?.Invoke(choiceId,chooseA); return true;
         }
 
@@ -190,6 +201,8 @@ namespace DeadEarth.Story
             if(d==null || string.IsNullOrWhiteSpace(evidenceId) || Contains(d.campaignEvidenceIds,evidenceId)) return false;
             d.campaignEvidenceIds=Append(d.campaignEvidenceIds,evidenceId);
             d.campaignEvidenceScore=Mathf.Clamp(d.campaignEvidenceScore+Mathf.Max(0,score),0,20);
+            WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.EvidenceDocumented, evidenceId,
+                Mathf.Clamp01(Mathf.Max(1, score) / 3f));
             AdventureSaveSystem.SaveCurrent(); return true;
         }
 
