@@ -933,6 +933,12 @@ namespace DeadEarth.Audio
                 radio2D.volume = Gain(AudioBusId.RADIO);
                 radio2D.Play();
             }
+            else if (mouthPosition.sqrMagnitude <= 0.0001f)
+            {
+                // Scripted/local dialogue has no authored mouth transform in the
+                // current campaign UI. Keep it centered and clean, not radio-filtered.
+                dialogue2D.PlayOneShot(clip, Gain(AudioBusId.DIALOGUE));
+            }
             else
             {
                 PlayClip3D(
