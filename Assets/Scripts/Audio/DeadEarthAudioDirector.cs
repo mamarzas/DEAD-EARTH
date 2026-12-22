@@ -91,6 +91,13 @@ namespace DeadEarth.Audio
             new Dictionary<string, AudioManifestItem>(StringComparer.Ordinal);
         private readonly HashSet<string> missingVoiceWarnings =
             new HashSet<string>(StringComparer.Ordinal);
+        private static readonly HashSet<string> CaptionOnlyVoiceIds =
+            new HashSet<string>(StringComparer.Ordinal)
+            {
+                "dlg.ajax.memory.01",
+                "dlg.cypher.doubt.01",
+                "dlg.shadow.warning.01"
+            };
 
         private AudioSource radio2D, dialogue2D;
         private AudioSource[] worldPool, footstepPool, twoDPool;
@@ -910,7 +917,8 @@ namespace DeadEarth.Audio
             if (!clip) clip = Resources.Load<AudioClip>("Audio/Voice/" + commsId);
             if (!clip)
             {
-                if (missingVoiceWarnings.Add(commsId ?? string.Empty))
+                if (!CaptionOnlyVoiceIds.Contains(commsId ?? string.Empty) &&
+                    missingVoiceWarnings.Add(commsId ?? string.Empty))
                     Debug.LogWarning(
                         "DEAD-EARTH voice asset is missing for '" + commsId +
                         "'. Its caption can still be displayed, but no spoken audio will play.", this);
