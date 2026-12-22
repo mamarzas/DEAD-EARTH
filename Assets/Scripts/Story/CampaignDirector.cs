@@ -97,6 +97,7 @@ namespace DeadEarth.Story
             if (d==null || Contains(d.campaignObjectiveIds,objectiveId)) return false;
             d.campaignObjectiveIds=Append(d.campaignObjectiveIds,objectiveId);
             ObjectiveCompleted?.Invoke(objectiveId);
+            RecordCampaignMemoryEvent("campaign.objective.completed", objectiveId, "objective.completed");
             if (objectiveId.IndexOf("safehouse", StringComparison.OrdinalIgnoreCase) >= 0)
                 WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.SafehouseSecured, objectiveId);
             else if (objectiveId.IndexOf("nest", StringComparison.OrdinalIgnoreCase) >= 0)
@@ -111,6 +112,7 @@ namespace DeadEarth.Story
             if (CurrentMission==null || !AreObjectivesComplete(CurrentMission) ||
                 AdventureSaveSystem.Instance==null) return false;
             WeaponProgression.CompleteMission(CurrentMission.id, AdventureSaveSystem.Instance.Current);
+            RecordCampaignMemoryEvent("campaign.mission.completed", CurrentMission.id, "mission.completed");
             AdventureSaveSystem.SaveCurrent();
             return true;
         }
@@ -165,6 +167,7 @@ namespace DeadEarth.Story
             if(chooseA?c.stealthA:c.stealthB) d.campaignStealthEvidence=true;
             if(choiceId=="choice.shadow") d.campaignShadowRescued=chooseA;
             if(choiceId=="choice.cypher") d.campaignCypherTrust+=chooseA?1:-1;
+            RecordCampaignMemoryEvent("campaign.choice.resolved", choiceId, chooseA ? "choice.a" : "choice.b");
             int survivorsSaved = chooseA ? c.survivorA : c.survivorB;
             if (survivorsSaved > 0)
                 WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.SurvivorRescued, choiceId, Mathf.Clamp01(survivorsSaved / 3f));
@@ -203,6 +206,7 @@ namespace DeadEarth.Story
             if(d==null || string.IsNullOrWhiteSpace(evidenceId) || Contains(d.campaignEvidenceIds,evidenceId)) return false;
             d.campaignEvidenceIds=Append(d.campaignEvidenceIds,evidenceId);
             d.campaignEvidenceScore=Mathf.Clamp(d.campaignEvidenceScore+Mathf.Max(0,score),0,20);
+            RecordCampaignMemoryEvent("campaign.evidence.discovered", evidenceId, "evidence.discovered");
             WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.EvidenceDocumented, evidenceId,
                 Mathf.Clamp01(Mathf.Max(1, score) / 3f));
             AdventureSaveSystem.SaveCurrent(); return true;
@@ -271,6 +275,39 @@ namespace DeadEarth.Story
             if(d.campaignDialogueBeatIds==null) d.campaignDialogueBeatIds=Array.Empty<string>();
             if(d.campaignEvidenceIds==null) d.campaignEvidenceIds=Array.Empty<string>();
         }
+        private void RecordCampaignMemoryEvent(string eventType, string sourceId, string detailCode)
+        {
+            AdventureSaveData data = AdventureSaveSystem.Instance != null
+                ? AdventureSaveSystem.Instance.Current : null;
+            if (data == null || string.IsNullOrWhiteSpace(sourceId)) return;
+            if (data.worldMemory == null) data.worldMemory = WorldMemoryLedger.CreateEmpty();
+
+            int chapter = Mathf.Max(1, data.campaignChapter);
+            string regionId = chapter == 1 ? "redbay" : "chapter-" + chapter.ToString("00");
+            WorldMemoryEventData proposed = new WorldMemoryEventData
+            {
+                eventId = eventType + "." + sourceId,
+                idempotencyKey = eventType + ":" + sourceId,
+                regionId = regionId,
+                eventType = eventType,
+                sourceId = sourceId,
+                detailCode = detailCode,
+                rulesetRevision = "cwm.runtime.v1",
+                targetIds = new[] { sourceId },
+                parentEventIds = Array.Empty<string>(),
+                tick = data.worldMemory.nextTick,
+                sequence = 0,
+                persistenceTier = (int)WorldMemoryPersistenceTier.Campaign
+            };
+            WorldMemoryEventData committed;
+            bool added;
+            string error;
+            if (!WorldMemoryLedger.TryAppendCampaignEvent(
+                data.worldMemory, proposed, out committed, out added, out error) &&
+                !string.IsNullOrEmpty(error))
+                Debug.LogWarning("Campaign memory event was not recorded: " + error);
+        }
+
         private static bool Contains(string[] values,string value)
         { if(values==null) return false; for(int i=0;i<values.Length;i++) if(values[i]==value) return true; return false; }
         private static string[] Append(string[] values,string value)
