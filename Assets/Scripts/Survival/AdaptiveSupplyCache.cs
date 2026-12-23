@@ -73,6 +73,7 @@ namespace DeadEarth.Survival
                     return;
             }
             if (entryCount == 0) return;
+            actor.Snapshot();
             if (AdventureSaveSystem.Instance)
             {
                 AdventureSaveSystem.Instance.TryCompleteWorldAction(stableId);
