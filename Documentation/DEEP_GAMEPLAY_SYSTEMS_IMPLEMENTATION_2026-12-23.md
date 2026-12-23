@@ -9,7 +9,8 @@ This implementation extends the existing inventory, health, weapon, interaction 
 ### 1. Player survival simulation
 - Added `SurvivalSystem` with hydration, nutrition, fatigue and stress, bounded to 0..100.
 - Needs drain in game time; hydration and nutrition reaching zero apply gradual damage through the existing `HealthComponent`.
-- Fatigue responds to actual CharacterController movement and recovers while stationary.
+- Fatigue responds to actual CharacterController movement and recovers while stationary; sprinting accelerates fatigue.
+- Fatigue feeds into weapon spread and reload penalties, while survival stress feeds the existing procedural body-physiology response.
 - A bounded adaptive event director varies warning/recovery events and their intervals based on combined player need pressure.
 - Survival state is saved periodically and immediately after consumable use.
 - Save schema advanced from v5 to v6. Legacy saves migrate to a full, safe baseline; malformed numeric values are clamped.
