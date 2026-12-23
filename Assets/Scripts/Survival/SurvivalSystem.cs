@@ -113,43 +113,46 @@ namespace DeadEarth.Survival
             switch (itemId)
             {
                 case "water-ration":
-                    if (hydration >= 98f || !inventory.Remove(itemId, 1)) return false;
+                    if (hydration >= 98f || !inventory.RemoveSilently(itemId, 1)) return false;
                     hydration = Mathf.Min(100f, hydration + 38f);
                     stress = Mathf.Max(0f, stress - 4f);
                     break;
                 case "food-ration":
-                    if (nutrition >= 98f || !inventory.Remove(itemId, 1)) return false;
+                    if (nutrition >= 98f || !inventory.RemoveSilently(itemId, 1)) return false;
                     nutrition = Mathf.Min(100f, nutrition + 34f);
                     fatigue = Mathf.Max(0f, fatigue - 5f);
                     break;
                 case "field-medkit":
                     bool injury = embodiment && embodiment.Physiology.OverallInjury > 0.01f;
                     if (health.CurrentHealth >= health.MaximumHealth - 1f && !injury) return false;
-                    if (!inventory.Remove(itemId, 1)) return false;
+                    if (!inventory.RemoveSilently(itemId, 1)) return false;
                     health.Heal(55f);
                     if (embodiment) embodiment.RecoverInjuries(0.62f);
                     break;
                 case "bandage":
                     if (health.CurrentHealth >= health.MaximumHealth - 1f &&
                         (!embodiment || embodiment.Physiology.OverallInjury < 0.04f)) return false;
-                    if (!inventory.Remove(itemId, 1)) return false;
+                    if (!inventory.RemoveSilently(itemId, 1)) return false;
                     health.Heal(18f);
                     if (embodiment) embodiment.RecoverInjuries(0.24f);
                     break;
                 case "painkillers":
                     if (stress < 8f && (!embodiment || embodiment.Physiology.OverallInjury < 0.08f)) return false;
-                    if (!inventory.Remove(itemId, 1)) return false;
+                    if (!inventory.RemoveSilently(itemId, 1)) return false;
                     stress = Mathf.Max(0f, stress - 24f);
                     if (embodiment) embodiment.RecoverInjuries(0.12f);
                     break;
                 case "energy-bar":
-                    if (nutrition >= 98f || !inventory.Remove(itemId, 1)) return false;
+                    if (nutrition >= 98f || !inventory.RemoveSilently(itemId, 1)) return false;
                     nutrition = Mathf.Min(100f, nutrition + 19f);
                     fatigue = Mathf.Max(0f, fatigue - 9f);
                     break;
                 default: return false;
             }
-            Save(true);
+            Save(false);
+            if (actor) actor.Snapshot();
+            inventory.NotifyChanged();
+            AdventureSaveSystem.SaveCurrent();
             Changed?.Invoke();
             return true;
         }
