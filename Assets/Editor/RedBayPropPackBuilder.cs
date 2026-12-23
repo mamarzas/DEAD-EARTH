@@ -21,7 +21,6 @@ namespace DeadEarth.EditorTools
         private const string SourceMaterialRoot = "Assets/Generated/RedBayRealism/Materials";
         private static readonly List<Renderer> HighRenderers = new List<Renderer>();
         private static readonly List<Renderer> LowRenderers = new List<Renderer>();
-        private static int meshCounter;
 
         private sealed class PropSpec
         {
@@ -36,16 +35,16 @@ namespace DeadEarth.EditorTools
         {
             new PropSpec { Id="CaspianFishCrate", Label="Caspian fish transport crate", Bounds=new Vector3(0.82f,0.56f,0.54f), Proxy=PrimitiveType.Cube, ProxyMaterial="Timber" },
             new PropSpec { Id="NetDryingFrame", Label="Fishing net drying frame", Bounds=new Vector3(2.8f,1.9f,0.28f), Proxy=PrimitiveType.Cube, ProxyMaterial="Timber" },
-            new PropSpec { Id="WeatheredBuoy", Label="Weathered Caspian mooring buoy", Bounds=new Vector3(0.42f,0.76f,0.42f), Proxy=PrimitiveType.Sphere, ProxyMaterial="Canvas" },
-            new PropSpec { Id="HempRopeCoil", Label="Wet hemp rope coil", Bounds=new Vector3(0.62f,0.16f,0.62f), Proxy=PrimitiveType.Cylinder, ProxyMaterial="Canvas" },
-            new PropSpec { Id="DieselGenerator", Label="Portable coastal diesel generator", Bounds=new Vector3(1.05f,0.84f,0.68f), Proxy=PrimitiveType.Cube, ProxyMaterial="Steel" },
-            new PropSpec { Id="CoastalCableReel", Label="Heavy coastal cable reel", Bounds=new Vector3(0.92f,1.02f,0.58f), Proxy=PrimitiveType.Cylinder, ProxyMaterial="Timber" },
-            new PropSpec { Id="OxideFuelDrum", Label="Salt-corroded fuel drum", Bounds=new Vector3(0.58f,0.92f,0.58f), Proxy=PrimitiveType.Cylinder, ProxyMaterial="Steel" },
-            new PropSpec { Id="MilitarySandbagCover", Label="Layered military sandbag cover", Bounds=new Vector3(1.95f,0.82f,0.68f), Proxy=PrimitiveType.Cube, ProxyMaterial="Canvas" },
+            new PropSpec { Id="WeatheredBuoy", Label="Weathered Caspian mooring buoy", Bounds=new Vector3(0.42f,0.80f,0.42f), Proxy=PrimitiveType.Sphere, ProxyMaterial="Canvas" },
+            new PropSpec { Id="HempRopeCoil", Label="Wet hemp rope coil", Bounds=new Vector3(1.00f,0.16f,0.72f), Proxy=PrimitiveType.Cylinder, ProxyMaterial="Canvas" },
+            new PropSpec { Id="DieselGenerator", Label="Portable coastal diesel generator", Bounds=new Vector3(1.05f,0.90f,0.68f), Proxy=PrimitiveType.Cube, ProxyMaterial="Steel" },
+            new PropSpec { Id="CoastalCableReel", Label="Heavy coastal cable reel", Bounds=new Vector3(0.56f,1.02f,0.98f), Proxy=PrimitiveType.Cylinder, ProxyMaterial="Timber" },
+            new PropSpec { Id="OxideFuelDrum", Label="Salt-corroded fuel drum", Bounds=new Vector3(0.58f,0.98f,0.58f), Proxy=PrimitiveType.Cylinder, ProxyMaterial="Steel" },
+            new PropSpec { Id="MilitarySandbagCover", Label="Layered military sandbag cover", Bounds=new Vector3(2.45f,0.92f,0.68f), Proxy=PrimitiveType.Cube, ProxyMaterial="Canvas" },
             new PropSpec { Id="ConcreteRoadBarrier", Label="Precast concrete road barrier", Bounds=new Vector3(2.2f,0.92f,0.72f), Proxy=PrimitiveType.Cube, ProxyMaterial="Concrete" },
-            new PropSpec { Id="WreckFuselageFragment", Label="Cracked aircraft fuselage fragment", Bounds=new Vector3(2.9f,1.35f,1.3f), Proxy=PrimitiveType.Cylinder, ProxyMaterial="Steel" },
-            new PropSpec { Id="WreckedSeatFrame", Label="Aircraft seat frame and restraints", Bounds=new Vector3(0.68f,1.02f,0.72f), Proxy=PrimitiveType.Cube, ProxyMaterial="Steel" },
-            new PropSpec { Id="FieldSupplyChest", Label="Olive field supply chest", Bounds=new Vector3(0.96f,0.62f,0.66f), Proxy=PrimitiveType.Cube, ProxyMaterial="Steel" }
+            new PropSpec { Id="WreckFuselageFragment", Label="Cracked aircraft fuselage fragment", Bounds=new Vector3(1.35f,1.35f,3.00f), Proxy=PrimitiveType.Cylinder, ProxyMaterial="Steel" },
+            new PropSpec { Id="WreckedSeatFrame", Label="Aircraft seat frame and restraints", Bounds=new Vector3(0.68f,1.10f,0.72f), Proxy=PrimitiveType.Cube, ProxyMaterial="Steel" },
+            new PropSpec { Id="FieldSupplyChest", Label="Olive field supply chest", Bounds=new Vector3(0.96f,0.62f,0.84f), Proxy=PrimitiveType.Cube, ProxyMaterial="Steel" }
         };
 
         private static Material timber, steel, concrete, canvas, rope, olive, rust;
@@ -61,7 +60,6 @@ namespace DeadEarth.EditorTools
             LoadSourceMaterials();
             BuildVariantMaterials();
 
-            meshCounter = 0;
             int built = 0;
             foreach (PropSpec spec in Specs)
             {
@@ -79,6 +77,57 @@ namespace DeadEarth.EditorTools
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             Debug.Log("[Red Bay Props] Built " + built + " new prop prefabs. Catalog size: " +
                       Specs.Length + ". Scene files and mission data were not modified.");
+        }
+
+
+        [MenuItem("DEAD-EARTH/Production/Validate Red Bay Prop Pack")]
+        public static void ValidateBuiltPack()
+        {
+            int valid = 0;
+            int missing = 0;
+            int invalid = 0;
+            foreach (PropSpec spec in Specs)
+            {
+                string path = PrefabRoot + "/DE_RB_" + spec.Id + ".prefab";
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab == null)
+                {
+                    Debug.LogError("[Red Bay Props] Missing prefab: " + path);
+                    missing++;
+                    continue;
+                }
+
+                LODGroup lod = prefab.GetComponent<LODGroup>();
+                BoxCollider collider = prefab.GetComponent<BoxCollider>();
+                LOD[] levels = lod != null ? lod.GetLODs() : Array.Empty<LOD>();
+                Renderer[] renderers = prefab.GetComponentsInChildren<Renderer>(true);
+                bool hasHigh = levels.Length > 0 && levels[0].renderers != null && levels[0].renderers.Length > 0;
+                bool hasLow = levels.Length > 1 && levels[1].renderers != null && levels[1].renderers.Length > 0;
+                bool materialsAssigned = true;
+                foreach (Renderer renderer in renderers)
+                    if (renderer.sharedMaterial == null) materialsAssigned = false;
+
+                if (lod == null || collider == null || !hasHigh || !hasLow ||
+                    renderers.Length == 0 || !materialsAssigned || collider.size.x <= 0f ||
+                    collider.size.y <= 0f || collider.size.z <= 0f)
+                {
+                    Debug.LogError("[Red Bay Props] Invalid prefab structure: " + path);
+                    invalid++;
+                    continue;
+                }
+
+                Debug.Log("[Red Bay Props] PASS: " + spec.Id + " | renderers=" +
+                          renderers.Length + " | LODs=" + levels.Length);
+                valid++;
+            }
+
+            if (missing == 0 && invalid == 0)
+                Debug.Log("[Red Bay Props] VALIDATION PASS: " + valid +
+                          " prefabs contain LOD0/LOD1, assigned materials and root BoxCollider. " +
+                          "Visual quality, mesh normals, scale and device performance still require manual Unity review.");
+            else
+                Debug.LogError("[Red Bay Props] VALIDATION FAIL: valid=" + valid +
+                               ", missing=" + missing + ", invalid=" + invalid);
         }
 
         private static void LoadSourceMaterials()
@@ -130,7 +179,14 @@ namespace DeadEarth.EditorTools
 
                 Transform low = new GameObject("LOD1_Silhouette").transform;
                 low.SetParent(root.transform, false);
-                AddPrimitive(low, spec.Proxy, "LOD1 proxy", Vector3.zero, spec.Bounds, ProxyMaterial(spec.ProxyMaterial));
+                Vector3 proxyScale = spec.Id == "WreckFuselageFragment"
+                    ? new Vector3(spec.Bounds.x, spec.Bounds.z * 0.5f, spec.Bounds.x)
+                    : spec.Bounds;
+                Quaternion proxyRotation = spec.Id == "WreckFuselageFragment"
+                    ? Quaternion.Euler(90f, 0f, 0f)
+                    : Quaternion.identity;
+                AddPrimitive(low, spec.Proxy, "LOD1 proxy", Vector3.zero, proxyScale,
+                    ProxyMaterial(spec.ProxyMaterial), proxyRotation);
                 LowRenderers.Clear();
                 LowRenderers.AddRange(low.GetComponentsInChildren<Renderer>(true));
 
@@ -320,7 +376,7 @@ namespace DeadEarth.EditorTools
         private static void BuildFuselageFragment(Transform t)
         {
             AddCylinder(t,"Bent fuselage shell",new Vector3(0,0.64f,0),0.62f,2.72f,steel,Quaternion.Euler(90,0,0));
-            AddCylinder(t,"Dark torn interior",new Vector3(0,0.64f,1.33f),0.49f,0.035f,concrete,Quaternion.identity);
+            AddCylinder(t,"Dark torn interior",new Vector3(0,0.64f,1.36f),0.49f,0.035f,concrete,Quaternion.Euler(90f,0f,0f));
             for (int x=-1;x<=1;x++)
             {
                 AddBox(t,"Ripped outer skin flap",new Vector3(x*0.40f,0.96f,-1.30f),new Vector3(0.22f,0.06f,0.35f),rust,
