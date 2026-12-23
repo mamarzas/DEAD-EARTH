@@ -99,9 +99,9 @@ public sealed class InteractionProbe : MonoBehaviour
         focusRing = CreateLine("Soft full halo", RingSegments, 0.012f);
         focusTravelArc = CreateLine("Traveling highlight", ArcSegments, 0.032f);
 
-        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+        Shader shader = Shader.Find("Sprites/Default");
+        if (!shader) shader = Shader.Find("Universal Render Pipeline/Unlit");
         if (!shader) shader = Shader.Find("Unlit/Color");
-        if (!shader) shader = Shader.Find("Sprites/Default");
         if (shader)
         {
             focusMaterial = new Material(shader);
