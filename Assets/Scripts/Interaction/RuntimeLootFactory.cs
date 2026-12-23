@@ -55,7 +55,8 @@ public static class RuntimeLootFactory
     }
 
     public static WorldLootPickup CreateCatalogPickup(Transform parent, Vector3 position,
-        float yaw, string pickupId, string itemId, int quantity, float[] dimensions)
+        float yaw, string pickupId, string itemId, int quantity, float[] dimensions,
+        string animationFamily = null)
     {
         if (string.IsNullOrWhiteSpace(pickupId) || string.IsNullOrWhiteSpace(itemId))
             return null;
@@ -87,6 +88,11 @@ public static class RuntimeLootFactory
                     new Vector3(width * .075f, height * .018f, depth * .30f), redMaterial);
                 Part(root.transform, "Medical cross horizontal", PrimitiveType.Cube, Vector3.up * height * .958f,
                     new Vector3(width * .25f, height * .018f, depth * .075f), redMaterial);
+                Part(root.transform, "Handle grip", PrimitiveType.Cube, Vector3.up * height * 1.08f,
+                    new Vector3(width * .42f, height * .10f, depth * .10f), darkMaterial);
+                Part(root.transform, "Front latch", PrimitiveType.Cube,
+                    new Vector3(0f, height * .45f, -depth * .51f),
+                    new Vector3(width * .16f, height * .18f, depth * .045f), whiteMaterial);
                 break;
 
             case "rifle-ammo-556":
@@ -156,8 +162,37 @@ public static class RuntimeLootFactory
         WorldLootPickup pickup = root.AddComponent<WorldLootPickup>();
         string english, persian;
         DisplayNames(itemId, out english, out persian);
-        pickup.Configure(pickupId, itemId, english, persian, quantity);
+        pickup.Configure(pickupId, itemId, english, persian, quantity,
+            string.IsNullOrWhiteSpace(animationFamily) ? DefaultAnimationFamily(itemId) : animationFamily,
+            PickupDuration(itemId));
         return pickup;
+    }
+
+    static string DefaultAnimationFamily(string itemId)
+    {
+        switch (itemId)
+        {
+            case "field-medkit": return "Pickup_CompactCase";
+            case "rifle-ammo-556": return "Pickup_Magazine";
+            case "field-evidence-reel":
+            case "field-notes": return "Pickup_Evidence";
+            default: return "Pickup_SmallItem";
+        }
+    }
+
+    static float PickupDuration(string itemId)
+    {
+        switch (itemId)
+        {
+            case "field-medkit": return .92f;
+            case "field-evidence-reel": return .78f;
+            case "field-notes": return .72f;
+            case "battery-cell": return .68f;
+            case "rifle-ammo-556": return .43f;
+            case "flare-stick":
+            case "water-ration": return .52f;
+            default: return .62f;
+        }
     }
 
     static void DisplayNames(string itemId, out string english, out string persian)
