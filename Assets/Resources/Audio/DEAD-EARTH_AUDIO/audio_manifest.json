@@ -48,6 +48,438 @@
       "spatialWorld": false
     },
     {
+      "id": "breach",
+      "resourcesPath": "Voice/breach",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "check",
+      "resourcesPath": "Voice/check",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.archive.01",
+      "resourcesPath": "Voice/dlg.archive.01",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.archive.02",
+      "resourcesPath": "Voice/dlg.archive.02",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.command.01",
+      "resourcesPath": "Voice/dlg.command.01",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.command.02",
+      "resourcesPath": "Voice/dlg.command.02",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.contact.01",
+      "resourcesPath": "Voice/dlg.contact.01",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.contact.02",
+      "resourcesPath": "Voice/dlg.contact.02",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.convoy.01",
+      "resourcesPath": "Voice/dlg.convoy.01",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.crow.01",
+      "resourcesPath": "Voice/dlg.crow.01",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.eldraski.01",
+      "resourcesPath": "Voice/dlg.eldraski.01",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.eldraski.02",
+      "resourcesPath": "Voice/dlg.eldraski.02",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.eldraski.03",
+      "resourcesPath": "Voice/dlg.eldraski.03",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.escape.01",
+      "resourcesPath": "Voice/dlg.escape.01",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.final.01",
+      "resourcesPath": "Voice/dlg.final.01",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.final.02",
+      "resourcesPath": "Voice/dlg.final.02",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.fogline.01",
+      "resourcesPath": "Voice/dlg.fogline.01",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.marlowe.01",
+      "resourcesPath": "Voice/dlg.marlowe.01",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.open.01",
+      "resourcesPath": "Voice/dlg.open.01",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.open.02",
+      "resourcesPath": "Voice/dlg.open.02",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.relay.01",
+      "resourcesPath": "Voice/dlg.relay.01",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.shadow.01",
+      "resourcesPath": "Voice/dlg.shadow.01",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.shadow.02",
+      "resourcesPath": "Voice/dlg.shadow.02",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.shore.01",
+      "resourcesPath": "Voice/dlg.shore.01",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.trace.01",
+      "resourcesPath": "Voice/dlg.trace.01",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "dlg.trace.02",
+      "resourcesPath": "Voice/dlg.trace.02",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "early",
+      "resourcesPath": "Voice/early",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "et_echo_trace_pulse",
+      "resourcesPath": "SFX/Generated/DE_EchoTrace_Pulse",
+      "bus": "ECHO_TRACE",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 24,
+      "spatialWorld": false
+    },
+    {
+      "id": "et_interf",
+      "resourcesPath": "SFX/Interference",
+      "bus": "ECHO_TRACE",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 35,
+      "spatialWorld": true
+    },
+    {
+      "id": "et_radio_carrier_lost",
+      "resourcesPath": "SFX/Generated/DE_Radio_CarrierLost",
+      "bus": "ECHO_TRACE",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 28,
+      "spatialWorld": false
+    },
+    {
+      "id": "et_search",
+      "resourcesPath": "SFX/Scanner",
+      "bus": "ECHO_TRACE",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 35,
+      "spatialWorld": true
+    },
+    {
+      "id": "et_three_impulse",
+      "resourcesPath": "SFX/Generated/DE_ThreeImpulse_Signal",
+      "bus": "ECHO_TRACE",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 24,
+      "spatialWorld": false
+    },
+    {
+      "id": "evac",
+      "resourcesPath": "Voice/evac",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "exit",
+      "resourcesPath": "Voice/exit",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "forest",
+      "resourcesPath": "Voice/forest",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "grid",
+      "resourcesPath": "Voice/grid",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "imp_armor",
+      "resourcesPath": "SFX/Hurt",
+      "bus": "IMPACTS",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 110,
+      "spatialWorld": true
+    },
+    {
+      "id": "imp_conc",
+      "resourcesPath": "SFX/Impact",
+      "bus": "IMPACTS",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 120,
+      "spatialWorld": true
+    },
+    {
+      "id": "int_evidence_seal",
+      "resourcesPath": "SFX/Generated/DE_Evidence_Seal",
+      "bus": "INTERACTION",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 20,
+      "spatialWorld": false
+    },
+    {
+      "id": "int_wep_pick",
+      "resourcesPath": "SFX/Equip",
+      "bus": "INTERACTION",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 30,
+      "spatialWorld": true
+    },
+    {
+      "id": "kit",
+      "resourcesPath": "Voice/kit",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "leave",
+      "resourcesPath": "Voice/leave",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "locator",
+      "resourcesPath": "Voice/locator",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "loop",
+      "resourcesPath": "Voice/loop",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "m_quarantine_gate",
+      "resourcesPath": "SFX/Generated/DE_Quarantine_Gate",
+      "bus": "MACHINERY",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 38,
+      "spatialWorld": false
+    },
+    {
+      "id": "m_relay_power_on",
+      "resourcesPath": "SFX/Generated/DE_Relay_PowerOn",
+      "bus": "MACHINERY",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 30,
+      "spatialWorld": false
+    },
+    {
+      "id": "mayday",
+      "resourcesPath": "Voice/mayday",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "mus_blacktide_pressure",
+      "resourcesPath": "Music/Blacktide_Pressure",
+      "bus": "MUSIC",
+      "loop": true,
+      "minDistance": 1,
+      "maxDistance": 1,
+      "spatialWorld": false
+    },
+    {
       "id": "mus_canopy",
       "resourcesPath": "Music/Canopy",
       "bus": "MUSIC",
@@ -156,6 +588,15 @@
       "spatialWorld": false
     },
     {
+      "id": "mus_three_impulses",
+      "resourcesPath": "Music/Three_Impulses",
+      "bus": "MUSIC",
+      "loop": true,
+      "minDistance": 1,
+      "maxDistance": 1,
+      "spatialWorld": false
+    },
+    {
       "id": "mus_transition",
       "resourcesPath": "Music/Transition",
       "bus": "MUSIC",
@@ -172,6 +613,33 @@
       "minDistance": 1,
       "maxDistance": 1,
       "spatialWorld": false
+    },
+    {
+      "id": "patrol",
+      "resourcesPath": "Voice/patrol",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "proof",
+      "resourcesPath": "Voice/proof",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "rescue",
+      "resourcesPath": "Voice/rescue",
+      "bus": "DIALOGUE",
+      "loop": false,
+      "minDistance": 1,
+      "maxDistance": 45,
+      "spatialWorld": true
     },
     {
       "id": "sfx_alert",
@@ -651,357 +1119,6 @@
       "spatialWorld": true
     },
     {
-      "id": "breach",
-      "resourcesPath": "Voice/breach",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "check",
-      "resourcesPath": "Voice/check",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.archive.01",
-      "resourcesPath": "Voice/dlg.archive.01",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.archive.02",
-      "resourcesPath": "Voice/dlg.archive.02",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.command.01",
-      "resourcesPath": "Voice/dlg.command.01",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.command.02",
-      "resourcesPath": "Voice/dlg.command.02",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.contact.01",
-      "resourcesPath": "Voice/dlg.contact.01",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.contact.02",
-      "resourcesPath": "Voice/dlg.contact.02",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.convoy.01",
-      "resourcesPath": "Voice/dlg.convoy.01",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.crow.01",
-      "resourcesPath": "Voice/dlg.crow.01",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.eldraski.01",
-      "resourcesPath": "Voice/dlg.eldraski.01",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.eldraski.02",
-      "resourcesPath": "Voice/dlg.eldraski.02",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.eldraski.03",
-      "resourcesPath": "Voice/dlg.eldraski.03",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.escape.01",
-      "resourcesPath": "Voice/dlg.escape.01",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.final.01",
-      "resourcesPath": "Voice/dlg.final.01",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.final.02",
-      "resourcesPath": "Voice/dlg.final.02",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.fogline.01",
-      "resourcesPath": "Voice/dlg.fogline.01",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.marlowe.01",
-      "resourcesPath": "Voice/dlg.marlowe.01",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.open.01",
-      "resourcesPath": "Voice/dlg.open.01",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.open.02",
-      "resourcesPath": "Voice/dlg.open.02",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.relay.01",
-      "resourcesPath": "Voice/dlg.relay.01",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.shadow.01",
-      "resourcesPath": "Voice/dlg.shadow.01",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.shadow.02",
-      "resourcesPath": "Voice/dlg.shadow.02",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.shore.01",
-      "resourcesPath": "Voice/dlg.shore.01",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.trace.01",
-      "resourcesPath": "Voice/dlg.trace.01",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "dlg.trace.02",
-      "resourcesPath": "Voice/dlg.trace.02",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "early",
-      "resourcesPath": "Voice/early",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "evac",
-      "resourcesPath": "Voice/evac",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "exit",
-      "resourcesPath": "Voice/exit",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "forest",
-      "resourcesPath": "Voice/forest",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "grid",
-      "resourcesPath": "Voice/grid",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "kit",
-      "resourcesPath": "Voice/kit",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "leave",
-      "resourcesPath": "Voice/leave",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "locator",
-      "resourcesPath": "Voice/locator",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "loop",
-      "resourcesPath": "Voice/loop",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "mayday",
-      "resourcesPath": "Voice/mayday",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "patrol",
-      "resourcesPath": "Voice/patrol",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "proof",
-      "resourcesPath": "Voice/proof",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
-      "id": "rescue",
-      "resourcesPath": "Voice/rescue",
-      "bus": "DIALOGUE",
-      "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
-    },
-    {
       "id": "tape",
       "resourcesPath": "Voice/tape",
       "bus": "DIALOGUE",
@@ -1011,21 +1128,75 @@
       "spatialWorld": true
     },
     {
-      "id": "wounded",
-      "resourcesPath": "Voice/wounded",
-      "bus": "DIALOGUE",
+      "id": "ui_confirm",
+      "resourcesPath": "SFX/Confirm",
+      "bus": "UI",
       "loop": false,
-      "minDistance": 1,
-      "maxDistance": 45,
-      "spatialWorld": true
+      "minDistance": 0.5,
+      "maxDistance": 20,
+      "spatialWorld": false
     },
     {
-      "id": "w_r_single",
-      "resourcesPath": "SFX/Rifle",
+      "id": "ui_evidence",
+      "resourcesPath": "SFX/Found",
+      "bus": "UI",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 20,
+      "spatialWorld": false
+    },
+    {
+      "id": "ui_health",
+      "resourcesPath": "SFX/Health",
+      "bus": "UI",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 20,
+      "spatialWorld": false
+    },
+    {
+      "id": "ui_low_ammo",
+      "resourcesPath": "SFX/Alert",
+      "bus": "UI",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 24,
+      "spatialWorld": false
+    },
+    {
+      "id": "ui_save",
+      "resourcesPath": "SFX/Checkpoint",
+      "bus": "UI",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 20,
+      "spatialWorld": false
+    },
+    {
+      "id": "ui_select",
+      "resourcesPath": "SFX/Select",
+      "bus": "UI",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 20,
+      "spatialWorld": false
+    },
+    {
+      "id": "ui_tab",
+      "resourcesPath": "SFX/Radio",
+      "bus": "UI",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 20,
+      "spatialWorld": false
+    },
+    {
+      "id": "w_enemy_shot",
+      "resourcesPath": "SFX/Hostile",
       "bus": "WEAPONS",
       "loop": false,
       "minDistance": 0.5,
-      "maxDistance": 300,
+      "maxDistance": 320,
       "spatialWorld": true
     },
     {
@@ -1047,120 +1218,21 @@
       "spatialWorld": true
     },
     {
-      "id": "imp_conc",
-      "resourcesPath": "SFX/Impact",
-      "bus": "IMPACTS",
-      "loop": false,
-      "minDistance": 0.5,
-      "maxDistance": 120,
-      "spatialWorld": true
-    },
-    {
-      "id": "imp_armor",
-      "resourcesPath": "SFX/Hurt",
-      "bus": "IMPACTS",
-      "loop": false,
-      "minDistance": 0.5,
-      "maxDistance": 110,
-      "spatialWorld": true
-    },
-    {
-      "id": "w_enemy_shot",
-      "resourcesPath": "SFX/Hostile",
+      "id": "w_r_single",
+      "resourcesPath": "SFX/Rifle",
       "bus": "WEAPONS",
       "loop": false,
       "minDistance": 0.5,
-      "maxDistance": 320,
+      "maxDistance": 300,
       "spatialWorld": true
     },
     {
-      "id": "int_wep_pick",
-      "resourcesPath": "SFX/Equip",
-      "bus": "INTERACTION",
+      "id": "wounded",
+      "resourcesPath": "Voice/wounded",
+      "bus": "DIALOGUE",
       "loop": false,
-      "minDistance": 0.5,
-      "maxDistance": 30,
-      "spatialWorld": true
-    },
-    {
-      "id": "ui_low_ammo",
-      "resourcesPath": "SFX/Alert",
-      "bus": "UI",
-      "loop": false,
-      "minDistance": 0.5,
-      "maxDistance": 24,
-      "spatialWorld": false
-    },
-    {
-      "id": "ui_confirm",
-      "resourcesPath": "SFX/Confirm",
-      "bus": "UI",
-      "loop": false,
-      "minDistance": 0.5,
-      "maxDistance": 20,
-      "spatialWorld": false
-    },
-    {
-      "id": "ui_select",
-      "resourcesPath": "SFX/Select",
-      "bus": "UI",
-      "loop": false,
-      "minDistance": 0.5,
-      "maxDistance": 20,
-      "spatialWorld": false
-    },
-    {
-      "id": "ui_save",
-      "resourcesPath": "SFX/Checkpoint",
-      "bus": "UI",
-      "loop": false,
-      "minDistance": 0.5,
-      "maxDistance": 20,
-      "spatialWorld": false
-    },
-    {
-      "id": "ui_health",
-      "resourcesPath": "SFX/Health",
-      "bus": "UI",
-      "loop": false,
-      "minDistance": 0.5,
-      "maxDistance": 20,
-      "spatialWorld": false
-    },
-    {
-      "id": "ui_evidence",
-      "resourcesPath": "SFX/Found",
-      "bus": "UI",
-      "loop": false,
-      "minDistance": 0.5,
-      "maxDistance": 20,
-      "spatialWorld": false
-    },
-    {
-      "id": "ui_tab",
-      "resourcesPath": "SFX/Radio",
-      "bus": "UI",
-      "loop": false,
-      "minDistance": 0.5,
-      "maxDistance": 20,
-      "spatialWorld": false
-    },
-    {
-      "id": "et_interf",
-      "resourcesPath": "SFX/Interference",
-      "bus": "ECHO_TRACE",
-      "loop": false,
-      "minDistance": 0.5,
-      "maxDistance": 35,
-      "spatialWorld": true
-    },
-    {
-      "id": "et_search",
-      "resourcesPath": "SFX/Scanner",
-      "bus": "ECHO_TRACE",
-      "loop": false,
-      "minDistance": 0.5,
-      "maxDistance": 35,
+      "minDistance": 1,
+      "maxDistance": 45,
       "spatialWorld": true
     }
   ]
