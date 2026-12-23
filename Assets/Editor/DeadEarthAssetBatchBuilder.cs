@@ -354,38 +354,46 @@ namespace DeadEarth.EditorTools
         private static void BuildIconAtlas()
         {
             string path=IconRoot+"/DEAD_EARTH_InventoryAtlas.png";
-            if(File.Exists(path)) return; // Keep artist-authored revisions intact.
-            int width=IconCell*AtlasColumns, height=IconCell*AtlasRows;
-            Texture2D texture=new Texture2D(width,height,TextureFormat.RGBA32,false,true);
-            texture.name="DEAD_EARTH_InventoryAtlas";
-            Color32[] pixels=new Color32[width*height];
-            for(int i=0;i<pixels.Length;i++) pixels[i]=new Color32(0,0,0,0);
-
-            for(int i=0;i<IconNames.Length;i++)
+            if(!File.Exists(path))
             {
-                int ox=(i%AtlasColumns)*IconCell;
-                int oy=(i/AtlasColumns)*IconCell;
-                DrawRect(pixels,width,ox+12,oy+12,IconCell-24,IconCell-24,Panel,true,10);
-                DrawRect(pixels,width,ox+20,oy+20,IconCell-40,IconCell-40,Slate,false,3);
-                DrawLine(pixels,width,ox+34,oy+48,ox+84,oy+48,Orange,5);
-                DrawLine(pixels,width,ox+172,oy+208,ox+222,oy+208,Teal,5);
-                DrawSymbol(pixels,width,ox,oy,i);
+                int width=IconCell*AtlasColumns, height=IconCell*AtlasRows;
+                // sRGB texture: these are UI colors, not linear data maps.
+                Texture2D texture=new Texture2D(width,height,TextureFormat.RGBA32,false,false);
+                texture.name="DEAD_EARTH_InventoryAtlas";
+                Color32[] pixels=new Color32[width*height];
+                for(int i=0;i<pixels.Length;i++) pixels[i]=new Color32(0,0,0,0);
+
+                for(int i=0;i<IconNames.Length;i++)
+                {
+                    int ox=(i%AtlasColumns)*IconCell;
+                    int oy=(i/AtlasColumns)*IconCell;
+                    DrawRect(pixels,width,ox+12,oy+12,IconCell-24,IconCell-24,Panel,true,10);
+                    DrawRect(pixels,width,ox+20,oy+20,IconCell-40,IconCell-40,Slate,false,3);
+                    DrawLine(pixels,width,ox+34,oy+48,ox+84,oy+48,Orange,5);
+                    DrawLine(pixels,width,ox+172,oy+208,ox+222,oy+208,Teal,5);
+                    DrawSymbol(pixels,width,ox,oy,i);
+                }
+
+                texture.SetPixels32(pixels);
+                texture.Apply(false,false);
+                File.WriteAllBytes(path,texture.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(texture);
             }
 
-            texture.SetPixels32(pixels);
-            texture.Apply(false,false);
-            File.WriteAllBytes(path,texture.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(texture);
-
-            string[] json=new string[IconNames.Length];
-            for(int i=0;i<IconNames.Length;i++)
+            // Recreate only a missing data map; preserve a hand-edited mapping.
+            string jsonPath=IconRoot+"/InventoryIconAtlas.json";
+            if(!File.Exists(jsonPath))
             {
-                int x=(i%AtlasColumns)*IconCell;
-                int y=(i/AtlasColumns)*IconCell;
-                json[i]="    { \"id\": \""+IconNames[i]+"\", \"x\": "+x+", \"y\": "+y+", \"width\": 256, \"height\": 256 }";
+                string[] json=new string[IconNames.Length];
+                for(int i=0;i<IconNames.Length;i++)
+                {
+                    int x=(i%AtlasColumns)*IconCell;
+                    int y=(i/AtlasColumns)*IconCell;
+                    json[i]="    { \"id\": \""+IconNames[i]+"\", \"x\": "+x+", \"y\": "+y+", \"width\": 256, \"height\": 256 }";
+                }
+                File.WriteAllText(jsonPath,
+                    "{\\n  \"revision\": 1,\\n  \"columns\": 5,\\n  \"rows\": 4,\\n  \"cellSize\": 256,\\n  \"origin\": \"bottom-left\",\\n  \"icons\": [\\n"+string.Join(",\\n",json)+"\\n  ]\\n}\\n");
             }
-            File.WriteAllText(IconRoot+"/InventoryIconAtlas.json",
-                "{\n  \"revision\": 1,\n  \"columns\": 5,\n  \"rows\": 4,\n  \"cellSize\": 256,\n  \"origin\": \"bottom-left\",\n  \"icons\": [\n"+string.Join(",\n",json)+"\n  ]\n}\n");
         }
 
         private static void Set(Color32[] px,int width,int x,int y,Color32 c)
