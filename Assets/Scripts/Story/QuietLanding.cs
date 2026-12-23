@@ -183,6 +183,7 @@ namespace DeadEarth.Story
             }
 
             SpawnFieldMedkitPickup();
+            SpawnAdaptiveFieldSupplies();
 
             enemySquad = gameObject.AddComponent<EnemySquadCoordinator>();
             enemySquad.CalloutRaised += OnEnemyCalloutRaised;
@@ -302,6 +303,51 @@ namespace DeadEarth.Story
             }
 
             RuntimeLootFactory.CreateFieldMedkit(transform, position);
+        }
+
+        Vector3 ResolveGroundPosition(Vector3 candidate)
+        {
+            if (Physics.Raycast(candidate + Vector3.up * 3f, Vector3.down,
+                out RaycastHit ground, 10f, ~0, QueryTriggerInteraction.Ignore))
+                return ground.point + Vector3.up * .02f;
+            return candidate;
+        }
+
+        void SpawnAdaptiveFieldSupplies()
+        {
+            if (level == null || level.targets == null || level.targets.Length == 0) return;
+            CampaignMission mission = Director != null ? Director.CurrentMission : null;
+            string missionId = mission != null ? mission.id : "01-01";
+            int chapter = mission != null ? Mathf.Max(1, mission.chapter) : 1;
+            float scarcity = Mathf.Clamp01(.28f + chapter * .075f);
+            float generosity = Mathf.Clamp01(.49f - chapter * .045f);
+
+            LandingData.Task first = level.targets[0];
+            LandingData.Task last = level.targets[level.targets.Length - 1];
+            SupplyArchetype firstType = chapter <= 2 ? SupplyArchetype.Rations : SupplyArchetype.Mixed;
+            SupplyArchetype secondType = chapter >= 3
+                ? (chapter % 2 == 0 ? SupplyArchetype.Ammunition : SupplyArchetype.Medical)
+                : SupplyArchetype.Mixed;
+
+            Vector3 firstCache = ResolveGroundPosition(first.Location + new Vector3(3.2f, 0f, 2.4f));
+            Vector3 secondCache = ResolveGroundPosition(last.Location + new Vector3(-3.4f, 0f, 2.1f));
+            RuntimeLootFactory.CreateSupplyCache(transform, firstCache,
+                "cache." + missionId + ".alpha", firstType, scarcity, generosity);
+            RuntimeLootFactory.CreateSupplyCache(transform, secondCache,
+                "cache." + missionId + ".omega", secondType,
+                Mathf.Clamp01(scarcity + .08f), Mathf.Clamp01(generosity - .04f));
+
+            int radioIndex = Array.FindIndex(level.targets, target => target != null &&
+                (target.id.IndexOf("radio", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 target.id.IndexOf("relay", StringComparison.OrdinalIgnoreCase) >= 0));
+            if (radioIndex < 0) radioIndex = 0;
+            Vector3 radioPosition = ResolveGroundPosition(
+                level.targets[radioIndex].Location + new Vector3(-2.8f, 0f, 2.7f));
+            RuntimeLootFactory.CreateFieldRadio(transform, radioPosition);
+            RuntimeLootFactory.CreateFieldPickup(transform,
+                ResolveGroundPosition(radioPosition + new Vector3(1.0f, 0f, .8f)),
+                "battery." + missionId + ".radio", "battery-cell",
+                "Radio Battery", "باتری رادیو", 2);
         }
 
         void Resolve()
