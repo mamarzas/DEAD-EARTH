@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ENVIRONMENT_PATH = Path("Assets/Resources/Campaign/MissionEnvironmentLayouts.json")
 LOOT_PATH = Path("Assets/Resources/Campaign/LootPlacementCatalog.json")
 PROFILE_PATH = Path("Assets/Resources/Campaign/MissionWorldProfiles.json")
+MISSION_LAYOUTS_PATH = Path("Assets/Resources/Campaign/MissionLayouts.json")
+OPENING_LAYOUT_PATH = Path("Assets/Resources/Landing.json")
 CAMPAIGN_PATH = Path("Assets/Scripts/Story/CampaignContent.cs")
 ACTOR_PATH = Path("Assets/Scripts/Characters/FieldActor.cs")
 LANDING_PATH = Path("Assets/Scripts/World/LandingIsland.cs")
@@ -28,6 +30,13 @@ def load_json(root: Path, path: Path) -> Any:
 
 def finite_number(value: Any) -> bool:
     return isinstance(value, (int, float)) and math.isfinite(value)
+
+
+def point_segment_distance(px: float, pz: float, x1: float, z1: float, x2: float, z2: float) -> float:
+    dx, dz = x2 - x1, z2 - z1
+    denominator = dx * dx + dz * dz
+    t = 0.0 if denominator <= 1e-9 else max(0.0, min(1.0, ((px - x1) * dx + (pz - z1) * dz) / denominator))
+    return math.hypot(px - (x1 + dx * t), pz - (z1 + dz * t))
 
 
 def validate_documents(
@@ -210,6 +219,9 @@ def validate_documents(
     if len(loot_missions) != 15:
         errors.append(f"Expected loot placements for 15 missions; found {len(loot_missions)}.")
     profiles_by_id = {x.get("missionId"): x for x in profiles.get("profiles", [])}
+    mission_world_data = {"01-01": load_json(root, OPENING_LAYOUT_PATH)}
+    for entry in load_json(root, MISSION_LAYOUTS_PATH).get("layouts", []):
+        mission_world_data[entry.get("missionId")] = entry.get("data") or {}
     all_pickup_ids: set[str] = set()
     for mission in loot_missions:
         mission_id = mission.get("missionId", "unknown")
@@ -244,7 +256,22 @@ def validate_documents(
             if placement.get("enemyRisk") not in {"low", "medium", "high"}:
                 errors.append(f"{mission_id}/{pickup_id}: invalid enemy-risk label.")
             if finite_number(placement.get("x")) and finite_number(placement.get("z")):
-                world_points.append((placement["x"] * scale_x, placement["z"] * scale_z, pickup_id))
+                world_x, world_z = placement["x"] * scale_x, placement["z"] * scale_z
+                world_points.append((world_x, world_z, pickup_id))
+                world_data = mission_world_data.get(mission_id, {})
+                for target in world_data.get("targets", []):
+                    if finite_number(target.get("x")) and finite_number(target.get("z")):
+                        target_x, target_z = target["x"] * scale_x, target["z"] * scale_z
+                        distance = math.hypot(world_x - target_x, world_z - target_z)
+                        if distance + 1e-4 < float(rules.get("minObjectiveClearanceM", 0)):
+                            errors.append(f"{mission_id}/{pickup_id}: too close to objective {target.get('id')} ({distance:.2f} m).")
+                for patrol in world_data.get("enemies", []):
+                    if all(finite_number(patrol.get(key)) for key in ("x", "z", "x2", "z2")):
+                        distance = point_segment_distance(world_x, world_z,
+                            patrol["x"] * scale_x, patrol["z"] * scale_z,
+                            patrol["x2"] * scale_x, patrol["z2"] * scale_z)
+                        if distance + 1e-4 < float(rules.get("minEnemyPatrolClearanceM", 0)):
+                            errors.append(f"{mission_id}/{pickup_id}: too close to patrol {patrol.get('id')} ({distance:.2f} m).")
         minimum = float(rules.get("minLootSpacingM", 0))
         for i, first in enumerate(world_points):
             for second in world_points[i + 1:]:
