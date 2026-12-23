@@ -160,7 +160,8 @@ def main():
             "RadioCarrierLost": "et_radio_carrier_lost",
         }.items()) and
         'Score("Three_Impulses","Coast")' in read_text("Assets/Scripts/UI/TitleConsole.cs") and
-        'Score("Blacktide_Pressure","Static")' in read_text("Assets/Scripts/Story/QuietLanding.cs"),
+        'Score("Blacktide_Pressure","Static")' in read_text("Assets/Scripts/Story/QuietLanding.cs") and
+        'Invoke(nameof(PlayRelayPowerOnCue),.45f)' in read_text("Assets/Scripts/Story/QuietLanding.cs"),
         "Generated music and all six story SFX cues must be wired to the intended runtime events.")
     asset_batch_tests = read_text("Assets/Tests/EditMode/AssetBatchContractTests.cs")
     require("InventoryIconIdsAreTwentyUniqueStableNames" in asset_batch_tests and
