@@ -120,11 +120,17 @@ def validate_documents(
         errors.append(f"Expected 15 mission environment layouts; found {len(missions)}.")
 
     zone_ids: set[str] = set()
+    environment_profiles_by_id = {x.get("missionId"): x for x in profiles.get("profiles", [])}
     for mission in missions:
         mission_id = mission.get("missionId", "unknown")
         zones = mission.get("zones", [])
         if mission.get("zoneCount") != len(zones) or len(zones) < 4:
             errors.append(f"{mission_id}: zoneCount must match at least four authored zones.")
+        profile = environment_profiles_by_id.get(mission_id, {})
+        world_width = profile.get("widthMeters", 36) if profile.get("applyRuntimeScale") else 36
+        world_length = profile.get("lengthMeters", 288) if profile.get("applyRuntimeScale") else 288
+        placed_buildings: list[dict[str, Any]] = []
+        placed_vehicles: list[dict[str, Any]] = []
         building_count = vehicle_count = prop_count = 0
         for zone in zones:
             zone_id = zone.get("zoneId", "")
@@ -154,6 +160,18 @@ def validate_documents(
                     errors.append(f"{mission_id}/{zone_id}: invalid building placement coordinates.")
                 if not placement.get("accessIntent") or not placement.get("condition"):
                     errors.append(f"{mission_id}/{zone_id}: building needs access intent and condition.")
+                archetype = building_by_id.get(placement.get("archetypeId"))
+                if archetype and finite_number(placement.get("u")) and finite_number(placement.get("v")):
+                    width, depth = archetype["footprintMeters"]
+                    yaw = math.radians(float(placement.get("yaw", 0)))
+                    half_x = (abs(math.cos(yaw)) * width + abs(math.sin(yaw)) * depth) * 0.5
+                    half_z = (abs(math.sin(yaw)) * width + abs(math.cos(yaw)) * depth) * 0.5
+                    center_x = (placement["u"] - 0.5) * world_width
+                    center_z = placement["v"] * world_length
+                    if center_x - half_x < -world_width * 0.5 or center_x + half_x > world_width * 0.5 or center_z - half_z < 0 or center_z + half_z > world_length:
+                        errors.append(f"{mission_id}/{zone_id}: building {placement.get('archetypeId')} extends outside map bounds.")
+                    placed_buildings.append({"x": center_x, "z": center_z, "hx": half_x, "hz": half_z,
+                                             "id": placement.get("archetypeId"), "zone": zone_id})
             for placement in zone.get("vehiclePlacements", []):
                 vehicle_count += 1
                 if placement.get("archetypeId") not in vehicle_by_id:
@@ -162,6 +180,18 @@ def validate_documents(
                     errors.append(f"{mission_id}/{zone_id}: greybox vehicle must not be drivable.")
                 if not placement.get("condition") or not placement.get("accessIntent"):
                     errors.append(f"{mission_id}/{zone_id}: vehicle needs condition and access intent.")
+                archetype = vehicle_by_id.get(placement.get("archetypeId"))
+                if archetype and finite_number(placement.get("u")) and finite_number(placement.get("v")):
+                    length, width, _height = archetype["dimensionsMeters"]
+                    yaw = math.radians(float(placement.get("yaw", 0)))
+                    half_x = (abs(math.cos(yaw)) * width + abs(math.sin(yaw)) * length) * 0.5
+                    half_z = (abs(math.sin(yaw)) * width + abs(math.cos(yaw)) * length) * 0.5
+                    center_x = (placement["u"] - 0.5) * world_width
+                    center_z = placement["v"] * world_length
+                    if center_x - half_x < -world_width * 0.5 or center_x + half_x > world_width * 0.5 or center_z - half_z < 0 or center_z + half_z > world_length:
+                        errors.append(f"{mission_id}/{zone_id}: vehicle {placement.get('archetypeId')} extends outside map bounds.")
+                    placed_vehicles.append({"x": center_x, "z": center_z, "hx": half_x, "hz": half_z,
+                                            "id": placement.get("archetypeId"), "zone": zone_id})
             for group in zone.get("propGroups", []):
                 if group.get("archetypeId") not in prop_by_id:
                     errors.append(f"{mission_id}/{zone_id}: unknown prop {group.get('archetypeId')}.")
@@ -178,6 +208,17 @@ def validate_documents(
             errors.append(f"{mission_id}: vehicle placement count {vehicle_count} violates its budget.")
         if prop_count > budget.get("maxPropInstancesPerMission", 0):
             errors.append(f"{mission_id}: prop count {prop_count} violates its budget.")
+        for i, first in enumerate(placed_buildings):
+            for second in placed_buildings[i + 1:]:
+                if abs(first["x"] - second["x"]) < first["hx"] + second["hx"] - 0.5 and abs(first["z"] - second["z"]) < first["hz"] + second["hz"] - 0.5:
+                    errors.append(f"{mission_id}: building footprints overlap: {first['id']} / {second['id']}.")
+            for vehicle in placed_vehicles:
+                if abs(first["x"] - vehicle["x"]) < first["hx"] + vehicle["hx"] - 0.25 and abs(first["z"] - vehicle["z"]) < first["hz"] + vehicle["hz"] - 0.25:
+                    errors.append(f"{mission_id}: vehicle {vehicle['id']} overlaps building {first['id']}.")
+        for i, first in enumerate(placed_vehicles):
+            for second in placed_vehicles[i + 1:]:
+                if abs(first["x"] - second["x"]) < first["hx"] + second["hx"] - 0.25 and abs(first["z"] - second["z"]) < first["hz"] + second["hz"] - 0.25:
+                    errors.append(f"{mission_id}: vehicle footprints overlap: {first['id']} / {second['id']}.")
 
     if "CampaignMissionEnvironmentBlockout.Build" not in landing:
         errors.append("LandingIsland does not build the authored mission environment blockout.")
