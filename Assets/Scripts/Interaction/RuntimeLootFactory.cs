@@ -88,6 +88,26 @@ public static class RuntimeLootFactory
         return cache;
     }
 
+    public static FieldRadio CreateFieldRadio(Transform parent, Vector3 position)
+    {
+        GameObject root = new GameObject("Field Transceiver");
+        if (parent) root.transform.SetParent(parent, false);
+        root.transform.position = position;
+        EnsureMaterials();
+        BoxCollider collider = root.AddComponent<BoxCollider>();
+        collider.center = new Vector3(0f, .20f, 0f);
+        collider.size = new Vector3(.58f, .46f, .30f);
+        Part(root.transform, "Radio body", new Vector3(0f, .20f, 0f),
+            new Vector3(.48f, .34f, .24f), darkMaterial);
+        Part(root.transform, "Radio display", new Vector3(0f, .25f, -.126f),
+            new Vector3(.24f, .12f, .012f), whiteMaterial);
+        Part(root.transform, "Radio antenna", new Vector3(.17f, .49f, .02f),
+            new Vector3(.025f, .42f, .025f), lidMaterial);
+        Part(root.transform, "Radio speaker", new Vector3(-.12f, .20f, -.13f),
+            new Vector3(.10f, .16f, .012f), lidMaterial);
+        return root.AddComponent<FieldRadio>();
+    }
+
     static void EnsureMaterials()
     {
         if (caseMaterial) return;
