@@ -62,6 +62,10 @@ class RedBayCaspianTrawlerAssetPackTests(unittest.TestCase):
         self.assertIn("MeshCollider", self.source)
         self.assertIn("BoxCollider", self.source)
 
+    def test_wheelhouse_collider_uses_already_recentered_bounds(self):
+        self.assertIn("cabinCollider.center = root.transform.InverseTransformPoint(b.center);", self.source)
+        self.assertNotIn("InverseTransformPoint(b.center) - pivotOffset", self.source)
+
     def test_no_gameplay_or_mission_scene_mutation_apis(self):
         forbidden = [
             "EditorSceneManager.OpenScene", "EditorSceneManager.SaveScene",
