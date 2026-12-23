@@ -196,7 +196,7 @@ namespace DeadEarth.EditorTools
 
                 MeshRenderer[] renderers = prefab.GetComponentsInChildren<MeshRenderer>(true);
                 MeshFilter[] filters = prefab.GetComponentsInChildren<MeshFilter>(true);
-                Collider[] colliders = prefab.GetComponents<Collider>();
+                Collider[] colliders = prefab.GetComponentsInChildren<Collider>(true);
                 LODGroup lodGroup = prefab.GetComponent<LODGroup>();
                 bool hasMaterials = renderers.Length > 0 &&
                                     renderers.All(r => r.sharedMaterials.Length > 0 &&
@@ -459,7 +459,12 @@ namespace DeadEarth.EditorTools
                     .FirstOrDefault(f => f.name == "RB_HERO_Hull_WeldedSteel_LOD0");
                 if (hull != null && hull.sharedMesh != null)
                 {
-                    MeshCollider hullCollider = root.AddComponent<MeshCollider>();
+                    GameObject hullCollisionObject = new GameObject("COL_Hull_Static");
+                    hullCollisionObject.transform.SetParent(root.transform, false);
+                    hullCollisionObject.transform.localPosition = hull.transform.localPosition;
+                    hullCollisionObject.transform.localRotation = hull.transform.localRotation;
+                    hullCollisionObject.transform.localScale = hull.transform.localScale;
+                    MeshCollider hullCollider = hullCollisionObject.AddComponent<MeshCollider>();
                     hullCollider.sharedMesh = hull.sharedMesh;
                     hullCollider.convex = false;
                 }
