@@ -204,6 +204,8 @@ namespace DeadEarth.EditorTools
         static void ApplyLegacyCorridorHoles(TerrainData data)
         {
             int resolution = data.holesResolution;
+            if (resolution < 1)
+                throw new InvalidOperationException("Unity returned an invalid Terrain holes resolution.");
             var holes = new bool[resolution, resolution];
             for (int z = 0; z < resolution; z++)
             for (int x = 0; x < resolution; x++)
@@ -495,8 +497,17 @@ namespace DeadEarth.EditorTools
             Material rainMaterial = AssetDatabase.LoadAssetAtPath<Material>(rainPath);
             Shader rainShader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
             if (!rainShader) rainShader = Shader.Find("Particles/Standard Unlit");
+            if (!rainShader) rainShader = Shader.Find("Universal Render Pipeline/Lit");
+            if (!rainShader) rainShader = Shader.Find("Standard");
             if (!rainMaterial)
             {
+                if (!rainShader)
+                {
+                    Debug.LogWarning("No compatible shader was found for the optional Red Bay rain effect.");
+                    UnityEngine.Object.DestroyImmediate(rainObject);
+                    UnityEngine.Object.DestroyImmediate(weather);
+                    return;
+                }
                 rainMaterial = new Material(rainShader) { name = "Rain Streaks" };
                 AssetDatabase.CreateAsset(rainMaterial, rainPath);
             }
@@ -699,8 +710,8 @@ namespace DeadEarth.EditorTools
                 float v = z * stride / (HeightResolution - 1f);
                 vertices[z * side + x] = new Vector3(u * Width, data.GetInterpolatedHeight(u, v), v * Length);
                 if (x == 0 || z == 0) continue;
-                float worldX = OriginX + u * Width;
-                float worldZ = OriginZ + v * Length;
+                float worldX = OriginX + (x - .5f) * stride * Width / (HeightResolution - 1f);
+                float worldZ = OriginZ + (z - .5f) * stride * Length / (HeightResolution - 1f);
                 if (Mathf.Abs(worldX) <= 18.5f && worldZ >= -5.25f && worldZ <= 283.25f)
                     continue;
                 int i = z * side + x;
