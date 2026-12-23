@@ -77,6 +77,7 @@ namespace DeadEarth.Tests
             Assert.IsFalse(catalog.runtimeContract.enterableInteriors);
             Assert.IsFalse(catalog.runtimeContract.drivableVehicles);
             Assert.IsFalse(catalog.runtimeContract.gameplayInteractions);
+            StringAssert.Contains("building wall shells", catalog.runtimeContract.collisionScope);
         }
     }
 }
