@@ -87,9 +87,9 @@
 
 ## Final verification
 
-- Repository CI passed static invariants and all 43 Python tests at commit `8b2952a`; the new palette/glyph/route/settings contract tests passed.
+- Repository CI passed current-branch static invariants and all 43 Python tests at commit `18b0a50`; the new palette/glyph/route/settings contract tests passed, as did campaign validators and Unity GUID/structure checks.
 - A pre-existing false-positive assertion in `test_shore_landing_art_pass.py` treated a diagnostic comment containing “NavMesh” as an actual navigation API dependency. It was narrowed to check Unity navigation API references; the full static suite then passed.
 - Unity EditMode/PlayMode and Android build were skipped because `UNITY_LICENSE` is not configured.
-- The last two C#-only polish changes (optical icon stroke scale and compact-tab label allocation) were committed after the successful CI run and remain unverified by a fresh workflow run.
+- Unity compilation/import, visual screenshot QA and physical-device profiling remain outstanding.
 - Confirm no nested historical project files changed, no GUID churn, no save-schema change, no new dependencies and no gameplay input changes.
 - Create a draft PR against `main`; do not merge automatically.
