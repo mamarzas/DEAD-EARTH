@@ -203,5 +203,93 @@
         }
       ]
     }
+  ],
+  "worldProps": [
+    {
+      "id": "radio-tabletop",
+      "displayName": "Radio transceiver",
+      "dimensionsM": [
+        0.28,
+        0.18,
+        0.16
+      ],
+      "massKg": 2.4,
+      "placementRules": [
+        "communications hut workbench",
+        "abandoned house desk",
+        "guard room shelf"
+      ],
+      "interaction": "WorldContainerInteractable.RadioSwitch",
+      "collider": "BoxCollider matching 0.28 x 0.18 x 0.16 m",
+      "visualNotes": "aged olive radio, short antenna, rotary channel knob, dusty display, coiled handset cable"
+    },
+    {
+      "id": "radio-handheld",
+      "displayName": "Handheld field radio",
+      "dimensionsM": [
+        0.19,
+        0.08,
+        0.04
+      ],
+      "massKg": 0.62,
+      "placementRules": [
+        "patrol vest",
+        "medic shoulder bag",
+        "desk drawer"
+      ],
+      "interaction": "pickup",
+      "collider": "BoxCollider matching physical envelope"
+    },
+    {
+      "id": "tool-crate-small",
+      "displayName": "Small tool crate",
+      "dimensionsM": [
+        0.42,
+        0.24,
+        0.28
+      ],
+      "massKg": 7.5,
+      "placementRules": [
+        "under workbench",
+        "garage shelf",
+        "maintenance corner"
+      ],
+      "interaction": "WorldContainerInteractable.HingedLid",
+      "collider": "root BoxCollider matches closed envelope; lid pivot on rear upper edge"
+    },
+    {
+      "id": "supply-crate-medium",
+      "displayName": "Medium supply crate",
+      "dimensionsM": [
+        0.6,
+        0.35,
+        0.4
+      ],
+      "massKg": 12,
+      "placementRules": [
+        "storage room floor against wall",
+        "under warehouse rack",
+        "behind damaged furniture"
+      ],
+      "interaction": "WorldContainerInteractable.HingedLid",
+      "collider": "root BoxCollider matches closed envelope"
+    },
+    {
+      "id": "ammo-chest-heavy",
+      "displayName": "Heavy ammunition chest",
+      "dimensionsM": [
+        0.8,
+        0.45,
+        0.55
+      ],
+      "massKg": 24,
+      "placementRules": [
+        "military store room",
+        "guard post stockpile",
+        "vehicle cargo area"
+      ],
+      "interaction": "WorldContainerInteractable.HingedLid",
+      "collider": "root BoxCollider matches closed envelope"
+    }
   ]
 }
