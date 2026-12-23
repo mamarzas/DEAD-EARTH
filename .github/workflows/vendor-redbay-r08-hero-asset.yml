@@ -1,0 +1,171 @@
+name: Vendor Red Bay R08 hero vessel GLB
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - production/red-bay-hero-vessel-r08-2026-12-23
+    paths:
+      - .github/workflows/vendor-redbay-r08-hero-asset.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: red-bay-r08-hero-asset-\u0024{{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  vendor-hero-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout the selected production branch
+        uses: actions/checkout@v4
+        with:
+          ref: \u0024{{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Download the R08 3D Jutsu export
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p Assets/ArtSource/RedBay/HeroVessel
+          curl --fail --location --retry 3 --retry-all-errors \
+            --connect-timeout 20 --max-time 240 \
+            "https://media.makemancer.com/makemancer/assets/b182abcf-c503-46d2-a4a0-9d3149cf7791.glb" \
+            --output Assets/ArtSource/RedBay/HeroVessel/DE_RB_Caspian_Fishing_Vessel_Hero.glb
+
+      - name: Validate GLB container, mesh hierarchy, LODs and provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json, struct
+
+          path = Path("Assets/ArtSource/RedBay/HeroVessel/DE_RB_Caspian_Fishing_Vessel_Hero.glb")
+          data = path.read_bytes()
+          if len(data) < 20:
+              raise SystemExit("GLB is truncated.")
+          magic, version, declared_length = struct.unpack_from("<4sII", data, 0)
+          if magic != b"glTF" or version != 2 or declared_length != len(data):
+              raise SystemExit(f"Invalid GLB header: magic={magic!r}, version={version}, declared={declared_length}, actual={len(data)}")
+
+          offset = 12
+          chunks = []
+          while offset < len(data):
+              if offset + 8 > len(data):
+                  raise SystemExit("Truncated GLB chunk header.")
+              length, kind = struct.unpack_from("<II", data, offset)
+              offset += 8
+              if length <= 0 or offset + length > len(data):
+                  raise SystemExit("Invalid GLB chunk length.")
+              chunks.append((kind, data[offset:offset + length]))
+              offset += length
+
+          if not chunks or chunks[0][0] != 0x4E4F534A:
+              raise SystemExit("GLB must start with a JSON chunk.")
+          try:
+              document = json.loads(chunks[0][1].rstrip(b" \t\r\n\0").decode("utf-8"))
+          except Exception as exc:
+              raise SystemExit(f"GLB JSON chunk is invalid: {exc}")
+
+          if document.get("asset", {}).get("version") != "2.0":
+              raise SystemExit("glTF asset.version must be 2.0.")
+
+          nodes = document.get("nodes", [])
+          meshes = document.get("meshes", [])
+          scenes = document.get("scenes", [])
+          materials = document.get("materials", [])
+          images = document.get("images", [])
+          textures = document.get("textures", [])
+          if not nodes or not meshes or not scenes:
+              raise SystemExit("GLB has no usable scene/node/mesh hierarchy.")
+          if len(data) > 200 * 1024 * 1024:
+              raise SystemExit("GLB exceeds repository 200 MiB policy.")
+
+          names = [str(n.get("name", "")) for n in nodes]
+          module_roots = [n for n in names if n.startswith("MODULE_") or n.startswith("PROP_RB_")]
+          lod_counts = {
+              lod: sum(1 for name in names if name == lod or name.startswith(lod + "."))
+              for lod in ("LOD0", "LOD1", "LOD2")
+          }
+          if len(module_roots) < 19:
+              raise SystemExit(f"Expected >=19 independent assembly roots, found {len(module_roots)}.")
+          if any(lod_counts[level] < 19 for level in lod_counts):
+              raise SystemExit(f"Expected 19 nodes per LOD level, got {lod_counts}.")
+
+          accessors = document.get("accessors", [])
+          triangles = 0
+          for mesh in meshes:
+              for primitive in mesh.get("primitives", []):
+                  if "indices" in primitive:
+                      triangles += accessors[primitive["indices"]].get("count", 0) // 3
+                  else:
+                      position = primitive.get("attributes", {}).get("POSITION")
+                      if position is not None:
+                          triangles += accessors[position].get("count", 0) // 3
+          if triangles <= 0:
+              raise SystemExit("GLB contains no triangle primitives.")
+
+          sha = hashlib.sha256(data).hexdigest()
+          report = {
+              "schema": "dead-earth.red-bay-r08-glb-delivery.v1",
+              "asset_id": "RED_BAY_CASPIAN_FISHING_VESSEL_R08",
+              "source": {
+                  "provider": "Makemancer asset storage",
+                  "model": "Blender 5.2 / 3D Jutsu Revision 8",
+                  "source_project": "https://higgsfield.ai/3d-jutsu/e669b39b-83cb-4b7b-bca3-6ab0bcd53166",
+                  "storage_asset_id": "b182abcf-c503-46d2-a4a0-9d3149cf7791",
+                  "permanent_source_url": "https://media.makemancer.com/makemancer/assets/b182abcf-c503-46d2-a4a0-9d3149cf7791.glb",
+                  "created_on": "2026-12-23"
+              },
+              "file": {
+                  "path": str(path),
+                  "bytes": len(data),
+                  "sha256": sha,
+                  "glb_version": version
+              },
+              "structure": {
+                  "scenes": len(scenes),
+                  "nodes": len(nodes),
+                  "assembly_roots": len(module_roots),
+                  "lod_nodes": lod_counts,
+                  "meshes": len(meshes),
+                  "materials": len(materials),
+                  "images": len(images),
+                  "textures": len(textures),
+                  "estimated_triangles_in_export": triangles
+              },
+              "unity": {
+                  "editor_target": "6000.7.1f1",
+                  "importer": "com.unity.cloud.gltfast 6.21.0",
+                  "lodgroups_built": False,
+                  "colliders_built": False,
+                  "unity_import_verified": False
+              },
+              "status": "r08_glb_downloaded_and_binary_validated"
+          }
+          report_path = Path("Documentation/Production/RED_BAY_CASPIAN_HERO_VESSEL_R08_SOURCE_AUDIT.json")
+          report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          Path(str(path) + ".sha256").write_text(f"{sha}  {path.name}\n", encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Commit only the R08 source asset and its audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Assets/ArtSource/RedBay/HeroVessel/DE_RB_Caspian_Fishing_Vessel_Hero.glb \
+                  Assets/ArtSource/RedBay/HeroVessel/DE_RB_Caspian_Fishing_Vessel_Hero.glb.sha256 \
+                  Documentation/Production/RED_BAY_CASPIAN_HERO_VESSEL_R08_SOURCE_AUDIT.json
+          if git diff --cached --quiet; then
+            echo "R08 GLB and source audit are already up to date."
+            exit 0
+          fi
+          git commit -m "assets: vendor Red Bay Caspian hero vessel R08 GLB"
+          git push origin "\u0024{GITHUB_REF_NAME}"
