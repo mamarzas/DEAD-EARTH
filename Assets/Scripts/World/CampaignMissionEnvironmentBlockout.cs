@@ -25,6 +25,9 @@ namespace DeadEarth.World
         public bool enterableInteriors;
         public bool drivableVehicles;
         public bool gameplayInteractions;
+        public string implementation;
+        public string note;
+        public string collisionScope;
         public MissionEnvironmentObjectBudget objectBudget;
     }
 
