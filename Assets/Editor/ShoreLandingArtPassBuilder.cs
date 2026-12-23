@@ -16,6 +16,8 @@ namespace DeadEarth.EditorTools
     {
         const string RootName = "RED BAY | 01-01 Shore Landing Art Pass";
         const string AssetRoot = "Assets/Resources/World/RedBay/ArtPass";
+        const string GlbSourcePath = "Assets/ArtSource/RedBay/RedBay_ShoreLanding.glb";
+        const string GlbInstanceName = "RED BAY | 01-01 3D Jutsu Authored Environment";
         const int Seed = 17012026;
 
         static readonly Color WetSand = new Color(.105f, .13f, .12f);
@@ -85,6 +87,7 @@ namespace DeadEarth.EditorTools
             AddRelayEvidenceAndSignal(root.transform, materials);
             AddTideLine(root.transform, materials, random);
             CombineStaticMeshes(root.transform);
+            InstallGeneratedGlb(root.transform);
 
             var prefabPath = AssetRoot + "/ShoreLanding_ArtPass.prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
@@ -274,6 +277,109 @@ namespace DeadEarth.EditorTools
             go.transform.localScale = new Vector3(radius * 2f, delta.magnitude * .5f, radius * 2f);
             go.GetComponent<MeshRenderer>().sharedMaterial = material;
             UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
+        }
+
+        [MenuItem("DEAD-EARTH/World/Install Shore Landing GLB into Chapter 01")]
+        public static void InstallGlbIntoChapter01()
+        {
+            const string scenePath = "Assets/Scenes/Chapter01.unity";
+            if (!System.IO.File.Exists(scenePath))
+                throw new System.IO.FileNotFoundException("Chapter 01 scene is missing.", scenePath);
+
+            var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            if (!scene.IsValid())
+                throw new InvalidOperationException("Unity could not open Chapter 01.");
+
+            var world = GameObject.Find("RED BAY | 1 km Open World");
+            if (!world)
+                throw new InvalidOperationException("Build + Install Red Bay into Chapter 01 before installing the authored GLB.");
+
+            var artRoot = world.transform.Find(RootName);
+            if (!artRoot)
+            {
+                Build(world.transform);
+                artRoot = world.transform.Find(RootName);
+            }
+            else
+            {
+                InstallGeneratedGlb(artRoot);
+            }
+
+            const string worldPrefabPath = "Assets/Resources/World/RedBay/RedBay_OpenWorld.prefab";
+            PrefabUtility.SaveAsPrefabAsset(world, worldPrefabPath);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            Debug.Log("Shore Landing GLB installation pass finished. Verify the four 01-01 objective anchors and Android rendering before release.");
+        }
+
+        static void InstallGeneratedGlb(Transform artRoot)
+        {
+            if (!artRoot) throw new ArgumentNullException(nameof(artRoot));
+
+            var existing = artRoot.Find(GlbInstanceName);
+            if (existing) UnityEngine.Object.DestroyImmediate(existing.gameObject);
+
+            if (!System.IO.File.Exists(GlbSourcePath))
+            {
+                Debug.LogWarning(
+                    "Authored Shore Landing GLB was not found at " + GlbSourcePath +
+                    ". The procedural art pass remains installed. Copy the exported GLB to this path and run " +
+                    "DEAD-EARTH/World/Install Shore Landing GLB into Chapter 01.");
+                return;
+            }
+
+            AssetDatabase.ImportAsset(GlbSourcePath, ImportAssetOptions.ForceUpdate);
+            var imported = AssetDatabase.LoadAssetAtPath<GameObject>(GlbSourcePath);
+            if (!imported)
+            {
+                Debug.LogError(
+                    "glTFast did not expose a GameObject main asset for " + GlbSourcePath +
+                    ". Check the GLB import result in the Project window before retrying.");
+                return;
+            }
+
+            var instance = PrefabUtility.InstantiatePrefab(imported, artRoot.gameObject.scene) as GameObject;
+            if (!instance)
+                throw new InvalidOperationException("Unity could not instantiate the imported Shore Landing GLB.");
+
+            instance.name = GlbInstanceName;
+            instance.transform.SetParent(artRoot, false);
+            instance.transform.localPosition = Vector3.zero;
+            instance.transform.localRotation = Quaternion.identity;
+            instance.transform.localScale = Vector3.one;
+
+            // Reuse the GLB's shared meshes/materials. Enable GPU instancing where possible;
+            // keep animated water, flag and canopy nodes out of static batching.
+            var renderers = instance.GetComponentsInChildren<Renderer>(true);
+            foreach (var renderer in renderers)
+            {
+                if (!renderer) continue;
+                renderer.receiveShadows = true;
+                renderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.BlendProbes;
+                renderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.BlendProbes;
+                foreach (var material in renderer.sharedMaterials)
+                    if (material) material.enableInstancing = true;
+
+                bool animated = renderer.GetComponentInParent<Animator>() ||
+                                renderer.GetComponentInParent<Animation>();
+                if (!animated)
+                {
+                    GameObjectUtility.SetStaticEditorFlags(
+                        renderer.gameObject,
+                        StaticEditorFlags.BatchingStatic |
+                        StaticEditorFlags.OccludeeStatic |
+                        StaticEditorFlags.OccluderStatic);
+                }
+
+                if (renderer.gameObject.name.IndexOf("Caspian tide", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    renderer.gameObject.name.IndexOf("foam", StringComparison.OrdinalIgnoreCase) >= 0)
+                    renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+
+            EditorSceneManager.MarkSceneDirty(artRoot.gameObject.scene);
+            Debug.Log("Installed authored 01-01 GLB (" + renderers.Length +
+                      " renderers). No gameplay colliders, objectives, or NavMesh sources were added.");
         }
 
         static void CombineStaticMeshes(Transform root)
