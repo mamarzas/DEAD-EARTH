@@ -11,9 +11,9 @@ class RedBayRealismPassTests(unittest.TestCase):
 
     def test_architecture_builder_is_part_of_world_assembly(self):
         source = self.read("Assets/Editor/RedBayOpenWorldBuilder.cs")
-        self.assertIn("RedBayArchitectureOverhaulBuilder.Build(root.transform, terrain)", source)
+        self.assertIn("RedBayArchitectureOverhaulBuilder.Build(root.transform, terrain, !ShoreLandingArtPassBuilder.HasGeneratedGlbSource)", source)
         self.assertLess(source.index("AddLandmarks(root.transform, data)"),
-                        source.index("RedBayArchitectureOverhaulBuilder.Build(root.transform, terrain)"))
+                        source.index("RedBayArchitectureOverhaulBuilder.Build(root.transform, terrain, !ShoreLandingArtPassBuilder.HasGeneratedGlbSource)"))
         self.assertLess(source.index("RedBayArchitectureOverhaulBuilder.Build(root.transform, terrain)"),
                         source.index("AddStormWeather(root.transform)"))
 
@@ -22,7 +22,7 @@ class RedBayRealismPassTests(unittest.TestCase):
         for marker in (
             "UpgradeCove", "UpgradeRadar", "UpgradeBridge", "UpgradeWatchtower",
             "UpgradeWreck", "BuildChapterCorridor", "BuildCheckpoint",
-            "BuildGeneratorShed", "BuildRelayCabin", "BuildCorrugatedRoofMesh"
+            "BuildGeneratorShed", "BuildRelayCabin", "CreateCorrugatedRoofMesh"
         ):
             self.assertIn(marker, source)
 
@@ -37,7 +37,7 @@ class RedBayRealismPassTests(unittest.TestCase):
 
     def test_architecture_is_deterministic_and_preserves_terrain_alignment(self):
         source = self.read("Assets/Editor/RedBayArchitectureOverhaulBuilder.cs")
-        self.assertIn("Terrain.SampleHeight", source)
+        self.assertIn("terrain.SampleHeight", source)
         self.assertIn("DestroyChildrenNamed", source)
         self.assertIn("StaticEditorFlags.BatchingStatic", source)
         self.assertIn("TextureImporterType.NormalMap", source)
@@ -63,7 +63,7 @@ class RedBayRealismPassTests(unittest.TestCase):
 
     def test_audio_document_states_asset_generation_boundary(self):
         doc = self.read("Documentation/Production/RED_BAY_REALISM_AUDIO_PRODUCTION.md")
-        self.assertIn("zero generation credits", doc)
+        self.assertIn("No final weapon WAVs have been generated", doc)
         self.assertIn("K9", doc)
         self.assertIn("Breach12", doc)
         self.assertIn("Longwatch", doc)
