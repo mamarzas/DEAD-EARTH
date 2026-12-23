@@ -50,6 +50,18 @@ Typography remains Rajdhani for headings/actions, IBM Plex Sans for explanatory 
 - Existing menu routes, save identifiers, mission identifiers, weapon progression, Ajax assets and offline behavior are unchanged.
 - The title screen's “three knocks” wording reflects the story's current mystery; it does not reveal the later human origin of the signal.
 
+## Runtime UI refinement — field-console pass
+
+The current implementation extends the existing Unity UI owners rather than replacing them:
+
+- `MenuThemeTokens` centralizes the nine approved colors, 8 px base spacing, 6 px control radius and contrast calculation.
+- `MenuGlyph` now includes semantic Campaign, Personnel, Archive, Evidence, Compass, Radio, Medical, Ammo, Objective, Interact, Confirm, Warning, Save, Resume and Back vectors in the same authored outline family.
+- `TitleConsole` uses semantic glyphs for the seven home navigation destinations and retains the Red Bay operation panel, Ajax dossier, save gate, campaign progress and Echo Trace story motif.
+- `FieldUI.Settings` retains all six functional tabs and the existing settings-service callbacks; its tab labels, card scale, selected edge and spacing adapt to narrower landscape safe areas.
+- `MenuAtmosphere` now draws from the shared palette. No third-party icon pack, remote font, new package, network call or runtime texture was introduced.
+
+Graphics settings remain limited to the supported Performance/Balanced/Quality preset and frame-rate selector. The implementation does not invent shadow, anti-aliasing, motion-blur or resolution controls that the runtime settings service does not currently expose.
+
 ## Verification status
 
-Source changes are committed. Unity Editor import/compilation, visual review at 16:9 and phone safe-area sizes, touch interaction, Android performance and screenshot QA have **not** been run in this environment. Do not mark the menu as visually approved until those checks are performed in Unity.
+Source-level UI refinement is committed on the feature branch. The repository has a static menu-theme contract validator and Unity EditMode coverage for palette contrast and semantic glyph availability. CI workflow execution is not yet available in this session. Unity Editor import/compilation, EditMode/PlayMode execution, visual review at 16:9 and phone safe-area sizes, touch interaction, Android performance and screenshot QA have **not** been run in this environment. Do not mark the menu as visually approved or AAA-finished until those checks are performed in Unity.
