@@ -1,0 +1,97 @@
+{
+  "generated_on": "2026-12-23",
+  "unity_target": "6000.7.1f1",
+  "render_pipeline": "URP 17.7.0",
+  "delivery_type": "unity_editor_procedural_prefab_builder",
+  "builder_path": "Assets/Editor/RedBayPropPackBuilder.cs",
+  "unity_editor_menu": "DEAD-EARTH/Production/Build Red Bay Prop Pack",
+  "unity_editor_build_completed": false,
+  "runtime_ready": false,
+  "prefab_count": 12,
+  "props": [
+    {
+      "id": "CaspianFishCrate",
+      "path": "Assets/Generated/RedBayPropPack/Prefabs/DE_RB_CaspianFishCrate.prefab",
+      "details": "weathered timber crate with slats and corner posts",
+      "prefab_built": false,
+      "requires_unity_editor_bake": true
+    },
+    {
+      "id": "NetDryingFrame",
+      "path": "Assets/Generated/RedBayPropPack/Prefabs/DE_RB_NetDryingFrame.prefab",
+      "details": "timber frame and individually meshed rope grid",
+      "prefab_built": false,
+      "requires_unity_editor_bake": true
+    },
+    {
+      "id": "WeatheredBuoy",
+      "path": "Assets/Generated/RedBayPropPack/Prefabs/DE_RB_WeatheredBuoy.prefab",
+      "details": "painted buoy body, eye loops and reflector band",
+      "prefab_built": false,
+      "requires_unity_editor_bake": true
+    },
+    {
+      "id": "HempRopeCoil",
+      "path": "Assets/Generated/RedBayPropPack/Prefabs/DE_RB_HempRopeCoil.prefab",
+      "details": "four-turn tube-mesh coil and loose tail",
+      "prefab_built": false,
+      "requires_unity_editor_bake": true
+    },
+    {
+      "id": "DieselGenerator",
+      "path": "Assets/Generated/RedBayPropPack/Prefabs/DE_RB_DieselGenerator.prefab",
+      "details": "engine enclosure, fuel tank, louvers, exhaust, skid and controls",
+      "prefab_built": false,
+      "requires_unity_editor_bake": true
+    },
+    {
+      "id": "CoastalCableReel",
+      "path": "Assets/Generated/RedBayPropPack/Prefabs/DE_RB_CoastalCableReel.prefab",
+      "details": "flanges, spokes, axle and wound cable",
+      "prefab_built": false,
+      "requires_unity_editor_bake": true
+    },
+    {
+      "id": "OxideFuelDrum",
+      "path": "Assets/Generated/RedBayPropPack/Prefabs/DE_RB_OxideFuelDrum.prefab",
+      "details": "drum shell, rolled ribs, ports and faded panel",
+      "prefab_built": false,
+      "requires_unity_editor_bake": true
+    },
+    {
+      "id": "MilitarySandbagCover",
+      "path": "Assets/Generated/RedBayPropPack/Prefabs/DE_RB_MilitarySandbagCover.prefab",
+      "details": "staggered soft-form bags, seams and tie",
+      "prefab_built": false,
+      "requires_unity_editor_bake": true
+    },
+    {
+      "id": "ConcreteRoadBarrier",
+      "path": "Assets/Generated/RedBayPropPack/Prefabs/DE_RB_ConcreteRoadBarrier.prefab",
+      "details": "layered precast barrier with reflective remnant",
+      "prefab_built": false,
+      "requires_unity_editor_bake": true
+    },
+    {
+      "id": "WreckFuselageFragment",
+      "path": "Assets/Generated/RedBayPropPack/Prefabs/DE_RB_WreckFuselageFragment.prefab",
+      "details": "fuselage section, internal ribs, torn skin flaps",
+      "prefab_built": false,
+      "requires_unity_editor_bake": true
+    },
+    {
+      "id": "WreckedSeatFrame",
+      "path": "Assets/Generated/RedBayPropPack/Prefabs/DE_RB_WreckedSeatFrame.prefab",
+      "details": "tubular seat frame, pan, belt and cushion remnant",
+      "prefab_built": false,
+      "requires_unity_editor_bake": true
+    },
+    {
+      "id": "FieldSupplyChest",
+      "path": "Assets/Generated/RedBayPropPack/Prefabs/DE_RB_FieldSupplyChest.prefab",
+      "details": "olive chest, lid, corner guards, hinges and latch",
+      "prefab_built": false,
+      "requires_unity_editor_bake": true
+    }
+  ]
+}
