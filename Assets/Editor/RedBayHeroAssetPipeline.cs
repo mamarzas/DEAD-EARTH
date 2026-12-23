@@ -8,17 +8,17 @@ using UnityEngine;
 namespace DeadEarth.EditorTools
 {
     /// <summary>
-    /// Imports and wraps the generated Red Bay Caspian skiff source without
+    /// Imports and wraps the detailed Red Bay R06 Caspian skiff source without
     /// pretending that LODs, collision or gameplay integration already exist.
     /// The original GLB remains immutable under Assets/ArtSource.
     /// </summary>
     public static class RedBayHeroAssetPipeline
     {
         private const string SourcePath =
-            "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_Tripo.glb";
+            "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_3DJutsu_R06.glb";
         private const string PrefabFolder = "Assets/Generated/RedBayHero/Prefabs";
         private const string PrefabPath =
-            "Assets/Generated/RedBayHero/Prefabs/DE_RB_CaspianFishingSkiff_Hero.prefab";
+            "Assets/Generated/RedBayHero/Prefabs/DE_RB_CaspianFishingSkiff_Hero_R06.prefab";
 
         private sealed class MeshAudit
         {
@@ -33,7 +33,7 @@ namespace DeadEarth.EditorTools
             public bool HasBounds;
         }
 
-        [MenuItem("DEAD-EARTH/Production/Validate Red Bay Tripo Hero GLB")]
+        [MenuItem("DEAD-EARTH/Production/Validate Red Bay R06 Hero GLB")]
         public static void ValidateSource()
         {
             if (!EnsureSourceFile()) return;
@@ -64,7 +64,7 @@ namespace DeadEarth.EditorTools
                           "This does not certify visual quality, scale, LODs, collision or Android performance.");
         }
 
-        [MenuItem("DEAD-EARTH/Production/Create Red Bay Hero Prefab Wrapper")]
+        [MenuItem("DEAD-EARTH/Production/Create Red Bay R06 Hero Prefab Wrapper")]
         public static void CreateHeroPrefabWrapper()
         {
             if (!EnsureSourceFile()) return;
@@ -96,14 +96,14 @@ namespace DeadEarth.EditorTools
             EnsureFolder("Assets/Generated/RedBayHero");
             EnsureFolder(PrefabFolder);
 
-            GameObject wrapper = new GameObject("DE_RB_CaspianFishingSkiff_Hero");
+            GameObject wrapper = new GameObject("DE_RB_CaspianFishingSkiff_Hero_R06");
             try
             {
                 wrapper.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
                 wrapper.transform.localScale = Vector3.one;
 
                 GameObject artSource = UnityEngine.Object.Instantiate(source);
-                artSource.name = "ART_SOURCE_Tripo_H3_1";
+                artSource.name = "ART_SOURCE_3DJutsu_Blender_R06";
                 artSource.transform.SetParent(wrapper.transform, true);
 
                 PrefabUtility.SaveAsPrefabAsset(wrapper, PrefabPath);
@@ -125,13 +125,13 @@ namespace DeadEarth.EditorTools
             }
         }
 
-        [MenuItem("DEAD-EARTH/Production/Validate Red Bay Hero Prefab Wrapper")]
+        [MenuItem("DEAD-EARTH/Production/Validate Red Bay R06 Hero Prefab Wrapper")]
         public static void ValidatePrefabWrapper()
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             if (prefab == null)
             {
-                Debug.LogError("[Red Bay Hero] Wrapper prefab is missing. Run Create Red Bay Hero Prefab Wrapper first.");
+                Debug.LogError("[Red Bay Hero] Wrapper prefab is missing. Run Create Red Bay R06 Hero Prefab Wrapper first.");
                 return;
             }
 
