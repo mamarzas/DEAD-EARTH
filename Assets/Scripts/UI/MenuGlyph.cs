@@ -42,6 +42,7 @@ namespace DeadEarth.UI
     public sealed class MenuGlyph : MaskableGraphic
     {
         public MenuGlyphKind glyph = MenuGlyphKind.Target;
+        private const float OpticalStrokeScale = 1.6667f;
 
         protected override void OnPopulateMesh(VertexHelper vh)
         {
@@ -69,7 +70,8 @@ namespace DeadEarth.UI
             {
                 Vector2 delta = b - a;
                 if (delta.sqrMagnitude < 0.0001f) return;
-                Vector2 normal = new Vector2(-delta.y, delta.x).normalized * (thickness * scale * .5f);
+                Vector2 normal = new Vector2(-delta.y, delta.x).normalized *
+                    (thickness * scale * .5f * OpticalStrokeScale);
                 Quad(a + normal, b + normal, b - normal, a - normal);
             }
 
