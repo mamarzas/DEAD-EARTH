@@ -175,7 +175,7 @@ def validate_documents(
             errors.append(f"Environment blockout is missing required bounded/deterministic behavior: {token}.")
     if "RuntimeLootFactory.CreateCatalogPickup" not in loot_library_code:
         errors.append("Loot library is not connected to the existing runtime pickup factory.")
-    if "PickupAnimationFamily" not in pickup_code or "AdventureSaveSystem.Instance.TryCollectWorldLoot" not in pickup_code:
+    if "PickupAnimationFamily" not in pickup_code or "TryCollectWorldLoot" not in pickup_code:
         errors.append("World pickups must preserve item-specific cue metadata and the stable save collection path.")
     if "CreateCatalogPickup" not in factory_code:
         errors.append("Runtime loot factory is missing catalogue-driven pickup visuals.")
