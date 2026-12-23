@@ -62,6 +62,11 @@ class DeadEarthArtAssetTests(unittest.TestCase):
         self.assertIn("WaterJerrycan", panel)
         self.assertIn("MedicalCase", panel)
         self.assertIn("BatteryPack", panel)
+        self.assertIn("layout.constraintCount = 6", panel)
+        self.assertIn("new Vector2(582, 180)", panel)
+        self.assertIn("new Vector2(.66f, .5f)", panel)
+        self.assertIn("size.x * .60f", panel)
+        self.assertIn("for (int i = 0; i < 24; i++)", panel)
 
 
 if __name__ == "__main__":
