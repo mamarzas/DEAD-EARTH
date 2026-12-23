@@ -3,7 +3,7 @@
 **Target:** Unity 6000.7.1f1, URP 17.7.0  
 **Source model:** Makemancer Tripo H3.1  
 **Source job:** `29a46d10-fd62-4e7d-9b8d-c7f1c5c3d101`  
-**Status:** vendor pipeline and Editor validation/wrapper tooling committed; binary download/import is an automated post-merge action, and Unity import remains to be verified in the Editor.
+**Status:** vendor pipeline and Editor validation/wrapper tooling committed; binary download/import is an automated post-merge action, and Unity Editor import remains to be verified.
 
 ## Why this asset path exists
 
