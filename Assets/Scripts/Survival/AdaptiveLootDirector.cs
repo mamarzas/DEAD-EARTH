@@ -36,7 +36,7 @@ namespace DeadEarth.Survival
             float lowAmmo = weapon && weapon.ReserveAmmo < 35 ? 1f : 0f;
             float lowMedical = inventory && inventory.Count("field-medkit") == 0 ? 1f : 0f;
             float need = Mathf.Clamp01(thirst * .28f + hunger * .22f + lowAmmo * .28f + lowMedical * .22f);
-            int count = 1 + (rng.NextDouble() < generosity * (1f - scarcity) ? 1 : 0);
+            int count = 1 + (rng.NextDouble() < Mathf.Clamp01(generosity * (1f - scarcity) + need * 0.16f) ? 1 : 0);
             if (rng.NextDouble() < generosity * .24f) count++;
             count = Mathf.Clamp(count, 1, maximumDrops);
             LootEntry[] result = new LootEntry[count];
