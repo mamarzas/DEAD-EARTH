@@ -66,6 +66,27 @@ class RedBayCaspianTrawlerAssetPackTests(unittest.TestCase):
         self.assertIn("cabinCollider.center = root.transform.InverseTransformPoint(b.center);", self.source)
         self.assertNotIn("InverseTransformPoint(b.center) - pivotOffset", self.source)
 
+    def test_authored_collision_proxies_are_imported_per_asset(self):
+        self.assertIn("AddCollisionProxies(sourceRoot, root, spec, rootWorldToLocal)", self.source)
+        for proxy in [
+            "RB_COL_Trawler_Deck", "RB_COL_Trawler_Wheelhouse",
+            "RB_COL_MarineDiesel_M650", "RB_COL_CaspianFishCrate_A",
+            "RB_COL_CaspianFishCrate_B", "RB_COL_OxideFuelDrum",
+            "RB_COL_StocklessAnchor", "RB_COL_MarineSteeringConsole",
+            "RB_COL_FishSortingTable", "RB_COL_CaspianCrabPot",
+            "RB_COL_SalvageToolChest", "RB_COL_MarineWorkLamp",
+        ]:
+            with self.subTest(proxy=proxy):
+                self.assertIn(proxy, self.source)
+        self.assertIn("triangleCount <= 255", self.source)
+        self.assertIn("root.GetComponentsInChildren<Collider>(true).Length > 0", self.source)
+
+    def test_bounds_transform_all_eight_aabb_corners(self):
+        self.assertIn("for (int x = -1; x <= 1; x += 2)", self.source)
+        self.assertIn("for (int y = -1; y <= 1; y += 2)", self.source)
+        self.assertIn("for (int z = -1; z <= 1; z += 2)", self.source)
+        self.assertIn("root.InverseTransformPoint(corner)", self.source)
+
     def test_no_gameplay_or_mission_scene_mutation_apis(self):
         forbidden = [
             "EditorSceneManager.OpenScene", "EditorSceneManager.SaveScene",
