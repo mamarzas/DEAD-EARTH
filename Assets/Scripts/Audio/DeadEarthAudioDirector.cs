@@ -1086,22 +1086,19 @@ namespace DeadEarth.Audio
             footstepStates[index] = state;
         }
 
-        public void CrossFadeMusic(AudioSource primary, string clipName, float seconds = 2.5f)
+        public void CrossFadeMusic(AudioSource primary, string clipName, float seconds = 4.5f)
         {
             if (!primary || string.IsNullOrWhiteSpace(clipName)) return;
+
+            // Music decks belong to the persistent director, not a scene-owned FieldAudio root.
+            // Otherwise a scene transition destroys the active deck halfway through its tail.
+            if (primary.transform.parent != transform)
+                primary.transform.SetParent(transform, false);
+            primary.playOnAwake = false;
+            primary.spatialBlend = 0f;
+            primary.loop = true;
+
             if (!activeMusic) activeMusic = primary;
-
-            if (!secondaryMusic)
-            {
-                Transform parent = primary.transform.parent ? primary.transform.parent : transform;
-                var musicNode = new GameObject("Music_Crossfade_Source");
-                musicNode.transform.SetParent(parent, false);
-                secondaryMusic = musicNode.AddComponent<AudioSource>();
-                secondaryMusic.playOnAwake = false;
-                secondaryMusic.spatialBlend = 0f;
-                secondaryMusic.loop = true;
-            }
-
             string token = clipName.Trim().ToLowerInvariant()
                 .Replace(" ", "_").Replace("-", "_");
             if (!token.StartsWith("mus_")) token = "mus_" + token;
@@ -1110,7 +1107,19 @@ namespace DeadEarth.Audio
             if (!next) return;
             if (activeMusic.clip == next && activeMusic.isPlaying) return;
 
+            if (activeMusic == primary && !secondaryMusic)
+            {
+                var musicNode = new GameObject("Music_Crossfade_Source");
+                musicNode.transform.SetParent(transform, false);
+                secondaryMusic = musicNode.AddComponent<AudioSource>();
+                secondaryMusic.playOnAwake = false;
+                secondaryMusic.spatialBlend = 0f;
+                secondaryMusic.loop = true;
+            }
+
             AudioSource incoming = activeMusic == primary ? secondaryMusic : primary;
+            if (!incoming) return;
+            incoming.transform.SetParent(transform, false);
             EnsureLowPass(activeMusic);
             EnsureLowPass(incoming);
             if (musicFade != null) StopCoroutine(musicFade);
@@ -1141,27 +1150,38 @@ namespace DeadEarth.Audio
             if (incomingFilter) incomingFilter.cutoffFrequency = 3600f;
             incoming.Play();
 
-            float startOut = outgoing ? outgoing.volume : 0f;
+            float startOut = outgoing && outgoing.isPlaying ? outgoing.volume : 0f;
             float t = 0f;
             while (t < seconds)
             {
                 t += Time.unscaledDeltaTime;
                 float k = Mathf.Clamp01(t / seconds);
                 float eased = Mathf.SmoothStep(0f, 1f, k);
+                // Equal-power curves avoid the audible dip of two linear fades.
+                float outGain = Mathf.Cos(eased * Mathf.PI * 0.5f);
+                float inGain = Mathf.Sin(eased * Mathf.PI * 0.5f);
                 if (outgoing)
-                    outgoing.volume = startOut * Mathf.Lerp(1f, MinimumAudibleGain, eased);
+                    outgoing.volume = startOut * outGain;
                 if (outgoingFilter)
                     outgoingFilter.cutoffFrequency = Mathf.Lerp(OpenCutoffHz, 3600f, eased);
                 if (incomingFilter)
                     incomingFilter.cutoffFrequency = Mathf.Lerp(3600f, OpenCutoffHz, eased);
-                incoming.volume = Gain(AudioBusId.MUSIC) * eased;
+                incoming.volume = Gain(AudioBusId.MUSIC) * inGain;
                 yield return null;
             }
 
-            if (outgoing) outgoing.Stop();
+            if (outgoing)
+            {
+                outgoing.Stop();
+                outgoing.volume = 0f;
+                outgoing.clip = null;
+            }
             if (outgoingFilter) outgoingFilter.cutoffFrequency = OpenCutoffHz;
             if (incomingFilter) incomingFilter.cutoffFrequency = OpenCutoffHz;
             incoming.volume = Gain(AudioBusId.MUSIC);
+            if (secondaryMusic && secondaryMusic != outgoing && secondaryMusic != incoming)
+                Destroy(secondaryMusic.gameObject);
+            secondaryMusic = outgoing;
             activeMusic = incoming;
             musicFade = null;
         }
@@ -1183,6 +1203,10 @@ namespace DeadEarth.Audio
             float seconds = 2.5f)
         {
             if (!primary || !next) return false;
+            if (primary.transform.parent != transform)
+                primary.transform.SetParent(transform, false);
+            primary.playOnAwake = false;
+            primary.spatialBlend = 0f;
             if (!activeAmbience) activeAmbience = primary;
 
             if (!secondaryAmbience)
@@ -1312,6 +1336,12 @@ namespace DeadEarth.Audio
                 "Impact" => "imp_conc",
                 "Hurt" => "ui_damage",
                 "Hostile" => "ui_low_ammo",
+                "ThreeImpulse" => "et_three_impulse",
+                "EchoTracePulse" => "et_echo_trace_pulse",
+                "RelayPowerOn" => "m_relay_power_on",
+                "EvidenceSeal" => "int_evidence_seal",
+                "QuarantineGate" => "m_quarantine_gate",
+                "RadioCarrierLost" => "et_radio_carrier_lost",
                 _ => string.Empty
             };
 
@@ -1320,7 +1350,8 @@ namespace DeadEarth.Audio
                 id.StartsWith("w_") ? AudioBusId.WEAPONS :
                 id.StartsWith("imp_") ? AudioBusId.IMPACTS :
                 id.StartsWith("int_") ? AudioBusId.INTERACTION :
-                id.StartsWith("et_") ? AudioBusId.ECHO_TRACE : AudioBusId.UI))
+                id.StartsWith("et_") ? AudioBusId.ECHO_TRACE :
+                id.StartsWith("m_") ? AudioBusId.MACHINERY : AudioBusId.UI))
                 return;
 
             if (fallback)
