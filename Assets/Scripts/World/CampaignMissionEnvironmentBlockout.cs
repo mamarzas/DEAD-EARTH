@@ -167,9 +167,10 @@ namespace DeadEarth.World
     }
 
     /// <summary>
-    /// Builds a bounded, deterministic visual environment blockout from authored mission data.
-    /// Geometry is combined into one renderer and deliberately has no colliders or gameplay
-    /// interactions. Authored room plans and access intent remain available for prefab production.
+    /// Builds a bounded, deterministic environment blockout from authored mission data.
+    /// Render geometry is combined into one renderer; structural walls and parked vehicles share
+    /// one static MeshCollider/NavMesh source. Props remain visual-only. Multi-floor access and
+    /// gameplay interactions are still gated by final prefab production.
     /// </summary>
     public static class CampaignMissionEnvironmentBlockout
     {
@@ -416,8 +417,15 @@ namespace DeadEarth.World
             for (int i = 0; i < interiorDividers; i++)
             {
                 float offset = (i - (interiorDividers - 1) * 0.5f) * depth * 0.18f;
-                AddBoxBoth(combine, collisionCombine, Offset(x, Mathf.Min(2.1f, height * 0.48f), z, 0f, 0f, offset, yaw),
-                    new Vector3(width * 0.68f, 0.12f, 0.12f), yaw);
+                float partitionY = height * 0.35f;
+                float partitionHeight = height * 0.70f;
+                // Two partition wings leave a deliberate central passage into the next room.
+                AddBoxBoth(combine, collisionCombine,
+                    Offset(x, partitionY, z, -width * 0.22f, 0f, offset, yaw),
+                    new Vector3(width * 0.24f, partitionHeight, 0.12f), yaw);
+                AddBoxBoth(combine, collisionCombine,
+                    Offset(x, partitionY, z, width * 0.22f, 0f, offset, yaw),
+                    new Vector3(width * 0.24f, partitionHeight, 0.12f), yaw);
             }
         }
 
