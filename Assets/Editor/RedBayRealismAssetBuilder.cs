@@ -58,6 +58,7 @@ namespace DeadEarth.EditorTools
             public Color Start, End;
             public float ConeAngle, ConeRadius;
             public bool UseNoise;
+            public bool Stretched;
         }
 
         private struct DetailZone
@@ -614,8 +615,8 @@ namespace DeadEarth.EditorTools
                 new VfxSpec{Id="WetLeafGust",Loop=true,BurstMin=0,BurstMax=0,MaxParticles=72,Duration=5f,Lifetime=2.9f,Speed=.56f,Size=.11f,Rate=12f,Start=new Color(.25f,.31f,.17f,.72f),End=new Color(.38f,.34f,.20f,0f),ConeAngle=38f,ConeRadius=1.1f,UseNoise=true},
                 new VfxSpec{Id="CoastalDustPuff",Loop=false,BurstMin=8,BurstMax=14,MaxParticles=56,Duration=.8f,Lifetime=.7f,Speed=.45f,Size=.16f,Gravity=-.08f,Start=new Color(.41f,.37f,.28f,.52f),End=new Color(.46f,.41f,.31f,0f),ConeAngle=55f,ConeRadius=.08f,UseNoise=true},
                 new VfxSpec{Id="ConcreteImpactDust",Loop=false,BurstMin=9,BurstMax=16,MaxParticles=64,Duration=.65f,Lifetime=.52f,Speed=1.0f,Size=.085f,Gravity=.25f,Start=new Color(.45f,.45f,.41f,.68f),End=new Color(.50f,.50f,.46f,0f),ConeAngle=58f,ConeRadius=.05f,UseNoise=true},
-                new VfxSpec{Id="MetalImpactSparks",Loop=false,BurstMin=7,BurstMax=13,MaxParticles=48,Duration=.55f,Lifetime=.34f,Speed=2.7f,Size=.045f,Gravity=1.1f,Start=new Color(1f,.56f,.19f,1f),End=new Color(1f,.20f,.05f,0f),ConeAngle=66f,ConeRadius=.025f},
-                new VfxSpec{Id="RelayElectricalArc",Loop=false,BurstMin=5,BurstMax=9,MaxParticles=32,Duration=.4f,Lifetime=.19f,Speed=1.6f,Size=.035f,Start=new Color(.48f,.86f,.88f,1f),End=new Color(.35f,.72f,.82f,0f),ConeAngle=75f,ConeRadius=.025f,UseNoise=true},
+                new VfxSpec{Id="MetalImpactSparks",Loop=false,BurstMin=7,BurstMax=13,MaxParticles=48,Duration=.55f,Lifetime=.34f,Speed=2.7f,Size=.045f,Gravity=1.1f,Start=new Color(1f,.56f,.19f,1f),End=new Color(1f,.20f,.05f,0f),ConeAngle=66f,ConeRadius=.025f,Stretched=true},
+                new VfxSpec{Id="RelayElectricalArc",Loop=false,BurstMin=5,BurstMax=9,MaxParticles=32,Duration=.4f,Lifetime=.19f,Speed=1.6f,Size=.035f,Start=new Color(.48f,.86f,.88f,1f),End=new Color(.35f,.72f,.82f,0f),ConeAngle=75f,ConeRadius=.025f,UseNoise=true,Stretched=true},
                 new VfxSpec{Id="GeneratorSteamLeak",Loop=true,BurstMin=0,BurstMax=0,MaxParticles=84,Duration=7f,Lifetime=2.4f,Speed=.35f,Size=.16f,Rate=9f,Gravity=-.12f,Start=new Color(.57f,.61f,.58f,.27f),End=new Color(.66f,.68f,.64f,0f),ConeAngle=18f,ConeRadius=.12f,UseNoise=true},
                 new VfxSpec{Id="SignalFlareSmoke",Loop=true,BurstMin=0,BurstMax=0,MaxParticles=120,Duration=8f,Lifetime=4.8f,Speed=.62f,Size=.24f,Rate=17f,Gravity=-.08f,Start=new Color(.30f,.24f,.20f,.38f),End=new Color(.39f,.32f,.25f,0f),ConeAngle=13f,ConeRadius=.07f,UseNoise=true},
                 new VfxSpec{Id="WreckDistantSmoke",Loop=true,BurstMin=0,BurstMax=0,MaxParticles=160,Duration=12f,Lifetime=6.6f,Speed=.42f,Size=.42f,Rate=8f,Gravity=-.05f,Start=new Color(.20f,.21f,.19f,.35f),End=new Color(.27f,.27f,.24f,0f),ConeAngle=15f,ConeRadius=.18f,UseNoise=true}
@@ -635,10 +636,18 @@ namespace DeadEarth.EditorTools
                     main.startLifetime=spec.Lifetime;
                     main.startSpeed=spec.Speed;
                     main.startSize=spec.Size;
-                    main.startColor=new ParticleSystem.MinMaxGradient(spec.Start,spec.End);
+                    main.startColor=spec.Start;
                     main.maxParticles=spec.MaxParticles;
                     main.simulationSpace=ParticleSystemSimulationSpace.World;
                     main.scalingMode=ParticleSystemScalingMode.Hierarchy;
+
+                    var colorOverLifetime=ps.colorOverLifetime;
+                    colorOverLifetime.enabled=true;
+                    var colorGradient=new Gradient();
+                    colorGradient.SetKeys(
+                        new[]{new GradientColorKey(spec.Start,0f),new GradientColorKey(spec.End,1f)},
+                        new[]{new GradientAlphaKey(spec.Start.a,0f),new GradientAlphaKey(spec.End.a,1f)});
+                    colorOverLifetime.color=new ParticleSystem.MinMaxGradient(colorGradient);
 
                     var emission=ps.emission;
                     emission.enabled=true;
@@ -662,7 +671,9 @@ namespace DeadEarth.EditorTools
                     noise.frequency=0.32f;
 
                     var renderer=ps.GetComponent<ParticleSystemRenderer>();
-                    renderer.renderMode=ParticleSystemRenderMode.Billboard;
+                    renderer.renderMode=spec.Stretched?ParticleSystemRenderMode.Stretch:ParticleSystemRenderMode.Billboard;
+                    renderer.lengthScale=spec.Stretched?2.8f:1f;
+                    renderer.velocityScale=spec.Stretched?0.12f:0f;
                     renderer.sharedMaterial=particleMaterial;
                     renderer.sortingFudge=0.15f;
                     PrefabUtility.SaveAsPrefabAsset(root,path);
@@ -679,11 +690,56 @@ namespace DeadEarth.EditorTools
             Shader shader=Shader.Find("Universal Render Pipeline/Particles/Unlit");
             if(!shader) shader=Shader.Find("Universal Render Pipeline/Unlit");
             if(!shader) throw new InvalidOperationException("No compatible URP particle shader was found.");
+            Texture2D sprite=CreateSoftParticleTexture();
             var material=new Material(shader){name="MAT_RB_TransientVFX",enableInstancing=true};
+            if(material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap",sprite);
+            if(material.HasProperty("_MainTex")) material.SetTexture("_MainTex",sprite);
             if(material.HasProperty("_BaseColor")) material.SetColor("_BaseColor",Color.white);
             if(material.HasProperty("_Color")) material.SetColor("_Color",Color.white);
             AssetDatabase.CreateAsset(material,path);
             return material;
+        }
+
+        private static Texture2D CreateSoftParticleTexture()
+        {
+            const string path=TextureRoot+"/VFX_SoftNoise.png";
+            if(!File.Exists(AbsoluteAssetPath(path)))
+            {
+                const int size=128;
+                var pixels=new Color32[size*size];
+                for(int y=0;y<size;y++)
+                for(int x=0;x<size;x++)
+                {
+                    float u=(x+0.5f)/size*2f-1f;
+                    float v=(y+0.5f)/size*2f-1f;
+                    float radius=Mathf.Sqrt(u*u+v*v);
+                    float edge=1f-Mathf.SmoothStep(0.15f,1f,radius);
+                    float noise=0.72f+0.28f*Mathf.PerlinNoise(x*0.055f+13f,y*0.055f+29f);
+                    byte alpha=(byte)Mathf.RoundToInt(Mathf.Clamp01(edge*noise)*255f);
+                    pixels[y*size+x]=new Color32(255,255,255,alpha);
+                }
+                string absolute=AbsoluteAssetPath(path);
+                Directory.CreateDirectory(Path.GetDirectoryName(absolute));
+                var texture=new Texture2D(size,size,TextureFormat.RGBA32,true,true);
+                texture.SetPixels32(pixels);
+                texture.Apply(true,false);
+                File.WriteAllBytes(absolute,texture.EncodeToPNG());
+                UnityEngine.Object.DestroyImmediate(texture);
+                AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceSynchronousImport);
+            }
+            var importer=AssetImporter.GetAtPath(path) as TextureImporter;
+            if(importer)
+            {
+                importer.textureType=TextureImporterType.Default;
+                importer.sRGBTexture=true;
+                importer.alphaIsTransparency=true;
+                importer.mipmapEnabled=true;
+                importer.wrapMode=TextureWrapMode.Clamp;
+                importer.filterMode=FilterMode.Bilinear;
+                importer.textureCompression=TextureImporterCompression.CompressedHQ;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         private static void BuildEnvironmentalDetailPass(Terrain terrain)
