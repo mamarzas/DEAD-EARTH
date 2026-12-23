@@ -53,16 +53,19 @@ namespace DeadEarth.UI
             if (page=="settings")
             {
                 ui.Settings(()=>Draw("settings"),()=>Draw("home"));
+                MenuAtmosphere.Draw(ui,page);
                 return;
             }
 
             if (page=="home")
             {
                 DrawHome();
+                MenuAtmosphere.Draw(ui,page);
                 return;
             }
 
             ui.Fill(0,0,ui.Width,ui.Height,Night);
+            MenuAtmosphere.Draw(ui,page);
             float x=ui.Width*.073f;
             void Entry(string title,float y,System.Action action,bool hot=false) =>
                 ui.Action(title,x,y,337,52,()=>{audioBus.Fx("Confirm");action();},hot);
@@ -177,6 +180,8 @@ namespace DeadEarth.UI
             ui.Label(L("CAMPAIGN DOSSIER","پرونده کمپین"),52,24,740,52,38);
             ui.Label(L("5 CHAPTERS  /  15 AUTHORED MISSIONS","۵ فصل  /  ۱۵ مأموریت طراحی‌شده"),
                 55,77,760,28,17);
+            ui.Label(L("THE OFFICIAL RECORD IS INCOMPLETE  /  VERIFY EVERY TRACE",
+                "گزارش رسمی ناقص است  /  هر رد را بررسی کنید"),55,101,760,17,12);
             ui.Action(L("BACK","بازگشت"),width-235,31,180,46,()=>Draw("home"));
 
             float gap=14f;
@@ -225,9 +230,9 @@ namespace DeadEarth.UI
             ui.Fill(0,Mathf.Max(0,h-4),w,4,new Color(.92f,.26f,.095f,.78f));
 
             if(wordmark) ui.ImageAt(wordmark,52,23,294,60);
-            ui.Label(L("TACTICAL SURVIVAL  /  FIELD COMMAND","بقای تاکتیکی  /  مرکز فرماندهی"),54,87,430,31,18);
+            ui.Label(L("SURVIVAL THRILLER  /  FIELD COMMAND","تریلر بقا  /  مرکز فرماندهی"),54,87,430,31,18);
             ui.Fill(w-355,31,304,42,new Color(.015f,.04f,.055f,.86f));
-            ui.Label("OFFLINE  /  SOLO CAMPAIGN",w-340,31,278,42,17,true);
+            ui.Label("OFFLINE  /  RED BAY QUARANTINE",w-340,31,278,42,16,true);
 
             float left=54;
             float menuW=318;
@@ -291,6 +296,8 @@ namespace DeadEarth.UI
             if(total>0&&completed>0)
                 ui.Fill(rx+25,392,(rw-50)*completed/total,8,Ember);
             ui.Label(L("OFFLINE SAVE  /  LOCAL PROGRESS","ذخیره آفلاین  /  پیشرفت محلی"),rx+25,423,rw-50,26,15);
+            ui.Label(L("UNVERIFIED SIGNAL  /  THREE KNOCKS","سیگنال تأییدنشده  /  سه ضربه"),
+                rx+25,449,rw-50,18,13);
 
             ui.Fill(rx,493,rw,115,new Color(.018f,.043f,.061f,.9f));
             ui.Label(L("NEXT ARMORY REWARD","جایزه بعدی اسلحه‌خانه"),rx+25,507,rw-50,25,17);
