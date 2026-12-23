@@ -60,6 +60,10 @@ class RedBayRealismPassTests(unittest.TestCase):
                     self.assertIn(f"wep_{weapon}_{family}_{variant:02d}", ids)
         for variant in range(1, 4):
             self.assertIn(f"wep_empty_click_{variant:02d}", ids)
+        pending = [entry for entry in manifest["entries"] if entry["id"].startswith("wep_")]
+        self.assertEqual(len(pending), 45)
+        self.assertTrue(all(entry.get("generationStatus") == "pending" for entry in pending))
+        self.assertTrue(all(entry.get("productionBrief") == "Documentation/Production/RED_BAY_REALISM_AUDIO_PRODUCTION.md" for entry in pending))
 
     def test_audio_document_states_asset_generation_boundary(self):
         doc = self.read("Documentation/Production/RED_BAY_REALISM_AUDIO_PRODUCTION.md")
