@@ -65,9 +65,9 @@ PR: #93 (Draft)
 
 ## 5) CI
 
-برای آخرین commit `94fc72b4c23250130d2bcfc25ec3599207d646f3`:
-- Unity CI: **success** — repository audit، validators و Python unittest discovery موفق شدند.
-- NeuroBody source validation: **success**.
+برای آخرین commit مستندات `b4ced3226f9ba544fbdd1498b969042cd13ca90e`:
+- Unity CI run #635: **success** — repository audit، validators و Python unittest discovery موفق شدند؛ در خروجی unittest تعداد **53 تست** با نتیجه OK ثبت شده است.
+- NeuroBody source validation run #133: **success**.
 - Unity EditMode/PlayMode و Android build: **skipped**، چون secret لایسنس Unity و برخی bootstrap prerequisites تنظیم نشده‌اند. بنابراین موفقیت CI به معنی تأیید compile/runtime یا تست device نیست.
 
 ## 6) دروازه بعدی پیش از انتشار دارایی

@@ -27,7 +27,9 @@
     "Keep these image references outside Assets/Resources.",
     "Do not treat concept sheets as 3D meshes, PBR texture sets or runtime prefabs.",
     "Preserve Landing.json objective, patrol, spawn, save and corridor data.",
-    "All 3D and SFX quotas/providers were unavailable on the active plan; do not fabricate generated files."
+    "Two low-cost SAM 3 image-to-3D jobs failed at provider level and returned no files; remaining Higgsfield balance is 2 credits.",
+    "Epidemic Sound SFX candidates were searched but not downloaded: verified game/app licensing requires Business Plus or Enterprise.",
+    "The eligible Higgsfield limited trial was not activated."
   ],
   "assets": [
     {
@@ -150,5 +152,55 @@
       "runtimeReady": false,
       "prompt": "Create one rugged vintage early-2000s military field radio for a realistic AAA survival game as a precise 2×2 orthographic product turnaround: front, right side, rear, left side; same exact object and proportions in all quadrants, straight-on views. Compact shoulder-portable device, 24 cm wide, olive-drab painted metal chassis, worn black rubber corner guards, tactile frequency dial and guarded push controls, small scratched smoked-glass display with no readable text, robust metal carry handle, short flexible antenna socket, capped external connectors, realistic screws, panel seams, gasket details and subtle tape residue without legible writing. Believable military surplus hardware, calibrated manufacturing detail, restrained abrasion and grime in creases. No smartphone styling, no sci-fi lights, no holograms, no hands or extra props. Neutral grey seamless studio background, high-end photoreal PBR, clean material separation."
     }
-  ]
+  ],
+  "audio": {
+    "generated_assets": 0,
+    "library_catalog_searched": true,
+    "library": "Epidemic Sound",
+    "game_release_license_verified": false,
+    "reason": "Official license requires Business Plus or Enterprise for use inside a game/app; no files downloaded or imported."
+  },
+  "higgsfield_3d": {
+    "balance_after_failed_attempts": 2,
+    "attempts": [
+      {
+        "model": "sam_3_3d",
+        "estimated_cost_credits": 1,
+        "status": "failed",
+        "reason": "Provider returned a generic processing failure; no GLB delivered."
+      },
+      {
+        "model": "sam_3_3d",
+        "estimated_cost_credits": 1,
+        "status": "failed",
+        "reason": "Provider returned a generic processing failure; no GLB delivered."
+      }
+    ],
+    "other_quoted_routes": [
+      {
+        "model": "hyper3d_lowpoly_image_to_3d",
+        "estimated_cost_credits": 6.5
+      },
+      {
+        "model": "hunyuan3d_v3_1_image_to_3d",
+        "estimated_cost_credits": 22
+      },
+      {
+        "model": "idol_max_turbo_image_to_3d",
+        "estimated_cost_credits": 6
+      },
+      {
+        "model": "meshy_t2_image_to_3d",
+        "estimated_cost_credits": 19
+      },
+      {
+        "model": "meshy_t2_5_image_to_3d",
+        "estimated_cost_credits": 19.75
+      },
+      {
+        "model": "tripo_p2_image_to_3d",
+        "estimated_cost_credits": 37
+      }
+    ]
+  }
 }
