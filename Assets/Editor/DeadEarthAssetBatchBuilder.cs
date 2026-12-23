@@ -5,7 +5,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace DeadEarth.EditorTools
@@ -127,7 +126,7 @@ namespace DeadEarth.EditorTools
             part.name = name;
             part.transform.SetParent(parent, false);
             part.transform.localPosition = position;
-            part.transform.localRotation = rotation == default ? Quaternion.identity : rotation;
+            part.transform.localRotation = rotation.Equals(default(Quaternion)) ? Quaternion.identity : rotation;
             part.transform.localScale = type == PrimitiveType.Cylinder
                 ? new Vector3(dimensions.x * 2f, dimensions.y * .5f, dimensions.z * 2f)
                 : dimensions;
@@ -492,6 +491,8 @@ namespace DeadEarth.EditorTools
                 float[] gains=pressure
                     ? new[]{.21f,.13f,.11f,.075f,.045f,.035f}
                     : new[]{.19f,.11f,.09f,.07f,.045f,.035f};
+                float[] knockAt={1.2f,1.42f,1.73f};
+                float[] knockFreq=pressure?new[]{480f,390f,610f}:new[]{640f,520f,720f};
                 for(int i=0;i<frames;i++)
                 {
                     float t=(float)i/SampleRate;
@@ -514,8 +515,6 @@ namespace DeadEarth.EditorTools
                         .12f*Mathf.Sin(2*Mathf.PI*31f*t/duration+2.1f);
                     sample+=wind*(pressure?.075f:.055f)*(.72f+.28f*Mathf.Sin(2*Mathf.PI*3f*t/duration)*Mathf.Sin(2*Mathf.PI*3f*t/duration));
                     float phase=t%16f;
-                    float[] knockAt={1.2f,1.42f,1.73f};
-                    float[] knockFreq=pressure?new[]{480f,390f,610f}:new[]{640f,520f,720f};
                     for(int k=0;k<3;k++)
                     {
                         float dt=phase-knockAt[k];
@@ -544,6 +543,10 @@ namespace DeadEarth.EditorTools
             if(File.Exists(path)) return;
             float duration=kind==2||kind==4?2.8f:kind==0?2.3f:kind==1?1.9f:kind==3?1.25f:1.55f;
             int frames=Mathf.CeilToInt(duration*SampleRate);
+            float[] threeAt={.12f,.42f,.86f}, threeFreq={610f,490f,720f}, threeAmp={.8f,.64f,.74f};
+            float[] relayAt={.34f,.61f,1.06f};
+            float[] evidenceAt={.08f,.19f,.42f}, evidenceFreq={1180f,720f,430f}, evidenceAmp={.32f,.2f,.1f};
+            float[] gateAt={.22f,.44f,2.38f,2.62f}, gateFreq={170f,112f,88f,64f};
             using(FileStream stream=new FileStream(path,FileMode.Create,FileAccess.Write))
             using(BinaryWriter writer=new BinaryWriter(stream))
             {
@@ -554,8 +557,7 @@ namespace DeadEarth.EditorTools
                     float y=0f;
                     if(kind==0)
                     {
-                        float[] at={.12f,.42f,.86f};float[] f={610f,490f,720f};float[] a={.8f,.64f,.74f};
-                        for(int k=0;k<3;k++){float dt=t-at[k];if(dt>=0){y+=a[k]*(Mathf.Sin(2*Mathf.PI*f[k]*dt)*Mathf.Exp(-dt*7f)+.28f*Mathf.Sin(2*Mathf.PI*f[k]*2.4f*dt)*Mathf.Exp(-dt*12f)+.18f*Mathf.Sin(2*Mathf.PI*72f*dt)*Mathf.Exp(-dt*15f));}}
+                        for(int k=0;k<3;k++){float dt=t-threeAt[k];if(dt>=0){y+=threeAmp[k]*(Mathf.Sin(2*Mathf.PI*threeFreq[k]*dt)*Mathf.Exp(-dt*7f)+.28f*Mathf.Sin(2*Mathf.PI*threeFreq[k]*2.4f*dt)*Mathf.Exp(-dt*12f)+.18f*Mathf.Sin(2*Mathf.PI*72f*dt)*Mathf.Exp(-dt*15f));}}
                     }
                     else if(kind==1)
                     {
@@ -568,22 +570,20 @@ namespace DeadEarth.EditorTools
                         float rise=Mathf.Clamp01(t/1.3f);
                         y=.22f*Mathf.Sin(2*Mathf.PI*(44f+18f*rise)*t)+.09f*Mathf.Sin(2*Mathf.PI*(88f+36f*rise)*t);
                         y*=.25f+.75f*rise;y+=.035f*Noise(i,33);
-                        foreach(float at in new[]{.34f,.61f,1.06f}){float dt=t-at;if(dt>=0)y+=.25f*Mathf.Sin(2*Mathf.PI*950f*dt)*Mathf.Exp(-dt*65f);}
+                        for(int k=0;k<relayAt.Length;k++){float dt=t-relayAt[k];if(dt>=0)y+=.25f*Mathf.Sin(2*Mathf.PI*950f*dt)*Mathf.Exp(-dt*65f);}
                         y+=.07f*Mathf.Sin(2*Mathf.PI*(380f+220f*t)*t)*Mathf.Clamp01((t-1.1f)/.4f)*Mathf.Exp(-Mathf.Max(t-2f,0f)*2f);
                     }
                     else if(kind==3)
                     {
                         y=.22f*Noise(i,35)*Mathf.Exp(-t*18f)+.32f*Mathf.Sin(2*Mathf.PI*145f*t)*Mathf.Exp(-t*9f);
-                        float[] at={.08f,.19f,.42f};float[] f={1180f,720f,430f};float[] a={.32f,.2f,.1f};
-                        for(int k=0;k<3;k++){float dt=t-at[k];if(dt>=0)y+=a[k]*Mathf.Sin(2*Mathf.PI*f[k]*dt)*Mathf.Exp(-dt*34f);}
+                        for(int k=0;k<3;k++){float dt=t-evidenceAt[k];if(dt>=0)y+=evidenceAmp[k]*Mathf.Sin(2*Mathf.PI*evidenceFreq[k]*dt)*Mathf.Exp(-dt*34f);}
                     }
                     else if(kind==4)
                     {
                         float move=Mathf.Clamp01(t/.6f)*Mathf.Clamp01((3f-t)/.8f);
                         y=.19f*Noise(i,37)*move+.11f*Mathf.Sin(2*Mathf.PI*(31f+9f*Mathf.Sin(2*Mathf.PI*t/3f))*t)*move+
                             .09f*Mathf.Sin(2*Mathf.PI*(74f+15f*t)*t)*move;
-                        float[] at={.22f,.44f,2.38f,2.62f};float[] f={170f,112f,88f,64f};
-                        for(int k=0;k<4;k++){float dt=t-at[k];if(dt>=0)y+=.3f*Mathf.Sin(2*Mathf.PI*f[k]*dt)*Mathf.Exp(-dt*8f);}
+                        for(int k=0;k<4;k++){float dt=t-gateAt[k];if(dt>=0)y+=.3f*Mathf.Sin(2*Mathf.PI*gateFreq[k]*dt)*Mathf.Exp(-dt*8f);}
                     }
                     else
                     {
