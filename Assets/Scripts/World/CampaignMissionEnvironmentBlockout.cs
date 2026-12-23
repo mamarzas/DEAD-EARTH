@@ -352,7 +352,7 @@ namespace DeadEarth.World
                         shape = NavMeshBuildSourceShape.Mesh,
                         sourceObject = collisionMesh,
                         transform = combined.transform.localToWorldMatrix,
-                        area = 0
+                        area = 1 // Not Walkable: vehicle roofs and wall tops must never become AI navigation surfaces.
                     });
             }
             MeshRenderer renderer = combined.AddComponent<MeshRenderer>();
