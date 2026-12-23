@@ -8,10 +8,10 @@ namespace DeadEarth.UI
     /// </summary>
     public static class MenuAtmosphere
     {
-        static readonly Color Rail = new Color(.47f, .66f, .65f, .18f);
-        static readonly Color Grid = new Color(.47f, .66f, .65f, .035f);
-        static readonly Color Ember = new Color(.92f, .26f, .095f, .9f);
-        static readonly Color Muted = new Color(.78f, .84f, .82f, .62f);
+        static readonly Color Rail = MenuThemeTokens.WithAlpha(MenuThemeTokens.Signal, .18f);
+        static readonly Color Grid = MenuThemeTokens.WithAlpha(MenuThemeTokens.Signal, .035f);
+        static readonly Color Ember = MenuThemeTokens.WithAlpha(MenuThemeTokens.RescueOrange, .9f);
+        static readonly Color Muted = MenuThemeTokens.WithAlpha(MenuThemeTokens.Bone, .62f);
 
         public static void Draw(FieldUI ui, string page)
         {
