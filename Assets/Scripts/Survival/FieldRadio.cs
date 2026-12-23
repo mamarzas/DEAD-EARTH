@@ -48,6 +48,7 @@ namespace DeadEarth.Survival
                 : FieldUI.L(Callsigns[index] + ": " + Messages[index], Callsigns[index] + ": " + Persian[index]);
             nextTransmission = Time.time + Random.Range(18f, 42f);
             MobileInputService.Instance?.HapticPulse();
+            if (actor.InventoryPanel) actor.InventoryPanel.ShowNotice(lastMessage);
             Debug.Log("[FIELD RADIO] " + lastMessage, this);
         }
     }
