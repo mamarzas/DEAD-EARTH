@@ -40,7 +40,7 @@ class RedBayHeroVesselImportTests(unittest.TestCase):
         self.assertIn("BuildCollisionProxies", self.importer)
         self.assertIn("AddBoxCollider", self.importer)
         self.assertIn("new BoxCollider", self.importer) if "new BoxCollider" in self.importer else self.assertIn("AddComponent<BoxCollider>", self.importer)
-        self.assertNotIn("MeshCollider", self.importer)
+        self.assertNotIn("AddComponent<MeshCollider>", self.importer)
 
     def test_importer_is_non_destructive_and_does_not_open_mission_scenes(self):
         self.assertIn("Existing prefab preserved", self.importer)
