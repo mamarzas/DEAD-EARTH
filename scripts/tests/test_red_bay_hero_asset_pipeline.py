@@ -71,7 +71,7 @@ class RedBayHeroAssetPipelineTests(unittest.TestCase):
             self.assertIn(token, self.pipeline)
 
     def test_wrapper_is_non_destructive_and_preserves_import_transform(self):
-        self.assertIn(PREFAB_PATH, self.pipeline)
+        self.assertIn("DE_RB_CaspianFishingSkiff_Hero.prefab", self.pipeline)
         self.assertIn("if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath) != null)", self.pipeline)
         self.assertIn("artSource.transform.SetParent(wrapper.transform, true)", self.pipeline)
         self.assertIn("PrefabUtility.SaveAsPrefabAsset(wrapper, PrefabPath)", self.pipeline)
