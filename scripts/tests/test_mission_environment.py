@@ -37,6 +37,16 @@ class MissionEnvironmentProductionTests(unittest.TestCase):
         errors = validator.validate_documents(ROOT, loot=broken)
         self.assertTrue(any("duplicate stable pickup ID" in error for error in errors))
 
+    def test_vehicle_cannot_be_placed_inside_a_building_footprint(self):
+        broken = copy.deepcopy(self.environment)
+        first_zone = broken["missions"][0]["zones"][0]
+        vehicle = first_zone["vehiclePlacements"][0]
+        building = first_zone["buildingPlacements"][0]
+        vehicle["u"] = building["u"]
+        vehicle["v"] = building["v"]
+        errors = validator.validate_documents(ROOT, environment=broken)
+        self.assertTrue(any("overlaps building" in error for error in errors))
+
     def test_unimplemented_interactions_are_never_claimed(self):
         broken = copy.deepcopy(self.environment)
         broken["runtimeContract"]["drivableVehicles"] = True
