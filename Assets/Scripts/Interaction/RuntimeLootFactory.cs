@@ -58,6 +58,28 @@ public static class RuntimeLootFactory
         return pickup;
     }
 
+    public static WorldLootPickup CreateFieldPickup(Transform parent, Vector3 position,
+        string stablePickupId, string itemId, string englishName, string persianName, int quantity = 1)
+    {
+        GameObject root = new GameObject("Field Pickup - " + itemId);
+        if (parent) root.transform.SetParent(parent, false);
+        root.transform.position = position;
+        root.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+        EnsureMaterials();
+        BoxCollider collider = root.AddComponent<BoxCollider>();
+        collider.center = new Vector3(0f, .18f, 0f);
+        collider.size = new Vector3(.38f, .34f, .30f);
+        Part(root.transform, "Pickup casing", new Vector3(0f, .17f, 0f),
+            new Vector3(.30f, .25f, .22f), darkMaterial);
+        Part(root.transform, "Pickup label", new Vector3(0f, .18f, -.115f),
+            new Vector3(.16f, .12f, .012f), whiteMaterial);
+        Part(root.transform, "Pickup marker", new Vector3(0f, .18f, -.124f),
+            new Vector3(.045f, .09f, .012f), redMaterial);
+        WorldLootPickup pickup = root.AddComponent<WorldLootPickup>();
+        pickup.Configure(stablePickupId, itemId, englishName, persianName, quantity);
+        return pickup;
+    }
+
     public static AdaptiveSupplyCache CreateSupplyCache(Transform parent, Vector3 position,
         string stableCacheId, SupplyArchetype archetype)
     {
