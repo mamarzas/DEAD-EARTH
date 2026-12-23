@@ -130,8 +130,25 @@ def main():
     require("ResolveLegacyFootstepClipName" in audio_director and
             'Resources.Load<AudioClip>("Audio/SFX/" + legacyVariant)' in audio_director,
             "Material-specific footstep variants must be used when the AudioForge manifest is absent.")
-    require('director.CrossFadeMusic(music, name, 2.4f)' in field_audio,
-            "Music fallback must preserve canonical Menu/Canopy resource names.")
+    require('director.CrossFadeMusic(music, name, 4.5f)' in field_audio,
+            "Music must use the long equal-power crossfade while preserving resource fallback names.")
+    require("Mathf.Cos(eased * Mathf.PI * 0.5f)" in audio_director and
+            "Mathf.Sin(eased * Mathf.PI * 0.5f)" in audio_director and
+            "primary.transform.SetParent(transform, false)" in audio_director and
+            "music.Stop();" not in field_audio and "weather.Stop();" not in field_audio,
+            "Music and ambience must survive scene changes and fade with equal-power envelopes.")
+    asset_builder = read_text("Assets/Editor/DeadEarthAssetBatchBuilder.cs")
+    asset_manifest = json.loads(read_text("Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json"))
+    asset_ids = {entry.get("id") for entry in asset_manifest.get("entries", [])}
+    generated_ids = {
+        "mus_three_impulses", "mus_blacktide_pressure", "et_three_impulse",
+        "et_echo_trace_pulse", "m_relay_power_on", "int_evidence_seal",
+        "m_quarantine_gate", "et_radio_carrier_lost"
+    }
+    require(generated_ids.issubset(asset_ids) and
+            "BuildIconAtlas()" in asset_builder and "BuildPrefabs()" in asset_builder and
+            "BuildAudio()" in asset_builder,
+            "The Red Bay asset batch builder and all generated audio manifest IDs must stay connected.")
     require('Resources.Load<AudioClip>("Audio/SFX/Rifle")' in enemy_audio and
             "director.PlayClip3D(" in enemy_audio,
             "Enemy gunfire must retain a spatial legacy fallback without the AudioForge manifest.")
