@@ -161,7 +161,7 @@ def validate_documents(
                 if not placement.get("accessIntent") or not placement.get("condition"):
                     errors.append(f"{mission_id}/{zone_id}: building needs access intent and condition.")
                 archetype = building_by_id.get(placement.get("archetypeId"))
-                if archetype and finite_number(placement.get("u")) and finite_number(placement.get("v")):
+                if archetype and len(archetype.get("footprintMeters", [])) == 2 and finite_number(placement.get("u")) and finite_number(placement.get("v")) and finite_number(placement.get("yaw", 0)):
                     width, depth = archetype["footprintMeters"]
                     yaw = math.radians(float(placement.get("yaw", 0)))
                     half_x = (abs(math.cos(yaw)) * width + abs(math.sin(yaw)) * depth) * 0.5
@@ -181,7 +181,7 @@ def validate_documents(
                 if not placement.get("condition") or not placement.get("accessIntent"):
                     errors.append(f"{mission_id}/{zone_id}: vehicle needs condition and access intent.")
                 archetype = vehicle_by_id.get(placement.get("archetypeId"))
-                if archetype and finite_number(placement.get("u")) and finite_number(placement.get("v")):
+                if archetype and len(archetype.get("dimensionsMeters", [])) == 3 and finite_number(placement.get("u")) and finite_number(placement.get("v")) and finite_number(placement.get("yaw", 0)):
                     length, width, _height = archetype["dimensionsMeters"]
                     yaw = math.radians(float(placement.get("yaw", 0)))
                     half_x = (abs(math.cos(yaw)) * width + abs(math.sin(yaw)) * length) * 0.5
