@@ -41,7 +41,12 @@ public sealed class WorldContainerInteractable : MonoBehaviour, IInteractable, I
 
     void Awake()
     {
-        if (!movingPart) movingPart = transform;
+        if (!movingPart)
+        {
+            Debug.LogError("WorldContainerInteractable requires an authored lid, drawer, or radio-switch pivot.", this);
+            enabled = false;
+            return;
+        }
         closedPosition = movingPart.localPosition;
         closedRotation = movingPart.localRotation;
     }
