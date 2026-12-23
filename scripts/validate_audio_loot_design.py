@@ -2,7 +2,6 @@
 """Validate the canonical audio manifest and loot authoring catalogue."""
 from __future__ import annotations
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -37,7 +36,7 @@ def main() -> int:
         require(entry.get("minDistance", 0) >= 0, f"Negative min distance for {key}.")
         require(entry.get("maxDistance", 0) >= entry.get("minDistance", 0),
                 f"Invalid distance range for {key}.")
-        asset = ROOT / "Assets/Resources" / (entry["resourcesPath"] + ".ogg")
+        asset = ROOT / "Assets/Resources/Audio" / (entry["resourcesPath"] + ".ogg")
         require(asset.is_file(), f"Audio asset missing for {key}: {asset.relative_to(ROOT)}")
     require(len(ids) >= 50, "Audio manifest unexpectedly contains too few entries.")
 
