@@ -28,6 +28,8 @@ namespace DeadEarth.EditorTools
             public string Id;
             public string Label;
             public string[] Prefixes;
+            public string[] CollisionProxyNames;
+            public bool ConvexCollisionProxies = true;
             public bool IsHero;
             public bool AddHullMeshCollider;
         }
@@ -40,6 +42,8 @@ namespace DeadEarth.EditorTools
                 Label = "RB-04 Caspian fishing trawler wreck",
                 IsHero = true,
                 AddHullMeshCollider = true,
+                ConvexCollisionProxies = false,
+                CollisionProxyNames = new[] { "RB_COL_Trawler_Deck", "RB_COL_Trawler_Wheelhouse" },
                 Prefixes = new[]
                 {
                     "RB_HERO_", "RB_GEO_", "RB_HULL_", "RB_DECK_", "RB_CABIN_",
@@ -47,21 +51,21 @@ namespace DeadEarth.EditorTools
                     "RB_WINCH_", "RB_BOW_", "RB_STERN_"
                 }
             },
-            new AssetSpec { Id = "MarineDieselM650", Label = "M-650 marine diesel engine", Prefixes = new[] { "RB_ENGINE_M650_" } },
-            new AssetSpec { Id = "CaspianFishCrateA", Label = "Caspian fish crate A", Prefixes = new[] { "RB_PROP_CaspianFishCrate_A_" } },
-            new AssetSpec { Id = "CaspianFishCrateB", Label = "Caspian fish crate B", Prefixes = new[] { "RB_PROP_CaspianFishCrate_B_" } },
-            new AssetSpec { Id = "OxideFuelDrum", Label = "Salt-corroded fuel drum", Prefixes = new[] { "RB_PROP_OxideFuelDrum_" } },
+            new AssetSpec { Id = "MarineDieselM650", Label = "M-650 marine diesel engine", CollisionProxyNames = new[] { "RB_COL_MarineDiesel_M650" }, Prefixes = new[] { "RB_ENGINE_M650_" } },
+            new AssetSpec { Id = "CaspianFishCrateA", Label = "Caspian fish crate A", CollisionProxyNames = new[] { "RB_COL_CaspianFishCrate_A" }, Prefixes = new[] { "RB_PROP_CaspianFishCrate_A_" } },
+            new AssetSpec { Id = "CaspianFishCrateB", Label = "Caspian fish crate B", CollisionProxyNames = new[] { "RB_COL_CaspianFishCrate_B" }, Prefixes = new[] { "RB_PROP_CaspianFishCrate_B_" } },
+            new AssetSpec { Id = "OxideFuelDrum", Label = "Salt-corroded fuel drum", CollisionProxyNames = new[] { "RB_COL_OxideFuelDrum" }, Prefixes = new[] { "RB_PROP_OxideFuelDrum_" } },
             new AssetSpec { Id = "WeatheredMooringBuoy", Label = "Weathered Caspian mooring buoy", Prefixes = new[] { "RB_PROP_WeatheredBuoy_" } },
             new AssetSpec { Id = "MarineLifeRing", Label = "Faded marine life ring", Prefixes = new[] { "RB_PROP_LifeRing_" } },
             new AssetSpec { Id = "TireFenderSet", Label = "Three salvaged tire fenders", Prefixes = new[] { "RB_PROP_FenderTire_" } },
             new AssetSpec { Id = "HempTrawlNet", Label = "Weathered Caspian trawl net panel", Prefixes = new[] { "RB_NET_" } },
             new AssetSpec { Id = "HempRopeCoil", Label = "Wet hemp rope coil", Prefixes = new[] { "RB_PROP_HempRopeCoil_" } },
-            new AssetSpec { Id = "StocklessAnchor", Label = "Stockless marine anchor", Prefixes = new[] { "RB_PROP_Anchor_" } },
-            new AssetSpec { Id = "MarineSteeringConsole", Label = "Analog marine steering console", Prefixes = new[] { "RB_PROP_Console_" } },
-            new AssetSpec { Id = "FishSortingTable", Label = "Caspian fish sorting station", Prefixes = new[] { "RB_PROP_SortingTable_" } },
-            new AssetSpec { Id = "CaspianCrabPot", Label = "Caspian wire crab pot", Prefixes = new[] { "RB_PROP_CrabPot_" } },
-            new AssetSpec { Id = "SalvageToolChest", Label = "Red Bay salvage tool chest", Prefixes = new[] { "RB_PROP_ToolChest_" } },
-            new AssetSpec { Id = "MarineWorkLamp", Label = "Portable marine work lamp", Prefixes = new[] { "RB_PROP_WorkLamp_" } }
+            new AssetSpec { Id = "StocklessAnchor", Label = "Stockless marine anchor", CollisionProxyNames = new[] { "RB_COL_StocklessAnchor" }, Prefixes = new[] { "RB_PROP_Anchor_" } },
+            new AssetSpec { Id = "MarineSteeringConsole", Label = "Analog marine steering console", CollisionProxyNames = new[] { "RB_COL_MarineSteeringConsole" }, Prefixes = new[] { "RB_PROP_Console_" } },
+            new AssetSpec { Id = "FishSortingTable", Label = "Caspian fish sorting station", CollisionProxyNames = new[] { "RB_COL_FishSortingTable" }, Prefixes = new[] { "RB_PROP_SortingTable_" } },
+            new AssetSpec { Id = "CaspianCrabPot", Label = "Caspian wire crab pot", CollisionProxyNames = new[] { "RB_COL_CaspianCrabPot" }, Prefixes = new[] { "RB_PROP_CrabPot_" } },
+            new AssetSpec { Id = "SalvageToolChest", Label = "Red Bay salvage tool chest", CollisionProxyNames = new[] { "RB_COL_SalvageToolChest" }, Prefixes = new[] { "RB_PROP_ToolChest_" } },
+            new AssetSpec { Id = "MarineWorkLamp", Label = "Portable marine work lamp", CollisionProxyNames = new[] { "RB_COL_MarineWorkLamp" }, Prefixes = new[] { "RB_PROP_WorkLamp_" } }
         };
 
         [MenuItem("DEAD-EARTH/Production/Build Caspian Trawler Asset Pack")]
@@ -118,6 +122,7 @@ namespace DeadEarth.EditorTools
                 {
                     preserved++;
                     report.Add("PRESERVED | " + spec.Id + " | " + path);
+                    Debug.Log("[Caspian Trawler] Preserved existing prefab: " + path);
                     continue;
                 }
 
@@ -308,6 +313,10 @@ namespace DeadEarth.EditorTools
                     return null;
 
                 CombineStaticMeshes(root, spec.Id);
+                int collisionProxyCount = AddCollisionProxies(sourceRoot, root, spec, rootWorldToLocal);
+                if (collisionProxyCount > 0)
+                    Debug.Log("[Caspian Trawler] Imported " + collisionProxyCount +
+                              " authored collision proxy/proxies for " + spec.Id + ".");
                 createdRenderers = root.GetComponentsInChildren<MeshRenderer>(true).ToList();
                 Bounds localBounds = CalculateLocalBounds(createdRenderers, root.transform);
                 Vector3 pivotOffset = localBounds.center;
@@ -438,21 +447,120 @@ namespace DeadEarth.EditorTools
 
         private static Bounds CalculateLocalBounds(List<MeshRenderer> renderers, Transform root)
         {
-            Bounds bounds = new Bounds(root.InverseTransformPoint(renderers[0].bounds.center),
-                                       renderers[0].bounds.size);
-            for (int i = 1; i < renderers.Count; i++)
+            bool initialized = false;
+            Bounds bounds = new Bounds(Vector3.zero, Vector3.zero);
+            foreach (MeshRenderer renderer in renderers)
             {
-                Bounds b = renderers[i].bounds;
-                bounds.Encapsulate(root.InverseTransformPoint(b.min));
-                bounds.Encapsulate(root.InverseTransformPoint(b.max));
+                Bounds worldBounds = renderer.bounds;
+                Vector3 center = worldBounds.center;
+                Vector3 extents = worldBounds.extents;
+                for (int x = -1; x <= 1; x += 2)
+                for (int y = -1; y <= 1; y += 2)
+                for (int z = -1; z <= 1; z += 2)
+                {
+                    Vector3 corner = center + Vector3.Scale(extents, new Vector3(x, y, z));
+                    Vector3 localCorner = root.InverseTransformPoint(corner);
+                    if (!initialized)
+                    {
+                        bounds = new Bounds(localCorner, Vector3.zero);
+                        initialized = true;
+                    }
+                    else bounds.Encapsulate(localCorner);
+                }
             }
+
+            if (!initialized)
+                throw new InvalidOperationException("Cannot calculate bounds for an asset with no renderers.");
             return bounds;
+        }
+
+        /// <summary>
+        /// Reuses the low-poly collision proxies authored in the DCC source instead of
+        /// treating visible render geometry as physics. Convex moving props stay under
+        /// Unity's 255-triangle convex MeshCollider limit; larger proxies fall back to
+        /// a local BoxCollider envelope. The static hero hull remains non-convex.
+        /// </summary>
+        private static int AddCollisionProxies(
+            Transform sourceRoot, GameObject prefabRoot, AssetSpec spec, Matrix4x4 rootWorldToLocal)
+        {
+            if (spec.CollisionProxyNames == null || spec.CollisionProxyNames.Length == 0)
+                return 0;
+
+            Transform[] allTransforms = sourceRoot.GetComponentsInChildren<Transform>(true);
+            int created = 0;
+            foreach (string proxyName in spec.CollisionProxyNames)
+            {
+                Transform sourceProxy = allTransforms.FirstOrDefault(t =>
+                    string.Equals(t.name, proxyName, StringComparison.Ordinal));
+                if (sourceProxy == null)
+                {
+                    Debug.LogWarning("[Caspian Trawler] Authored collision proxy missing: " + proxyName);
+                    continue;
+                }
+
+                Matrix4x4 localMatrix = rootWorldToLocal * sourceProxy.localToWorldMatrix;
+                GameObject proxy = new GameObject("COL_" + proxyName.Replace("RB_COL_", string.Empty));
+                proxy.transform.SetParent(prefabRoot.transform, false);
+                Vector4 position = localMatrix.GetColumn(3);
+                proxy.transform.localPosition = new Vector3(position.x, position.y, position.z);
+                proxy.transform.localRotation = localMatrix.rotation;
+                proxy.transform.localScale = localMatrix.lossyScale;
+
+                MeshFilter sourceFilter = sourceProxy.GetComponent<MeshFilter>();
+                MeshCollider sourceMeshCollider = sourceProxy.GetComponent<MeshCollider>();
+                BoxCollider sourceBoxCollider = sourceProxy.GetComponent<BoxCollider>();
+                Mesh mesh = sourceFilter != null ? sourceFilter.sharedMesh :
+                            sourceMeshCollider != null ? sourceMeshCollider.sharedMesh : null;
+
+                if (mesh != null && mesh.vertexCount >= 3)
+                {
+                    int triangleCount = mesh.triangles.Length / 3;
+                    if (!spec.ConvexCollisionProxies || triangleCount <= 255)
+                    {
+                        MeshCollider collider = proxy.AddComponent<MeshCollider>();
+                        collider.sharedMesh = mesh;
+                        collider.convex = spec.ConvexCollisionProxies;
+                        collider.isTrigger = sourceMeshCollider != null && sourceMeshCollider.isTrigger;
+                        if (sourceMeshCollider != null)
+                            collider.sharedMaterial = sourceMeshCollider.sharedMaterial;
+                    }
+                    else
+                    {
+                        BoxCollider collider = proxy.AddComponent<BoxCollider>();
+                        collider.center = mesh.bounds.center;
+                        collider.size = Vector3.Max(mesh.bounds.size, Vector3.one * 0.02f);
+                        collider.isTrigger = sourceMeshCollider != null && sourceMeshCollider.isTrigger;
+                    }
+                    created++;
+                }
+                else if (sourceBoxCollider != null)
+                {
+                    BoxCollider collider = proxy.AddComponent<BoxCollider>();
+                    collider.center = sourceBoxCollider.center;
+                    collider.size = sourceBoxCollider.size;
+                    collider.isTrigger = sourceBoxCollider.isTrigger;
+                    collider.sharedMaterial = sourceBoxCollider.sharedMaterial;
+                    created++;
+                }
+                else
+                {
+                    UnityEngine.Object.DestroyImmediate(proxy);
+                    Debug.LogWarning("[Caspian Trawler] Collision proxy has no supported collider geometry: " + proxyName);
+                }
+            }
+
+            return created;
         }
 
         private static void AddColliders(
             GameObject root, List<MeshRenderer> renderers, AssetSpec spec,
             Bounds originalBounds, Vector3 pivotOffset)
         {
+            // Prefer authored proxy geometry. Only synthesize conservative bounds
+            // when the DCC source has no collision proxy for this asset family.
+            if (root.GetComponentsInChildren<Collider>(true).Length > 0)
+                return;
+
             if (spec.AddHullMeshCollider)
             {
                 MeshFilter hull = root.GetComponentsInChildren<MeshFilter>(true)
