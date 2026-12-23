@@ -26,6 +26,12 @@ The generated 1 km world is a geographic foundation for this route, not a claim 
 - A local rain emitter capped at 560 particles, following the active camera, plus restrained exponential-squared fog drift.
 - A coarse Editor-baked NavMesh asset and a runtime bootstrap. The world does not bake NavMesh on Android startup.
 
+## 01-01 Shore Landing art pass
+
+The open-world builder now invokes `ShoreLandingArtPassBuilder` during world assembly. This adds a deterministic, editor-authored art layer to the opening 01-01 route: helicopter crash secondary wreckage, torn fishing net, driftwood, small human traces, evacuation-ledger evidence, a three-knock marker and a coastal relay mast. The source and acceptance gates are documented in [SHORE_LANDING_ART_PASS.md](SHORE_LANDING_ART_PASS.md).
+
+The pass preserves the existing `Landing.json` objectives and patrol data. Added detail is visual-only and combined by material into persistent mesh assets under `Assets/Resources/World/RedBay/ArtPass`; it does not add NavMesh sources or gameplay colliders. This is a narrative-dressing and renderer-budget pass, not final bespoke environment art or proof of visual acceptance. Inspect the combined mesh bounds and all 01-01 interaction anchors in Unity before release.
+
 ## Protecting the existing mission
 
 The existing LandingIsland runtime owns the original Chapter 01 gameplay corridor (approximately x = -18..18, z = -5..283), including its floor, prop sectors, modular communications outpost and runtime navigation. The open-world Terrain punches a matching hole in that footprint; the new coarse NavMesh source also omits that corridor. When the generated world root is present in Chapter01, LandingIsland keeps the floor and interior cover but omits only the four perimeter barriers so the player can leave the starter corridor. Without the world root, the original bounded layout remains unchanged. New open-world trails begin at the northern edge instead of laying a second road across the old mission floor.
