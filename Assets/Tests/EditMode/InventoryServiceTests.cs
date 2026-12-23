@@ -45,6 +45,26 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void BatchAddIsAtomicAndRaisesOneChangeEvent()
+        {
+            inventory.RegisterDefinition("battery-cell", 2);
+            int changes = 0;
+            inventory.Changed += () => changes++;
+
+            Assert.IsFalse(inventory.AddBatch(
+                new[] { "water-ration", "missing-item" }, new[] { 2, 1 }));
+            Assert.AreEqual(0, inventory.Count("water-ration"));
+            Assert.AreEqual(0, changes);
+
+            Assert.IsTrue(inventory.AddBatch(
+                new[] { "water-ration", "battery-cell", "water-ration" },
+                new[] { 2, 2, 3 }));
+            Assert.AreEqual(5, inventory.Count("water-ration"));
+            Assert.AreEqual(2, inventory.Count("battery-cell"));
+            Assert.AreEqual(1, changes);
+        }
+
+        [Test]
         public void CaptureAndRestoreKeepRegisteredItemsOnly()
         {
             Assert.IsTrue(inventory.Add("water-ration", 4));
