@@ -1,4 +1,5 @@
 using UnityEngine;
+using DeadEarth.Survival;
 
 /// <summary>
 /// Creates a small, readable field medical case from built-in primitives.
@@ -55,6 +56,36 @@ public static class RuntimeLootFactory
             1);
 
         return pickup;
+    }
+
+    public static AdaptiveSupplyCache CreateSupplyCache(Transform parent, Vector3 position,
+        string stableCacheId, SupplyArchetype archetype)
+    {
+        GameObject root = new GameObject("Adaptive Field Supply Cache");
+        if (parent) root.transform.SetParent(parent, false);
+        root.transform.position = position;
+        root.transform.rotation = Quaternion.Euler(0f, Random.Range(-12f, 12f), 0f);
+
+        EnsureMaterials();
+        BoxCollider collider = root.AddComponent<BoxCollider>();
+        collider.center = new Vector3(0f, 0.34f, 0f);
+        collider.size = new Vector3(1.05f, 0.72f, 0.82f);
+        Part(root.transform, "Supply crate body", new Vector3(0f, .32f, 0f),
+            new Vector3(.96f, .58f, .72f), caseMaterial);
+        Part(root.transform, "Supply crate lid", new Vector3(0f, .63f, 0f),
+            new Vector3(1.02f, .08f, .78f), lidMaterial);
+        Part(root.transform, "Front reinforcement", new Vector3(0f, .34f, -.37f),
+            new Vector3(.82f, .42f, .035f), darkMaterial);
+        Part(root.transform, "Medical marking", new Vector3(0f, .36f, -.393f),
+            new Vector3(.25f, .20f, .012f), whiteMaterial);
+        Part(root.transform, "Medical cross vertical", new Vector3(0f, .36f, -.402f),
+            new Vector3(.045f, .16f, .01f), redMaterial);
+        Part(root.transform, "Medical cross horizontal", new Vector3(0f, .36f, -.404f),
+            new Vector3(.16f, .045f, .01f), redMaterial);
+
+        AdaptiveSupplyCache cache = root.AddComponent<AdaptiveSupplyCache>();
+        cache.Configure(stableCacheId, archetype);
+        return cache;
     }
 
     static void EnsureMaterials()
