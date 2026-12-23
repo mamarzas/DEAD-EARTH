@@ -13,13 +13,17 @@ namespace DeadEarth.Survival
         [SerializeField] string stableId = "chapter01.cache.default";
         [SerializeField] SupplyArchetype archetype = SupplyArchetype.Mixed;
         [SerializeField] int maximumManifestEntries = 4;
+        [SerializeField, Range(0f, 1f)] float scarcity = .42f;
+        [SerializeField, Range(0f, 1f)] float generosity = .35f;
         LootEntry[] manifest;
         bool opened;
 
-        public void Configure(string id, SupplyArchetype type)
+        public void Configure(string id, SupplyArchetype type, float scarcityLevel = .42f, float generosityLevel = .35f)
         {
             stableId = id;
             archetype = type;
+            scarcity = Mathf.Clamp01(scarcityLevel);
+            generosity = Mathf.Clamp01(generosityLevel);
         }
 
         void Start()
@@ -50,6 +54,7 @@ namespace DeadEarth.Survival
 
             AdaptiveLootDirector director = actor.GetComponent<AdaptiveLootDirector>();
             if (!director) director = actor.gameObject.AddComponent<AdaptiveLootDirector>();
+            director.Configure(scarcity, generosity);
             SurvivalSystem survival = actor.GetComponent<SurvivalSystem>();
             if (manifest == null)
                 manifest = director.Roll(stableId, archetype, actor.Inventory, survival, actor.Weapon);
