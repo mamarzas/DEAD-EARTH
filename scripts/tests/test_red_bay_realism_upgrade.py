@@ -53,7 +53,6 @@ class RedBayRealismUpgradeTests(unittest.TestCase):
         self.assertIn("random=new System.Random(20261223)", self.builder)
         self.assertIn("SectorSize = 24f", self.builder)
         self.assertIn("IsClearDetailPoint(x,z)", self.builder)
-        self.assertIn("worldX", self.builder) if "worldX" in self.builder else None
 
     def test_dressing_meshes_do_not_add_collision_or_navmesh_data(self):
         start = self.builder.index("private static void BuildEnvironmentalDetailPass")
@@ -68,7 +67,7 @@ class RedBayRealismUpgradeTests(unittest.TestCase):
     def test_legacy_corridor_and_landmark_clearances_are_preserved(self):
         for marker in (
             "Mathf.Abs(x)<=18.5f && z>=-5.25f && z<=283.25f",
-            "RiverCenter",
+            "118f+Mathf.Sin(z*0.008f)*55f+Mathf.Sin(z*0.021f)*13f",
             "new Vector2(-350f,150f)",
             "new Vector2(365f,825f)",
             "new Vector2(90f,455f)",
