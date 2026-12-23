@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 953a736141dc5342a0e807ccd4954160, type: 3}
+  m_Name: SentinelAR
+  m_EditorClassIdentifier:
+  weaponId: SentinelAR
+  visualModelName: q-guns50-assaultrifle2-1
+  visualLocalPosition: {x: 0, y: 0, z: 0}
+  visualLocalEuler: {x: 0, y: 0, z: 0}
+  visualLocalScale: {x: 1, y: 1, z: 1}
+  muzzleForwardOffset: 0
+  displayName: SentinelAR
+  displayNameFa: SentinelAR
+  description: Refined assault rifle with improved stability and effective range.
+  descriptionFa: تفنگ تهاجمی بهینه‌شده با پایداری و برد مؤثر بیشتر.
+  slot: 0
+  progressionTier: 4
+  unlockAfterMissionId: 03-02
+  fireMode: 1
+  damage: 31
+  roundsPerMinute: 510
+  range: 112
+  noiseRadius: 36
+  suppressed: 0
+  suppressedNoiseRadius: 5.5
+  magazineSize: 30
+  reloadSeconds: 1.9
+  weightKg: 3.55
+  hipSpreadDegrees: 1.55
+  aimSpreadDegrees: 0.28
+  spreadBloomPerShot: 0.14
+  maximumSpreadBloom: 1.05
+  spreadRecoverySeconds: 0.34
+  recoilDegrees: 0.78
+  maximumRecoil: 4.4
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
