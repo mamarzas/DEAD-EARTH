@@ -55,8 +55,8 @@ namespace DeadEarth.Survival
             rect.sizeDelta = new Vector2(650, 500);
             panel.GetComponent<Image>().color = new Color(.025f, .045f, .06f, .96f);
 
-            contents = MakeText(panel.transform, "Inventory Contents", new Vector2(.04f, .94f), new Vector2(.92f, .50f), 22);
-            status = MakeText(panel.transform, "Survival Status", new Vector2(.04f, .43f), new Vector2(.92f, .12f), 18);
+            contents = MakeText(panel.transform, "Inventory Contents", new Vector2(.04f, .94f), new Vector2(.92f, .42f), 22);
+            status = MakeText(panel.transform, "Survival Status", new Vector2(.04f, .50f), new Vector2(.92f, .12f), 18);
             Button close = MakeButton(panel.transform, "CLOSE", new Vector2(.85f, .08f), new Vector2(130, 48));
             close.onClick.AddListener(() => SetVisible(false));
             Button water = MakeButton(panel.transform, "USE WATER", new Vector2(.20f, .08f), new Vector2(160, 48));
