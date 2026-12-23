@@ -19,9 +19,9 @@ namespace DeadEarth.EditorTools
         private const string SourceGlb =
             "Assets/ArtSource/RedBay/HeroVessel/DE_RB_Caspian_Fishing_Vessel_Hero.glb";
         private const string OutputRoot = "Assets/Generated/RedBayHeroVessel";
-        private const string PrefabRoot = OutputRoot + "/Prefabs";
+        private const string PrefabRoot = "Assets/Generated/RedBayHeroVessel/Prefabs";
         private const string PrefabPath =
-            PrefabRoot + "/DE_RB_Caspian_Fishing_Vessel_Hero.prefab";
+            "Assets/Generated/RedBayHeroVessel/Prefabs/DE_RB_Caspian_Fishing_Vessel_Hero.prefab";
 
         private const float Lod0Height = 0.60f;
         private const float Lod1Height = 0.24f;
@@ -33,7 +33,7 @@ namespace DeadEarth.EditorTools
             if (!System.IO.File.Exists(SourceGlb))
             {
                 Debug.LogError(
-                    "[Red Bay Hero Vessel] GLB source is missing. Download the R06 GLB " +
+                    "[Red Bay Hero Vessel] GLB source is missing. Download the R08 GLB " +
                     "from the Red Bay 3D Jutsu delivery and place it at: " + SourceGlb);
                 return;
             }
