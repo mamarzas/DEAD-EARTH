@@ -93,6 +93,7 @@ namespace DeadEarth.EditorTools
             AddWaterAndRoutes(root.transform, data);
             AddLandmarks(root.transform, data);
             AddStormWeather(root.transform);
+            ShoreLandingArtPassBuilder.Build(root.transform);
 
             Mesh navMeshSource = BuildNavigationSource(data);
             string navMeshSourcePath = Root + "/RedBay_NavMeshSource.asset";
