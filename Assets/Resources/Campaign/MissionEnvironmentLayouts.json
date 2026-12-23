@@ -3,7 +3,7 @@
   "status": "authored_production_blockout_specification",
   "coordinateSystem": "Mission-local normalized X/Z. u=0 west, u=1 east; v=0 south/start, v=1 north/end. Building and vehicle dimensions are real metres and must never be stretched to mission width/length.",
   "runtimeContract": {
-    "implementation": "single combined, non-colliding greybox mesh per mission; authored data remains the source of truth",
+    "implementation": "single combined visual mesh plus one static collision/NavMesh mesh per mission; authored data remains the source of truth",
     "collisionEnabled": true,
     "enterableInteriors": false,
     "drivableVehicles": false,
@@ -21,7 +21,7 @@
       "deterministicPlacement": true,
       "randomSeed": "missionId+zoneId"
     },
-    "note": "These are explicit production blockout limits, not claims of final art or functional interiors. Final enterability, collision, NavMesh links, vehicle interaction and art prefab binding remain gated by authored prefab integration and Unity QA.",
+    "note": "Ground-level wall openings and static vehicle collision are active in greybox. Final multi-floor enterability, stairs/lifts, vehicle interaction and final art prefab binding remain gated by prefab integration and Unity QA.",
     "collisionScope": "static mesh collision and NavMesh geometry for building wall shells and parked vehicle silhouettes; prop groups remain non-colliding"
   },
   "buildingArchetypes": [
