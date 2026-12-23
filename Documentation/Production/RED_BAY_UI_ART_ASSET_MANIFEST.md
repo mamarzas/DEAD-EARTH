@@ -106,9 +106,9 @@ These source assets are integrated into the feature branch. This does not consti
 
 ## 4. Validation
 
-GitHub Actions static validation passed:
+GitHub Actions passed at commit 563704c:
 - 13 Causal World Memory reference-model tests.
-- 47 Python repository tests, including image signatures/dimensions, distinct background payloads, .meta presence, page routing, inventory atlas/resource path, and icon mapping.
+- All 47 Python repository tests, including image signatures/dimensions, distinct background payloads, .meta presence, page routing, inventory atlas/resource path, item-to-icon mapping and inventory grid/action-label spacing.
 - Campaign director, mission-scene, world-scale and canonical Unity structure/GUID audits.
 
 Unity EditMode/PlayMode tests and Android packaging were skipped because UNITY_LICENSE is not configured in CI. The current environment has not produced a Unity Editor screenshot, tested the imported textures in a player build, or profiled physical-device memory/performance. The images should be treated as integrated source assets, not visually approved shipping screens, until those checks are completed.
