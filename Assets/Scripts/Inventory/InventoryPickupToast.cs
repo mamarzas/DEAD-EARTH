@@ -17,6 +17,7 @@ namespace DeadEarth.Inventory
         private InventoryService inventory;
         private RectTransform stack;
         private bool processing;
+        private Rect lastSafeArea;
 
         private struct PickupNotice
         {
@@ -34,7 +35,7 @@ namespace DeadEarth.Inventory
             EnsureCanvas();
         }
 
-        private void OnDestroy()
+        private void Update()\n        {\n            Rect safe = Screen.safeArea;\n            if (safe != lastSafeArea && stack != null) ApplySafeArea(safe);\n        }\n\n        private void ApplySafeArea(Rect safe)\n        {\n            lastSafeArea = safe;\n            float width = Mathf.Max(1f, Screen.width);\n            float height = Mathf.Max(1f, Screen.height);\n            Vector2 safeTopRight = new Vector2(safe.xMax / width, safe.yMax / height);\n            stack.anchorMin = safeTopRight;\n            stack.anchorMax = safeTopRight;\n            stack.anchoredPosition = new Vector2(-12f, -72f);\n        }\n\n        private void OnDestroy()
         {
             if (inventory != null) inventory.ItemAdded -= OnItemAdded;
         }
@@ -69,7 +70,7 @@ namespace DeadEarth.Inventory
             stack.anchorMin = new Vector2(1f, 1f);
             stack.anchorMax = new Vector2(1f, 1f);
             stack.pivot = new Vector2(1f, 1f);
-            stack.anchoredPosition = new Vector2(-24f, -116f);
+            ApplySafeArea(Screen.safeArea);
             stack.sizeDelta = new Vector2(270f, 240f);
 
             VerticalLayoutGroup layout = stackObject.GetComponent<VerticalLayoutGroup>();
