@@ -40,6 +40,9 @@ class RedBayPropPackTests(unittest.TestCase):
         self.assertIn("new LOD(0.58f", self.builder)
         self.assertIn("new LOD(0.12f", self.builder)
         self.assertIn("BoxCollider collider = root.AddComponent<BoxCollider>()", self.builder)
+        self.assertIn("Validate Red Bay Prop Pack", self.builder)
+        self.assertIn("lod.GetLODs()", self.builder)
+        self.assertIn("renderer.sharedMaterial == null", self.builder)
 
     def test_builder_reuses_existing_red_bay_pbr_materials(self):
         for material in (
@@ -49,6 +52,9 @@ class RedBayPropPackTests(unittest.TestCase):
             self.assertIn(material, self.builder)
         self.assertIn("new Material(source)", self.builder)
         self.assertIn("enableInstancing = true", self.builder)
+        self.assertIn("Bounds=new Vector3(1.00f,0.16f,0.72f)", self.builder)
+        self.assertIn("Bounds=new Vector3(2.45f,0.92f,0.68f)", self.builder)
+        self.assertIn("Bounds=new Vector3(1.35f,1.35f,3.00f)", self.builder)
 
     def test_build_is_non_destructive_and_does_not_touch_scenes(self):
         self.assertIn("if (AssetDatabase.LoadAssetAtPath<GameObject>(path) != null)", self.builder)
