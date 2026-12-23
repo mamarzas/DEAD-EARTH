@@ -19,6 +19,7 @@ This implementation extends the existing inventory, health, weapon, interaction 
 - Implemented use effects for water, food, medkit, bandage, painkillers and energy bar.
 - Medical items use the existing health and anatomical injury recovery systems.
 - Added a touch-friendly runtime inventory panel with live weight, stacks, survival state and direct item-use buttons. Desktop can toggle it with I.
+- Added a primary-weapon cycling control that only lists unlocked primary weapons and uses the existing progression/save authority.
 - Random survival warnings and radio intelligence are surfaced through the same HUD notice area.
 - Story-choice medical kits retain their existing one-time campaign behavior.
 
@@ -52,6 +53,8 @@ Each has an independent damage, fire-rate, range, magazine, reload, mass, spread
 - Supply archetype item-family constraints.
 - v5-to-v6 survival save migration.
 - Clamping and preservation of v6 survival values.
+- Atomic batch inventory mutation and one-shot change notification.
+- New weapon catalogue asset availability and unlock gates.
 
 ## Integration notes and honest limits
 
