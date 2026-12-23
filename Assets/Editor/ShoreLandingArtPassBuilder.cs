@@ -45,6 +45,8 @@ namespace DeadEarth.EditorTools
                     "Build the Red Bay 1 km world first. The art pass is aligned to its preserved Chapter 01 corridor.");
 
             Build(world.transform);
+            const string worldPrefabPath = "Assets/Resources/World/RedBay/RedBay_OpenWorld.prefab";
+            PrefabUtility.SaveAsPrefabAsset(world, worldPrefabPath);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
