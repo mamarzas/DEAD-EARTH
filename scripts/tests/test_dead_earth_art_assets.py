@@ -26,7 +26,7 @@ class DeadEarthArtAssetTests(unittest.TestCase):
             digests.append(hashlib.sha256(data).hexdigest())
         self.assertEqual(3, len(set(digests)), "Background pages must not share duplicate image bytes.")
 
-    def test_inventory_atlas_matches_runtime_five_by_four_256px_contract(self):
+    def test_inventory_atlas_matches_runtime_five_by_four_128px_contract(self):
         image = ART / "Inventory" / "DEAD_EARTH_InventoryAtlas.png"
         meta = pathlib.Path(str(image) + ".meta")
         self.assertTrue(image.is_file(), str(image))
