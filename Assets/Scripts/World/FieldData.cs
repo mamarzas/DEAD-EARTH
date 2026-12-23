@@ -183,7 +183,7 @@ namespace DeadEarth.World
                 // Pass the real legacy resource name. The AudioForge manifest is an
                 // optional enhancement; when it is absent, Menu.ogg and Canopy.ogg
                 // must still resolve instead of being remapped to nonexistent files.
-                if (director) director.CrossFadeMusic(music, name, 2.4f);
+                if (director) director.CrossFadeMusic(music, name, 4.5f);
                 else { music.clip=Load("Music/"+name); if (music.clip) music.Play(); }
             }
             if (!weather.clip || weather.clip.name != ambience)
@@ -259,8 +259,8 @@ namespace DeadEarth.World
         public void Stop()
         {
             calls.Stop();
-            music.Stop();
-            weather.Stop();
+            // Music and ambience decks are reparented to DeadEarthAudioDirector.
+            // Score() performs the next equal-power crossfade; hard-stopping here caused scene-edge cuts.
             foreach(var source in movement) source.Stop();
             VoiceEnd=0;
             Caption=CaptionBody=Cue="";
