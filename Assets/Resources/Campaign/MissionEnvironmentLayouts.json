@@ -1665,8 +1665,8 @@
           "vehiclePlacements": [
             {
               "archetypeId": "coastal_pickup",
-              "u": 0.6399999999999999,
-              "v": 0.195,
+              "u": 0.9,
+              "v": 0.28,
               "yaw": 47,
               "condition": "abandoned",
               "accessIntent": "environment_only",
@@ -1921,8 +1921,8 @@
           "vehiclePlacements": [
             {
               "archetypeId": "communications_van",
-              "u": 0.7,
-              "v": 0.755,
+              "u": 0.9,
+              "v": 0.72,
               "yaw": 188,
               "condition": "abandoned",
               "accessIntent": "environment_only",
