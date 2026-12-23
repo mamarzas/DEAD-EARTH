@@ -1,0 +1,480 @@
+{
+  "version": 1,
+  "title": "DEAD-EARTH weapon audio production pack",
+  "status": "prompts_and_runtime_wiring_committed__audio_binaries_not_generated",
+  "unity": "6000.7.1f1",
+  "activeConfiguredWeapons": 6,
+  "importedButNotConfiguredModels": [
+    {
+      "model": "q-guns50-revolver-1",
+      "status": "model only; no WeaponDefinition or unlock"
+    },
+    {
+      "model": "q-guns50-shotgun-sawedoff",
+      "status": "model only; no WeaponDefinition or unlock"
+    }
+  ],
+  "globalDelivery": {
+    "originalSoundDesignOnly": true,
+    "noImitation": "Create original generic game-audio. Do not copy a known game's gun recordings.",
+    "master": "48 kHz / 24-bit PCM WAV, mono",
+    "import": "OGG Vorbis quality 5, mono, retain transient headroom",
+    "peakCeiling": "-1 dBTP; do not flatten transients with a hard limiter",
+    "layers": "Fire_Close is spatial 3D from muzzle; Fire_Distant is a lower-level 3D layer from same muzzle; Fire_Mechanism is short-range 3D; Reload_Manual, DryFire and Equip route to the existing foley/interaction buses.",
+    "manifestPolicy": "Do not add these resource paths to audio_manifest.json until the OGG exists, decodes and passes listening QA. Existing Rifle/Pistol clips remain fallback until each weapon's Fire_Close is imported.",
+    "qualityChecks": [
+      "Blind A/B all six Fire_Close clips at matched perceived loudness.",
+      "Inspect waveform for clipping, double transients, silence padding and abrupt cutoffs.",
+      "Test far shots through AudioAcousticPropagation in coast, forest, indoor concrete and behind wood/metal.",
+      "Play 10 consecutive shots per gun; confirm no duplicate legacy audio or pool stealing.",
+      "Check reload and dry-fire cues on phone speakers and headphones.",
+      "Test Android pause, resume and audio-focus recovery."
+    ]
+  },
+  "weapons": {
+    "AR4": {
+      "displayName": "AR-4 Field Rifle",
+      "weaponClass": "service rifle",
+      "weaponDefinition": "Assets/Resources/Weapons/AR4.asset",
+      "status": "configured_gameplay_weapon",
+      "cues": {
+        "Fire_Close": {
+          "targetDuration": "0.45–0.85 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: AR-4 Field Rifle (service rifle). Cue: Fire_Close. One isolated near-microphone firing report. Preserve a crisp transient, believable low-mid body, weapon-family-specific barrel/receiver resonance and fast natural decay. Do not add outdoor echo; the distant layer is separate. Weapon timbre: balanced full-length report, firm dry crack, compact low-mid body, restrained muzzle-pressure snap and short receiver resonance. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/AR4/Fire_Close.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/AR4/Fire_Close",
+            "loop": false
+          }
+        },
+        "Fire_Distant": {
+          "targetDuration": "1.6–2.8 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: AR-4 Field Rifle (service rifle). Cue: Fire_Distant. One isolated shot already heard at distance across a Caspian coastal/forest environment: softened attack, reduced high-frequency detail, quieter low-mid body, one or two subtle natural reflections and a controlled tail. Never add a second shot. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. The reflection belongs to this single distant shot and must not resemble another shot.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/AR4/Fire_Distant.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/AR4/Fire_Distant",
+            "loop": false
+          }
+        },
+        "Fire_Mechanism": {
+          "targetDuration": "0.18–0.55 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: AR-4 Field Rifle (service rifle). Cue: Fire_Mechanism. Separate close mechanical firing-cycle detail only: compact material movement, spring/receiver resonance and one small settling click. This is quiet support, not another gunshot or a reload. Mechanism family: service rifle. Do not invent a pump-action or bolt-action sequence unless the actual weapon is authored that way. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/AR4/Fire_Mechanism.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/AR4/Fire_Mechanism",
+            "loop": false
+          }
+        },
+        "Reload_Manual": {
+          "targetDuration": "1.1–2.8 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: AR-4 Field Rifle (service rifle). Cue: Reload_Manual. One complete but non-instructional game-audio reload handling event: hand contact, fabric movement, class-appropriate magazine/receiver movement, one decisive seat/close sound and subtle settling. Tactile and believable. Preserve the compact physical handling identity of a service rifle. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/AR4/Reload_Manual.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/AR4/Reload_Manual",
+            "loop": false
+          }
+        },
+        "DryFire": {
+          "targetDuration": "0.12–0.35 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: AR-4 Field Rifle (service rifle). Cue: DryFire. One quiet empty-weapon trigger/mechanism click with a dry internal spring/receiver response. No gunshot, casing, explosion, voice or repeated clicks. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/AR4/DryFire.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/AR4/DryFire",
+            "loop": false
+          }
+        },
+        "Equip": {
+          "targetDuration": "0.35–0.85 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: AR-4 Field Rifle (service rifle). Cue: Equip. One subtle weapon-ready handling cue: sling/fabric shift, hand contact against polymer/metal, one controlled contact and final settled grip. Quiet and intimate; not a reload or shot. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/AR4/Equip.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/AR4/Equip",
+            "loop": false
+          }
+        }
+      }
+    },
+    "K9": {
+      "displayName": "K9 Service Pistol",
+      "weaponClass": "compact service pistol",
+      "weaponDefinition": "Assets/Resources/Weapons/K9.asset",
+      "status": "configured_gameplay_weapon",
+      "cues": {
+        "Fire_Close": {
+          "targetDuration": "0.45–0.85 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: K9 Service Pistol (compact service pistol). Cue: Fire_Close. One isolated near-microphone firing report. Preserve a crisp transient, believable low-mid body, weapon-family-specific barrel/receiver resonance and fast natural decay. Do not add outdoor echo; the distant layer is separate. Weapon timbre: short sharp handgun crack, tight upper-mid transient, modest low-frequency body and close metallic slide resonance. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/K9/Fire_Close.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/K9/Fire_Close",
+            "loop": false
+          }
+        },
+        "Fire_Distant": {
+          "targetDuration": "1.6–2.8 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: K9 Service Pistol (compact service pistol). Cue: Fire_Distant. One isolated shot already heard at distance across a Caspian coastal/forest environment: softened attack, reduced high-frequency detail, quieter low-mid body, one or two subtle natural reflections and a controlled tail. Never add a second shot. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. The reflection belongs to this single distant shot and must not resemble another shot.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/K9/Fire_Distant.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/K9/Fire_Distant",
+            "loop": false
+          }
+        },
+        "Fire_Mechanism": {
+          "targetDuration": "0.18–0.55 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: K9 Service Pistol (compact service pistol). Cue: Fire_Mechanism. Separate close mechanical firing-cycle detail only: compact material movement, spring/receiver resonance and one small settling click. This is quiet support, not another gunshot or a reload. Mechanism family: compact service pistol. Do not invent a pump-action or bolt-action sequence unless the actual weapon is authored that way. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/K9/Fire_Mechanism.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/K9/Fire_Mechanism",
+            "loop": false
+          }
+        },
+        "Reload_Manual": {
+          "targetDuration": "1.1–2.8 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: K9 Service Pistol (compact service pistol). Cue: Reload_Manual. One complete but non-instructional game-audio reload handling event: hand contact, fabric movement, class-appropriate magazine/receiver movement, one decisive seat/close sound and subtle settling. Tactile and believable. Preserve the compact physical handling identity of a compact service pistol. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/K9/Reload_Manual.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/K9/Reload_Manual",
+            "loop": false
+          }
+        },
+        "DryFire": {
+          "targetDuration": "0.12–0.35 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: K9 Service Pistol (compact service pistol). Cue: DryFire. One quiet empty-weapon trigger/mechanism click with a dry internal spring/receiver response. No gunshot, casing, explosion, voice or repeated clicks. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/K9/DryFire.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/K9/DryFire",
+            "loop": false
+          }
+        },
+        "Equip": {
+          "targetDuration": "0.35–0.85 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: K9 Service Pistol (compact service pistol). Cue: Equip. One subtle weapon-ready handling cue: sling/fabric shift, hand contact against polymer/metal, one controlled contact and final settled grip. Quiet and intimate; not a reload or shot. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/K9/Equip.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/K9/Equip",
+            "loop": false
+          }
+        }
+      }
+    },
+    "ViperSMG": {
+      "displayName": "Viper SMG",
+      "weaponClass": "compact submachine gun",
+      "weaponDefinition": "Assets/Resources/Weapons/ViperSMG.asset",
+      "status": "configured_gameplay_weapon",
+      "cues": {
+        "Fire_Close": {
+          "targetDuration": "0.45–0.85 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Viper SMG (compact submachine gun). Cue: Fire_Close. One isolated near-microphone firing report. Preserve a crisp transient, believable low-mid body, weapon-family-specific barrel/receiver resonance and fast natural decay. Do not add outdoor echo; the distant layer is separate. Weapon timbre: tight high-rate report, fast mechanical chatter, lighter low-end body; separate shots remain distinct. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/ViperSMG/Fire_Close.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/ViperSMG/Fire_Close",
+            "loop": false
+          }
+        },
+        "Fire_Distant": {
+          "targetDuration": "1.6–2.8 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Viper SMG (compact submachine gun). Cue: Fire_Distant. One isolated shot already heard at distance across a Caspian coastal/forest environment: softened attack, reduced high-frequency detail, quieter low-mid body, one or two subtle natural reflections and a controlled tail. Never add a second shot. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. The reflection belongs to this single distant shot and must not resemble another shot.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/ViperSMG/Fire_Distant.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/ViperSMG/Fire_Distant",
+            "loop": false
+          }
+        },
+        "Fire_Mechanism": {
+          "targetDuration": "0.18–0.55 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Viper SMG (compact submachine gun). Cue: Fire_Mechanism. Separate close mechanical firing-cycle detail only: compact material movement, spring/receiver resonance and one small settling click. This is quiet support, not another gunshot or a reload. Mechanism family: compact submachine gun. Do not invent a pump-action or bolt-action sequence unless the actual weapon is authored that way. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/ViperSMG/Fire_Mechanism.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/ViperSMG/Fire_Mechanism",
+            "loop": false
+          }
+        },
+        "Reload_Manual": {
+          "targetDuration": "1.1–2.8 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Viper SMG (compact submachine gun). Cue: Reload_Manual. One complete but non-instructional game-audio reload handling event: hand contact, fabric movement, class-appropriate magazine/receiver movement, one decisive seat/close sound and subtle settling. Tactile and believable. Preserve the compact physical handling identity of a compact submachine gun. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/ViperSMG/Reload_Manual.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/ViperSMG/Reload_Manual",
+            "loop": false
+          }
+        },
+        "DryFire": {
+          "targetDuration": "0.12–0.35 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Viper SMG (compact submachine gun). Cue: DryFire. One quiet empty-weapon trigger/mechanism click with a dry internal spring/receiver response. No gunshot, casing, explosion, voice or repeated clicks. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/ViperSMG/DryFire.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/ViperSMG/DryFire",
+            "loop": false
+          }
+        },
+        "Equip": {
+          "targetDuration": "0.35–0.85 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Viper SMG (compact submachine gun). Cue: Equip. One subtle weapon-ready handling cue: sling/fabric shift, hand contact against polymer/metal, one controlled contact and final settled grip. Quiet and intimate; not a reload or shot. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/ViperSMG/Equip.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/ViperSMG/Equip",
+            "loop": false
+          }
+        }
+      }
+    },
+    "Breach12": {
+      "displayName": "Breach-12 Shotgun",
+      "weaponClass": "semi-automatic combat shotgun",
+      "weaponDefinition": "Assets/Resources/Weapons/Breach12.asset",
+      "status": "configured_gameplay_weapon",
+      "cues": {
+        "Fire_Close": {
+          "targetDuration": "0.45–0.85 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Breach-12 Shotgun (semi-automatic combat shotgun). Cue: Fire_Close. One isolated near-microphone firing report. Preserve a crisp transient, believable low-mid body, weapon-family-specific barrel/receiver resonance and fast natural decay. Do not add outdoor echo; the distant layer is separate. Weapon timbre: broad forceful single-shot report, substantial low-mid punch, crisp upper transient and brief receiver resonance; not an explosion. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Breach12/Fire_Close.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Breach12/Fire_Close",
+            "loop": false
+          }
+        },
+        "Fire_Distant": {
+          "targetDuration": "1.6–2.8 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Breach-12 Shotgun (semi-automatic combat shotgun). Cue: Fire_Distant. One isolated shot already heard at distance across a Caspian coastal/forest environment: softened attack, reduced high-frequency detail, quieter low-mid body, one or two subtle natural reflections and a controlled tail. Never add a second shot. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. The reflection belongs to this single distant shot and must not resemble another shot.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Breach12/Fire_Distant.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Breach12/Fire_Distant",
+            "loop": false
+          }
+        },
+        "Fire_Mechanism": {
+          "targetDuration": "0.18–0.55 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Breach-12 Shotgun (semi-automatic combat shotgun). Cue: Fire_Mechanism. Separate close mechanical firing-cycle detail only: compact material movement, spring/receiver resonance and one small settling click. This is quiet support, not another gunshot or a reload. Mechanism family: semi-automatic combat shotgun. Do not invent a pump-action or bolt-action sequence unless the actual weapon is authored that way. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Breach12/Fire_Mechanism.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Breach12/Fire_Mechanism",
+            "loop": false
+          }
+        },
+        "Reload_Manual": {
+          "targetDuration": "1.1–2.8 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Breach-12 Shotgun (semi-automatic combat shotgun). Cue: Reload_Manual. One complete but non-instructional game-audio reload handling event: hand contact, fabric movement, class-appropriate magazine/receiver movement, one decisive seat/close sound and subtle settling. Tactile and believable. This configured shotgun is semi-automatic: do not add a pump-action sound. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Breach12/Reload_Manual.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Breach12/Reload_Manual",
+            "loop": false
+          }
+        },
+        "DryFire": {
+          "targetDuration": "0.12–0.35 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Breach-12 Shotgun (semi-automatic combat shotgun). Cue: DryFire. One quiet empty-weapon trigger/mechanism click with a dry internal spring/receiver response. No gunshot, casing, explosion, voice or repeated clicks. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Breach12/DryFire.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Breach12/DryFire",
+            "loop": false
+          }
+        },
+        "Equip": {
+          "targetDuration": "0.35–0.85 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Breach-12 Shotgun (semi-automatic combat shotgun). Cue: Equip. One subtle weapon-ready handling cue: sling/fabric shift, hand contact against polymer/metal, one controlled contact and final settled grip. Quiet and intimate; not a reload or shot. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Breach12/Equip.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Breach12/Equip",
+            "loop": false
+          }
+        }
+      }
+    },
+    "Longwatch": {
+      "displayName": "Longwatch Precision Rifle",
+      "weaponClass": "precision rifle",
+      "weaponDefinition": "Assets/Resources/Weapons/Longwatch.asset",
+      "status": "configured_gameplay_weapon",
+      "cues": {
+        "Fire_Close": {
+          "targetDuration": "0.45–0.85 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Longwatch Precision Rifle (precision rifle). Cue: Fire_Close. One isolated near-microphone firing report. Preserve a crisp transient, believable low-mid body, weapon-family-specific barrel/receiver resonance and fast natural decay. Do not add outdoor echo; the distant layer is separate. Weapon timbre: defined long-barrel crack, focused upper-mid snap, restrained deep body and slightly longer barrel resonance; no movie-sniper boom. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Longwatch/Fire_Close.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Longwatch/Fire_Close",
+            "loop": false
+          }
+        },
+        "Fire_Distant": {
+          "targetDuration": "1.6–2.8 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Longwatch Precision Rifle (precision rifle). Cue: Fire_Distant. One isolated shot already heard at distance across a Caspian coastal/forest environment: softened attack, reduced high-frequency detail, quieter low-mid body, one or two subtle natural reflections and a controlled tail. Never add a second shot. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. The reflection belongs to this single distant shot and must not resemble another shot.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Longwatch/Fire_Distant.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Longwatch/Fire_Distant",
+            "loop": false
+          }
+        },
+        "Fire_Mechanism": {
+          "targetDuration": "0.18–0.55 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Longwatch Precision Rifle (precision rifle). Cue: Fire_Mechanism. Separate close mechanical firing-cycle detail only: compact material movement, spring/receiver resonance and one small settling click. This is quiet support, not another gunshot or a reload. Mechanism family: precision rifle. Do not invent a pump-action or bolt-action sequence unless the actual weapon is authored that way. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Longwatch/Fire_Mechanism.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Longwatch/Fire_Mechanism",
+            "loop": false
+          }
+        },
+        "Reload_Manual": {
+          "targetDuration": "1.1–2.8 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Longwatch Precision Rifle (precision rifle). Cue: Reload_Manual. One complete but non-instructional game-audio reload handling event: hand contact, fabric movement, class-appropriate magazine/receiver movement, one decisive seat/close sound and subtle settling. Tactile and believable. This configured precision rifle is semi-automatic: do not force a bolt-action cycle. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Longwatch/Reload_Manual.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Longwatch/Reload_Manual",
+            "loop": false
+          }
+        },
+        "DryFire": {
+          "targetDuration": "0.12–0.35 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Longwatch Precision Rifle (precision rifle). Cue: DryFire. One quiet empty-weapon trigger/mechanism click with a dry internal spring/receiver response. No gunshot, casing, explosion, voice or repeated clicks. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Longwatch/DryFire.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Longwatch/DryFire",
+            "loop": false
+          }
+        },
+        "Equip": {
+          "targetDuration": "0.35–0.85 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Longwatch Precision Rifle (precision rifle). Cue: Equip. One subtle weapon-ready handling cue: sling/fabric shift, hand contact against polymer/metal, one controlled contact and final settled grip. Quiet and intimate; not a reload or shot. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Longwatch/Equip.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/Longwatch/Equip",
+            "loop": false
+          }
+        }
+      }
+    },
+    "SentinelAR": {
+      "displayName": "Sentinel AR",
+      "weaponClass": "heavier battle rifle",
+      "weaponDefinition": "Assets/Resources/Weapons/SentinelAR.asset",
+      "status": "configured_gameplay_weapon",
+      "cues": {
+        "Fire_Close": {
+          "targetDuration": "0.45–0.85 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Sentinel AR (heavier battle rifle). Cue: Fire_Close. One isolated near-microphone firing report. Preserve a crisp transient, believable low-mid body, weapon-family-specific barrel/receiver resonance and fast natural decay. Do not add outdoor echo; the distant layer is separate. Weapon timbre: dense lower service-rifle report, clearly distinct from AR-4, firm action clack and controlled resonance. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/SentinelAR/Fire_Close.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/SentinelAR/Fire_Close",
+            "loop": false
+          }
+        },
+        "Fire_Distant": {
+          "targetDuration": "1.6–2.8 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Sentinel AR (heavier battle rifle). Cue: Fire_Distant. One isolated shot already heard at distance across a Caspian coastal/forest environment: softened attack, reduced high-frequency detail, quieter low-mid body, one or two subtle natural reflections and a controlled tail. Never add a second shot. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. The reflection belongs to this single distant shot and must not resemble another shot.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/SentinelAR/Fire_Distant.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/SentinelAR/Fire_Distant",
+            "loop": false
+          }
+        },
+        "Fire_Mechanism": {
+          "targetDuration": "0.18–0.55 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Sentinel AR (heavier battle rifle). Cue: Fire_Mechanism. Separate close mechanical firing-cycle detail only: compact material movement, spring/receiver resonance and one small settling click. This is quiet support, not another gunshot or a reload. Mechanism family: heavier battle rifle. Do not invent a pump-action or bolt-action sequence unless the actual weapon is authored that way. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/SentinelAR/Fire_Mechanism.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/SentinelAR/Fire_Mechanism",
+            "loop": false
+          }
+        },
+        "Reload_Manual": {
+          "targetDuration": "1.1–2.8 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Sentinel AR (heavier battle rifle). Cue: Reload_Manual. One complete but non-instructional game-audio reload handling event: hand contact, fabric movement, class-appropriate magazine/receiver movement, one decisive seat/close sound and subtle settling. Tactile and believable. Preserve the compact physical handling identity of a heavier battle rifle. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/SentinelAR/Reload_Manual.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/SentinelAR/Reload_Manual",
+            "loop": false
+          }
+        },
+        "DryFire": {
+          "targetDuration": "0.12–0.35 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Sentinel AR (heavier battle rifle). Cue: DryFire. One quiet empty-weapon trigger/mechanism click with a dry internal spring/receiver response. No gunshot, casing, explosion, voice or repeated clicks. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/SentinelAR/DryFire.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/SentinelAR/DryFire",
+            "loop": false
+          }
+        },
+        "Equip": {
+          "targetDuration": "0.35–0.85 s",
+          "prompt": "Create one original, production-quality AAA video-game sound effect for DEAD-EARTH. Weapon: Sentinel AR (heavier battle rifle). Cue: Equip. One subtle weapon-ready handling cue: sling/fabric shift, hand contact against polymer/metal, one controlled contact and final settled grip. Quiet and intimate; not a reload or shot. Clean, believable transients and natural decay; real material detail from coated steel, polymer and worn fabric. Make this weapon audibly distinct from every other gun; do not pitch-shift a generic rifle sample. One event only, correctly timed. Mono, 48 kHz, 24-bit PCM master, clean headroom, no clipping. No music, ambience bed, dialogue, voice, radio noise, UI tone, watermark or loop. Keep the event isolated for spatial placement by the Unity mixer.",
+          "negativePrompt": "cartoon, toy, laser, sci-fi, magical, trailer boom, explosion, multiple shots, burst, ricochet, bullet whizz, music, melody, speech, breathing, grunt, radio voice, static, UI chirp, distortion, clipping, harsh white noise, huge artificial reverb, abrupt digital cutoff, loop seam, over-compressed transient",
+          "output": {
+            "master": "WAV / 48 kHz / 24-bit / mono",
+            "importPath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/WeaponLibrary/SentinelAR/Equip.ogg",
+            "resourcesLoadPath": "Audio/DEAD-EARTH_AUDIO/WeaponLibrary/SentinelAR/Equip",
+            "loop": false
+          }
+        }
+      }
+    }
+  }
+}
