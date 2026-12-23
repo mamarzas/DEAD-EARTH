@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "project": "DEAD-EARTH",
+  "unityVersion": "6000.7.1f1",
+  "artDirection": "cinematic-semi-realistic-grounded-survival",
+  "campaignCanon": "Documentation/CAMPAIGN_DIRECTORS_BIBLE_V2_FA.md",
+  "scope": "Chapter01/RedBay/SilentLanding",
+  "animationPolicy": {
+    "decorativeAnimation": false,
+    "animatedLoops": false,
+    "gameplayMotionOnlyWhenMechanicallyRequired": true,
+    "unverifiedClipsRejected": true
+  },
+  "qualityGates": [
+    "license-provenance",
+    "unity-import",
+    "scale-pivot-normals-uv",
+    "materials-textures",
+    "collider-and-lod",
+    "lighting-review",
+    "android-performance",
+    "no-missing-references"
+  ],
+  "assets": [
+    {
+      "id": "RB-ENV-001",
+      "name": "Wrecked transport fuselage section",
+      "category": "environment",
+      "targetScale": "8-12m",
+      "status": "design_only",
+      "unityPrefab": null,
+      "sourceLicense": null,
+      "notes": "Not yet generated/imported; do not count as production-ready."
+    },
+    {
+      "id": "RB-ENV-002",
+      "name": "Coastal relay hut exterior kit",
+      "category": "environment",
+      "targetScale": "4x3x3m",
+      "status": "design_only",
+      "unityPrefab": null,
+      "sourceLicense": null,
+      "notes": "Not yet generated/imported; do not count as production-ready."
+    },
+    {
+      "id": "RB-ENV-003",
+      "name": "Salt-weathered relay mast",
+      "category": "environment",
+      "targetScale": "6-9m",
+      "status": "design_only",
+      "unityPrefab": null,
+      "sourceLicense": null,
+      "notes": "Not yet generated/imported; do not count as production-ready."
+    },
+    {
+      "id": "RB-PRP-001",
+      "name": "Evacuation transfer ledger",
+      "category": "story_prop",
+      "targetScale": "A4/0.30m",
+      "status": "design_only",
+      "unityPrefab": null,
+      "sourceLicense": null,
+      "notes": "Not yet generated/imported; do not count as production-ready."
+    },
+    {
+      "id": "RB-PRP-002",
+      "name": "Waterproof evidence sleeve",
+      "category": "story_prop",
+      "targetScale": "0.32m",
+      "status": "design_only",
+      "unityPrefab": null,
+      "sourceLicense": null,
+      "notes": "Not yet generated/imported; do not count as production-ready."
+    },
+    {
+      "id": "RB-PRP-003",
+      "name": "Torn fishing net and mooring rope",
+      "category": "environment_prop",
+      "targetScale": "3-5m",
+      "status": "design_only",
+      "unityPrefab": null,
+      "sourceLicense": null,
+      "notes": "Not yet generated/imported; do not count as production-ready."
+    },
+    {
+      "id": "RB-PRP-004",
+      "name": "Muddy child's boot",
+      "category": "story_prop",
+      "targetScale": "0.22m",
+      "status": "design_only",
+      "unityPrefab": null,
+      "sourceLicense": null,
+      "notes": "Not yet generated/imported; do not count as production-ready."
+    },
+    {
+      "id": "RB-PRP-005",
+      "name": "Field radio set",
+      "category": "interactive_prop",
+      "targetScale": "0.28m",
+      "status": "design_only",
+      "unityPrefab": null,
+      "sourceLicense": null,
+      "notes": "Not yet generated/imported; do not count as production-ready."
+    },
+    {
+      "id": "RB-PRP-006",
+      "name": "Abandoned field medic bag",
+      "category": "loot_prop",
+      "targetScale": "0.38m",
+      "status": "design_only",
+      "unityPrefab": null,
+      "sourceLicense": null,
+      "notes": "Not yet generated/imported; do not count as production-ready."
+    },
+    {
+      "id": "RB-PRP-007",
+      "name": "Broken signal canister",
+      "category": "loot_prop",
+      "targetScale": "0.22m",
+      "status": "design_only",
+      "unityPrefab": null,
+      "sourceLicense": null,
+      "notes": "Not yet generated/imported; do not count as production-ready."
+    }
+  ],
+  "referenceArt": {
+    "id": "RB-KEYART-001",
+    "file": "Assets/Art/Campaign/Chapter01/KeyArt/CH01_01_CoastalWreck_KeyArt.png",
+    "type": "static_concept_reference",
+    "gameplayAsset": false,
+    "generatedThisSession": true
+  }
+}
