@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEngine;
 using DeadEarth.Story;
 using DeadEarth.World;
 
@@ -67,6 +68,69 @@ namespace DeadEarth.Tests
                     Assert.IsTrue(ids.Add(placement.pickupId), "Duplicate pickup ID: " + placement.pickupId);
             }
             Assert.GreaterOrEqual(ids.Count, 45);
+        }
+
+        [Test]
+        public void RuntimeBlockoutBuildsColliderAndNavMeshSourceForEveryMission()
+        {
+            var root = new GameObject("Mission environment integration test");
+            var sources = new List<UnityEngine.AI.NavMeshBuildSource>();
+            try
+            {
+                foreach (CampaignMission mission in CampaignContent.Missions)
+                {
+                    CampaignMissionWorldProfile profile = CampaignMissionWorldProfileLibrary.Find(mission.id);
+                    CampaignMissionEnvironmentBlockout.Build(root.transform, null, mission.id, profile, sources);
+                }
+
+                Assert.AreEqual(CampaignContent.Missions.Length, root.transform.childCount);
+                Assert.AreEqual(CampaignContent.Missions.Length, sources.Count);
+                foreach (Transform missionRoot in root.transform)
+                {
+                    MeshFilter filter = missionRoot.GetComponentInChildren<MeshFilter>();
+                    MeshCollider collider = missionRoot.GetComponentInChildren<MeshCollider>();
+                    Assert.IsNotNull(filter, missionRoot.name + " must have a visual mesh.");
+                    Assert.IsNotNull(filter.sharedMesh);
+                    Assert.IsNotNull(collider, missionRoot.name + " must have a static collision mesh.");
+                    Assert.IsNotNull(collider.sharedMesh);
+                    Assert.IsNotNull(missionRoot.GetComponentInChildren<MissionEnvironmentMeshLifetime>());
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void RuntimeLootSpawnerCreatesInteractablePickupsForEveryMission()
+        {
+            var root = new GameObject("Mission loot integration test");
+            try
+            {
+                CampaignLootPlacementCatalog catalog = CampaignLootPlacementLibrary.Content;
+                foreach (CampaignMissionLoot mission in catalog.missions)
+                {
+                    int spawned = CampaignLootPlacementLibrary.SpawnForMission(root.transform, mission.missionId, p => p);
+                    Assert.AreEqual(mission.placements.Length, spawned, mission.missionId + " spawn count.");
+                }
+
+                WorldLootPickup[] pickups = root.GetComponentsInChildren<WorldLootPickup>(true);
+                int expected = 0;
+                foreach (CampaignMissionLoot mission in catalog.missions) expected += mission.placements.Length;
+                Assert.AreEqual(expected, pickups.Length);
+                foreach (WorldLootPickup pickup in pickups)
+                {
+                    Assert.IsNotNull(pickup.GetComponent<BoxCollider>(), pickup.PickupId + " must be interactable by physics probes.");
+                    Assert.IsTrue(pickup.GetComponent<BoxCollider>().enabled);
+                    Assert.IsNotEmpty(pickup.PickupId);
+                    Assert.IsNotEmpty(pickup.ItemId);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
         }
 
         [Test]
