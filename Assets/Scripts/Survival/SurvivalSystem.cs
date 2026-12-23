@@ -30,7 +30,6 @@ namespace DeadEarth.Survival
         ActorEmbodiment embodiment;
         float eventTimer;
         float saveTimer;
-        float exertion;
         bool initialized;
         System.Random random;
 
@@ -127,6 +126,13 @@ namespace DeadEarth.Survival
                     if (!inventory.Remove(itemId, 1)) return false;
                     health.Heal(55f);
                     if (embodiment) embodiment.RecoverInjuries(0.62f);
+                    break;
+                case "bandage":
+                    if (health.CurrentHealth >= health.MaximumHealth - 1f &&
+                        (!embodiment || embodiment.Physiology.OverallInjury < 0.04f)) return false;
+                    if (!inventory.Remove(itemId, 1)) return false;
+                    health.Heal(18f);
+                    if (embodiment) embodiment.RecoverInjuries(0.24f);
                     break;
                 case "painkillers":
                     if (stress < 8f && (!embodiment || embodiment.Physiology.OverallInjury < 0.08f)) return false;
