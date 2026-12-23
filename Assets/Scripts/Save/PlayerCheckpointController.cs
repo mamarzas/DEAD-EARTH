@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using DeadEarth.App;
 using DeadEarth.Combat;
+using DeadEarth.Story;
 
 /// <summary>Owns player checkpoint restoration and death recovery for the offline slice.</summary>
 [DisallowMultipleComponent]
@@ -38,6 +39,7 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         for (int i = 0; i < 120 && AdventureSaveSystem.Instance == null; i++) yield return null;
         AdventureSaveSystem save = AdventureSaveSystem.Instance;
         if (save == null) yield break;
+        MigrateLegacyWorldPositions(save);
 
         string scene = SceneManager.GetActiveScene().name;
         if (save.Current.hasPlayerPosition && save.Current.lastScene == scene)
@@ -49,6 +51,41 @@ public sealed class PlayerCheckpointController : MonoBehaviour
             save.CapturePlayer(transform, scene);
             save.Save();
         }
+    }
+
+
+    private static void MigrateLegacyWorldPositions(AdventureSaveSystem save)
+    {
+        if (save == null || save.Current == null || save.Current.campaignWorldScaleRevision >= 1)
+            return;
+
+        CampaignMissionWorldProfile profile =
+            CampaignMissionWorldProfileLibrary.Find(save.Current.campaignMissionId);
+        if (profile != null && profile.applyRuntimeScale)
+        {
+            if (save.Current.hasPlayerPosition && save.Current.playerPosition != null &&
+                save.Current.playerPosition.Length == 3)
+            {
+                Vector3 legacy = new Vector3(save.Current.playerPosition[0],
+                    save.Current.playerPosition[1], save.Current.playerPosition[2]);
+                Vector3 mapped = profile.MapPosition(legacy);
+                save.Current.playerPosition = new[] { mapped.x, mapped.y, mapped.z };
+            }
+
+            if (save.Current.hasCheckpoint && save.Current.checkpointPosition != null &&
+                save.Current.checkpointPosition.Length == 3)
+            {
+                Vector3 legacy = new Vector3(save.Current.checkpointPosition[0],
+                    save.Current.checkpointPosition[1], save.Current.checkpointPosition[2]);
+                Vector3 mapped = profile.MapPosition(legacy);
+                save.Current.checkpointPosition = new[] { mapped.x, mapped.y, mapped.z };
+            }
+        }
+
+        // The revision is persisted so a second load never scales an already-world-space
+        // position again. Schema v5 and earlier default to revision zero.
+        save.Current.campaignWorldScaleRevision = 1;
+        save.Save();
     }
 
     private void HandleDeath()

@@ -47,11 +47,12 @@ public sealed class AdventureSaveData
     public string[] collectedWorldLootIds = Array.Empty<string>();
     public string[] completedWorldActionIds = Array.Empty<string>();
     public long savedAtUtcTicks;
+    public int campaignWorldScaleRevision;
 }
 
 public sealed class AdventureSaveSystem : MonoBehaviour
 {
-    const int CurrentSchemaVersion = 5;
+    const int CurrentSchemaVersion = 6;
     const string FileName = "adventure-save.json";
     const string BackupSuffix = ".bak";
     public static AdventureSaveSystem Instance { get; private set; }
