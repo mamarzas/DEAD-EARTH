@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using DeadEarth.Story;
 using Object = UnityEngine.Object;
 
 namespace DeadEarth.World
@@ -10,11 +11,13 @@ namespace DeadEarth.World
     /// </summary>
     public static class CampaignMissionWorldBlockout
     {
-        public static void Build(Transform parent, Material material, string missionId)
+        public static void Build(Transform parent, Material material, string missionId, CampaignMissionWorldProfile profile)
         {
             if (!parent || string.IsNullOrEmpty(missionId) || missionId == "01-01") return;
             Transform root = new GameObject("Mission landmark blockout - " + missionId).transform;
             root.SetParent(parent, false);
+            if (profile != null && profile.applyRuntimeScale)
+                root.localScale = new Vector3(profile.ScaleX, 1f, profile.ScaleZ);
 
             switch (missionId)
             {
@@ -164,7 +167,11 @@ namespace DeadEarth.World
             item.name=name;
             item.transform.SetParent(root,false);
             item.transform.localPosition=position;
-            item.transform.localScale=scale;
+            Vector3 parentScale = root.localScale;
+            item.transform.localScale = new Vector3(
+                scale.x / Mathf.Max(.001f, parentScale.x),
+                scale.y,
+                scale.z / Mathf.Max(.001f, parentScale.z));
             item.transform.localRotation=Quaternion.Euler(rotation);
             Collider collider=item.GetComponent<Collider>();
             if(collider) Object.Destroy(collider);

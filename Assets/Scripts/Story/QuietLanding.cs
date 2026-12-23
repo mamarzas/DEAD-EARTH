@@ -67,7 +67,7 @@ namespace DeadEarth.Story
         MobileInputService Controls => MobileInputService.Instance;
         LandingData.Task Target => level.targets[Mathf.Min(index,level.targets.Length-1)];
         EchoTraceDefinition Clip => Target.id == "shore.reach_relay" ? coastal : perimeter;
-        float Range => Vector3.Distance(player.transform.position,Target.Location);
+        float Range => Vector3.Distance(player.transform.position, island != null ? island.MapPosition(Target.Location) : Target.Location);
         public ActorAction EmbodiedAction { get; private set; } = ActorAction.Interact;
         public float EmbodiedDuration { get; private set; } = 1.1f;
         public bool EmbodiedCueValid => embodiedCueValid;
@@ -127,6 +127,8 @@ namespace DeadEarth.Story
                 }
             }
 
+            if (level != null && string.IsNullOrEmpty(level.missionId))
+                level.missionId = Director.CurrentMission.id;
             if (level.targets == null || level.targets.Length < 2)
                 level.targets = CampaignFallbackMissionFactory.BuildTargets(Director.CurrentMission);
 
@@ -168,7 +170,7 @@ namespace DeadEarth.Story
             {
                 bool low=GameSettings.Current.qualityLevel==0 && (p.model=="Airman"||p.model=="Eldraski");
                 var item=island.Models.Spawn(low?p.model+"Mobile":p.model,transform);
-                item.transform.position=p.Location;
+                item.transform.position=island.MapPosition(p.Location);
                 if(item.TryGetComponent<Animation>(out var rig))rig.Play("Low");
                 if(p.model=="Eldraski")
                 {
@@ -190,9 +192,18 @@ namespace DeadEarth.Story
             {
                 if(Array.IndexOf(Save.Current.clearedPatrolIds,a.id)>=0)continue;
                 FieldActor enemyTemplate = a.model=="Sentry" ? sentry : warden;
-                var npc=Instantiate(enemyTemplate,a.Location,Quaternion.identity);
+                LandingData.Patrol mappedPatrol = new LandingData.Patrol
+                {
+                    id = a.id,
+                    model = a.model,
+                    x = island.MapPosition(a.Location).x,
+                    z = island.MapPosition(a.Location).z,
+                    x2 = island.MapPosition(new Vector3(a.x2, 0f, a.z2)).x,
+                    z2 = island.MapPosition(new Vector3(a.x2, 0f, a.z2)).z
+                };
+                var npc=Instantiate(enemyTemplate,island.MapPosition(a.Location),Quaternion.identity);
                 npc.gameObject.SetActive(true);
-                npc.Enemy(island.Models,audioBus,player.transform,a,enemySquad,enemyProfiles.Find(a.id),EnemyCampaignScaling.StageForMission(Director.CurrentMission != null ? Director.CurrentMission.id : "01-01"));
+                npc.Enemy(island.Models,audioBus,player.transform,mappedPatrol,enemySquad,enemyProfiles.Find(a.id),EnemyCampaignScaling.StageForMission(Director.CurrentMission != null ? Director.CurrentMission.id : "01-01"));
                 if (!island.NavigationAvailable && npc.Brain) npc.Brain.enabled = false;
                 hostiles.Add(npc);
             }
@@ -289,7 +300,7 @@ namespace DeadEarth.Story
             if (targetIndex < 0) return;
 
             LandingData.Task medicalSite = level.targets[targetIndex];
-            Vector3 position = medicalSite.Location + new Vector3(-1.15f, 0.25f, 0.85f);
+            Vector3 position = island.MapPosition(medicalSite.Location) + new Vector3(-1.15f, 0.25f, 0.85f);
 
             if (Physics.Raycast(position + Vector3.up * 2f, Vector3.down,
                 out RaycastHit ground, 6f, ~0, QueryTriggerInteraction.Ignore))
@@ -298,7 +309,7 @@ namespace DeadEarth.Story
             }
             else
             {
-                position.y = medicalSite.Location.y + 0.015f;
+                position.y = island.MapPosition(medicalSite.Location).y + 0.015f;
             }
 
             RuntimeLootFactory.CreateFieldMedkit(transform, position);
@@ -707,7 +718,7 @@ namespace DeadEarth.Story
             string ammo=weapon.CurrentWeapon?weapon.CurrentWeapon.Id+"  "+weapon.MagazineAmmo+" / "+weapon.ReserveAmmo:"";
             status.text=weapon.IsReloading ? L("RELOADING","در حال تعویض خشاب") : ammo;
             marker.text="< "+Mathf.CeilToInt(Range)+" m >";
-            PlaceLabel(marker,Target.Location+Vector3.up*2.25f);
+            PlaceLabel(marker,island.MapPosition(Target.Location)+Vector3.up*2.25f);
             string interactionPrompt = player.Probe.CurrentPrompt;
             if (string.IsNullOrEmpty(interactionPrompt))
                 interactionPrompt = GetPrompt();

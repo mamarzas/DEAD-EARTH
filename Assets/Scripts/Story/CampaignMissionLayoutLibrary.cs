@@ -103,6 +103,7 @@ namespace DeadEarth.Story
                         return Fail("Invalid patrol data: "+mission.id,out validationError);
                 }
             }
+            if (!CampaignMissionWorldProfileLibrary.ValidateAgainstCampaign(out validationError)) return false;
             return true;
         }
         private static CampaignMissionLayoutEntry FindEntry(CampaignMissionLayoutCollection content,string missionId)

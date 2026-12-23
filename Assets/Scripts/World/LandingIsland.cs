@@ -2,7 +2,9 @@ using System.Collections.Generic;
 using System;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Rendering;
 using DeadEarth.Settings;
+using DeadEarth.Story;
 using Object = UnityEngine.Object;
 
 namespace DeadEarth.World
@@ -26,6 +28,14 @@ namespace DeadEarth.World
             public float x, y, z, yaw, scale = 1f;
         }
         readonly Transform root;
+        readonly CampaignMissionWorldProfile worldProfile;
+        readonly bool scaledMission;
+        readonly float worldWidth;
+        readonly float worldLength;
+        readonly float scaleX;
+        readonly float scaleZ;
+        public float WorldWidthMeters => worldWidth;
+        public float WorldLengthMeters => worldLength;
         NavMeshData navigation;
         AsyncOperation navigationBuild;
         NavMeshDataInstance active;
@@ -45,18 +55,36 @@ namespace DeadEarth.World
         public LandingIsland(Transform parent,LandingData level)
         {
             root=parent;
+            worldProfile = CampaignMissionWorldProfileLibrary.Find(level != null ? level.missionId : string.Empty);
+            scaledMission = worldProfile != null && worldProfile.applyRuntimeScale &&
+                !string.Equals(level.missionId, "01-01", StringComparison.Ordinal);
+            worldWidth = scaledMission ? worldProfile.widthMeters : 36f;
+            worldLength = scaledMission ? worldProfile.lengthMeters : 288f;
+            scaleX = worldWidth / 36f;
+            scaleZ = worldLength / 288f;
             RenderSettings.fog=true;
             RenderSettings.fogColor=new Color(.42f,.53f,.59f);
             RenderSettings.fogMode=FogMode.ExponentialSquared;
-            RenderSettings.fogDensity=.021f;
+            RenderSettings.fogDensity=scaledMission ? Mathf.Clamp(0.021f * (288f / worldLength), .0025f, .021f) : .021f;
             Floor(level);
-            surfaces.AddRange(RedBayVista.Build(root, Models.Surface));
-            Box(new Vector3(0,-.25f,139),new Vector3(36,.5f,288),0);
-            Box(new Vector3(-18.4f,2,139),new Vector3(.8f,5,290));
-            Box(new Vector3(18.4f,2,139),new Vector3(.8f,5,290));
-            Box(new Vector3(-14,2,26),new Vector3(9,5,62));
-            Box(new Vector3(0,2,-5.5f),new Vector3(37,5,1));
-            Box(new Vector3(0,2,283.5f),new Vector3(37,5,1));
+            if (!scaledMission) surfaces.AddRange(RedBayVista.Build(root, Models.Surface));
+            if (scaledMission)
+            {
+                Box(new Vector3(0,-.25f,worldLength*.5f),new Vector3(worldWidth,.5f,worldLength),0);
+                Box(new Vector3(-worldWidth*.5f-.4f,2,worldLength*.5f),new Vector3(.8f,5,worldLength+2));
+                Box(new Vector3(worldWidth*.5f+.4f,2,worldLength*.5f),new Vector3(.8f,5,worldLength+2));
+                Box(new Vector3(0,2,-.5f),new Vector3(worldWidth+1,5,1));
+                Box(new Vector3(0,2,worldLength+.5f),new Vector3(worldWidth+1,5,1));
+            }
+            else
+            {
+                Box(new Vector3(0,-.25f,139),new Vector3(36,.5f,288),0);
+                Box(new Vector3(-18.4f,2,139),new Vector3(.8f,5,290));
+                Box(new Vector3(18.4f,2,139),new Vector3(.8f,5,290));
+                Box(new Vector3(-14,2,26),new Vector3(9,5,62));
+                Box(new Vector3(0,2,-5.5f),new Vector3(37,5,1));
+                Box(new Vector3(0,2,283.5f),new Vector3(37,5,1));
+            }
             TotalPropCount = 0;
             if (level.props != null)
             {
@@ -67,7 +95,7 @@ namespace DeadEarth.World
                     if ((string.IsNullOrEmpty(level.missionId) || level.missionId == "01-01") &&
                         InsideOutpostClearance(p)) continue;
                     TotalPropCount++;
-                    int sectorIndex = Mathf.FloorToInt(p.z / Span);
+                    int sectorIndex = Mathf.FloorToInt(MapPosition(p.Location).z / Span);
                     Sector(sectorIndex);
                     if (!propsBySector.TryGetValue(sectorIndex, out var sectorProps))
                     {
@@ -79,14 +107,14 @@ namespace DeadEarth.World
                     if (p.r > 0)
                     {
                         float width = p.r * 1.62f;
-                        Box(p.Location + Vector3.up * p.h * .5f, new Vector3(width, p.h, width));
+                        Box(MapPosition(p.Location) + Vector3.up * p.h * .5f, new Vector3(width, p.h, width));
                     }
                 }
             }
             if (string.IsNullOrEmpty(level.missionId) || level.missionId == "01-01")
                 BuildIndustrialOutpost();
             else
-                CampaignMissionWorldBlockout.Build(root, Models.Surface, level.missionId);
+                CampaignMissionWorldBlockout.Build(root, Models.Surface, level.missionId, worldProfile);
 
             if (NavMesh.GetSettingsCount() == 0)
             {
@@ -96,9 +124,14 @@ namespace DeadEarth.World
 
             var settings = NavMesh.GetSettingsByIndex(0);
             navigation = new NavMeshData(settings.agentTypeID);
+            Vector3 navCenter = scaledMission
+                ? new Vector3(0f, 2f, worldLength * .5f)
+                : new Vector3(0f, 2f, 139f);
+            Vector3 navSize = scaledMission
+                ? new Vector3(worldWidth + 4f, Mathf.Max(24f, worldProfile.terrainReliefMeters + 12f), worldLength + 4f)
+                : new Vector3(40f, 12f, 294f);
             navigationBuild = NavMeshBuilder.UpdateNavMeshDataAsync(
-                navigation, settings, sources,
-                new Bounds(new Vector3(0, 2, 139), new Vector3(40, 12, 294)));
+                navigation, settings, sources, new Bounds(navCenter, navSize));
             if (navigationBuild == null)
             {
                 Object.Destroy(navigation);
@@ -141,6 +174,7 @@ namespace DeadEarth.World
             {
                 sectors[n]=item=new GameObject("Island sector "+n).transform;
                 item.SetParent(root,false);
+                if (scaledMission) item.localScale = new Vector3(scaleX, 1f, scaleZ);
             }
             return item;
         }
@@ -176,10 +210,11 @@ namespace DeadEarth.World
             foreach (var prop in props)
             {
                 GameObject instance = Models.Spawn(prop.kind, parent);
-                instance.transform.SetPositionAndRotation(
-                    new Vector3(prop.x, prop.y, prop.z),
-                    Quaternion.Euler(0f, prop.a, 0f));
-                instance.transform.localScale = Vector3.one * prop.s;
+                instance.transform.localPosition = new Vector3(prop.x, prop.y, prop.z);
+                instance.transform.localRotation = Quaternion.Euler(0f, prop.a, 0f);
+                instance.transform.localScale = scaledMission
+                    ? new Vector3(prop.s / scaleX, prop.s, prop.s / scaleZ)
+                    : Vector3.one * prop.s;
                 instances.Add(instance);
             }
 
@@ -420,7 +455,79 @@ namespace DeadEarth.World
                 transform=Matrix4x4.TRS(center,Quaternion.identity,Vector3.one)});
         }
 
+        public Vector3 MapPosition(Vector3 legacyPosition)
+        {
+            return scaledMission ? worldProfile.MapPosition(legacyPosition) : legacyPosition;
+        }
+
         void Floor(LandingData map)
+        {
+            if (scaledMission)
+            {
+                FloorScaled(map);
+                return;
+            }
+            FloorLegacy(map);
+        }
+
+        void FloorScaled(LandingData map)
+        {
+            const float cellSize = 10f;
+            int cols = Mathf.CeilToInt(worldWidth / cellSize) + 1;
+            int rows = Mathf.CeilToInt(worldLength / cellSize) + 1;
+            var points = new Vector3[cols * rows];
+            var colors = new Color[points.Length];
+            var faces = new int[(cols - 1) * (rows - 1) * 6];
+            Color dark = new Color(.09f, .11f, .10f);
+            Color light = new Color(.23f, .25f, .22f);
+            switch (worldProfile.terrainClass)
+            {
+                case "river_gorge": dark = new Color(.08f,.13f,.15f); light = new Color(.25f,.29f,.27f); break;
+                case "mountain_ridge": case "radar_valley": dark = new Color(.10f,.12f,.10f); light = new Color(.30f,.29f,.24f); break;
+                case "forest_road_convoy": case "hyrcanian_forest": dark = new Color(.07f,.10f,.06f); light = new Color(.22f,.25f,.18f); break;
+                case "blacksite_perimeter": case "command_complex": case "coastal_fortress": dark = new Color(.12f,.13f,.13f); light = new Color(.29f,.29f,.27f); break;
+                case "underground_archive": case "isolation_laboratory": case "core_industrial": case "transmission_campus": case "final_core_platform":
+                    dark = new Color(.10f,.11f,.13f); light = new Color(.25f,.26f,.27f); break;
+                case "mountain_relay": dark = new Color(.10f,.12f,.12f); light = new Color(.26f,.28f,.25f); break;
+            }
+            int at = 0;
+            for (int r = 0; r < rows; r++)
+            for (int c = 0; c < cols; c++)
+            {
+                int i = r * cols + c;
+                float z = r * worldLength / (rows - 1);
+                float x = -worldWidth * .5f + c * worldWidth / (cols - 1);
+                float noise = Mathf.PerlinNoise((x + 271f) * .018f, (z + 613f) * .018f);
+                points[i] = new Vector3(x, (noise - .5f) * 1.4f, z);
+                float trailX = 0f;
+                if (map.targets != null && map.targets.Length > 0)
+                {
+                    int segment = 0;
+                    while (segment < map.targets.Length - 2 &&
+                        z > MapPosition(map.targets[segment + 1].Location).z) segment++;
+                    LandingData.Task a = map.targets[segment];
+                    LandingData.Task b = map.targets[Mathf.Min(segment + 1, map.targets.Length - 1)];
+                    float za = MapPosition(a.Location).z;
+                    float zb = MapPosition(b.Location).z;
+                    float t = Mathf.Abs(zb - za) < .001f ? 0f : Mathf.InverseLerp(za, zb, z);
+                    trailX = Mathf.Lerp(MapPosition(a.Location).x, MapPosition(b.Location).x, t);
+                }
+                float pathBlend = 1f - Mathf.Clamp01(Mathf.Abs(x - trailX) / 42f);
+                Color ground = Color.Lerp(dark, light, noise * .72f + .12f);
+                colors[i] = Color.Lerp(ground, Color.Lerp(light, new Color(.36f,.33f,.27f), noise), pathBlend * .38f);
+                if (c == 0 || r == 0) continue;
+                faces[at++] = i - cols - 1; faces[at++] = i - 1; faces[at++] = i;
+                faces[at++] = i; faces[at++] = i - cols; faces[at++] = i - cols - 1;
+            }
+            var mesh = new Mesh { name = "Mission terrain - " + worldProfile.missionId, vertices = points, colors = colors, triangles = faces };
+            mesh.indexFormat = points.Length > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+            mesh.RecalculateNormals(); mesh.RecalculateBounds(); mesh.UploadMeshData(true); surfaces.Add(mesh);
+            var go = new GameObject(mesh.name); go.transform.SetParent(root, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = Models.Surface;
+        }
+
+        void FloorLegacy(LandingData map)
         {
             const int cols=86,rows=333;
             var points=new Vector3[cols*rows]; var colors=new Color[points.Length];
