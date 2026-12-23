@@ -4,7 +4,7 @@ The authored 3D source is stored in the hosted 3D Jutsu project:
 
 https://higgsfield.ai/3d-jutsu/e7cda191-2a7e-4ee8-b806-d6f01577ff99
 
-Export **revision 4** as GLB and place it in this directory with this exact filename:
+Export **revision 7** as GLB and place it in this directory with this exact filename:
 
 RB_CaspianTrawler_MultiAssetPack.glb
 
