@@ -428,8 +428,8 @@ namespace DeadEarth.EditorTools
                 if (x == 0 || z == 0) continue;
                 int a = index - columns - 1, b = index - 1, c = index, d = index - columns;
                 int t = ((z - 1) * (columns - 1) + (x - 1)) * 6;
-                triangles[t] = a; triangles[t + 1] = b; triangles[t + 2] = c;
-                triangles[t + 3] = a; triangles[t + 4] = c; triangles[t + 5] = d;
+                triangles[t] = a; triangles[t + 1] = c; triangles[t + 2] = b;
+                triangles[t + 3] = a; triangles[t + 4] = d; triangles[t + 5] = c;
             }
             var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
             mesh.vertices = vertices; mesh.uv = uv; mesh.triangles = triangles;
@@ -662,6 +662,7 @@ namespace DeadEarth.EditorTools
             { name = Path.GetFileNameWithoutExtension(path), wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear };
             var pixels = new Color[TextureSize * TextureSize];
             var heights = new float[pixels.Length];
+            var variations = new float[pixels.Length];
             for (int y = 0; y < TextureSize; y++)
             for (int x = 0; x < TextureSize; x++)
             {
@@ -670,9 +671,8 @@ namespace DeadEarth.EditorTools
                 float fine = Mathf.PerlinNoise(u * 47f + seed * .17f, v * 47f + seed * .53f);
                 float micro = Mathf.PerlinNoise(u * 151f - seed * .11f, v * 151f + seed * .29f);
                 float streak = Mathf.Sin((v * 175f + broad * 4.2f) * Mathf.PI) * .035f;
-                float height = broad * .5f + fine * .32f + micro * .18f + streak;
                 int i = y * TextureSize + x;
-                heights[i] = height;
+                heights[i] = broad * .5f + fine * .32f + micro * .18f + streak;
                 float variation = .72f + broad * .26f + fine * .12f + (micro - .5f) * .08f;
                 if (pattern == "rust" || pattern == "steel")
                 {
@@ -680,6 +680,12 @@ namespace DeadEarth.EditorTools
                     variation *= 1f - corrosion * .24f;
                 }
                 if (pattern == "wood") variation *= .84f + Mathf.Pow(Mathf.Abs(Mathf.Sin(u * 95f + broad * 6f)), 5f) * .18f;
+                variations[i] = variation;
+            }
+            for (int y = 0; y < TextureSize; y++)
+            for (int x = 0; x < TextureSize; x++)
+            {
+                int i = y * TextureSize + x;
                 if (normal)
                 {
                     int left = y * TextureSize + (x + TextureSize - 1) % TextureSize;
@@ -690,7 +696,7 @@ namespace DeadEarth.EditorTools
                         -(heights[up] - heights[down]) * 12f, 1f).normalized;
                     pixels[i] = new Color(n.x * .5f + .5f, n.y * .5f + .5f, n.z * .5f + .5f, 1f);
                 }
-                else pixels[i] = new Color(tint.r * variation, tint.g * variation, tint.b * variation, 1f);
+                else pixels[i] = new Color(tint.r * variations[i], tint.g * variations[i], tint.b * variations[i], 1f);
             }
             texture.SetPixels(pixels);
             texture.Apply(true, false);
