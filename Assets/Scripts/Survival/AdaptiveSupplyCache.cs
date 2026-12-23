@@ -94,7 +94,6 @@ namespace DeadEarth.Survival
             // One Changed event persists inventory, weapon snapshot and opened-cache ID together.
             if (!actor.Inventory.AddBatch(itemIds.ToArray(), quantities.ToArray()))
                 return;
-            if (!AdventureSaveSystem.Instance) return;
             AdventureSaveSystem.SaveCurrent();
             opened = true;
             MobileInputService.Instance?.HapticPulse();
