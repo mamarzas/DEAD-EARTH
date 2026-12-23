@@ -4,7 +4,7 @@
   "coordinateSystem": "Mission-local normalized X/Z. u=0 west, u=1 east; v=0 south/start, v=1 north/end. Building and vehicle dimensions are real metres and must never be stretched to mission width/length.",
   "runtimeContract": {
     "implementation": "single combined, non-colliding greybox mesh per mission; authored data remains the source of truth",
-    "collisionEnabled": false,
+    "collisionEnabled": true,
     "enterableInteriors": false,
     "drivableVehicles": false,
     "gameplayInteractions": false,
@@ -21,7 +21,8 @@
       "deterministicPlacement": true,
       "randomSeed": "missionId+zoneId"
     },
-    "note": "These are explicit production blockout limits, not claims of final art or functional interiors. Final enterability, collision, NavMesh links, vehicle interaction and art prefab binding remain gated by authored prefab integration and Unity QA."
+    "note": "These are explicit production blockout limits, not claims of final art or functional interiors. Final enterability, collision, NavMesh links, vehicle interaction and art prefab binding remain gated by authored prefab integration and Unity QA.",
+    "collisionScope": "static mesh collision and NavMesh geometry for building wall shells and parked vehicle silhouettes; prop groups remain non-colliding"
   },
   "buildingArchetypes": [
     {
@@ -46,7 +47,7 @@
         "fish_crates",
         "torn_netting"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -69,7 +70,7 @@
         "coastal_range_board",
         "faded_warning_sign"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -94,7 +95,7 @@
         "stretcher_rack",
         "oxygen_bottle"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -119,7 +120,7 @@
         "folded_blanket",
         "cold_teacup"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -143,7 +144,7 @@
         "wet_coat",
         "muddy_boots"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -168,7 +169,7 @@
         "frequency_card",
         "service_log"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -192,7 +193,7 @@
         "water_cup",
         "restraint_anchor"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -217,7 +218,7 @@
         "ice_scraper",
         "weather_log"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -241,7 +242,7 @@
         "flare_box",
         "route_marker"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -265,7 +266,7 @@
         "inspection_lamp",
         "sandbag_stack"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -290,7 +291,7 @@
         "wheel_stack",
         "repair_ticket"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -315,7 +316,7 @@
         "canteen_tray",
         "personal_letter"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -340,7 +341,7 @@
         "fan_filter",
         "maintenance_tag"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -365,7 +366,7 @@
         "camera_monitor",
         "access_reader"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -390,7 +391,7 @@
         "humidity_sensor",
         "fire_suppression"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -415,7 +416,7 @@
         "tamper_seal",
         "chain_of_custody_board"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -440,7 +441,7 @@
         "specimen_cooler",
         "pressure_gauge"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -465,7 +466,7 @@
         "folded_clothes",
         "water_glass"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -491,7 +492,7 @@
         "recording_console",
         "sealed_order_case"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -516,7 +517,7 @@
         "cipher_sheet",
         "line_status_lamp"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -541,7 +542,7 @@
         "calibration_target",
         "cooling_filter"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -565,7 +566,7 @@
         "scratched_height_mark",
         "torn_photo"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -591,7 +592,7 @@
         "signal_flag",
         "salt_worn_inscription"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -616,7 +617,7 @@
         "mooring_ring",
         "flood_alarm"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -641,7 +642,7 @@
         "warning_arc_sign",
         "cable_trench"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -666,7 +667,7 @@
         "shielding_panel",
         "waveguide_section"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -691,7 +692,7 @@
         "pipe_hanger",
         "condensation_tray"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -716,7 +717,7 @@
         "grease_board",
         "parts_bin"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -741,7 +742,7 @@
         "status_column",
         "manual_override_box"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -766,7 +767,7 @@
         "data_case",
         "antenna_feed"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -791,7 +792,7 @@
         "satellite_phone",
         "backup_power_card"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -816,7 +817,7 @@
         "legacy_signature_plate",
         "emergency_handle"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     },
     {
@@ -840,7 +841,7 @@
         "fall_arrest_anchor",
         "warning_beacon"
       ],
-      "collisionPolicy": "design_only_until_prefab_and_navigation_review",
+      "collisionPolicy": "static_wall_mesh_collider_with_open_ground_level_entry",
       "interiorStatus": "layout_authored_not_yet_enterable"
     }
   ],
@@ -865,7 +866,7 @@
       "runtimeModelStatus": "catalogue_only_no_verified_prefab",
       "drivable": false,
       "interactable": false,
-      "collisionPolicy": "not_spawned_as_physics_vehicle"
+      "collisionPolicy": "static_mesh_collision_no_vehicle_physics"
     },
     {
       "id": "rescue_ambulance",
@@ -887,7 +888,7 @@
       "runtimeModelStatus": "catalogue_only_no_verified_prefab",
       "drivable": false,
       "interactable": false,
-      "collisionPolicy": "not_spawned_as_physics_vehicle"
+      "collisionPolicy": "static_mesh_collision_no_vehicle_physics"
     },
     {
       "id": "military_4x4",
@@ -909,7 +910,7 @@
       "runtimeModelStatus": "catalogue_only_no_verified_prefab",
       "drivable": false,
       "interactable": false,
-      "collisionPolicy": "not_spawned_as_physics_vehicle"
+      "collisionPolicy": "static_mesh_collision_no_vehicle_physics"
     },
     {
       "id": "forest_utility_truck",
@@ -931,7 +932,7 @@
       "runtimeModelStatus": "catalogue_only_no_verified_prefab",
       "drivable": false,
       "interactable": false,
-      "collisionPolicy": "not_spawned_as_physics_vehicle"
+      "collisionPolicy": "static_mesh_collision_no_vehicle_physics"
     },
     {
       "id": "convoy_transport_truck",
@@ -953,7 +954,7 @@
       "runtimeModelStatus": "catalogue_only_no_verified_prefab",
       "drivable": false,
       "interactable": false,
-      "collisionPolicy": "not_spawned_as_physics_vehicle"
+      "collisionPolicy": "static_mesh_collision_no_vehicle_physics"
     },
     {
       "id": "prisoner_transport",
@@ -975,7 +976,7 @@
       "runtimeModelStatus": "catalogue_only_no_verified_prefab",
       "drivable": false,
       "interactable": false,
-      "collisionPolicy": "not_spawned_as_physics_vehicle"
+      "collisionPolicy": "static_mesh_collision_no_vehicle_physics"
     },
     {
       "id": "armored_patrol",
@@ -997,7 +998,7 @@
       "runtimeModelStatus": "catalogue_only_no_verified_prefab",
       "drivable": false,
       "interactable": false,
-      "collisionPolicy": "not_spawned_as_physics_vehicle"
+      "collisionPolicy": "static_mesh_collision_no_vehicle_physics"
     },
     {
       "id": "communications_van",
@@ -1019,7 +1020,7 @@
       "runtimeModelStatus": "catalogue_only_no_verified_prefab",
       "drivable": false,
       "interactable": false,
-      "collisionPolicy": "not_spawned_as_physics_vehicle"
+      "collisionPolicy": "static_mesh_collision_no_vehicle_physics"
     },
     {
       "id": "generator_trailer",
@@ -1041,7 +1042,7 @@
       "runtimeModelStatus": "catalogue_only_no_verified_prefab",
       "drivable": false,
       "interactable": false,
-      "collisionPolicy": "not_spawned_as_physics_vehicle"
+      "collisionPolicy": "static_mesh_collision_no_vehicle_physics"
     },
     {
       "id": "mountain_snowcat",
@@ -1063,7 +1064,7 @@
       "runtimeModelStatus": "catalogue_only_no_verified_prefab",
       "drivable": false,
       "interactable": false,
-      "collisionPolicy": "not_spawned_as_physics_vehicle"
+      "collisionPolicy": "static_mesh_collision_no_vehicle_physics"
     },
     {
       "id": "coastal_patrol_boat",
@@ -1085,7 +1086,7 @@
       "runtimeModelStatus": "catalogue_only_no_verified_prefab",
       "drivable": false,
       "interactable": false,
-      "collisionPolicy": "not_spawned_as_physics_vehicle"
+      "collisionPolicy": "static_mesh_collision_no_vehicle_physics"
     },
     {
       "id": "industrial_forklift",
@@ -1107,7 +1108,7 @@
       "runtimeModelStatus": "catalogue_only_no_verified_prefab",
       "drivable": false,
       "interactable": false,
-      "collisionPolicy": "not_spawned_as_physics_vehicle"
+      "collisionPolicy": "static_mesh_collision_no_vehicle_physics"
     }
   ],
   "propArchetypes": [
