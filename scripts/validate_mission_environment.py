@@ -22,6 +22,7 @@ BLOCKOUT_PATH = Path("Assets/Scripts/World/CampaignMissionEnvironmentBlockout.cs
 LOOT_LIBRARY_PATH = Path("Assets/Scripts/World/CampaignLootPlacementLibrary.cs")
 FACTORY_PATH = Path("Assets/Scripts/Interaction/RuntimeLootFactory.cs")
 PICKUP_PATH = Path("Assets/Scripts/Interaction/WorldLootPickup.cs")
+MESH_LIFETIME_PATH = Path("Assets/Scripts/World/MissionEnvironmentMeshLifetime.cs")
 
 
 def load_json(root: Path, path: Path) -> Any:
@@ -55,6 +56,7 @@ def validate_documents(
     loot_library_code = (root / LOOT_LIBRARY_PATH).read_text(encoding="utf-8")
     factory_code = (root / FACTORY_PATH).read_text(encoding="utf-8")
     pickup_code = (root / PICKUP_PATH).read_text(encoding="utf-8")
+    mesh_lifetime_code = (root / MESH_LIFETIME_PATH).read_text(encoding="utf-8")
 
     mission_ids = re.findall(r'new CampaignMission\("([0-9]{2}-[0-9]{2})"', campaign)
     if len(mission_ids) != 15 or len(set(mission_ids)) != 15:
@@ -225,9 +227,11 @@ def validate_documents(
     if "CampaignLootPlacementLibrary.SpawnForMission" not in landing:
         errors.append("LandingIsland does not spawn mission-specific contextual loot.")
     for token in ("CombineMeshes", "IndexFormat.UInt32", "ShadowCastingMode.Off", "StableHash",
-                  "MeshCollider", "NavMeshBuildSourceShape.Mesh", "AddBoxBoth"):
+                  "MeshCollider", "NavMeshBuildSourceShape.Mesh", "AddBoxBoth", "area = 1"):
         if token not in blockout_code:
             errors.append(f"Environment blockout is missing required bounded/deterministic behavior: {token}.")
+    if "MissionEnvironmentMeshLifetime" not in blockout_code or "Destroy(ownedCollisionMesh)" not in mesh_lifetime_code:
+        errors.append("Generated visual/collision meshes must be released with their mission scene.")
     if "RuntimeLootFactory.CreateCatalogPickup" not in loot_library_code:
         errors.append("Loot library is not connected to the existing runtime pickup factory.")
     if "PickupAnimationFamily" not in pickup_code or "TryCollectWorldLoot" not in pickup_code:
