@@ -60,7 +60,7 @@ class RedBayCaspianVesselPackTests(unittest.TestCase):
     def test_envelope_colliders_are_limited_to_standalone_props(self):
         self.assertIn("if (prop && clone.GetComponentsInChildren<Collider>(true).Length==0)", self.builder)
         self.assertIn("AddEnvelope(stage)", self.builder)
-        self.assertIn("structural modules intentionally remain visual-only", self.builder)
+        self.assertIn("structural modules are visual-only", self.builder)
 
     def test_existing_prefabs_are_preserved(self):
         self.assertIn("AssetDatabase.LoadAssetAtPath<GameObject>(path) != null", self.builder)
@@ -74,7 +74,7 @@ class RedBayCaspianVesselPackTests(unittest.TestCase):
         self.assertIn("No mission scenes, gameplay", self.builder)
 
     def test_lod_is_not_fabricated_and_report_marks_pending(self):
-        self.assertIn('"lods_generated": false', self.builder)
+        self.assertIn(r'\"lods_generated\": false', self.builder)
         self.assertFalse(self.manifest["unity_integration"]["lod_generated"])
         self.assertFalse(self.manifest["unity_integration"]["runtime_ready"])
 
