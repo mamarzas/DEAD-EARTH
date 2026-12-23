@@ -637,21 +637,64 @@ namespace DeadEarth.EditorTools
             }
             string basePath = TextureRoot + "/" + name + "_Base.png";
             string normalPath = TextureRoot + "/" + name + "_Normal.png";
+            string maskPath = TextureRoot + "/" + name + "_Mask.png";
             Texture2D baseMap = LoadOrCreateTexture(basePath, tint, seed, pattern, false);
             Texture2D normalMap = LoadOrCreateTexture(normalPath, tint, seed, pattern, true);
+            Texture2D maskMap = LoadOrCreateMaskTexture(maskPath, metallic, smoothness, seed, pattern);
             material.color = Color.white;
             if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", Color.white);
             if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", baseMap);
             if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", baseMap);
             if (material.HasProperty("_BumpMap")) material.SetTexture("_BumpMap", normalMap);
             if (material.HasProperty("_BumpScale")) material.SetFloat("_BumpScale", pattern == "glass" ? .12f : .65f);
-            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
+            if (material.HasProperty("_MetallicGlossMap")) material.SetTexture("_MetallicGlossMap", maskMap);
+            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 1f);
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
             if (material.HasProperty("_OcclusionStrength")) material.SetFloat("_OcclusionStrength", .65f);
             material.enableInstancing = true;
             if (normalMap) material.EnableKeyword("_NORMALMAP");
+            if (maskMap) material.EnableKeyword("_METALLICGLOSSMAP");
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+        static Texture2D LoadOrCreateMaskTexture(string path, float metallic, float smoothness, int seed, string pattern)
+        {
+            Texture2D loaded = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (loaded) return loaded;
+            var texture = new Texture2D(TextureSize, TextureSize, TextureFormat.RGBA32, true, true)
+            { name = Path.GetFileNameWithoutExtension(path), wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear };
+            var pixels = new Color[TextureSize * TextureSize];
+            for (int y = 0; y < TextureSize; y++)
+            for (int x = 0; x < TextureSize; x++)
+            {
+                float u = x / (float)TextureSize, v = y / (float)TextureSize;
+                float noise = Mathf.PerlinNoise(u * 18f + seed * .23f, v * 18f - seed * .41f);
+                float fine = Mathf.PerlinNoise(u * 93f - seed * .13f, v * 93f + seed * .37f);
+                float corrosion = pattern == "rust" || pattern == "steel"
+                    ? Mathf.SmoothStep(.42f, .8f, noise * .7f + fine * .3f) : 0f;
+                float metal = Mathf.Clamp01(metallic * (1f - corrosion * .72f));
+                float gloss = Mathf.Clamp01(smoothness * (.72f + noise * .2f + fine * .08f));
+                pixels[y * TextureSize + x] = new Color(metal, 0f, 0f, gloss);
+            }
+            texture.SetPixels(pixels);
+            texture.Apply(true, false);
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer != null)
+            {
+                importer.wrapMode = TextureWrapMode.Repeat;
+                importer.filterMode = FilterMode.Trilinear;
+                importer.mipmapEnabled = true;
+                importer.textureCompression = TextureImporterCompression.Compressed;
+                importer.maxTextureSize = TextureSize;
+                importer.textureType = TextureImporterType.Default;
+                importer.sRGBTexture = false;
+                importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         static Texture2D LoadOrCreateTexture(string path, Color tint, int seed, string pattern, bool normal)
