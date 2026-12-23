@@ -8,8 +8,8 @@ namespace DeadEarth.Art
     [DisallowMultipleComponent]
     public sealed class RedBayHeroVesselMetadata : MonoBehaviour
     {
-        public string assetId = "RED_BAY_CASPIAN_FISHING_VESSEL_R06";
-        public string artRevision = "R06";
+        public string assetId = "RED_BAY_CASPIAN_FISHING_VESSEL_R08";
+        public string artRevision = "R08";
         [Min(0.1f)] public float lengthMeters = 7.47f;
         [Min(0.1f)] public float beamMeters = 2.38f;
         [Min(0.1f)] public float maxHeightMeters = 4.9f;
