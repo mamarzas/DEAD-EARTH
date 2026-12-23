@@ -92,6 +92,7 @@ namespace DeadEarth.EditorTools
             AddTerrainTrees(data, terrain);
             AddWaterAndRoutes(root.transform, data);
             AddLandmarks(root.transform, data);
+            RedBayArchitectureOverhaulBuilder.Build(root.transform, terrain);
             AddStormWeather(root.transform);
             ShoreLandingArtPassBuilder.Build(root.transform);
 
