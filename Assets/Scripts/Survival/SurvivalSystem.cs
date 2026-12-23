@@ -70,7 +70,8 @@ namespace DeadEarth.Survival
         {
             if (!initialized || Time.timeScale <= 0f || !health || !health.IsAlive) return;
             float dt = Time.deltaTime;
-            bool moving = actor && actor.Embodiment && actor.Embodiment.Physiology.CarriedLoad > 0.15f;
+            CharacterController controller = actor ? actor.GetComponent<CharacterController>() : null;
+            bool moving = controller && controller.velocity.magnitude > 0.25f;
             float activity = moving ? 1.22f : 1f;
             hydration = Mathf.Max(0f, hydration - hydrationDrain * activity * dt / 60f);
             nutrition = Mathf.Max(0f, nutrition - nutritionDrain * dt / 60f);
