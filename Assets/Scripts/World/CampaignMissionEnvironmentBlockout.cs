@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.AI;
 using DeadEarth.Story;
 using Object = UnityEngine.Object;
 
@@ -148,16 +149,20 @@ namespace DeadEarth.World
     public sealed class MissionEnvironmentMeshLifetime : MonoBehaviour
     {
         private Mesh ownedMesh;
+        private Mesh ownedCollisionMesh;
 
-        public void Bind(Mesh mesh)
+        public void Bind(Mesh mesh, Mesh collisionMesh)
         {
             ownedMesh = mesh;
+            ownedCollisionMesh = collisionMesh;
         }
 
         private void OnDestroy()
         {
             if (ownedMesh) Object.Destroy(ownedMesh);
+            if (ownedCollisionMesh) Object.Destroy(ownedCollisionMesh);
             ownedMesh = null;
+            ownedCollisionMesh = null;
         }
     }
 
@@ -216,7 +221,7 @@ namespace DeadEarth.World
         }
 
         public static void Build(Transform parent, Material material, string missionId,
-            CampaignMissionWorldProfile profile)
+            CampaignMissionWorldProfile profile, List<NavMeshBuildSource> navMeshSources)
         {
             if (!parent || string.IsNullOrWhiteSpace(missionId)) return;
             MissionEnvironmentMission mission = Find(missionId);
@@ -239,6 +244,7 @@ namespace DeadEarth.World
             int maxProps = catalog.runtimeContract != null && catalog.runtimeContract.objectBudget != null
                 ? Mathf.Max(0, catalog.runtimeContract.objectBudget.maxPropInstancesPerMission) : 220;
             var combine = new List<CombineInstance>(512);
+            var collisionCombine = new List<CombineInstance>(256);
             int buildingCount = 0, vehicleCount = 0, propCount = 0;
 
             for (int zoneIndex = 0; zoneIndex < mission.zones.Length; zoneIndex++)
@@ -258,7 +264,7 @@ namespace DeadEarth.World
                         if (placement == null || !buildings.TryGetValue(placement.archetypeId, out var archetype))
                             continue;
                         if (buildingCount >= maxBuildings) break;
-                        AddBuilding(combine, archetype, placement, worldWidth, worldLength);
+                        AddBuilding(combine, collisionCombine, archetype, placement, worldWidth, worldLength);
                         buildingCount++;
                     }
                 }
@@ -271,7 +277,7 @@ namespace DeadEarth.World
                         if (placement == null || !vehicles.TryGetValue(placement.archetypeId, out var archetype))
                             continue;
                         if (vehicleCount >= maxVehicles) break;
-                        AddVehicle(combine, archetype, placement, worldWidth, worldLength);
+                        AddVehicle(combine, collisionCombine, archetype, placement, worldWidth, worldLength);
                         vehicleCount++;
                     }
                 }
@@ -301,13 +307,23 @@ namespace DeadEarth.World
             Mesh mesh = new Mesh { name = "MissionEnvironment_" + missionId, indexFormat = IndexFormat.UInt32 };
             mesh.CombineMeshes(combine.ToArray(), true, true, false);
             mesh.RecalculateBounds();
+            Mesh collisionMesh = null;
+            if (collisionCombine.Count > 0)
+            {
+                collisionMesh = new Mesh { name = "MissionEnvironmentCollision_" + missionId, indexFormat = IndexFormat.UInt32 };
+                collisionMesh.CombineMeshes(collisionCombine.ToArray(), true, true, false);
+                collisionMesh.RecalculateBounds();
+            }
             int maxVertices = catalog.runtimeContract != null && catalog.runtimeContract.objectBudget != null
                 ? Mathf.Max(1024, catalog.runtimeContract.objectBudget.maxCombinedMeshVertices) : 60000;
-            if (mesh.vertexCount > maxVertices)
+            if (mesh.vertexCount > maxVertices || (collisionMesh && collisionMesh.vertexCount > maxVertices))
             {
+                int collisionVertices = collisionMesh ? collisionMesh.vertexCount : 0;
                 Debug.LogWarning("Mission environment blockout exceeded its authored vertex budget: " +
-                    missionId + " (" + mesh.vertexCount + "/" + maxVertices + ").");
+                    missionId + " (visual " + mesh.vertexCount + ", collision " + collisionVertices +
+                    ", limit " + maxVertices + ").");
                 Object.Destroy(mesh);
+                if (collisionMesh) Object.Destroy(collisionMesh);
                 return;
             }
 
@@ -318,7 +334,21 @@ namespace DeadEarth.World
             combined.transform.SetParent(root, false);
             MeshFilter filter = combined.AddComponent<MeshFilter>();
             filter.sharedMesh = mesh;
-            combined.AddComponent<MissionEnvironmentMeshLifetime>().Bind(mesh);
+            combined.AddComponent<MissionEnvironmentMeshLifetime>().Bind(mesh, collisionMesh);
+            if (collisionMesh)
+            {
+                MeshCollider meshCollider = combined.AddComponent<MeshCollider>();
+                meshCollider.sharedMesh = collisionMesh;
+                meshCollider.convex = false;
+                if (navMeshSources != null)
+                    navMeshSources.Add(new NavMeshBuildSource
+                    {
+                        shape = NavMeshBuildSourceShape.Mesh,
+                        sourceObject = collisionMesh,
+                        transform = combined.transform.localToWorldMatrix,
+                        area = 0
+                    });
+            }
             MeshRenderer renderer = combined.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
@@ -327,10 +357,10 @@ namespace DeadEarth.World
             renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
             Debug.Log("Mission environment blockout built for " + missionId + ": " +
                 buildingCount + " building shells, " + vehicleCount + " vehicle silhouettes, " +
-                propCount + " set-dressing silhouettes in one combined renderer. Interiors, collisions and interaction remain authored-only.");
+                propCount + " set-dressing silhouettes; structural walls and parked vehicles share one static mesh collider and NavMesh source. Multi-floor access and interactions remain authored-only.");
         }
 
-        private static void AddBuilding(List<CombineInstance> combine,
+        private static void AddBuilding(List<CombineInstance> combine, List<CombineInstance> collisionCombine,
             MissionEnvironmentBuildingArchetype archetype, MissionEnvironmentBuildingPlacement placement,
             float worldWidth, float worldLength)
         {
@@ -344,20 +374,20 @@ namespace DeadEarth.World
             float z = Mathf.Clamp01(placement.v) * worldLength;
             float yaw = placement.yaw;
             AddBox(combine, new Vector3(x, 0.08f, z), new Vector3(width, 0.16f, depth), yaw);
-            AddBox(combine, Offset(x, height * 0.5f, z, 0f, 0f, -depth * 0.5f + 0.09f, yaw),
+            AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.5f, z, 0f, 0f, -depth * 0.5f + 0.09f, yaw),
                 new Vector3(width, height, 0.18f), yaw);
-            AddBox(combine, Offset(x, height * 0.5f, z, 0f, 0f, depth * 0.5f - 0.09f, yaw),
+            AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.5f, z, 0f, 0f, depth * 0.5f - 0.09f, yaw),
                 new Vector3(width, height, 0.18f), yaw);
-            AddBox(combine, Offset(x, height * 0.5f, z, -width * 0.5f + 0.09f, 0f, 0f, yaw),
+            AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.5f, z, -width * 0.5f + 0.09f, 0f, 0f, yaw),
                 new Vector3(0.18f, height, depth), yaw);
-            AddBox(combine, Offset(x, height * 0.5f, z, width * 0.5f - 0.09f, 0f, 0f, yaw),
+            AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.5f, z, width * 0.5f - 0.09f, 0f, 0f, yaw),
                 new Vector3(0.18f, height, depth), yaw);
 
-            // The front facade is split around a door opening so the building reads as a place,
-            // not a solid cube. These are visual blockout meshes only, not walkable interiors.
-            AddBox(combine, Offset(x, 1.15f, z, -width * 0.29f, 0f, -depth * 0.5f, yaw),
+            // The front facade is split around a door opening; static wall collision and NavMesh
+            // geometry preserve a traversable ground-level entry into the shell.
+            AddBoxBoth(combine, collisionCombine, Offset(x, 1.15f, z, -width * 0.29f, 0f, -depth * 0.5f, yaw),
                 new Vector3(width * 0.42f, 2.3f, 0.18f), yaw);
-            AddBox(combine, Offset(x, 1.15f, z, width * 0.29f, 0f, -depth * 0.5f, yaw),
+            AddBoxBoth(combine, collisionCombine, Offset(x, 1.15f, z, width * 0.29f, 0f, -depth * 0.5f, yaw),
                 new Vector3(width * 0.42f, 2.3f, 0.18f), yaw);
             int floors = Mathf.Clamp(archetype.floors, 1, 5);
             for (int floor = 1; floor < floors; floor++)
@@ -386,12 +416,12 @@ namespace DeadEarth.World
             for (int i = 0; i < interiorDividers; i++)
             {
                 float offset = (i - (interiorDividers - 1) * 0.5f) * depth * 0.18f;
-                AddBox(combine, Offset(x, Mathf.Min(2.1f, height * 0.48f), z, 0f, 0f, offset, yaw),
+                AddBoxBoth(combine, collisionCombine, Offset(x, Mathf.Min(2.1f, height * 0.48f), z, 0f, 0f, offset, yaw),
                     new Vector3(width * 0.68f, 0.12f, 0.12f), yaw);
             }
         }
 
-        private static void AddVehicle(List<CombineInstance> combine,
+        private static void AddVehicle(List<CombineInstance> combine, List<CombineInstance> collisionCombine,
             MissionEnvironmentVehicleArchetype archetype, MissionEnvironmentVehiclePlacement placement,
             float worldWidth, float worldLength)
         {
@@ -406,60 +436,60 @@ namespace DeadEarth.World
             string silhouette = archetype.silhouette ?? "truck";
             if (string.Equals(silhouette, "boat", StringComparison.Ordinal))
             {
-                AddBox(combine, new Vector3(x, height * 0.28f, z),
+                AddBoxBoth(combine, collisionCombine, new Vector3(x, height * 0.28f, z),
                     new Vector3(width * 0.82f, height * 0.38f, length * 0.94f), yaw);
-                AddBox(combine, Offset(x, height * 0.56f, z, 0f, 0f, length * 0.12f, yaw),
+                AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.56f, z, 0f, 0f, length * 0.12f, yaw),
                     new Vector3(width * 0.50f, height * 0.36f, length * 0.36f), yaw);
-                AddBox(combine, Offset(x, height * 0.42f, z, 0f, 0f, -length * 0.34f, yaw),
+                AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.42f, z, 0f, 0f, -length * 0.34f, yaw),
                     new Vector3(width * 0.28f, height * 0.22f, length * 0.18f), yaw);
-                AddBox(combine, Offset(x, height * 0.55f, z, 0f, 0f, length * 0.42f, yaw),
+                AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.55f, z, 0f, 0f, length * 0.42f, yaw),
                     new Vector3(width * 0.10f, height * 0.55f, 0.10f), yaw);
             }
             else if (string.Equals(silhouette, "trailer", StringComparison.Ordinal))
             {
-                AddBox(combine, new Vector3(x, height * 0.42f, z),
+                AddBoxBoth(combine, collisionCombine, new Vector3(x, height * 0.42f, z),
                     new Vector3(width * 0.94f, height * 0.24f, length * 0.88f), yaw);
-                AddBox(combine, Offset(x, height * 0.72f, z, 0f, 0f, -length * 0.08f, yaw),
+                AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.72f, z, 0f, 0f, -length * 0.08f, yaw),
                     new Vector3(width * 0.78f, height * 0.52f, length * 0.64f), yaw);
-                AddBox(combine, Offset(x, height * 0.18f, z, 0f, 0f, length * 0.55f, yaw),
+                AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.18f, z, 0f, 0f, length * 0.55f, yaw),
                     new Vector3(0.12f, 0.12f, length * 0.28f), yaw);
                 for (int side = -1; side <= 1; side += 2)
-                    AddBox(combine, Offset(x, height * 0.18f, z, side * width * 0.48f, 0f, 0f, yaw),
+                    AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.18f, z, side * width * 0.48f, 0f, 0f, yaw),
                         new Vector3(0.22f, height * 0.30f, length * 0.18f), yaw);
             }
             else if (string.Equals(silhouette, "forklift", StringComparison.Ordinal))
             {
-                AddBox(combine, new Vector3(x, height * 0.30f, z),
+                AddBoxBoth(combine, collisionCombine, new Vector3(x, height * 0.30f, z),
                     new Vector3(width * 0.88f, height * 0.44f, length * 0.74f), yaw);
-                AddBox(combine, Offset(x, height * 0.67f, z, 0f, 0f, -length * 0.10f, yaw),
+                AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.67f, z, 0f, 0f, -length * 0.10f, yaw),
                     new Vector3(width * 0.72f, height * 0.44f, length * 0.42f), yaw);
-                AddBox(combine, Offset(x, height * 0.63f, z, 0f, 0f, -length * 0.44f, yaw),
+                AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.63f, z, 0f, 0f, -length * 0.44f, yaw),
                     new Vector3(width * 0.10f, height * 0.88f, 0.12f), yaw);
                 for (int side = -1; side <= 1; side += 2)
-                    AddBox(combine, Offset(x, 0.08f, z, side * width * 0.12f, 0f, -length * 0.62f, yaw),
+                    AddBoxBoth(combine, collisionCombine, Offset(x, 0.08f, z, side * width * 0.12f, 0f, -length * 0.62f, yaw),
                         new Vector3(width * 0.12f, 0.10f, length * 0.48f), yaw);
             }
             else if (string.Equals(silhouette, "crawler", StringComparison.Ordinal))
             {
-                AddBox(combine, new Vector3(x, height * 0.34f, z),
+                AddBoxBoth(combine, collisionCombine, new Vector3(x, height * 0.34f, z),
                     new Vector3(width * 0.68f, height * 0.46f, length * 0.86f), yaw);
-                AddBox(combine, Offset(x, height * 0.68f, z, 0f, 0f, length * 0.08f, yaw),
+                AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.68f, z, 0f, 0f, length * 0.08f, yaw),
                     new Vector3(width * 0.62f, height * 0.42f, length * 0.42f), yaw);
                 for (int side = -1; side <= 1; side += 2)
-                    AddBox(combine, Offset(x, height * 0.22f, z, side * width * 0.40f, 0f, 0f, yaw),
+                    AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.22f, z, side * width * 0.40f, 0f, 0f, yaw),
                         new Vector3(width * 0.18f, height * 0.42f, length * 0.90f), yaw);
             }
             else
             {
-                AddBox(combine, new Vector3(x, height * 0.32f, z),
+                AddBoxBoth(combine, collisionCombine, new Vector3(x, height * 0.32f, z),
                     new Vector3(width * 0.82f, height * 0.46f, length * 0.88f), yaw);
-                AddBox(combine, Offset(x, height * 0.72f, z, 0f, 0f, length * 0.08f, yaw),
+                AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.72f, z, 0f, 0f, length * 0.08f, yaw),
                     new Vector3(width * 0.76f, height * 0.42f, length * 0.48f), yaw);
-                AddBox(combine, Offset(x, height * 0.56f, z, 0f, 0f, -length * 0.31f, yaw),
+                AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.56f, z, 0f, 0f, -length * 0.31f, yaw),
                     new Vector3(width * 0.8f, height * 0.28f, length * 0.22f), yaw);
                 for (int side = -1; side <= 1; side += 2)
                 for (int axle = -1; axle <= 1; axle += 2)
-                    AddBox(combine, Offset(x, height * 0.22f, z, side * width * 0.48f, 0f,
+                    AddBoxBoth(combine, collisionCombine, Offset(x, height * 0.22f, z, side * width * 0.48f, 0f,
                         axle * length * 0.29f, yaw),
                         new Vector3(0.24f, height * 0.36f, length * 0.16f), yaw);
             }
@@ -482,6 +512,13 @@ namespace DeadEarth.World
                 mesh = cube,
                 transform = Matrix4x4.TRS(position, Quaternion.Euler(0f, yaw, 0f), scale)
             });
+        }
+
+        private static void AddBoxBoth(List<CombineInstance> render, List<CombineInstance> collision,
+            Vector3 position, Vector3 scale, float yaw)
+        {
+            AddBox(render, position, scale, yaw);
+            AddBox(collision, position, scale, yaw);
         }
 
         private static Mesh UnitCube
