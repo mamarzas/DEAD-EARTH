@@ -839,7 +839,7 @@ namespace DeadEarth.EditorTools
                 PrefabUtility.SaveAsPrefabAsset(root,DressingPrefabPath);
             }
             finally{UnityEngine.Object.DestroyImmediate(root);}
-            Debug.Log("Created exactly "+placed+" visual-only environmental placements across "+bySector.Count+" terrain sectors. Meshes are combined by family and sector; no colliders, NavMesh sources, objective triggers or live particle emitters are added.");
+            Debug.Log("Created exactly "+placed+" visual-only environmental placements across "+bySector.Count+" terrain sectors. Meshes are combined by family and sector; no gameplay collision, pathfinding data, objective triggers or live particle emitters are added.");
         }
 
         private static bool IsClearDetailPoint(float x,float z)
