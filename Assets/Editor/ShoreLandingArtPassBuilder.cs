@@ -275,10 +275,12 @@ namespace DeadEarth.EditorTools
         static void CombineStaticMeshes(Transform root)
         {
             var groups = new Dictionary<Material, List<CombineInstance>>();
+            var sourceObjects = new HashSet<GameObject>();
             var filters = root.GetComponentsInChildren<MeshFilter>(true);
             foreach (var filter in filters)
             {
                 if (!filter || !filter.sharedMesh) continue;
+                sourceObjects.Add(filter.gameObject);
                 var renderer = filter.GetComponent<MeshRenderer>();
                 if (!renderer || renderer.sharedMaterials.Length != 1 || !renderer.sharedMaterial) continue;
                 if (!groups.TryGetValue(renderer.sharedMaterial, out var list))
@@ -297,6 +299,9 @@ namespace DeadEarth.EditorTools
             {
                 var combined = new Mesh { name = "ShoreLanding | " + pair.Key.name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
                 combined.CombineMeshes(pair.Value.ToArray(), true, true, false);
+                string meshPath = AssetRoot + "/ShoreLanding_Combined_" + pair.Key.name.Replace(" ", "_") + ".asset";
+                AssetDatabase.DeleteAsset(meshPath);
+                AssetDatabase.CreateAsset(combined, meshPath);
                 var go = new GameObject("Combined | " + pair.Key.name);
                 go.transform.SetParent(root, false);
                 go.AddComponent<MeshFilter>().sharedMesh = combined;
@@ -306,9 +311,9 @@ namespace DeadEarth.EditorTools
                 renderer.receiveShadows = true;
             }
 
-            // Original child renderers are removed after the per-material static batches are built.
-            for (int i = root.childCount - 1; i >= 0; i--)
-                UnityEngine.Object.DestroyImmediate(root.GetChild(i).gameObject);
+            // Remove only source renderers; keep the newly-created combined batches.
+            foreach (var source in sourceObjects)
+                if (source) UnityEngine.Object.DestroyImmediate(source);
         }
 
         static Material CreateMaterial(string name, Color color, float smoothness, float metallic)
