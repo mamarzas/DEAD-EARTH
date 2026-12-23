@@ -116,7 +116,7 @@ class RedBayCaspianTrawlerAssetPackTests(unittest.TestCase):
     def test_documentation_states_quality_and_validation_boundary(self):
         for phrase in [
             "photogrammetry", "Unity Editor bake", "هیچ Scene مأموریت",
-            "16 Prefab هدف", "4.25 MB"
+            "16 Prefab هدف", "4.31 MB"
         ]:
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.doc)
