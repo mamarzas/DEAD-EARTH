@@ -22,6 +22,7 @@ class ShoreLandingArtPassTests(unittest.TestCase):
         self.assertIn('worldRoot.Find(RootName)', self.art)
         self.assertIn("const int Seed = 17012026;", self.art)
         self.assertIn("new System.Random(Seed)", self.art)
+        self.assertIn("PrefabUtility.SaveAsPrefabAsset(world, worldPrefabPath);", self.art)
 
     def test_story_props_support_shore_landing_narrative(self):
         for name in (
