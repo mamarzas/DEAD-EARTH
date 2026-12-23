@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import re
 import unittest
 from pathlib import Path
 
@@ -35,11 +34,14 @@ class RedBayHeroVesselImportTests(unittest.TestCase):
         self.assertIn('FindDirectChild(node, "LOD2")', self.importer)
         self.assertIn('child.name.StartsWith(childName + ".", StringComparison.Ordinal)', self.importer)
         self.assertIn("group.SetLODs(levels.ToArray())", self.importer)
+        self.assertIn("Lod0Height = 0.60f", self.importer)
+        self.assertIn("Lod1Height = 0.24f", self.importer)
+        self.assertIn("Lod2Height = 0.08f", self.importer)
 
     def test_importer_uses_bounded_colliders_not_mesh_colliders(self):
         self.assertIn("BuildCollisionProxies", self.importer)
         self.assertIn("AddBoxCollider", self.importer)
-        self.assertIn("new BoxCollider", self.importer) if "new BoxCollider" in self.importer else self.assertIn("AddComponent<BoxCollider>", self.importer)
+        self.assertIn("AddComponent<BoxCollider>", self.importer)
         self.assertNotIn("AddComponent<MeshCollider>", self.importer)
 
     def test_importer_is_non_destructive_and_does_not_open_mission_scenes(self):
@@ -53,10 +55,11 @@ class RedBayHeroVesselImportTests(unittest.TestCase):
     def test_metadata_is_in_runtime_assembly_not_editor_only(self):
         self.assertIn("namespace DeadEarth.Art", self.metadata)
         self.assertNotIn("#if UNITY_EDITOR", self.metadata)
-        self.assertIn("RED_BAY_CASPIAN_FISHING_VESSEL_R06", self.metadata)
+        self.assertIn("RED_BAY_CASPIAN_FISHING_VESSEL_R08", self.metadata)
 
     def test_manifest_has_nineteen_lod_groups_and_truthful_validation_state(self):
-        self.assertEqual(19, self.manifest["lod"]["assembly_groups"])\n        self.assertEqual([0.60, 0.24, 0.08], self.manifest["lod"]["screen_relative_transition_heights"])
+        self.assertEqual(19, self.manifest["lod"]["assembly_groups"])
+        self.assertEqual([0.60, 0.24, 0.08], self.manifest["lod"]["screen_relative_transition_heights"])
         self.assertEqual(215014, self.manifest["geometry"]["triangles"]["LOD0"])
         self.assertEqual(63141, self.manifest["geometry"]["triangles"]["LOD1"])
         self.assertEqual(21214, self.manifest["geometry"]["triangles"]["LOD2"])
