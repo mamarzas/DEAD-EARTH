@@ -21,8 +21,8 @@ namespace DeadEarth.Survival
         [Header("Simulation rates per real-time minute")]
         [SerializeField, Min(0f)] float hydrationDrain = 1.15f;
         [SerializeField, Min(0f)] float nutritionDrain = 0.62f;
-        [SerializeField, Min(0f)] float fatigueGain = 0.22f;
-        [SerializeField, Min(0f)] float fatigueRecovery = 1.1f;
+        [SerializeField, Min(0f)] float fatigueGain = 1.65f;
+        [SerializeField, Min(0f)] float fatigueRecovery = 3.5f;
 
         FieldActor actor;
         InventoryService inventory;
