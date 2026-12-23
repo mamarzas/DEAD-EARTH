@@ -23,7 +23,11 @@ namespace DeadEarth.Survival
             Build();
             if (actor.Inventory) actor.Inventory.Changed += Refresh;
             SurvivalSystem survival = actor.GetComponent<SurvivalSystem>();
-            if (survival) survival.Changed += Refresh;
+            if (survival)
+            {
+                survival.Changed += Refresh;
+                survival.FieldEvent += OnFieldEvent;
+            }
             Refresh();
             SetVisible(false);
         }
@@ -106,6 +110,8 @@ namespace DeadEarth.Survival
             return go.GetComponent<Button>();
         }
 
+        void OnFieldEvent(string kind, string message) => ShowNotice(message);
+
         public void ShowNotice(string message)
         {
             if (!status) return;
@@ -155,7 +161,11 @@ namespace DeadEarth.Survival
         {
             if (actor && actor.Inventory) actor.Inventory.Changed -= Refresh;
             SurvivalSystem s = actor ? actor.GetComponent<SurvivalSystem>() : null;
-            if (s) s.Changed -= Refresh;
+            if (s)
+            {
+                s.Changed -= Refresh;
+                s.FieldEvent -= OnFieldEvent;
+            }
         }
     }
 }
