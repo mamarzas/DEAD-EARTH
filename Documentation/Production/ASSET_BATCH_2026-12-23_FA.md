@@ -159,7 +159,7 @@ Builder عمداً prefab موجود را overwrite نمی‌کند. برای ب
 
 - بسته باینری همراه: OGG با sample rate برابر 48 kHz؛ music استریو و SFX مونو.
 - Unity builder در نبود OGG، WAV PCM16 را به‌عنوان fallback تولید می‌کند.
-- attack حداقل 4 ms و release حداقل 90 ms؛ هیچ SFX با sample ناگهانی از صفر به full-scale شروع نمی‌شود.
+- attack هر cue بین 6 تا 20 ms و release بین 140 تا 300 ms تنظیم شده؛ هیچ SFX با sample ناگهانی از صفر به full-scale شروع نمی‌شود.
 - SFXها loop نیستند و باید با \`PlayManifest2D\` پخش شوند.
 - سطح صدا و EQ نهایی باید در mix واقعی تنظیم شود؛ اعداد فعلی طراحی اولیه‌اند، نه loudness master تأییدشده.
 
