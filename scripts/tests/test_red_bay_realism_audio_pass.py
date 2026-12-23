@@ -14,7 +14,7 @@ class RedBayRealismPassTests(unittest.TestCase):
         self.assertIn("RedBayArchitectureOverhaulBuilder.Build(root.transform, terrain, !ShoreLandingArtPassBuilder.HasGeneratedGlbSource)", source)
         self.assertLess(source.index("AddLandmarks(root.transform, data)"),
                         source.index("RedBayArchitectureOverhaulBuilder.Build(root.transform, terrain, !ShoreLandingArtPassBuilder.HasGeneratedGlbSource)"))
-        self.assertLess(source.index("RedBayArchitectureOverhaulBuilder.Build(root.transform, terrain)"),
+        self.assertLess(source.index("RedBayArchitectureOverhaulBuilder.Build(root.transform, terrain, !ShoreLandingArtPassBuilder.HasGeneratedGlbSource)"),
                         source.index("AddStormWeather(root.transform)"))
 
     def test_architecture_pass_rebuilds_all_major_landmarks(self):
