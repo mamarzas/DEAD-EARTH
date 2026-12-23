@@ -7,7 +7,7 @@ namespace DeadEarth.UI
     /// <summary>Loads the generated 20-slot DEAD-EARTH inventory/evidence icon atlas.</summary>
     public static class InventoryIconAtlas
     {
-        private const int CellSize = 256;
+        private const int CellSize = 128;
         private const int Columns = 5;
         private static readonly string[] Names =
         {
