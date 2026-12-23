@@ -475,7 +475,8 @@ namespace DeadEarth.EditorTools
                 {
                     BoxCollider cabinCollider = root.AddComponent<BoxCollider>();
                     Bounds b = cabin.bounds;
-                    cabinCollider.center = root.transform.InverseTransformPoint(b.center) - pivotOffset;
+                    // Child renderers have already been recentered by pivotOffset; do not subtract it twice.
+                    cabinCollider.center = root.transform.InverseTransformPoint(b.center);
                     cabinCollider.size = b.size;
                 }
 
