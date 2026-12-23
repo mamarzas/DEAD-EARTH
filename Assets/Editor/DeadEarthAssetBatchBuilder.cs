@@ -490,7 +490,8 @@ namespace DeadEarth.EditorTools
         private static void WriteMusic(string fileName,bool pressure)
         {
             string path=MusicRoot+"/"+fileName+".wav";
-            if(File.Exists(path)) return; // Never overwrite a hand-edited music file.
+            string oggPath=MusicRoot+"/"+fileName+".ogg";
+            if(File.Exists(oggPath)||File.Exists(path)) return; // Never overwrite a supplied or hand-edited music file.
             const int duration=48;
             int frames=SampleRate*duration;
             using(FileStream stream=new FileStream(path,FileMode.Create,FileAccess.Write))
@@ -552,7 +553,8 @@ namespace DeadEarth.EditorTools
         private static void WriteSfx(string name,int kind)
         {
             string path=SfxRoot+"/"+name+".wav";
-            if(File.Exists(path)) return;
+            string oggPath=SfxRoot+"/"+name+".ogg";
+            if(File.Exists(oggPath)||File.Exists(path)) return;
             float duration=kind==4?3.1f:kind==2?2.8f:kind==0?2.3f:kind==1?1.9f:kind==3?1.25f:1.55f;
             int frames=Mathf.CeilToInt(duration*SampleRate);
             float[] threeAt={.12f,.42f,.86f}, threeFreq={610f,490f,720f}, threeAmp={.8f,.64f,.74f};
@@ -632,14 +634,21 @@ namespace DeadEarth.EditorTools
             writer.Write(dataSize);
         }
 
+        private static string ExistingAudioPath(string folder,string name)
+        {
+            string ogg=folder+"/"+name+".ogg";
+            if(File.Exists(ogg)) return ogg;
+            return folder+"/"+name+".wav";
+        }
+
         private static void ConfigureAudioImporters()
         {
-            ConfigureImporter(MusicRoot+"/Three_Impulses.wav",true);
-            ConfigureImporter(MusicRoot+"/Blacktide_Pressure.wav",true);
+            ConfigureImporter(ExistingAudioPath(MusicRoot,"Three_Impulses"),true);
+            ConfigureImporter(ExistingAudioPath(MusicRoot,"Blacktide_Pressure"),true);
             foreach(string name in new[]{
                 "DE_ThreeImpulse_Signal","DE_EchoTrace_Pulse","DE_Relay_PowerOn",
                 "DE_Evidence_Seal","DE_Quarantine_Gate","DE_Radio_CarrierLost"})
-                ConfigureImporter(SfxRoot+"/"+name+".wav",false);
+                ConfigureImporter(ExistingAudioPath(SfxRoot,name),false);
         }
 
         private static void ConfigureImporter(string path,bool music)
