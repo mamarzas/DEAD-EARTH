@@ -10,6 +10,7 @@ using DeadEarth.Input;
 using DeadEarth.Settings;
 using DeadEarth.UI;
 using DeadEarth.World;
+using DeadEarth.Survival;
 using static DeadEarth.UI.FieldUI;
 
 namespace DeadEarth.Story
