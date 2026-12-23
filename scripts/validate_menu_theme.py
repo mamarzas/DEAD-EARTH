@@ -122,20 +122,22 @@ def audit_menu_theme(root: Path) -> list[str]:
         if not route:
             errors.append(f"route: {label} must use MenuGlyphKind.{glyph}")
 
+    settings_start = field_ui.find("public void Settings")
+    settings_method = field_ui[settings_start:] if settings_start >= 0 else ""
     for tab in REQUIRED_SETTINGS_TABS:
-        if f'Tab(' not in field_ui or f'"{tab}"' not in field_ui:
+        if 'Tab(' not in settings_method or f'"{tab}"' not in settings_method:
             errors.append(f"settings: missing {tab} tab")
 
-    graphics_start = field_ui.find('case 1:')
-    graphics_end = field_ui.find('case 2:', graphics_start + 1) if graphics_start >= 0 else -1
-    graphics = field_ui[graphics_start:graphics_end] if graphics_start >= 0 and graphics_end > graphics_start else ""
+    graphics_start = settings_method.find('case 1:')
+    graphics_end = settings_method.find('case 2:', graphics_start + 1) if graphics_start >= 0 else -1
+    graphics = settings_method[graphics_start:graphics_end] if graphics_start >= 0 and graphics_end > graphics_start else ""
     if graphics.count("AddChoiceCard(") != 2 or "Graphics preset" not in graphics or "Frame rate limit" not in graphics:
         errors.append("settings: graphics tab must expose only the supported preset and frame-rate choices")
     for unsupported in ("Motion blur", "Resolution scale", "Shadow quality", "Anti-aliasing"):
         if unsupported in graphics:
             errors.append(f"settings: unsupported graphics control exposed: {unsupported}")
 
-    if "if (!confirmSettingsReset)" not in field_ui or "service.ResetToDefaults()" not in field_ui:
+    if "if (!confirmSettingsReset)" not in settings_method or "service.ResetToDefaults()" not in settings_method:
         errors.append("settings: reset must remain a two-step confirmation")
 
     return errors
