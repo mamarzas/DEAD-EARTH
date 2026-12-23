@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "asset_pack": "DE_RB_CaspianFishingVessel_R02",
+  "project": "DEAD-EARTH",
+  "dcc_project_url": "https://higgsfield.ai/3d-jutsu/e669b39b-83cb-4b7b-bca3-6ab0bcd53166",
+  "dcc_revision": 2,
+  "source_format": "glb",
+  "source_path": "Assets/ArtSource/RedBay/CaspianVessel/DE_RB_CaspianFishingSkiff_R02.glb",
+  "unity_package": "com.unity.cloud.gltfast@6.21.0",
+  "authored_scale_m": {
+    "hull_length": 7.47,
+    "beam": 2.38
+  },
+  "dcc_object_count": {
+    "mesh_objects": 317,
+    "total_objects": 340
+  },
+  "module_root_count": 13,
+  "modules": [
+    "PROP_RB_FishCrate_Stackable_A",
+    "PROP_RB_FishCrate_Stackable_B",
+    "PROP_RB_Hemp_Rope_Coil_Heavy",
+    "PROP_RB_Oxide_FuelDrum_200L",
+    "PROP_RB_Weathered_Mooring_Buoy",
+    "PROP_RB_Admiralty_Anchor_Heavy",
+    "PROP_RB_Lifebuoy_Safety_Ring",
+    "PROP_RB_Trawl_Net_Panel_Modular",
+    "MODULE_RB_Marine_Diesel_Detailed_Inline4",
+    "MODULE_RB_Wheelhouse_Helm_Station",
+    "PROP_RB_Marine_Searchlight_Deck",
+    "MODULE_RB_Hull_Repair_Plates_And_Scupper_Details",
+    "PROP_RB_Transom_Boarding_Ladder"
+  ],
+  "outputs": {
+    "hero_prefab": "Assets/Generated/RedBayCaspianVessel/Prefabs/DE_RB_CaspianFishingSkiff_R02.prefab",
+    "module_prefab_directory": "Assets/Generated/RedBayCaspianVessel/Prefabs",
+    "glb_checked_into_repository": false,
+    "unity_editor_imported": false,
+    "unity_prefab_bake_completed": false,
+    "unity_validation_passed": false,
+    "runtime_ready": false,
+    "android_profiled": false
+  },
+  "production_gates": [
+    "Visual review of every extracted module in Unity",
+    "Author actual LOD mesh pairs before adding LODGroup",
+    "UV and PBR texture channel audit",
+    "Replace generic module BoxCollider bounds with tailored compound colliders where needed",
+    "Android render-thread, draw-call, overdraw, memory and sustained frame-time profiling"
+  ],
+  "gameplay_impact": "none; Editor-only asset import pipeline and documentation"
+}
