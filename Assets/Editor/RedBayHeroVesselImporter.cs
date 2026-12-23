@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using DeadEarth.Art;
 
 namespace DeadEarth.EditorTools
 {
@@ -386,16 +387,5 @@ namespace DeadEarth.EditorTools
         }
     }
 
-    [DisallowMultipleComponent]
-    public sealed class RedBayHeroVesselMetadata : MonoBehaviour
-    {
-        public string assetId = "RED_BAY_CASPIAN_FISHING_VESSEL_R06";
-        public string artRevision = "R06";
-        public float lengthMeters = 7.47f;
-        public float beamMeters = 2.38f;
-        public float maxHeightMeters = 4.9f;
-        public string forwardAxis = "+X";
-        public bool isStaticEnvironmentAsset = true;
-    }
 }
 #endif
