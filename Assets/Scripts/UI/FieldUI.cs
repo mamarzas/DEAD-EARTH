@@ -441,6 +441,9 @@ namespace DeadEarth.UI
                 AttachCardButton(card, callback);
             }
 
+            string[] compactEn = { "AUD", "GFX", "CTRL", "UI", "ACCESS", "GAME" };
+            string[] compactFa = { "صدا", "گرافیک", "کنترل", "رابط", "دسترسی", "بازی" };
+
             void Tab(int index, string titleEn, string titleFa, MenuGlyphKind glyph)
             {
                 float tabGap = 12f;
@@ -469,8 +472,6 @@ namespace DeadEarth.UI
                     confirmSettingsReset = false;
                     redraw();
                 });
-                string[] compactEn = { "AUD", "GFX", "CTRL", "UI", "ACCESS", "GAME" };
-                string[] compactFa = { "صدا", "گرافیک", "کنترل", "رابط", "دسترسی", "بازی" };
                 bool compactTabs = tabWidth < 150f;
                 float iconSize = compactTabs ? 22f : 30f;
                 float iconX = compactTabs ? 7f : 12f;
