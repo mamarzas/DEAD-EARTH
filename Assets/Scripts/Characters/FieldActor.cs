@@ -4,6 +4,7 @@ using DeadEarth.Combat;
 using DeadEarth.Input;
 using DeadEarth.World;
 using DeadEarth.Progression;
+using DeadEarth.Survival;
 using DeadEarth.Inventory;
 using System;
 
@@ -19,6 +20,8 @@ namespace DeadEarth.Characters
         public EnemyCombatBrain Brain {get;private set;}
         public InteractionProbe Probe {get;private set;}
         public InventoryService Inventory { get; private set; }
+        public SurvivalSystem Survival { get; private set; }
+        public FieldInventoryPanel InventoryPanel { get; private set; }
         public ActorEmbodiment Embodiment => embodiment;
 
         /// <summary>Fills only missing authored references on a runtime fallback actor template.</summary>
@@ -203,8 +206,16 @@ namespace DeadEarth.Characters
             Inventory.RegisterDefinition("water-ration", 6, 0.55f);
             Inventory.RegisterDefinition("battery-cell", 6, 0.16f);
             Inventory.RegisterDefinition("field-notes", 12, 0.28f);
+            Inventory.RegisterDefinition("food-ration", 6, 0.48f);
+            Inventory.RegisterDefinition("bandage", 8, 0.12f);
+            Inventory.RegisterDefinition("painkillers", 6, 0.08f);
+            Inventory.RegisterDefinition("energy-bar", 8, 0.09f);
             Inventory.Restore(save.inventoryItemIds, save.inventoryQuantities);
             Inventory.Changed += PersistInventory;
+            Survival = gameObject.AddComponent<SurvivalSystem>();
+            Survival.Bind(this, Inventory, Health, embodiment);
+            InventoryPanel = gameObject.AddComponent<FieldInventoryPanel>();
+            InventoryPanel.Bind(this);
 
             ar.SetActive(false);
             handgun=models.Spawn(VisualName(sidearm),mount);ApplyVisualCalibration(handgun,sidearm);handgun.SetActive(false);
@@ -379,15 +390,19 @@ namespace DeadEarth.Characters
             if (HasStoryMedicalKit)
             {
                 save.medicalUsed = true;
+                Health.RestoreFull();
+                if (embodiment) embodiment.RecoverInjuries(1f);
             }
-            else if (Inventory == null || !Inventory.Remove("field-medkit", 1))
+            else if (Survival != null)
             {
-                return;
+                if (!Survival.Use("field-medkit")) return;
             }
-
-            Health.RestoreFull();
-            if (embodiment)
-                embodiment.RecoverInjuries(1f);
+            else
+            {
+                if (Inventory == null || !Inventory.Remove("field-medkit", 1)) return;
+                Health.RestoreFull();
+                if (embodiment) embodiment.RecoverInjuries(1f);
+            }
             Use();
             Snapshot();
             bus.Fx("Health");
