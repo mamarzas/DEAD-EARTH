@@ -27,6 +27,19 @@ def main() -> int:
     require(manifest.get("version") == 1, "Unsupported audio manifest version.")
     require(manifest.get("sampleRate") == 48000, "Audio delivery sample rate must be 48 kHz.")
     ids = set()
+    pending_generated = []
+    builder_path = ROOT / "Assets/Editor/DeadEarthAssetBatchBuilder.cs"
+    builder_source = builder_path.read_text(encoding="utf-8") if builder_path.is_file() else ""
+    generated_builders = {
+        "mus_three_impulses": 'WriteMusic("Three_Impulses",false)',
+        "mus_blacktide_pressure": 'WriteMusic("Blacktide_Pressure",true)',
+        "et_three_impulse": 'WriteSfx("DE_ThreeImpulse_Signal",0)',
+        "et_echo_trace_pulse": 'WriteSfx("DE_EchoTrace_Pulse",1)',
+        "m_relay_power_on": 'WriteSfx("DE_Relay_PowerOn",2)',
+        "int_evidence_seal": 'WriteSfx("DE_Evidence_Seal",3)',
+        "m_quarantine_gate": 'WriteSfx("DE_Quarantine_Gate",4)',
+        "et_radio_carrier_lost": 'WriteSfx("DE_Radio_CarrierLost",5)',
+    }
     for entry in manifest.get("entries", []):
         key = entry.get("id", "")
         require(key and key not in ids, f"Missing or duplicate audio ID: {key}")
@@ -36,8 +49,18 @@ def main() -> int:
         require(entry.get("minDistance", 0) >= 0, f"Negative min distance for {key}.")
         require(entry.get("maxDistance", 0) >= entry.get("minDistance", 0),
                 f"Invalid distance range for {key}.")
-        asset = ROOT / "Assets/Resources/Audio" / (entry["resourcesPath"] + ".ogg")
-        require(asset.is_file(), f"Audio asset missing for {key}: {asset.relative_to(ROOT)}")
+        audio_root = ROOT / "Assets/Resources/Audio"
+        ogg = audio_root / (entry["resourcesPath"] + ".ogg")
+        wav = audio_root / (entry["resourcesPath"] + ".wav")
+        if ogg.is_file() or wav.is_file():
+            continue
+        generated_contract = generated_builders.get(key)
+        if generated_contract:
+            require(generated_contract in builder_source,
+                    f"Missing Editor generation contract for deferred audio asset: {key}")
+            pending_generated.append(key)
+            continue
+        require(False, f"Audio asset missing for {key}: expected {ogg.relative_to(ROOT)} or {wav.relative_to(ROOT)}")
     require(len(ids) >= 50, "Audio manifest unexpectedly contains too few entries.")
 
     loot = load(LOOT)
@@ -63,7 +86,11 @@ def main() -> int:
             require(bool(pickup.get("animation")), f"Missing pickup animation family: {pid}")
     require(len(mission_ids) >= 2 and len(pickup_ids) >= 6,
             "Loot catalogue is incomplete for the authored Chapter 01 layouts.")
-    print(f"Audio manifest: {len(ids)} unique IDs mapped to existing OGG assets.")
+    print(
+        f"Audio manifest: {len(ids)} unique IDs; "
+        f"{len(ids)-len(pending_generated)} audio files present and "
+        f"{len(pending_generated)} Editor-generated files pending."
+    )
     print(f"Loot catalogue: {len(mission_ids)} missions, {len(pickup_ids)} stable placements, {len(archetypes)} archetypes.")
     return 0
 
