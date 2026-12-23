@@ -141,7 +141,7 @@ namespace DeadEarth.World
                     : archetype.dimensionsM;
 
                 RuntimeLootFactory.CreateCatalogPickup(parent, position, placement.yaw,
-                    placement.pickupId, archetype.itemId, placement.quantity, dimensions);
+                    placement.pickupId, archetype.itemId, placement.quantity, dimensions, placement.animation);
                 spawned++;
             }
             return spawned;
