@@ -35,9 +35,10 @@ remain required before making performance or visual-quality claims.
 The campaign now has a data-authored environment production catalogue for all 15 missions:
 33 building archetypes with room plans, 12 vehicle archetypes, 32 set-dressing archetypes,
 75 named zones, 101 building placements, 75 vehicle silhouettes and 825 authored prop
-placements. Runtime builds a deterministic, bounded, non-colliding combined greybox mesh
-per mission; it does not claim that these blockouts are final art, enterable interiors or
-drivable vehicles. See
+placements. Runtime builds a deterministic, bounded combined greybox mesh per mission. Building wall
+shells and parked vehicle silhouettes receive static collision and contribute to NavMesh;
+set-dressing props remain visual-only. It does not claim that these blockouts are final art,
+fully traversable multi-floor interiors or drivable vehicles. See
 [Documentation/MISSION_ENVIRONMENT_PRODUCTION_BIBLE_FA.md](Documentation/MISSION_ENVIRONMENT_PRODUCTION_BIBLE_FA.md).
 
 Contextual loot now covers all 15 missions with seven registered inventory item archetypes
