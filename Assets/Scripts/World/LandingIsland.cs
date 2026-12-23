@@ -67,6 +67,8 @@ namespace DeadEarth.World
             RenderSettings.fogMode=FogMode.ExponentialSquared;
             RenderSettings.fogDensity=scaledMission ? Mathf.Clamp(0.021f * (288f / worldLength), .0025f, .021f) : .021f;
             Floor(level);
+            bool expandedRedBayWorld = !scaledMission &&
+                GameObject.Find("RED BAY | 1 km Open World") != null;
             if (!scaledMission) surfaces.AddRange(RedBayVista.Build(root, Models.Surface));
             if (scaledMission)
             {
@@ -78,12 +80,19 @@ namespace DeadEarth.World
             }
             else
             {
+                // Keep the legacy mission floor and interior cover, but remove its four
+                // perimeter barriers when the 1 km Red Bay world is installed in Chapter 01.
+                // The expanded Terrain hole sits under this floor, so the two surfaces do
+                // not z-fight or double-collide.
                 Box(new Vector3(0,-.25f,139),new Vector3(36,.5f,288),0);
-                Box(new Vector3(-18.4f,2,139),new Vector3(.8f,5,290));
-                Box(new Vector3(18.4f,2,139),new Vector3(.8f,5,290));
                 Box(new Vector3(-14,2,26),new Vector3(9,5,62));
-                Box(new Vector3(0,2,-5.5f),new Vector3(37,5,1));
-                Box(new Vector3(0,2,283.5f),new Vector3(37,5,1));
+                if (!expandedRedBayWorld)
+                {
+                    Box(new Vector3(-18.4f,2,139),new Vector3(.8f,5,290));
+                    Box(new Vector3(18.4f,2,139),new Vector3(.8f,5,290));
+                    Box(new Vector3(0,2,-5.5f),new Vector3(37,5,1));
+                    Box(new Vector3(0,2,283.5f),new Vector3(37,5,1));
+                }
             }
             TotalPropCount = 0;
             if (level.props != null)
