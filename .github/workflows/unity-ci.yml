@@ -43,6 +43,8 @@ jobs:
         run: python scripts/validate_campaign_director_scripts.py
       - name: Validate audio manifest and field-loot production catalogue
         run: python scripts/validate_audio_loot_design.py
+      - name: Validate all fifteen mission environment and contextual-loot layouts
+        run: python scripts/validate_mission_environment.py
       - name: Validate all fifteen playable mission scenes and layouts
         run: python scripts/validate_campaign_mission_scenes.py
       - name: Validate story-driven campaign world dimensions and coordinate mapping
