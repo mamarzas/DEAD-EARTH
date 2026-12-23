@@ -42,6 +42,29 @@ namespace DeadEarth.Audio
                 profile);
         }
 
+        public bool PlayWeaponFire(string weaponId, Vector3 muzzlePosition, float maximumAudibleDistance = 300f)
+        {
+            DeadEarthAudioDirector director = DeadEarthAudioDirector.EnsureInstance();
+            return director && director.PlayWeaponFire(weaponId, muzzlePosition,
+                maximumAudibleDistance, transform);
+        }
+
+        public bool PlayWeaponCue(
+            string weaponId,
+            string cueName,
+            AudioBusId bus,
+            AudioSoundProfile profile,
+            float volume,
+            float minDistance,
+            float maxDistance,
+            Vector3? worldPosition = null)
+        {
+            DeadEarthAudioDirector director = DeadEarthAudioDirector.EnsureInstance();
+            return director && director.PlayWeaponCue(weaponId, cueName,
+                worldPosition ?? ChestPosition, bus, profile, volume,
+                minDistance, maxDistance, transform);
+        }
+
         public AudioSource PlayClip(
             AudioClip clip,
             AudioBusId bus,
