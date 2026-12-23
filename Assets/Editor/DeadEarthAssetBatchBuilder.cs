@@ -647,13 +647,15 @@ namespace DeadEarth.EditorTools
             AudioImporter importer=AssetImporter.GetAtPath(path) as AudioImporter;
             if(!importer)return;
             AudioImporterSampleSettings settings=importer.defaultSampleSettings;
-            settings.loadType=music?AudioClipLoadType.Streaming:AudioClipLoadType.CompressedInMemory;
+            settings.loadType=music ? AudioClipLoadType.Streaming : AudioClipLoadType.CompressedInMemory;
             settings.compressionFormat=AudioCompressionFormat.Vorbis;
-            settings.quality=music?.72f:.78f;
+            settings.sampleRateSetting=AudioSampleRateSetting.PreserveSampleRate;
+            settings.preloadAudioData=true;
+            settings.quality=music ? .72f : .78f;
             importer.defaultSampleSettings=settings;
             importer.forceToMono=!music;
-            importer.loadInBackground=true;
-            importer.preloadAudioData=!music;
+            importer.loadInBackground=!music;
+            importer.preloadAudioData=true;
             importer.SaveAndReimport();
         }
     }
