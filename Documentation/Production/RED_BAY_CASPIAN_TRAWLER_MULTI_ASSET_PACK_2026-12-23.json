@@ -2,24 +2,28 @@
   "pack_id": "DE_RED_BAY_CASPIAN_TRAWLER_MULTI_ASSET_PACK",
   "project": "DEAD-EARTH",
   "source_project_url": "https://higgsfield.ai/3d-jutsu/e7cda191-2a7e-4ee8-b806-d6f01577ff99",
-  "source_revision": 7,
+  "source_revision": 8,
   "source_export": {
     "glb": {
       "filename": "RB_CaspianTrawler_MultiAssetPack.glb",
-      "size_bytes": 4251408,
+      "size_bytes": 4312664,
       "committed_to_repository": false
     },
     "blend": {
       "filename": "RB_CaspianTrawler_MultiAssetPack.blend",
-      "size_bytes": 7980606,
+      "size_bytes": 9045769,
       "committed_to_repository": false
     },
     "scene_objects": 601,
-    "mesh_objects": 525,
-    "curve_objects": 55,
+    "mesh_objects": 580,
+    "curve_objects": 0,
     "pbr_role_materials": 13,
     "asset_roots": 16,
-    "source_collision_proxies": 12
+    "source_collision_proxies": 12,
+    "triangle_count": 78117,
+    "uv_missing_count": 0,
+    "pbr_texture_images": 21,
+    "texture_map_quality_status": "existing DCC revision has 256px maps; high-resolution PBR atlas pass remains pending"
   },
   "target_unity": {
     "editor_version": "6000.7.1f1",
@@ -33,7 +37,50 @@
     "prefabs_generated": false,
     "runtime_ready": false,
     "visual_review_completed": false,
-    "android_profile_completed": false
+    "android_profile_completed": false,
+    "authored_collision_proxies_imported": true,
+    "collision_proxy_mapping": {
+      "CaspianFishingTrawler": [
+        "RB_COL_Trawler_Deck",
+        "RB_COL_Trawler_Wheelhouse"
+      ],
+      "MarineDieselM650": [
+        "RB_COL_MarineDiesel_M650"
+      ],
+      "CaspianFishCrateA": [
+        "RB_COL_CaspianFishCrate_A"
+      ],
+      "CaspianFishCrateB": [
+        "RB_COL_CaspianFishCrate_B"
+      ],
+      "OxideFuelDrum": [
+        "RB_COL_OxideFuelDrum"
+      ],
+      "StocklessAnchor": [
+        "RB_COL_StocklessAnchor"
+      ],
+      "MarineSteeringConsole": [
+        "RB_COL_MarineSteeringConsole"
+      ],
+      "FishSortingTable": [
+        "RB_COL_FishSortingTable"
+      ],
+      "CaspianCrabPot": [
+        "RB_COL_CaspianCrabPot"
+      ],
+      "SalvageToolChest": [
+        "RB_COL_SalvageToolChest"
+      ],
+      "MarineWorkLamp": [
+        "RB_COL_MarineWorkLamp"
+      ]
+    },
+    "collision_policy": {
+      "hero_mesh_colliders": "non-convex; static environment asset only",
+      "standalone_prop_mesh_colliders": "convex when source proxy is at most 255 triangles",
+      "oversized_convex_proxy_fallback": "local BoxCollider from proxy mesh bounds",
+      "missing_proxy_fallback": "generated conservative bounds collider"
+    }
   },
   "asset_families": [
     "CaspianFishingTrawler",
@@ -71,7 +118,8 @@
     "merge_static_meshes_by_single_material": true,
     "max_vertices_per_merged_chunk": 40000,
     "target_index_format": "UInt16",
-    "final_draw_calls_measured": false
+    "final_draw_calls_measured": false,
+    "bounds_pivot_calculation": "transforms all eight world-AABB corners into prefab-local space"
   },
   "pbr_materials": [
     "RB_PBR_Active_Rust",
