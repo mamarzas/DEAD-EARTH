@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import re
 import unittest
 from pathlib import Path
 
@@ -9,7 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "Documentation/Production/RED_BAY_CASPIAN_HERO_R06_QUALITY_DELIVERY_2026-12-23.json"
 DOC = ROOT / "Documentation/Production/RED_BAY_CASPIAN_HERO_R06_QUALITY_DELIVERY_2026-12-23_FA.md"
 IMPORTER = ROOT / "Assets/Editor/RedBayHeroAssetPipeline.cs"
-EXPECTED_GLB = "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_3DJutsu_R06.glb"
+EXPECTED_R06 = "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_3DJutsu_R06.glb"
+LEGACY_TRIPO = "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_Tripo.glb"
 
 
 class RedBayCaspianR06Tests(unittest.TestCase):
@@ -24,11 +24,14 @@ class RedBayCaspianR06Tests(unittest.TestCase):
         self.assertTrue(DOC.is_file())
         self.assertTrue(IMPORTER.is_file())
 
-    def test_r06_provenance_and_asset_path(self):
+    def test_r06_provenance_and_pending_repository_transfer_are_explicit(self):
         self.assertEqual("DE-RB-VEH-007", self.manifest["asset_id"])
         self.assertEqual(6, self.manifest["source"]["revision"])
-        self.assertEqual(EXPECTED_GLB, self.manifest["delivery"]["path"])
-        self.assertIn(EXPECTED_GLB, self.importer)
+        self.assertEqual(EXPECTED_R06, self.manifest["delivery"]["intended_repository_path"])
+        self.assertEqual("pending_manual_binary_transfer", self.manifest["delivery"]["repository_status"])
+        self.assertIsNone(self.manifest["delivery"]["sha256"])
+        self.assertEqual("not_yet_downloaded_and_validated_in_repository",
+                         self.manifest["geometry"]["glb_validation"]["state"])
 
     def test_mesh_quality_audit_is_recorded(self):
         geo = self.manifest["geometry"]["blender_audit"]
@@ -57,16 +60,21 @@ class RedBayCaspianR06Tests(unittest.TestCase):
         self.assertFalse(unity["android_device_profiled"])
         self.assertFalse(self.manifest["release_boundary"]["runtime_ready"])
 
-    def test_editor_pipeline_targets_r06_and_does_not_fabricate_lod_or_collision(self):
-        self.assertIn("Validate Red Bay R06 Hero GLB", self.importer)
-        self.assertIn("Create Red Bay R06 Hero Prefab Wrapper", self.importer)
+    def test_editor_pipeline_prefers_r06_and_has_safe_legacy_fallback(self):
+        pipeline = self.manifest["unity"]["import_pipeline"]
+        self.assertEqual(EXPECTED_R06, pipeline["preferred_source"])
+        self.assertEqual(LEGACY_TRIPO, pipeline["legacy_fallback"])
+        self.assertIn("PreferredR06SourcePath", self.importer)
+        self.assertIn("LegacyTripoFallbackPath", self.importer)
+        self.assertIn("LoadAllAssetsAtPath(activeSourcePath)", self.importer)
+        self.assertNotIn("LoadAllAssetsAtPath(SourcePath)", self.importer)
         self.assertIn("No LODGroup or Collider was fabricated", self.importer)
 
     def test_document_explains_remaining_production_gates(self):
         self.assertIn("LOD1", self.doc)
         self.assertIn("Collider", self.doc)
         self.assertIn("Android", self.doc)
-        self.assertIn("photogrammetry", self.doc.lower())
+        self.assertIn("هنوز به GitHub منتقل نشده", self.doc)
 
 
 if __name__ == "__main__":
