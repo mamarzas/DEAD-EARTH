@@ -48,7 +48,7 @@ namespace DeadEarth.EditorTools
                 {
                     "RB_HERO_", "RB_GEO_", "RB_HULL_", "RB_DECK_", "RB_CABIN_",
                     "RB_MAST_", "RB_RADAR_", "RB_NAV_", "RB_RAIL_", "RB_GANTRY_",
-                    "RB_WINCH_", "RB_BOW_", "RB_STERN_"
+                    "RB_WINCH_", "RB_BOW_", "RB_STERN_", "RB04_"
                 }
             },
             new AssetSpec { Id = "MarineDieselM650", Label = "M-650 marine diesel engine", CollisionProxyNames = new[] { "RB_COL_MarineDiesel_M650" }, Prefixes = new[] { "RB_ENGINE_M650_" } },
@@ -601,7 +601,11 @@ namespace DeadEarth.EditorTools
         {
             if (!spec.IsHero) return;
 
-            Renderer[] lod0 = renderers.Where(r => r.name.Contains("_LOD0")).Cast<Renderer>().ToArray();
+            // All static combined detail is assigned to LOD0 only. It disappears with
+            // the authored low-detail hull/wheelhouse meshes at LOD1 and LOD2.
+            Renderer[] lod0 = renderers
+                .Where(r => r.name.Contains("_LOD0") || r.name.StartsWith("COMBINED_", StringComparison.Ordinal))
+                .Cast<Renderer>().ToArray();
             Renderer[] lod1 = renderers.Where(r => r.name.Contains("_LOD1")).Cast<Renderer>().ToArray();
             Renderer[] lod2 = renderers.Where(r => r.name.Contains("_LOD2")).Cast<Renderer>().ToArray();
             if (lod0.Length == 0 || lod1.Length == 0)
