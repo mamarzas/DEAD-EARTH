@@ -490,7 +490,13 @@ namespace DeadEarth.World
             {
                 if (unitCube) return unitCube;
                 GameObject temporary = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                temporary.name = "Temporary unit-cube mesh source";
+                temporary.hideFlags = HideFlags.HideAndDontSave;
                 MeshFilter filter = temporary.GetComponent<MeshFilter>();
+                MeshRenderer renderer = temporary.GetComponent<MeshRenderer>();
+                Collider collider = temporary.GetComponent<Collider>();
+                if (renderer) renderer.enabled = false;
+                if (collider) collider.enabled = false;
                 unitCube = filter ? filter.sharedMesh : null;
                 Object.Destroy(temporary);
                 return unitCube;
