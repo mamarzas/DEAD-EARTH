@@ -1,0 +1,34 @@
+{
+  "schema": "dead-earth.red-bay-glb-delivery.v1",
+  "asset_id": "DE-RB-CASPIAN-SKIFF-HERO-TRIPO-01",
+  "source": {
+    "provider": "Makemancer",
+    "model": "3d/tripo-h3.1",
+    "generation_job_id": "29a46d10-fd62-4e7d-9b8d-c7f1c5c3d101",
+    "created_on": "2026-12-23",
+    "source_glb_url": "https://media.makemancer.com/makemancer/assets/29a46d10-fd62-4e7d-9b8d-c7f1c5c3d101-0.glb"
+  },
+  "file": {
+    "path": "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_Tripo.glb",
+    "bytes": 8201092,
+    "sha256": "2a9afcd13879a2ef9df15e44a3256c2618d32b18d1b31352805471d49c686d6e",
+    "glb_version": 2
+  },
+  "structure": {
+    "scenes": 1,
+    "nodes": 1,
+    "meshes": 1,
+    "materials": 1,
+    "images": 3,
+    "textures": 3,
+    "estimated_triangles": 89546
+  },
+  "unity": {
+    "editor_target": "6000.7.1f1",
+    "importer": "com.unity.cloud.gltfast 6.21.0",
+    "lods_baked": false,
+    "collision_baked": false,
+    "unity_import_verified": false
+  },
+  "status": "source_glb_downloaded_and_binary_validated"
+}\n
