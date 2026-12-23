@@ -537,22 +537,22 @@ namespace DeadEarth.UI
                     break;
 
                 case 2:
-                    AddSliderCard("Camera look sensitivity", "سرعت چرخش دوربین", MenuGlyphKind.Controls, 0, 0,
+                    AddSliderCard("Camera look sensitivity", "سرعت چرخش دوربین", MenuGlyphKind.Compass, 0, 0,
                         p.lookSensitivity, .04f, .5f, v => (v / .16f).ToString("0.00") + "x",
                         v => { if (service) service.SetLookSensitivity(v); else { p.lookSensitivity = v; GameSettings.Save(); } });
                     AddSliderCard("Movement stick size", "اندازه دسته حرکت", MenuGlyphKind.Controls, 1, 0,
                         p.joystickScale, .8f, 1.2f, v => Mathf.RoundToInt(v * 100f) + "%",
                         v => { if (service) service.SetJoystickScale(v); else { p.joystickScale = v; GameSettings.Save(); } });
-                    AddSliderCard("Joystick dead zone", "ناحیه مرده دسته", MenuGlyphKind.Controls, 0, 1,
+                    AddSliderCard("Joystick dead zone", "ناحیه مرده دسته", MenuGlyphKind.Target, 0, 1,
                         p.joystickDeadZone, .05f, .25f, v => Mathf.RoundToInt(v * 100f) + "%",
                         v => { if (service) service.SetJoystickDeadZone(v); else { p.joystickDeadZone = v; GameSettings.Save(); } });
-                    AddStateCard("Invert vertical camera", "معکوس‌کردن محور عمودی", MenuGlyphKind.Controls, 1, 1,
+                    AddStateCard("Invert vertical camera", "معکوس‌کردن محور عمودی", MenuGlyphKind.Compass, 1, 1,
                         p.invertLookY ? L("ON", "روشن") : L("OFF", "خاموش"),
                         () => { if (service) service.SetInvertLookY(!p.invertLookY); else { p.invertLookY = !p.invertLookY; GameSettings.Save(); } redraw(); });
                     AddStateCard("Left-handed layout", "چیدمان چپ‌دست", MenuGlyphKind.Controls, 0, 2,
                         p.leftHandedLayout ? L("LEFT", "چپ") : L("RIGHT", "راست"),
                         () => { if (service) service.SetLeftHandedLayout(!p.leftHandedLayout); else { p.leftHandedLayout = !p.leftHandedLayout; GameSettings.Save(); } redraw(); });
-                    AddStateCard("Touch press feedback", "بازخورد لمس دکمه‌ها", MenuGlyphKind.Controls, 1, 2,
+                    AddStateCard("Touch press feedback", "بازخورد لمس دکمه‌ها", MenuGlyphKind.Interact, 1, 2,
                         p.touchFeedback ? L("ON", "روشن") : L("OFF", "خاموش"),
                         () => { if (service) service.SetTouchFeedback(!p.touchFeedback); else { p.touchFeedback = !p.touchFeedback; GameSettings.Save(); } redraw(); });
 
@@ -565,7 +565,7 @@ namespace DeadEarth.UI
                     break;
 
                 case 3:
-                    AddSliderCard("Interface scale", "اندازه رابط کاربری", MenuGlyphKind.Interface, 0, 0,
+                    AddSliderCard("Interface scale", "اندازه رابط کاربری", MenuGlyphKind.Display, 0, 0,
                         p.uiScale, .9f, 1.25f, v => Mathf.RoundToInt(v * 100f) + "%",
                         v => { if (service) service.SetUiScale(v); else { p.uiScale = v; GameSettings.Save(); } });
                     AddSliderCard("Interface opacity", "شفافیت رابط کاربری", MenuGlyphKind.Interface, 1, 0,
@@ -594,7 +594,7 @@ namespace DeadEarth.UI
                     AddSliderCard("Camera shake", "لرزش دوربین", MenuGlyphKind.Compass, 1, 1,
                         p.cameraShake, 0f, 1f, v => Mathf.RoundToInt(v * 100f) + "%",
                         v => { if (service) service.SetCameraShake(v); else { p.cameraShake = v; GameSettings.Save(); } });
-                    AddStateCard("Controller vibration", "لرزش گوشی", MenuGlyphKind.Controls, 0, 2,
+                    AddStateCard("Controller vibration", "لرزش گوشی", MenuGlyphKind.Signal, 0, 2,
                         p.vibrationEnabled ? L("ON", "روشن") : L("OFF", "خاموش"),
                         () => { if (service) service.SetVibrationEnabled(!p.vibrationEnabled); else { p.vibrationEnabled = !p.vibrationEnabled; GameSettings.Save(); } redraw(); });
                     AddStateCard("Speaker names", "نمایش نام گوینده", MenuGlyphKind.Personnel, 1, 2,
@@ -613,7 +613,7 @@ namespace DeadEarth.UI
                         p.difficulty == GameDifficulty.Story ? L("STORY", "داستانی") :
                         p.difficulty == GameDifficulty.Tactical ? L("TACTICAL", "تاکتیکی") : L("STANDARD", "استاندارد"),
                         () => { GameDifficulty next = (GameDifficulty)(((int)p.difficulty + 1) % 3); if (service) service.SetDifficulty(next); else { p.difficulty = next; GameSettings.Save(); } redraw(); });
-                    AddStateCard("Tutorial hints", "راهنمای آموزشی", MenuGlyphKind.Dossier, 1, 0,
+                    AddStateCard("Tutorial hints", "راهنمای آموزشی", MenuGlyphKind.Evidence, 1, 0,
                         p.tutorialHints ? L("ON", "روشن") : L("OFF", "خاموش"),
                         () => { if (service) service.SetTutorialHints(!p.tutorialHints); else { p.tutorialHints = !p.tutorialHints; GameSettings.Save(); } redraw(); });
                     AddChoiceCard("Language", "زبان", MenuGlyphKind.Signal, 0, 1,
