@@ -81,7 +81,7 @@ public static class RuntimeLootFactory
     }
 
     public static AdaptiveSupplyCache CreateSupplyCache(Transform parent, Vector3 position,
-        string stableCacheId, SupplyArchetype archetype)
+        string stableCacheId, SupplyArchetype archetype, float scarcity = .42f, float generosity = .35f)
     {
         GameObject root = new GameObject("Adaptive Field Supply Cache");
         if (parent) root.transform.SetParent(parent, false);
@@ -106,7 +106,7 @@ public static class RuntimeLootFactory
             new Vector3(.16f, .045f, .01f), redMaterial);
 
         AdaptiveSupplyCache cache = root.AddComponent<AdaptiveSupplyCache>();
-        cache.Configure(stableCacheId, archetype);
+        cache.Configure(stableCacheId, archetype, scarcity, generosity);
         return cache;
     }
 
