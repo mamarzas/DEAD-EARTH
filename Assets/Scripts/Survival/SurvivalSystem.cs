@@ -82,7 +82,11 @@ namespace DeadEarth.Survival
             if (actor && actor.Weapon) actor.Weapon.SetSurvivalFatigue(fatigue / 100f);
             if (hydration <= 0f) health.ApplyDamage(new DamageInfo(1.35f * dt, transform.position, Vector3.zero, null));
             if (nutrition <= 0f) health.ApplyDamage(new DamageInfo(0.72f * dt, transform.position, Vector3.zero, null));
-            if (hydration < 20f || nutrition < 18f) stress = Mathf.Min(100f, stress + 0.12f * dt);
+            if (hydration < 20f || nutrition < 18f)
+            {
+                stress = Mathf.Min(100f, stress + 0.12f * dt);
+                if (embodiment) embodiment.AddStressImpulse(0.003f * dt);
+            }
             eventTimer -= dt;
             if (eventTimer <= 0f) EvaluateAdaptiveEvent();
             saveTimer += dt;
@@ -103,6 +107,7 @@ namespace DeadEarth.Survival
             if (danger > 72f && roll < 0.48)
             {
                 stress = Mathf.Min(100f, stress + 8f);
+                if (embodiment) embodiment.AddStressImpulse(0.32f);
             }
             else if (danger < 24f && roll < 0.18)
             {
@@ -178,6 +183,7 @@ namespace DeadEarth.Survival
             if (!float.IsNaN(amount) && !float.IsInfinity(amount))
             {
                 stress = Mathf.Clamp(stress + amount, 0f, 100f);
+                if (embodiment) embodiment.AddStressImpulse(amount * 0.025f);
                 Changed?.Invoke();
             }
         }
