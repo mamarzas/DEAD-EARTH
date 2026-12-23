@@ -400,6 +400,7 @@ namespace DeadEarth.Story
             player.Probe.Nearby=null;
             Flow.GoTo(next==Page.Play?GameFlowState.Gameplay:next==Page.Settings?GameFlowState.Settings:
                 next==Page.Film?GameFlowState.Intro:next==Page.Journal?GameFlowState.Journal:GameFlowState.Pause);
+            if(next==Page.Play) audioBus.Fx("QuarantineGate");
         }
 
         void Film(string[] lines,Action then)
@@ -422,7 +423,7 @@ namespace DeadEarth.Story
                         pendingEndingId, GameSettings.Current.language == "fa")),88,87,ui.Width-176,66,42,true);
                 ui.Action(L("SKIP","رد کردن"),ui.Width-183,61,148,59,SkipFilm);
                 audioBus.Score(art=="Station"?"Reveal":art=="Egress"?"Ending":crash?"Mayday":"Insertion",art=="Approach"?"Rotor":"Coast");
-                if(key=="loop")audioBus.Fx("Interference");
+                if(key=="loop"){audioBus.Fx("Interference");audioBus.Fx("RadioCarrierLost");}
                 if(key=="dlg.open.02")audioBus.Fx("Crash");
                 audioBus.Say(key);
                 if(GameSettings.Current.subtitlesEnabled)
@@ -842,7 +843,7 @@ namespace DeadEarth.Story
         }
         void Trace()
         {
-            Begin(Page.Trace);audioBus.Fx("Scanner");audioBus.Score("Echo","Static");
+            Begin(Page.Trace);audioBus.Fx("Scanner");audioBus.Fx("ThreeImpulse");audioBus.Score("Blacktide_Pressure","Static");
             ui.Fill(0,0,ui.Width,ui.Height,Night);
             float x=ui.Width/2;
             int aim=Target.id=="shore.reach_relay"?66:37;
@@ -874,6 +875,7 @@ namespace DeadEarth.Story
         void Reconstruct()
         {
             player.TriggerBodyAction(ActorAction.Reflect, 1.6f);
+            audioBus.Fx("EchoTracePulse");audioBus.Fx("RelayPowerOn");
             Begin(Page.Evidence);audioBus.Fx("Found");audioBus.Say(Clip.TranscriptKey);
             ui.Fill(0,0,ui.Width,ui.Height,Night);
             ui.Label(Target.id=="shore.reach_relay"?"04:17:06   /   COASTAL RELAY":"04:21:13   /   FOREST",98,96,1064,77,41);
@@ -883,7 +885,7 @@ namespace DeadEarth.Story
             ui.Label(log,98,359,1037,109,32);
             ui.Action(L("REPLAY","پخش مجدد"),98,515,313,72,()=>audioBus.Say(Clip.TranscriptKey));
             ui.Action(L("ARCHIVE","ثبت مدرک"),433,515,313,72,()=>{
-                Save.TryDiscoverTrace(Clip.TraceId);Director.DiscoverEvidence(Clip.TraceId);Save.Save();Ask();
+                Save.TryDiscoverTrace(Clip.TraceId);Director.DiscoverEvidence(Clip.TraceId);Save.Save();audioBus.Fx("EvidenceSeal");Ask();
             },true);
         }
         void Ask()
