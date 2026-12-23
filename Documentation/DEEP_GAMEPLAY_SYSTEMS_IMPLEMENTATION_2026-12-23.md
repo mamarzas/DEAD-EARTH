@@ -28,8 +28,9 @@ This implementation extends the existing inventory, health, weapon, interaction 
 - Drop quantity and mixed-manifest weighting respond to scarcity, current hydration/nutrition, reserve ammunition and whether the player carries a medkit.
 - Ammunition is routed to the active `WeaponController`, not duplicated as inventory ammo.
 - Cache opening is persistent through the existing world-action save contract.
-- Full-manifest capacity preflight prevents partial transfers from silently destroying the remaining cache contents.
-- Added runtime prop factories for supply caches and field radios.
+- Full-manifest capacity preflight and atomic batch inventory transactions prevent partial transfers, item loss and most duplicate-on-reload edge cases.
+- Added runtime prop factories for supply caches, generic persistent pickups and field radios.
+- Integrated two stable-ID supply caches, one field radio and a two-cell battery pickup into every generated campaign mission. Their supply category and scarcity/generosity curve vary by chapter; collected cache and battery IDs persist across reloads.
 
 ### 4. Field radio
 - Added an interactable, battery-powered field transceiver.
@@ -55,12 +56,12 @@ Each has an independent damage, fire-rate, range, magazine, reload, mass, spread
 ## Integration notes and honest limits
 
 - Player survival simulation and inventory UI are attached automatically during `FieldActor.Player` setup.
-- Cache and radio runtime factories are available for scene authors; they still need to be placed at authored Chapter 01/02+ world coordinates. No arbitrary spawn-near-player behavior was added because that would damage level design and navigation.
+- Campaign bootstrap currently places caches and radio relative to authored objective anchors with ground raycasts. These offsets still need visual/navmesh validation in the Unity Editor for each authored mission layout.
 - The radio currently provides procedural field intelligence, not a full frequency-tuning minigame or branching campaign radio dialogue replacement.
 - The adaptive loot director is deterministic rule-based gameplay AI, not a neural model. It is explainable, reproducible and safe to save/load.
 - Imported weapon models are referenced by their repository resource names. Final muzzle/hand alignment, model scale, animation and audio calibration still require Unity Editor visual QA.
 - Unity Editor compilation, EditMode/PlayMode execution, Android build, frame-time profiling and device testing have not been run in this environment. The new tests are committed but not claimed as passing.
-- This branch does not fabricate later chapter scenes, new character rigs, vehicle physics or enemy spawn placements. Those require authored scene/navmesh and asset validation, not just adding C# classes.
+- This branch does not fabricate new character rigs, vehicle physics or enemy spawn placements. Those require authored scene/navmesh and asset validation, not just adding C# classes.
 
 ## Main integration points
 - `Assets/Scripts/Characters/FieldActor.cs`
