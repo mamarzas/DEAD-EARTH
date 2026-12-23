@@ -52,7 +52,7 @@ namespace DeadEarth.EditorTools
             Debug.Log("Red Bay architecture rebuilt: fishing settlement, quarantine checkpoint, generator compound, relay cabin, radar station, watchtower, bridge and wreck. Verify lighting, terrain contact and Android frame time.");
         }
 
-        public static void Build(Transform worldRoot, Terrain terrain)
+        public static void Build(Transform worldRoot, Terrain terrain, bool buildChapterCorridor = true)
         {
             if (!worldRoot) throw new ArgumentNullException(nameof(worldRoot));
             EnsureFolders();
@@ -70,7 +70,10 @@ namespace DeadEarth.EditorTools
             var root = new GameObject(RootName);
             root.transform.SetParent(worldRoot, false);
             root.transform.localPosition = Vector3.zero;
-            BuildChapterCorridor(root.transform, worldRoot, terrain, p);
+            if (buildChapterCorridor)
+                BuildChapterCorridor(root.transform, worldRoot, terrain, p);
+            else
+                Debug.Log("Red Bay GLB source detected; skipping duplicate Chapter 01 corridor buildings while still upgrading distant POIs.");
             MarkStatic(root.transform);
             EditorUtility.SetDirty(root);
         }
