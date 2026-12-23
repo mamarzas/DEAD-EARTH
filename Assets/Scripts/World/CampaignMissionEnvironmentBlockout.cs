@@ -148,27 +148,6 @@ namespace DeadEarth.World
         public string placementNote;
     }
 
-    /// <summary>Releases runtime-generated combined geometry when its owning mission scene unloads.</summary>
-    public sealed class MissionEnvironmentMeshLifetime : MonoBehaviour
-    {
-        private Mesh ownedMesh;
-        private Mesh ownedCollisionMesh;
-
-        public void Bind(Mesh mesh, Mesh collisionMesh)
-        {
-            ownedMesh = mesh;
-            ownedCollisionMesh = collisionMesh;
-        }
-
-        private void OnDestroy()
-        {
-            if (ownedMesh) Object.Destroy(ownedMesh);
-            if (ownedCollisionMesh) Object.Destroy(ownedCollisionMesh);
-            ownedMesh = null;
-            ownedCollisionMesh = null;
-        }
-    }
-
     /// <summary>
     /// Builds a bounded, deterministic environment blockout from authored mission data.
     /// Render geometry is combined into one renderer; structural walls and parked vehicles share
