@@ -73,7 +73,7 @@ namespace DeadEarth.Tests
         public void GreyboxContractDoesNotClaimFunctionalInteriorsOrVehicles()
         {
             MissionEnvironmentLayoutCollection catalog = CampaignMissionEnvironmentBlockout.Content;
-            Assert.IsFalse(catalog.runtimeContract.collisionEnabled);
+            Assert.IsTrue(catalog.runtimeContract.collisionEnabled);
             Assert.IsFalse(catalog.runtimeContract.enterableInteriors);
             Assert.IsFalse(catalog.runtimeContract.drivableVehicles);
             Assert.IsFalse(catalog.runtimeContract.gameplayInteractions);
