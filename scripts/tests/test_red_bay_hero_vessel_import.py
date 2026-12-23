@@ -10,6 +10,9 @@ RUNTIME_METADATA = ROOT / "Assets/Scripts/Art/RedBayHeroVesselMetadata.cs"
 RUNTIME_META = ROOT / "Assets/Scripts/Art/RedBayHeroVesselMetadata.cs.meta"
 DOC = ROOT / "Documentation/Production/RED_BAY_CASPIAN_HERO_VESSEL_R08_FA.md"
 MANIFEST = ROOT / "Documentation/Production/RED_BAY_CASPIAN_HERO_VESSEL_R08.json"
+WORKFLOW = ROOT / ".github/workflows/vendor-redbay-r08-hero-asset.yml"
+SOURCE_FOLDER_META = ROOT / "Assets/ArtSource/RedBay/HeroVessel.meta"
+SCRIPTS_FOLDER_META = ROOT / "Assets/Scripts/Art.meta"
 
 
 class RedBayHeroVesselImportTests(unittest.TestCase):
@@ -20,7 +23,7 @@ class RedBayHeroVesselImportTests(unittest.TestCase):
         cls.manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
 
     def test_delivery_sources_exist(self):
-        for path in (IMPORTER, RUNTIME_METADATA, RUNTIME_META, DOC, MANIFEST):
+        for path in (IMPORTER, RUNTIME_METADATA, RUNTIME_META, DOC, MANIFEST, WORKFLOW, SOURCE_FOLDER_META, SCRIPTS_FOLDER_META):
             self.assertTrue(path.is_file(), f"Missing delivery source: {path}")
 
     def test_importer_has_explicit_glb_and_prefab_paths(self):
@@ -72,6 +75,17 @@ class RedBayHeroVesselImportTests(unittest.TestCase):
         self.assertEqual(12, self.manifest["materials"]["shared_material_families"])
         self.assertFalse(self.manifest["unity_delivery"]["scene_mutation"])
         self.assertIn("not photogrammetry", " ".join(self.manifest["constraints"]).lower())
+        self.assertIn("https://media.makemancer.com/makemancer/assets/b182abcf-c503-46d2-a4a0-9d3149cf7791.glb", self.manifest["source_glb_download_url"])
+
+    def test_vendor_workflow_downloads_and_checks_the_same_r08_source(self):
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("DE_RB_Caspian_Fishing_Vessel_Hero.glb", workflow)
+        self.assertIn("storage_asset_id", workflow)
+        self.assertIn("LOD0", workflow)
+        self.assertIn("LOD1", workflow)
+        self.assertIn("LOD2", workflow)
+        self.assertIn("sha256", workflow)
+
 
 
 if __name__ == "__main__":
