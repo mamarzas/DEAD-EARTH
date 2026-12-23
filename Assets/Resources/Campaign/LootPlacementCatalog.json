@@ -8,7 +8,11 @@
     "avoidNavMeshBlocker": true,
     "avoidSpawnAndExtraction": true,
     "deterministicByPickupId": true,
-    "respawnPolicy": "Never respawn a collected stable pickup ID; persist through AdventureSaveSystem."
+    "respawnPolicy": "Never respawn a collected stable pickup ID; persist through AdventureSaveSystem.",
+    "maxPickupsPerMission": 8,
+    "noMandatoryPickupForCriticalPath": true,
+    "storyEvidenceRequiresIndependentCorroboration": true,
+    "worldScaleMapping": "01-01 remains in legacy local metres; missions 01-02 through 05-03 map X/Z through MissionWorldProfiles without scaling item dimensions."
   },
   "itemArchetypes": [
     {
@@ -74,9 +78,139 @@
       "silhouette": "black rectangular recorder, amber status LED, tamper seal, handwritten evidence code",
       "material": "rubberized polymer, scratched aluminum, smoked lens",
       "pickupAnimation": "Pickup_Evidence"
+    },
+    {
+      "itemId": "water-ration",
+      "category": "survival",
+      "rarity": "common",
+      "stack": 2,
+      "unitMassKg": 0.55,
+      "dimensionsM": [
+        0.09,
+        0.22,
+        0.09
+      ],
+      "container": "sealed 750 ml polymer water flask",
+      "silhouette": "translucent smoke-grey bottle with olive cap and embossed fill marks",
+      "material": "scuffed polymer, condensation, faded batch label",
+      "pickupAnimation": "Pickup_SmallItem"
+    },
+    {
+      "itemId": "battery-cell",
+      "category": "technical",
+      "rarity": "uncommon",
+      "stack": 2,
+      "unitMassKg": 0.16,
+      "dimensionsM": [
+        0.14,
+        0.08,
+        0.08
+      ],
+      "container": "ruggedized field radio battery",
+      "silhouette": "olive rectangular battery with recessed contacts and yellow inspection stripe",
+      "material": "rubberized polymer, oxidized contacts, scratched label",
+      "pickupAnimation": "Pickup_SmallItem"
+    },
+    {
+      "itemId": "field-notes",
+      "category": "intel",
+      "rarity": "common",
+      "stack": 1,
+      "unitMassKg": 0.28,
+      "dimensionsM": [
+        0.22,
+        0.03,
+        0.16
+      ],
+      "container": "water-resistant field notebook",
+      "silhouette": "dark green stitched notebook with elastic band and handwritten spine code",
+      "material": "waxed paper, canvas cover, graphite marks",
+      "pickupAnimation": "Pickup_Evidence"
     }
   ],
   "missions": [
+    {
+      "missionId": "01-01",
+      "environment": "coastal landing / evacuation debris / fishing quarter",
+      "placements": [
+        {
+          "pickupId": "m0101.medical.001",
+          "itemId": "field-medkit",
+          "quantity": 1,
+          "x": -12,
+          "z": 32,
+          "yOffset": 0.02,
+          "yaw": 23,
+          "placement": "inside the lower drawer of the rescue station triage bench",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "optional recovery before the first exposed approach",
+          "containerDimensionsM": [
+            0.38,
+            0.2,
+            0.28
+          ],
+          "animation": "Pickup_CompactCase"
+        },
+        {
+          "pickupId": "m0101.survival.002",
+          "itemId": "water-ration",
+          "quantity": 1,
+          "x": 13,
+          "z": 72,
+          "yOffset": 0.02,
+          "yaw": 90,
+          "placement": "in a damp civilian evacuation bag beside a half-buried suitcase",
+          "visibility": "low until close; silhouette reads only within 2-3 m",
+          "enemyRisk": "low",
+          "rewardRole": "small survival reserve that rewards inspecting the shoreline",
+          "containerDimensionsM": [
+            0.12,
+            0.25,
+            0.12
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0101.ammo.003",
+          "itemId": "rifle-ammo-556",
+          "quantity": 1,
+          "x": -7,
+          "z": 154,
+          "yOffset": 0.02,
+          "yaw": 157,
+          "placement": "inside a locked patrol pouch beneath the shore guard desk",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "single optional magazine after the first security contact",
+          "containerDimensionsM": [
+            0.13,
+            0.06,
+            0.09
+          ],
+          "animation": "Pickup_Magazine"
+        },
+        {
+          "pickupId": "m0101.intel.004",
+          "itemId": "field-notes",
+          "quantity": 1,
+          "x": 11,
+          "z": 246,
+          "yOffset": 0.02,
+          "yaw": 224,
+          "placement": "inside the fishing-store ledger tin behind the net-repair bench",
+          "visibility": "low until close; silhouette reads only within 2-3 m",
+          "enemyRisk": "low",
+          "rewardRole": "narrative clue that contradicts the evacuation manifest",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
+        }
+      ]
+    },
     {
       "missionId": "01-02",
       "environment": "fog forest / communications hut",
@@ -200,6 +334,990 @@
             0.28
           ],
           "animation": "Pickup_CompactCase"
+        }
+      ]
+    },
+    {
+      "missionId": "02-01",
+      "environment": "mountain ridge / weather station / rescue shelter",
+      "placements": [
+        {
+          "pickupId": "m0201.survival.001",
+          "itemId": "water-ration",
+          "quantity": 1,
+          "x": -12,
+          "z": 38,
+          "yOffset": 0.02,
+          "yaw": 23,
+          "placement": "inside the rescue shelter's insulated ration crate",
+          "visibility": "low until close; silhouette reads only within 2-3 m",
+          "enemyRisk": "low",
+          "rewardRole": "recovery item before the exposed ridge traverse",
+          "containerDimensionsM": [
+            0.12,
+            0.25,
+            0.12
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0201.technical.002",
+          "itemId": "battery-cell",
+          "quantity": 1,
+          "x": 10,
+          "z": 104,
+          "yOffset": 0.02,
+          "yaw": 90,
+          "placement": "on the weather-station instrument bench beside a disconnected anemometer lead",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "supports the optional radio investigation",
+          "containerDimensionsM": [
+            0.16,
+            0.1,
+            0.1
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0201.ammo.003",
+          "itemId": "rifle-ammo-556",
+          "quantity": 1,
+          "x": -8,
+          "z": 186,
+          "yOffset": 0.02,
+          "yaw": 157,
+          "placement": "inside a weatherproof patrol case under the lookout deck",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "one magazine for players who take the exposed observation spur",
+          "containerDimensionsM": [
+            0.13,
+            0.06,
+            0.09
+          ],
+          "animation": "Pickup_Magazine"
+        },
+        {
+          "pickupId": "m0201.undefined.004",
+          "itemId": "field-evidence-reel",
+          "quantity": 1,
+          "x": 13,
+          "z": 258,
+          "yOffset": 0.02,
+          "yaw": 224,
+          "placement": "sealed in the difficult ridge cache behind a loose floor plate",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "rare recording that rewards the dangerous contour route",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
+        }
+      ]
+    },
+    {
+      "missionId": "02-02",
+      "environment": "forest road convoy / bridge / repair yard / prisoner hold",
+      "placements": [
+        {
+          "pickupId": "m0202.ammo.001",
+          "itemId": "rifle-ammo-556",
+          "quantity": 1,
+          "x": -12,
+          "z": 44,
+          "yOffset": 0.02,
+          "yaw": 23,
+          "placement": "inside the convoy lead vehicle's open service locker",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "limited replenishment before the bridge chokepoint",
+          "containerDimensionsM": [
+            0.13,
+            0.06,
+            0.09
+          ],
+          "animation": "Pickup_Magazine"
+        },
+        {
+          "pickupId": "m0202.technical.002",
+          "itemId": "battery-cell",
+          "quantity": 1,
+          "x": 12,
+          "z": 116,
+          "yOffset": 0.02,
+          "yaw": 90,
+          "placement": "in the repair bay technician's parts drawer beside the missing vehicle serial",
+          "visibility": "low until close; silhouette reads only within 2-3 m",
+          "enemyRisk": "low",
+          "rewardRole": "technical resource placed where its function is legible",
+          "containerDimensionsM": [
+            0.16,
+            0.1,
+            0.1
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0202.medical.003",
+          "itemId": "field-medkit",
+          "quantity": 1,
+          "x": -9,
+          "z": 198,
+          "yOffset": 0.02,
+          "yaw": 157,
+          "placement": "under a folded blanket in the prisoner holding shelter",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "optional rescue recovery; not required to free the prisoner",
+          "containerDimensionsM": [
+            0.38,
+            0.2,
+            0.28
+          ],
+          "animation": "Pickup_CompactCase"
+        },
+        {
+          "pickupId": "m0202.intel.004",
+          "itemId": "field-notes",
+          "quantity": 1,
+          "x": 10,
+          "z": 266,
+          "yOffset": 0.02,
+          "yaw": 224,
+          "placement": "inside the bridge control office's duplicate transport ledger",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "documentary clue that reveals the undeclared convoy route",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
+        }
+      ]
+    },
+    {
+      "missionId": "02-03",
+      "environment": "mountain relay / cable trench / antenna terrace",
+      "placements": [
+        {
+          "pickupId": "m0203.technical.001",
+          "itemId": "battery-cell",
+          "quantity": 1,
+          "x": -13,
+          "z": 48,
+          "yOffset": 0.02,
+          "yaw": 23,
+          "placement": "inside the cable-trench maintenance hatch beside the numbered splice tags",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "useful technical reserve on the service-route approach",
+          "containerDimensionsM": [
+            0.16,
+            0.1,
+            0.1
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0203.ammo.002",
+          "itemId": "rifle-ammo-556",
+          "quantity": 1,
+          "x": 12,
+          "z": 112,
+          "yOffset": 0.02,
+          "yaw": 90,
+          "placement": "in the guard gatehouse lower locker behind the shift roster",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "optional resupply after scouting the entry patrol",
+          "containerDimensionsM": [
+            0.13,
+            0.06,
+            0.09
+          ],
+          "animation": "Pickup_Magazine"
+        },
+        {
+          "pickupId": "m0203.undefined.003",
+          "itemId": "field-evidence-reel",
+          "quantity": 1,
+          "x": -8,
+          "z": 204,
+          "yOffset": 0.02,
+          "yaw": 157,
+          "placement": "inside the relay control hut's sealed diagnostic case",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "rare certificate-revocation evidence, not a generic loot reward",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
+        },
+        {
+          "pickupId": "m0203.survival.004",
+          "itemId": "water-ration",
+          "quantity": 1,
+          "x": 10,
+          "z": 262,
+          "yOffset": 0.02,
+          "yaw": 224,
+          "placement": "in the ridge service shelter's emergency water cabinet",
+          "visibility": "low until close; silhouette reads only within 2-3 m",
+          "enemyRisk": "low",
+          "rewardRole": "late optional recovery for the high-ground detour",
+          "containerDimensionsM": [
+            0.12,
+            0.25,
+            0.12
+          ],
+          "animation": "Pickup_SmallItem"
+        }
+      ]
+    },
+    {
+      "missionId": "03-01",
+      "environment": "blacksite perimeter / gatehouse / barracks / service tunnel",
+      "placements": [
+        {
+          "pickupId": "m0301.ammo.001",
+          "itemId": "rifle-ammo-556",
+          "quantity": 1,
+          "x": -12,
+          "z": 42,
+          "yOffset": 0.02,
+          "yaw": 23,
+          "placement": "inside the outer perimeter sentry locker beside the camera maintenance card",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "small tactical reserve after reading the perimeter patrol",
+          "containerDimensionsM": [
+            0.13,
+            0.06,
+            0.09
+          ],
+          "animation": "Pickup_Magazine"
+        },
+        {
+          "pickupId": "m0301.technical.002",
+          "itemId": "battery-cell",
+          "quantity": 1,
+          "x": 12,
+          "z": 104,
+          "yOffset": 0.02,
+          "yaw": 90,
+          "placement": "in the service tunnel junction cabinet beside a tagged power feed",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "technical resource on the low-profile infiltration route",
+          "containerDimensionsM": [
+            0.16,
+            0.1,
+            0.1
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0301.medical.003",
+          "itemId": "field-medkit",
+          "quantity": 1,
+          "x": -8,
+          "z": 188,
+          "yOffset": 0.02,
+          "yaw": 157,
+          "placement": "inside the barracks wash-room first-aid cabinet",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "optional recovery that rewards checking the human-use spaces",
+          "containerDimensionsM": [
+            0.38,
+            0.2,
+            0.28
+          ],
+          "animation": "Pickup_CompactCase"
+        },
+        {
+          "pickupId": "m0301.intel.004",
+          "itemId": "field-notes",
+          "quantity": 1,
+          "x": 10,
+          "z": 260,
+          "yOffset": 0.02,
+          "yaw": 224,
+          "placement": "inside the maintenance yard's parts requisition folder",
+          "visibility": "low until close; silhouette reads only within 2-3 m",
+          "enemyRisk": "low",
+          "rewardRole": "reveals staged evacuation orders without resolving every question",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
+        }
+      ]
+    },
+    {
+      "missionId": "03-02",
+      "environment": "underground archive / physical records / audio vault",
+      "placements": [
+        {
+          "pickupId": "m0302.technical.001",
+          "itemId": "battery-cell",
+          "quantity": 1,
+          "x": -12,
+          "z": 38,
+          "yOffset": 0.02,
+          "yaw": 23,
+          "placement": "inside the archive security desk's emergency power drawer",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "resource for the data-stack side route",
+          "containerDimensionsM": [
+            0.16,
+            0.1,
+            0.1
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0302.intel.002",
+          "itemId": "field-notes",
+          "quantity": 1,
+          "x": 12,
+          "z": 104,
+          "yOffset": 0.02,
+          "yaw": 90,
+          "placement": "in the physical archive's manual index tray beside the damaged folder edge",
+          "visibility": "low until close; silhouette reads only within 2-3 m",
+          "enemyRisk": "low",
+          "rewardRole": "paper source required to cross-check a digital record",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
+        },
+        {
+          "pickupId": "m0302.undefined.003",
+          "itemId": "field-evidence-reel",
+          "quantity": 1,
+          "x": -8,
+          "z": 188,
+          "yOffset": 0.02,
+          "yaw": 157,
+          "placement": "inside the audio vault's sealed playback transport case",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "optional voice evidence whose timestamp must be cross-checked",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
+        },
+        {
+          "pickupId": "m0302.medical.004",
+          "itemId": "field-medkit",
+          "quantity": 1,
+          "x": 10,
+          "z": 258,
+          "yOffset": 0.02,
+          "yaw": 224,
+          "placement": "in the transfer spine emergency cabinet behind the lift inspection card",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "late recovery before the exit route",
+          "containerDimensionsM": [
+            0.38,
+            0.2,
+            0.28
+          ],
+          "animation": "Pickup_CompactCase"
+        }
+      ]
+    },
+    {
+      "missionId": "03-03",
+      "environment": "isolation laboratory / witness suite / evacuation apron",
+      "placements": [
+        {
+          "pickupId": "m0303.medical.001",
+          "itemId": "field-medkit",
+          "quantity": 1,
+          "x": -12,
+          "z": 40,
+          "yOffset": 0.02,
+          "yaw": 23,
+          "placement": "inside the receiving decontamination station's emergency medical drawer",
+          "visibility": "low until close; silhouette reads only within 2-3 m",
+          "enemyRisk": "low",
+          "rewardRole": "medical support before entering the sample storage rooms",
+          "containerDimensionsM": [
+            0.38,
+            0.2,
+            0.28
+          ],
+          "animation": "Pickup_CompactCase"
+        },
+        {
+          "pickupId": "m0303.technical.002",
+          "itemId": "battery-cell",
+          "quantity": 1,
+          "x": 12,
+          "z": 104,
+          "yOffset": 0.02,
+          "yaw": 90,
+          "placement": "in the lab instrument cart's lower power compartment",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "technical reserve beside the calibration records",
+          "containerDimensionsM": [
+            0.16,
+            0.1,
+            0.1
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0303.intel.003",
+          "itemId": "field-notes",
+          "quantity": 1,
+          "x": -8,
+          "z": 190,
+          "yOffset": 0.02,
+          "yaw": 157,
+          "placement": "inside the witness suite's personal effects envelope",
+          "visibility": "low until close; silhouette reads only within 2-3 m",
+          "enemyRisk": "low",
+          "rewardRole": "human-scale optional evidence, not a mandatory plot key",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
+        },
+        {
+          "pickupId": "m0303.survival.004",
+          "itemId": "water-ration",
+          "quantity": 1,
+          "x": 10,
+          "z": 258,
+          "yOffset": 0.02,
+          "yaw": 224,
+          "placement": "in the evacuation apron ambulance's side cabinet",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "small recovery option before the contested extraction",
+          "containerDimensionsM": [
+            0.12,
+            0.25,
+            0.12
+          ],
+          "animation": "Pickup_SmallItem"
+        }
+      ]
+    },
+    {
+      "missionId": "04-01",
+      "environment": "command campus / communications annex / records annex",
+      "placements": [
+        {
+          "pickupId": "m0401.ammo.001",
+          "itemId": "rifle-ammo-556",
+          "quantity": 1,
+          "x": -12,
+          "z": 38,
+          "yOffset": 0.02,
+          "yaw": 23,
+          "placement": "inside the outer courtyard response locker",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "optional tactical replenishment before entering command HQ",
+          "containerDimensionsM": [
+            0.13,
+            0.06,
+            0.09
+          ],
+          "animation": "Pickup_Magazine"
+        },
+        {
+          "pickupId": "m0401.technical.002",
+          "itemId": "battery-cell",
+          "quantity": 1,
+          "x": 12,
+          "z": 104,
+          "yOffset": 0.02,
+          "yaw": 90,
+          "placement": "in the communications annex's labelled backup-power tray",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "technical resource for investigating the signal chain",
+          "containerDimensionsM": [
+            0.16,
+            0.1,
+            0.1
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0401.undefined.003",
+          "itemId": "field-evidence-reel",
+          "quantity": 1,
+          "x": -8,
+          "z": 190,
+          "yOffset": 0.02,
+          "yaw": 157,
+          "placement": "inside the command office voice recorder's sealed evidence sleeve",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "rare evidence for comparing voice, signature and order register",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
+        },
+        {
+          "pickupId": "m0401.intel.004",
+          "itemId": "field-notes",
+          "quantity": 1,
+          "x": 10,
+          "z": 264,
+          "yOffset": 0.02,
+          "yaw": 224,
+          "placement": "inside the records annex amendment ledger drawer",
+          "visibility": "low until close; silhouette reads only within 2-3 m",
+          "enemyRisk": "low",
+          "rewardRole": "paper record that must be compared with the digital signature",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
+        }
+      ]
+    },
+    {
+      "missionId": "04-02",
+      "environment": "radar valley / hidden transmitter / hostage shelter",
+      "placements": [
+        {
+          "pickupId": "m0402.survival.001",
+          "itemId": "water-ration",
+          "quantity": 1,
+          "x": -12,
+          "z": 42,
+          "yOffset": 0.02,
+          "yaw": 23,
+          "placement": "inside the west ridge survey shelter's emergency kit",
+          "visibility": "low until close; silhouette reads only within 2-3 m",
+          "enemyRisk": "low",
+          "rewardRole": "recovery item before the long exposed radar traverse",
+          "containerDimensionsM": [
+            0.12,
+            0.25,
+            0.12
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0402.technical.002",
+          "itemId": "battery-cell",
+          "quantity": 1,
+          "x": 12,
+          "z": 110,
+          "yOffset": 0.02,
+          "yaw": 90,
+          "placement": "in the radar service bay's auxiliary battery rack",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "resource for the hidden transmitter route",
+          "containerDimensionsM": [
+            0.16,
+            0.1,
+            0.1
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0402.undefined.003",
+          "itemId": "field-evidence-reel",
+          "quantity": 1,
+          "x": -8,
+          "z": 196,
+          "yOffset": 0.02,
+          "yaw": 157,
+          "placement": "inside the concealed transmitter's tamper-evident diagnostic case",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "optional signal provenance record found by following the cable",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
+        },
+        {
+          "pickupId": "m0402.medical.004",
+          "itemId": "field-medkit",
+          "quantity": 1,
+          "x": 10,
+          "z": 266,
+          "yOffset": 0.02,
+          "yaw": 224,
+          "placement": "under the hostage shelter's folded thermal blanket",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "optional rescue recovery, placed outside the main firing lane",
+          "containerDimensionsM": [
+            0.38,
+            0.2,
+            0.28
+          ],
+          "animation": "Pickup_CompactCase"
+        }
+      ]
+    },
+    {
+      "missionId": "04-03",
+      "environment": "coastal fortress / command keep / sea tunnel",
+      "placements": [
+        {
+          "pickupId": "m0403.ammo.001",
+          "itemId": "rifle-ammo-556",
+          "quantity": 1,
+          "x": -12,
+          "z": 42,
+          "yOffset": 0.02,
+          "yaw": 23,
+          "placement": "inside the outer wall's covered watch recess",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "limited reserve before the fortress interior",
+          "containerDimensionsM": [
+            0.13,
+            0.06,
+            0.09
+          ],
+          "animation": "Pickup_Magazine"
+        },
+        {
+          "pickupId": "m0403.intel.002",
+          "itemId": "field-notes",
+          "quantity": 1,
+          "x": 12,
+          "z": 112,
+          "yOffset": 0.02,
+          "yaw": 90,
+          "placement": "inside the keep's private records cabinet behind the command chamber",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "reveals the personal order trail without replacing the confrontation",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
+        },
+        {
+          "pickupId": "m0403.technical.003",
+          "itemId": "battery-cell",
+          "quantity": 1,
+          "x": -8,
+          "z": 194,
+          "yOffset": 0.02,
+          "yaw": 157,
+          "placement": "in the sea-tunnel pump control's protected power drawer",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "technical resource on the alternate escape route",
+          "containerDimensionsM": [
+            0.16,
+            0.1,
+            0.1
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0403.medical.004",
+          "itemId": "field-medkit",
+          "quantity": 1,
+          "x": 10,
+          "z": 264,
+          "yOffset": 0.02,
+          "yaw": 224,
+          "placement": "inside the garrison medical cabinet beside the bunk room",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "optional sustain item that rewards searching human spaces",
+          "containerDimensionsM": [
+            0.38,
+            0.2,
+            0.28
+          ],
+          "animation": "Pickup_CompactCase"
+        }
+      ]
+    },
+    {
+      "missionId": "05-01",
+      "environment": "industrial core / power / signal / coolant / maintenance",
+      "placements": [
+        {
+          "pickupId": "m0501.technical.001",
+          "itemId": "battery-cell",
+          "quantity": 1,
+          "x": -12,
+          "z": 38,
+          "yOffset": 0.02,
+          "yaw": 23,
+          "placement": "inside the power distribution hall's tagged emergency cell rack",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "technical reserve before the subsystem sequence",
+          "containerDimensionsM": [
+            0.16,
+            0.1,
+            0.1
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0501.ammo.002",
+          "itemId": "rifle-ammo-556",
+          "quantity": 1,
+          "x": 12,
+          "z": 108,
+          "yOffset": 0.02,
+          "yaw": 90,
+          "placement": "inside the maintenance bay's sealed security locker",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "small optional combat reserve away from the core route",
+          "containerDimensionsM": [
+            0.13,
+            0.06,
+            0.09
+          ],
+          "animation": "Pickup_Magazine"
+        },
+        {
+          "pickupId": "m0501.intel.003",
+          "itemId": "field-notes",
+          "quantity": 1,
+          "x": -8,
+          "z": 190,
+          "yOffset": 0.02,
+          "yaw": 157,
+          "placement": "inside the coolant loop's pressure-maintenance log drawer",
+          "visibility": "low until close; silhouette reads only within 2-3 m",
+          "enemyRisk": "low",
+          "rewardRole": "explains the mechanical failure history through a primary record",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
+        },
+        {
+          "pickupId": "m0501.medical.004",
+          "itemId": "field-medkit",
+          "quantity": 1,
+          "x": 10,
+          "z": 262,
+          "yOffset": 0.02,
+          "yaw": 224,
+          "placement": "inside the core approach emergency cabinet behind the manual override seal",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "late recovery, never a mandatory requirement for shutdown",
+          "containerDimensionsM": [
+            0.38,
+            0.2,
+            0.28
+          ],
+          "animation": "Pickup_CompactCase"
+        }
+      ]
+    },
+    {
+      "missionId": "05-02",
+      "environment": "transmission campus / relay nodes / upload shelter",
+      "placements": [
+        {
+          "pickupId": "m0502.ammo.001",
+          "itemId": "rifle-ammo-556",
+          "quantity": 1,
+          "x": -12,
+          "z": 42,
+          "yOffset": 0.02,
+          "yaw": 23,
+          "placement": "inside the outer perimeter response locker",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "limited reserve before the relay-node sequence",
+          "containerDimensionsM": [
+            0.13,
+            0.06,
+            0.09
+          ],
+          "animation": "Pickup_Magazine"
+        },
+        {
+          "pickupId": "m0502.technical.002",
+          "itemId": "battery-cell",
+          "quantity": 1,
+          "x": 12,
+          "z": 112,
+          "yOffset": 0.02,
+          "yaw": 90,
+          "placement": "inside the primary mast service cabinet beside the alignment card",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "supports the optional relay service route",
+          "containerDimensionsM": [
+            0.16,
+            0.1,
+            0.1
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0502.undefined.003",
+          "itemId": "field-evidence-reel",
+          "quantity": 1,
+          "x": -8,
+          "z": 194,
+          "yOffset": 0.02,
+          "yaw": 157,
+          "placement": "inside the upload shelter's sealed checksum backup case",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "rare proof of the final transmission chain",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
+        },
+        {
+          "pickupId": "m0502.survival.004",
+          "itemId": "water-ration",
+          "quantity": 1,
+          "x": 10,
+          "z": 266,
+          "yOffset": 0.02,
+          "yaw": 224,
+          "placement": "in the team defense line's emergency water crate",
+          "visibility": "low until close; silhouette reads only within 2-3 m",
+          "enemyRisk": "low",
+          "rewardRole": "recovery item for the sustained hold-line sequence",
+          "containerDimensionsM": [
+            0.12,
+            0.25,
+            0.12
+          ],
+          "animation": "Pickup_SmallItem"
+        }
+      ]
+    },
+    {
+      "missionId": "05-03",
+      "environment": "final protocol chamber / decision stations / extraction gantry",
+      "placements": [
+        {
+          "pickupId": "m0503.medical.001",
+          "itemId": "field-medkit",
+          "quantity": 1,
+          "x": -12,
+          "z": 42,
+          "yOffset": 0.02,
+          "yaw": 23,
+          "placement": "inside the threshold emergency medical locker",
+          "visibility": "medium; recognizable at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "last recovery option before the final irreversible decision",
+          "containerDimensionsM": [
+            0.38,
+            0.2,
+            0.28
+          ],
+          "animation": "Pickup_CompactCase"
+        },
+        {
+          "pickupId": "m0503.technical.002",
+          "itemId": "battery-cell",
+          "quantity": 1,
+          "x": 12,
+          "z": 104,
+          "yOffset": 0.02,
+          "yaw": 90,
+          "placement": "in the manual shutdown gantry's protected power tray",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "technical resource placed beside the system it relates to",
+          "containerDimensionsM": [
+            0.16,
+            0.1,
+            0.1
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0503.undefined.003",
+          "itemId": "field-evidence-reel",
+          "quantity": 1,
+          "x": -8,
+          "z": 190,
+          "yOffset": 0.02,
+          "yaw": 157,
+          "placement": "inside the protocol chamber's sealed provenance case",
+          "visibility": "partially occluded; revealed by deliberate inspection",
+          "enemyRisk": "high",
+          "rewardRole": "optional final record that adds context but does not choose for the player",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
+        },
+        {
+          "pickupId": "m0503.intel.004",
+          "itemId": "field-notes",
+          "quantity": 1,
+          "x": 10,
+          "z": 258,
+          "yOffset": 0.02,
+          "yaw": 224,
+          "placement": "on the extraction gantry's final crew roll-call clipboard",
+          "visibility": "low until close; silhouette reads only within 2-3 m",
+          "enemyRisk": "low",
+          "rewardRole": "human closing detail that does not interrupt the final choice",
+          "containerDimensionsM": [
+            0.24,
+            0.05,
+            0.18
+          ],
+          "animation": "Pickup_Evidence"
         }
       ]
     }
