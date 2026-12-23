@@ -1,0 +1,420 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace DeadEarth.EditorTools
+{
+    /// <summary>
+    /// Imports the authored Red Bay Caspian trawler GLB and extracts non-destructive,
+    /// independently reusable prefabs. This tool only writes under Assets/Generated.
+    /// It never opens or saves mission scenes or changes campaign/runtime systems.
+    /// </summary>
+    public static class RedBayCaspianTrawlerAssetPackBuilder
+    {
+        private const string SourcePath =
+            "Assets/ArtSource/RedBay/CaspianTrawler/RB_CaspianTrawler_MultiAssetPack.glb";
+        private const string OutputRoot = "Assets/Generated/RedBayCaspianTrawler";
+        private const string PrefabRoot = OutputRoot + "/Prefabs";
+        private const string ReportRoot = OutputRoot + "/Reports";
+
+        private sealed class AssetSpec
+        {
+            public string Id;
+            public string Label;
+            public string[] Prefixes;
+            public bool IsHero;
+            public bool AddHullMeshCollider;
+        }
+
+        private static readonly AssetSpec[] Specs =
+        {
+            new AssetSpec
+            {
+                Id = "CaspianFishingTrawler",
+                Label = "RB-04 Caspian fishing trawler wreck",
+                IsHero = true,
+                AddHullMeshCollider = true,
+                Prefixes = new[]
+                {
+                    "RB_HERO_", "RB_GEO_", "RB_HULL_", "RB_DECK_", "RB_CABIN_",
+                    "RB_MAST_", "RB_RADAR_", "RB_NAV_", "RB_RAIL_", "RB_GANTRY_",
+                    "RB_WINCH_", "RB_BOW_", "RB_STERN_"
+                }
+            },
+            new AssetSpec { Id = "MarineDieselM650", Label = "M-650 marine diesel engine", Prefixes = new[] { "RB_ENGINE_M650_" } },
+            new AssetSpec { Id = "CaspianFishCrateA", Label = "Caspian fish crate A", Prefixes = new[] { "RB_PROP_CaspianFishCrate_A_" } },
+            new AssetSpec { Id = "CaspianFishCrateB", Label = "Caspian fish crate B", Prefixes = new[] { "RB_PROP_CaspianFishCrate_B_" } },
+            new AssetSpec { Id = "OxideFuelDrum", Label = "Salt-corroded fuel drum", Prefixes = new[] { "RB_PROP_OxideFuelDrum_" } },
+            new AssetSpec { Id = "WeatheredMooringBuoy", Label = "Weathered Caspian mooring buoy", Prefixes = new[] { "RB_PROP_WeatheredBuoy_" } },
+            new AssetSpec { Id = "MarineLifeRing", Label = "Faded marine life ring", Prefixes = new[] { "RB_PROP_LifeRing_" } },
+            new AssetSpec { Id = "TireFenderSet", Label = "Three salvaged tire fenders", Prefixes = new[] { "RB_PROP_FenderTire_" } },
+            new AssetSpec { Id = "HempTrawlNet", Label = "Weathered Caspian trawl net panel", Prefixes = new[] { "RB_NET_" } },
+            new AssetSpec { Id = "HempRopeCoil", Label = "Wet hemp rope coil", Prefixes = new[] { "RB_PROP_HempRopeCoil_" } },
+            new AssetSpec { Id = "StocklessAnchor", Label = "Stockless marine anchor", Prefixes = new[] { "RB_PROP_Anchor_" } },
+            new AssetSpec { Id = "MarineSteeringConsole", Label = "Analog marine steering console", Prefixes = new[] { "RB_PROP_Console_" } },
+            new AssetSpec { Id = "FishSortingTable", Label = "Caspian fish sorting station", Prefixes = new[] { "RB_PROP_SortingTable_" } },
+            new AssetSpec { Id = "CaspianCrabPot", Label = "Caspian wire crab pot", Prefixes = new[] { "RB_PROP_CrabPot_" } },
+            new AssetSpec { Id = "SalvageToolChest", Label = "Red Bay salvage tool chest", Prefixes = new[] { "RB_PROP_ToolChest_" } },
+            new AssetSpec { Id = "MarineWorkLamp", Label = "Portable marine work lamp", Prefixes = new[] { "RB_PROP_WorkLamp_" } }
+        };
+
+        [MenuItem("DEAD-EARTH/Production/Build Caspian Trawler Asset Pack")]
+        public static void BuildPack()
+        {
+            if (!File.Exists(SourcePath))
+            {
+                EditorUtility.DisplayDialog(
+                    "Caspian Trawler source missing",
+                    "Place the exported revision-4 GLB at:\n\n" + SourcePath +
+                    "\n\nExport it from the DEAD-EARTH Red Bay Caspian Trawler 3D Jutsu project, " +
+                    "then run this command again. No placeholder prefabs were created.",
+                    "OK");
+                return;
+            }
+
+            EnsureFolder("Assets/ArtSource");
+            EnsureFolder("Assets/ArtSource/RedBay");
+            EnsureFolder("Assets/ArtSource/RedBay/CaspianTrawler");
+            EnsureFolder("Assets/Generated");
+            EnsureFolder(OutputRoot);
+            EnsureFolder(PrefabRoot);
+            EnsureFolder(ReportRoot);
+
+            AssetDatabase.ImportAsset(SourcePath, ImportAssetOptions.ForceSynchronousImport);
+            GameObject source = LoadImportedRoot(SourcePath);
+            if (source == null)
+            {
+                EditorUtility.DisplayDialog(
+                    "GLB import incomplete",
+                    "Unity did not expose a GameObject root for the GLB.\n\n" +
+                    "Confirm that com.unity.cloud.gltfast 6.21.0 is installed and the GLB import completed.",
+                    "OK");
+                return;
+            }
+
+            int built = 0;
+            int preserved = 0;
+            int missing = 0;
+            List<string> report = new List<string>
+            {
+                "DEAD-EARTH / RED BAY / CASPIAN TRAWLER ASSET BUILD",
+                "Source: " + SourcePath,
+                "Unity Editor: " + Application.unityVersion,
+                "Build time UTC: " + DateTime.UtcNow.ToString("O"),
+                ""
+            };
+
+            foreach (AssetSpec spec in Specs)
+            {
+                string path = PrefabRoot + "/DE_RB_" + spec.Id + ".prefab";
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(path) != null)
+                {
+                    preserved++;
+                    report.Add("PRESERVED | " + spec.Id + " | " + path);
+                    continue;
+                }
+
+                List<Transform> sources = FindMatchingMeshes(source.transform, spec.Prefixes);
+                if (sources.Count == 0)
+                {
+                    missing++;
+                    report.Add("MISSING | " + spec.Id + " | no matching source mesh nodes");
+                    Debug.LogWarning("[Caspian Trawler] No source nodes for " + spec.Id);
+                    continue;
+                }
+
+                GameObject prefabRoot = ExtractAsset(source.transform, sources, spec);
+                if (prefabRoot == null)
+                {
+                    missing++;
+                    report.Add("FAILED | " + spec.Id + " | extraction returned no prefab root");
+                    continue;
+                }
+
+                try
+                {
+                    PrefabUtility.SaveAsPrefabAsset(prefabRoot, path);
+                    built++;
+                    report.Add("BUILT | " + spec.Id + " | nodes=" + sources.Count +
+                               " | path=" + path);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(prefabRoot);
+                }
+            }
+
+            report.Add("");
+            report.Add("SUMMARY | built=" + built + " | preserved=" + preserved + " | missing=" + missing);
+            report.Add("No mission scenes, objectives, spawns, navigation, save data or progression were modified.");
+            File.WriteAllLines(ReportRoot + "/BuildReport.txt", report);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+            Debug.Log("[Caspian Trawler] Build complete. New=" + built +
+                      ", preserved=" + preserved + ", missing=" + missing +
+                      ". Output: " + PrefabRoot);
+            EditorUtility.DisplayDialog(
+                "Caspian Trawler Asset Pack",
+                "New prefabs: " + built + "\nPreserved: " + preserved +
+                "\nMissing source families: " + missing +
+                "\n\nRead " + ReportRoot + "/BuildReport.txt for details.",
+                "OK");
+        }
+
+        [MenuItem("DEAD-EARTH/Production/Validate Caspian Trawler Asset Pack")]
+        public static void ValidatePack()
+        {
+            int valid = 0;
+            int missing = 0;
+            int invalid = 0;
+            List<string> lines = new List<string>
+            {
+                "DEAD-EARTH / CASPIAN TRAWLER ASSET VALIDATION",
+                "Unity Editor: " + Application.unityVersion,
+                "Validation time UTC: " + DateTime.UtcNow.ToString("O"),
+                ""
+            };
+
+            foreach (AssetSpec spec in Specs)
+            {
+                string path = PrefabRoot + "/DE_RB_" + spec.Id + ".prefab";
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab == null)
+                {
+                    missing++;
+                    lines.Add("MISSING | " + spec.Id);
+                    continue;
+                }
+
+                MeshRenderer[] renderers = prefab.GetComponentsInChildren<MeshRenderer>(true);
+                MeshFilter[] filters = prefab.GetComponentsInChildren<MeshFilter>(true);
+                Collider[] colliders = prefab.GetComponents<Collider>();
+                LODGroup lodGroup = prefab.GetComponent<LODGroup>();
+                bool hasMaterials = renderers.Length > 0 &&
+                                    renderers.All(r => r.sharedMaterials.Length > 0 &&
+                                                       r.sharedMaterials.All(m => m != null));
+                bool hasGeometry = filters.Any(f => f.sharedMesh != null &&
+                                                    f.sharedMesh.vertexCount >= 3);
+                bool colliderValid = colliders.Length > 0 &&
+                                     colliders.All(c => c != null && c.bounds.size.sqrMagnitude > 0.0001f);
+                bool lodValid = !spec.IsHero ||
+                                (lodGroup != null && lodGroup.GetLODs().Length >= 2);
+                bool isValid = hasMaterials && hasGeometry && colliderValid && lodValid;
+
+                if (isValid)
+                {
+                    valid++;
+                    lines.Add("PASS | " + spec.Id + " | renderers=" + renderers.Length +
+                              " | colliders=" + colliders.Length +
+                              " | LODs=" + (lodGroup != null ? lodGroup.GetLODs().Length.ToString() : "n/a"));
+                }
+                else
+                {
+                    invalid++;
+                    lines.Add("FAIL | " + spec.Id + " | renderers=" + renderers.Length +
+                              " | geometry=" + hasGeometry +
+                              " | materials=" + hasMaterials +
+                              " | colliders=" + colliders.Length +
+                              " | lod=" + lodValid);
+                }
+            }
+
+            lines.Add("");
+            lines.Add("SUMMARY | pass=" + valid + " | missing=" + missing + " | fail=" + invalid);
+            lines.Add("This validator checks imported prefab structure, not visual art quality or device performance.");
+            EnsureFolder("Assets/Generated");
+            EnsureFolder(OutputRoot);
+            EnsureFolder(ReportRoot);
+            File.WriteAllLines(ReportRoot + "/ValidationReport.txt", lines);
+            AssetDatabase.Refresh();
+
+            if (missing == 0 && invalid == 0)
+                Debug.Log("[Caspian Trawler] VALIDATION PASS: " + valid + " prefabs.");
+            else
+                Debug.LogError("[Caspian Trawler] VALIDATION INCOMPLETE: pass=" + valid +
+                               ", missing=" + missing + ", invalid=" + invalid);
+        }
+
+        private static GameObject LoadImportedRoot(string path)
+        {
+            GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (root != null) return root;
+
+            return AssetDatabase.LoadAllAssetsAtPath(path)
+                .OfType<GameObject>()
+                .OrderByDescending(go => go.transform.childCount)
+                .FirstOrDefault();
+        }
+
+        private static List<Transform> FindMatchingMeshes(Transform root, string[] prefixes)
+        {
+            return root.GetComponentsInChildren<Transform>(true)
+                .Where(t => t != root &&
+                            prefixes.Any(prefix => t.name.StartsWith(prefix, StringComparison.Ordinal)) &&
+                            t.GetComponent<MeshFilter>() != null &&
+                            t.GetComponent<MeshFilter>().sharedMesh != null &&
+                            t.GetComponent<MeshRenderer>() != null)
+                .OrderBy(t => t.name, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        private static GameObject ExtractAsset(
+            Transform sourceRoot, List<Transform> sourceNodes, AssetSpec spec)
+        {
+            GameObject root = new GameObject("DE_RB_" + spec.Id);
+            List<MeshRenderer> createdRenderers = new List<MeshRenderer>();
+            Matrix4x4 rootWorldToLocal = sourceRoot.worldToLocalMatrix;
+
+            try
+            {
+                foreach (Transform sourceNode in sourceNodes)
+                {
+                    MeshFilter sourceFilter = sourceNode.GetComponent<MeshFilter>();
+                    MeshRenderer sourceRenderer = sourceNode.GetComponent<MeshRenderer>();
+                    if (sourceFilter == null || sourceFilter.sharedMesh == null || sourceRenderer == null)
+                        continue;
+
+                    Matrix4x4 localMatrix = rootWorldToLocal * sourceNode.localToWorldMatrix;
+                    GameObject child = new GameObject(sourceNode.name);
+                    child.transform.SetParent(root.transform, false);
+                    child.transform.localPosition = localMatrix.GetColumn(3);
+                    child.transform.localRotation = localMatrix.rotation;
+                    child.transform.localScale = localMatrix.lossyScale;
+
+                    MeshFilter filter = child.AddComponent<MeshFilter>();
+                    filter.sharedMesh = sourceFilter.sharedMesh;
+                    MeshRenderer renderer = child.AddComponent<MeshRenderer>();
+                    renderer.sharedMaterials = sourceRenderer.sharedMaterials;
+                    renderer.shadowCastingMode = sourceRenderer.shadowCastingMode;
+                    renderer.receiveShadows = sourceRenderer.receiveShadows;
+                    renderer.lightProbeUsage = sourceRenderer.lightProbeUsage;
+                    renderer.reflectionProbeUsage = sourceRenderer.reflectionProbeUsage;
+                    renderer.motionVectorGenerationMode = MotionVectorGenerationMode.Camera;
+                    createdRenderers.Add(renderer);
+                }
+
+                if (createdRenderers.Count == 0)
+                    return null;
+
+                Bounds localBounds = CalculateLocalBounds(createdRenderers, root.transform);
+                Vector3 pivotOffset = localBounds.center;
+                foreach (Transform child in root.transform)
+                    child.localPosition -= pivotOffset;
+
+                AddColliders(root, createdRenderers, spec, localBounds, pivotOffset);
+                ConfigureHeroLods(root, spec, createdRenderers);
+
+                foreach (Transform child in root.transform)
+                {
+                    GameObjectUtility.SetStaticEditorFlags(
+                        child.gameObject,
+                        StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+                }
+
+                root.transform.position = Vector3.zero;
+                root.transform.rotation = Quaternion.identity;
+                root.transform.localScale = Vector3.one;
+                root.name = "DE_RB_" + spec.Id;
+                root.tag = "Untagged";
+                root.layer = 0;
+
+                return root;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);
+                UnityEngine.Object.DestroyImmediate(root);
+                return null;
+            }
+        }
+
+        private static Bounds CalculateLocalBounds(List<MeshRenderer> renderers, Transform root)
+        {
+            Bounds bounds = new Bounds(root.InverseTransformPoint(renderers[0].bounds.center),
+                                       renderers[0].bounds.size);
+            for (int i = 1; i < renderers.Count; i++)
+            {
+                Bounds b = renderers[i].bounds;
+                bounds.Encapsulate(root.InverseTransformPoint(b.min));
+                bounds.Encapsulate(root.InverseTransformPoint(b.max));
+            }
+            return bounds;
+        }
+
+        private static void AddColliders(
+            GameObject root, List<MeshRenderer> renderers, AssetSpec spec,
+            Bounds originalBounds, Vector3 pivotOffset)
+        {
+            if (spec.AddHullMeshCollider)
+            {
+                MeshFilter hull = root.GetComponentsInChildren<MeshFilter>(true)
+                    .FirstOrDefault(f => f.name == "RB_HERO_Hull_WeldedSteel_LOD0");
+                if (hull != null && hull.sharedMesh != null)
+                {
+                    MeshCollider hullCollider = root.AddComponent<MeshCollider>();
+                    hullCollider.sharedMesh = hull.sharedMesh;
+                    hullCollider.convex = false;
+                }
+
+                MeshRenderer cabin = renderers.FirstOrDefault(r =>
+                    r.name == "RB_HERO_Wheelhouse_WornSteel_LOD0");
+                if (cabin != null)
+                {
+                    BoxCollider cabinCollider = root.AddComponent<BoxCollider>();
+                    Bounds b = cabin.bounds;
+                    cabinCollider.center = root.transform.InverseTransformPoint(b.center) - pivotOffset;
+                    cabinCollider.size = b.size;
+                }
+
+                return;
+            }
+
+            BoxCollider box = root.AddComponent<BoxCollider>();
+            box.center = originalBounds.center - pivotOffset;
+            box.size = Vector3.Max(originalBounds.size * 0.94f, Vector3.one * 0.05f);
+        }
+
+        private static void ConfigureHeroLods(
+            GameObject root, AssetSpec spec, List<MeshRenderer> renderers)
+        {
+            if (!spec.IsHero) return;
+
+            Renderer[] lod0 = renderers.Where(r => r.name.Contains("_LOD0")).Cast<Renderer>().ToArray();
+            Renderer[] lod1 = renderers.Where(r => r.name.Contains("_LOD1")).Cast<Renderer>().ToArray();
+            Renderer[] lod2 = renderers.Where(r => r.name.Contains("_LOD2")).Cast<Renderer>().ToArray();
+            if (lod0.Length == 0 || lod1.Length == 0)
+            {
+                Debug.LogWarning("[Caspian Trawler] Hero LODGroup not created: source GLB did not expose LOD0 and LOD1 renderers.");
+                return;
+            }
+
+            LODGroup group = root.AddComponent<LODGroup>();
+            group.fadeMode = LODFadeMode.CrossFade;
+            group.animateCrossFading = true;
+            List<LOD> levels = new List<LOD>
+            {
+                new LOD(0.62f, lod0),
+                new LOD(0.25f, lod1)
+            };
+            if (lod2.Length > 0) levels.Add(new LOD(0.08f, lod2));
+            group.SetLODs(levels.ToArray());
+            group.RecalculateBounds();
+        }
+
+        private static void EnsureFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            string parent = Path.GetDirectoryName(path).Replace("\\", "/");
+            string leaf = Path.GetFileName(path);
+            if (!AssetDatabase.IsValidFolder(parent)) EnsureFolder(parent);
+            AssetDatabase.CreateFolder(parent, leaf);
+        }
+    }
+}
+#endif
