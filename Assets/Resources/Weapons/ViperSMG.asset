@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 953a736141dc5342a0e807ccd4954160, type: 3}
+  m_Name: ViperSMG
+  m_EditorClassIdentifier:
+  weaponId: ViperSMG
+  visualModelName: q-guns50-submachinegun-1
+  visualLocalPosition: {x: 0, y: 0, z: 0}
+  visualLocalEuler: {x: 0, y: 0, z: 0}
+  visualLocalScale: {x: 1, y: 1, z: 1}
+  muzzleForwardOffset: 0
+  displayName: ViperSMG
+  displayNameFa: ViperSMG
+  description: Compact automatic weapon optimized for close and medium-range movement.
+  descriptionFa: سلاح خودکار سبک برای درگیری نزدیک و میان‌برد، با کنترل مناسب هنگام حرکت.
+  slot: 0
+  progressionTier: 2
+  unlockAfterMissionId: 02-03
+  fireMode: 1
+  damage: 22
+  roundsPerMinute: 780
+  range: 58
+  noiseRadius: 32
+  suppressed: 0
+  suppressedNoiseRadius: 5.5
+  magazineSize: 32
+  reloadSeconds: 1.75
+  weightKg: 2.55
+  hipSpreadDegrees: 2.5
+  aimSpreadDegrees: 0.72
+  spreadBloomPerShot: 0.12
+  maximumSpreadBloom: 1.3
+  spreadRecoverySeconds: 0.31
+  recoilDegrees: 0.58
+  maximumRecoil: 3.8
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
