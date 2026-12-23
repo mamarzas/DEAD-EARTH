@@ -1123,8 +1123,12 @@ namespace DeadEarth.Audio
             EnsureLowPass(activeMusic);
             EnsureLowPass(incoming);
             if (musicFade != null) StopCoroutine(musicFade);
+            AudioSource outgoing = activeMusic;
             musicFade = StartCoroutine(
-                FadeMusic(activeMusic, incoming, next, Mathf.Max(0.1f, seconds)));
+                FadeMusic(outgoing, incoming, next, Mathf.Max(0.1f, seconds)));
+            // Publish the in-flight deck immediately. FieldAudio.Score can be called every frame;
+            // without this assignment it restarts the same fade until the coroutine finishes.
+            activeMusic = incoming;
         }
 
         private static AudioLowPassFilter EnsureLowPass(AudioSource source)
@@ -1227,8 +1231,12 @@ namespace DeadEarth.Audio
             if (!incoming) return false;
             incoming.transform.SetParent(transform, false);
             if (ambienceFade != null) StopCoroutine(ambienceFade);
+            AudioSource outgoing = activeAmbience;
             ambienceFade = StartCoroutine(
-                FadeLoop(activeAmbience, incoming, next, bus, Mathf.Max(0.1f, seconds)));
+                FadeLoop(outgoing, incoming, next, bus, Mathf.Max(0.1f, seconds)));
+            // Same protection for per-frame ambience scoring during a scene transition.
+            activeAmbience = incoming;
+            activeAmbienceBus = bus;
             return true;
         }
 
