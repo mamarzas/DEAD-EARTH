@@ -1,0 +1,142 @@
+using System.Text;
+using UnityEngine;
+using UnityEngine.UI;
+using DeadEarth.Characters;
+using DeadEarth.Inventory;
+
+namespace DeadEarth.Survival
+{
+    /// <summary>Runtime mobile-safe inventory panel. I toggles on desktop; the button is touch accessible.</summary>
+    public sealed class FieldInventoryPanel : MonoBehaviour
+    {
+        FieldActor actor;
+        Canvas canvas;
+        Text contents;
+        Text status;
+        Button toggle;
+        bool visible;
+
+        public void Bind(FieldActor owner)
+        {
+            actor = owner;
+            Build();
+            if (actor.Inventory) actor.Inventory.Changed += Refresh;
+            SurvivalSystem survival = actor.GetComponent<SurvivalSystem>();
+            if (survival) survival.Changed += Refresh;
+            Refresh();
+            SetVisible(false);
+        }
+
+        void Build()
+        {
+            GameObject root = new GameObject("Field Inventory Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            root.transform.SetParent(transform, false);
+            canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 60;
+            CanvasScaler scaler = root.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1280, 720);
+
+            toggle = MakeButton(root.transform, "BAG", new Vector2(.88f, .12f), new Vector2(120, 54));
+            toggle.onClick.AddListener(() => SetVisible(!visible));
+
+            GameObject panel = new GameObject("Inventory Panel", typeof(RectTransform), typeof(Image));
+            panel.transform.SetParent(root.transform, false);
+            RectTransform rect = panel.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
+            rect.sizeDelta = new Vector2(650, 500);
+            panel.GetComponent<Image>().color = new Color(.025f, .045f, .06f, .96f);
+
+            contents = MakeText(panel.transform, "Inventory Contents", new Vector2(.04f, .94f), new Vector2(.92f, .72f), 22);
+            status = MakeText(panel.transform, "Survival Status", new Vector2(.04f, .20f), new Vector2(.92f, .18f), 18);
+            Button close = MakeButton(panel.transform, "CLOSE", new Vector2(.85f, .08f), new Vector2(130, 48));
+            close.onClick.AddListener(() => SetVisible(false));
+            Button water = MakeButton(panel.transform, "USE WATER", new Vector2(.20f, .08f), new Vector2(160, 48));
+            water.onClick.AddListener(() => Use("water-ration"));
+            Button food = MakeButton(panel.transform, "USE FOOD", new Vector2(.43f, .08f), new Vector2(150, 48));
+            food.onClick.AddListener(() => Use("food-ration"));
+            Button med = MakeButton(panel.transform, "USE MEDKIT", new Vector2(.66f, .08f), new Vector2(160, 48));
+            med.onClick.AddListener(() => Use("field-medkit"));
+            panel.SetActive(false);
+            panelObject = panel;
+        }
+
+        GameObject panelObject;
+
+        static Text MakeText(Transform parent, string name, Vector2 anchor, Vector2 size, int fontSize)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Text));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.pivot = new Vector2(anchor.x, anchor.y);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = size;
+            Text text = go.GetComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            text.fontSize = fontSize;
+            text.color = Color.white;
+            text.alignment = TextAnchor.UpperLeft;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            return text;
+        }
+
+        static Button MakeButton(Transform parent, string label, Vector2 anchor, Vector2 size)
+        {
+            GameObject go = new GameObject(label + " Button", typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.pivot = new Vector2(.5f, .5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = size;
+            go.GetComponent<Image>().color = new Color(.12f, .25f, .29f, .98f);
+            Text text = MakeText(go.transform, label, new Vector2(.5f, .5f), size, 17);
+            text.alignment = TextAnchor.MiddleCenter;
+            go.GetComponent<Button>().targetGraphic = go.GetComponent<Image>();
+            return go.GetComponent<Button>();
+        }
+
+        void Use(string id)
+        {
+            SurvivalSystem survival = actor ? actor.GetComponent<SurvivalSystem>() : null;
+            if (survival && survival.Use(id)) Refresh();
+        }
+
+        void Refresh()
+        {
+            if (!actor || !contents) return;
+            StringBuilder builder = new StringBuilder();
+            builder.AppendLine("FIELD INVENTORY");
+            builder.AppendLine("Weight: " + actor.Inventory.TotalWeightKg.ToString("0.0") + " kg");
+            foreach (InventorySlot slot in actor.Inventory.Slots)
+                builder.AppendLine(slot.itemId + "   x" + slot.quantity);
+            contents.text = builder.ToString();
+            SurvivalSystem s = actor.GetComponent<SurvivalSystem>();
+            if (s && status)
+                status.text = "HYDRATION " + s.Hydration.ToString("0") + "%   |   FOOD " +
+                    s.Nutrition.ToString("0") + "%\nFATIGUE " + s.Fatigue.ToString("0") +
+                    "%   |   STRESS " + s.Stress.ToString("0") + "%";
+        }
+
+        void SetVisible(bool value)
+        {
+            visible = value;
+            if (panelObject) panelObject.SetActive(value);
+        }
+
+        void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.I)) SetVisible(!visible);
+        }
+
+        void OnDestroy()
+        {
+            if (actor && actor.Inventory) actor.Inventory.Changed -= Refresh;
+            SurvivalSystem s = actor ? actor.GetComponent<SurvivalSystem>() : null;
+            if (s) s.Changed -= Refresh;
+        }
+    }
+}
