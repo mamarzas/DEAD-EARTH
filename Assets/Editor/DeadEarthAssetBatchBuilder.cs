@@ -605,8 +605,12 @@ namespace DeadEarth.EditorTools
                         y=(.22f*Noise(i,39)+.08f*Mathf.Sin(2*Mathf.PI*(1250f-760f*t)*t))*gate+
                             .12f*Mathf.Sin(2*Mathf.PI*58f*t)*Mathf.Exp(-t*5f);
                     }
-                    float attack=Mathf.Clamp01(t/.008f);
-                    float release=Mathf.Clamp01((duration-t)/.09f);
+                    float attackSeconds=kind==4 ? .020f : kind==2 ? .012f :
+                        (kind==1||kind==5) ? .010f : kind==0 ? .008f : .006f;
+                    float releaseSeconds=kind==4 ? .30f : kind==2 ? .28f :
+                        kind==5 ? .18f : kind==1 ? .16f : kind==0 ? .15f : .14f;
+                    float attack=Mathf.Clamp01(t/attackSeconds);
+                    float release=Mathf.Clamp01((duration-t)/releaseSeconds);
                     float envelope=attack*attack*release*release;
                     float sample=Mathf.Clamp(y*envelope*.82f,-.95f,.95f);
                     writer.Write((short)(sample*32767f));
