@@ -48,7 +48,7 @@ namespace DeadEarth.UI
             audioBus.UpdateVolume();
             audioBus.Score("Three_Impulses","Coast");
             Flow.GoTo(page=="settings"?GameFlowState.Settings:GameFlowState.MainMenu);
-            ui.Cover(keyArt);
+            ui.Cover(ResolvePageBackground(page));
 
             if (page=="settings")
             {
@@ -64,7 +64,14 @@ namespace DeadEarth.UI
                 return;
             }
 
-            ui.Fill(0,0,ui.Width,ui.Height,Night);
+            Color pageScrim = page == "archive"
+                ? MenuThemeTokens.WithAlpha(MenuThemeTokens.Ink, .56f)
+                : page == "armory"
+                    ? MenuThemeTokens.WithAlpha(MenuThemeTokens.Ink, .66f)
+                    : page == "chapters"
+                        ? MenuThemeTokens.WithAlpha(MenuThemeTokens.Ink, .48f)
+                        : Night;
+            ui.Fill(0,0,ui.Width,ui.Height,pageScrim);
             MenuAtmosphere.Draw(ui,page);
             float x=ui.Width*.073f;
             void Entry(string title,float y,System.Action action,bool hot=false) =>
@@ -135,6 +142,29 @@ namespace DeadEarth.UI
             }
         }
 
+        Texture2D ResolvePageBackground(string page)
+        {
+            string resource = null;
+            switch (page)
+            {
+                case "home":
+                    resource = "Art/Environments/RedBay_MainMenu_Background";
+                    break;
+                case "chapters":
+                case "armory":
+                    resource = "Art/Environments/RedBay_ShoreLanding_Background";
+                    break;
+                case "archive":
+                    resource = "Art/Environments/RedBay_EchoArchive_Background";
+                    break;
+            }
+
+            Texture2D pageArt = string.IsNullOrEmpty(resource)
+                ? null
+                : Resources.Load<Texture2D>(resource);
+            return pageArt ? pageArt : keyArt;
+        }
+
         Texture2D LoadDossierArt(string dossier)
         {
             Texture2D portrait=Resources.Load<Texture2D>("Art/Dossiers/"+dossier);
@@ -176,7 +206,7 @@ namespace DeadEarth.UI
                 "نزول به هسته  /  آخرین مخابره  /  آخرین سیگنال"
             };
 
-            ui.Fill(0,0,width,ui.Height,new Color(.006f,.016f,.026f,.94f));
+            ui.Fill(0,0,width,ui.Height,MenuThemeTokens.WithAlpha(MenuThemeTokens.Ink,.54f));
             ui.Label(L("CAMPAIGN DOSSIER","پرونده کمپین"),52,24,740,52,38);
             ui.Label(L("5 CHAPTERS  /  15 AUTHORED MISSIONS","۵ فصل  /  ۱۵ مأموریت طراحی‌شده"),
                 55,77,760,28,17);
@@ -225,7 +255,7 @@ namespace DeadEarth.UI
         {
             float w=ui.Width;
             float h=ui.Height;
-            ui.Fill(0,0,w,h,MenuThemeTokens.WithAlpha(MenuThemeTokens.Ink,.72f));
+            ui.Fill(0,0,w,h,MenuThemeTokens.WithAlpha(MenuThemeTokens.Ink,.52f));
             ui.Fill(0,0,6,h,MenuThemeTokens.RescueOrange);
             ui.Fill(0,Mathf.Max(0,h-4),w,4,MenuThemeTokens.WithAlpha(MenuThemeTokens.RescueOrange,.78f));
 
