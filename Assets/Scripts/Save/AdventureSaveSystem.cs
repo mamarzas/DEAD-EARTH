@@ -44,6 +44,11 @@ public sealed class AdventureSaveData
     public string[] clearedPatrolIds = Array.Empty<string>();
     public string[] inventoryItemIds = Array.Empty<string>();
     public int[] inventoryQuantities = Array.Empty<int>();
+    public bool hasSurvivalState;
+    public float survivalHydration = 100f;
+    public float survivalNutrition = 100f;
+    public float survivalFatigue;
+    public float survivalStress;
     public string[] collectedWorldLootIds = Array.Empty<string>();
     public string[] completedWorldActionIds = Array.Empty<string>();
     public long savedAtUtcTicks;
@@ -365,6 +370,18 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
             // Schema v5 adds bounded regional consequence state. Older campaign saves
             // receive a clean regional baseline without losing any existing progress.
+            if (sourceVersion < 6 || !loaded.hasSurvivalState)
+            {
+                loaded.hasSurvivalState = true;
+                loaded.survivalHydration = 100f;
+                loaded.survivalNutrition = 100f;
+                loaded.survivalFatigue = 0f;
+                loaded.survivalStress = 0f;
+            }
+            loaded.survivalHydration = Mathf.Clamp(IsFinite(loaded.survivalHydration) ? loaded.survivalHydration : 100f, 0f, 100f);
+            loaded.survivalNutrition = Mathf.Clamp(IsFinite(loaded.survivalNutrition) ? loaded.survivalNutrition : 100f, 0f, 100f);
+            loaded.survivalFatigue = Mathf.Clamp(IsFinite(loaded.survivalFatigue) ? loaded.survivalFatigue : 0f, 0f, 100f);
+            loaded.survivalStress = Mathf.Clamp(IsFinite(loaded.survivalStress) ? loaded.survivalStress : 0f, 0f, 100f);
             if (loaded.worldConsequences == null)
                 loaded.worldConsequences = new WorldConsequenceSaveData();
             if (loaded.worldConsequences.schemaVersion != 1)

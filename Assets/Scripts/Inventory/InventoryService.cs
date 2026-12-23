@@ -98,6 +98,68 @@ namespace DeadEarth.Inventory
             return available >= amount;
         }
 
+        /// <summary>Validates a multi-item transfer against one shared capacity snapshot.</summary>
+        public bool CanAddBatch(string[] itemIds, int[] quantities)
+        {
+            if (itemIds == null || quantities == null || itemIds.Length != quantities.Length)
+                return false;
+            var candidate = CloneSlots();
+            for (int i = 0; i < itemIds.Length; i++)
+                if (!TryAddTo(candidate, itemIds[i], quantities[i])) return false;
+            return true;
+        }
+
+        /// <summary>Atomically adds a complete manifest and raises Changed once.</summary>
+        public bool AddBatch(string[] itemIds, int[] quantities)
+        {
+            if (itemIds == null || quantities == null || itemIds.Length != quantities.Length)
+                return false;
+            var candidate = CloneSlots();
+            for (int i = 0; i < itemIds.Length; i++)
+                if (!TryAddTo(candidate, itemIds[i], quantities[i])) return false;
+            slots.Clear();
+            slots.AddRange(candidate);
+            RaiseChanged();
+            return true;
+        }
+
+        private List<InventorySlot> CloneSlots()
+        {
+            var candidate = new List<InventorySlot>(slots.Count);
+            for (int i = 0; i < slots.Count; i++)
+                candidate.Add(new InventorySlot(slots[i].itemId, slots[i].quantity));
+            return candidate;
+        }
+
+        private bool TryAddTo(List<InventorySlot> target, string id, int amount)
+        {
+            if (amount <= 0 || !TryGetMaxStack(id, out int maxStack)) return false;
+            long available = 0;
+            for (int i = 0; i < target.Count; i++)
+                if (target[i].itemId == id)
+                    available += Mathf.Max(0, maxStack - target[i].quantity);
+            int freeSlots = Mathf.Max(0, Capacity - target.Count);
+            available += (long)freeSlots * maxStack;
+            if (available < amount) return false;
+
+            int remaining = amount;
+            for (int i = 0; i < target.Count && remaining > 0; i++)
+            {
+                InventorySlot slot = target[i];
+                if (slot.itemId != id || slot.quantity >= maxStack) continue;
+                int moved = Mathf.Min(remaining, maxStack - slot.quantity);
+                slot.quantity += moved;
+                remaining -= moved;
+            }
+            while (remaining > 0 && target.Count < Capacity)
+            {
+                int moved = Mathf.Min(remaining, maxStack);
+                target.Add(new InventorySlot(id, moved));
+                remaining -= moved;
+            }
+            return remaining == 0;
+        }
+
         public bool Add(string id, int amount)
         {
             if (!CanAdd(id, amount) || !TryGetMaxStack(id, out int maxStack))
@@ -127,22 +189,28 @@ namespace DeadEarth.Inventory
 
         public bool Remove(string id, int amount)
         {
-            if (amount <= 0 || Count(id) < amount) return false;
+            if (!RemoveSilently(id, amount)) return false;
+            RaiseChanged();
+            return true;
+        }
 
+        /// <summary>Removes items without publishing; pair with NotifyChanged after related state is updated.</summary>
+        public bool RemoveSilently(string id, int amount)
+        {
+            if (amount <= 0 || Count(id) < amount) return false;
             int remaining = amount;
             for (int i = slots.Count - 1; i >= 0 && remaining > 0; i--)
             {
                 if (slots[i].itemId != id) continue;
-
                 int removed = Mathf.Min(remaining, slots[i].quantity);
                 slots[i].quantity -= removed;
                 remaining -= removed;
                 if (slots[i].quantity <= 0) slots.RemoveAt(i);
             }
-
-            RaiseChanged();
             return remaining == 0;
         }
+
+        public void NotifyChanged() => RaiseChanged();
 
         public bool Has(string id, int amount)
         {

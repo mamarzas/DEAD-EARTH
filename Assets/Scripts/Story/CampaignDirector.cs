@@ -46,6 +46,9 @@ namespace DeadEarth.Story
             d.clearedPatrolIds = d.discoveredTraceIds = Array.Empty<string>();
             d.worldMemory = WorldMemoryLedger.CreateEmpty();
             d.worldConsequences = new WorldConsequenceSaveData();
+            d.hasSurvivalState = true;
+            d.survivalHydration = 100f; d.survivalNutrition = 100f;
+            d.survivalFatigue = 0f; d.survivalStress = 0f;
             d.completedWorldActionIds = Array.Empty<string>();
             WeaponProgression.ResetForNewCampaign(d);
             d.campaignChapter=1; d.campaignMissionId="01-01"; d.campaignObjectiveIds=Array.Empty<string>();

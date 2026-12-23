@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 953a736141dc5342a0e807ccd4954160, type: 3}
+  m_Name: Breach12
+  m_EditorClassIdentifier:
+  weaponId: Breach12
+  visualModelName: q-guns50-shotgun-1
+  visualLocalPosition: {x: 0, y: 0, z: 0}
+  visualLocalEuler: {x: 0, y: 0, z: 0}
+  visualLocalScale: {x: 1, y: 1, z: 1}
+  muzzleForwardOffset: 0
+  displayName: Breach12
+  displayNameFa: Breach12
+  description: Heavy breaching shotgun. Devastating at short range, inefficient beyond it.
+  descriptionFa: شاتگان سنگین برای نبرد نزدیک؛ در فاصله کوتاه ویرانگر و در برد بالا کم‌اثر.
+  slot: 0
+  progressionTier: 3
+  unlockAfterMissionId: 03-01
+  fireMode: 0
+  damage: 76
+  roundsPerMinute: 78
+  range: 24
+  noiseRadius: 46
+  suppressed: 0
+  suppressedNoiseRadius: 5.5
+  magazineSize: 8
+  reloadSeconds: 2.55
+  weightKg: 4.05
+  hipSpreadDegrees: 5.4
+  aimSpreadDegrees: 2.2
+  spreadBloomPerShot: 0.34
+  maximumSpreadBloom: 2.7
+  spreadRecoverySeconds: 0.68
+  recoilDegrees: 2.7
+  maximumRecoil: 8.2
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
