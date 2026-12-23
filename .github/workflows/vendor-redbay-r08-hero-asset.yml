@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: red-bay-r08-hero-asset-${D}{{ github.ref }}
+  group: red-bay-r08-hero-asset-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -24,7 +24,7 @@ jobs:
       - name: Checkout the selected production branch
         uses: actions/checkout@v4
         with:
-          ref: ${D}{{ github.ref_name }}
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
 
       - name: Download the R08 3D Jutsu export
@@ -68,7 +68,7 @@ jobs:
           if not chunks or chunks[0][0] != 0x4E4F534A:
               raise SystemExit("GLB must start with a JSON chunk.")
           try:
-              document = json.loads(chunks[0][1].rstrip(b" \\t\\r\\n\\0").decode("utf-8"))
+              document = json.loads(chunks[0][1].rstrip(b" \t\r\n\0").decode("utf-8"))
           except Exception as exc:
               raise SystemExit(f"GLB JSON chunk is invalid: {exc}")
 
@@ -149,8 +149,8 @@ jobs:
               "status": "r08_glb_downloaded_and_binary_validated"
           }
           report_path = Path("Documentation/Production/RED_BAY_CASPIAN_HERO_VESSEL_R08_SOURCE_AUDIT.json")
-          report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
-          Path(str(path) + ".sha256").write_text(f"{sha}  {path.name}\\n", encoding="utf-8")
+          report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          Path(str(path) + ".sha256").write_text(f"{sha}  {path.name}\n", encoding="utf-8")
           print(json.dumps(report, indent=2))
           PY
 
@@ -168,4 +168,4 @@ jobs:
             exit 0
           fi
           git commit -m "assets: vendor Red Bay Caspian hero vessel R08 GLB"
-          git push origin "${D}{GITHUB_REF_NAME}"
+          git push origin "${GITHUB_REF_NAME}"
