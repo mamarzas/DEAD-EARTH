@@ -872,11 +872,17 @@ namespace DeadEarth.Story
             ui.Action(L("RECONSTRUCT","بازسازی"),x-206,484,412,74,()=>{if(Math.Abs(frequency-aim)<=3)Reconstruct();else audioBus.Fx("Empty");},true);
             ui.Action(L("CANCEL","انصراف"),x-170,590,340,63,Play);
         }
+        void PlayRelayPowerOnCue()
+        {
+            if(page==Page.Evidence && audioBus!=null) audioBus.Fx("RelayPowerOn");
+        }
+
         void Reconstruct()
         {
             player.TriggerBodyAction(ActorAction.Reflect, 1.6f);
-            audioBus.Fx("EchoTracePulse");audioBus.Fx("RelayPowerOn");
+            audioBus.Fx("EchoTracePulse");
             Begin(Page.Evidence);audioBus.Fx("Found");audioBus.Say(Clip.TranscriptKey);
+            Invoke(nameof(PlayRelayPowerOnCue),.45f);
             ui.Fill(0,0,ui.Width,ui.Height,Night);
             ui.Label(Target.id=="shore.reach_relay"?"04:17:06   /   COASTAL RELAY":"04:21:13   /   FOREST",98,96,1064,77,41);
             ui.Label(audioBus.Caption,98,190,1037,164,37);
