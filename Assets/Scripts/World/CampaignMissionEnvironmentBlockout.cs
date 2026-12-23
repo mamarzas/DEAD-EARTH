@@ -296,8 +296,10 @@ namespace DeadEarth.World
                     {
                         float angle = (float)random.NextDouble() * Mathf.PI * 2f;
                         float radius = Mathf.Sqrt((float)random.NextDouble()) * Mathf.Max(0f, group.spreadMeters);
-                        float x = centerX + Mathf.Cos(angle) * radius;
-                        float z = centerZ + Mathf.Sin(angle) * radius;
+                        float x = Mathf.Clamp(centerX + Mathf.Cos(angle) * radius,
+                            -worldWidth * 0.5f + 0.5f, worldWidth * 0.5f - 0.5f);
+                        float z = Mathf.Clamp(centerZ + Mathf.Sin(angle) * radius,
+                            0.5f, worldLength - 0.5f);
                         float[] dims = archetype.dimensionsMeters;
                         if (dims == null || dims.Length != 3) continue;
                         AddBox(combine, new Vector3(x, dims[1] * 0.5f, z),
