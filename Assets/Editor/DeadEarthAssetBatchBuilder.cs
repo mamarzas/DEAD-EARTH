@@ -392,7 +392,7 @@ namespace DeadEarth.EditorTools
                     json[i]="    { \"id\": \""+IconNames[i]+"\", \"x\": "+x+", \"y\": "+y+", \"width\": 256, \"height\": 256 }";
                 }
                 File.WriteAllText(jsonPath,
-                    "{\\n  \"revision\": 1,\\n  \"columns\": 5,\\n  \"rows\": 4,\\n  \"cellSize\": 256,\\n  \"origin\": \"bottom-left\",\\n  \"icons\": [\\n"+string.Join(",\\n",json)+"\\n  ]\\n}\\n");
+                    "{\n  \"revision\": 1,\n  \"columns\": 5,\n  \"rows\": 4,\n  \"cellSize\": 256,\n  \"origin\": \"bottom-left\",\n  \"icons\": [\n"+string.Join(",\n",json)+"\n  ]\n}\n");
             }
         }
 
