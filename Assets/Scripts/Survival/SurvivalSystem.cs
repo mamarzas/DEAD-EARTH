@@ -83,7 +83,13 @@ namespace DeadEarth.Survival
             eventTimer -= dt;
             if (eventTimer <= 0f) EvaluateAdaptiveEvent();
             saveTimer += dt;
-            if (saveTimer >= 12f) { saveTimer = 0f; Save(false); }
+            if (saveTimer >= 12f)
+            {
+                saveTimer = 0f;
+                Save(false);
+                if (actor) actor.Snapshot();
+                AdventureSaveSystem.SaveCurrent();
+            }
         }
 
         void EvaluateAdaptiveEvent()
