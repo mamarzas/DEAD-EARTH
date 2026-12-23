@@ -73,7 +73,8 @@ class RedBayCaspianTrawlerAssetPackTests(unittest.TestCase):
                 self.assertNotIn(token, self.source)
 
     def test_builder_is_non_destructive_for_existing_prefabs(self):
-        self.assertIn("Preserved existing", self.source)
+        self.assertIn("PRESERVED |", self.source)
+        self.assertIn("preserved++", self.source)
         self.assertIn("AssetDatabase.LoadAssetAtPath<GameObject>(path)", self.source)
         self.assertIn("continue;", self.source)
 
