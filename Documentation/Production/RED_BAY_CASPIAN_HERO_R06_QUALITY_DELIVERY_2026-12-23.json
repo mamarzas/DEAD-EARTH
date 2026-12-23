@@ -11,13 +11,13 @@
     "authored_on": "2026-12-23"
   },
   "delivery": {
-    "path": "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_3DJutsu_R06.glb",
+    "intended_repository_path": "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_3DJutsu_R06.glb",
     "format": "glTF Binary 2.0",
-    "byte_size": 12861496,
-    "sha256": "PENDING_FIRST_VENDOR_RUN",
-    "checksum_path": "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_3DJutsu_R06.glb.sha256",
-    "blender_source_bytes": 21682522,
-    "status": "R06_SOURCE_READY_AWAITING_BINARY_VALIDATION"
+    "remote_artifact_bytes": 12861496,
+    "sha256": null,
+    "repository_status": "pending_manual_binary_transfer",
+    "checksum_path": null,
+    "blender_source_bytes": 21682522
   },
   "geometry": {
     "blender_audit": {
@@ -46,14 +46,14 @@
       ]
     },
     "glb_validation": {
-      "state": "pending_workflow",
-      "scenes": 0,
-      "nodes": 0,
-      "meshes": 0,
-      "materials": 0,
-      "images": 0,
-      "textures": 0,
-      "estimated_triangles": 0
+      "state": "not_yet_downloaded_and_validated_in_repository",
+      "scenes": null,
+      "nodes": null,
+      "meshes": null,
+      "materials": null,
+      "images": null,
+      "textures": null,
+      "estimated_triangles": null
     }
   },
   "pbr": {
@@ -90,7 +90,12 @@
     "lodgroup_created": false,
     "collision_baked": false,
     "android_device_profiled": false,
-    "gameplay_scene_installed": false
+    "gameplay_scene_installed": false,
+    "import_pipeline": {
+      "preferred_source": "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_3DJutsu_R06.glb",
+      "legacy_fallback": "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_Tripo.glb",
+      "implementation": "Assets/Editor/RedBayHeroAssetPipeline.cs"
+    }
   },
   "release_boundary": {
     "photogrammetry": false,
