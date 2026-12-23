@@ -67,7 +67,7 @@ jobs:
           if not chunks or chunks[0][0] != 0x4E4F534A:
               raise SystemExit("GLB must start with a JSON chunk.")
           try:
-              document = json.loads(chunks[0][1].rstrip(b" \\t\\r\\n\\0").decode("utf-8"))
+              document = json.loads(chunks[0][1].rstrip(b" \\t\\r\n\\0").decode("utf-8"))
           except Exception as exc:
               raise SystemExit(f"GLB JSON chunk is invalid: {exc}")
           if document.get("asset", {}).get("version") != "2.0":
@@ -133,8 +133,8 @@ jobs:
           }
           report_path = Path("Documentation/Production/RED_BAY_CASPIAN_HERO_GLTF_IMPORT_2026-12-23.json")
           report_path.parent.mkdir(parents=True, exist_ok=True)
-          report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
-          Path(str(path) + ".sha256").write_text(f"{sha}  {path.name}\\n", encoding="utf-8")
+          report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          Path(str(path) + ".sha256").write_text(f"{sha}  {path.name}\n", encoding="utf-8")
           print(json.dumps(report, indent=2))
           PY
 
