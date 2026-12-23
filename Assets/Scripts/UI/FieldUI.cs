@@ -295,7 +295,18 @@ namespace DeadEarth.UI
         public void Settings(Action redraw, Action back, Action editHud = null)
         {
             Clear();
-            Fill(0, 0, Width, Height, Night);
+            Texture2D settingsBackdrop = Resources.Load<Texture2D>(
+                "Art/Environments/RedBay_MainMenu_Background");
+            if (settingsBackdrop)
+            {
+                Cover(settingsBackdrop);
+                Fill(0, 0, Width, Height,
+                    MenuThemeTokens.WithAlpha(MenuThemeTokens.Ink, .68f));
+            }
+            else
+            {
+                Fill(0, 0, Width, Height, Night);
+            }
 
             GameSettingsData p = GameSettings.Current;
             GameSettingsService service = GameSettingsService.Instance;
