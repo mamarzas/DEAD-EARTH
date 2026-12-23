@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "sampleRate": 48000,
   "entries": [
     {
@@ -1233,6 +1233,411 @@
       "loop": false,
       "minDistance": 1,
       "maxDistance": 45,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_ar4_fire_01",
+      "resourcesPath": "SFX/Weapons/AR4/Fire_01",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_ar4_fire_02",
+      "resourcesPath": "SFX/Weapons/AR4/Fire_02",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_ar4_fire_03",
+      "resourcesPath": "SFX/Weapons/AR4/Fire_03",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_ar4_suppressed_01",
+      "resourcesPath": "SFX/Weapons/AR4/Suppressed_01",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 180,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_ar4_suppressed_02",
+      "resourcesPath": "SFX/Weapons/AR4/Suppressed_02",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 180,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_ar4_reload_01",
+      "resourcesPath": "SFX/Weapons/AR4/Reload_01",
+      "bus": "PLAYER_FOLEY",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 24,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_ar4_reload_02",
+      "resourcesPath": "SFX/Weapons/AR4/Reload_02",
+      "bus": "PLAYER_FOLEY",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 24,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_breach12_fire_01",
+      "resourcesPath": "SFX/Weapons/Breach12/Fire_01",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_breach12_fire_02",
+      "resourcesPath": "SFX/Weapons/Breach12/Fire_02",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_breach12_fire_03",
+      "resourcesPath": "SFX/Weapons/Breach12/Fire_03",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_breach12_suppressed_01",
+      "resourcesPath": "SFX/Weapons/Breach12/Suppressed_01",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 180,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_breach12_suppressed_02",
+      "resourcesPath": "SFX/Weapons/Breach12/Suppressed_02",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 180,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_breach12_reload_01",
+      "resourcesPath": "SFX/Weapons/Breach12/Reload_01",
+      "bus": "PLAYER_FOLEY",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 24,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_breach12_reload_02",
+      "resourcesPath": "SFX/Weapons/Breach12/Reload_02",
+      "bus": "PLAYER_FOLEY",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 24,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_k9_fire_01",
+      "resourcesPath": "SFX/Weapons/K9/Fire_01",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_k9_fire_02",
+      "resourcesPath": "SFX/Weapons/K9/Fire_02",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_k9_fire_03",
+      "resourcesPath": "SFX/Weapons/K9/Fire_03",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_k9_suppressed_01",
+      "resourcesPath": "SFX/Weapons/K9/Suppressed_01",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 180,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_k9_suppressed_02",
+      "resourcesPath": "SFX/Weapons/K9/Suppressed_02",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 180,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_k9_reload_01",
+      "resourcesPath": "SFX/Weapons/K9/Reload_01",
+      "bus": "PLAYER_FOLEY",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 24,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_k9_reload_02",
+      "resourcesPath": "SFX/Weapons/K9/Reload_02",
+      "bus": "PLAYER_FOLEY",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 24,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_longwatch_fire_01",
+      "resourcesPath": "SFX/Weapons/Longwatch/Fire_01",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_longwatch_fire_02",
+      "resourcesPath": "SFX/Weapons/Longwatch/Fire_02",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_longwatch_fire_03",
+      "resourcesPath": "SFX/Weapons/Longwatch/Fire_03",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_longwatch_suppressed_01",
+      "resourcesPath": "SFX/Weapons/Longwatch/Suppressed_01",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 180,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_longwatch_suppressed_02",
+      "resourcesPath": "SFX/Weapons/Longwatch/Suppressed_02",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 180,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_longwatch_reload_01",
+      "resourcesPath": "SFX/Weapons/Longwatch/Reload_01",
+      "bus": "PLAYER_FOLEY",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 24,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_longwatch_reload_02",
+      "resourcesPath": "SFX/Weapons/Longwatch/Reload_02",
+      "bus": "PLAYER_FOLEY",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 24,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_sentinelar_fire_01",
+      "resourcesPath": "SFX/Weapons/SentinelAR/Fire_01",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_sentinelar_fire_02",
+      "resourcesPath": "SFX/Weapons/SentinelAR/Fire_02",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_sentinelar_fire_03",
+      "resourcesPath": "SFX/Weapons/SentinelAR/Fire_03",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_sentinelar_suppressed_01",
+      "resourcesPath": "SFX/Weapons/SentinelAR/Suppressed_01",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 180,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_sentinelar_suppressed_02",
+      "resourcesPath": "SFX/Weapons/SentinelAR/Suppressed_02",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 180,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_sentinelar_reload_01",
+      "resourcesPath": "SFX/Weapons/SentinelAR/Reload_01",
+      "bus": "PLAYER_FOLEY",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 24,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_sentinelar_reload_02",
+      "resourcesPath": "SFX/Weapons/SentinelAR/Reload_02",
+      "bus": "PLAYER_FOLEY",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 24,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_vipersmg_fire_01",
+      "resourcesPath": "SFX/Weapons/ViperSMG/Fire_01",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_vipersmg_fire_02",
+      "resourcesPath": "SFX/Weapons/ViperSMG/Fire_02",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_vipersmg_fire_03",
+      "resourcesPath": "SFX/Weapons/ViperSMG/Fire_03",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 320,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_vipersmg_suppressed_01",
+      "resourcesPath": "SFX/Weapons/ViperSMG/Suppressed_01",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 180,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_vipersmg_suppressed_02",
+      "resourcesPath": "SFX/Weapons/ViperSMG/Suppressed_02",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.8,
+      "maxDistance": 180,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_vipersmg_reload_01",
+      "resourcesPath": "SFX/Weapons/ViperSMG/Reload_01",
+      "bus": "PLAYER_FOLEY",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 24,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_vipersmg_reload_02",
+      "resourcesPath": "SFX/Weapons/ViperSMG/Reload_02",
+      "bus": "PLAYER_FOLEY",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 24,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_empty_click_01",
+      "resourcesPath": "SFX/Weapons/Shared/Empty_Click_01",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 9,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_empty_click_02",
+      "resourcesPath": "SFX/Weapons/Shared/Empty_Click_02",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 9,
+      "spatialWorld": true
+    },
+    {
+      "id": "wep_empty_click_03",
+      "resourcesPath": "SFX/Weapons/Shared/Empty_Click_03",
+      "bus": "WEAPONS",
+      "loop": false,
+      "minDistance": 0.5,
+      "maxDistance": 9,
       "spatialWorld": true
     }
   ]
