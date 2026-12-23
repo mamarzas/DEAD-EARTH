@@ -135,6 +135,8 @@ def main():
     require("Mathf.Cos(eased * Mathf.PI * 0.5f)" in audio_director and
             "Mathf.Sin(eased * Mathf.PI * 0.5f)" in audio_director and
             "primary.transform.SetParent(transform, false)" in audio_director and
+            "activeMusic = incoming;" in audio_director and
+            "activeAmbience = incoming;" in audio_director and
             "music.Stop();" not in field_audio and "weather.Stop();" not in field_audio,
             "Music and ambience must survive scene changes and fade with equal-power envelopes.")
     asset_builder = read_text("Assets/Editor/DeadEarthAssetBatchBuilder.cs")
