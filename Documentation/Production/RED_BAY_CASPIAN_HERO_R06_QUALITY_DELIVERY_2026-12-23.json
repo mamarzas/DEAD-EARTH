@@ -1,0 +1,101 @@
+{
+  "schema": "dead-earth.red-bay-caspian-hero.v1",
+  "asset_id": "DE-RB-VEH-007",
+  "display_name": "Red Bay Caspian Fishing Skiff — R06 Hero",
+  "source": {
+    "provider": "Higgsfield 3D Jutsu / Blender",
+    "project_id": "e669b39b-83cb-4b7b-bca3-6ab0bcd53166",
+    "project_url": "https://higgsfield.ai/3d-jutsu/e669b39b-83cb-4b7b-bca3-6ab0bcd53166",
+    "revision": 6,
+    "blender_version": "5.2.5 LTS",
+    "authored_on": "2026-12-23"
+  },
+  "delivery": {
+    "path": "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_3DJutsu_R06.glb",
+    "format": "glTF Binary 2.0",
+    "byte_size": 12861496,
+    "sha256": "PENDING_FIRST_VENDOR_RUN",
+    "checksum_path": "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_3DJutsu_R06.glb.sha256",
+    "blender_source_bytes": 21682522,
+    "status": "R06_SOURCE_READY_AWAITING_BINARY_VALIDATION"
+  },
+  "geometry": {
+    "blender_audit": {
+      "mesh_objects": 22,
+      "static_merged_lod0_modules": 19,
+      "vertices": 116653,
+      "triangles": 215014,
+      "uv_missing_meshes": 0,
+      "material_missing_meshes": 0
+    },
+    "bounds_m": {
+      "min": [
+        -4.1,
+        -1.245,
+        -1.03
+      ],
+      "max": [
+        3.69,
+        1.245,
+        4.945
+      ],
+      "size": [
+        7.79,
+        2.49,
+        5.975
+      ]
+    },
+    "glb_validation": {
+      "state": "pending_workflow",
+      "scenes": 0,
+      "nodes": 0,
+      "meshes": 0,
+      "materials": 0,
+      "images": 0,
+      "textures": 0,
+      "estimated_triangles": 0
+    }
+  },
+  "pbr": {
+    "material_families": 12,
+    "packed_images": 36,
+    "channels": [
+      "baseColor",
+      "roughness",
+      "tangentNormal"
+    ],
+    "resolution_px": {
+      "min": 512,
+      "max": 1024
+    }
+  },
+  "modular_features": [
+    "faired_hull_and_repair_welds",
+    "portside_shell_breach_and_exposed_structure",
+    "wheelhouse_glazing_and_interior",
+    "stern_shaft_propeller_and_rudder",
+    "diesel_engine_and_winch",
+    "trawl_net_and_fishing_gear",
+    "deck_fittings_and_salvage_props",
+    "salt_corrosion_and_biofouling"
+  ],
+  "unity": {
+    "editor_target": "6000.7.1f1",
+    "importer": "com.unity.cloud.gltfast 6.21.0",
+    "source_import_verified": false,
+    "prefab_bake_verified": false,
+    "lod0_available": true,
+    "lod1_baked": false,
+    "lod2_baked": false,
+    "lodgroup_created": false,
+    "collision_baked": false,
+    "android_device_profiled": false,
+    "gameplay_scene_installed": false
+  },
+  "release_boundary": {
+    "photogrammetry": false,
+    "aaa_signoff": false,
+    "runtime_ready": false,
+    "mission_scenes_modified": false
+  }
+}
