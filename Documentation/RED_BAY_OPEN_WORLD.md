@@ -1,42 +1,66 @@
-# Red Bay Open World
+# Red Bay Open World — Chapter 01 integration
 
-## What this build creates
+**Project target:** Unity 6000.7.1f1, URP 17.7, offline Android survival game.  
+**Status:** Editor-time world-generation pipeline committed. The generated Terrain/prefab and the installed Chapter 01 scene are created by running the Unity Editor command; they are not pre-generated binary assets in Git. Unity import, scene execution, NavMesh traversal, Android profiling and visual acceptance remain unverified until run in the target Editor/device environment.
 
-The **Assemble Red Bay Open World (1 km)** editor command creates an authored Unity environment under `Assets/Resources/World/RedBay`.
+## World identity and playable route
 
-- 1,024 m x 1,024 m Unity Terrain with a 1,025 x 1,025 heightmap and a real TerrainCollider.
+Red Bay is the southern coastal sector of the quarantined island, using the southern Caspian and Hyrcanian environment as ecological and architectural references. It is not a literal recreation of mainland Mazandaran.
+
+Chapter 01 retains its three authored missions:
+
+1. **01-01 — Shore Landing:** exposed coast, wreckage, equipment recovery and first human patrol.
+2. **01-02 — Fog Forest:** wet broadleaf forest, gullies, service tracks, communications outpost and evidence discovery.
+3. **01-03 — Forest Escape:** river valley, damaged crossing, cave/service passage and extraction bank.
+
+The generated 1 km world is a geographic foundation for this route, not a claim that every district or landmark is a fully playable destination.
+
+## What the Editor builder creates
+
+- 1,024 m × 1,024 m Unity Terrain, 1,025 × 1,025 heightmap, 1,024 alphamap and a real TerrainCollider.
 - Five generated TerrainLayers: Caspian pebble, wet sand, forest soil, Hyrcanian grass and exposed limestone.
-- 1,450 deterministically placed broadleaf tree instances using a reusable tree prefab and Unity Terrain tree rendering.
-- A western Caspian water shelf and a packed-earth trail network.
-- Five named points of interest: Fisherman's Cove, Black Pine Radar Station, Flooded River Crossing, Ridge Watchtower and The Salt Wreck.
-- A coarse terrain mesh used to bake a static NavMesh asset in the Editor. A small runtime bootstrap activates the baked asset; no runtime NavMesh bake is performed.
-- A reusable `RedBay_OpenWorld.prefab` containing terrain, landmarks, trails and NavMesh bootstrap.
+- 1,450 deterministic broadleaf tree instances with a reusable prefab.
+- A western Caspian water shelf and a curved river surface through the Flooded Valley. Both use a lightweight vertex-animated URP water shader.
+- Five named landmarks: Fisherman's Cove, Black Pine Radar Station, Flooded River Crossing, Ridge Watchtower and The Salt Wreck.
+- Packed-earth trails following the authored route network.
+- A local rain emitter capped at 560 particles, following the active camera, plus restrained exponential-squared fog drift.
+- A coarse Editor-baked NavMesh asset and a runtime bootstrap. The world does not bake NavMesh on Android startup.
 
-## Build
+## Protecting the existing mission
 
-1. Open the Unity 6000.7.1f1 project and open the intended Chapter 01 scene.
-2. Run **DEAD-EARTH > World > Assemble Red Bay Open World (1 km)**.
-3. Save the scene. The builder also writes the reusable world prefab and source assets.
-4. Inspect the map in Scene view and Play Mode, especially the coast-to-forest transitions, the river crossing and the radar ridge.
-5. Check the Unity Console for NavMesh bake warnings and missing packages.
+The existing LandingIsland runtime owns the original Chapter 01 gameplay corridor (approximately x = -18..18, z = -5..283), including its floor, prop sectors, modular communications outpost and runtime navigation. The open-world Terrain punches a matching hole in that footprint; the new coarse NavMesh source also omits that corridor. When the generated world root is present in Chapter01, LandingIsland keeps the floor and interior cover but omits only the four perimeter barriers so the player can leave the starter corridor. Without the world root, the original bounded layout remains unchanged. New open-world trails begin at the northern edge instead of laying a second road across the old mission floor.
 
-The terrain origin is (-512, -0.3, -60). The original Chapter 01 corridor remains near x=0 and z=0..288 so the current mission route is not deliberately displaced. The new terrain is authored as a large environment foundation; do not remove the old LandingIsland floor or runtime navigation until the existing mission, enemy spawns, save checkpoints and collision have been checked against the new terrain.
+This is a compatibility boundary, not proof that the transition is correct. The first Unity review must verify the Terrain hole edge, the connection between the old runtime NavMesh and the new baked NavMesh, player spawn, enemy patrols, mission targets, save/checkpoint restoration and collision at the z≈288 m join. Do not delete the original LandingIsland floor or navigation to make the new terrain appear cleaner.
 
-## Gameplay and performance gates
+## Build and install
 
-- The baked NavMesh is a coarse terrain navigation surface. It does not yet include obstacle carving for every prop, custom off-mesh links, or a full mission route graph.
-- Existing runtime LandingIsland navigation and sector streaming remain in place. The expanded environment prefab is a separate scene-level world layer; merge its navigation and sector ownership only after PlayMode verification.
-- Tree count is fixed at 1,450 as an initial mobile-friendly density target, not a measured frame-time guarantee. Profile on low- and mid-range Android devices.
-- Terrain texture compression, tree LOD/billboard quality, occlusion, shadow distance, memory use, and 30 FPS stability must be verified on device.
-- The procedural landmarks are original blockout geometry with colliders, not final bespoke art. Replace them progressively with authored modular GLB assets when credits and import pipeline are available.
-- The Creations3D radar outpost GLB previously generated for this project is not automatically imported by this builder; its export/import remains a separate asset-pipeline task.
+1. Open the repository-root Unity project in **Unity 6000.7.1f1**.
+2. Open **DEAD-EARTH/World/Build + Install Red Bay into Chapter 01** from the Unity menu.
+3. The command opens Assets/Scenes/Chapter01.unity, rebuilds the generated world idempotently, creates the reusable prefab and generated assets under Assets/Resources/World/RedBay, then saves the scene.
+4. Inspect the Terrain holes and shoreline in Scene view.
+5. Enter Play Mode and verify the mission route, river crossing, collision, player spawn, enemies, objectives, weather and console.
+6. Build and profile on low- and mid-range Android devices before release.
 
-## Acceptance checklist
+The older **Assemble Red Bay Open World (1 km)** command remains available for building into the currently active scene. The Chapter 01 installer is the preferred path.
 
-- [ ] Unity imports scripts and generated assets without compile errors.
-- [ ] TerrainCollider matches TerrainData.
-- [ ] Player spawn and the Chapter 01 objective remain reachable.
-- [ ] NavMesh is visible and connected across the intended trails.
-- [ ] Enemy agents can traverse the coast, crossing and ridge routes.
-- [ ] No major overlap between the generated world and existing LandingIsland floor/outpost.
-- [ ] Android profiling confirms acceptable CPU, GPU and memory use.
+## Art-quality boundary
+
+This pass adds actual terrain, biome masks, water, rain, fog, trails and landmark placement. The generated tree and landmark geometry are still procedural blockout meshes (for example, primitive canopy clusters and modular boxes), not final bespoke AAA environment art. The existing modular Red Bay outpost and licensed CC0 environment kit remain separate assets; they are not silently replaced or claimed to be fully integrated into every generated landmark.
+
+Final art still needs authored Hyrcanian tree variants, ground-cover clusters, shoreline debris, fishing props, weathered building kits, rock formations, decals, material breakup, LODs, occlusion and carefully composed vistas. Asset provenance and mobile texture budgets must be retained.
+
+## Acceptance gates
+
+- [ ] Unity compiles all Editor and runtime scripts without errors.
+- [ ] Generated Terrain holes leave the existing Chapter 01 corridor intact.
+- [ ] TerrainCollider, shoreline, river banks and bridge have no visible or physical gaps.
+- [ ] Existing and new NavMesh data connect where the authored route requires it; no duplicate or unreachable islands.
+- [ ] Player spawn, all three Chapter 01 missions, enemies, objectives and checkpoints remain valid.
+- [ ] Rain emitter follows the camera and remains within the particle cap.
+- [ ] Water shader compiles on the Android graphics APIs selected by the project.
+- [ ] Low/mid Android profiling confirms acceptable CPU, GPU, memory, draw calls and 30 FPS stability.
+- [ ] Visual review replaces blockout landmarks/vegetation before any AAA-quality claim.
+
+## Validation available in this repository
+
+Run python -m unittest discover -s scripts/tests -p "test_red_bay_world_builder.py" -v to check source-level invariants for the builder, legacy corridor preservation, river alignment, animated water and bounded rain. These tests do **not** substitute for Unity Editor compilation, Play Mode, NavMesh or device QA.
