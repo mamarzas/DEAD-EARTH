@@ -362,7 +362,11 @@ namespace DeadEarth.EditorTools
             for (int i = 0; i < parent.childCount; i++)
             {
                 Transform child = parent.GetChild(i);
-                if (string.Equals(child.name, childName, StringComparison.Ordinal))
+                // Blender/glTF node names are globally unique, so later modules export
+                // names such as LOD0.001, LOD1.004 and LOD2.018. Accept only the
+                // expected numbered suffix rather than requiring exact duplicate names.
+                if (string.Equals(child.name, childName, StringComparison.Ordinal) ||
+                    child.name.StartsWith(childName + ".", StringComparison.Ordinal))
                     return child;
             }
             return null;
