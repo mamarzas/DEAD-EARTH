@@ -191,9 +191,14 @@ namespace DeadEarth.Combat
         private IEnumerator ReloadRoutine()
         {
             reloading = true;
-            LastReloadAudioHandled = RouteAudioSource(
-                reloadAudio, AudioBusId.PLAYER_FOLEY, AudioSoundProfile.Interaction, 22f,
-                transform.position + transform.forward * 0.22f + Vector3.up * 1.25f);
+            Vector3 reloadPosition = transform.position + transform.forward * 0.22f + Vector3.up * 1.25f;
+            LastReloadAudioHandled = audioEmitter && weapon && audioEmitter.PlayWeaponCue(
+                weapon.Id, "Reload_Manual", AudioBusId.PLAYER_FOLEY,
+                AudioSoundProfile.Interaction, 0.82f, 0.35f, 24f, reloadPosition);
+            if (!LastReloadAudioHandled)
+                LastReloadAudioHandled = RouteAudioSource(
+                    reloadAudio, AudioBusId.PLAYER_FOLEY, AudioSoundProfile.Interaction, 22f,
+                    reloadPosition);
             if (!LastReloadAudioHandled && reloadAudio)
             {
                 reloadAudio.Play();
@@ -220,7 +225,20 @@ namespace DeadEarth.Combat
         private void TryFire()
         {
             if (reloading || Time.time < nextShotTime) return;
-            if (magazineAmmo <= 0) { BeginReload(); return; }
+            if (magazineAmmo <= 0)
+            {
+                if (reserveAmmo > 0) BeginReload();
+                else
+                {
+                    nextShotTime = Time.time + 0.28f;
+                    if (audioEmitter && weapon)
+                        audioEmitter.PlayWeaponCue(
+                            weapon.Id, "DryFire", AudioBusId.WEAPONS,
+                            AudioSoundProfile.Interaction, 0.62f, 0.35f, 7f,
+                            AudioOriginPosition);
+                }
+                return;
+            }
 
             nextShotTime = Time.time + weapon.SecondsPerShot;
             magazineAmmo--;
@@ -263,10 +281,14 @@ namespace DeadEarth.Combat
             ShowTracer(endPoint);
             if (aimCamera) aimCamera.GetComponent<OrbitCamera>()?.AddShake(weapon.Recoil * 0.04f);
             if (muzzleFlash) muzzleFlash.Play();
-            LastShotAudioHandled = RouteAudioSource(
-                shotAudio, AudioBusId.WEAPONS, AudioSoundProfile.Weapon,
-                weapon && weapon.Id.ToLowerInvariant().Contains("k9") ? 200f : 300f,
-                AudioOriginPosition);
+            float weaponAudioRange = weapon && weapon.Id == "K9"
+                ? 200f : weapon ? Mathf.Clamp(weapon.Range * 2.5f, 140f, 320f) : 300f;
+            LastShotAudioHandled = audioEmitter && weapon &&
+                audioEmitter.PlayWeaponFire(weapon.Id, AudioOriginPosition, weaponAudioRange);
+            if (!LastShotAudioHandled)
+                LastShotAudioHandled = RouteAudioSource(
+                    shotAudio, AudioBusId.WEAPONS, AudioSoundProfile.Weapon,
+                    weaponAudioRange, AudioOriginPosition);
             if (!LastShotAudioHandled && shotAudio)
             {
                 shotAudio.Play();
