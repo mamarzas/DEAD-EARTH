@@ -46,6 +46,10 @@ The Red Bay chapter now has a 1 km open-world authoring pipeline with a 1,025 x 
 
 Chapter 01 runtime data is generated from `Assets/Resources/Landing.json` and currently describes 1,703 props, 13 objective targets, 10 enemies and 15 world sectors.
 
+## Field console UI
+
+The title/menu and settings presentation are being refined as a story-authentic Red Bay field console. The implementation extends the canonical `TitleConsole`, `FieldUI`, `MenuGlyph` and `MenuAtmosphere` owners, adds shared palette tokens and semantic vector glyphs, and preserves the existing `GameSettingsService`, local save state, campaign progression and offline behavior. The six settings categories remain Audio, Graphics, Controls, Interface, Accessibility and Gameplay; graphics controls are limited to features currently implemented by the runtime. See [the field-console design and acceptance contract](Documentation/Production/AAA_FIELD_CONSOLE_UI_V2_DESIGN.md), [the menu theme](Documentation/Production/DEAD_EARTH_MENU_THEME.md) and [the Figma source notes](Documentation/Production/FIGMA_UI_DESIGN.md). Unity compilation, screenshot comparison, Android device QA and performance profiling remain pending.
+
 ## Current main-branch audit
 
 The current main baseline and prioritized remaining work are tracked in
