@@ -134,25 +134,6 @@
       "environment": "coastal landing / evacuation debris / fishing quarter",
       "placements": [
         {
-          "pickupId": "m0101.medical.001",
-          "itemId": "field-medkit",
-          "quantity": 1,
-          "x": -12,
-          "z": 32,
-          "yOffset": 0.02,
-          "yaw": 23,
-          "placement": "inside the lower drawer of the rescue station triage bench",
-          "visibility": "partially occluded; revealed by deliberate inspection",
-          "enemyRisk": "high",
-          "rewardRole": "optional recovery before the first exposed approach",
-          "containerDimensionsM": [
-            0.38,
-            0.2,
-            0.28
-          ],
-          "animation": "Pickup_CompactCase"
-        },
-        {
           "pickupId": "m0101.survival.002",
           "itemId": "water-ration",
           "quantity": 1,
