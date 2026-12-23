@@ -47,11 +47,11 @@ namespace DeadEarth.EditorTools
             GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(activeSourcePath);
             if (source == null)
             {
-                UnityEngine.Object[] objects = AssetDatabase.LoadAllAssetsAtPath(SourcePath);
+                UnityEngine.Object[] objects = AssetDatabase.LoadAllAssetsAtPath(activeSourcePath);
                 string[] types = Array.ConvertAll(objects, item =>
                     item == null ? "<null>" : item.GetType().FullName + " (" + item.name + ")");
                 Debug.LogError("[Red Bay Hero] glTFast did not expose a GameObject main asset at " +
-                               SourcePath + ". Imported sub-assets: " + string.Join(", ", types));
+                               activeSourcePath + ". Imported sub-assets: " + string.Join(", ", types));
                 return;
             }
 
