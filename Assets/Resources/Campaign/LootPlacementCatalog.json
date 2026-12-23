@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "coordinateSystem": "Mission layout local X/Z metres; Y is sampled from ground at runtime; origin and orientation match CampaignMissionLayoutLibrary.",
+  "placementRules": {
+    "minEnemyPatrolClearanceM": 8,
+    "minObjectiveClearanceM": 5,
+    "minLootSpacingM": 12,
+    "avoidNavMeshBlocker": true,
+    "avoidSpawnAndExtraction": true,
+    "deterministicByPickupId": true,
+    "respawnPolicy": "Never respawn a collected stable pickup ID; persist through AdventureSaveSystem."
+  },
+  "itemArchetypes": [
+    {
+      "itemId": "field-medkit",
+      "category": "medical",
+      "rarity": "uncommon",
+      "stack": 1,
+      "unitMassKg": 0.85,
+      "dimensionsM": [
+        0.34,
+        0.16,
+        0.24
+      ],
+      "container": "soft-shell trauma pouch with rigid insert",
+      "silhouette": "compact olive drab rectangular pouch, faded white medical cross, red pull tab, stitched MOLLE straps",
+      "material": "matte 500D nylon, worn polymer, oxidized zipper",
+      "pickupAnimation": "Pickup_CompactCase"
+    },
+    {
+      "itemId": "rifle-ammo-556",
+      "category": "ammunition",
+      "rarity": "common",
+      "stack": 30,
+      "unitMassKg": 0.012,
+      "dimensionsM": [
+        0.12,
+        0.055,
+        0.08
+      ],
+      "container": "sealed 30-round polymer magazine",
+      "silhouette": "dark polymer magazine with brass witness window and dust cap",
+      "material": "scuffed polymer, brass, subtle sand contamination",
+      "pickupAnimation": "Pickup_Magazine"
+    },
+    {
+      "itemId": "flare-stick",
+      "category": "utility",
+      "rarity": "common",
+      "stack": 2,
+      "unitMassKg": 0.18,
+      "dimensionsM": [
+        0.19,
+        0.035,
+        0.035
+      ],
+      "container": "two red marine signal flares in taped waterproof sleeve",
+      "silhouette": "red cylinders, white batch stencil, one torn foil seal",
+      "material": "painted metal, foil, rubber cap",
+      "pickupAnimation": "Pickup_SmallItem"
+    },
+    {
+      "itemId": "field-evidence-reel",
+      "category": "intel",
+      "rarity": "rare",
+      "stack": 1,
+      "unitMassKg": 0.22,
+      "dimensionsM": [
+        0.13,
+        0.045,
+        0.09
+      ],
+      "container": "rugged microcassette recorder / evidence capsule",
+      "silhouette": "black rectangular recorder, amber status LED, tamper seal, handwritten evidence code",
+      "material": "rubberized polymer, scratched aluminum, smoked lens",
+      "pickupAnimation": "Pickup_Evidence"
+    }
+  ],
+  "missions": [
+    {
+      "missionId": "01-02",
+      "environment": "fog forest / communications hut",
+      "placements": [
+        {
+          "pickupId": "m0102.medical.001",
+          "itemId": "field-medkit",
+          "quantity": 1,
+          "x": -9,
+          "z": 55,
+          "yOffset": 0.015,
+          "yaw": 24,
+          "placement": "inside a collapsed field medic's shoulder bag under the lee of a fallen log",
+          "visibility": "partially occluded; white cross only visible from the approach",
+          "enemyRisk": "low",
+          "rewardRole": "one deliberate sustain item before the second patrol; not on the critical path",
+          "containerDimensionsM": [
+            0.38,
+            0.2,
+            0.28
+          ],
+          "animation": "Pickup_CompactCase"
+        },
+        {
+          "pickupId": "m0102.ammo.001",
+          "itemId": "rifle-ammo-556",
+          "quantity": 1,
+          "x": 10,
+          "z": 126,
+          "yOffset": 0.02,
+          "yaw": 198,
+          "placement": "on the lower shelf of the radio hut workbench, beside spent casings but not overlapping objective controls",
+          "visibility": "medium; magazine silhouette reads at 4-6 m",
+          "enemyRisk": "medium",
+          "rewardRole": "optional replenishment after scouting patrol; one magazine only",
+          "containerDimensionsM": [
+            0.13,
+            0.06,
+            0.09
+          ],
+          "animation": "Pickup_Magazine"
+        },
+        {
+          "pickupId": "m0102.evidence.001",
+          "itemId": "field-evidence-reel",
+          "quantity": 1,
+          "x": 6,
+          "z": 204,
+          "yOffset": 0.015,
+          "yaw": 312,
+          "placement": "inside a half-open waterproof document tin near the witness route, behind a broken radio battery",
+          "visibility": "low until close; amber LED is intermittent, no glowing loot beacon",
+          "enemyRisk": "high",
+          "rewardRole": "optional narrative evidence that rewards searching before freeing the witness",
+          "containerDimensionsM": [
+            0.15,
+            0.06,
+            0.11
+          ],
+          "animation": "Pickup_Evidence"
+        }
+      ]
+    },
+    {
+      "missionId": "01-03",
+      "environment": "river gorge / wet cave / extraction approach",
+      "placements": [
+        {
+          "pickupId": "m0103.ammo.001",
+          "itemId": "rifle-ammo-556",
+          "quantity": 1,
+          "x": -8,
+          "z": 76,
+          "yOffset": 0.02,
+          "yaw": 66,
+          "placement": "wedged in a torn waterproof patrol pouch above the shallow waterline",
+          "visibility": "medium; dark magazine against pale basalt",
+          "enemyRisk": "medium",
+          "rewardRole": "small tactical reward after the first exposed crossing",
+          "containerDimensionsM": [
+            0.13,
+            0.06,
+            0.09
+          ],
+          "animation": "Pickup_Magazine"
+        },
+        {
+          "pickupId": "m0103.flare.001",
+          "itemId": "flare-stick",
+          "quantity": 1,
+          "x": 11,
+          "z": 158,
+          "yOffset": 0.02,
+          "yaw": 142,
+          "placement": "inside a cracked emergency canister at the cave mouth, secured to a rock with a frayed lanyard",
+          "visibility": "medium; red cap visible only from the side path",
+          "enemyRisk": "low",
+          "rewardRole": "utility item placed before the dark traversal segment, not at the extraction marker",
+          "containerDimensionsM": [
+            0.22,
+            0.05,
+            0.05
+          ],
+          "animation": "Pickup_SmallItem"
+        },
+        {
+          "pickupId": "m0103.medical.001",
+          "itemId": "field-medkit",
+          "quantity": 1,
+          "x": -5,
+          "z": 229,
+          "yOffset": 0.015,
+          "yaw": 286,
+          "placement": "under a folded rescue blanket beside a damaged stretcher, outside the final enemy's direct firing lane",
+          "visibility": "low; cloth edge and cross reveal it at 2-3 m",
+          "enemyRisk": "high",
+          "rewardRole": "late recovery option; high risk and optional, never mandatory for completion",
+          "containerDimensionsM": [
+            0.38,
+            0.2,
+            0.28
+          ],
+          "animation": "Pickup_CompactCase"
+        }
+      ]
+    }
+  ]
+}
