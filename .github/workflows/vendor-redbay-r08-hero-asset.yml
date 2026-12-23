@@ -5,7 +5,7 @@ on:
   push:
     branches:
       - main
-      - production/red-bay-hero-vessel-r08-2026-12-23
+      - production/red-bay-r08-final-2026-12-23
     paths:
       - .github/workflows/vendor-redbay-r08-hero-asset.yml
 
@@ -168,4 +168,6 @@ jobs:
             exit 0
           fi
           git commit -m "assets: vendor Red Bay Caspian hero vessel R08 GLB"
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase "origin/${GITHUB_REF_NAME}"
           git push origin "${GITHUB_REF_NAME}"
