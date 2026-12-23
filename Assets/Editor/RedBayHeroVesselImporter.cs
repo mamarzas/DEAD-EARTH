@@ -23,9 +23,9 @@ namespace DeadEarth.EditorTools
         private const string PrefabPath =
             PrefabRoot + "/DE_RB_Caspian_Fishing_Vessel_Hero.prefab";
 
-        private const float Lod0Height = 0.58f;
-        private const float Lod1Height = 0.22f;
-        private const float Lod2Height = 0.035f;
+        private const float Lod0Height = 0.60f;
+        private const float Lod1Height = 0.24f;
+        private const float Lod2Height = 0.08f;
 
         [MenuItem("DEAD-EARTH/Production/Create Red Bay Hero Vessel Prefab")]
         public static void CreatePrefab()
