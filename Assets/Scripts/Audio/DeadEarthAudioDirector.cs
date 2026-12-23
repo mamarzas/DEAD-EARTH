@@ -1207,11 +1207,14 @@ namespace DeadEarth.Audio
                 primary.transform.SetParent(transform, false);
             primary.playOnAwake = false;
             primary.spatialBlend = 0f;
+            primary.loop = true;
             if (!activeAmbience) activeAmbience = primary;
 
-            if (!secondaryAmbience)
+            if (activeAmbience == primary && (!secondaryAmbience || secondaryAmbience == activeAmbience))
             {
-                secondaryAmbience = primary.gameObject.AddComponent<AudioSource>();
+                var ambienceNode = new GameObject("Ambience_Crossfade_Source");
+                ambienceNode.transform.SetParent(transform, false);
+                secondaryAmbience = ambienceNode.AddComponent<AudioSource>();
                 secondaryAmbience.playOnAwake = false;
                 secondaryAmbience.spatialBlend = 0f;
                 secondaryAmbience.loop = true;
@@ -1221,6 +1224,8 @@ namespace DeadEarth.Audio
                 return true;
 
             AudioSource incoming = activeAmbience == primary ? secondaryAmbience : primary;
+            if (!incoming) return false;
+            incoming.transform.SetParent(transform, false);
             if (ambienceFade != null) StopCoroutine(ambienceFade);
             ambienceFade = StartCoroutine(
                 FadeLoop(activeAmbience, incoming, next, bus, Mathf.Max(0.1f, seconds)));
@@ -1240,21 +1245,29 @@ namespace DeadEarth.Audio
             incoming.volume = 0f;
             incoming.Play();
 
-            float startOut = outgoing ? outgoing.volume : 0f;
+            float startOut = outgoing && outgoing.isPlaying ? outgoing.volume : 0f;
             float t = 0f;
             while (t < seconds)
             {
                 t += Time.unscaledDeltaTime;
                 float k = Mathf.Clamp01(t / seconds);
                 float eased = Mathf.SmoothStep(0f, 1f, k);
-                if (outgoing)
-                    outgoing.volume = startOut * Mathf.Lerp(1f, MinimumAudibleGain, eased);
-                incoming.volume = Gain(bus) * eased;
+                float outGain = Mathf.Cos(eased * Mathf.PI * 0.5f);
+                float inGain = Mathf.Sin(eased * Mathf.PI * 0.5f);
+                if (outgoing) outgoing.volume = startOut * outGain;
+                incoming.volume = Gain(bus) * inGain;
                 yield return null;
             }
 
-            if (outgoing) outgoing.Stop();
-            incoming.volume = Gain(bus);
+            if (outgoing)
+            {
+                outgoing.Stop();
+                outgoing.volume = 0f;
+                outgoing.clip = null;
+            }
+            if (secondaryAmbience && secondaryAmbience != outgoing && secondaryAmbience != incoming)
+                Destroy(secondaryAmbience.gameObject);
+            secondaryAmbience = outgoing;
             activeAmbience = incoming;
             activeAmbienceBus = bus;
             ambienceFade = null;
