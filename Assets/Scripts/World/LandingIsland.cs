@@ -115,6 +115,8 @@ namespace DeadEarth.World
                 BuildIndustrialOutpost();
             else
                 CampaignMissionWorldBlockout.Build(root, Models.Surface, level.missionId, worldProfile);
+            CampaignMissionEnvironmentBlockout.Build(root, Models.Surface, level.missionId, worldProfile);
+            CampaignLootPlacementLibrary.SpawnForMission(root, level.missionId, MapPosition);
 
             if (NavMesh.GetSettingsCount() == 0)
             {
