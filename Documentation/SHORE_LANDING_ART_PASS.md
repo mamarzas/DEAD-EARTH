@@ -3,7 +3,7 @@
 **Mission:** 01-01 / Shore Landing / ساحل فرود  
 **Scene:** `Assets/Scenes/Chapter01.unity`  
 **World foundation:** `RedBayOpenWorldBuilder` (1 km Red Bay terrain)  
-**Status:** source-level authoring pass committed; generated Unity prefab/mesh assets are produced by the pinned Unity Editor and are not yet present as checked-in binary outputs. A separate [3D Jutsu visual reference scene](https://higgsfield.ai/3d-jutsu/8a6b82ab-7210-430e-b922-e6ab7f16096a) contains the coastal blockout, wreck, relay and animated tide/flag for art-direction review; it is not the Unity scene asset.
+**Status:** Unity art-pass source and the GLB installer are committed on the integration branch. The separate [3D Jutsu Shore Landing scene](https://higgsfield.ai/3d-jutsu/8a6b82ab-7210-430e-b922-e6ab7f16096a) has a 363-object authored scene with catalog tree/fern/rock/boat/shack/fence assets, wreck detailing, objective props, animated water/flag/canopy and a relay beacon. Its GLB is an export artifact and is not yet checked into the repository; the editor installer below consumes it once copied to the source path.
 
 ## Narrative-to-space translation
 
@@ -26,23 +26,27 @@ The art pass adds visual evidence rather than new mission logic:
 - All added detail meshes are non-colliding visual dressing. Existing gameplay colliders and NavMesh remain authoritative; this pass must not create invisible blockers or alter enemy cover logic.
 - Meshes are combined by material and saved as reusable assets under `Assets/Resources/World/RedBay/ArtPass` to constrain renderer count on Android.
 
-## Build
+## Build and install the authored 3D scene
 
-Open the canonical repository-root Unity project in **Unity 6000.7.1f1**.
+Open the canonical repository-root Unity project in **Unity 6000.7.1f1**. The project already declares `com.unity.cloud.gltfast` 6.21.0; glTFast's Editor importer turns a `.glb` in `Assets` into a native Unity prefab asset.
 
-1. Run **DEAD-EARTH → World → Build + Install Red Bay into Chapter 01**. The open-world builder now invokes the Shore Landing art pass before saving the world prefab.
-2. To rebuild only the dressing after the world is installed, run **DEAD-EARTH → World → Build 01-01 Shore Landing Art Pass**.
-3. Inspect the combined mesh bounds and prefab hierarchy. Confirm the legacy floor, radio/medkit/cache anchors and the relay approach remain unobstructed.
-4. Run EditMode/PlayMode mission tests, inspect collision and NavMesh, then profile the first 90 m on low- and mid-range Android devices.
+1. In 3D Jutsu, export the latest committed Shore Landing scene as GLB. The scene's export root carries a +30 m depth offset so the authored Blender-Y range around the crash/relay maps to the Chapter 01 Unity-Z band. Verify the resulting transform in the Unity scene before release.
+2. Copy the GLB to **`Assets/ArtSource/RedBay/RedBay_ShoreLanding.glb`**. Keep it outside `Resources` so the raw interchange file is not pulled into the Android build as a runtime resource.
+3. Let Unity/glTFast finish importing the GLB. Confirm the `.glb` has a `GameObject` main asset in the Project window.
+4. Run **DEAD-EARTH → World → Build + Install Red Bay into Chapter 01**. The builder installs the procedural art pass and, when the GLB exists, instances the authored scene beneath it. The GLB installer enables material GPU instancing and leaves Animator-controlled objects out of static batching.
+5. For a GLB-only refresh after the world is installed, run **DEAD-EARTH → World → Install Shore Landing GLB into Chapter 01**. For the procedural fallback only, run **DEAD-EARTH → World → Build 01-01 Shore Landing Art Pass**.
+6. Inspect the imported prefab hierarchy, transform, ground contact, shadows, animation clips and all four 01-01 objective anchors. Confirm the legacy floor and relay approach remain unobstructed.
+7. Run EditMode/PlayMode mission tests, inspect collision and NavMesh, then profile the first 90 m on low- and mid-range Android devices.
 
 ## Acceptance gates
 
-- [ ] Unity Editor compiles the new builder and creates the combined mesh/material assets.
+- [ ] Unity Editor compiles the builder and glTFast installer; the GLB appears as a native prefab asset.
 - [ ] Re-running either builder is idempotent and leaves exactly one art-pass root.
 - [ ] All four 01-01 objective anchors remain reachable and unobstructed.
 - [ ] The wreck remains readable as the opening focal point; the net and debris do not cover the radio/medkit/cache.
 - [ ] The relay destination remains visible from the authored approach without blocking the airman interaction.
 - [ ] No new gameplay colliders, NavMesh sources or mission IDs are introduced.
+- [ ] Imported material GPU instancing is enabled where supported; animated water/flag/tree nodes are not static-batched.
 - [ ] Static batching/combined meshes reduce renderer count; Android CPU/GPU/memory and sustained frame-time budgets are measured before release.
 
-This pass is a narrative and environment-dressing foundation, not a claim that the map has passed Unity visual QA or reached final AAA art quality. Final material textures, authored tree/rock meshes, decals, animated cloth, audio ambience and device profiling remain separate production gates.
+This is an authored environment pass and import pipeline, not a claim that the map has passed Unity visual QA or reached final AAA art quality. The 3D Jutsu scene uses curated catalog meshes and procedural materials; bespoke hero meshes, PBR texture atlases, decal integration, collision/occlusion review, animation playback verification, audio ambience and device profiling remain production gates. The GLB binary itself is not currently committed; its exact destination and installer are now defined above.

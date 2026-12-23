@@ -45,6 +45,15 @@ class ShoreLandingArtPassTests(unittest.TestCase):
         self.assertNotIn("NavMesh", self.art)
         self.assertNotIn("AddComponent<Collider>", self.art)
 
+    def test_authored_glb_installer_uses_gltfast_and_preserves_animated_nodes(self):
+        self.assertIn('Assets/ArtSource/RedBay/RedBay_ShoreLanding.glb', self.art)
+        self.assertIn('AssetDatabase.LoadAssetAtPath<GameObject>(GlbSourcePath)', self.art)
+        self.assertIn('PrefabUtility.InstantiatePrefab(imported', self.art)
+        self.assertIn('renderer.GetComponentInParent<Animator>()', self.art)
+        self.assertIn('material.enableInstancing = true', self.art)
+        self.assertIn('InstallGeneratedGlb(root.transform);', self.art)
+        self.assertIn('Install Shore Landing GLB into Chapter 01', self.art)
+
     def test_static_meshes_are_combined_and_persisted(self):
         self.assertIn("CombineStaticMeshes(root.transform);", self.art)
         self.assertIn("combined.CombineMeshes", self.art)
