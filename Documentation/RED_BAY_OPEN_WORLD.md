@@ -28,7 +28,7 @@ The generated 1 km world is a geographic foundation for this route, not a claim 
 
 ## Protecting the existing mission
 
-The existing LandingIsland runtime owns the original Chapter 01 gameplay corridor (approximately x = -18..18, z = -5..283), including its floor, prop sectors, modular communications outpost and runtime navigation. The open-world Terrain punches a matching hole in that footprint; the new coarse NavMesh source also omits that corridor. New open-world trails begin at the northern edge instead of laying a second road across the old mission floor.
+The existing LandingIsland runtime owns the original Chapter 01 gameplay corridor (approximately x = -18..18, z = -5..283), including its floor, prop sectors, modular communications outpost and runtime navigation. The open-world Terrain punches a matching hole in that footprint; the new coarse NavMesh source also omits that corridor. When the generated world root is present in Chapter01, LandingIsland keeps the floor and interior cover but omits only the four perimeter barriers so the player can leave the starter corridor. Without the world root, the original bounded layout remains unchanged. New open-world trails begin at the northern edge instead of laying a second road across the old mission floor.
 
 This is a compatibility boundary, not proof that the transition is correct. The first Unity review must verify the Terrain hole edge, the connection between the old runtime NavMesh and the new baked NavMesh, player spawn, enemy patrols, mission targets, save/checkpoint restoration and collision at the z≈288 m join. Do not delete the original LandingIsland floor or navigation to make the new terrain appear cleaner.
 
@@ -63,4 +63,4 @@ Final art still needs authored Hyrcanian tree variants, ground-cover clusters, s
 
 ## Validation available in this repository
 
-Run python -m unittest scripts.tests.test_red_bay_world_builder -v to check source-level invariants for the builder, legacy corridor preservation, river alignment, animated water and bounded rain. These tests do **not** substitute for Unity Editor compilation, Play Mode, NavMesh or device QA.
+Run python -m unittest discover -s scripts/tests -p "test_red_bay_world_builder.py" -v to check source-level invariants for the builder, legacy corridor preservation, river alignment, animated water and bounded rain. These tests do **not** substitute for Unity Editor compilation, Play Mode, NavMesh or device QA.
