@@ -86,19 +86,21 @@ namespace DeadEarth.EditorTools
             if (Materials.TryGetValue(key, out Material cached) && cached) return cached;
             string path = MaterialRoot + "/" + key + ".mat";
             Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (!material)
+            if (material)
             {
-                Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-                if (!shader) shader = Shader.Find("Standard");
-                material = new Material(shader) { name = key };
-                AssetDatabase.CreateAsset(material, path);
+                Materials[key] = material;
+                return material; // Preserve any artist edits to generated material assets.
             }
 
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (!shader) shader = Shader.Find("Standard");
+            material = new Material(shader) { name = key };
             if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
             if (material.HasProperty("_Color")) material.SetColor("_Color", color);
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
             if (material.HasProperty("_Glossiness")) material.SetFloat("_Glossiness", smoothness);
+            AssetDatabase.CreateAsset(material, path);
             Materials[key] = material;
             return material;
         }
@@ -158,6 +160,7 @@ namespace DeadEarth.EditorTools
             Action<Transform> build)
         {
             string path = PrefabRoot + "/DE_" + name + ".prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path)) return; // Never overwrite an artist-adjusted prefab.
             GameObject root = new GameObject("DE_" + name);
             try
             {
@@ -350,6 +353,8 @@ namespace DeadEarth.EditorTools
 
         private static void BuildIconAtlas()
         {
+            string path=IconRoot+"/DEAD_EARTH_InventoryAtlas.png";
+            if(File.Exists(path)) return; // Keep artist-authored revisions intact.
             int width=IconCell*AtlasColumns, height=IconCell*AtlasRows;
             Texture2D texture=new Texture2D(width,height,TextureFormat.RGBA32,false,true);
             texture.name="DEAD_EARTH_InventoryAtlas";
@@ -369,7 +374,6 @@ namespace DeadEarth.EditorTools
 
             texture.SetPixels32(pixels);
             texture.Apply(false,false);
-            string path=IconRoot+"/DEAD_EARTH_InventoryAtlas.png";
             File.WriteAllBytes(path,texture.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(texture);
 
