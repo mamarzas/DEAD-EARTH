@@ -104,10 +104,7 @@ namespace DeadEarth.EditorTools
 
                 GameObject artSource = UnityEngine.Object.Instantiate(source);
                 artSource.name = "ART_SOURCE_Tripo_H3_1";
-                artSource.transform.SetParent(wrapper.transform, false);
-                artSource.transform.localPosition = Vector3.zero;
-                artSource.transform.localRotation = Quaternion.identity;
-                artSource.transform.localScale = Vector3.one;
+                artSource.transform.SetParent(wrapper.transform, true);
 
                 PrefabUtility.SaveAsPrefabAsset(wrapper, PrefabPath);
                 AssetDatabase.SaveAssets();
