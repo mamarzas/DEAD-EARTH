@@ -319,6 +319,67 @@ namespace DeadEarth.Audio
             return clip;
         }
 
+        /// <summary>Plays a weapon-specific cue from the authored weapon library when present.</summary>
+        public bool PlayWeaponCue(
+            string weaponId,
+            string cueName,
+            Vector3 position,
+            AudioBusId bus,
+            AudioSoundProfile profile,
+            float volume,
+            float minDistance,
+            float maxDistance,
+            Transform sourceRoot = null)
+        {
+            if (string.IsNullOrWhiteSpace(weaponId) || string.IsNullOrWhiteSpace(cueName)) return false;
+            for (int i = 0; i < weaponId.Length; i++)
+            {
+                char c = weaponId[i];
+                if (!(char.IsLetterOrDigit(c) || c == '_' || c == '-')) return false;
+            }
+            for (int i = 0; i < cueName.Length; i++)
+            {
+                char c = cueName[i];
+                if (!(char.IsLetterOrDigit(c) || c == '_')) return false;
+            }
+
+            AudioClip clip = LoadClip("WeaponLibrary/" + weaponId, cueName);
+            if (!clip) return false;
+            return PlayClip3D(
+                clip, position, bus, volume, minDistance, maxDistance, profile, sourceRoot) != null;
+        }
+
+        /// <summary>
+        /// Fires close, mechanical and far-field layers from one muzzle origin. Missing generated
+        /// layers are simply skipped; the caller can retain the existing serialized AudioSource fallback.
+        /// </summary>
+        public bool PlayWeaponFire(
+            string weaponId,
+            Vector3 muzzlePosition,
+            float maximumAudibleDistance,
+            Transform sourceRoot = null)
+        {
+            bool closePlayed = PlayWeaponCue(
+                weaponId, "Fire_Close", muzzlePosition, AudioBusId.WEAPONS,
+                AudioSoundProfile.Weapon, 1f, 0.7f, 54f, sourceRoot);
+            if (!closePlayed) return false;
+
+            PlayWeaponCue(
+                weaponId, "Fire_Mechanism", muzzlePosition, AudioBusId.WEAPONS,
+                AudioSoundProfile.Interaction, 0.34f, 0.35f, 20f, sourceRoot);
+
+            // Do not layer a second full shot over the close report. The distant-perspective
+            // recording becomes active only after the listener leaves the close field.
+            if (listener && Vector3.Distance(listener.transform.position, muzzlePosition) > 42f)
+            {
+                PlayWeaponCue(
+                    weaponId, "Fire_Distant", muzzlePosition, AudioBusId.WEAPONS,
+                    AudioSoundProfile.Weapon, 0.82f, 35f,
+                    Mathf.Max(120f, maximumAudibleDistance), sourceRoot);
+            }
+            return true;
+        }
+
         private AudioClip LoadById(string id)
         {
             if (!entries.TryGetValue(id, out var item)) return null;
