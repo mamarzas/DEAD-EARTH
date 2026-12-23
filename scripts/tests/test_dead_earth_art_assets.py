@@ -40,10 +40,16 @@ class DeadEarthArtAssetTests(unittest.TestCase):
     def test_background_pages_are_routed_to_matching_menu_screens(self):
         title = (ROOT / "Assets" / "Scripts" / "UI" / "TitleConsole.cs").read_text(encoding="utf-8")
         self.assertIn("ui.Cover(ResolvePageBackground(page));", title)
+        self.assertIn('case "files":', title)
+        self.assertIn('case "credits":', title)
+        self.assertIn('case "exit":', title)
         self.assertIn('resource = "Art/Environments/RedBay_MainMenu_Background";', title)
         self.assertIn('resource = "Art/Environments/RedBay_ShoreLanding_Background";', title)
         self.assertIn('resource = "Art/Environments/RedBay_EchoArchive_Background";', title)
         self.assertIn("return pageArt ? pageArt : keyArt;", title)
+        field_ui = (ROOT / "Assets" / "Scripts" / "UI" / "FieldUI.cs").read_text(encoding="utf-8")
+        self.assertIn('"Art/Environments/RedBay_MainMenu_Background"', field_ui)
+        self.assertIn("Cover(settingsBackdrop);", field_ui)
 
     def test_inventory_runtime_loader_and_field_panel_consume_the_atlas(self):
         loader = (ROOT / "Assets" / "Scripts" / "UI" / "InventoryIconAtlas.cs").read_text(encoding="utf-8")
