@@ -1,0 +1,84 @@
+{
+  "generated_on": "2026-12-23",
+  "asset_id": "RED_BAY_CASPIAN_FISHING_VESSEL_R07",
+  "source_project_url": "https://higgsfield.ai/3d-jutsu/e669b39b-83cb-4b7b-bca3-6ab0bcd53166",
+  "source_project_revision": 7,
+  "source_blend_bytes": 27769138,
+  "source_glb_bytes": 19760832,
+  "unity_target": "6000.7.1f1",
+  "render_pipeline": "URP 17.7.0",
+  "asset_type": "static_environment_hero_asset",
+  "dimensions_m": {
+    "length": 7.47,
+    "beam": 2.38
+  },
+  "axes": {
+    "forward": "+X",
+    "up": "+Z in Blender / +Y in glTFast Unity conversion"
+  },
+  "geometry": {
+    "construction": "procedural faired hull with 51 longitudinal stations and 15 section control points",
+    "assembly_roots": 19,
+    "base_mesh_objects_after_static_merge": 22,
+    "total_mesh_objects_including_lod_variants": 60,
+    "triangles": {
+      "LOD0": 214346,
+      "LOD1": 64851,
+      "LOD2": 23007
+    },
+    "uv_coverage": 1,
+    "invalid_lod_candidates": 0
+  },
+  "materials": {
+    "shared_material_families": 12,
+    "packed_texture_images": 36,
+    "maps": [
+      "BaseColor",
+      "Roughness",
+      "TangentNormal"
+    ],
+    "resolutions_px": [
+      512,
+      1024
+    ],
+    "generation": "procedural texture images packed into Blender source"
+  },
+  "lod": {
+    "assembly_groups": 19,
+    "levels": [
+      "LOD0",
+      "LOD1",
+      "LOD2"
+    ],
+    "screen_relative_transition_heights": [
+      0.58,
+      0.22,
+      0.035
+    ],
+    "estimated_reduction_targets": {
+      "LOD1": 0.3,
+      "LOD2": 0.1
+    },
+    "source_note": "LOD1 and LOD2 are separate alternative meshes and are not additive runtime triangle counts.",
+    "unity_lodgroups_built": false
+  },
+  "unity_delivery": {
+    "source_glb_path": "Assets/ArtSource/RedBay/HeroVessel/DE_RB_Caspian_Fishing_Vessel_Hero.glb",
+    "importer_path": "Assets/Editor/RedBayHeroVesselImporter.cs",
+    "output_prefab_path": "Assets/Generated/RedBayHeroVessel/Prefabs/DE_RB_Caspian_Fishing_Vessel_Hero.prefab",
+    "create_menu": "DEAD-EARTH/Production/Create Red Bay Hero Vessel Prefab",
+    "validate_menu": "DEAD-EARTH/Production/Validate Red Bay Hero Vessel Prefab",
+    "unity_prefab_built": false,
+    "unity_validated": false,
+    "runtime_ready": false,
+    "collision_policy": "compound static BoxCollider proxies on hull/deck/wheelhouse plus bounds boxes for standalone props; no MeshCollider generation",
+    "scene_mutation": false
+  },
+  "constraints": [
+    "GLB contains LOD nodes; Unity LODGroup components are created by the Editor importer.",
+    "GLB must be downloaded from the source project and placed at the documented Assets path before running the importer.",
+    "Unity Editor compilation and prefab bake have not been executed in this environment.",
+    "Unity PlayMode, Android build, on-device performance and manual collision/LOD visual review remain pending.",
+    "Procedural detail and PBR textures are not photogrammetry or scanned production textures."
+  ]
+}
