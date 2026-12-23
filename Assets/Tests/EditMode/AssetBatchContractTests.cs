@@ -51,8 +51,8 @@ namespace DeadEarth.Tests
             string builderPath = Path.Combine(Application.dataPath, "Editor/DeadEarthAssetBatchBuilder.cs");
             Assert.That(File.Exists(builderPath), Is.True);
             string builder = File.ReadAllText(builderPath);
-            StringAssert.Contains("WriteMusic(\\"Three_Impulses\\",false)", builder);
-            StringAssert.Contains("WriteMusic(\\"Blacktide_Pressure\\",true)", builder);
+            StringAssert.Contains("WriteMusic(\"Three_Impulses\",false)", builder);
+            StringAssert.Contains("WriteMusic(\"Blacktide_Pressure\",true)", builder);
             StringAssert.Contains("SfxRoot+\"/\"+name+\".wav\"", builder);
             StringAssert.Contains("ConfigureAudioImporters()", builder);
         }
