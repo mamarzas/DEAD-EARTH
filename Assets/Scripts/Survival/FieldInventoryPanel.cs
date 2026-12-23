@@ -119,7 +119,7 @@ namespace DeadEarth.Survival
                 RectTransform iconRect = new GameObject("Item icon",
                     typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
                 iconRect.SetParent(cell.transform, false);
-                iconRect.anchorMin = iconRect.anchorMax = new Vector2(.5f, .78f);
+                iconRect.anchorMin = iconRect.anchorMax = new Vector2(.5f, .73f);
                 iconRect.pivot = new Vector2(.5f, .5f);
                 iconRect.sizeDelta = new Vector2(30, 30);
                 Image icon = iconRect.GetComponent<Image>();
