@@ -349,8 +349,10 @@ def main() -> int:
     vehicles = sum(len(z["vehiclePlacements"]) for m in environment["missions"] for z in m["zones"])
     props = sum(g["count"] for m in environment["missions"] for z in m["zones"] for g in z["propGroups"])
     pickups = sum(len(m["placements"]) for m in loot["missions"])
-    print(f"Mission environment: PASS — 15 missions, {zone_count} zones, {buildings} building shells, "
-          f"{vehicles} vehicle silhouettes, {props} authored set-dressing placements.")
+    print(f"Mission environment: PASS — 15 missions, {zone_count} zones, "
+          f"{len(environment['buildingArchetypes'])} building archetypes / {buildings} placements, "
+          f"{len(environment['vehicleArchetypes'])} vehicle archetypes / {vehicles} placements, "
+          f"{len(environment['propArchetypes'])} prop archetypes / {props} set-dressing placements.")
     print(f"Contextual loot: PASS — {len(loot['itemArchetypes'])} item archetypes, {pickups} stable pickups, "
           "all inventory IDs registered and all 15 mission maps covered.")
     print("Runtime contract: PASS — combined non-colliding greybox mesh, deterministic prop scatter, "
