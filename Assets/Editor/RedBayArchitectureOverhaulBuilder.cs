@@ -653,7 +653,7 @@ namespace DeadEarth.EditorTools
             if (material.HasProperty("_OcclusionStrength")) material.SetFloat("_OcclusionStrength", .65f);
             material.enableInstancing = true;
             if (normalMap) material.EnableKeyword("_NORMALMAP");
-            if (maskMap) material.EnableKeyword("_METALLICGLOSSMAP");
+            if (maskMap) material.EnableKeyword("_METALLICSPECGLOSSMAP");
             EditorUtility.SetDirty(material);
             return material;
         }
