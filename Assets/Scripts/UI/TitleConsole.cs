@@ -148,6 +148,9 @@ namespace DeadEarth.UI
             switch (page)
             {
                 case "home":
+                case "files":
+                case "credits":
+                case "exit":
                     resource = "Art/Environments/RedBay_MainMenu_Background";
                     break;
                 case "chapters":
