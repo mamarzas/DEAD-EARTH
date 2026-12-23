@@ -189,22 +189,28 @@ namespace DeadEarth.Inventory
 
         public bool Remove(string id, int amount)
         {
-            if (amount <= 0 || Count(id) < amount) return false;
+            if (!RemoveSilently(id, amount)) return false;
+            RaiseChanged();
+            return true;
+        }
 
+        /// <summary>Removes items without publishing; pair with NotifyChanged after related state is updated.</summary>
+        public bool RemoveSilently(string id, int amount)
+        {
+            if (amount <= 0 || Count(id) < amount) return false;
             int remaining = amount;
             for (int i = slots.Count - 1; i >= 0 && remaining > 0; i--)
             {
                 if (slots[i].itemId != id) continue;
-
                 int removed = Mathf.Min(remaining, slots[i].quantity);
                 slots[i].quantity -= removed;
                 remaining -= removed;
                 if (slots[i].quantity <= 0) slots.RemoveAt(i);
             }
-
-            RaiseChanged();
             return remaining == 0;
         }
+
+        public void NotifyChanged() => RaiseChanged();
 
         public bool Has(string id, int amount)
         {
