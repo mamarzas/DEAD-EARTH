@@ -20,7 +20,8 @@ public sealed class WorldLootPickup : MonoBehaviour, IInteractable, IActorEmbodi
     public string PickupId => pickupId;
     public string ItemId => itemId;
     public int Quantity => Mathf.Max(1, quantity);
-    public ActorAction EmbodiedAction => ActorAction.Pickup;
+    public ActorAction EmbodiedAction => pickupAnimationFamily == "Pickup_Evidence"
+        ? ActorAction.Inspect : ActorAction.Pickup;
     public float EmbodiedDuration => Mathf.Clamp(embodiedDuration, 0.25f, 1.4f);
     public string PickupAnimationFamily => pickupAnimationFamily;
     public bool EmbodiedCueValid => collectedThisInteraction;
