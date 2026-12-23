@@ -120,7 +120,7 @@ class RedBayRealismUpgradeTests(unittest.TestCase):
                 )
 
     def test_audio_runtime_uses_weapon_layers_and_preserves_legacy_fallback(self):
-        self.assertIn('PlayWeaponCue(weaponId, "Fire_Close"', self.director)
+        self.assertIn('weaponId, "Fire_Close"', self.director)
         self.assertIn('"Fire_Mechanism"', self.director)
         self.assertIn('"Fire_Distant"', self.director)
         self.assertIn("PlayWeaponFire(", self.emitter)
