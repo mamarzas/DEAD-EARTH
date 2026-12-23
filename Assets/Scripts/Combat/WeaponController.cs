@@ -36,6 +36,7 @@ namespace DeadEarth.Combat
         private float spreadRecoveryVelocity;
         private float nextTracerHideTime;
         private bool triggerWasHeld;
+        private float survivalFatigue;
         private bool reloading;
         private Coroutine reloadRoutine;
         private Quaternion recoilBaseRotation;
@@ -55,6 +56,7 @@ namespace DeadEarth.Combat
             ? muzzle.position
             : transform.position + transform.forward * 0.38f + Vector3.up * 1.28f;
         public void BlockUntil(float time) => nextShotTime = Mathf.Max(nextShotTime, time);
+        public void SetSurvivalFatigue(float normalized) => survivalFatigue = Mathf.Clamp01(normalized);
         public event Action<int, int> AmmoChanged;
         public event Action<RaycastHit> HitConfirmed;
         public event Action Fired;
@@ -201,7 +203,8 @@ namespace DeadEarth.Combat
             ActorPhysiologySnapshot bodyState = ownerEmbodiment
                 ? ownerEmbodiment.Physiology : default;
             float reloadPenalty = bodyState.RightArmInjury * 0.55f +
-                bodyState.LeftArmInjury * 0.28f + bodyState.MuscleFatigue * 0.14f;
+                bodyState.LeftArmInjury * 0.28f + bodyState.MuscleFatigue * 0.14f +
+                survivalFatigue * 0.24f;
             yield return new WaitForSeconds(weapon.ReloadSeconds * (1f + reloadPenalty));
 
             if (!weapon) { reloading = false; reloadRoutine = null; yield break; }
@@ -225,7 +228,7 @@ namespace DeadEarth.Combat
                 ? ownerEmbodiment.Physiology : default;
             float injurySpread = bodyState.RightArmInjury * 2.4f +
                 bodyState.LeftArmInjury * 0.75f + bodyState.MuscleFatigue * 0.55f +
-                bodyState.Stress * 0.22f;
+                bodyState.Stress * 0.22f + survivalFatigue * 1.25f;
             float spread = (IsAiming ? weapon.AimSpread : weapon.HipSpread) +
                 currentSpreadBloom + injurySpread;
             Vector3 origin = aimCamera.transform.position;
