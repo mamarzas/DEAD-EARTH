@@ -144,6 +144,23 @@ namespace DeadEarth.World
         public string placementNote;
     }
 
+    /// <summary>Releases runtime-generated combined geometry when its owning mission scene unloads.</summary>
+    public sealed class MissionEnvironmentMeshLifetime : MonoBehaviour
+    {
+        private Mesh ownedMesh;
+
+        public void Bind(Mesh mesh)
+        {
+            ownedMesh = mesh;
+        }
+
+        private void OnDestroy()
+        {
+            if (ownedMesh) Object.Destroy(ownedMesh);
+            ownedMesh = null;
+        }
+    }
+
     /// <summary>
     /// Builds a bounded, deterministic visual environment blockout from authored mission data.
     /// Geometry is combined into one renderer and deliberately has no colliders or gameplay
@@ -301,6 +318,7 @@ namespace DeadEarth.World
             combined.transform.SetParent(root, false);
             MeshFilter filter = combined.AddComponent<MeshFilter>();
             filter.sharedMesh = mesh;
+            combined.AddComponent<MissionEnvironmentMeshLifetime>().Bind(mesh);
             MeshRenderer renderer = combined.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
@@ -341,8 +359,28 @@ namespace DeadEarth.World
                 new Vector3(width * 0.42f, 2.3f, 0.18f), yaw);
             AddBox(combine, Offset(x, 1.15f, z, width * 0.29f, 0f, -depth * 0.5f, yaw),
                 new Vector3(width * 0.42f, 2.3f, 0.18f), yaw);
-            AddBox(combine, new Vector3(x, height - 0.12f, z),
-                new Vector3(width * 1.06f, 0.24f, depth * 1.06f), yaw);
+            int floors = Mathf.Clamp(archetype.floors, 1, 5);
+            for (int floor = 1; floor < floors; floor++)
+            {
+                float floorY = height * floor / floors;
+                AddBox(combine, new Vector3(x, floorY, z),
+                    new Vector3(width * 0.94f, 0.12f, depth * 0.94f), yaw);
+            }
+
+            if (string.Equals(archetype.roofStyle, "gable", StringComparison.Ordinal))
+            {
+                AddBox(combine, Offset(x, height + 0.18f, z, -width * 0.22f, 0f, 0f, yaw),
+                    new Vector3(width * 0.62f, 0.18f, depth * 1.06f), yaw);
+                AddBox(combine, Offset(x, height + 0.18f, z, width * 0.22f, 0f, 0f, yaw),
+                    new Vector3(width * 0.62f, 0.18f, depth * 1.06f), yaw);
+                AddBox(combine, new Vector3(x, height + 0.42f, z),
+                    new Vector3(0.16f, 0.24f, depth * 1.08f), yaw);
+            }
+            else
+            {
+                AddBox(combine, new Vector3(x, height - 0.12f, z),
+                    new Vector3(width * 1.06f, 0.24f, depth * 1.06f), yaw);
+            }
 
             int interiorDividers = Mathf.Clamp(archetype.roomPlan != null ? archetype.roomPlan.Length - 1 : 0, 0, 3);
             for (int i = 0; i < interiorDividers; i++)
