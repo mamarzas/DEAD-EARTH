@@ -203,6 +203,11 @@ namespace DeadEarth.Characters
             Inventory.RegisterDefinition("water-ration", 6, 0.55f);
             Inventory.RegisterDefinition("battery-cell", 6, 0.16f);
             Inventory.RegisterDefinition("field-notes", 12, 0.28f);
+            // These three archetypes already exist in the canonical loot catalogue. Registering
+            // them here makes their pickups collectable through the same inventory/save path.
+            Inventory.RegisterDefinition("rifle-ammo-556", 6, 0.36f);
+            Inventory.RegisterDefinition("flare-stick", 6, 0.18f);
+            Inventory.RegisterDefinition("field-evidence-reel", 3, 0.22f);
             Inventory.Restore(save.inventoryItemIds, save.inventoryQuantities);
             Inventory.Changed += PersistInventory;
 

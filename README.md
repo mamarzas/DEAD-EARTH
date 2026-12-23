@@ -30,6 +30,23 @@ documented in [Documentation/MAP_ASSETS.md](Documentation/MAP_ASSETS.md). The su
 world continues to use streamed prop sectors; Unity Editor and Android device validation
 remain required before making performance or visual-quality claims.
 
+## Fifteen-mission environment production layer
+
+The campaign now has a data-authored environment production catalogue for all 15 missions:
+33 building archetypes with room plans, 12 vehicle archetypes, 35 set-dressing archetypes,
+75 named zones, 101 building placements, 75 vehicle silhouettes and 825 authored prop
+placements. Runtime builds a deterministic, bounded render mesh plus a static collision/NavMesh mesh per
+mission. Building wall shells and parked vehicle silhouettes receive static collision and contribute to NavMesh;
+set-dressing props remain visual-only. It does not claim that these blockouts are final art,
+fully traversable multi-floor interiors or drivable vehicles. See
+[Documentation/MISSION_ENVIRONMENT_PRODUCTION_BIBLE_FA.md](Documentation/MISSION_ENVIRONMENT_PRODUCTION_BIBLE_FA.md).
+
+Contextual loot now covers all 15 missions with seven registered inventory item archetypes
+and 57 stable pickup IDs. The existing pickup/save path is reused, and pickup presentation
+metadata carries item-specific animation families and durations. Static data, cross-reference,
+placement-budget and integration checks run through
+`scripts/validate_mission_environment.py` and the repository audit workflow.
+
 ## Enemy model inventory
 
 See [Documentation/ENEMY_MODEL_AUDIT.md](Documentation/ENEMY_MODEL_AUDIT.md) for the repository license review, verified character counts, source-intake status and import gates. Chapter 01 currently has 10 enemy spawn entries but only 2 distinct runtime enemy model families (`Sentry` and `Warden`). Source candidates are not counted until they are actually imported and validated.
