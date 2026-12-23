@@ -30,6 +30,13 @@ namespace DeadEarth.Inventory
             new Dictionary<string, float>();
         private bool suppressChanged;
 
+        private void Awake()
+        {
+            InventoryPickupToast toast = GetComponent<InventoryPickupToast>();
+            if (toast == null) toast = gameObject.AddComponent<InventoryPickupToast>();
+            toast.Bind(this);
+        }
+
         public IReadOnlyList<InventorySlot> Slots => slots;
         public int Capacity => Mathf.Max(1, capacity);
         public float TotalWeightKg
@@ -43,6 +50,12 @@ namespace DeadEarth.Inventory
             }
         }
         public event Action Changed;
+        public event Action<string, int> ItemAdded;
+
+        public bool TryGetDefinition(string id, out ItemDefinition definition)
+        {
+            return !string.IsNullOrWhiteSpace(id) && definitions.TryGetValue(id, out definition) && definition != null;
+        }
 
         public void RegisterDefinition(ItemDefinition definition)
         {
@@ -122,6 +135,7 @@ namespace DeadEarth.Inventory
             }
 
             RaiseChanged();
+            if (remaining == 0 && !suppressChanged) ItemAdded?.Invoke(id, amount);
             return remaining == 0;
         }
 
