@@ -15,6 +15,7 @@ namespace DeadEarth.Survival
         Text status;
         Button toggle;
         bool visible;
+        float noticeUntil;
 
         public void Bind(FieldActor owner)
         {
@@ -99,6 +100,13 @@ namespace DeadEarth.Survival
             return go.GetComponent<Button>();
         }
 
+        public void ShowNotice(string message)
+        {
+            if (!status) return;
+            status.text = message;
+            noticeUntil = Time.time + 5.5f;
+        }
+
         void Use(string id)
         {
             SurvivalSystem survival = actor ? actor.GetComponent<SurvivalSystem>() : null;
@@ -130,6 +138,11 @@ namespace DeadEarth.Survival
         void Update()
         {
             if (Input.GetKeyDown(KeyCode.I)) SetVisible(!visible);
+            if (status && noticeUntil > 0f && Time.time >= noticeUntil)
+            {
+                noticeUntil = 0f;
+                Refresh();
+            }
         }
 
         void OnDestroy()
