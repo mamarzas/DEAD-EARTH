@@ -36,6 +36,12 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         )
         self.assertIn("Build + Install Red Bay into Chapter 01", self.builder)
 
+    def test_expanded_world_opens_only_the_legacy_perimeter(self):
+        landing = (ROOT / "Assets" / "Scripts" / "World" / "LandingIsland.cs").read_text(encoding="utf-8")
+        self.assertIn('GameObject.Find("RED BAY | 1 km Open World")', landing)
+        self.assertIn("if (!expandedRedBayWorld)", landing)
+        self.assertIn("Box(new Vector3(0,-.25f,139),new Vector3(36,.5f,288),0);", landing)
+
     def test_river_crossing_is_aligned_to_the_authored_landmark(self):
         center_x = 118 + math.sin(455 * 0.008) * 55 + math.sin(455 * 0.021) * 13
         self.assertAlmostEqual(center_x, 90.0, delta=1.0)
