@@ -19,8 +19,39 @@ public static class RuntimeLootFactory
 
     public static WorldLootPickup CreateFieldMedkit(Transform parent, Vector3 position)
     {
-        return CreateCatalogPickup(parent, position, 18f, "chapter01.fieldkit.001",
-            "field-medkit", 1, new[] { .38f, .20f, .28f });
+        GameObject root = new GameObject("Field Medical Kit Pickup");
+        if (parent) root.transform.SetParent(parent, false);
+        root.transform.position = position;
+        root.transform.rotation = Quaternion.Euler(0f, 18f, 0f);
+
+        BoxCollider pickupCollider = root.AddComponent<BoxCollider>();
+        pickupCollider.center = new Vector3(0f, 0.30f, 0f);
+        pickupCollider.size = new Vector3(0.92f, 0.70f, 0.68f);
+        EnsureMaterials();
+
+        Part(root.transform, "Case body", PrimitiveType.Cube, new Vector3(0f, 0.22f, 0f),
+            new Vector3(0.76f, 0.30f, 0.54f), caseMaterial);
+        Part(root.transform, "Raised lid", PrimitiveType.Cube, new Vector3(0f, 0.405f, 0f),
+            new Vector3(0.79f, 0.095f, 0.57f), lidMaterial);
+        Part(root.transform, "White medical panel", PrimitiveType.Cube, new Vector3(0f, 0.46f, 0f),
+            new Vector3(0.40f, 0.018f, 0.32f), whiteMaterial);
+        Part(root.transform, "Medical cross vertical", PrimitiveType.Cube, new Vector3(0f, 0.473f, 0f),
+            new Vector3(0.065f, 0.012f, 0.22f), redMaterial);
+        Part(root.transform, "Medical cross horizontal", PrimitiveType.Cube, new Vector3(0f, 0.474f, 0f),
+            new Vector3(0.22f, 0.012f, 0.065f), redMaterial);
+        Part(root.transform, "Handle left", PrimitiveType.Cube, new Vector3(-0.12f, 0.52f, 0f),
+            new Vector3(0.045f, 0.14f, 0.055f), darkMaterial);
+        Part(root.transform, "Handle right", PrimitiveType.Cube, new Vector3(0.12f, 0.52f, 0f),
+            new Vector3(0.045f, 0.14f, 0.055f), darkMaterial);
+        Part(root.transform, "Handle grip", PrimitiveType.Cube, new Vector3(0f, 0.59f, 0f),
+            new Vector3(0.28f, 0.045f, 0.055f), darkMaterial);
+        Part(root.transform, "Front latch", PrimitiveType.Cube, new Vector3(0f, 0.28f, -0.277f),
+            new Vector3(0.12f, 0.075f, 0.025f), whiteMaterial);
+
+        WorldLootPickup pickup = root.AddComponent<WorldLootPickup>();
+        pickup.Configure("chapter01.fieldkit.001", "field-medkit",
+            "Field Medical Kit", "کیت کمک‌های اولیه", 1);
+        return pickup;
     }
 
     public static WorldLootPickup CreateCatalogPickup(Transform parent, Vector3 position,
