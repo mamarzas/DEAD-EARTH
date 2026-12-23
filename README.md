@@ -8,7 +8,7 @@ The canonical game project is the Unity project at the repository root:
 - `Packages/`
 - `ProjectSettings/`
 
-The nested `DEAD-EARTH/` and `IMPORT_EXTRACTED/DEAD-EARTH/` directories are historical/import copies, not alternate roots to merge wholesale. `FieldPlayer/` is a separate web application and contains the exporter-produced GLB mirror used to recover Unity model payloads; it is not the Unity game runtime.
+The nested `DEAD-EARTH/` and `IMPORT_EXTRACTED/DEAD-EARTH/` directories are historical/import copies, not alternate roots to merge wholesale. The standalone FieldPlayer prototype and its exporter mirror have been retired. The root `Assets/Resources/Models/*.bytes` files are the canonical model payloads consumed by the Unity runtime.
 
 ## Recent repair baseline
 

@@ -6,7 +6,6 @@ It reports source invariants separately from Editor/package/device readiness.
 """
 from pathlib import Path
 import argparse
-import hashlib
 import json
 import re
 import struct

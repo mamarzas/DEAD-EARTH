@@ -5,11 +5,10 @@ The workflows below can copy large archives or third-party assets into repositor
 - `.github/workflows/acquire-enemy-assets.yml`
 - `.github/workflows/import-optimized-archive.yml`
 - `.github/workflows/import-season-one-assets.yml`
-- `.github/workflows/organize-fieldplayer.yml`
 - `.github/workflows/extract-uploaded-zip.yml`
 - `.github/workflows/archive-audit-report.yml`
 
-A change to a workflow definition is not authorization to run its import operation. These workflows therefore use `workflow_dispatch` rather than triggering when their own YAML file is pushed to `main`.
+The standalone FieldPlayer prototype and its dedicated organization workflow have been retired. The remaining import workflows are manual-only. A change to a workflow definition is not authorization to run its import operation. These workflows therefore use `workflow_dispatch` rather than triggering when their own YAML file is pushed to `main`.
 
 ## Operational rules
 

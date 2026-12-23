@@ -17,11 +17,11 @@
 - Connected settings to audio volumes, aim sensitivity, joystick dead zone/scale, subtitle size, tutorial hints, reduced motion, camera shake, difficulty, vibration and UI scale.
 - Added explicit SRP-Batcher-compatible URP shadow-caster and depth-only passes to the custom vertex-colour field shader.
 - Added pressed-state feedback to touch controls and a safe fallback for missing optional cover art.
-- Repaired repository validator and CI workflow; static validation checks GLB integrity, model references, mission IDs, runtime contracts and readiness prerequisites.
+- Repaired repository validator and CI workflow; static validation checks GLB payload integrity in place, model references, mission IDs, runtime contracts and readiness prerequisites.
 
 ## Important implementation boundaries
 
-- `FieldPlayer/public/game/Models/` is read only as the exporter-proven source of model bytes. FieldPlayer/Vite/E2B application source is not part of this Unity repair.
+- The restored `Assets/Resources/Models/*.bytes` payloads are self-contained canonical runtime inputs. Their structural integrity is checked directly; no web application or exporter mirror is required.
 - Do not overwrite root code with either nested Unity project copy.
 - Do not invent `.bytes` payloads or hand-write Unity-generated package lock/project settings.
 - The 15-mission campaign catalog is not the same as 15 implemented playable missions. Only Chapter01 missions 01-01 through 01-03 are currently wired in the root Unity scenes.
