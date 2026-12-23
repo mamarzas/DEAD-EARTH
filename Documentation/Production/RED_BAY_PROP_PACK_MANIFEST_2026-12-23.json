@@ -93,5 +93,19 @@
       "prefab_built": false,
       "requires_unity_editor_bake": true
     }
+  ],
+  "unity_validation_menu": "DEAD-EARTH/Production/Validate Red Bay Prop Pack",
+  "acceptance_checks": [
+    "12 prefab assets exist",
+    "each prefab has LODGroup with LOD0 and LOD1 renderers",
+    "each prefab has a root BoxCollider sized to the asset envelope",
+    "all child renderers have shared materials assigned",
+    "manual review of mesh normals, shading, scale and device performance"
+  ],
+  "constraints": [
+    "Unity editor bake is pending; manifest does not claim the generated prefab binaries exist yet.",
+    "No mission scene, objective, patrol, spawn, save, NavMesh or progression data was modified.",
+    "AI image/3D/audio generation is blocked by current verified quota and plan; no trial or purchase was activated.",
+    "Procedural meshes are mid-detail authoring assets, not photogrammetry or hero-quality scanned models."
   ]
 }
