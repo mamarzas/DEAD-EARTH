@@ -230,7 +230,7 @@ def validate_documents(
                   "MeshCollider", "NavMeshBuildSourceShape.Mesh", "AddBoxBoth", "area = 1"):
         if token not in blockout_code:
             errors.append(f"Environment blockout is missing required bounded/deterministic behavior: {token}.")
-    if "MissionEnvironmentMeshLifetime" not in blockout_code or "Destroy(ownedCollisionMesh)" not in mesh_lifetime_code:
+    if "MissionEnvironmentMeshLifetime" not in blockout_code or "Release(ownedCollisionMesh)" not in mesh_lifetime_code:
         errors.append("Generated visual/collision meshes must be released with their mission scene.")
     if "RuntimeLootFactory.CreateCatalogPickup" not in loot_library_code:
         errors.append("Loot library is not connected to the existing runtime pickup factory.")
