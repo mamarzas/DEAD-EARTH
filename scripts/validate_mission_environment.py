@@ -68,6 +68,8 @@ def validate_documents(
     contract = environment.get("runtimeContract") or {}
     if contract.get("collisionEnabled") is not True:
         errors.append("Runtime contract must enable static collision for building walls and parked vehicles.")
+    if "building wall shells" not in contract.get("collisionScope", ""):
+        errors.append("Runtime contract must document the exact static collision scope.")
     for flag in ("enterableInteriors", "drivableVehicles", "gameplayInteractions"):
         if contract.get(flag) is not False:
             errors.append(f"Runtime contract must not claim unimplemented {flag}.")
