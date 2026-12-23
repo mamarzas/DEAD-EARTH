@@ -2,16 +2,16 @@
   "pack_id": "DE_RED_BAY_CASPIAN_TRAWLER_MULTI_ASSET_PACK",
   "project": "DEAD-EARTH",
   "source_project_url": "https://higgsfield.ai/3d-jutsu/e7cda191-2a7e-4ee8-b806-d6f01577ff99",
-  "source_revision": 4,
+  "source_revision": 7,
   "source_export": {
     "glb": {
       "filename": "RB_CaspianTrawler_MultiAssetPack.glb",
-      "size_bytes": 4247440,
+      "size_bytes": 4251408,
       "committed_to_repository": false
     },
     "blend": {
       "filename": "RB_CaspianTrawler_MultiAssetPack.blend",
-      "size_bytes": 7959310,
+      "size_bytes": 7980606,
       "committed_to_repository": false
     },
     "scene_objects": 601,
