@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[2]
 IMPORTER = ROOT / "Assets/Editor/RedBayHeroVesselImporter.cs"
 RUNTIME_METADATA = ROOT / "Assets/Scripts/Art/RedBayHeroVesselMetadata.cs"
 RUNTIME_META = ROOT / "Assets/Scripts/Art/RedBayHeroVesselMetadata.cs.meta"
-DOC = ROOT / "Documentation/Production/RED_BAY_CASPIAN_HERO_VESSEL_R07_FA.md"
-MANIFEST = ROOT / "Documentation/Production/RED_BAY_CASPIAN_HERO_VESSEL_R07.json"
+DOC = ROOT / "Documentation/Production/RED_BAY_CASPIAN_HERO_VESSEL_R08_FA.md"
+MANIFEST = ROOT / "Documentation/Production/RED_BAY_CASPIAN_HERO_VESSEL_R08.json"
 
 
 class RedBayHeroVesselImportTests(unittest.TestCase):
@@ -56,10 +56,10 @@ class RedBayHeroVesselImportTests(unittest.TestCase):
         self.assertIn("RED_BAY_CASPIAN_FISHING_VESSEL_R06", self.metadata)
 
     def test_manifest_has_nineteen_lod_groups_and_truthful_validation_state(self):
-        self.assertEqual(19, self.manifest["lod"]["assembly_groups"])
-        self.assertEqual(214346, self.manifest["geometry"]["triangles"]["LOD0"])
-        self.assertEqual(64851, self.manifest["geometry"]["triangles"]["LOD1"])
-        self.assertEqual(23007, self.manifest["geometry"]["triangles"]["LOD2"])
+        self.assertEqual(19, self.manifest["lod"]["assembly_groups"])\n        self.assertEqual([0.60, 0.24, 0.08], self.manifest["lod"]["screen_relative_transition_heights"])
+        self.assertEqual(215014, self.manifest["geometry"]["triangles"]["LOD0"])
+        self.assertEqual(63141, self.manifest["geometry"]["triangles"]["LOD1"])
+        self.assertEqual(21214, self.manifest["geometry"]["triangles"]["LOD2"])
         self.assertFalse(self.manifest["unity_delivery"]["unity_prefab_built"])
         self.assertFalse(self.manifest["unity_delivery"]["unity_validated"])
         self.assertFalse(self.manifest["unity_delivery"]["runtime_ready"])
