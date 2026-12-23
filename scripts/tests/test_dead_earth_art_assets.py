@@ -35,7 +35,7 @@ class DeadEarthArtAssetTests(unittest.TestCase):
         self.assertEqual(b"\x89PNG\r\n\x1a\n", data[:8])
         self.assertEqual(b"IHDR", data[12:16])
         width, height = struct.unpack(">II", data[16:24])
-        self.assertEqual((1280, 1024), (width, height))
+        self.assertEqual((640, 512), (width, height))
 
     def test_background_pages_are_routed_to_matching_menu_screens(self):
         title = (ROOT / "Assets" / "Scripts" / "UI" / "TitleConsole.cs").read_text(encoding="utf-8")
@@ -50,6 +50,7 @@ class DeadEarthArtAssetTests(unittest.TestCase):
         panel = (ROOT / "Assets" / "Scripts" / "Survival" / "FieldInventoryPanel.cs").read_text(encoding="utf-8")
         self.assertIn('Resources.Load<Texture2D>("Art/Inventory/DEAD_EARTH_InventoryAtlas")', loader)
         self.assertIn("rows-1-index/Columns", loader)
+        self.assertIn("CellSize = 128", loader)
         self.assertIn("InventoryIconAtlas.LoadForItem(slot.itemId)", panel)
         self.assertIn('InventoryIconAtlas.Load(iconId)', panel)
         self.assertIn("WaterJerrycan", panel)
