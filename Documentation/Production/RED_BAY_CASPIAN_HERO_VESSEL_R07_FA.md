@@ -1,8 +1,8 @@
-# DEAD-EARTH — Red Bay Caspian Hero Fishing Vessel (R07)
+# DEAD-EARTH — Red Bay Caspian Hero Fishing Vessel (R08)
 
 **هدف:** ساخت یک دارایی محیطی شاخص برای ساحل جنوبی خزر / Red Bay که به‌جای blockout ابتدایی، ساختار ماژولار، سطوح PBR و سطوح جزئیات چندمرحله‌ای داشته باشد.
 
-## تحویل هنری R07
+## تحویل هنری R08
 
 مدل در پروژه 3D Jutsu ساخته و به‌صورت GLB و فایل منبع Blender ذخیره شده است. ابعاد هدف قایق 7.47 متر طول و 2.38 متر عرض است؛ محور طولی به سمت +X و واحد صحنه متر است.
 
@@ -10,15 +10,15 @@
 |---|---:|
 | مجموعه‌های مستقل ماژول / Prop | 19 |
 | گروه‌های LOD | 19 |
-| مثلث‌های LOD0 | 214,346 |
-| مثلث‌های LOD1 | 64,851 |
-| مثلث‌های LOD2 | 23,007 |
+| مثلث‌های LOD0 | 215,014 |
+| مثلث‌های LOD1 | 63,141 |
+| مثلث‌های LOD2 | 21,214 |
 | Meshهای پایه پس از ادغام استاتیک | 22 |
-| Meshهای کل شامل سه سطح جزئیات | 60 |
+| Meshهای کل شامل سه سطح جزئیات | 64 |
 | UV coverage در audit | 100% |
 | Material family | 12 |
 | تصاویر texture بسته‌بندی‌شده | 36 |
-| اندازه GLB در Revision 7 | 19,760,832 bytes |
+| اندازه GLB در Revision 8 | 19,764,832 bytes |
 
 ### تغییرات هندسی مهم
 - بدنه اصلی از یک پوسته ساده به hull loft هموارشده با 51 ایستگاه طولی و 15 نقطه مقطع در هر ایستگاه ارتقا یافته است.
@@ -37,9 +37,9 @@
 
 | سطح | منبع | مثلث |
 |---|---|---:|
-| LOD0 | هندسه کامل هر assembly | 214,346 |
-| LOD1 | نسخه Decimate شده با هدف تقریبی 30% | 64,851 |
-| LOD2 | نسخه Decimate شده با هدف تقریبی 10% | 23,007 |
+| LOD0 | هندسه کامل هر assembly | 215,014 |
+| LOD1 | نسخه Decimate شده با هدف تقریبی 30% | 63,141 |
+| LOD2 | نسخه Decimate شده با هدف تقریبی 10% | 21,214 |
 
 این اعداد برای سه نسخه جایگزین هستند و نباید با هم به‌عنوان تعداد مثلث‌های هم‌زمان runtime جمع زده شوند. LODGroups واقعی Unity هنگام اجرای importer ساخته می‌شوند، نه در فایل GLB.
 
@@ -49,7 +49,7 @@
 
 `Assets/ArtSource/RedBay/HeroVessel/DE_RB_Caspian_Fishing_Vessel_Hero.glb`
 
-سپس در Unity 6000.7.1f1:
+سپس در Unity 6400.7.1f1:
 
 1. صبر کن تا glTFast فایل GLB را import کند و prefab/scene source در Project ظاهر شود.
 2. از منوی `DEAD-EARTH → Production → Create Red Bay Hero Vessel Prefab` استفاده کن.
@@ -60,7 +60,7 @@ Importer، prefab غیرمخرب می‌سازد و اگر prefab هم‌نام 
 
 ## مرز اعتبارسنجی
 
-- GLB و Blender source در 3D Jutsu Revision 7 export شده‌اند.
+- GLB و Blender source در 3D Jutsu Revision 8 export شده‌اند.
 - ساخت Unity prefab هنوز در Unity Editor اجرا نشده است.
 - C# importer در محیط حاضر با Unity compile نشده؛ CI Unity و device profiling نیز نیازمند Unity license و اجرای واقعی Editor است.
 - فایل هنوز runtime-ready یا gameplay-integrated اعلام نمی‌شود؛ خروجی manifest عمداً `unity_prefab_built=false` و `runtime_ready=false` نگه داشته است.
