@@ -17,10 +17,17 @@ namespace DeadEarth.World
 
         private void OnDestroy()
         {
-            if (ownedMesh) Destroy(ownedMesh);
-            if (ownedCollisionMesh) Destroy(ownedCollisionMesh);
+            Release(ownedMesh);
+            Release(ownedCollisionMesh);
             ownedMesh = null;
             ownedCollisionMesh = null;
+        }
+
+        private static void Release(Mesh mesh)
+        {
+            if (!mesh) return;
+            if (Application.isPlaying) Destroy(mesh);
+            else DestroyImmediate(mesh);
         }
     }
 }
