@@ -54,20 +54,25 @@ namespace DeadEarth.Survival
             if (manifest == null)
                 manifest = director.Roll(stableId, archetype, actor.Inventory, survival, actor.Weapon);
 
-            int transferred = 0;
-            for (int i = 0; i < manifest.Length && transferred < maximumManifestEntries; i++)
+            int entryCount = Mathf.Min(manifest.Length, maximumManifestEntries);
+            // Preflight the complete manifest. A full bag must never silently destroy
+            // the remaining contents of a cache after a partial transfer.
+            for (int i = 0; i < entryCount; i++)
+            {
+                LootEntry entry = manifest[i];
+                if (entry.itemId != "ammo-current" &&
+                    !actor.Inventory.CanAdd(entry.itemId, entry.quantity)) return;
+            }
+
+            for (int i = 0; i < entryCount; i++)
             {
                 LootEntry entry = manifest[i];
                 if (entry.itemId == "ammo-current")
-                {
                     actor.Weapon.AddReserveAmmo(entry.quantity);
-                    transferred++;
-                    continue;
-                }
-                if (actor.Inventory.CanAdd(entry.itemId, entry.quantity) &&
-                    actor.Inventory.Add(entry.itemId, entry.quantity)) transferred++;
+                else if (!actor.Inventory.Add(entry.itemId, entry.quantity))
+                    return;
             }
-            if (transferred == 0) return;
+            if (entryCount == 0) return;
             if (AdventureSaveSystem.Instance)
             {
                 AdventureSaveSystem.Instance.TryCompleteWorldAction(stableId);
