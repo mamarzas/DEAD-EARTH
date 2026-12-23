@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using DeadEarth.Characters;
 using DeadEarth.Inventory;
+using DeadEarth.Progression;
 
 namespace DeadEarth.Survival
 {
@@ -53,8 +54,8 @@ namespace DeadEarth.Survival
             rect.sizeDelta = new Vector2(650, 500);
             panel.GetComponent<Image>().color = new Color(.025f, .045f, .06f, .96f);
 
-            contents = MakeText(panel.transform, "Inventory Contents", new Vector2(.04f, .94f), new Vector2(.92f, .60f), 22);
-            status = MakeText(panel.transform, "Survival Status", new Vector2(.04f, .35f), new Vector2(.92f, .13f), 18);
+            contents = MakeText(panel.transform, "Inventory Contents", new Vector2(.04f, .94f), new Vector2(.92f, .50f), 22);
+            status = MakeText(panel.transform, "Survival Status", new Vector2(.04f, .43f), new Vector2(.92f, .12f), 18);
             Button close = MakeButton(panel.transform, "CLOSE", new Vector2(.85f, .08f), new Vector2(130, 48));
             close.onClick.AddListener(() => SetVisible(false));
             Button water = MakeButton(panel.transform, "USE WATER", new Vector2(.20f, .08f), new Vector2(160, 48));
@@ -69,6 +70,8 @@ namespace DeadEarth.Survival
             painkillers.onClick.AddListener(() => Use("painkillers"));
             Button energy = MakeButton(panel.transform, "ENERGY BAR", new Vector2(.70f, .20f), new Vector2(160, 44));
             energy.onClick.AddListener(() => Use("energy-bar"));
+            Button nextWeapon = MakeButton(panel.transform, "NEXT RIFLE", new Vector2(.70f, .31f), new Vector2(160, 42));
+            nextWeapon.onClick.AddListener(CyclePrimaryWeapon);
             panel.SetActive(false);
             panelObject = panel;
         }
@@ -119,6 +122,31 @@ namespace DeadEarth.Survival
             noticeUntil = Time.time + 5.5f;
         }
 
+        void CyclePrimaryWeapon()
+        {
+            if (!actor || !AdventureSaveSystem.Instance) return;
+            WeaponDefinition[] catalog = WeaponProgression.GetCatalog();
+            string selectedId = AdventureSaveSystem.Instance.Current.selectedPrimaryWeaponId;
+            int current = -1;
+            var unlocked = new System.Collections.Generic.List<WeaponDefinition>();
+            for (int i = 0; i < catalog.Length; i++)
+            {
+                WeaponDefinition candidate = catalog[i];
+                if (!candidate || candidate.Slot != WeaponSlot.Primary ||
+                    !WeaponProgression.IsUnlocked(candidate, AdventureSaveSystem.Instance.Current)) continue;
+                if (candidate.Id == selectedId) current = unlocked.Count;
+                unlocked.Add(candidate);
+            }
+            if (unlocked.Count == 0) return;
+            WeaponDefinition next = unlocked[(current + 1) % unlocked.Count];
+            if (WeaponProgression.TrySelectPrimary(next.Id, AdventureSaveSystem.Instance.Current))
+            {
+                actor.RefreshUnlockedWeapons();
+                ShowNotice("EQUIPPED: " + next.DisplayName);
+                Refresh();
+            }
+        }
+
         void Use(string id)
         {
             SurvivalSystem survival = actor ? actor.GetComponent<SurvivalSystem>() : null;
@@ -131,6 +159,8 @@ namespace DeadEarth.Survival
             StringBuilder builder = new StringBuilder();
             builder.AppendLine("FIELD INVENTORY");
             builder.AppendLine("Weight: " + actor.Inventory.TotalWeightKg.ToString("0.0") + " kg");
+            if (actor.Weapon && actor.Weapon.CurrentWeapon)
+                builder.AppendLine("Equipped: " + actor.Weapon.CurrentWeapon.DisplayName);
             foreach (InventorySlot slot in actor.Inventory.Slots)
                 builder.AppendLine(slot.itemId + "   x" + slot.quantity);
             contents.text = builder.ToString();
