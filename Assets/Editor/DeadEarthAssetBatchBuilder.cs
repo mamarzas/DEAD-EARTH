@@ -512,12 +512,12 @@ namespace DeadEarth.EditorTools
                             .09f*Mathf.Sin(2*Mathf.PI*3*f*t+k*.4f));
                     }
                     float shimmer=Mathf.Sin(2*Mathf.PI*4f*t/duration);
-                    sample+=(pressure?.03f:.045f)*shimmer*shimmer*
+                    sample+=(pressure ? .03f : .045f)*shimmer*shimmer*
                         Mathf.Sin(2*Mathf.PI*QuantizeFrequency(pressure?311.13f:329.63f,duration)*t);
                     float wind=.35f*Mathf.Sin(2*Mathf.PI*17f*t/duration)+
                         .22f*Mathf.Sin(2*Mathf.PI*23f*t/duration+1.3f)+
                         .12f*Mathf.Sin(2*Mathf.PI*31f*t/duration+2.1f);
-                    sample+=wind*(pressure?.075f:.055f)*(.72f+.28f*Mathf.Sin(2*Mathf.PI*3f*t/duration)*Mathf.Sin(2*Mathf.PI*3f*t/duration));
+                    sample+=wind*(pressure ? .075f : .055f)*(.72f+.28f*Mathf.Sin(2*Mathf.PI*3f*t/duration)*Mathf.Sin(2*Mathf.PI*3f*t/duration));
                     float phase=t%16f;
                     for(int k=0;k<3;k++)
                     {
@@ -527,7 +527,7 @@ namespace DeadEarth.EditorTools
                             float f=QuantizeFrequency(knockFreq[k],duration);
                             float ring=Mathf.Sin(2*Mathf.PI*f*dt)+
                                 .38f*Mathf.Sin(2*Mathf.PI*QuantizeFrequency(f*2.71f,duration)*dt+.3f);
-                            sample+=ring*Mathf.Exp(-dt*(5.2f+k*.4f))*(pressure?.035f:.045f);
+                            sample+=ring*Mathf.Exp(-dt*(5.2f+k*.4f))*(pressure ? .035f : .045f);
                         }
                     }
                     float trem=.9f+.1f*Mathf.Sin(2*Mathf.PI*3f*t/duration);
@@ -545,7 +545,7 @@ namespace DeadEarth.EditorTools
         {
             string path=SfxRoot+"/"+name+".wav";
             if(File.Exists(path)) return;
-            float duration=kind==2||kind==4?2.8f:kind==0?2.3f:kind==1?1.9f:kind==3?1.25f:1.55f;
+            float duration=kind==4?3.1f:kind==2?2.8f:kind==0?2.3f:kind==1?1.9f:kind==3?1.25f:1.55f;
             int frames=Mathf.CeilToInt(duration*SampleRate);
             float[] threeAt={.12f,.42f,.86f}, threeFreq={610f,490f,720f}, threeAmp={.8f,.64f,.74f};
             float[] relayAt={.34f,.61f,1.06f};
