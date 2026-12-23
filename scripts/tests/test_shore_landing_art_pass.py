@@ -39,7 +39,8 @@ class ShoreLandingArtPassTests(unittest.TestCase):
         self.assertIn('"shore.medkit"', self.landing)
         self.assertIn('"shore.cache"', self.landing)
         self.assertIn('"shore.reach_relay"', self.landing)
-        self.assertNotIn("Landing.json", self.art)
+        self.assertNotIn("File.WriteAllText", self.art)
+        self.assertNotIn("JsonUtility", self.art)
         self.assertNotIn("NavMesh", self.art)
         self.assertNotIn("AddComponent<Collider>", self.art)
 
