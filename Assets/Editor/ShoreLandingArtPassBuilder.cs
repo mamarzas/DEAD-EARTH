@@ -139,7 +139,9 @@ namespace DeadEarth.EditorTools
                 new Vector3(-7f, .38f, 7.4f), .045f, m["timber"]);
             for (int i = 0; i < 12; i++)
             {
-                float x = -15f + (float)rng.NextDouble() * 28f;
+                float x = i % 2 == 0
+                    ? -15.5f + (float)rng.NextDouble() * 3.5f
+                    : 11.5f + (float)rng.NextDouble() * 3.5f;
                 float z = 3f + (float)rng.NextDouble() * 36f;
                 float length = .7f + (float)rng.NextDouble() * 2.2f;
                 Beam(parent, "Fishing | salt-bleached driftwood " + i,
