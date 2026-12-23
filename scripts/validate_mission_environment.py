@@ -66,7 +66,9 @@ def validate_documents(
     if environment.get("status") != "authored_production_blockout_specification":
         errors.append("Mission environment status must explicitly identify the authored blockout state.")
     contract = environment.get("runtimeContract") or {}
-    for flag in ("collisionEnabled", "enterableInteriors", "drivableVehicles", "gameplayInteractions"):
+    if contract.get("collisionEnabled") is not True:
+        errors.append("Runtime contract must enable static collision for building walls and parked vehicles.")
+    for flag in ("enterableInteriors", "drivableVehicles", "gameplayInteractions"):
         if contract.get(flag) is not False:
             errors.append(f"Runtime contract must not claim unimplemented {flag}.")
     budget = contract.get("objectBudget") or {}
@@ -179,7 +181,8 @@ def validate_documents(
         errors.append("LandingIsland does not build the authored mission environment blockout.")
     if "CampaignLootPlacementLibrary.SpawnForMission" not in landing:
         errors.append("LandingIsland does not spawn mission-specific contextual loot.")
-    for token in ("CombineMeshes", "IndexFormat.UInt32", "ShadowCastingMode.Off", "StableHash"):
+    for token in ("CombineMeshes", "IndexFormat.UInt32", "ShadowCastingMode.Off", "StableHash",
+                  "MeshCollider", "NavMeshBuildSourceShape.Mesh", "AddBoxBoth"):
         if token not in blockout_code:
             errors.append(f"Environment blockout is missing required bounded/deterministic behavior: {token}.")
     if "RuntimeLootFactory.CreateCatalogPickup" not in loot_library_code:
