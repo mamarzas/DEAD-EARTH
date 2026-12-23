@@ -33,11 +33,11 @@ namespace DeadEarth.UI
         private static bool HighContrast => GameSettings.Current != null && GameSettings.Current.highContrastUI;
         public static Color Night => HighContrast
             ? new Color(.004f, .008f, .016f, .98f)
-            : new Color(.023f, .047f, .074f, .86f);
+            : MenuThemeTokens.WithAlpha(MenuThemeTokens.Ink, .92f);
         public static Color Ember => HighContrast
             ? new Color(1f, .88f, .12f, 1f)
-            : new Color(.92f, .26f, .095f, .97f);
-        public static Color Frost => Color.white;
+            : MenuThemeTokens.WithAlpha(MenuThemeTokens.RescueOrange, .97f);
+        public static Color Frost => MenuThemeTokens.Bone;
         readonly RectTransform root;
         readonly Canvas canvas;
         readonly CanvasGroup rootGroup;
@@ -299,8 +299,8 @@ namespace DeadEarth.UI
 
             GameSettingsData p = GameSettings.Current;
             GameSettingsService service = GameSettingsService.Instance;
-            float margin = 48f;
-            float gap = 40f;
+            float margin = Width < 900f ? 24f : Width < 1120f ? 32f : 48f;
+            float gap = Width < 900f ? 16f : Width < 1120f ? 24f : 40f;
             float cardWidth = (Width - margin * 2f - gap) * .5f;
             float rightX = margin + cardWidth + gap;
             const float cardHeight = 106f;
@@ -329,7 +329,7 @@ namespace DeadEarth.UI
             {
                 RectTransform card = RectAt("Settings card", x, y, w, h);
                 Image background = card.gameObject.AddComponent<Image>();
-                background.color = new Color(.035f, .075f, .095f, .96f);
+                background.color = MenuThemeTokens.WithAlpha(MenuThemeTokens.Panel, .96f);
                 background.raycastTarget = false;
 
                 RectTransform accent = ChildRect(card, "Accent", 0, 0, 4, h);
@@ -337,8 +337,12 @@ namespace DeadEarth.UI
                 accentImage.color = Ember;
                 accentImage.raycastTarget = false;
 
-                AddGlyph(card, glyph, 15, 13, 30, Ember);
-                Label(L(titleEn, titleFa), 55, 8, w - 220, 36, 20, false, card);
+                bool compactCard = w < 400f;
+                AddGlyph(card, glyph, compactCard ? 12 : 15, compactCard ? 17 : 13,
+                    compactCard ? 24 : 30, Ember);
+                Label(L(titleEn, titleFa), compactCard ? 48 : 55, 8,
+                    Mathf.Max(110f, w - (compactCard ? 195f : 220f)), 36,
+                    compactCard ? 15 : 20, false, card);
                 return card;
             }
 
@@ -361,11 +365,12 @@ namespace DeadEarth.UI
             {
                 float x = column == 0 ? margin : rightX;
                 RectTransform card = CreateCard(titleEn, titleFa, glyph, x, rowY[row], cardWidth, cardHeight);
-                Text valueText = Label(format(value), cardWidth - 142, 8, 118, 34, 19, true, card);
+                Text valueText = Label(format(value), cardWidth - 142, 8, 118, 34,
+                    cardWidth < 400f ? 16 : 19, true, card);
 
                 RectTransform trackRect = ChildRect(card, "Slider track", 25, 68, cardWidth - 50, 18);
                 Image trackImage = trackRect.gameObject.AddComponent<Image>();
-                trackImage.color = new Color(.009f, .024f, .034f, .98f);
+                trackImage.color = MenuThemeTokens.WithAlpha(MenuThemeTokens.Ink, .98f);
                 trackImage.raycastTarget = true;
 
                 RectTransform fillRect = ChildRect(trackRect, "Slider fill", 0, 0,
@@ -415,7 +420,9 @@ namespace DeadEarth.UI
                 RectTransform card = CreateCard(titleEn, titleFa, glyph, x, rowY[row], cardWidth, cardHeight);
                 RectTransform pill = ChildRect(card, "State indicator", cardWidth - 126, 54, 100, 34);
                 Image pillImage = pill.gameObject.AddComponent<Image>();
-                pillImage.color = new Color(.13f, .29f, .28f, .98f);
+                bool activeState = state == L("ON", "روشن") || state == L("LEFT", "چپ");
+                pillImage.color = MenuThemeTokens.WithAlpha(
+                    activeState ? MenuThemeTokens.Signal : MenuThemeTokens.Slate, .34f);
                 pillImage.raycastTarget = false;
                 Label(state, cardWidth - 124, 54, 96, 34, 16, true, card);
                 AttachCardButton(card, callback);
@@ -428,7 +435,7 @@ namespace DeadEarth.UI
                 RectTransform card = CreateCard(titleEn, titleFa, glyph, x, rowY[row], cardWidth, cardHeight);
                 RectTransform pill = ChildRect(card, "Choice indicator", cardWidth - 154, 54, 128, 34);
                 Image pillImage = pill.gameObject.AddComponent<Image>();
-                pillImage.color = new Color(.25f, .12f, .075f, .98f);
+                pillImage.color = MenuThemeTokens.WithAlpha(MenuThemeTokens.Olive, .36f);
                 pillImage.raycastTarget = false;
                 Label(state, cardWidth - 151, 54, 122, 34, 16, true, card);
                 AttachCardButton(card, callback);
@@ -442,23 +449,46 @@ namespace DeadEarth.UI
                 float x = margin + index * (tabWidth + tabGap);
                 RectTransform tab = RectAt("Settings tab", x, 96, tabWidth, 58);
                 Image background = tab.gameObject.AddComponent<Image>();
-                background.color = settingsTab == index
-                    ? new Color(.32f, .105f, .055f, .98f)
-                    : new Color(.035f, .075f, .095f, .94f);
+                bool selected = settingsTab == index;
+                background.color = MenuThemeTokens.WithAlpha(
+                    selected ? MenuThemeTokens.RescueOrange : MenuThemeTokens.Panel,
+                    selected ? .24f : .90f);
                 background.raycastTarget = true;
                 Button button = tab.gameObject.AddComponent<Button>();
                 button.targetGraphic = background;
                 button.transition = Selectable.Transition.ColorTint;
                 button.navigation = new Navigation { mode = Navigation.Mode.None };
+                ColorBlock tabColors = button.colors;
+                tabColors.normalColor = Color.white;
+                tabColors.highlightedColor = MenuThemeTokens.WithAlpha(MenuThemeTokens.Bone, .28f);
+                tabColors.pressedColor = MenuThemeTokens.WithAlpha(MenuThemeTokens.RescueOrange, .42f);
+                button.colors = tabColors;
                 button.onClick.AddListener(() =>
                 {
                     settingsTab = index;
                     confirmSettingsReset = false;
                     redraw();
                 });
-                AddGlyph(tab, glyph, 12, 14, 30, settingsTab == index ? Frost : Ember);
-                Text title = Label(L(titleEn, titleFa), 48, 0, tabWidth - 56, 58, 17, false, tab);
-                title.alignment = Fa ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
+                string[] compactEn = { "AUD", "GFX", "CTRL", "UI", "ACCESS", "GAME" };
+                string[] compactFa = { "صدا", "گرافیک", "کنترل", "رابط", "دسترسی", "بازی" };
+                bool compactTabs = tabWidth < 150f;
+                float iconSize = compactTabs ? 22f : 30f;
+                float iconX = compactTabs ? 7f : 12f;
+                float labelX = compactTabs ? 34f : 48f;
+                string labelEn = compactTabs ? compactEn[index] : titleEn;
+                string labelFa = compactTabs ? compactFa[index] : titleFa;
+                AddGlyph(tab, glyph, iconX, compactTabs ? 18 : 14, iconSize,
+                    selected ? MenuThemeTokens.Bone : MenuThemeTokens.Signal);
+                Text title = Label(L(labelEn, labelFa), labelX, 0,
+                    tabWidth - labelX - 5f, 58, compactTabs ? 12 : 17, false, tab);
+                title.alignment = compactTabs ? TextAnchor.MiddleCenter :
+                    Fa ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
+                RectTransform selectedEdge = ChildRect(tab, "Selected tab edge", 0, 55, tabWidth, 3);
+                Image selectedEdgeImage = selectedEdge.gameObject.AddComponent<Image>();
+                selectedEdgeImage.color = selected
+                    ? MenuThemeTokens.RescueOrange
+                    : MenuThemeTokens.WithAlpha(MenuThemeTokens.Signal, .18f);
+                selectedEdgeImage.raycastTarget = false;
             }
 
             Label(L("FIELD SETTINGS", "تنظیمات میدان"), margin, 21, 700, 55, 42);
@@ -471,6 +501,8 @@ namespace DeadEarth.UI
             Tab(3, "INTERFACE", "رابط کاربری", MenuGlyphKind.Interface);
             Tab(4, "ACCESSIBILITY", "دسترسی‌پذیری", MenuGlyphKind.Accessibility);
             Tab(5, "GAMEPLAY", "بازی", MenuGlyphKind.Gameplay);
+            Fill(margin, 160, Width - margin * 2f, 1,
+                MenuThemeTokens.WithAlpha(MenuThemeTokens.Signal, .22f));
 
             switch (settingsTab)
             {
@@ -487,7 +519,7 @@ namespace DeadEarth.UI
                     AddSliderCard("Ambient sound", "صدای محیط", MenuGlyphKind.Audio, 1, 1,
                         p.ambienceVolume, 0f, 1f, v => Mathf.RoundToInt(v * 100f) + "%",
                         v => { if (service) service.SetAmbienceVolume(v); else { p.ambienceVolume = v; GameSettings.Save(); } });
-                    AddSliderCard("Dialogue volume", "صدای مکالمه", MenuGlyphKind.Dossier, 0, 2,
+                    AddSliderCard("Dialogue volume", "صدای مکالمه", MenuGlyphKind.Radio, 0, 2,
                         p.dialogueVolume, 0f, 1f, v => Mathf.RoundToInt(v * 100f) + "%",
                         v => { if (service) service.SetDialogueVolume(v); else { p.dialogueVolume = v; GameSettings.Save(); } });
                     break;
@@ -548,7 +580,7 @@ namespace DeadEarth.UI
                     break;
 
                 case 4:
-                    AddStateCard("Subtitles", "زیرنویس", MenuGlyphKind.Dossier, 0, 0,
+                    AddStateCard("Subtitles", "زیرنویس", MenuGlyphKind.Archive, 0, 0,
                         p.subtitlesEnabled ? L("ON", "روشن") : L("OFF", "خاموش"),
                         () => { if (service) service.SetSubtitlesEnabled(!p.subtitlesEnabled); else { p.subtitlesEnabled = !p.subtitlesEnabled; GameSettings.Save(); } redraw(); });
                     AddChoiceCard("Subtitle size", "اندازه زیرنویس", MenuGlyphKind.Display, 1, 0,
@@ -558,16 +590,16 @@ namespace DeadEarth.UI
                     AddStateCard("Reduced motion", "کاهش حرکت", MenuGlyphKind.Accessibility, 0, 1,
                         p.reducedMotion ? L("ON", "روشن") : L("OFF", "خاموش"),
                         () => { if (service) service.SetReducedMotion(!p.reducedMotion); else { p.reducedMotion = !p.reducedMotion; GameSettings.Save(); } redraw(); });
-                    AddSliderCard("Camera shake", "لرزش دوربین", MenuGlyphKind.Target, 1, 1,
+                    AddSliderCard("Camera shake", "لرزش دوربین", MenuGlyphKind.Compass, 1, 1,
                         p.cameraShake, 0f, 1f, v => Mathf.RoundToInt(v * 100f) + "%",
                         v => { if (service) service.SetCameraShake(v); else { p.cameraShake = v; GameSettings.Save(); } });
                     AddStateCard("Controller vibration", "لرزش گوشی", MenuGlyphKind.Controls, 0, 2,
                         p.vibrationEnabled ? L("ON", "روشن") : L("OFF", "خاموش"),
                         () => { if (service) service.SetVibrationEnabled(!p.vibrationEnabled); else { p.vibrationEnabled = !p.vibrationEnabled; GameSettings.Save(); } redraw(); });
-                    AddStateCard("Speaker names", "نمایش نام گوینده", MenuGlyphKind.Dossier, 1, 2,
+                    AddStateCard("Speaker names", "نمایش نام گوینده", MenuGlyphKind.Personnel, 1, 2,
                         p.subtitleSpeakerNames ? L("ON", "روشن") : L("OFF", "خاموش"),
                         () => { if (service) service.SetSubtitleSpeakerNames(!p.subtitleSpeakerNames); else { p.subtitleSpeakerNames = !p.subtitleSpeakerNames; GameSettings.Save(); } redraw(); });
-                    AddStateCard("Character portraits", "نمایش تصویر شخصیت", MenuGlyphKind.Dossier, 0, 3,
+                    AddStateCard("Character portraits", "نمایش تصویر شخصیت", MenuGlyphKind.Personnel, 0, 3,
                         p.showCallerPortrait ? L("ON", "روشن") : L("OFF", "خاموش"),
                         () => { if (service) service.SetShowCallerPortrait(!p.showCallerPortrait); else { p.showCallerPortrait = !p.showCallerPortrait; GameSettings.Save(); } redraw(); });
                     AddSliderCard("Subtitle panel opacity", "شفافیت پس‌زمینه زیرنویس", MenuGlyphKind.Display, 1, 3,
