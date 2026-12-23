@@ -9,8 +9,8 @@ namespace DeadEarth.Tests
 {
     public sealed class AssetBatchContractTests
     {
-        private const string ManifestPath =
-            "Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json";
+        private static string ManifestPath =>
+            Path.Combine(Application.dataPath, "Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json");
 
         [Test]
         public void InventoryIconIdsAreTwentyUniqueStableNames()
@@ -19,9 +19,9 @@ namespace DeadEarth.Tests
             Assert.That(ids, Is.Not.Null);
             Assert.That(ids.Count, Is.EqualTo(20));
             Assert.That(ids.Distinct().Count(), Is.EqualTo(20));
-            CollectionAssert.Contains(ids, "AmmoCrate");
-            CollectionAssert.Contains(ids, "EvidenceLocker");
-            CollectionAssert.Contains(ids, "FieldMap");
+            Assert.That(ids, Does.Contain("AmmoCrate"));
+            Assert.That(ids, Does.Contain("EvidenceLocker"));
+            Assert.That(ids, Does.Contain("FieldMap"));
         }
 
         [Test]
@@ -48,7 +48,7 @@ namespace DeadEarth.Tests
         [Test]
         public void GeneratedAudioCuePathsRemainInResources()
         {
-            string builderPath = "Assets/Editor/DeadEarthAssetBatchBuilder.cs";
+            string builderPath = Path.Combine(Application.dataPath, "Editor/DeadEarthAssetBatchBuilder.cs");
             Assert.That(File.Exists(builderPath), Is.True);
             string builder = File.ReadAllText(builderPath);
             StringAssert.Contains("MusicRoot+\"/Three_Impulses.wav\"", builder);
