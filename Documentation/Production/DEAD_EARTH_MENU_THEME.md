@@ -62,6 +62,22 @@ The current implementation extends the existing Unity UI owners rather than repl
 
 Graphics settings remain limited to the supported Performance/Balanced/Quality preset and frame-rate selector. The implementation does not invent shadow, anti-aliasing, motion-blur or resolution controls that the runtime settings service does not currently expose.
 
+## Runtime art package — Red Bay screens and equipment
+
+The field-console visual pass now includes page-specific environment plates and a shared inventory pictogram atlas:
+
+- Home, Personnel Files, Credits and Exit use the Red Bay Caspian coast environment plate.
+- Campaign Dossier and Armory use a separate Chapter 01 shore-landing environment plate.
+- Echo Archive uses a separate abandoned coastal relay-room environment plate.
+- Settings uses the Red Bay environment plate with the existing dark Ink scrim.
+- Missing page art still falls back to the serialized legacy keyArt reference.
+
+These are static 2D screen-space environment plates; they are not terrain, playable 3D scene content, or a substitute for Chapter 01 environment integration. Their composition keeps primary menu copy over a quieter dark area, while the damaged aircraft, mast and location landmarks sit away from the main button stack.
+
+The inventory atlas is a transparent 640 × 512 PNG arranged as five columns by four rows, with 128 × 128 px logical cells and twenty semantic equipment symbols. The editable vector source lives in Documentation/Production/ArtSource/DEAD_EARTH_InventoryAtlas.svg. InventoryIconAtlas maps the existing item IDs to sprites; FieldInventoryPanel renders a 24-slot icon-first view and adds matching action-button pictograms. InventoryService remains the authority for item IDs, quantities, usage and persistence.
+
+See Documentation/Production/RED_BAY_UI_ART_ASSET_MANIFEST.md for the full import settings, resource names, icon order, item mapping and verification boundary.
+
 ## Verification status
 
-Source-level UI refinement is committed on the feature branch. GitHub Actions passed the current branch's repository static validation and all 43 Python tests at commit `18b0a50`, including the menu palette, WCAG contrast, semantic glyph, route and settings contract tests. The repository audit, campaign validators and Unity GUID/structure audit also passed. The Unity test/build job was skipped because `UNITY_LICENSE` is not configured; Unity EditMode/PlayMode, Android packaging, Unity Editor compilation/import, visual review at 16:9 and phone safe-area sizes, touch interaction, Android performance and screenshot QA remain **unverified**. Do not mark the menu as visually approved or AAA-finished until those checks are performed in Unity.
+Source and art assets are integrated on the feature branch. GitHub Actions passed the repository static validation and 47 Python tests at commit `cb8cbc7`, including background JPEG signatures/uniqueness, PNG dimensions, Unity .meta presence, resource routing, atlas lookup and the earlier palette/glyph/settings contracts. The campaign validators and canonical Unity structure/GUID audit also passed. A later source-only refinement to inventory button icon spacing is awaiting its own CI result. The Unity test/build job was skipped because `UNITY_LICENSE` is not configured; Unity EditMode/PlayMode, Android packaging, Unity Editor texture import, visual screenshot review, phone safe-area touch QA and device performance remain **unverified**. Do not mark the art or UI as visually approved or AAA-finished until those checks are completed in Unity.
