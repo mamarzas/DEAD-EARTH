@@ -39,6 +39,17 @@ REQUIRED_HOME_ROUTES = {
 
 REQUIRED_SETTINGS_TABS = ("AUDIO", "GRAPHICS", "CONTROLS", "INTERFACE", "ACCESSIBILITY", "GAMEPLAY")
 
+REQUIRED_SETTING_GLYPHS = {
+    "Dialogue volume": "Radio",
+    "Camera look sensitivity": "Compass",
+    "Joystick dead zone": "Target",
+    "Invert vertical camera": "Compass",
+    "Touch press feedback": "Interact",
+    "Subtitles": "Archive",
+    "Controller vibration": "Signal",
+    "Tutorial hints": "Evidence",
+}
+
 
 def parse_color_tokens(source: str) -> Dict[str, Tuple[int, int, int]]:
     pattern = re.compile(
@@ -127,6 +138,15 @@ def audit_menu_theme(root: Path) -> list[str]:
     for tab in REQUIRED_SETTINGS_TABS:
         if 'Tab(' not in settings_method or f'"{tab}"' not in settings_method:
             errors.append(f"settings: missing {tab} tab")
+
+    for label, glyph in REQUIRED_SETTING_GLYPHS.items():
+        setting = re.search(
+            re.escape(label) + r".{0,180}?MenuGlyphKind\." + re.escape(glyph),
+            settings_method,
+            re.S,
+        )
+        if not setting:
+            errors.append(f"settings: {label} must use MenuGlyphKind.{glyph}")
 
     graphics_start = settings_method.find('case 1:')
     graphics_end = settings_method.find('case 2:', graphics_start + 1) if graphics_start >= 0 else -1
