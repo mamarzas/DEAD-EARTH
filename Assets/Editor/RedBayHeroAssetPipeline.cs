@@ -14,11 +14,14 @@ namespace DeadEarth.EditorTools
     /// </summary>
     public static class RedBayHeroAssetPipeline
     {
-        private const string SourcePath =
+        private const string PreferredR06SourcePath =
             "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_3DJutsu_R06.glb";
+        private const string LegacyTripoFallbackPath =
+            "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_Tripo.glb";
         private const string PrefabFolder = "Assets/Generated/RedBayHero/Prefabs";
         private const string PrefabPath =
-            "Assets/Generated/RedBayHero/Prefabs/DE_RB_CaspianFishingSkiff_Hero_R06.prefab";
+            PrefabFolder + "/DE_RB_CaspianFishingSkiff_Hero.prefab";
+        private static string activeSourcePath;
 
         private sealed class MeshAudit
         {
@@ -33,15 +36,15 @@ namespace DeadEarth.EditorTools
             public bool HasBounds;
         }
 
-        [MenuItem("DEAD-EARTH/Production/Validate Red Bay R06 Hero GLB")]
+        [MenuItem("DEAD-EARTH/Production/Validate Red Bay Hero GLB")]
         public static void ValidateSource()
         {
             if (!EnsureSourceFile()) return;
 
-            AssetDatabase.ImportAsset(SourcePath, ImportAssetOptions.ForceSynchronousImport);
+            AssetDatabase.ImportAsset(activeSourcePath, ImportAssetOptions.ForceSynchronousImport);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
-            GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(SourcePath);
+            GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(activeSourcePath);
             if (source == null)
             {
                 UnityEngine.Object[] objects = AssetDatabase.LoadAllAssetsAtPath(SourcePath);
@@ -53,7 +56,7 @@ namespace DeadEarth.EditorTools
             }
 
             MeshAudit audit = InspectHierarchy(source);
-            LogAudit(audit, SourcePath);
+            LogAudit(audit, activeSourcePath);
 
             if (audit.MeshCount == 0 || audit.RendererCount == 0 || !audit.HasBounds)
                 Debug.LogError("[Red Bay Hero] Source is not a usable renderable hierarchy.");
@@ -64,7 +67,7 @@ namespace DeadEarth.EditorTools
                           "This does not certify visual quality, scale, LODs, collision or Android performance.");
         }
 
-        [MenuItem("DEAD-EARTH/Production/Create Red Bay R06 Hero Prefab Wrapper")]
+        [MenuItem("DEAD-EARTH/Production/Create Red Bay Hero Prefab Wrapper")]
         public static void CreateHeroPrefabWrapper()
         {
             if (!EnsureSourceFile()) return;
@@ -76,8 +79,8 @@ namespace DeadEarth.EditorTools
                 return;
             }
 
-            AssetDatabase.ImportAsset(SourcePath, ImportAssetOptions.ForceSynchronousImport);
-            GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(SourcePath);
+            AssetDatabase.ImportAsset(activeSourcePath, ImportAssetOptions.ForceSynchronousImport);
+            GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(activeSourcePath);
             if (source == null)
             {
                 Debug.LogError("[Red Bay Hero] GLB source has not imported as a GameObject. " +
@@ -96,14 +99,14 @@ namespace DeadEarth.EditorTools
             EnsureFolder("Assets/Generated/RedBayHero");
             EnsureFolder(PrefabFolder);
 
-            GameObject wrapper = new GameObject("DE_RB_CaspianFishingSkiff_Hero_R06");
+            GameObject wrapper = new GameObject("DE_RB_CaspianFishingSkiff_Hero");
             try
             {
                 wrapper.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
                 wrapper.transform.localScale = Vector3.one;
 
                 GameObject artSource = UnityEngine.Object.Instantiate(source);
-                artSource.name = "ART_SOURCE_3DJutsu_Blender_R06";
+                artSource.name = Path.GetFileNameWithoutExtension(activeSourcePath);
                 artSource.transform.SetParent(wrapper.transform, true);
 
                 PrefabUtility.SaveAsPrefabAsset(wrapper, PrefabPath);
@@ -125,13 +128,13 @@ namespace DeadEarth.EditorTools
             }
         }
 
-        [MenuItem("DEAD-EARTH/Production/Validate Red Bay R06 Hero Prefab Wrapper")]
+        [MenuItem("DEAD-EARTH/Production/Validate Red Bay Hero Prefab Wrapper")]
         public static void ValidatePrefabWrapper()
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             if (prefab == null)
             {
-                Debug.LogError("[Red Bay Hero] Wrapper prefab is missing. Run Create Red Bay R06 Hero Prefab Wrapper first.");
+                Debug.LogError("[Red Bay Hero] Wrapper prefab is missing. Run Create Red Bay Hero Prefab Wrapper first.");
                 return;
             }
 
@@ -148,9 +151,25 @@ namespace DeadEarth.EditorTools
 
         private static bool EnsureSourceFile()
         {
-            if (File.Exists(SourcePath)) return true;
-            Debug.LogError("[Red Bay Hero] Generated GLB is not present at " + SourcePath +
-                           ". Check the vendor-redbay-hero-asset GitHub Actions workflow and branch.");
+            activeSourcePath = null;
+            if (File.Exists(PreferredR06SourcePath))
+            {
+                activeSourcePath = PreferredR06SourcePath;
+                return true;
+            }
+
+            // Keep the already-vendored Tripo source usable while the higher-detail
+            // R06 GLB is being transferred into Assets/ArtSource.
+            if (File.Exists(LegacyTripoFallbackPath))
+            {
+                activeSourcePath = LegacyTripoFallbackPath;
+                Debug.LogWarning("[Red Bay Hero] R06 source is not vendored yet; using the legacy Tripo GLB fallback: " +
+                                 LegacyTripoFallbackPath);
+                return true;
+            }
+
+            Debug.LogError("[Red Bay Hero] Neither the preferred R06 GLB nor the legacy Tripo fallback exists. " +
+                           "Expected: " + PreferredR06SourcePath + " or " + LegacyTripoFallbackPath);
             return false;
         }
 
