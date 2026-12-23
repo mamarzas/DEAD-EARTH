@@ -98,6 +98,7 @@ namespace DeadEarth.EditorTools
         [MenuItem("DEAD-EARTH/Production/Build Red Bay Realism Kit")]
         public static void BuildAll()
         {
+            Materials.Clear();
             EnsureFolder("Assets/Generated");
             EnsureFolder(Root);
             EnsureFolder(TextureRoot);
@@ -178,8 +179,13 @@ namespace DeadEarth.EditorTools
             string basePath = TextureRoot + "/" + id + "_Base.png";
             string normalPath = TextureRoot + "/" + id + "_Normal.png";
             string maskPath = TextureRoot + "/" + id + "_Mask.png";
-            if (!File.Exists(AbsoluteAssetPath(basePath)))
+            bool hasBase=File.Exists(AbsoluteAssetPath(basePath));
+            bool hasNormal=File.Exists(AbsoluteAssetPath(normalPath));
+            bool hasMask=File.Exists(AbsoluteAssetPath(maskPath));
+            if(!hasBase && !hasNormal && !hasMask)
                 WriteSurfaceTextures(basePath, normalPath, maskPath, tint, metallic, smoothness, seed, relief);
+            else if(!(hasBase && hasNormal && hasMask))
+                throw new InvalidOperationException("Incomplete PBR texture set for "+id+". Existing maps were preserved; restore the missing maps before rebuilding.");
 
             Texture2D baseMap = ImportTexture(basePath, false, true);
             Texture2D normalMap = ImportTexture(normalPath, true, false);
