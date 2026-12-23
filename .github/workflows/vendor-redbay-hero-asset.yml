@@ -1,8 +1,10 @@
 name: Vendor Red Bay generated hero GLB
 
 on:
+  workflow_dispatch:
   push:
     branches:
+      - main
       - production/red-bay-prop-pack-2026-12-23
     paths:
       - .github/workflows/vendor-redbay-hero-asset.yml
