@@ -20,6 +20,9 @@ namespace DeadEarth.EditorTools
         const string GlbInstanceName = "RED BAY | 01-01 3D Jutsu Authored Environment";
         const int Seed = 17012026;
 
+        public static bool HasGeneratedGlbSource =>
+            AssetDatabase.LoadAssetAtPath<GameObject>(GlbSourcePath) != null;
+
         static readonly Color WetSand = new Color(.105f, .13f, .12f);
         static readonly Color SaltTimber = new Color(.29f, .23f, .15f);
         static readonly Color Oxide = new Color(.22f, .105f, .055f);
@@ -379,7 +382,7 @@ namespace DeadEarth.EditorTools
 
             EditorSceneManager.MarkSceneDirty(artRoot.gameObject.scene);
             Debug.Log("Installed authored 01-01 GLB (" + renderers.Length +
-                      " renderers). No gameplay colliders, objectives, or NavMesh sources were added.");
+                      " renderers). No gameplay colliders or objective triggers were added.");
         }
 
         static void CombineStaticMeshes(Transform root)

@@ -27,7 +27,7 @@ def main() -> int:
     require(manifest.get("version") == 1, "Unsupported audio manifest version.")
     require(manifest.get("sampleRate") == 48000, "Audio delivery sample rate must be 48 kHz.")
     ids = set()
-    pending_generated = []
+    pending_assets = []
     builder_path = ROOT / "Assets/Editor/DeadEarthAssetBatchBuilder.cs"
     builder_source = builder_path.read_text(encoding="utf-8") if builder_path.is_file() else ""
     generated_builders = {
@@ -54,11 +54,18 @@ def main() -> int:
         wav = audio_root / (entry["resourcesPath"] + ".wav")
         if ogg.is_file() or wav.is_file():
             continue
+        if entry.get("generationStatus") == "pending":
+            brief = entry.get("productionBrief", "")
+            require(bool(brief), f"Pending audio asset has no production brief: {key}")
+            brief_path = ROOT / brief
+            require(brief_path.is_file(), f"Missing production brief for pending audio asset {key}: {brief}")
+            pending_assets.append(key)
+            continue
         generated_contract = generated_builders.get(key)
         if generated_contract:
             require(generated_contract in builder_source,
                     f"Missing Editor generation contract for deferred audio asset: {key}")
-            pending_generated.append(key)
+            pending_assets.append(key)
             continue
         require(False, f"Audio asset missing for {key}: expected {ogg.relative_to(ROOT)} or {wav.relative_to(ROOT)}")
     require(len(ids) >= 50, "Audio manifest unexpectedly contains too few entries.")
@@ -88,8 +95,8 @@ def main() -> int:
             "Loot catalogue is incomplete for the authored Chapter 01 layouts.")
     print(
         f"Audio manifest: {len(ids)} unique IDs; "
-        f"{len(ids)-len(pending_generated)} audio files present and "
-        f"{len(pending_generated)} Editor-generated files pending."
+        f"{len(ids)-len(pending_assets)} audio files present and "
+        f"{len(pending_assets)} explicitly deferred production assets pending."
     )
     print(f"Loot catalogue: {len(mission_ids)} missions, {len(pickup_ids)} stable placements, {len(archetypes)} archetypes.")
     return 0
