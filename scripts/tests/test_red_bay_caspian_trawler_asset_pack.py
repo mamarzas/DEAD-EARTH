@@ -54,6 +54,8 @@ class RedBayCaspianTrawlerAssetPackTests(unittest.TestCase):
         self.assertIn('Contains("_LOD0")', self.source)
         self.assertIn('Contains("_LOD1")', self.source)
         self.assertIn('Contains("_LOD2")', self.source)
+        self.assertIn('"RB04_"', self.source)
+        self.assertIn('r.name.StartsWith("COMBINED_"', self.source)
 
     def test_hero_lod_group_and_colliders_are_structurally_built(self):
         self.assertIn("ConfigureHeroLods", self.source)
