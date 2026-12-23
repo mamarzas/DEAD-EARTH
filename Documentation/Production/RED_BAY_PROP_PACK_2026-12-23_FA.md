@@ -25,7 +25,7 @@ This increment closes part of the Red Bay environment-prop gap without spending 
 
 ## Authoring design
 
-- Assets/Editor/RedBayPropPackBuilder.cs is an Editor-only builder; use the menu **DEAD-EARTH → Production → Build Red Bay Prop Pack**.
+- `Assets/Editor/RedBayPropPackBuilder.cs` is an Editor-only builder; use **DEAD-EARTH → Production → Build Red Bay Prop Pack** to bake assets, then **DEAD-EARTH → Production → Validate Red Bay Prop Pack** to check prefab structure, LODs, material assignment and root colliders.
 - The builder reuses the Red Bay PBR source library created by the existing Realism Kit; it refuses to build if the prerequisite material assets are missing.
 - Each prefab contains a detailed LOD0 assembly and a simplified LOD1 silhouette, with a single root BoxCollider. Rope strands are generated as low-sided tube meshes stored as Unity mesh assets.
 - Existing prefab outputs are preserved. Rebuilding does not overwrite previously baked props automatically.
