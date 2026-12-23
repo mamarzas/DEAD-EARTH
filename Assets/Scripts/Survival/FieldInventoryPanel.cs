@@ -49,8 +49,8 @@ namespace DeadEarth.Survival
             rect.sizeDelta = new Vector2(650, 500);
             panel.GetComponent<Image>().color = new Color(.025f, .045f, .06f, .96f);
 
-            contents = MakeText(panel.transform, "Inventory Contents", new Vector2(.04f, .94f), new Vector2(.92f, .72f), 22);
-            status = MakeText(panel.transform, "Survival Status", new Vector2(.04f, .20f), new Vector2(.92f, .18f), 18);
+            contents = MakeText(panel.transform, "Inventory Contents", new Vector2(.04f, .94f), new Vector2(.92f, .60f), 22);
+            status = MakeText(panel.transform, "Survival Status", new Vector2(.04f, .35f), new Vector2(.92f, .13f), 18);
             Button close = MakeButton(panel.transform, "CLOSE", new Vector2(.85f, .08f), new Vector2(130, 48));
             close.onClick.AddListener(() => SetVisible(false));
             Button water = MakeButton(panel.transform, "USE WATER", new Vector2(.20f, .08f), new Vector2(160, 48));
@@ -59,6 +59,12 @@ namespace DeadEarth.Survival
             food.onClick.AddListener(() => Use("food-ration"));
             Button med = MakeButton(panel.transform, "USE MEDKIT", new Vector2(.66f, .08f), new Vector2(160, 48));
             med.onClick.AddListener(() => Use("field-medkit"));
+            Button bandage = MakeButton(panel.transform, "BANDAGE", new Vector2(.20f, .20f), new Vector2(150, 44));
+            bandage.onClick.AddListener(() => Use("bandage"));
+            Button painkillers = MakeButton(panel.transform, "PAINKILLER", new Vector2(.45f, .20f), new Vector2(160, 44));
+            painkillers.onClick.AddListener(() => Use("painkillers"));
+            Button energy = MakeButton(panel.transform, "ENERGY BAR", new Vector2(.70f, .20f), new Vector2(160, 44));
+            energy.onClick.AddListener(() => Use("energy-bar"));
             panel.SetActive(false);
             panelObject = panel;
         }
