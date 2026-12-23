@@ -252,6 +252,25 @@ The audio manifest now contains 45 per-weapon/shared event slots. The runtime fi
 - Test 3D attenuation, occlusion, indoor reflections, bus volume, low-memory behaviour and Android decoding.
 - Keep the generic legacy sounds until every replacement clip is present and audited.
 
+## 9A. Authored 3D scene output
+
+The existing 3D Jutsu scene has also been rebuilt in place (not a second project):
+- six architectural structures: the rebuilt stilt fisher house, net-drying shed, quarantine checkpoint, relay service cabin, generator compound and fish-processing shed;
+- 12 material families with 36 packed, glTF-compatible image maps (base colour, normal and roughness);
+- 59 static material batches after consolidating the high-detail modular parts for fewer draw calls;
+- mission objective anchors remain at their original coordinates;
+- final GLB export: approximately 43.5 MB; Blender source: approximately 38.5 MB.
+
+**Stable scene workspace:** https://higgsfield.ai/3d-jutsu/8a6b82ab-7210-430e-b922-e6ab7f16096a
+
+The GLB binary is not committed to GitHub by this pass. To use it in Unity, download the current GLB from that scene and place it at:
+`Assets/ArtSource/RedBay/RedBay_ShoreLanding.glb`
+
+Let glTFast finish importing, then run:
+`DEAD-EARTH → World → Build + Install Red Bay into Chapter 01`
+
+The world builder detects the imported GLB. When it is present, it upgrades the distant POI buildings but skips its duplicate Chapter 01 corridor buildings; the authored GLB supplies those. If the GLB is absent, the procedural architecture pass supplies the corridor buildings instead.
+
 ## 10. Honest completion boundary
 
-This source pass materially upgrades architecture authoring, procedural PBR material generation, map dressing structure and weapon-audio routing. It does **not** create bespoke high-end 3D model binaries or final audio recordings by itself. The connected 3D-model and audio-generation workspaces currently report zero generation credits, so paid mesh/audio generation cannot be submitted in this session. The source now has the installation path, naming contract, manifest slots, fallback behaviour and exact production briefs ready for the asset-generation stage.
+This pass now includes a custom procedural architecture GLB, packed PBR texture maps, mobile-oriented static mesh batching, map-dressing structure and weapon-specific audio routing. It is not yet a final AAA art pass: sculpted hero assets, bespoke interior sets, authored decal atlases, LODs and on-device Unity profiling remain. No final weapon WAVs have been generated or imported in this pass; the 45 event slots, runtime fallbacks and exact per-weapon production briefs are ready, but the sound files still need to be produced and auditioned.
