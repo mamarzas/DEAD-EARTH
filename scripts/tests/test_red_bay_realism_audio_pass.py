@@ -26,6 +26,15 @@ class RedBayRealismPassTests(unittest.TestCase):
         ):
             self.assertIn(marker, source)
 
+    def test_authored_glb_and_procedural_corridor_are_mutually_exclusive(self):
+        world = self.read("Assets/Editor/RedBayOpenWorldBuilder.cs")
+        art_pass = self.read("Assets/Editor/ShoreLandingArtPassBuilder.cs")
+        architecture = self.read("Assets/Editor/RedBayArchitectureOverhaulBuilder.cs")
+        self.assertIn("ShoreLandingArtPassBuilder.HasGeneratedGlbSource", world)
+        self.assertIn("public static bool HasGeneratedGlbSource", art_pass)
+        self.assertIn("if (buildChapterCorridor)", architecture)
+        self.assertIn("skipping duplicate Chapter 01 corridor buildings", architecture)
+
     def test_architecture_is_deterministic_and_preserves_terrain_alignment(self):
         source = self.read("Assets/Editor/RedBayArchitectureOverhaulBuilder.cs")
         self.assertIn("Terrain.SampleHeight", source)
