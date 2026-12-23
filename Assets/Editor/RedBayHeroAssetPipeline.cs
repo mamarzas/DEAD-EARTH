@@ -18,7 +18,7 @@ namespace DeadEarth.EditorTools
             "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_Tripo.glb";
         private const string PrefabFolder = "Assets/Generated/RedBayHero/Prefabs";
         private const string PrefabPath =
-            PrefabFolder + "/DE_RB_CaspianFishingSkiff_Hero.prefab";
+            "Assets/Generated/RedBayHero/Prefabs/DE_RB_CaspianFishingSkiff_Hero.prefab";
 
         private sealed class MeshAudit
         {
