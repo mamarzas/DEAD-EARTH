@@ -55,6 +55,8 @@ class ShoreLandingArtPassTests(unittest.TestCase):
         for coordinate in ("new Vector3(-5.3f, 2.45f, 12f)", "new Vector3(13.2f, .16f, 72f)"):
             self.assertIn(coordinate, self.art)
         self.assertIn("The injured airman objective at (3,73) stays unobstructed", self.art)
+        self.assertIn("-15.5f + (float)rng.NextDouble() * 3.5f", self.art)
+        self.assertIn("11.5f + (float)rng.NextDouble() * 3.5f", self.art)
 
 
 if __name__ == "__main__":
