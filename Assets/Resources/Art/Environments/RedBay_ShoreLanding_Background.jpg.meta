@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: f732b8ee6a3d9a0be4b64d0a7b57ccdc
+TextureImporter:
+  serializedVersion: 13
+  mipmaps:
+    enableMipMap: 0
+  maxTextureSize: 2048
+  nPOTScale: 0
+  alphaIsTransparency: 0
+  textureType: 0
+  externalObjects: {}
+  userData: Generated DEAD-EARTH Chapter 01 shore-landing environment plate. Static menu/campaign background only; not a runtime 3D terrain asset.
+  assetBundleName:
+  assetBundleVariant:

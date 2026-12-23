@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 3d7757140a1795487120fea4124720f7
+TextureImporter:
+  serializedVersion: 13
+  mipmaps:
+    enableMipMap: 0
+  maxTextureSize: 2048
+  nPOTScale: 0
+  alphaIsTransparency: 0
+  textureType: 0
+  externalObjects: {}
+  userData: Generated DEAD-EARTH Echo Archive relay-room environment plate. Static menu background only; not an interactive world environment.
+  assetBundleName:
+  assetBundleVariant:
