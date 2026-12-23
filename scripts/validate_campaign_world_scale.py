@@ -14,6 +14,8 @@ LAYOUT_CODE = ROOT / "Assets/Scripts/Story/CampaignMissionLayoutLibrary.cs"
 LANDING_CODE = ROOT / "Assets/Scripts/World/LandingIsland.cs"
 BLOCKOUT_CODE = ROOT / "Assets/Scripts/World/CampaignMissionWorldBlockout.cs"
 QUIET_CODE = ROOT / "Assets/Scripts/Story/QuietLanding.cs"
+SAVE_CODE = ROOT / "Assets/Scripts/Save/AdventureSaveSystem.cs"
+CHECKPOINT_CODE = ROOT / "Assets/Scripts/Save/PlayerCheckpointController.cs"
 
 def require(ok: bool, message: str) -> None:
     if not ok:
@@ -63,6 +65,8 @@ def main() -> int:
     landing_code = LANDING_CODE.read_text(encoding="utf-8")
     blockout_code = BLOCKOUT_CODE.read_text(encoding="utf-8")
     quiet_code = QUIET_CODE.read_text(encoding="utf-8")
+    save_code = SAVE_CODE.read_text(encoding="utf-8")
+    checkpoint_code = CHECKPOINT_CODE.read_text(encoding="utf-8")
     require("CampaignMissionWorldProfileLibrary.ValidateAgainstCampaign" in layout_code,
             "Mission layout validation does not include world profiles.")
     for token in ("MapPosition(Vector3 legacyPosition)", "ScaleX", "ScaleZ", "AreaSquareKilometers"):
@@ -73,6 +77,11 @@ def main() -> int:
             "Mission blockout coordinates are not transformed.")
     for token in ("island.MapPosition(p.Location)", "mappedPatrol", "island.MapPosition(Target.Location)"):
         require(token in quiet_code, f"Gameplay world position is not transformed: {token}.")
+    require("CurrentSchemaVersion = 6" in save_code and "campaignWorldScaleRevision" in save_code,
+            "Save schema does not record the world-coordinate migration revision.")
+    require("MigrateLegacyWorldPositions(save)" in checkpoint_code and
+            "profile.MapPosition(legacy)" in checkpoint_code,
+            "Legacy saved player/checkpoint positions are not migrated to world coordinates.")
 
     print("Campaign world scale: PASS — 15 story-authored profiles; 14 runtime-scaled maps; objective, patrol, terrain, prop-sector and NavMesh coordinate mapping.")
     return 0
