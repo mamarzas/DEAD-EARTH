@@ -255,7 +255,18 @@ Builder عمداً prefab موجود را overwrite نمی‌کند. برای ب
 
 ---
 
-## 8. چک‌لیست تحویل Unity
+## 8. نتیجه CI و blockerهای فعلی پروژه
+
+در اجرای GitHub Actions روی این شاخه در 2026-12-23:
+
+- Repository invariants و static validation: **PASS**.
+- Unity Editor validation: **اجرا نشد**؛ متغیر `UNITY_LICENSE` در runner تنظیم نشده است.
+- Android build: **تأیید نشده**.
+- Unity structure audit تعداد ۴۱ payload واردشده بدون `.meta` را گزارش کرده است؛ این‌ها عمدتاً GLBهای intake قبلی هستند، نه فایل‌های همین asset batch.
+- `Packages/packages-lock.json` و `ProjectSettings/ProjectSettings.asset` هنوز وجود ندارند؛ هر دو باید توسط Unity 6000.7.1f1 ساخته و بازبینی شوند، نه اینکه دستی جعل شوند.
+- به همین دلیل PR عمداً Draft است و نباید merge یا release شود تا Editor import، C# compile، EditMode/PlayMode و Android device QA انجام شوند.
+
+## 9. چک‌لیست تحویل Unity
 
 ### Compile / Import
 - [ ] بازشدن پروژه با Unity 6000.7.1f1
