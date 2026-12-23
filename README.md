@@ -33,7 +33,7 @@ remain required before making performance or visual-quality claims.
 ## Fifteen-mission environment production layer
 
 The campaign now has a data-authored environment production catalogue for all 15 missions:
-33 building archetypes with room plans, 12 vehicle archetypes, 32 set-dressing archetypes,
+33 building archetypes with room plans, 12 vehicle archetypes, 35 set-dressing archetypes,
 75 named zones, 101 building placements, 75 vehicle silhouettes and 825 authored prop
 placements. Runtime builds a deterministic, bounded render mesh plus a static collision/NavMesh mesh per
 mission. Building wall shells and parked vehicle silhouettes receive static collision and contribute to NavMesh;
