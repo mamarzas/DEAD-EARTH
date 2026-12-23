@@ -2,6 +2,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 using DeadEarth.Characters;
+using DeadEarth.Combat;
 using DeadEarth.Inventory;
 using DeadEarth.Progression;
 
