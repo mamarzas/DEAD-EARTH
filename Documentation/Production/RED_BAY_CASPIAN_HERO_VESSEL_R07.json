@@ -1,10 +1,10 @@
 {
   "generated_on": "2026-12-23",
-  "asset_id": "RED_BAY_CASPIAN_FISHING_VESSEL_R07",
+  "asset_id": "RED_BAY_CASPIAN_FISHING_VESSEL_R08",
   "source_project_url": "https://higgsfield.ai/3d-jutsu/e669b39b-83cb-4b7b-bca3-6ab0bcd53166",
-  "source_project_revision": 7,
-  "source_blend_bytes": 27769138,
-  "source_glb_bytes": 19760832,
+  "source_project_revision": 8,
+  "source_blend_bytes": 27446096,
+  "source_glb_bytes": 19615076,
   "unity_target": "6000.7.1f1",
   "render_pipeline": "URP 17.7.0",
   "asset_type": "static_environment_hero_asset",
@@ -19,12 +19,12 @@
   "geometry": {
     "construction": "procedural faired hull with 51 longitudinal stations and 15 section control points",
     "assembly_roots": 19,
-    "base_mesh_objects_after_static_merge": 22,
-    "total_mesh_objects_including_lod_variants": 60,
+    "base_mesh_objects_after_static_merge": 64,
+    "total_mesh_objects_including_lod_variants": 64,
     "triangles": {
-      "LOD0": 214346,
-      "LOD1": 64851,
-      "LOD2": 23007
+      "LOD0": 215014,
+      "LOD1": 63141,
+      "LOD2": 21214
     },
     "uv_coverage": 1,
     "invalid_lod_candidates": 0
@@ -51,9 +51,9 @@
       "LOD2"
     ],
     "screen_relative_transition_heights": [
-      0.58,
-      0.22,
-      0.035
+      0.6,
+      0.24,
+      0.08
     ],
     "estimated_reduction_targets": {
       "LOD1": 0.3,
@@ -79,6 +79,7 @@
     "GLB must be downloaded from the source project and placed at the documented Assets path before running the importer.",
     "Unity Editor compilation and prefab bake have not been executed in this environment.",
     "Unity PlayMode, Android build, on-device performance and manual collision/LOD visual review remain pending.",
-    "Procedural detail and PBR textures are not photogrammetry or scanned production textures."
+    "Procedural detail and PBR textures are not photogrammetry or scanned production textures.",
+    "Metrics are from the committed 3D Jutsu Revision 8 audit; LOD levels are alternate meshes, not simultaneous runtime geometry."
   ]
 }
