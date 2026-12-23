@@ -399,7 +399,7 @@
           "animation": "Pickup_Magazine"
         },
         {
-          "pickupId": "m0201.undefined.004",
+          "pickupId": "m0201.intel.004",
           "itemId": "field-evidence-reel",
           "quantity": 1,
           "x": 13,
@@ -544,7 +544,7 @@
           "animation": "Pickup_Magazine"
         },
         {
-          "pickupId": "m0203.undefined.003",
+          "pickupId": "m0203.intel.003",
           "itemId": "field-evidence-reel",
           "quantity": 1,
           "x": -8,
@@ -708,7 +708,7 @@
           "animation": "Pickup_Evidence"
         },
         {
-          "pickupId": "m0302.undefined.003",
+          "pickupId": "m0302.intel.003",
           "itemId": "field-evidence-reel",
           "quantity": 1,
           "x": -8,
@@ -872,7 +872,7 @@
           "animation": "Pickup_SmallItem"
         },
         {
-          "pickupId": "m0401.undefined.003",
+          "pickupId": "m0401.intel.003",
           "itemId": "field-evidence-reel",
           "quantity": 1,
           "x": -8,
@@ -954,7 +954,7 @@
           "animation": "Pickup_SmallItem"
         },
         {
-          "pickupId": "m0402.undefined.003",
+          "pickupId": "m0402.intel.003",
           "itemId": "field-evidence-reel",
           "quantity": 1,
           "x": -8,
@@ -1200,7 +1200,7 @@
           "animation": "Pickup_SmallItem"
         },
         {
-          "pickupId": "m0502.undefined.003",
+          "pickupId": "m0502.intel.003",
           "itemId": "field-evidence-reel",
           "quantity": 1,
           "x": -8,
@@ -1282,7 +1282,7 @@
           "animation": "Pickup_SmallItem"
         },
         {
-          "pickupId": "m0503.undefined.003",
+          "pickupId": "m0503.intel.003",
           "itemId": "field-evidence-reel",
           "quantity": 1,
           "x": -8,
