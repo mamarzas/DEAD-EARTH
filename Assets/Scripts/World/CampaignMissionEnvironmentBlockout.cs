@@ -403,17 +403,66 @@ namespace DeadEarth.World
             float x = (Mathf.Clamp01(placement.u) - 0.5f) * worldWidth;
             float z = Mathf.Clamp01(placement.v) * worldLength;
             float yaw = placement.yaw;
-            AddBox(combine, new Vector3(x, height * 0.32f, z),
-                new Vector3(width * 0.82f, height * 0.46f, length * 0.88f), yaw);
-            AddBox(combine, Offset(x, height * 0.72f, z, 0f, 0f, length * 0.08f, yaw),
-                new Vector3(width * 0.76f, height * 0.42f, length * 0.48f), yaw);
-            AddBox(combine, Offset(x, height * 0.56f, z, 0f, 0f, -length * 0.31f, yaw),
-                new Vector3(width * 0.8f, height * 0.28f, length * 0.22f), yaw);
-            for (int side = -1; side <= 1; side += 2)
-            for (int axle = -1; axle <= 1; axle += 2)
-                AddBox(combine, Offset(x, height * 0.22f, z, side * width * 0.48f, 0f,
-                    axle * length * 0.29f, yaw),
-                    new Vector3(0.24f, height * 0.36f, length * 0.16f), yaw);
+            string silhouette = archetype.silhouette ?? "truck";
+            if (string.Equals(silhouette, "boat", StringComparison.Ordinal))
+            {
+                AddBox(combine, new Vector3(x, height * 0.28f, z),
+                    new Vector3(width * 0.82f, height * 0.38f, length * 0.94f), yaw);
+                AddBox(combine, Offset(x, height * 0.56f, z, 0f, 0f, length * 0.12f, yaw),
+                    new Vector3(width * 0.50f, height * 0.36f, length * 0.36f), yaw);
+                AddBox(combine, Offset(x, height * 0.42f, z, 0f, 0f, -length * 0.34f, yaw),
+                    new Vector3(width * 0.28f, height * 0.22f, length * 0.18f), yaw);
+                AddBox(combine, Offset(x, height * 0.55f, z, 0f, 0f, length * 0.42f, yaw),
+                    new Vector3(width * 0.10f, height * 0.55f, 0.10f), yaw);
+            }
+            else if (string.Equals(silhouette, "trailer", StringComparison.Ordinal))
+            {
+                AddBox(combine, new Vector3(x, height * 0.42f, z),
+                    new Vector3(width * 0.94f, height * 0.24f, length * 0.88f), yaw);
+                AddBox(combine, Offset(x, height * 0.72f, z, 0f, 0f, -length * 0.08f, yaw),
+                    new Vector3(width * 0.78f, height * 0.52f, length * 0.64f), yaw);
+                AddBox(combine, Offset(x, height * 0.18f, z, 0f, 0f, length * 0.55f, yaw),
+                    new Vector3(0.12f, 0.12f, length * 0.28f), yaw);
+                for (int side = -1; side <= 1; side += 2)
+                    AddBox(combine, Offset(x, height * 0.18f, z, side * width * 0.48f, 0f, 0f, yaw),
+                        new Vector3(0.22f, height * 0.30f, length * 0.18f), yaw);
+            }
+            else if (string.Equals(silhouette, "forklift", StringComparison.Ordinal))
+            {
+                AddBox(combine, new Vector3(x, height * 0.30f, z),
+                    new Vector3(width * 0.88f, height * 0.44f, length * 0.74f), yaw);
+                AddBox(combine, Offset(x, height * 0.67f, z, 0f, 0f, -length * 0.10f, yaw),
+                    new Vector3(width * 0.72f, height * 0.44f, length * 0.42f), yaw);
+                AddBox(combine, Offset(x, height * 0.63f, z, 0f, 0f, -length * 0.44f, yaw),
+                    new Vector3(width * 0.10f, height * 0.88f, 0.12f), yaw);
+                for (int side = -1; side <= 1; side += 2)
+                    AddBox(combine, Offset(x, 0.08f, z, side * width * 0.12f, 0f, -length * 0.62f, yaw),
+                        new Vector3(width * 0.12f, 0.10f, length * 0.48f), yaw);
+            }
+            else if (string.Equals(silhouette, "crawler", StringComparison.Ordinal))
+            {
+                AddBox(combine, new Vector3(x, height * 0.34f, z),
+                    new Vector3(width * 0.68f, height * 0.46f, length * 0.86f), yaw);
+                AddBox(combine, Offset(x, height * 0.68f, z, 0f, 0f, length * 0.08f, yaw),
+                    new Vector3(width * 0.62f, height * 0.42f, length * 0.42f), yaw);
+                for (int side = -1; side <= 1; side += 2)
+                    AddBox(combine, Offset(x, height * 0.22f, z, side * width * 0.40f, 0f, 0f, yaw),
+                        new Vector3(width * 0.18f, height * 0.42f, length * 0.90f), yaw);
+            }
+            else
+            {
+                AddBox(combine, new Vector3(x, height * 0.32f, z),
+                    new Vector3(width * 0.82f, height * 0.46f, length * 0.88f), yaw);
+                AddBox(combine, Offset(x, height * 0.72f, z, 0f, 0f, length * 0.08f, yaw),
+                    new Vector3(width * 0.76f, height * 0.42f, length * 0.48f), yaw);
+                AddBox(combine, Offset(x, height * 0.56f, z, 0f, 0f, -length * 0.31f, yaw),
+                    new Vector3(width * 0.8f, height * 0.28f, length * 0.22f), yaw);
+                for (int side = -1; side <= 1; side += 2)
+                for (int axle = -1; axle <= 1; axle += 2)
+                    AddBox(combine, Offset(x, height * 0.22f, z, side * width * 0.48f, 0f,
+                        axle * length * 0.29f, yaw),
+                        new Vector3(0.24f, height * 0.36f, length * 0.16f), yaw);
+            }
         }
 
         private static Vector3 Offset(float x, float y, float z, float offsetX, float offsetY,
