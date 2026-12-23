@@ -361,16 +361,22 @@ namespace DeadEarth.Audio
         {
             bool closePlayed = PlayWeaponCue(
                 weaponId, "Fire_Close", muzzlePosition, AudioBusId.WEAPONS,
-                AudioSoundProfile.Weapon, 1f, 0.7f, 115f, sourceRoot);
+                AudioSoundProfile.Weapon, 1f, 0.7f, 54f, sourceRoot);
             if (!closePlayed) return false;
 
             PlayWeaponCue(
                 weaponId, "Fire_Mechanism", muzzlePosition, AudioBusId.WEAPONS,
                 AudioSoundProfile.Interaction, 0.34f, 0.35f, 20f, sourceRoot);
-            PlayWeaponCue(
-                weaponId, "Fire_Distant", muzzlePosition, AudioBusId.WEAPONS,
-                AudioSoundProfile.Weapon, 0.72f, 3f,
-                Mathf.Max(120f, maximumAudibleDistance), sourceRoot);
+
+            // Do not layer a second full shot over the close report. The distant-perspective
+            // recording becomes active only after the listener leaves the close field.
+            if (listener && Vector3.Distance(listener.transform.position, muzzlePosition) > 42f)
+            {
+                PlayWeaponCue(
+                    weaponId, "Fire_Distant", muzzlePosition, AudioBusId.WEAPONS,
+                    AudioSoundProfile.Weapon, 0.82f, 35f,
+                    Mathf.Max(120f, maximumAudibleDistance), sourceRoot);
+            }
             return true;
         }
 
