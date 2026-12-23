@@ -149,6 +149,21 @@ def main():
             "BuildIconAtlas()" in asset_builder and "BuildPrefabs()" in asset_builder and
             "BuildAudio()" in asset_builder,
             "The Red Bay asset batch builder and all generated audio manifest IDs must stay connected.")
+    require(all(f'"{name}" => "{asset_id}"' in audio_director for name, asset_id in {
+            "ThreeImpulse": "et_three_impulse",
+            "EchoTracePulse": "et_echo_trace_pulse",
+            "RelayPowerOn": "m_relay_power_on",
+            "EvidenceSeal": "int_evidence_seal",
+            "QuarantineGate": "m_quarantine_gate",
+            "RadioCarrierLost": "et_radio_carrier_lost",
+        }.items()) and
+        'Score("Three_Impulses","Coast")' in read_text("Assets/Scripts/UI/TitleConsole.cs") and
+        'Score("Blacktide_Pressure","Static")' in read_text("Assets/Scripts/Story/QuietLanding.cs"),
+        "Generated music and all six story SFX cues must be wired to the intended runtime events.")
+    asset_batch_tests = read_text("Assets/Tests/EditMode/AssetBatchContractTests.cs")
+    require("InventoryIconIdsAreTwentyUniqueStableNames" in asset_batch_tests and
+            "GeneratedMusicAndStorySfxAreRegistered" in asset_batch_tests,
+            "The generated inventory atlas and audio manifest must have EditMode contract tests.")
     require('Resources.Load<AudioClip>("Audio/SFX/Rifle")' in enemy_audio and
             "director.PlayClip3D(" in enemy_audio,
             "Enemy gunfire must retain a spatial legacy fallback without the AudioForge manifest.")
