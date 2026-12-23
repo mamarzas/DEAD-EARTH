@@ -42,9 +42,9 @@ REQUIRED_SETTINGS_TABS = ("AUDIO", "GRAPHICS", "CONTROLS", "INTERFACE", "ACCESSI
 
 def parse_color_tokens(source: str) -> Dict[str, Tuple[int, int, int]]:
     pattern = re.compile(
-        r"Color32\\s+(?P<name>\\w+)\\s*=\\s*new\\s+Color32\\s*"
-        r"\\(\\s*(?P<r>\\d+)\\s*,\\s*(?P<g>\\d+)\\s*,"
-        r"\\s*(?P<b>\\d+)\\s*,\\s*(?P<a>\\d+)\\s*\\)"
+        r"Color32\s+(?P<name>\w+)\s*=\s*new\s+Color32\s*"
+        r"\(\s*(?P<r>\d+)\s*,\s*(?P<g>\d+)\s*,"
+        r"\s*(?P<b>\d+)\s*,\s*(?P<a>\d+)\s*\)"
     )
     return {
         match.group("name"): (
@@ -104,9 +104,9 @@ def audit_menu_theme(root: Path) -> list[str]:
         if contrast_ratio(tokens["Bone"], tokens["Panel"]) < 7.0:
             errors.append("contrast: Bone text on Panel must meet 7:1")
 
-    enum_match = re.search(r"public\\s+enum\\s+MenuGlyphKind\\s*\\{([^}]*)\\}", glyphs, re.S)
-    enum_names = set(re.findall(r"\\b[A-Z][A-Za-z0-9_]*\\b", enum_match.group(1))) if enum_match else set()
-    rendered_names = set(re.findall(r"case\\s+MenuGlyphKind\\.(\\w+)\\s*:", glyphs))
+    enum_match = re.search(r"public\s+enum\s+MenuGlyphKind\s*\{([^}]*)\}", glyphs, re.S)
+    enum_names = set(re.findall(r"\b[A-Z][A-Za-z0-9_]*\b", enum_match.group(1))) if enum_match else set()
+    rendered_names = set(re.findall(r"case\s+MenuGlyphKind\.(\w+)\s*:", glyphs))
     for name in sorted(REQUIRED_GLYPHS):
         if name not in enum_names:
             errors.append(f"glyph: {name} is missing from MenuGlyphKind")
@@ -115,7 +115,7 @@ def audit_menu_theme(root: Path) -> list[str]:
 
     for label, glyph in REQUIRED_HOME_ROUTES.items():
         route = re.search(
-            re.escape(label) + r".{0,220}?MenuGlyphKind\\." + re.escape(glyph),
+            re.escape(label) + r".{0,220}?MenuGlyphKind\." + re.escape(glyph),
             title,
             re.S,
         )
