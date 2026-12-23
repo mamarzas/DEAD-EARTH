@@ -14,23 +14,31 @@ public sealed class WorldLootPickup : MonoBehaviour, IInteractable, IActorEmbodi
 
     private bool collected;
     private bool collectedThisInteraction;
+    private string pickupAnimationFamily = "Pickup_SmallItem";
+    private float embodiedDuration = 0.62f;
 
     public string PickupId => pickupId;
     public string ItemId => itemId;
     public int Quantity => Mathf.Max(1, quantity);
     public ActorAction EmbodiedAction => ActorAction.Pickup;
-    public float EmbodiedDuration => 0.62f;
+    public float EmbodiedDuration => Mathf.Clamp(embodiedDuration, 0.25f, 1.4f);
+    public string PickupAnimationFamily => pickupAnimationFamily;
     public bool EmbodiedCueValid => collectedThisInteraction;
     public Transform EmbodiedFocusTarget => transform;
 
     public void Configure(string stablePickupId, string inventoryItemId,
-        string englishName, string persianName, int amount = 1)
+        string englishName, string persianName, int amount = 1,
+        string animationFamily = "Pickup_SmallItem", float animationDuration = 0.62f)
     {
         pickupId = stablePickupId;
         itemId = inventoryItemId;
         displayNameEnglish = englishName;
         displayNamePersian = persianName;
         quantity = Mathf.Max(1, amount);
+        pickupAnimationFamily = string.IsNullOrWhiteSpace(animationFamily)
+            ? "Pickup_SmallItem" : animationFamily;
+        embodiedDuration = float.IsNaN(animationDuration) || float.IsInfinity(animationDuration)
+            ? 0.62f : Mathf.Clamp(animationDuration, 0.25f, 1.4f);
     }
 
     void Start()
