@@ -93,13 +93,13 @@ namespace DeadEarth.Survival
                 typeof(RectTransform), typeof(GridLayoutGroup));
             gridObject.transform.SetParent(parent, false);
             RectTransform gridRect = gridObject.GetComponent<RectTransform>();
-            gridRect.anchorMin = gridRect.anchorMax = new Vector2(.5f, .60f);
+            gridRect.anchorMin = gridRect.anchorMax = new Vector2(.5f, .70f);
             gridRect.pivot = new Vector2(.5f, .5f);
             gridRect.anchoredPosition = Vector2.zero;
-            gridRect.sizeDelta = new Vector2(582, 250);
+            gridRect.sizeDelta = new Vector2(582, 180);
 
             GridLayoutGroup layout = gridObject.GetComponent<GridLayoutGroup>();
-            layout.cellSize = new Vector2(87, 57);
+            layout.cellSize = new Vector2(87, 40);
             layout.spacing = new Vector2(8, 5);
             layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             layout.constraintCount = 6;
@@ -119,23 +119,23 @@ namespace DeadEarth.Survival
                 RectTransform iconRect = new GameObject("Item icon",
                     typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
                 iconRect.SetParent(cell.transform, false);
-                iconRect.anchorMin = iconRect.anchorMax = new Vector2(.5f, .73f);
+                iconRect.anchorMin = iconRect.anchorMax = new Vector2(.5f, .72f);
                 iconRect.pivot = new Vector2(.5f, .5f);
-                iconRect.sizeDelta = new Vector2(30, 30);
+                iconRect.sizeDelta = new Vector2(22, 22);
                 Image icon = iconRect.GetComponent<Image>();
                 icon.preserveAspect = true;
                 icon.raycastTarget = false;
                 slotIcons.Add(icon);
 
                 Text label = MakeText(cell.transform, "Item label",
-                    new Vector2(.5f, .31f), new Vector2(81, 15), 10);
+                    new Vector2(.5f, .35f), new Vector2(81, 10), 9);
                 label.alignment = TextAnchor.MiddleCenter;
                 label.resizeTextForBestFit = true;
                 label.resizeTextMinSize = 8;
                 slotLabels.Add(label);
 
                 Text quantity = MakeText(cell.transform, "Item quantity",
-                    new Vector2(.5f, .06f), new Vector2(81, 14), 11);
+                    new Vector2(.5f, .10f), new Vector2(81, 8), 10);
                 quantity.alignment = TextAnchor.MiddleCenter;
                 quantity.color = MenuThemeTokens.RescueOrange;
                 slotQuantities.Add(quantity);
