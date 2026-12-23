@@ -5,6 +5,7 @@ using DeadEarth.Characters;
 using DeadEarth.Combat;
 using DeadEarth.Inventory;
 using DeadEarth.Progression;
+using DeadEarth.UI;
 
 namespace DeadEarth.Survival
 {
@@ -45,7 +46,7 @@ namespace DeadEarth.Survival
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1280, 720);
 
-            toggle = MakeButton(root.transform, "BAG", new Vector2(.88f, .12f), new Vector2(120, 54));
+            toggle = MakeButton(root.transform, FieldUI.L("BAG", "کوله"), new Vector2(.88f, .12f), new Vector2(120, 54));
             toggle.onClick.AddListener(() => SetVisible(!visible));
 
             GameObject panel = new GameObject("Inventory Panel", typeof(RectTransform), typeof(Image));
@@ -57,21 +58,21 @@ namespace DeadEarth.Survival
 
             contents = MakeText(panel.transform, "Inventory Contents", new Vector2(.04f, .94f), new Vector2(.92f, .42f), 22);
             status = MakeText(panel.transform, "Survival Status", new Vector2(.04f, .50f), new Vector2(.92f, .12f), 18);
-            Button close = MakeButton(panel.transform, "CLOSE", new Vector2(.85f, .08f), new Vector2(130, 48));
+            Button close = MakeButton(panel.transform, FieldUI.L("CLOSE", "بستن"), new Vector2(.85f, .08f), new Vector2(130, 48));
             close.onClick.AddListener(() => SetVisible(false));
-            Button water = MakeButton(panel.transform, "USE WATER", new Vector2(.20f, .08f), new Vector2(160, 48));
+            Button water = MakeButton(panel.transform, FieldUI.L("USE WATER", "نوشیدن آب"), new Vector2(.20f, .08f), new Vector2(160, 48));
             water.onClick.AddListener(() => Use("water-ration"));
-            Button food = MakeButton(panel.transform, "USE FOOD", new Vector2(.43f, .08f), new Vector2(150, 48));
+            Button food = MakeButton(panel.transform, FieldUI.L("USE FOOD", "مصرف غذا"), new Vector2(.43f, .08f), new Vector2(150, 48));
             food.onClick.AddListener(() => Use("food-ration"));
-            Button med = MakeButton(panel.transform, "USE MEDKIT", new Vector2(.66f, .08f), new Vector2(160, 48));
+            Button med = MakeButton(panel.transform, FieldUI.L("USE MEDKIT", "کیت درمان"), new Vector2(.66f, .08f), new Vector2(160, 48));
             med.onClick.AddListener(() => Use("field-medkit"));
-            Button bandage = MakeButton(panel.transform, "BANDAGE", new Vector2(.20f, .20f), new Vector2(150, 44));
+            Button bandage = MakeButton(panel.transform, FieldUI.L("BANDAGE", "بانداژ"), new Vector2(.20f, .20f), new Vector2(150, 44));
             bandage.onClick.AddListener(() => Use("bandage"));
-            Button painkillers = MakeButton(panel.transform, "PAINKILLER", new Vector2(.45f, .20f), new Vector2(160, 44));
+            Button painkillers = MakeButton(panel.transform, FieldUI.L("PAINKILLER", "مسکن"), new Vector2(.45f, .20f), new Vector2(160, 44));
             painkillers.onClick.AddListener(() => Use("painkillers"));
-            Button energy = MakeButton(panel.transform, "ENERGY BAR", new Vector2(.70f, .20f), new Vector2(160, 44));
+            Button energy = MakeButton(panel.transform, FieldUI.L("ENERGY BAR", "نوار انرژی"), new Vector2(.70f, .20f), new Vector2(160, 44));
             energy.onClick.AddListener(() => Use("energy-bar"));
-            Button nextWeapon = MakeButton(panel.transform, "NEXT RIFLE", new Vector2(.70f, .31f), new Vector2(160, 42));
+            Button nextWeapon = MakeButton(panel.transform, FieldUI.L("NEXT RIFLE", "سلاح بعدی"), new Vector2(.70f, .31f), new Vector2(160, 42));
             nextWeapon.onClick.AddListener(CyclePrimaryWeapon);
             panel.SetActive(false);
             panelObject = panel;
@@ -158,7 +159,7 @@ namespace DeadEarth.Survival
         {
             if (!actor || !contents) return;
             StringBuilder builder = new StringBuilder();
-            builder.AppendLine("FIELD INVENTORY");
+            builder.AppendLine(FieldUI.L("FIELD INVENTORY", "کوله میدانی"));
             builder.AppendLine("Weight: " + actor.Inventory.TotalWeightKg.ToString("0.0") + " kg");
             if (actor.Weapon && actor.Weapon.CurrentWeapon)
                 builder.AppendLine("Equipped: " + actor.Weapon.CurrentWeapon.DisplayName);
