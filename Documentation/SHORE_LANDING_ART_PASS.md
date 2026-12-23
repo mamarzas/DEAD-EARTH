@@ -3,7 +3,7 @@
 **Mission:** 01-01 / Shore Landing / ساحل فرود  
 **Scene:** `Assets/Scenes/Chapter01.unity`  
 **World foundation:** `RedBayOpenWorldBuilder` (1 km Red Bay terrain)  
-**Status:** source-level authoring pass committed; generated Unity prefab/mesh assets are produced by the pinned Unity Editor and are not yet present as checked-in binary outputs.
+**Status:** source-level authoring pass committed; generated Unity prefab/mesh assets are produced by the pinned Unity Editor and are not yet present as checked-in binary outputs. A separate [3D Jutsu visual reference scene](https://higgsfield.ai/3d-jutsu/8a6b82ab-7210-430e-b922-e6ab7f16096a) contains the coastal blockout, wreck, relay and animated tide/flag for art-direction review; it is not the Unity scene asset.
 
 ## Narrative-to-space translation
 
