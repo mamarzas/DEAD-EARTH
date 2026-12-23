@@ -103,6 +103,10 @@ namespace DeadEarth.Survival
             }
             eventTimer = Mathf.Lerp(165f, 70f, Mathf.Clamp01(danger / 100f)) * (0.78f + (float)random.NextDouble() * 0.44f);
             Changed?.Invoke();
+            if (danger > 72f && roll < 0.48)
+                FieldEvent?.Invoke("warning", "بدن شما تحت فشار است. آب، غذا و استراحت را در اولویت قرار دهید.");
+            else if (danger < 24f && roll < 0.18)
+                FieldEvent?.Invoke("recovery", "چند دقیقه استراحت، تمرکز شما را بهتر کرده است.");
         }
 
         public bool Use(string itemId)
