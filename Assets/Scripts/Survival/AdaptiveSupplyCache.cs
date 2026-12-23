@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using DeadEarth.Characters;
 using DeadEarth.Combat;
@@ -59,31 +60,42 @@ namespace DeadEarth.Survival
             if (manifest == null)
                 manifest = director.Roll(stableId, archetype, actor.Inventory, survival, actor.Weapon);
 
-            int entryCount = Mathf.Min(manifest.Length, maximumManifestEntries);
-            // Preflight the complete manifest. A full bag must never silently destroy
-            // the remaining contents of a cache after a partial transfer.
-            for (int i = 0; i < entryCount; i++)
+            if (AdventureSaveSystem.Instance &&
+                AdventureSaveSystem.Instance.HasCompletedWorldAction(stableId))
             {
-                LootEntry entry = manifest[i];
-                if (entry.itemId != "ammo-current" &&
-                    !actor.Inventory.CanAdd(entry.itemId, entry.quantity)) return;
+                opened = true;
+                gameObject.SetActive(false);
+                return;
             }
 
+            int entryCount = Mathf.Min(manifest.Length, maximumManifestEntries);
+            var itemIds = new List<string>();
+            var quantities = new List<int>();
+            int reserveAmmo = 0;
             for (int i = 0; i < entryCount; i++)
             {
                 LootEntry entry = manifest[i];
                 if (entry.itemId == "ammo-current")
-                    actor.Weapon.AddReserveAmmo(entry.quantity);
-                else if (!actor.Inventory.Add(entry.itemId, entry.quantity))
-                    return;
+                    reserveAmmo += entry.quantity;
+                else
+                {
+                    itemIds.Add(entry.itemId);
+                    quantities.Add(entry.quantity);
+                }
             }
-            if (entryCount == 0) return;
+
+            // Validate the entire transfer before mutating ammo, inventory or save state.
+            if (!actor.Inventory.CanAddBatch(itemIds.ToArray(), quantities.ToArray())) return;
+            if (AdventureSaveSystem.Instance &&
+                !AdventureSaveSystem.Instance.TryCompleteWorldAction(stableId)) return;
+
+            if (reserveAmmo > 0) actor.Weapon.AddReserveAmmo(reserveAmmo);
             actor.Snapshot();
-            if (AdventureSaveSystem.Instance)
-            {
-                AdventureSaveSystem.Instance.TryCompleteWorldAction(stableId);
-                AdventureSaveSystem.SaveCurrent();
-            }
+            // One Changed event persists inventory, weapon snapshot and opened-cache ID together.
+            if (!actor.Inventory.AddBatch(itemIds.ToArray(), quantities.ToArray()))
+                return;
+            if (!AdventureSaveSystem.Instance) return;
+            AdventureSaveSystem.SaveCurrent();
             opened = true;
             MobileInputService.Instance?.HapticPulse();
             gameObject.SetActive(false);
