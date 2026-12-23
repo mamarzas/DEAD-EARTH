@@ -1527,6 +1527,45 @@
       "narrativeFunction": "safety signalling",
       "collision": false,
       "placementMode": "authored_cluster"
+    },
+    {
+      "id": "fishing_net",
+      "category": "coastal",
+      "materialFamily": "salt_worn_rope",
+      "dimensionsMeters": [
+        1.6,
+        0.05,
+        1.1
+      ],
+      "narrativeFunction": "fishing activity and coastal occupation",
+      "collision": false,
+      "placementMode": "authored_cluster"
+    },
+    {
+      "id": "fish_crate",
+      "category": "coastal_logistics",
+      "materialFamily": "weathered_timber",
+      "dimensionsMeters": [
+        0.55,
+        0.4,
+        0.35
+      ],
+      "narrativeFunction": "fish handling and local supply chain",
+      "collision": false,
+      "placementMode": "authored_cluster"
+    },
+    {
+      "id": "tire_stack",
+      "category": "vehicle_service",
+      "materialFamily": "worn_rubber",
+      "dimensionsMeters": [
+        1,
+        0.65,
+        0.7
+      ],
+      "narrativeFunction": "vehicle repair and abandoned convoy maintenance",
+      "collision": false,
+      "placementMode": "authored_cluster"
     }
   ],
   "missions": [
@@ -1683,7 +1722,7 @@
               "placementNote": "supply_pallet"
             },
             {
-              "archetypeId": "supply_pallet",
+              "archetypeId": "fishing_net",
               "count": 3,
               "distribution": "short_linear_trace",
               "spreadMeters": 5,
@@ -3583,7 +3622,7 @@
               "placementNote": "workbench"
             },
             {
-              "archetypeId": "supply_pallet",
+              "archetypeId": "tire_stack",
               "count": 3,
               "distribution": "short_linear_trace",
               "spreadMeters": 5,
