@@ -6,7 +6,6 @@ It reports source invariants separately from Editor/package/device readiness.
 """
 from pathlib import Path
 import argparse
-import hashlib
 import json
 import re
 import struct
@@ -263,18 +262,8 @@ def main():
             continue
         if struct.unpack("<I", header[8:12])[0] != payload.stat().st_size:
             invalid_models.append(payload.name + " (GLB length mismatch)")
-        source_glb = ROOT / "FieldPlayer/public/game/Models" / (payload.stem + ".glb")
-        if not source_glb.is_file():
-            invalid_models.append(payload.name + " (exporter source GLB missing)")
-        else:
-            def digest(path):
-                hasher = hashlib.sha256()
-                with path.open("rb") as stream:
-                    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                        hasher.update(chunk)
-                return hasher.hexdigest()
-            if digest(payload) != digest(source_glb):
-                invalid_models.append(payload.name + " (payload differs from exporter GLB)")
+        # The canonical Unity payload is the committed .bytes file itself.
+        # Do not depend on a removed web/exporter project as an audit source.
     require(not missing_models,
             "Missing Resources/Models payloads: " + ", ".join(missing_models[:20]))
     require(not invalid_models,

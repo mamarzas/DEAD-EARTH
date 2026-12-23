@@ -5,8 +5,9 @@ Read `Documentation/AAA_GAME_VISION_AND_QUALITY_BAR.md` before proposing or impl
 ## Repository boundaries
 - Work from the repository root and the current `main` baseline unless explicitly told to use another branch.
 - Do not merge or copy nested `DEAD-EARTH/` or `IMPORT_EXTRACTED/DEAD-EARTH/` trees wholesale.
-- Keep `FieldPlayer/` as a separate web application; do not treat it as the game runtime.
+- The repository-root Unity project is the only active game project. Treat nested `DEAD-EARTH/` and `IMPORT_EXTRACTED/` trees as historical reference only; never use them as active build or exporter dependencies.
 - Preserve all existing stable GUIDs, asset metadata, save identifiers, mission/objective IDs and user-approved asset payloads.
+- Root `Assets/Resources/Models/*.bytes` payloads and their Unity `.meta` GUIDs are canonical runtime content. Validate them in place; do not depend on removed prototype projects or duplicate archive trees.
 - Ajax identity and approved visual details are immutable constraints. Never replace, simplify, downgrade or delete the approved Ajax model, tattoos, black heart mark, clothing, equipment, textures, geometry or proportions as a shortcut.
 
 ## Required workflow
