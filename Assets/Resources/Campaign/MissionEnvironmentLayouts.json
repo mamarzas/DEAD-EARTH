@@ -1579,8 +1579,8 @@
           "vehiclePlacements": [
             {
               "archetypeId": "rescue_ambulance",
-              "u": 0.26,
-              "v": 0.095,
+              "u": 0.08,
+              "v": 0.3,
               "yaw": 0,
               "condition": "damaged",
               "accessIntent": "environment_only",
