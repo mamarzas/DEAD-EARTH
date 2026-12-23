@@ -46,7 +46,7 @@ namespace DeadEarth.UI
             ui.Clear();
             audioBus.Stop();
             audioBus.UpdateVolume();
-            audioBus.Score("Menu","Coast");
+            audioBus.Score("Three_Impulses","Coast");
             Flow.GoTo(page=="settings"?GameFlowState.Settings:GameFlowState.MainMenu);
             ui.Cover(keyArt);
 
