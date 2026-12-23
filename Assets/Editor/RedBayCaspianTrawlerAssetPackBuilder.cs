@@ -20,6 +20,7 @@ namespace DeadEarth.EditorTools
             "Assets/ArtSource/RedBay/CaspianTrawler/RB_CaspianTrawler_MultiAssetPack.glb";
         private const string OutputRoot = "Assets/Generated/RedBayCaspianTrawler";
         private const string PrefabRoot = OutputRoot + "/Prefabs";
+        private const string MeshRoot = OutputRoot + "/Meshes";
         private const string ReportRoot = OutputRoot + "/Reports";
 
         private sealed class AssetSpec
@@ -83,6 +84,7 @@ namespace DeadEarth.EditorTools
             EnsureFolder("Assets/Generated");
             EnsureFolder(OutputRoot);
             EnsureFolder(PrefabRoot);
+            EnsureFolder(MeshRoot);
             EnsureFolder(ReportRoot);
 
             AssetDatabase.ImportAsset(SourcePath, ImportAssetOptions.ForceSynchronousImport);
@@ -202,7 +204,10 @@ namespace DeadEarth.EditorTools
                 bool hasGeometry = filters.Any(f => f.sharedMesh != null &&
                                                     f.sharedMesh.vertexCount >= 3);
                 bool colliderValid = colliders.Length > 0 &&
-                                     colliders.All(c => c != null && c.bounds.size.sqrMagnitude > 0.0001f);
+                    colliders.Any(c =>
+                        (c is BoxCollider box && box.size.sqrMagnitude > 0.0001f) ||
+                        (c is MeshCollider meshCollider && meshCollider.sharedMesh != null &&
+                         meshCollider.sharedMesh.vertexCount >= 3));
                 bool lodValid = !spec.IsHero ||
                                 (lodGroup != null && lodGroup.GetLODs().Length >= 2);
                 bool isValid = hasMaterials && hasGeometry && colliderValid && lodValid;
@@ -302,6 +307,8 @@ namespace DeadEarth.EditorTools
                 if (createdRenderers.Count == 0)
                     return null;
 
+                CombineStaticMeshes(root, spec.Id);
+                createdRenderers = root.GetComponentsInChildren<MeshRenderer>(true).ToList();
                 Bounds localBounds = CalculateLocalBounds(createdRenderers, root.transform);
                 Vector3 pivotOffset = localBounds.center;
                 foreach (Transform child in root.transform)
@@ -332,6 +339,101 @@ namespace DeadEarth.EditorTools
                 UnityEngine.Object.DestroyImmediate(root);
                 return null;
             }
+        }
+
+        /// <summary>
+        /// Combines static, single-material detail meshes into small per-material chunks.
+        /// LOD source meshes are deliberately excluded so the LODGroup retains its own renderers.
+        /// The 40k-vertex ceiling keeps each combined mesh on 16-bit indices for broad mobile support.
+        /// </summary>
+        private static void CombineStaticMeshes(GameObject root, string assetId)
+        {
+            const int maxVerticesPerChunk = 40000;
+            var candidates = root.GetComponentsInChildren<MeshRenderer>(true)
+                .Select(renderer => new
+                {
+                    Renderer = renderer,
+                    Filter = renderer.GetComponent<MeshFilter>(),
+                    Materials = renderer.sharedMaterials
+                })
+                .Where(x => x.Filter != null && x.Filter.sharedMesh != null &&
+                            x.Materials != null && x.Materials.Length == 1 &&
+                            x.Materials[0] != null &&
+                            !x.Renderer.name.Contains("_LOD0") &&
+                            !x.Renderer.name.Contains("_LOD1") &&
+                            !x.Renderer.name.Contains("_LOD2"))
+                .GroupBy(x => x.Materials[0]);
+
+            foreach (var materialGroup in candidates)
+            {
+                var chunk = new List<CombineInstance>();
+                var chunkSources = new List<GameObject>();
+                int vertexCount = 0;
+                int chunkIndex = 0;
+
+                Action flush = () =>
+                {
+                    if (chunk.Count == 0) return;
+                    Mesh combined = new Mesh
+                    {
+                        name = "DE_RB_" + assetId + "_" + SafeName(materialGroup.Key.name) +
+                               "_" + chunkIndex.ToString("00")
+                    };
+                    combined.indexFormat = IndexFormat.UInt16;
+                    combined.CombineMeshes(chunk.ToArray(), true, true, false);
+                    combined.RecalculateBounds();
+
+                    string meshPath = MeshRoot + "/" + combined.name + "_" +
+                                      Guid.NewGuid().ToString("N").Substring(0, 8) + ".asset";
+                    AssetDatabase.CreateAsset(combined, meshPath);
+
+                    GameObject merged = new GameObject("COMBINED_" + combined.name);
+                    merged.transform.SetParent(root.transform, false);
+                    merged.AddComponent<MeshFilter>().sharedMesh = combined;
+                    MeshRenderer renderer = merged.AddComponent<MeshRenderer>();
+                    renderer.sharedMaterial = materialGroup.Key;
+                    renderer.shadowCastingMode = ShadowCastingMode.On;
+                    renderer.receiveShadows = true;
+                    renderer.lightProbeUsage = LightProbeUsage.BlendProbes;
+                    renderer.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
+
+                    foreach (GameObject source in chunkSources)
+                        if (source != null) UnityEngine.Object.DestroyImmediate(source);
+
+                    chunk.Clear();
+                    chunkSources.Clear();
+                    vertexCount = 0;
+                    chunkIndex++;
+                };
+
+                foreach (var item in materialGroup)
+                {
+                    int vertices = item.Filter.sharedMesh.vertexCount;
+                    if (vertices <= 0 || vertices > maxVerticesPerChunk)
+                        continue;
+
+                    if (chunk.Count > 0 && vertexCount + vertices > maxVerticesPerChunk)
+                        flush();
+
+                    chunk.Add(new CombineInstance
+                    {
+                        mesh = item.Filter.sharedMesh,
+                        transform = root.transform.worldToLocalMatrix *
+                                    item.Filter.transform.localToWorldMatrix
+                    });
+                    chunkSources.Add(item.Renderer.gameObject);
+                    vertexCount += vertices;
+                }
+
+                flush();
+            }
+        }
+
+        private static string SafeName(string value)
+        {
+            foreach (char invalid in Path.GetInvalidFileNameChars())
+                value = value.Replace(invalid, '_');
+            return value.Replace(' ', '_').Replace('/', '_').Replace('\\', '_');
         }
 
         private static Bounds CalculateLocalBounds(List<MeshRenderer> renderers, Transform root)
