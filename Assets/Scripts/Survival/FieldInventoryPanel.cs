@@ -178,10 +178,10 @@ namespace DeadEarth.Survival
             if (iconSprite)
             {
                 RectTransform textRect = text.rectTransform;
-                textRect.anchorMin = textRect.anchorMax = new Vector2(.59f, .5f);
+                textRect.anchorMin = textRect.anchorMax = new Vector2(.66f, .5f);
                 textRect.pivot = new Vector2(.5f, .5f);
                 textRect.anchoredPosition = Vector2.zero;
-                textRect.sizeDelta = new Vector2(size.x * .76f, size.y);
+                textRect.sizeDelta = new Vector2(size.x * .60f, size.y);
 
                 RectTransform iconRect = new GameObject("Inventory action icon",
                     typeof(RectTransform), typeof(Image)).GetComponent<RectTransform>();
