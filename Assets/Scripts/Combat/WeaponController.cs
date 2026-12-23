@@ -191,9 +191,12 @@ namespace DeadEarth.Combat
         private IEnumerator ReloadRoutine()
         {
             reloading = true;
-            LastReloadAudioHandled = RouteAudioSource(
-                reloadAudio, AudioBusId.PLAYER_FOLEY, AudioSoundProfile.Interaction, 22f,
-                transform.position + transform.forward * 0.22f + Vector3.up * 1.25f);
+            Vector3 reloadPosition = transform.position + transform.forward * 0.22f + Vector3.up * 1.25f;
+            LastReloadAudioHandled = PlayWeaponManifest(
+                "reload", 2, AudioBusId.PLAYER_FOLEY, AudioSoundProfile.Interaction, 24f, reloadPosition);
+            if (!LastReloadAudioHandled)
+                LastReloadAudioHandled = RouteAudioSource(
+                    reloadAudio, AudioBusId.PLAYER_FOLEY, AudioSoundProfile.Interaction, 22f, reloadPosition);
             if (!LastReloadAudioHandled && reloadAudio)
             {
                 reloadAudio.Play();
@@ -220,7 +223,12 @@ namespace DeadEarth.Combat
         private void TryFire()
         {
             if (reloading || Time.time < nextShotTime) return;
-            if (magazineAmmo <= 0) { BeginReload(); return; }
+            if (magazineAmmo <= 0)
+            {
+                if (reserveAmmo > 0) BeginReload();
+                else PlayEmptyWeaponClick();
+                return;
+            }
 
             nextShotTime = Time.time + weapon.SecondsPerShot;
             magazineAmmo--;
@@ -263,10 +271,15 @@ namespace DeadEarth.Combat
             ShowTracer(endPoint);
             if (aimCamera) aimCamera.GetComponent<OrbitCamera>()?.AddShake(weapon.Recoil * 0.04f);
             if (muzzleFlash) muzzleFlash.Play();
-            LastShotAudioHandled = RouteAudioSource(
-                shotAudio, AudioBusId.WEAPONS, AudioSoundProfile.Weapon,
-                weapon && weapon.Id.ToLowerInvariant().Contains("k9") ? 200f : 300f,
-                AudioOriginPosition);
+            string shotFamily = weapon.IsSuppressed ? "suppressed" : "fire";
+            LastShotAudioHandled = PlayWeaponManifest(
+                shotFamily, weapon.IsSuppressed ? 2 : 3, AudioBusId.WEAPONS,
+                AudioSoundProfile.Weapon, weapon.IsSuppressed ? 180f : 320f, AudioOriginPosition);
+            if (!LastShotAudioHandled)
+                LastShotAudioHandled = RouteAudioSource(
+                    shotAudio, AudioBusId.WEAPONS, AudioSoundProfile.Weapon,
+                    weapon && weapon.Id.ToLowerInvariant().Contains("k9") ? 200f : 300f,
+                    AudioOriginPosition);
             if (!LastShotAudioHandled && shotAudio)
             {
                 shotAudio.Play();
@@ -355,6 +368,34 @@ namespace DeadEarth.Combat
                 (candidate == ownerRoot || candidate.IsChildOf(ownerRoot));
             return belongsToOwner ||
                 (ownerLayers.value & (1 << candidate.gameObject.layer)) != 0;
+        }
+
+        private bool PlayWeaponManifest(
+            string family, int variants, AudioBusId bus, AudioSoundProfile profile,
+            float maxDistance, Vector3 position)
+        {
+            if (!weapon) return false;
+            DeadEarthAudioDirector director = DeadEarthAudioDirector.Instance ??
+                DeadEarthAudioDirector.EnsureInstance();
+            if (!director) return false;
+
+            int variant = UnityEngine.Random.Range(1, Mathf.Max(1, variants) + 1);
+            string id = "wep_" + weapon.Id.ToLowerInvariant() + "_" + family + "_" +
+                        variant.ToString("00");
+            return director.PlayManifest3D(
+                id, position, bus, 1f, .8f, maxDistance, transform, profile);
+        }
+
+        private void PlayEmptyWeaponClick()
+        {
+            DeadEarthAudioDirector director = DeadEarthAudioDirector.Instance ??
+                DeadEarthAudioDirector.EnsureInstance();
+            if (!director) return;
+            int variant = UnityEngine.Random.Range(1, 4);
+            director.PlayManifest3D(
+                "wep_empty_click_" + variant.ToString("00"),
+                AudioOriginPosition, AudioBusId.WEAPONS, .65f, .8f, 9f,
+                transform, AudioSoundProfile.Weapon);
         }
 
         private bool RouteAudioSource(
