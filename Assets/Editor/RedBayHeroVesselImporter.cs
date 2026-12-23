@@ -76,8 +76,8 @@ namespace DeadEarth.EditorTools
 
                 RedBayHeroVesselMetadata metadata =
                     wrapper.AddComponent<RedBayHeroVesselMetadata>();
-                metadata.assetId = "RED_BAY_CASPIAN_FISHING_VESSEL_R06";
-                metadata.artRevision = "R06";
+                metadata.assetId = "RED_BAY_CASPIAN_FISHING_VESSEL_R08";
+                metadata.artRevision = "R08";
                 metadata.lengthMeters = 7.47f;
                 metadata.beamMeters = 2.38f;
                 metadata.maxHeightMeters = 4.9f;
