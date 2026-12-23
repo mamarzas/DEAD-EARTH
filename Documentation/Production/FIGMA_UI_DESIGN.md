@@ -15,7 +15,7 @@ This file is the editable design source for the Chapter 01 Android title/menu, g
 ## Editable assets and components
 
 - Node 1:3 — DEAD-EARTH broken-wave / beacon insignia.
-- Node 1:8 — vector icon family: aim reticle, magazine, interaction hand, field compass, medical shield and radio waveform.
+- Node 1:8 — vector icon family: aim reticle, magazine, interaction hand, field compass, medical shield and radio waveform. The Unity `MenuGlyph` family extends this outline language with semantic navigation, evidence and system-state symbols; it remains vector-drawn in uGUI rather than a raster icon sheet.
 - Button / Primary
 - Button / Secondary
 - HUD / Action Button
@@ -51,6 +51,8 @@ Typography:
 - The title background is an original generated environment image; it is a visual direction asset, not the finished Unity scene.
 - The icon sheet is a source board. Individual icon crops/components and final export naming must be completed before Unity import.
 
-## Review status
+## Runtime implementation status
 
-The Figma file was populated with editable frames, text, shapes, components and variables. A Figma Starter plan MCP tool-call limit prevented screenshot capture in this session, so final visual QA is pending. Do not mark the UI as visually approved until the file is opened and reviewed at presentation scale and at phone safe-area sizes.
+The Unity runtime keeps the Figma file as the editable design reference and implements its existing title/menu, HUD and settings architecture in place. The latest field-console pass centralizes the nine approved palette tokens, extends the custom vector icon family and improves compact settings-tab behavior without changing save/settings ownership or combat input.
+
+The Figma file was populated with editable frames, text, shapes, components and variables. A Figma Starter plan MCP tool-call limit prevented screenshot/context capture in this session, so pixel-level comparison against the live Figma frames is still pending. Do not mark the UI as visually approved until the file is opened and reviewed at presentation scale and at phone safe-area sizes.
