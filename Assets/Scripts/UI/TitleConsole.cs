@@ -23,6 +23,7 @@ namespace DeadEarth.UI
         int person;
         bool openingSequenceActive;
         bool openingSkipRequested;
+        bool briefingReplaceSave;
 
         void Awake()
         {
@@ -30,6 +31,7 @@ namespace DeadEarth.UI
             var cameraObject=new GameObject("Menu camera",typeof(Camera),typeof(AudioListener));
             cameraObject.GetComponent<Camera>().clearFlags=CameraClearFlags.SolidColor;
             cameraObject.GetComponent<Camera>().backgroundColor=Color.black;
+            cameraObject.AddComponent<CommandCenterEnvironment>();
             ui=new FieldUI(transform);
             audioBus=new FieldAudio(gameObject,communications);
         }
@@ -55,17 +57,17 @@ namespace DeadEarth.UI
             string[] headings =
             {
                 L("RED BAY  /  SOUTH SHORE", "خلیج سرخ  /  ساحل جنوبی"),
-                L("COASTAL RELAY  /  RAW RECORD", "رله ساحلی  /  ثبت خام"),
-                L("THREE KNOCKS  /  SOURCE UNKNOWN", "سه ضربه  /  منبع نامشخص")
+                L("THE EMPTY REGISTER", "دفتر خالی"),
+                L("THREE KNOCKS  /  COASTAL SHELTER", "سه ضربه  /  پناهگاه ساحلی")
             };
             string[] reports =
             {
-                L("OFFICIAL EVACUATION RECORD  /  STATUS: INCOMPLETE",
-                    "گزارش رسمی تخلیه  /  وضعیت: ناقص"),
-                L("A recovered field record contradicts the evacuation register.",
-                    "یک ثبت میدانی بازیابی‌شده با دفتر رسمی تخلیه تناقض دارد."),
-                L("An emergency pattern persists beyond the known relay. Ajax is being deployed to recover the original evidence.",
-                    "الگوی اضطراری فراتر از رله شناخته‌شده ادامه دارد. آژاکس برای بازیابی مدرک اصلی اعزام می‌شود.")
+                L("A HELICOPTER CRASH  /  THE EVACUATION RECORD IS IN QUESTION", 
+                    "سقوط بالگرد  /  گزارش تخلیه زیر سؤال می‌رود"),
+                L("Each recovered page turns erased names from a statistic into people.",
+                    "هر صفحه بازیابی‌شده، نام‌های حذف‌شده را از یک آمار به انسان‌هایی واقعی تبدیل می‌کند."),
+                L("Three knocks began as a human emergency pattern from a coastal shelter. The network repeats it through audio reconstructions, stripping away its meaning.",
+                    "سه ضربه، الگوی اضطراری انسان‌ها در یک پناهگاه ساحلی بود. شبکه آن را در بازسازی‌های صوتی تکرار می‌کند و معنای انسانی‌اش را می‌رباید.")
             };
 
             bool skipped = false;
@@ -124,7 +126,7 @@ namespace DeadEarth.UI
             audioBus.UpdateVolume();
             audioBus.Score("Three_Impulses","Coast");
             Flow.GoTo(page=="settings"?GameFlowState.Settings:GameFlowState.MainMenu);
-            ui.Cover(keyArt);
+            if (page!="home" && page!="briefing") ui.Cover(keyArt);
 
             if (page=="settings")
             {
@@ -140,12 +142,25 @@ namespace DeadEarth.UI
                 return;
             }
 
+            if (page=="briefing")
+            {
+                DrawOperationBriefing();
+                MenuAtmosphere.Draw(ui,page);
+                return;
+            }
+
             ui.Fill(0,0,ui.Width,ui.Height,Night);
             MenuAtmosphere.Draw(ui,page);
             float x=ui.Width*.073f;
             void Entry(string title,float y,System.Action action,bool hot=false) =>
                 ui.Action(title,x,y,337,52,()=>{audioBus.Fx("Confirm");action();},hot);
-            void StartRun(){if (Save.CanContinue) Draw("new"); else Flow.StartNewGame();}
+            void StartRun(){StartRunFromMenu();}
+
+            if (page=="briefing")
+            {
+                DrawOperationBriefing();
+                return;
+            }
 
             if (page=="armory")
             {
@@ -201,7 +216,8 @@ namespace DeadEarth.UI
             if (page=="new")
             {
                 ui.Label(L("Replace this campaign and its checkpoints?","ذخیره بازی قبلی پاک شود؟"),x,233,872,103,36);
-                Entry(L("REPLACE SAVE","شروع دوباره"),370,Flow.StartNewGame,true);
+                Entry(L("REVIEW NEW OPERATION","بررسی عملیات جدید"),370,
+                    ()=>{briefingReplaceSave=true;Draw("briefing");},true);
             }
 
             if (page=="exit")
@@ -396,8 +412,45 @@ namespace DeadEarth.UI
 
         void StartRunFromMenu()
         {
-            if(Save.CanContinue) Draw("new");
-            else Flow.StartNewGame();
+            briefingReplaceSave = Save.CanContinue;
+            if (briefingReplaceSave) Draw("new");
+            else Draw("briefing");
+        }
+
+        void DrawOperationBriefing()
+        {
+            CampaignMission mission = CampaignContent.Missions.Length > 0
+                ? CampaignContent.Missions[0] : null;
+            float width = ui.Width;
+            ui.Fill(0, 0, width, ui.Height, new Color(.006f, .018f, .027f, .72f));
+            ui.Fill(54, 44, width - 108, 3, Ember);
+            ui.Label(L("MISSION BRIEFING  /  RESTRICTED",
+                "توجیه مأموریت  /  محرمانه"), 66, 68, width - 132, 34, 19);
+            ui.Label(mission != null ? mission.id + "  /  " + L("CHAPTER ONE", "فصل اول") : "01-01",
+                66, 128, width - 132, 34, 18);
+            ui.Label(mission != null ? L("THE QUIET LANDING", mission.title) : "THE QUIET LANDING",
+                66, 174, width - 132, 64, 42);
+            ui.Label(mission != null ? L(mission.location, mission.location) : L("RED BAY / SOUTH SHORE", "خلیج سرخ / ساحل جنوبی"),
+                66, 243, width - 132, 34, 21);
+            ui.Fill(66, 294, width - 132, 1, new Color(1f, 1f, 1f, .2f));
+            ui.Label(L("SITUATION", "وضعیت"), 66, 318, 250, 28, 17);
+            ui.Label(mission != null ? L(mission.premise, mission.premise) :
+                L("Ajax has crashed on the southern shore. Survive, recover equipment and find a safe route.",
+                    "آژاکس در ساحل جنوبی سقوط کرده است. زنده بمانید، تجهیزات را بازیابی کنید و مسیر امن را بیابید."),
+                66, 354, width - 132, 90, 23);
+            ui.Label(L("PRIMARY TASKS", "وظایف اصلی"), 66, 466, 300, 28, 17);
+            string objectives = mission != null && mission.objectiveIds != null
+                ? string.Join("   /   ", mission.objectiveIds) : "shore.radio / shore.medkit / shore.cache / shore.reach_relay";
+            ui.Label(objectives, 66, 501, width - 132, 50, 17);
+            if (briefingReplaceSave)
+                ui.Label(L("DEPLOYING WILL REPLACE THE CURRENT CAMPAIGN SAVE.",
+                    "با اعزام، ذخیره کمپین فعلی جایگزین خواهد شد."),
+                    66, 558, width - 132, 28, 16);
+            ui.Action(L("BACK TO COMMAND", "بازگشت به فرماندهی"),
+                66, ui.Height - 88, 250, 58, () => Draw("home"));
+            ui.Action(L("DEPLOY AJAX", "اعزام آژاکس"),
+                width - 316, ui.Height - 88, 250, 58,
+                () => { audioBus.Fx("Confirm"); Flow.StartNewGame(); }, true);
         }
 
         void DrawArmory()
