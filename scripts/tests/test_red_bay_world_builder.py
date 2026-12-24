@@ -45,7 +45,9 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("AddPropPackDressing(root.transform, data)", self.builder)
         self.assertIn("BuildOutpostLOD1(outpost)", self.builder)
         self.assertIn("new LOD(.38f,lod0)", self.builder)
-        self.assertIn("new LOD(.08f,lod1Renderers.ToArray())", self.builder)
+        self.assertIn("new LOD(.08f,new Renderer[] { lodRenderer })", self.builder)
+        self.assertIn("silhouette.triangles.Length / 3", self.builder)
+        self.assertIn("boxes.Count", self.builder)
         self.assertIn("ArchitecturePlacements", self.builder)
         self.assertIn("PropPlacements", self.builder)
 
