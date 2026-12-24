@@ -572,9 +572,9 @@ namespace DeadEarth.World
                     sampled = hit.position;
                 }
 
-                Vector3 bottom = sampled + Vector3.up * 0.42f;
-                Vector3 top = sampled + Vector3.up * 1.42f;
-                return !Physics.CheckCapsule(bottom, top, 0.34f,
+                Vector3 bottom = sampled + Vector3.up * 0.32f;
+                Vector3 top = sampled + Vector3.up * 1.56f;
+                return !Physics.CheckCapsule(bottom, top, 0.32f,
                     Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             }
 
