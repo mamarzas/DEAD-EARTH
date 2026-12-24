@@ -154,6 +154,7 @@ namespace DeadEarth.EditorTools
 
             BuildSurfaceLibrary();
             BuildArchitectureKit();
+            BuildArchitectureLODPass();
             BuildVfxLibrary();
 
             Terrain terrain = terrainOverride ? terrainOverride : Terrain.activeTerrain;
@@ -653,6 +654,80 @@ namespace DeadEarth.EditorTools
                 AddBox(root,"Ranger | wall shelf",new Vector3(s.Width*0.30f,1.55f,innerZ),
                     new Vector3(0.82f,0.14f,1.2f),timber);
             }
+        }
+
+        private static void BuildArchitectureLODPass()
+        {
+            Material bodyMaterial = Materials.ContainsKey("SaltConcrete") ? Materials["SaltConcrete"] : null;
+            Material roofMaterial = Materials.ContainsKey("OxideSteel") ? Materials["OxideSteel"] : bodyMaterial;
+            int upgraded = 0;
+
+            foreach (BuildingSpec spec in Buildings)
+            {
+                string path = ArchitectureRoot + "/DE_RB_" + spec.Id + ".prefab";
+                if (!AssetDatabase.LoadAssetAtPath<GameObject>(path)) continue;
+
+                GameObject root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    if (root.GetComponent<LODGroup>()) continue;
+                    Renderer[] lod0 = root.GetComponentsInChildren<Renderer>(true);
+                    if (lod0.Length == 0) continue;
+
+                    var proxy = new GameObject("LOD1 | silhouette proxy");
+                    proxy.transform.SetParent(root.transform, false);
+                    Material proxyBody = spec.TimberCladding && Materials.ContainsKey("WeatheredTimber")
+                        ? Materials["WeatheredTimber"] : bodyMaterial;
+                    Material proxyRoof = spec.TimberCladding && Materials.ContainsKey("TerracottaTile")
+                        ? Materials["TerracottaTile"] : roofMaterial;
+
+                    AddArchitectureProxyBox(proxy.transform,"LOD1 | body",
+                        new Vector3(0f,spec.Height*.31f,0f),
+                        new Vector3(spec.Width*.88f,spec.Height*.62f,spec.Depth*.88f),proxyBody);
+                    AddArchitectureProxyBox(proxy.transform,"LOD1 | roof",
+                        new Vector3(0f,spec.Height*.72f,0f),
+                        new Vector3(spec.Width*1.02f,spec.Height*.16f,spec.Depth*1.02f),proxyRoof);
+
+                    Renderer[] lod1 = proxy.GetComponentsInChildren<Renderer>(true);
+                    if (lod1.Length == 0) continue;
+
+                    LODGroup group = root.AddComponent<LODGroup>();
+                    group.fadeMode = LODFadeMode.CrossFade;
+                    group.animateCrossFading = true;
+                    group.fadeTransitionWidth = .15f;
+                    group.SetLODs(new[]
+                    {
+                        new LOD(.42f,lod0),
+                        new LOD(.08f,lod1)
+                    });
+                    group.RecalculateBounds();
+                    PrefabUtility.SaveAsPrefabAsset(root,path);
+                    upgraded++;
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
+            }
+            Debug.Log("Red Bay architecture LOD pass: " + upgraded +
+                      " prefabs received an authored two-level LODGroup. LOD1 is a distant silhouette proxy; LOD0 remains the detailed source geometry.");
+        }
+
+        private static void AddArchitectureProxyBox(
+            Transform parent, string name, Vector3 position, Vector3 scale, Material material)
+        {
+            GameObject proxy = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            proxy.name = name;
+            proxy.transform.SetParent(parent,false);
+            proxy.transform.localPosition = position;
+            proxy.transform.localRotation = Quaternion.identity;
+            proxy.transform.localScale = scale;
+            Collider collider = proxy.GetComponent<Collider>();
+            if (collider) UnityEngine.Object.DestroyImmediate(collider);
+            MeshRenderer renderer = proxy.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            GameObjectUtility.SetStaticEditorFlags(proxy,
+                StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
         }
 
         private static void BuildVfxLibrary()
