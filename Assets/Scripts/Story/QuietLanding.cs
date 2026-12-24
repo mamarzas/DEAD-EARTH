@@ -810,14 +810,13 @@ namespace DeadEarth.Story
             if(Target.id=="shore.reach_relay" && pos.z>39 &&
                 !Save.HasCompletedWorldAction("mission.0101.relay_approach"))
             {
-                // Persist before requesting the beats: reloads and repeated frame
-                // evaluation cannot replay this environmental story moment.
+                // CampaignDirector persists each dialogue beat idempotently. Request
+                // both before sealing the enclosing milestone, so interruption
+                // between the two calls cannot permanently discard the second beat.
+                Director.RequestDialogueBeat("dlg.contact.02");
+                Director.RequestDialogueBeat("dlg.ajax.memory.01");
                 if(Save.TryCompleteWorldAction("mission.0101.relay_approach"))
-                {
                     Save.Save();
-                    Director.RequestDialogueBeat("dlg.contact.02");
-                    Director.RequestDialogueBeat("dlg.ajax.memory.01");
-                }
             }
         }
 
