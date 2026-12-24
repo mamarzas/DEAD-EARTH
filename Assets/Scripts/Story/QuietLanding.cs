@@ -72,10 +72,12 @@ namespace DeadEarth.Story
         {
             public readonly string Text;
             public readonly string ActionId;
-            public PendingRadioCaption(string text, string actionId)
+            public readonly string Speaker;
+            public PendingRadioCaption(string text, string actionId, string speaker = "RADIO")
             {
                 Text = text ?? string.Empty;
                 ActionId = actionId ?? string.Empty;
+                Speaker = string.IsNullOrWhiteSpace(speaker) ? "RADIO" : speaker;
             }
         }
         EnemySquadCoordinator enemySquad;
@@ -419,10 +421,9 @@ namespace DeadEarth.Story
             if (definition == null || audioBus == null) return;
             string title = L(definition.TitleEn, definition.TitleFa);
             audioBus.Fx("EvidenceSeal");
-            // Keep the spoken-equivalent caption short enough to read at gameplay
-            // subtitle size. The full forensic observation lives in the journal.
-            audioBus.SayCaption(title,
-                Mathf.Clamp(title.Length / 14f + 1.8f, 2.8f, 4.6f), "Ajax");
+            // Queue behind current dialogue so an evidence response never overlaps
+            // an active recorded line. The full forensic observation lives in Journal.
+            radioCaptions.Enqueue(new PendingRadioCaption(title, string.Empty, "Ajax"));
         }
 
         void SpawnFieldMedkitPickup()
@@ -505,7 +506,7 @@ namespace DeadEarth.Story
         {
             if (string.IsNullOrWhiteSpace(localizedRadioText)) return;
             radioCaptions.Enqueue(new PendingRadioCaption(
-                localizedRadioText, pendingRadioActionId));
+                localizedRadioText, pendingRadioActionId, "RADIO"));
             if (!string.IsNullOrWhiteSpace(pendingRadioActionId))
                 queuedRadioActionIds.Add(pendingRadioActionId);
         }
@@ -942,7 +943,8 @@ namespace DeadEarth.Story
                 PendingRadioCaption announcement=radioCaptions.Dequeue();
                 audioBus.Fx("Radio");
                 audioBus.SayCaption(announcement.Text,
-                    Mathf.Clamp(announcement.Text.Length/15f,2.6f,7f));
+                    Mathf.Clamp(announcement.Text.Length/15f,2.6f,7f),
+                    announcement.Speaker);
                 if(!string.IsNullOrWhiteSpace(announcement.ActionId))
                 {
                     Save.TryCompleteWorldAction(announcement.ActionId + ".played");
