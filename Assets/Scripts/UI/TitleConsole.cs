@@ -374,7 +374,7 @@ namespace DeadEarth.UI
             ui.Fill(rx,108,rw,4,Ember);
             ui.Label(L("ACTIVE OPERATION","عملیات فعال"),rx+25,130,rw-50,29,18);
             ui.Label(mission!=null?mission.id+"  /  "+L("CHAPTER "+mission.chapter,"فصل "+mission.chapter):"01-01",rx+25,170,rw-50,36,22);
-            ui.Label(mission!=null?L("THE QUIET LANDING",mission.title):L("THE QUIET LANDING","فرود خاموش"),
+            ui.Label(mission!=null?(Fa?mission.title:MissionTitleEn(mission.id)):L("THE QUIET LANDING","فرود خاموش"),
                 rx+25,211,rw-50,56,31);
             ui.Label(mission!=null?L("ISLAND OPERATIONS AREA",mission.location):L("RED BAY / SOUTH SHORE","خلیج سرخ / ساحل جنوبی"),
                 rx+25,267,rw-50,31,18);
@@ -667,6 +667,29 @@ namespace DeadEarth.UI
         CampaignMission CurrentMission()
         {
             return FindMission(Save.Current.campaignMissionId);
+        }
+
+        static string MissionTitleEn(string id)
+        {
+            switch (id)
+            {
+                case "01-01": return "THE QUIET LANDING";
+                case "01-02": return "FOG FOREST";
+                case "01-03": return "FOREST ESCAPE";
+                case "02-01": return "FOGLINE";
+                case "02-02": return "SILENT CONVOY";
+                case "02-03": return "RELAY STATION";
+                case "03-01": return "BLACK PERIMETER";
+                case "03-02": return "ASH ARCHIVE";
+                case "03-03": return "THE WITNESS";
+                case "04-01": return "BROKEN COMMAND";
+                case "04-02": return "SHADOW SIGNAL";
+                case "04-03": return "CROW'S TRIBUNAL";
+                case "05-01": return "CORE DESCENT";
+                case "05-02": return "LAST TRANSMISSION";
+                case "05-03": return "LAST SIGNAL";
+                default: return id;
+            }
         }
 
         CampaignMission FindMission(string id)
