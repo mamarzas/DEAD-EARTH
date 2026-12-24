@@ -1,0 +1,104 @@
+{
+  "generated_on": "2026-12-23",
+  "project": "DEAD-EARTH",
+  "pack_id": "DE-RB-VESSEL-001",
+  "source_project_url": "https://higgsfield.ai/3d-jutsu/e669b39b-83cb-4b7b-bca3-6ab0bcd53166",
+  "source_revision": 2,
+  "authoring_application": "Blender 5.2.5 LTS via 3D Jutsu",
+  "target_engine": "Unity 6000.7.1f1",
+  "render_pipeline": "URP 17.7.0",
+  "source_glb": {
+    "path": "external_3d_jutsu_project",
+    "size_bytes": 2586084,
+    "git_committed": false
+  },
+  "source_blend": {
+    "path": "external_3d_jutsu_project",
+    "size_bytes": 4756636,
+    "git_committed": false
+  },
+  "scene_visual_qa": {
+    "preview": "DEAD_EARTH_RedBay_Caspian_Vessel_Beauty_R04.png",
+    "resolution": [
+      1500,
+      1000
+    ],
+    "reviewed": true
+  },
+  "reported_counts": {
+    "mesh_objects": 317,
+    "modular_roots": 13
+  },
+  "modular_roots": [
+    {
+      "name": "MODULE_RB_Hull_Repair_Plates_And_Scupper_Details",
+      "type": "vessel_module"
+    },
+    {
+      "name": "MODULE_RB_Marine_Diesel_Detailed_Inline4",
+      "type": "vessel_module"
+    },
+    {
+      "name": "MODULE_RB_Wheelhouse_Helm_Station",
+      "type": "vessel_module"
+    },
+    {
+      "name": "PROP_RB_Admiralty_Anchor_Heavy",
+      "type": "standalone_prop"
+    },
+    {
+      "name": "PROP_RB_FishCrate_Stackable_A",
+      "type": "standalone_prop"
+    },
+    {
+      "name": "PROP_RB_FishCrate_Stackable_B",
+      "type": "standalone_prop"
+    },
+    {
+      "name": "PROP_RB_Hemp_Rope_Coil_Heavy",
+      "type": "standalone_prop"
+    },
+    {
+      "name": "PROP_RB_Lifebuoy_Safety_Ring",
+      "type": "standalone_prop"
+    },
+    {
+      "name": "PROP_RB_Marine_Searchlight_Deck",
+      "type": "standalone_prop"
+    },
+    {
+      "name": "PROP_RB_Oxide_FuelDrum_200L",
+      "type": "standalone_prop"
+    },
+    {
+      "name": "PROP_RB_Transom_Boarding_Ladder",
+      "type": "standalone_prop"
+    },
+    {
+      "name": "PROP_RB_Trawl_Net_Panel_Modular",
+      "type": "standalone_prop"
+    },
+    {
+      "name": "PROP_RB_Weathered_Mooring_Buoy",
+      "type": "standalone_prop"
+    }
+  ],
+  "unity_integration": {
+    "installer": "Assets/Editor/RedBayCaspianVesselPackInstaller.cs",
+    "source_target": "Assets/ArtSource/RedBay/CaspianVessel/Source/DE_RB_Caspian_Fishing_Vessel_Asset_Family.glb",
+    "generated_root": "Assets/Generated/RedBayCaspianVessel",
+    "unity_editor_bake_completed": false,
+    "prefab_count": 0,
+    "collision_status": "standalone prop envelope colliders are generated at editor bake; hero hull and structural modules intentionally receive no automatic colliders",
+    "lod_generated": false,
+    "runtime_ready": false
+  },
+  "gameplay_changes": false,
+  "limitations": [
+    "GLB binary is not committed to this pull request; download from the source project and import with the editor menu.",
+    "No authored LOD geometry yet.",
+    "No UV or texel-density audit and no baked PBR texture QA yet.",
+    "No Unity Editor compilation or prefab bake yet.",
+    "No Android GPU/CPU or draw-call profiling yet."
+  ]
+}

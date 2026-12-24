@@ -1,0 +1,155 @@
+name: Vendor Red Bay generated hero GLB
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - production/red-bay-prop-pack-2026-12-23
+    paths:
+      - .github/workflows/vendor-redbay-hero-asset.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: red-bay-hero-asset-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  vendor-hero-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout the reviewed Red Bay production branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Download the completed Tripo GLB
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p Assets/ArtSource/RedBay/Generated
+          curl --fail --location --retry 3 --retry-all-errors \
+            --connect-timeout 20 --max-time 240 \
+            "https://media.makemancer.com/makemancer/assets/29a46d10-fd62-4e7d-9b8d-c7f1c5c3d101-0.glb" \
+            --output Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_Tripo.glb
+
+      - name: Validate GLB v2 structure and record provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json, struct, sys
+
+          path = Path("Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_Tripo.glb")
+          data = path.read_bytes()
+          if len(data) < 20:
+              raise SystemExit("GLB is truncated (under 20 bytes).")
+          magic, version, declared_length = struct.unpack_from("<4sII", data, 0)
+          if magic != b"glTF" or version != 2 or declared_length != len(data):
+              raise SystemExit(f"Invalid GLB header: magic={magic!r}, version={version}, declared={declared_length}, actual={len(data)}")
+
+          offset = 12
+          chunks = []
+          while offset < len(data):
+              if offset + 8 > len(data):
+                  raise SystemExit("Truncated GLB chunk header.")
+              length, kind = struct.unpack_from("<II", data, offset)
+              offset += 8
+              if length <= 0 or offset + length > len(data):
+                  raise SystemExit("Invalid GLB chunk length.")
+              chunks.append((kind, data[offset:offset + length]))
+              offset += length
+          if not chunks or chunks[0][0] != 0x4E4F534A:
+              raise SystemExit("GLB must start with a JSON chunk.")
+          try:
+              document = json.loads(chunks[0][1].rstrip(b" \\t\\r\n\\0").decode("utf-8"))
+          except Exception as exc:
+              raise SystemExit(f"GLB JSON chunk is invalid: {exc}")
+          if document.get("asset", {}).get("version") != "2.0":
+              raise SystemExit("glTF asset.version must be 2.0.")
+          meshes = document.get("meshes", [])
+          nodes = document.get("nodes", [])
+          materials = document.get("materials", [])
+          scenes = document.get("scenes", [])
+          if not meshes or not nodes or not scenes:
+              raise SystemExit("GLB contains no usable mesh/node/scene hierarchy.")
+          if len(data) > 200 * 1024 * 1024:
+              raise SystemExit("GLB exceeds the 200 MiB repository asset policy.")
+
+          triangle_count = 0
+          for mesh in meshes:
+              for primitive in mesh.get("primitives", []):
+                  accessors = document.get("accessors", [])
+                  if "indices" in primitive:
+                      count = accessors[primitive["indices"]].get("count", 0)
+                      triangle_count += count // 3
+                  else:
+                      attributes = primitive.get("attributes", {})
+                      position_index = attributes.get("POSITION")
+                      if position_index is not None:
+                          triangle_count += accessors[position_index].get("count", 0) // 3
+          if triangle_count <= 0:
+              raise SystemExit("GLB has no triangle primitives.")
+
+          sha = hashlib.sha256(data).hexdigest()
+          report = {
+              "schema": "dead-earth.red-bay-glb-delivery.v1",
+              "asset_id": "DE-RB-CASPIAN-SKIFF-HERO-TRIPO-01",
+              "source": {
+                  "provider": "Makemancer",
+                  "model": "3d/tripo-h3.1",
+                  "generation_job_id": "29a46d10-fd62-4e7d-9b8d-c7f1c5c3d101",
+                  "created_on": "2026-12-23",
+                  "source_glb_url": "https://media.makemancer.com/makemancer/assets/29a46d10-fd62-4e7d-9b8d-c7f1c5c3d101-0.glb"
+              },
+              "file": {
+                  "path": str(path),
+                  "bytes": len(data),
+                  "sha256": sha,
+                  "glb_version": version
+              },
+              "structure": {
+                  "scenes": len(scenes),
+                  "nodes": len(nodes),
+                  "meshes": len(meshes),
+                  "materials": len(materials),
+                  "images": len(document.get("images", [])),
+                  "textures": len(document.get("textures", [])),
+                  "estimated_triangles": triangle_count
+              },
+              "unity": {
+                  "editor_target": "6000.7.1f1",
+                  "importer": "com.unity.cloud.gltfast 6.21.0",
+                  "lods_baked": False,
+                  "collision_baked": False,
+                  "unity_import_verified": False
+              },
+              "status": "source_glb_downloaded_and_binary_validated"
+          }
+          report_path = Path("Documentation/Production/RED_BAY_CASPIAN_HERO_GLTF_IMPORT_2026-12-23.json")
+          report_path.parent.mkdir(parents=True, exist_ok=True)
+          report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          Path(str(path) + ".sha256").write_text(f"{sha}  {path.name}\n", encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Commit only the generated hero source asset and its audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_Tripo.glb \
+                  Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_Tripo.glb.sha256 \
+                  Documentation/Production/RED_BAY_CASPIAN_HERO_GLTF_IMPORT_2026-12-23.json
+          if git diff --cached --quiet; then
+            echo "Hero GLB and audit are already up to date."
+            exit 0
+          fi
+          git commit -m "assets: vendor generated Caspian fishing skiff hero GLB"
+          git push origin "${GITHUB_REF_NAME}"
