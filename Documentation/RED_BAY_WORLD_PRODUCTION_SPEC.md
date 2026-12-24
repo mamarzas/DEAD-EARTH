@@ -72,7 +72,7 @@ The opening route starts near (0, -15) and continues north through the forest tr
 |---|---|---|
 | Hero | Helicopter wreck, fishing vessel, radar dish, relay compound, bridge, cave entrance | Unique silhouette, authored UVs, 2K PBR set, collision proxy, LOD0–2 |
 | Mid | Huts, sheds, generators, containers, watchtower modules, boats, barricades | Modular kit, 1K PBR, shared trim sheets, LOD0–1 |
-| World architecture | Eight named story buildings authored as reusable prefabs | 1K PBR surfaces, interior floor slab, authored openings, collision and NavMesh classification |
+| World architecture | Eight named story buildings authored as reusable prefabs | 1K PBR surfaces, LOD0 detailed geometry, LOD1 silhouette proxy, interior floor slab, authored openings, collision and NavMesh classification |
 | Environmental dressing | 500 sector-combined detail placements | Static combined meshes, 24 m sectors, no per-detail collider |
 | LOD prop pack | 12 reusable prop families; 28 world placements | LOD0/LOD1, root BoxCollider, obstacle contribution to NavMesh where required |
 | Small props | Nets, rope coils, crates, barrels, tools, signs, personal evidence | 512–1K texture, GPU-instancing where possible |
