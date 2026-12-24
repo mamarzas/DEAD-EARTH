@@ -35,7 +35,7 @@
         "depth": 10,
         "height": 4.65
       },
-      "geometry": "custom mesh wall panels with real openings, steel door, barred observation windows, flat roof and parapet, attached detention cage with modeled bars and gate",
+      "geometry": "custom mesh wall panels with real openings, steel door, barred observation windows, flat roof and parapet, attached detention cage with modeled bars and gate; front cage wall has spaced bars and a separately framed barred gate",
       "materials": [
         "salt concrete",
         "damp plaster",
@@ -66,7 +66,7 @@
         "depth": 12,
         "height": 8
       },
-      "geometry": "parametric arch-ring mesh with an open 6.4m x 4.1m walk-through aperture, front/back rock ring surfaces, outer rock depth and inner tunnel surfaces; 40-segment LOD0 and 14-segment LOD1",
+      "geometry": "parametric arch-ring mesh with an open 6.4m x 4.1m walk-through aperture, front/back rock ring surfaces, outer rock depth and inner tunnel surfaces; 96-segment LOD0 and 24-segment LOD1",
       "materials": [
         "Hyrcanian limestone",
         "wet limestone",
