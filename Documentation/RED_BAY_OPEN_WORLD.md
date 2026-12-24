@@ -22,10 +22,10 @@ The Chapter 01 builder creates:
 - Continuous 1,024 × 1,024 m Unity Terrain, 1,025 × 1,025 heightmap and 1,024 alphamap.
 - Five biome TerrainLayers: Caspian pebble, wet sand, forest soil, Hyrcanian grass and exposed limestone.
 - 512 px diffuse, normal and linear mask maps per TerrainLayer, imported with mipmaps and compression.
-- Three Hyrcanian broadleaf tree silhouettes (ironwood, hornbeam and alder) with a deterministic target of 1,450 terrain tree instances.
+- Three mesh-built Hyrcanian broadleaf tree silhouettes (ironwood, hornbeam and alder) with tapered trunk/branch structures, clustered low-poly canopies and a deterministic target of 1,450 terrain tree instances.
 - Two sparse, mask-driven understory detail prototypes (grass and fern), excluded from the main route, steep slopes and river channel.
-- A deterministic 500-placement environmental detail pass, combined into 24 m sector meshes and kept visual-only (no extra colliders).
-- Eight story architecture prefabs (fisher house, net shed, checkpoint office, relay hut, clinic, ranger shelter, warehouse and pump house), grounded against Terrain height.
+- A deterministic 500-placement environmental detail pass, combined into 24 m sector meshes and kept visual-only (no extra colliders). Placement reads `Landing.json` and clears mission targets, existing prop footprints and patrol endpoints before sampling.
+- Eight story architecture prefabs (fisher house, net shed, checkpoint office, relay hut, clinic, ranger shelter, warehouse and pump house), grounded against flattened Terrain pads. Enterable buildings have collision-backed entry steps and walkable floor/step NavMesh sources.
 - Twenty-eight placed instances from the 12-family LOD prop pack; each placed prefab must carry LODGroup and a reviewed BoxCollider.
 - Caspian water shelf, curved river, packed-earth routes, five named landmarks and local storm weather.
 - The modular communications outpost authored into the world prefab, grounded against the Terrain height and included in the full-world NavMesh bake.
