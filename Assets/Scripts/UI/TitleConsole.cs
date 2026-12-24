@@ -485,13 +485,13 @@ namespace DeadEarth.UI
                 66, 243, width - 132, 34, 21);
             ui.Fill(66, 294, width - 132, 1, new Color(1f, 1f, 1f, .2f));
             ui.Label(L("SITUATION", "وضعیت"), 66, 318, 250, 28, 17);
-            ui.Label(L("Ajax wakes on the southern shore after a helicopter crash. Survive, recover your equipment and find a safe route before the next patrol arrives.",
-                "آژاکس پس از سقوط بالگرد در خلیج سرخ به هوش می‌آید؛ باید پیش از گشت بعدی تجهیزات و مسیر امن را پیدا کند."),
+            ui.Label(L("Ajax wakes on the southern shore after a helicopter crash. Recover the radio and field kit, secure the weapon cache and reach the injured airman at the relay.",
+                "آژاکس پس از سقوط بالگرد در ساحل جنوبی به هوش می‌آید. رادیو و کیت درمان را بازیابی کنید، صندوق سلاح را بردارید و به خلبان زخمی در رله برسید."),
                 66, 354, width - 132, 90, 23);
             ui.Label(L("PRIMARY TASKS", "وظایف اصلی"), 66, 466, 300, 28, 17);
             string objectives = L(
-                "Recover radio  /  Secure medkit  /  Search field cache  /  Reach the relay",
-                "بازیابی رادیو  /  تأمین کیت درمان  /  جست‌وجوی محموله  /  رسیدن به رله");
+                "Recover radio  /  Secure trauma kit  /  Collect weapon cache  /  Reach the injured airman",
+                "بازیابی رادیو  /  یافتن کیت درمان  /  جمع‌آوری صندوق سلاح  /  رسیدن به خلبان زخمی");
             ui.Label(objectives, 66, 501, width - 132, 50, 17);
             if (briefingReplaceSave)
                 ui.Label(L("DEPLOYING WILL REPLACE THE CURRENT CAMPAIGN SAVE.",
