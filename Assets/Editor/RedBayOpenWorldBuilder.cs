@@ -698,8 +698,8 @@ namespace DeadEarth.EditorTools
                 int b = a + row;
                 int c = b + 1;
                 int d = a + 1;
-                triangles.Add(a); triangles.Add(b); triangles.Add(c);
-                triangles.Add(a); triangles.Add(c); triangles.Add(d);
+                triangles.Add(a); triangles.Add(c); triangles.Add(b);
+                triangles.Add(a); triangles.Add(d); triangles.Add(c);
             }
         }
 
