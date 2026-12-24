@@ -1,0 +1,151 @@
+{
+  "pack_id": "DE_RED_BAY_CASPIAN_TRAWLER_MULTI_ASSET_PACK",
+  "project": "DEAD-EARTH",
+  "source_project_url": "https://higgsfield.ai/3d-jutsu/e7cda191-2a7e-4ee8-b806-d6f01577ff99",
+  "source_revision": 8,
+  "source_export": {
+    "glb": {
+      "filename": "RB_CaspianTrawler_MultiAssetPack.glb",
+      "size_bytes": 4312664,
+      "committed_to_repository": false
+    },
+    "blend": {
+      "filename": "RB_CaspianTrawler_MultiAssetPack.blend",
+      "size_bytes": 9045769,
+      "committed_to_repository": false
+    },
+    "scene_objects": 601,
+    "mesh_objects": 580,
+    "curve_objects": 0,
+    "pbr_role_materials": 13,
+    "asset_roots": 16,
+    "source_collision_proxies": 12,
+    "triangle_count": 78117,
+    "uv_missing_count": 0,
+    "pbr_texture_images": 21,
+    "texture_map_quality_status": "existing DCC revision has 256px maps; high-resolution PBR atlas pass remains pending"
+  },
+  "target_unity": {
+    "editor_version": "6000.7.1f1",
+    "render_pipeline": "URP 17.7.0",
+    "gltfast_version": "6.21.0",
+    "source_glb_path": "Assets/ArtSource/RedBay/CaspianTrawler/RB_CaspianTrawler_MultiAssetPack.glb",
+    "prefab_output": "Assets/Generated/RedBayCaspianTrawler/Prefabs",
+    "mesh_output": "Assets/Generated/RedBayCaspianTrawler/Meshes",
+    "report_output": "Assets/Generated/RedBayCaspianTrawler/Reports",
+    "unity_import_bake_completed": false,
+    "prefabs_generated": false,
+    "runtime_ready": false,
+    "visual_review_completed": false,
+    "android_profile_completed": false,
+    "authored_collision_proxies_imported": true,
+    "collision_proxy_mapping": {
+      "CaspianFishingTrawler": [
+        "RB_COL_Trawler_Deck",
+        "RB_COL_Trawler_Wheelhouse"
+      ],
+      "MarineDieselM650": [
+        "RB_COL_MarineDiesel_M650"
+      ],
+      "CaspianFishCrateA": [
+        "RB_COL_CaspianFishCrate_A"
+      ],
+      "CaspianFishCrateB": [
+        "RB_COL_CaspianFishCrate_B"
+      ],
+      "OxideFuelDrum": [
+        "RB_COL_OxideFuelDrum"
+      ],
+      "StocklessAnchor": [
+        "RB_COL_StocklessAnchor"
+      ],
+      "MarineSteeringConsole": [
+        "RB_COL_MarineSteeringConsole"
+      ],
+      "FishSortingTable": [
+        "RB_COL_FishSortingTable"
+      ],
+      "CaspianCrabPot": [
+        "RB_COL_CaspianCrabPot"
+      ],
+      "SalvageToolChest": [
+        "RB_COL_SalvageToolChest"
+      ],
+      "MarineWorkLamp": [
+        "RB_COL_MarineWorkLamp"
+      ]
+    },
+    "collision_policy": {
+      "hero_mesh_colliders": "non-convex; static environment asset only",
+      "standalone_prop_mesh_colliders": "convex when source proxy is at most 255 triangles",
+      "oversized_convex_proxy_fallback": "local BoxCollider from proxy mesh bounds",
+      "missing_proxy_fallback": "generated conservative bounds collider"
+    }
+  },
+  "asset_families": [
+    "CaspianFishingTrawler",
+    "MarineDieselM650",
+    "CaspianFishCrateA",
+    "CaspianFishCrateB",
+    "OxideFuelDrum",
+    "WeatheredMooringBuoy",
+    "MarineLifeRing",
+    "TireFenderSet",
+    "HempTrawlNet",
+    "HempRopeCoil",
+    "StocklessAnchor",
+    "MarineSteeringConsole",
+    "FishSortingTable",
+    "CaspianCrabPot",
+    "SalvageToolChest",
+    "MarineWorkLamp"
+  ],
+  "lod": {
+    "source_mesh_variants": 4,
+    "components": [
+      "Hull",
+      "Wheelhouse"
+    ],
+    "levels": [
+      "LOD0",
+      "LOD1",
+      "LOD2"
+    ],
+    "unity_lodgroup_created_by_importer": true,
+    "device_profile_completed": false
+  },
+  "optimization": {
+    "merge_static_meshes_by_single_material": true,
+    "max_vertices_per_merged_chunk": 40000,
+    "target_index_format": "UInt16",
+    "final_draw_calls_measured": false,
+    "bounds_pivot_calculation": "transforms all eight world-AABB corners into prefab-local space"
+  },
+  "pbr_materials": [
+    "RB_PBR_Active_Rust",
+    "RB_PBR_Deep_Caspian_Teal",
+    "RB_PBR_Faded_Oxide_Paint",
+    "RB_PBR_Faded_Safety_Orange",
+    "RB_PBR_Faded_Stencil",
+    "RB_PBR_Grease_Rubber",
+    "RB_PBR_Salt_Oxidised_Steel",
+    "RB_PBR_Salt_Worn_Timber",
+    "RB_PBR_Smoked_Marine_Glass",
+    "RB_PBR_Warm_Lantern_Glass",
+    "RB_PBR_Weathered_Hemp_Net",
+    "RB_PBR_Wet_Hemp_Canvas",
+    "RB_PBR_Wet_Timber"
+  ],
+  "exclusions": {
+    "photogrammetry_scan": false,
+    "baked_2k_4k_texture_atlases": false,
+    "gameplay_changes": false,
+    "mission_scene_changes": false,
+    "navigation_or_spawn_changes": false
+  },
+  "limitations": [
+    "Binary GLB and Blender source are in the hosted 3D Jutsu project but not yet committed to GitHub.",
+    "Unity Editor import and prefab bake have not been run.",
+    "Runtime, Android, device performance and visual checks are pending."
+  ]
+}
