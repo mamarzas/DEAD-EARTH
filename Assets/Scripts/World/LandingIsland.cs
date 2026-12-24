@@ -40,6 +40,8 @@ namespace DeadEarth.World
         AsyncOperation navigationBuild;
         NavMeshDataInstance active;
         int current=-100;
+        private GameObject approachRouteRoot;
+        private bool approachRouteBuilt;
         const int Span=24;
         public int TotalPropCount { get; private set; }
         public int ActivePropCount { get; private set; }
@@ -462,6 +464,65 @@ namespace DeadEarth.World
             var col=root.gameObject.AddComponent<BoxCollider>();col.size=size;col.center=center;
             sources.Add(new NavMeshBuildSource {shape=NavMeshBuildSourceShape.Box,size=size,area=area,
                 transform=Matrix4x4.TRS(center,Quaternion.identity,Vector3.one)});
+        }
+
+        /// <summary>
+        /// Builds the physical cover spine for the selected mission approach. The lane is
+        /// authored in legacy mission coordinates so scaled campaign layouts use the same
+        /// route contract through MapPosition().
+        /// </summary>
+        public bool BuildApproachRoute(int entryLane, string missionId)
+        {
+            if (approachRouteBuilt || string.IsNullOrWhiteSpace(missionId)) return false;
+            entryLane = Mathf.Clamp(entryLane, -1, 1);
+            approachRouteRoot = new GameObject("Campaign Approach Route | " + missionId + " | " +
+                (entryLane < 0 ? "LEFT" : entryLane > 0 ? "RIGHT" : "CENTRE"));
+            approachRouteRoot.transform.SetParent(root, false);
+
+            float laneX = entryLane * 10.5f;
+            int missionSeed = 0;
+            for (int i = 0; i < missionId.Length; i++) missionSeed += missionId[i];
+            float phase = (missionSeed % 7 - 3) * 1.15f;
+            float[] stations = { 38f, 82f, 132f, 184f, 236f };
+            for (int i = 0; i < stations.Length; i++)
+            {
+                float side;
+                if (entryLane == 0) side = i % 2 == 0 ? -1f : 1f;
+                else side = entryLane < 0 ? 1f : -1f;
+
+                float x = Mathf.Clamp(laneX + side * (entryLane == 0 ? 3.2f : 2.8f), -15.2f, 15.2f);
+                float z = Mathf.Clamp(stations[i] + phase + (i % 2 == 0 ? -2.5f : 2.5f), 12f, 270f);
+                Vector3 mapped = MapPosition(new Vector3(x, 0.02f, z));
+
+                GameObject cover = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                cover.name = "Route Cover " + (i + 1).ToString("00");
+                cover.transform.SetParent(approachRouteRoot.transform, true);
+                cover.transform.position = mapped + Vector3.up * 0.62f;
+                cover.transform.rotation = Quaternion.Euler(0f, (i % 2 == 0 ? 8f : -8f), 0f);
+                cover.transform.localScale = new Vector3(3.5f * scaleX, 1.24f, 0.82f * scaleZ);
+                MeshRenderer renderer = cover.GetComponent<MeshRenderer>();
+                if (renderer && Models.Surface) renderer.sharedMaterial = Models.Surface;
+
+                NavMeshObstacle obstacle = cover.AddComponent<NavMeshObstacle>();
+                obstacle.shape = NavMeshObstacleShape.Box;
+                obstacle.size = Vector3.one;
+                obstacle.carving = true;
+                obstacle.carveOnlyStationary = true;
+
+                Vector3 markerPosition = MapPosition(new Vector3(laneX, 0.04f, z + 5.5f));
+                GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                marker.name = "Route Marker " + (i + 1).ToString("00");
+                marker.transform.SetParent(approachRouteRoot.transform, true);
+                marker.transform.position = markerPosition + Vector3.up * 0.055f;
+                marker.transform.localScale = new Vector3(0.22f * scaleX, 0.055f, 0.22f * scaleZ);
+                Collider markerCollider = marker.GetComponent<Collider>();
+                if (markerCollider) Object.Destroy(markerCollider);
+                MeshRenderer markerRenderer = marker.GetComponent<MeshRenderer>();
+                if (markerRenderer && Models.Surface) markerRenderer.sharedMaterial = Models.Surface;
+            }
+
+            approachRouteBuilt = true;
+            return true;
         }
 
         public Vector3 MapPosition(Vector3 legacyPosition)
