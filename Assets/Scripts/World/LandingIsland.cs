@@ -135,8 +135,13 @@ namespace DeadEarth.World
                     if (industrialOutpost)
                     {
                         OutpostPlacementCount = industrialOutpost.transform.childCount;
-                        OutpostMeshCount = industrialOutpost.GetComponentsInChildren<MeshFilter>(true).Length;
-                        OutpostColliderCount = industrialOutpost.GetComponentsInChildren<MeshCollider>(true).Length;
+                        MeshFilter[] outpostFilters = industrialOutpost.GetComponentsInChildren<MeshFilter>(true);
+                        MeshCollider[] outpostMeshColliders = industrialOutpost.GetComponentsInChildren<MeshCollider>(true);
+                        OutpostMeshCount = 0;
+                        foreach (MeshFilter filter in outpostFilters)
+                            if (filter && !filter.gameObject.name.StartsWith("LOD1 |", StringComparison.Ordinal))
+                                OutpostMeshCount++;
+                        OutpostColliderCount = outpostMeshColliders.Length;
                         OutpostLoaded = OutpostMeshCount > 0 && OutpostColliderCount >= OutpostMeshCount;
                     }
                     else
