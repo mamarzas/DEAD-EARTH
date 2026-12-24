@@ -19,6 +19,7 @@ namespace DeadEarth.World
         readonly List<Mesh> surfaces = new List<Mesh>();
         readonly List<Material> outpostMaterials = new List<Material>();
         GameObject industrialOutpost;
+        bool ownsIndustrialOutpost;
         const string OutpostResourcePath = "Environment/RedBay";
         static readonly Vector3 OutpostOrigin = new Vector3(-10f, .02f, 130f);
         [Serializable] sealed class OutpostLayout { public OutpostPiece[] placements; }
@@ -30,6 +31,8 @@ namespace DeadEarth.World
         readonly Transform root;
         readonly CampaignMissionWorldProfile worldProfile;
         readonly bool scaledMission;
+        readonly bool usesBakedOpenWorldNavigation;
+        RedBayNavMeshBootstrap openWorldNavigation;
         readonly float worldWidth;
         readonly float worldLength;
         readonly float scaleX;
@@ -44,8 +47,10 @@ namespace DeadEarth.World
         public int TotalPropCount { get; private set; }
         public int ActivePropCount { get; private set; }
         public int ActiveSectorCount => activePropsBySector.Count;
-        public bool NavigationReady => navigationBuild == null || navigationBuild.isDone;
-        public bool NavigationAvailable => active.valid;
+        public bool NavigationReady => usesBakedOpenWorldNavigation
+            ? openWorldNavigation && openWorldNavigation.HasNavMeshData
+            : navigationBuild == null || navigationBuild.isDone;
+        public bool NavigationAvailable => (openWorldNavigation && openWorldNavigation.IsActive) || active.valid;
         public bool OutpostLoaded { get; private set; }
         public bool OutpostFallbackUsed { get; private set; }
         public int OutpostPlacementCount { get; private set; }
@@ -58,18 +63,33 @@ namespace DeadEarth.World
             worldProfile = CampaignMissionWorldProfileLibrary.Find(level != null ? level.missionId : string.Empty);
             scaledMission = worldProfile != null && worldProfile.applyRuntimeScale &&
                 !string.Equals(level.missionId, "01-01", StringComparison.Ordinal);
-            worldWidth = scaledMission ? worldProfile.widthMeters : 36f;
-            worldLength = scaledMission ? worldProfile.lengthMeters : 288f;
+
+            // The open-world Terrain is now the authoritative 01-01 playable footprint.
+            // Keep Landing.json prop/objective coordinates local to the original coastal route,
+            // but expose the true world bounds to camera, traversal and out-of-bounds systems.
+            GameObject openWorldRoot = GameObject.Find("RED BAY | 1 km Open World");
+            bool expandedRedBayWorld = !scaledMission && openWorldRoot != null;
+            worldWidth = scaledMission ? worldProfile.widthMeters : expandedRedBayWorld ? 1024f : 36f;
+            worldLength = scaledMission ? worldProfile.lengthMeters : expandedRedBayWorld ? 1024f : 288f;
             scaleX = worldWidth / 36f;
             scaleZ = worldLength / 288f;
             RenderSettings.fog=true;
             RenderSettings.fogColor=new Color(.42f,.53f,.59f);
             RenderSettings.fogMode=FogMode.ExponentialSquared;
-            RenderSettings.fogDensity=scaledMission ? Mathf.Clamp(0.021f * (288f / worldLength), .0025f, .021f) : .021f;
-            Floor(level);
-            bool expandedRedBayWorld = !scaledMission &&
-                GameObject.Find("RED BAY | 1 km Open World") != null;
-            if (!scaledMission) surfaces.AddRange(RedBayVista.Build(root, Models.Surface));
+            RenderSettings.fogDensity=scaledMission ? Mathf.Clamp(0.021f * (288f / worldLength), .0025f, .021f) : .0065f;
+
+            openWorldNavigation = expandedRedBayWorld
+                ? openWorldRoot.GetComponent<RedBayNavMeshBootstrap>()
+                : null;
+            usesBakedOpenWorldNavigation = openWorldNavigation && openWorldNavigation.HasNavMeshData;
+
+            // 01-01 no longer creates the 36 x 288 m legacy floor or the low-poly vista.
+            // The continuous 1 km Terrain owns ground, shoreline and traversal. Later
+            // scaled campaign missions retain their mission-specific procedural floors.
+            if (scaledMission) FloorScaled(level);
+            else if (!expandedRedBayWorld)
+                Debug.LogError("Red Bay 1 km world is missing. Run DEAD-EARTH/World/Build + Install Red Bay into Chapter 01 before Play Mode.");
+
             if (scaledMission)
             {
                 Box(new Vector3(0,-.25f,worldLength*.5f),new Vector3(worldWidth,.5f,worldLength),0);
@@ -78,22 +98,8 @@ namespace DeadEarth.World
                 Box(new Vector3(0,2,-.5f),new Vector3(worldWidth+1,5,1));
                 Box(new Vector3(0,2,worldLength+.5f),new Vector3(worldWidth+1,5,1));
             }
-            else
-            {
-                // Keep the legacy mission floor and interior cover, but remove its four
-                // perimeter barriers when the 1 km Red Bay world is installed in Chapter 01.
-                // The expanded Terrain hole sits under this floor, so the two surfaces do
-                // not z-fight or double-collide.
-                Box(new Vector3(0,-.25f,139),new Vector3(36,.5f,288),0);
-                Box(new Vector3(-14,2,26),new Vector3(9,5,62));
-                if (!expandedRedBayWorld)
-                {
-                    Box(new Vector3(-18.4f,2,139),new Vector3(.8f,5,290));
-                    Box(new Vector3(18.4f,2,139),new Vector3(.8f,5,290));
-                    Box(new Vector3(0,2,-5.5f),new Vector3(37,5,1));
-                    Box(new Vector3(0,2,283.5f),new Vector3(37,5,1));
-                }
-            }
+            // For 01-01, no legacy floor, perimeter wall or interior cover is spawned.
+            // The authored Terrain and its baked NavMesh are the single source of truth.
             TotalPropCount = 0;
             if (level.props != null)
             {
@@ -121,9 +127,37 @@ namespace DeadEarth.World
                 }
             }
             if (string.IsNullOrEmpty(level.missionId) || level.missionId == "01-01")
-                BuildIndustrialOutpost();
+            {
+                if (expandedRedBayWorld)
+                {
+                    Transform authoredOutpost = openWorldRoot.transform.Find("Red Bay - Abandoned Communications Outpost");
+                    industrialOutpost = authoredOutpost ? authoredOutpost.gameObject : null;
+                    if (industrialOutpost)
+                    {
+                        OutpostPlacementCount = 0;
+                        foreach (Transform child in industrialOutpost.transform)
+                            if (!child.name.StartsWith("LOD1 |", StringComparison.Ordinal))
+                                OutpostPlacementCount++;
+                        MeshFilter[] outpostFilters = industrialOutpost.GetComponentsInChildren<MeshFilter>(true);
+                        MeshCollider[] outpostMeshColliders = industrialOutpost.GetComponentsInChildren<MeshCollider>(true);
+                        OutpostMeshCount = 0;
+                        foreach (MeshFilter filter in outpostFilters)
+                            if (filter && !filter.gameObject.name.StartsWith("LOD1 |", StringComparison.Ordinal))
+                                OutpostMeshCount++;
+                        OutpostColliderCount = outpostMeshColliders.Length;
+                        OutpostLoaded = OutpostMeshCount > 0 && OutpostColliderCount >= OutpostMeshCount;
+                    }
+                    else
+                        Debug.LogError("The installed Red Bay world is missing its authored communications outpost.");
+                }
+                else if (string.IsNullOrEmpty(level.missionId))
+                    BuildIndustrialOutpost();
+            }
             else
                 CampaignMissionWorldBlockout.Build(root, Models.Surface, level.missionId, worldProfile);
+
+            if (usesBakedOpenWorldNavigation)
+                return; // RedBayNavMeshBootstrap already activated the full-world baked NavMesh.
 
             if (NavMesh.GetSettingsCount() == 0)
             {
@@ -151,6 +185,11 @@ namespace DeadEarth.World
 
         public void ActivateNavigation()
         {
+            if (usesBakedOpenWorldNavigation)
+            {
+                openWorldNavigation.Activate();
+                return;
+            }
             if (!NavigationReady)
             {
                 Debug.LogWarning("Red Bay navigation activation was requested before the build completed.");
@@ -273,6 +312,7 @@ namespace DeadEarth.World
                 new Color(.21f, .23f, .22f, 1f), .03f, .18f);
 
             industrialOutpost = new GameObject("Red Bay - Abandoned Communications Outpost");
+            ownsIndustrialOutpost = true;
             industrialOutpost.transform.SetParent(root, false);
             industrialOutpost.transform.localPosition = OutpostOrigin;
             industrialOutpost.transform.localRotation = Quaternion.identity;
@@ -379,6 +419,7 @@ namespace DeadEarth.World
                 new Color(.12f, .17f, .18f, 1f), .42f, .3f);
 
             industrialOutpost = new GameObject("Red Bay - Procedural Communications Outpost");
+            ownsIndustrialOutpost = true;
             industrialOutpost.transform.SetParent(root, false);
             industrialOutpost.transform.localPosition = OutpostOrigin;
             industrialOutpost.transform.localRotation = Quaternion.identity;
@@ -469,16 +510,6 @@ namespace DeadEarth.World
             return scaledMission ? worldProfile.MapPosition(legacyPosition) : legacyPosition;
         }
 
-        void Floor(LandingData map)
-        {
-            if (scaledMission)
-            {
-                FloorScaled(map);
-                return;
-            }
-            FloorLegacy(map);
-        }
-
         void FloorScaled(LandingData map)
         {
             const float cellSize = 10f;
@@ -536,43 +567,13 @@ namespace DeadEarth.World
             go.AddComponent<MeshRenderer>().sharedMaterial = Models.Surface;
         }
 
-        void FloorLegacy(LandingData map)
-        {
-            const int cols=86,rows=333;
-            var points=new Vector3[cols*rows]; var colors=new Color[points.Length];
-            var faces=new int[(cols-1)*(rows-1)*6]; int at=0;
-            for(int r=0;r<rows;r++)for(int c=0;c<cols;c++)
-            {
-                int i=r*cols+c;float z=r-21,x=c-54;
-                float shadow=Mathf.PerlinNoise(x*.21f,z*.21f);
-                float coast=-9-Mathf.Max(0,z-47)*.81f+shadow;
-                float height=x<coast||z< -4 ? -.12f : 0;
-                points[i]=new Vector3(x,height,z);
-                int k=1;
-                while(k<map.targets.Length-1&&z>map.targets[k].z)k++;
-                var a=map.targets[k-1];var b=map.targets[k];
-                float trail=Mathf.Lerp(a.x,b.x,Mathf.InverseLerp(a.z,b.z,z));
-                var vegetation=Color.Lerp(new Color(.18f,.129f,.09f),new Color(.08f,.1f,.047f),Mathf.Abs(x-trail)*.24f);
-                var land=Color.Lerp(new Color(.44f,.375f,.26f),vegetation,Mathf.InverseLerp(47,70,z));
-                colors[i]=height<0 ? new Color(.045f,.15f,.22f) : land*(.62f+shadow*.84f);
-                if(c==0||r==0)continue;
-                faces[at++]=i-cols-1;faces[at++]=i-1;faces[at++]=i;
-                faces[at++]=i;faces[at++]=i-cols;faces[at++]=i-cols-1;
-            }
-            var mesh=new Mesh{name="Red Bay shore and trail",vertices=points,colors=colors,triangles=faces};
-            mesh.RecalculateNormals();mesh.RecalculateBounds();mesh.UploadMeshData(true);surfaces.Add(mesh);
-            var go=new GameObject(mesh.name);go.transform.SetParent(root,false);
-            go.AddComponent<MeshFilter>().sharedMesh=mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterial=Models.Surface;
-        }
-
         public void Dispose()
         {
             var loadedSectors = new List<int>(activePropsBySector.Keys);
             foreach (int sectorIndex in loadedSectors) UnloadSector(sectorIndex);
             if(active.valid)active.Remove();
             if(navigation)Object.Destroy(navigation);
-            if(industrialOutpost)Object.Destroy(industrialOutpost);
+            if(industrialOutpost && ownsIndustrialOutpost)Object.Destroy(industrialOutpost);
             foreach(var material in outpostMaterials) if(material) Object.Destroy(material);
             foreach(var mesh in surfaces) Object.Destroy(mesh);
             Models.Dispose();

@@ -6,6 +6,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 namespace DeadEarth.EditorTools
@@ -29,7 +30,7 @@ namespace DeadEarth.EditorTools
         const float OriginX = -512f;
         const float OriginZ = -60f;
         const float TerrainY = -0.3f;
-        const int TreeCount = 1450;
+        const int TreeCount = 2800;
 
         static readonly string[] LayerNames =
             { "Caspian_Pebble", "Wet_Sand", "Forest_Soil", "Hyrcanian_Grass", "Exposed_Limestone" };
@@ -37,6 +38,88 @@ namespace DeadEarth.EditorTools
         {
             new Color(.36f,.32f,.25f), new Color(.48f,.40f,.28f),
             new Color(.22f,.19f,.13f), new Color(.20f,.27f,.13f), new Color(.34f,.34f,.31f)
+        };
+
+        [Serializable] sealed class OutpostLayout { public OutpostPiece[] placements; }
+        [Serializable] sealed class OutpostPiece
+        {
+            public string asset;
+            public float x, y, z, yaw, scale = 1f;
+        }
+
+        sealed class ArchitecturePlacement
+        {
+            public string id;
+            public float x, z, yaw, width, depth;
+            public bool enterable;
+        }
+
+        sealed class PropPlacement
+        {
+            public string id;
+            public float x, z, yaw;
+            public bool blocksNavigation;
+        }
+
+        struct TerrainPad
+        {
+            public float x, z, width, depth;
+            public TerrainPad(float x, float z, float width, float depth)
+            { this.x=x; this.z=z; this.width=width; this.depth=depth; }
+        }
+
+        static readonly TerrainPad[] LandmarkPads =
+        {
+            new TerrainPad(-350f,150f,40f,32f),
+            new TerrainPad(365f,825f,24f,18f),
+            new TerrainPad(90f,455f,30f,14f),
+            new TerrainPad(285f,670f,14f,14f),
+            new TerrainPad(-430f,-15f,36f,14f),
+            new TerrainPad(-10f,130f,32f,26f)
+        };
+
+        static readonly ArchitecturePlacement[] ArchitecturePlacements =
+        {
+            new ArchitecturePlacement { id="CaspianFisherHouse", x=-370f, z=150f, yaw=28f, width=8.6f, depth=7.2f, enterable=true },
+            new ArchitecturePlacement { id="FishingNetShed", x=-330f, z=180f, yaw=92f, width=7.4f, depth=5.8f, enterable=false },
+            new ArchitecturePlacement { id="QuarantineCheckpointOffice", x=42f, z=310f, yaw=180f, width=12.5f, depth=8.4f, enterable=false },
+            new ArchitecturePlacement { id="RelayServiceHut", x=3f, z=73f, yaw=12f, width=8.2f, depth=6.4f, enterable=true },
+            new ArchitecturePlacement { id="FieldClinic", x=-48f, z=260f, yaw=90f, width=13.2f, depth=9.4f, enterable=true },
+            new ArchitecturePlacement { id="ForestRangerShelter", x=-190f, z=560f, yaw=32f, width=7.8f, depth=6.8f, enterable=true },
+            new ArchitecturePlacement { id="CoastalMaintenanceWarehouse", x=405f, z=850f, yaw=90f, width=18.4f, depth=12.4f, enterable=false },
+            new ArchitecturePlacement { id="WaterPumpHouse", x=160f, z=510f, yaw=0f, width=9.4f, depth=7.8f, enterable=false }
+        };
+
+        static readonly PropPlacement[] PropPlacements =
+        {
+            new PropPlacement { id="CaspianFishCrate", x=-370f, z=138f, yaw=22f },
+            new PropPlacement { id="CaspianFishCrate", x=-360f, z=160f, yaw=72f },
+            new PropPlacement { id="CaspianFishCrate", x=-344f, z=164f, yaw=138f },
+            new PropPlacement { id="NetDryingFrame", x=-322f, z=174f, yaw=88f, blocksNavigation=true },
+            new PropPlacement { id="WeatheredBuoy", x=-382f, z=162f, yaw=0f },
+            new PropPlacement { id="HempRopeCoil", x=-348f, z=142f, yaw=12f },
+            new PropPlacement { id="CoastalCableReel", x=-327f, z=158f, yaw=42f, blocksNavigation=true },
+            new PropPlacement { id="OxideFuelDrum", x=-325f, z=190f, yaw=0f },
+            new PropPlacement { id="FieldSupplyChest", x=-358f, z=180f, yaw=18f },
+            new PropPlacement { id="WreckedSeatFrame", x=-447f, z=-12f, yaw=18f, blocksNavigation=true },
+            new PropPlacement { id="FieldSupplyChest", x=-414f, z=-9f, yaw=45f },
+            new PropPlacement { id="OxideFuelDrum", x=-438f, z=-2f, yaw=0f },
+            new PropPlacement { id="MilitarySandbagCover", x=-28f, z=118f, yaw=90f, blocksNavigation=true },
+            new PropPlacement { id="ConcreteRoadBarrier", x=14f, z=112f, yaw=0f, blocksNavigation=true },
+            new PropPlacement { id="DieselGenerator", x=13f, z=142f, yaw=90f, blocksNavigation=true },
+            new PropPlacement { id="OxideFuelDrum", x=18f, z=148f, yaw=0f },
+            new PropPlacement { id="CoastalCableReel", x=-25f, z=138f, yaw=0f, blocksNavigation=true },
+            new PropPlacement { id="FieldSupplyChest", x=-22f, z=151f, yaw=15f },
+            new PropPlacement { id="ConcreteRoadBarrier", x=110f, z=470f, yaw=0f, blocksNavigation=true },
+            new PropPlacement { id="OxideFuelDrum", x=118f, z=466f, yaw=0f },
+            new PropPlacement { id="FieldSupplyChest", x=78f, z=480f, yaw=35f },
+            new PropPlacement { id="DieselGenerator", x=130f, z=485f, yaw=15f, blocksNavigation=true },
+            new PropPlacement { id="MilitarySandbagCover", x=275f, z=655f, yaw=45f, blocksNavigation=true },
+            new PropPlacement { id="ConcreteRoadBarrier", x=300f, z=685f, yaw=90f, blocksNavigation=true },
+            new PropPlacement { id="DieselGenerator", x=340f, z=830f, yaw=45f, blocksNavigation=true },
+            new PropPlacement { id="CoastalCableReel", x=344f, z=812f, yaw=0f, blocksNavigation=true },
+            new PropPlacement { id="OxideFuelDrum", x=386f, z=840f, yaw=0f },
+            new PropPlacement { id="FieldSupplyChest", x=385f, z=810f, yaw=20f }
         };
 
         [MenuItem("DEAD-EARTH/World/Assemble Red Bay Open World (1 km)")]
@@ -60,7 +143,6 @@ namespace DeadEarth.EditorTools
                 baseMapResolution = 1024
             };
             data.SetHeights(0, 0, BuildHeights());
-            ApplyLegacyCorridorHoles(data);
             data.terrainLayers = BuildLayers();
             data.SetAlphamaps(0, 0, BuildSplatmap(data));
             data.SetDetailResolution(512, 16);
@@ -78,28 +160,43 @@ namespace DeadEarth.EditorTools
             terrain.drawInstanced = true;
             terrain.heightmapPixelError = 5f;
             terrain.basemapDistance = 1100f;
-            terrain.treeDistance = 560f;
-            terrain.treeBillboardDistance = 150f;
-            terrain.treeCrossFadeLength = 35f;
-            terrain.treeMaximumFullLODCount = 180;
-            terrain.detailObjectDistance = 0f;
+            terrain.treeDistance = 420f;
+            terrain.treeBillboardDistance = 110f;
+            terrain.treeCrossFadeLength = 24f;
+            terrain.treeMaximumFullLODCount = 300;
+            terrain.detailObjectDistance = 78f;
+            terrain.detailObjectDensity = .38f;
             terrain.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
             terrain.allowAutoConnect = false;
 
             var collider = terrainObject.GetComponent<TerrainCollider>();
             collider.terrainData = data;
 
+            // Generate the authored PBR architecture/material library, LOD prop pack
+            // and 500-point static dressing against this exact TerrainData.
+            RedBayRealismAssetBuilder.BuildForOpenWorld(terrain);
+            RedBayPropPackBuilder.BuildAll();
+            RedBayRealismAssetBuilder.InstantiateOpenWorldDetailPass(root.transform);
+
             AddTerrainTrees(data, terrain);
+            AddTerrainDetails(data);
             AddWaterAndRoutes(root.transform, data);
             AddLandmarks(root.transform, data);
             AddStormWeather(root.transform);
             ShoreLandingArtPassBuilder.Build(root.transform);
 
-            Mesh navMeshSource = BuildNavigationSource(data);
+            var terrainNavExclusions = new List<Bounds>();
+            var additionalNavSources = new List<NavMeshBuildSource>();
+            additionalNavSources.AddRange(AddWorldArchitecture(root.transform, data, terrainNavExclusions));
+            additionalNavSources.AddRange(AddPropPackDressing(root.transform, data));
+            additionalNavSources.AddRange(AddCommunicationsOutpost(root.transform, data));
+            additionalNavSources.AddRange(AddLandmarkNavigationSources(root.transform, terrainNavExclusions));
+
+            Mesh navMeshSource = BuildNavigationSource(data, terrainNavExclusions);
             string navMeshSourcePath = Root + "/RedBay_NavMeshSource.asset";
             AssetDatabase.DeleteAsset(navMeshSourcePath);
             AssetDatabase.CreateAsset(navMeshSource, navMeshSourcePath);
-            NavMeshData navData = BakeNavMesh(data, navMeshSource);
+            NavMeshData navData = BakeNavMesh(data, navMeshSource, additionalNavSources);
             string navDataPath = Root + "/RedBay_OpenWorld_NavMesh.asset";
             AssetDatabase.DeleteAsset(navDataPath);
             AssetDatabase.CreateAsset(navData, navDataPath);
@@ -117,7 +214,7 @@ namespace DeadEarth.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Debug.Log("RED BAY assembled: 1,024 x 1,024 m Terrain, preserved Chapter 01 legacy corridor, 1,450 broadleaf tree instances, five terrain layers, five landmarks, animated Caspian/river water, storm rain and a coarse baked NavMesh. Inspect scene placement, collision and mobile performance before release.");
+            Debug.Log("RED BAY assembled: continuous 1,024 x 1,024 m Terrain, five diffuse/normal/mask biome sets, three Hyrcanian tree silhouettes, instanced understory, 500-point biome dressing, eight story architecture prefabs, 12 LOD prop families, modular outpost, five landmarks, Caspian/river water and full-world baked NavMesh. Run the structural audit, Play Mode and Android profiling before release.");
         }
 
         [MenuItem("DEAD-EARTH/World/Build + Install Red Bay into Chapter 01")]
@@ -134,11 +231,24 @@ namespace DeadEarth.EditorTools
             Build();
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
-            Debug.Log("Red Bay world generated and saved into Assets/Scenes/Chapter01.unity. Run Play Mode and the Android QA gates before treating the expansion as release-ready.");
+            RedBayOpenWorldAudit.Run();
+            Debug.Log("Red Bay world generated, installed and audited in Assets/Scenes/Chapter01.unity. Run Play Mode and Android device QA before release.");
         }
 
         static float[,] BuildHeights()
         {
+            var pads = new List<TerrainPad>(LandmarkPads);
+            foreach (ArchitecturePlacement building in ArchitecturePlacements)
+                pads.Add(new TerrainPad(building.x, building.z, building.width, building.depth));
+
+            var padHeights = new float[pads.Count];
+            var padRadii = new float[pads.Count];
+            for (int i = 0; i < pads.Count; i++)
+            {
+                padHeights[i] = BaseTerrainHeight(pads[i].x, pads[i].z);
+                padRadii[i] = Mathf.Max(pads[i].width, pads[i].depth) * .9f + 2f;
+            }
+
             var heights = new float[HeightResolution, HeightResolution];
             for (int z = 0; z < HeightResolution; z++)
             {
@@ -146,40 +256,58 @@ namespace DeadEarth.EditorTools
                 for (int x = 0; x < HeightResolution; x++)
                 {
                     float wx = OriginX + Width * x / (HeightResolution - 1f);
-                    float broad = Noise(wx, wz, .0028f, 130f);
-                    float detail = Noise(wx, wz, .012f, 17f);
-                    float ridge = Noise(wx, wz, .0065f, 73f);
-                    float east = Mathf.SmoothStep(-95f, 410f, wx);
-                    float h = 3.5f + east * (8f + broad * 86f + detail * 16f + ridge * 42f);
-
-                    // A broad river valley cuts through the eastern forest foothills.
-                    float riverDistance = Mathf.Abs(wx - RiverCenterX(wz));
-                    h -= (1f - Mathf.SmoothStep(9f, 62f, riverDistance)) * 18f;
-
-                    // Western lowland opens toward the Caspian shore.
-                    float coast = 1f - Mathf.SmoothStep(-430f, -300f, wx);
-                    h = Mathf.Lerp(h, 2.2f + detail * 1.8f, coast * .92f);
-
-                    // Authored route network. The original Chapter 01 corridor remains level.
-                    float route = Mathf.Max(
-                        RouteInfluence(wx, wz, new Vector2(0f, -15f), new Vector2(0f, 288f), 19f),
-                        RouteInfluence(wx, wz, new Vector2(0f, 250f), new Vector2(-155f, 355f), 15f));
-                    route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(-155f, 355f), new Vector2(-350f, 150f), 14f));
-                    route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(0f, 288f), new Vector2(115f, 465f), 16f));
-                    route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(115f, 465f), new Vector2(290f, 670f), 13f));
-                    route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 12f));
-                    // The old mission floor is preserved in a Terrain hole. Keep the terrain
-                    // shoulder at nearly the same elevation so the transition at z=288 is flush.
-                    float routeHeight = Mathf.Lerp(.45f, 30f, Mathf.InverseLerp(288f, 825f, wz));
-                    h = Mathf.Lerp(h, routeHeight, route);
-
-                    // Carve a lower marsh crossing at the river and a ridge saddle.
-                    float saddle = RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 28f);
-                    h = Mathf.Lerp(h, Mathf.Min(h, routeHeight + 1.5f), saddle * .45f);
+                    float h = BaseTerrainHeight(wx, wz);
+                    for (int p = 0; p < pads.Count; p++)
+                    {
+                        float dx = wx - pads[p].x;
+                        float dz = wz - pads[p].z;
+                        float distance = Mathf.Sqrt(dx * dx + dz * dz);
+                        float radius = padRadii[p];
+                        if (distance >= radius) continue;
+                        float blend = 1f - Mathf.SmoothStep(radius * .55f, radius, distance);
+                        h = Mathf.Lerp(h, padHeights[p], blend);
+                    }
                     heights[z, x] = Mathf.Clamp01(h / Height);
                 }
             }
             return heights;
+        }
+
+        static float BaseTerrainHeight(float wx, float wz)
+        {
+            float broad = Noise(wx, wz, .0028f, 130f);
+            float detail = Noise(wx, wz, .012f, 17f);
+            float ridge = Noise(wx, wz, .0065f, 73f);
+            float east = Mathf.SmoothStep(-95f, 410f, wx);
+            float h = 3.5f + east * (8f + broad * 86f + detail * 16f + ridge * 42f);
+
+            float riverDistance = Mathf.Abs(wx - RiverCenterX(wz));
+            h -= (1f - Mathf.SmoothStep(9f, 62f, riverDistance)) * 18f;
+
+            float coast = 1f - Mathf.SmoothStep(-430f, -300f, wx);
+            h = Mathf.Lerp(h, 2.2f + detail * 1.8f, coast * .92f);
+
+            // The Chapter 01 insertion is on the southern shore, not 300 m inland.
+            // Match the southern beach edge to the 1.75 m sea plane while keeping the
+            // opening service route safely above water after TerrainY is applied.
+            float southCoast = 1f - Mathf.SmoothStep(-60f, 55f, wz);
+            h = Mathf.Lerp(h, 2.05f + detail * .55f, southCoast * .92f);
+
+            float route = Mathf.Max(
+                RouteInfluence(wx, wz, new Vector2(0f, -15f), new Vector2(0f, 288f), 19f),
+                RouteInfluence(wx, wz, new Vector2(0f, 250f), new Vector2(-155f, 355f), 15f));
+            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(-155f, 355f), new Vector2(-350f, 150f), 14f));
+            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(-9f, 91f), new Vector2(-155f, 125f), 13f));
+            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(-155f, 125f), new Vector2(-350f, 150f), 12f));
+            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(0f, 288f), new Vector2(115f, 465f), 16f));
+            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(115f, 465f), new Vector2(290f, 670f), 13f));
+            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 12f));
+            float routeHeight = Mathf.Lerp(2.35f, 30f, Mathf.InverseLerp(288f, 825f, wz));
+            h = Mathf.Lerp(h, routeHeight, route);
+
+            float saddle = RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 28f);
+            h = Mathf.Lerp(h, Mathf.Min(h, routeHeight + 1.5f), saddle * .45f);
+            return h;
         }
 
         static float RouteInfluence(float x, float z, Vector2 a, Vector2 b, float width)
@@ -202,24 +330,6 @@ namespace DeadEarth.EditorTools
             return 118f + Mathf.Sin(z * .008f) * 55f + Mathf.Sin(z * .021f) * 13f;
         }
 
-        static void ApplyLegacyCorridorHoles(TerrainData data)
-        {
-            int resolution = data.holesResolution;
-            if (resolution < 1)
-                throw new InvalidOperationException("Unity returned an invalid Terrain holes resolution.");
-            var holes = new bool[resolution, resolution];
-            for (int z = 0; z < resolution; z++)
-            for (int x = 0; x < resolution; x++)
-            {
-                float worldX = OriginX + (x + .5f) * Width / resolution;
-                float worldZ = OriginZ + (z + .5f) * Length / resolution;
-                bool legacyMissionFloor = Mathf.Abs(worldX) <= 18.5f &&
-                                         worldZ >= -5.25f && worldZ <= 283.25f;
-                holes[z, x] = !legacyMissionFloor;
-            }
-            data.SetHoles(0, 0, holes);
-        }
-
         static TerrainLayer[] BuildLayers()
         {
             var result = new TerrainLayer[LayerNames.Length];
@@ -228,10 +338,29 @@ namespace DeadEarth.EditorTools
                 string texturePath = Layers + "/" + LayerNames[i] + ".png";
                 File.WriteAllBytes(texturePath, MakeTile(LayerColors[i], i).EncodeToPNG());
                 AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceUpdate);
-                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+                ConfigureTextureImport(texturePath, false);
+                Texture2D diffuse = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+
+                string normalPath = Layers + "/" + LayerNames[i] + "_Normal.png";
+                File.WriteAllBytes(normalPath, MakeNormalTile(i).EncodeToPNG());
+                AssetDatabase.ImportAsset(normalPath, ImportAssetOptions.ForceUpdate);
+                ConfigureTextureImport(normalPath, true);
+                Texture2D normal = AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath);
+
+                string maskPath = Layers + "/" + LayerNames[i] + "_Mask.png";
+                File.WriteAllBytes(maskPath, MakeMaskTile(i).EncodeToPNG());
+                AssetDatabase.ImportAsset(maskPath, ImportAssetOptions.ForceUpdate);
+                ConfigureTextureImport(maskPath, false, false, true);
+                Texture2D mask = AssetDatabase.LoadAssetAtPath<Texture2D>(maskPath);
+
                 var layer = new TerrainLayer
                 {
-                    diffuseTexture = texture,
+                    diffuseTexture = diffuse,
+                    normalMapTexture = normal,
+                    maskMapTexture = mask,
+                    normalScale = i == 4 ? 1.05f : .78f,
+                    metallic = 0f,
+                    smoothness = i == 1 ? .22f : .08f,
                     tileSize = i < 2 ? new Vector2(14f, 14f) : new Vector2(24f, 24f),
                     tileOffset = Vector2.zero
                 };
@@ -243,21 +372,85 @@ namespace DeadEarth.EditorTools
             return result;
         }
 
+        static void ConfigureTextureImport(string path, bool normalMap, bool alphaIsTransparency = false, bool linearData = false)
+        {
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null) return;
+            importer.textureType = normalMap ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            importer.sRGBTexture = !normalMap && !linearData;
+            importer.alphaIsTransparency = alphaIsTransparency;
+            importer.mipmapEnabled = true;
+            importer.wrapMode = normalMap || !alphaIsTransparency ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            importer.filterMode = FilterMode.Trilinear;
+            importer.anisoLevel = normalMap ? 4 : 2;
+            importer.maxTextureSize = normalMap || !alphaIsTransparency ? 512 : 128;
+            importer.textureCompression = TextureImporterCompression.Compressed;
+            importer.SaveAndReimport();
+        }
+
         static Texture2D MakeTile(Color baseColor, int seed)
         {
-            const int size = 256;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, true);
+            const int size = 512;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, false);
             var pixels = new Color[size * size];
             for (int y = 0; y < size; y++)
             for (int x = 0; x < size; x++)
             {
-                float n = Noise(x, y, .045f, seed * 31f);
-                float fine = Noise(x, y, .17f, seed * 13f);
-                float grain = .76f + n * .30f + fine * .12f;
+                float macro = Noise(x, y, .008f, seed * 31f);
+                float mid = Noise(x, y, .026f, seed * 13f);
+                float fine = Noise(x, y, .11f, seed * 7f);
+                float grain = .70f + macro * .22f + mid * .22f + fine * .12f;
                 pixels[y * size + x] = new Color(
                     Mathf.Clamp01(baseColor.r * grain),
                     Mathf.Clamp01(baseColor.g * grain),
                     Mathf.Clamp01(baseColor.b * grain), 1f);
+            }
+            texture.SetPixels(pixels);
+            texture.Apply(true, false);
+            return texture;
+        }
+
+        static Texture2D MakeNormalTile(int seed)
+        {
+            const int size = 512;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, true);
+            var pixels = new Color[size * size];
+            float HeightAt(int x, int y)
+            {
+                return Noise(x, y, .018f, seed * 19f) * .72f +
+                       Noise(x, y, .061f, seed * 11f) * .28f;
+            }
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = HeightAt(x + 1, y) - HeightAt(x - 1, y);
+                float dy = HeightAt(x, y + 1) - HeightAt(x, y - 1);
+                Vector3 normal = new Vector3(-dx * 34f, 1f, -dy * 34f).normalized;
+                pixels[y * size + x] = new Color(
+                    normal.x * .5f + .5f,
+                    normal.y * .5f + .5f,
+                    normal.z * .5f + .5f, 1f);
+            }
+            texture.SetPixels(pixels);
+            texture.Apply(true, false);
+            return texture;
+        }
+
+        static Texture2D MakeMaskTile(int layer)
+        {
+            const int size = 512;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, true);
+            var pixels = new Color[size * size];
+            float roughness = layer == 1 ? .34f : layer == 0 ? .78f : .88f;
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float broad = Noise(x, y, .009f, layer * 17f + 31f);
+                float fine = Noise(x, y, .055f, layer * 23f + 9f);
+                float occlusion = Mathf.Clamp01(.82f + (broad - .5f) * .22f - fine * .08f);
+                float height = Mathf.Clamp01(.28f + broad * .48f + fine * .24f);
+                float smoothness = Mathf.Clamp01(1f - roughness + (broad - .5f) * .08f);
+                pixels[y * size + x] = new Color(0f, occlusion, height, smoothness);
             }
             texture.SetPixels(pixels);
             texture.Apply(true, false);
@@ -274,14 +467,28 @@ namespace DeadEarth.EditorTools
                 float wx = OriginX + u * Width, wz = OriginZ + v * Length;
                 float h = data.GetInterpolatedHeight(u, v);
                 float slope = data.GetSteepness(u, v);
-                float beach = 1f - Mathf.SmoothStep(-420f, -285f, wx);
+                float beachWest = 1f - Mathf.SmoothStep(-420f, -285f, wx);
+                float beachSouth = 1f - Mathf.SmoothStep(-60f, 85f, wz);
+                float beach = Mathf.Max(beachWest, beachSouth);
                 float wet = beach * (1f - Mathf.SmoothStep(2f, 11f, h));
                 float forest = Mathf.SmoothStep(-20f, 65f, wx) * (1f - Mathf.SmoothStep(390f, 470f, wx));
+                float path = Mathf.Max(
+                    RouteInfluence(wx, wz, new Vector2(0f, -15f), new Vector2(0f, 288f), 7f),
+                    RouteInfluence(wx, wz, new Vector2(-9f, 91f), new Vector2(-155f, 125f), 5f));
+                path = Mathf.Max(path,
+                    RouteInfluence(wx, wz, new Vector2(-155f, 125f), new Vector2(-350f, 150f), 5f));
+                path = Mathf.Max(path,
+                    RouteInfluence(wx, wz, new Vector2(0f, 288f), new Vector2(115f, 465f), 5f));
+                path = Mathf.Max(path,
+                    RouteInfluence(wx, wz, new Vector2(115f, 465f), new Vector2(290f, 670f), 5f));
+                path = Mathf.Max(path,
+                    RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 4.5f));
                 float grass = Mathf.SmoothStep(18f, 52f, h) * (1f - Mathf.SmoothStep(105f, 145f, slope));
                 float rock = Mathf.SmoothStep(92f, 150f, h) * .8f + Mathf.SmoothStep(30f, 52f, slope);
                 float w0 = beach * .57f;
                 float w1 = wet * .95f + .035f;
-                float w2 = forest * .72f;
+                // Packed forest soil doubles as a natural, non-paved footpath material.
+                float w2 = Mathf.Max(forest * .72f, path * .68f);
                 float w3 = grass * .66f;
                 float w4 = Mathf.Clamp01(rock);
                 float total = w0 + w1 + w2 + w3 + w4;
@@ -296,12 +503,21 @@ namespace DeadEarth.EditorTools
 
         static void AddTerrainTrees(TerrainData data, Terrain terrain)
         {
-            GameObject treePrefab = CreateTreePrefab();
-            data.treePrototypes = new[] { new TreePrototype { prefab = treePrefab, bendFactor = .12f } };
+            GameObject[] prefabs =
+            {
+                CreateTreePrefab(0), // Persian ironwood: broad, irregular crown.
+                CreateTreePrefab(1), // Hornbeam: taller, tighter crown.
+                CreateTreePrefab(2)  // Alder: asymmetric wet-ground crown.
+            };
+            var prototypes = new TreePrototype[prefabs.Length];
+            for (int i = 0; i < prefabs.Length; i++)
+                prototypes[i] = new TreePrototype { prefab = prefabs[i], bendFactor = i == 2 ? .18f : .12f };
+            data.treePrototypes = prototypes;
+
             var trees = new List<TreeInstance>(TreeCount);
             var random = new System.Random(481516);
             int attempts = 0;
-            while (trees.Count < TreeCount && attempts < TreeCount * 8)
+            while (trees.Count < TreeCount && attempts < TreeCount * 16)
             {
                 attempts++;
                 float u = (float)random.NextDouble();
@@ -311,17 +527,16 @@ namespace DeadEarth.EditorTools
                 if (wx < -35f || wx > 430f || wz < 30f) continue;
                 float density = Noise(wx, wz, .003f, 91f);
                 if (density < .29f) continue;
-                if (Mathf.Abs(wx - RiverCenterX(wz)) < 34f) continue;
-                if (RouteInfluence(wx, wz, new Vector2(0f, -15f), new Vector2(0f, 288f), 25f) > .05f) continue;
+                if (!IsClearTreePoint(wx,wz)) continue;
                 float normalizedY = data.GetInterpolatedHeight(u, v) / Height;
                 float scale = Mathf.Lerp(.78f, 1.38f, (float)random.NextDouble());
                 trees.Add(new TreeInstance
                 {
                     position = new Vector3(u, normalizedY, v),
-                    prototypeIndex = 0,
+                    prototypeIndex = random.Next(0, prototypes.Length),
                     widthScale = scale,
                     heightScale = scale * Mathf.Lerp(.86f, 1.24f, (float)random.NextDouble()),
-                    color = Color.white,
+                    color = Color.Lerp(new Color(.82f,.88f,.78f), Color.white, (float)random.NextDouble()),
                     lightmapColor = Color.white
                 });
             }
@@ -331,37 +546,335 @@ namespace DeadEarth.EditorTools
                 Debug.LogWarning("Red Bay vegetation placement reached " + trees.Count + "/" + TreeCount + " trees.");
         }
 
-        static GameObject CreateTreePrefab()
+        static bool IsClearTreePoint(float x,float z)
         {
-            string path = Vegetation + "/SM_Hyrcanian_Broadleaf_Tree.prefab";
-            AssetDatabase.DeleteAsset(path);
-            Material bark = CreateMaterial("Bark", new Color(.20f,.13f,.075f), .02f);
-            Material leaves = CreateMaterial("Broadleaf Canopy", new Color(.12f,.22f,.075f), .02f);
-            var root = new GameObject("SM_Hyrcanian_Broadleaf_Tree");
-            AddPrimitive(root.transform, PrimitiveType.Cylinder, "Trunk", new Vector3(0f, 2.1f, 0f),
-                new Vector3(.20f, 2.1f, .20f), bark);
-            AddPrimitive(root.transform, PrimitiveType.Sphere, "Main crown", new Vector3(0f, 4.4f, 0f),
-                new Vector3(3.0f, 2.25f, 2.7f), leaves);
-            AddPrimitive(root.transform, PrimitiveType.Sphere, "Crown lobe A", new Vector3(-1.0f, 4.0f, .7f),
-                new Vector3(1.9f, 1.65f, 1.9f), leaves);
-            AddPrimitive(root.transform, PrimitiveType.Sphere, "Crown lobe B", new Vector3(1.0f, 4.2f, -.6f),
-                new Vector3(2.0f, 1.7f, 1.8f), leaves);
-            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Vector2 point = new Vector2(x,z);
+            if (Mathf.Abs(x - RiverCenterX(z)) < 34f && z >= 292f) return false;
+
+            // Preserve the landing corridor and the three navigable forest/ridge routes.
+            if (RouteInfluence(x,z,new Vector2(0f,-15f),new Vector2(0f,288f),20f) > .05f) return false;
+            if (RouteInfluence(x,z,new Vector2(0f,288f),new Vector2(115f,465f),14f) > .05f) return false;
+            if (RouteInfluence(x,z,new Vector2(115f,465f),new Vector2(285f,670f),12f) > .05f) return false;
+            if (RouteInfluence(x,z,new Vector2(285f,670f),new Vector2(365f,825f),11f) > .05f) return false;
+
+            // Keep the compound, five landmarks and authored building footprints readable.
+            if (Vector2.Distance(point,new Vector2(-10f,130f)) < 45f) return false;
+            if (Vector2.Distance(point,new Vector2(-35f,95f)) < 19f) return false;
+            if (Vector2.Distance(point,new Vector2(-48f,260f)) < 19f) return false;
+            if (Vector2.Distance(point,new Vector2(42f,310f)) < 22f) return false;
+            if (Vector2.Distance(point,new Vector2(160f,510f)) < 22f) return false;
+            if (Vector2.Distance(point,new Vector2(285f,670f)) < 28f) return false;
+            if (Vector2.Distance(point,new Vector2(365f,825f)) < 34f) return false;
+            if (Vector2.Distance(point,new Vector2(90f,455f)) < 28f) return false;
+            if (Vector2.Distance(point,new Vector2(405f,850f)) < 30f) return false;
+            return true;
+        }
+
+        static GameObject CreateTreePrefab(int variant)
+        {
+            string suffix = (variant + 1).ToString("00");
+            string prefabPath = Vegetation + "/SM_Hyrcanian_Broadleaf_Tree_" + suffix + ".prefab";
+            string trunkPath = Vegetation + "/SM_Hyrcanian_Broadleaf_Tree_" + suffix + "_Structure.asset";
+            string canopyPath = Vegetation + "/SM_Hyrcanian_Broadleaf_Tree_" + suffix + "_Canopy.asset";
+            AssetDatabase.DeleteAsset(prefabPath);
+            AssetDatabase.DeleteAsset(trunkPath);
+            AssetDatabase.DeleteAsset(canopyPath);
+
+            Material bark = CreateMaterial("Hyrcanian Bark", new Color(.20f,.13f,.075f), .02f);
+            Color[] leafColors =
+            {
+                new Color(.12f,.22f,.075f),
+                new Color(.16f,.25f,.095f),
+                new Color(.10f,.19f,.075f)
+            };
+            Material leaves = CreateMaterial("Hyrcanian Leaves " + suffix, leafColors[variant], .02f);
+
+            Mesh structure = BuildTreeStructureMesh(variant);
+            Mesh canopy = BuildTreeCanopyMesh(variant);
+            AssetDatabase.CreateAsset(structure, trunkPath);
+            AssetDatabase.CreateAsset(canopy, canopyPath);
+
+            var root = new GameObject("SM_Hyrcanian_Broadleaf_Tree_" + suffix);
+            var trunkObject = new GameObject("Trunk and Branch Structure");
+            trunkObject.transform.SetParent(root.transform, false);
+            trunkObject.AddComponent<MeshFilter>().sharedMesh = structure;
+            trunkObject.AddComponent<MeshRenderer>().sharedMaterial = bark;
+
+            var canopyObject = new GameObject("Broadleaf Canopy Clusters");
+            canopyObject.transform.SetParent(root.transform, false);
+            canopyObject.AddComponent<MeshFilter>().sharedMesh = canopy;
+            canopyObject.AddComponent<MeshRenderer>().sharedMaterial = leaves;
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             UnityEngine.Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        static Mesh BuildTreeStructureMesh(int variant)
+        {
+            var vertices = new List<Vector3>();
+            var triangles = new List<int>();
+            Vector3 top = variant == 1 ? new Vector3(.10f,7.1f,-.05f) :
+                variant == 2 ? new Vector3(.42f,5.4f,-.22f) : new Vector3(.08f,5.9f,.12f);
+            Vector3 middle = variant == 2 ? new Vector3(.18f,2.7f,0f) : new Vector3(0f,3.0f,0f);
+            AddTaperedSegment(vertices,triangles,Vector3.zero,middle,variant==1?.25f:.30f,.20f,8);
+            AddTaperedSegment(vertices,triangles,middle,top,.20f,.085f,7);
+
+            int branchCount = variant == 1 ? 7 : variant == 2 ? 5 : 6;
+            for (int i = 0; i < branchCount; i++)
+            {
+                float angle = (i / (float)branchCount) * Mathf.PI * 2f + variant * .47f;
+                float height = variant == 1 ? 2.25f + i * .58f : 2.15f + i * .48f;
+                float length = variant == 1 ? 1.55f + (i % 3) * .22f : 1.85f + (i % 2) * .48f;
+                Vector3 origin = new Vector3(
+                    Mathf.Sin(angle * .4f) * .12f,
+                    height,
+                    Mathf.Cos(angle * .4f) * .12f);
+                Vector3 endPoint = origin + new Vector3(
+                    Mathf.Cos(angle) * length,
+                    length * (variant == 1 ? .52f : .34f),
+                    Mathf.Sin(angle) * length);
+                AddTaperedSegment(vertices,triangles,origin,endPoint,.105f,.035f,6);
+
+                Vector3 twigEnd = endPoint + new Vector3(
+                    Mathf.Cos(angle + .55f) * length * .42f,
+                    length * .22f,
+                    Mathf.Sin(angle + .55f) * length * .42f);
+                AddTaperedSegment(vertices,triangles,endPoint,twigEnd,.045f,.012f,5);
+            }
+
+            var mesh = new Mesh { name = "Hyrcanian Tree " + variant + " | trunk and branches" };
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(triangles,0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        static Mesh BuildTreeCanopyMesh(int variant)
+        {
+            var vertices = new List<Vector3>();
+            var triangles = new List<int>();
+            if (variant == 0)
+            {
+                AddEllipsoid(vertices,triangles,new Vector3(0f,5.15f,0f),new Vector3(2.15f,1.45f,2.05f),5,7);
+                AddEllipsoid(vertices,triangles,new Vector3(-1.25f,4.75f,.48f),new Vector3(1.45f,1.12f,1.48f),4,6);
+                AddEllipsoid(vertices,triangles,new Vector3(1.28f,4.95f,-.52f),new Vector3(1.55f,1.18f,1.42f),4,6);
+                AddEllipsoid(vertices,triangles,new Vector3(.15f,6.0f,.65f),new Vector3(1.25f,1.12f,1.28f),4,6);
+                AddEllipsoid(vertices,triangles,new Vector3(-.35f,4.45f,-1.05f),new Vector3(1.15f,.95f,1.18f),4,6);
+            }
+            else if (variant == 1)
+            {
+                AddEllipsoid(vertices,triangles,new Vector3(0f,5.6f,0f),new Vector3(1.62f,2.05f,1.55f),5,7);
+                AddEllipsoid(vertices,triangles,new Vector3(.18f,7.05f,-.12f),new Vector3(1.20f,1.45f,1.18f),4,6);
+                AddEllipsoid(vertices,triangles,new Vector3(-.42f,4.55f,.28f),new Vector3(1.20f,1.05f,1.18f),4,6);
+                AddEllipsoid(vertices,triangles,new Vector3(.62f,4.85f,-.35f),new Vector3(1.05f,1.12f,1.02f),4,6);
+            }
+            else
+            {
+                AddEllipsoid(vertices,triangles,new Vector3(.35f,4.7f,.10f),new Vector3(2.05f,1.32f,1.82f),5,7);
+                AddEllipsoid(vertices,triangles,new Vector3(-1.18f,4.05f,.52f),new Vector3(1.42f,1.02f,1.32f),4,6);
+                AddEllipsoid(vertices,triangles,new Vector3(1.52f,4.25f,-.62f),new Vector3(1.32f,1.08f,1.22f),4,6);
+                AddEllipsoid(vertices,triangles,new Vector3(.65f,5.75f,-.15f),new Vector3(1.38f,1.18f,1.32f),4,6);
+            }
+
+            var mesh = new Mesh { name = "Hyrcanian Tree " + variant + " | leaf canopy clusters" };
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(triangles,0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        static void AddTaperedSegment(
+            List<Vector3> vertices, List<int> triangles,
+            Vector3 start, Vector3 end, float startRadius, float endRadius, int sides)
+        {
+            Vector3 axis = (end - start).normalized;
+            Vector3 tangent = Vector3.Cross(axis, Vector3.up);
+            if (tangent.sqrMagnitude < .001f) tangent = Vector3.Cross(axis, Vector3.right);
+            tangent.Normalize();
+            Vector3 bitangent = Vector3.Cross(axis,tangent).normalized;
+            int first = vertices.Count;
+            for (int ring = 0; ring < 2; ring++)
+            {
+                Vector3 center = ring == 0 ? start : end;
+                float radius = ring == 0 ? startRadius : endRadius;
+                for (int side = 0; side < sides; side++)
+                {
+                    float angle = side / (float)sides * Mathf.PI * 2f;
+                    Vector3 offset = (tangent * Mathf.Cos(angle) + bitangent * Mathf.Sin(angle)) * radius;
+                    vertices.Add(center + offset);
+                }
+            }
+            for (int side = 0; side < sides; side++)
+            {
+                int a = first + side;
+                int b = first + (side + 1) % sides;
+                int c = first + sides + (side + 1) % sides;
+                int d = first + sides + side;
+                triangles.Add(a); triangles.Add(b); triangles.Add(c);
+                triangles.Add(a); triangles.Add(c); triangles.Add(d);
+            }
+        }
+
+        static void AddEllipsoid(
+            List<Vector3> vertices, List<int> triangles,
+            Vector3 center, Vector3 scale, int rings, int segments)
+        {
+            int first = vertices.Count;
+            for (int ring = 0; ring <= rings; ring++)
+            {
+                float phi = Mathf.PI * ring / rings;
+                float y = Mathf.Cos(phi);
+                float radius = Mathf.Sin(phi);
+                for (int segment = 0; segment <= segments; segment++)
+                {
+                    float theta = Mathf.PI * 2f * segment / segments;
+                    vertices.Add(center + new Vector3(
+                        Mathf.Cos(theta) * radius * scale.x,
+                        y * scale.y,
+                        Mathf.Sin(theta) * radius * scale.z));
+                }
+            }
+            int row = segments + 1;
+            for (int ring = 0; ring < rings; ring++)
+            for (int segment = 0; segment < segments; segment++)
+            {
+                int a = first + ring * row + segment;
+                int b = a + row;
+                int c = b + 1;
+                int d = a + 1;
+                triangles.Add(a); triangles.Add(c); triangles.Add(b);
+                triangles.Add(a); triangles.Add(d); triangles.Add(c);
+            }
+        }
+
+        static void AddTerrainDetails(TerrainData data)
+        {
+            const int resolution = 512;
+            data.SetDetailResolution(resolution, 16);
+
+            string grassPath = Vegetation + "/DT_Caspian_Grass.png";
+            File.WriteAllBytes(grassPath, MakeDetailTexture(false).EncodeToPNG());
+            AssetDatabase.ImportAsset(grassPath, ImportAssetOptions.ForceUpdate);
+            ConfigureTextureImport(grassPath, false, true);
+            Texture2D grassTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(grassPath);
+
+            string fernPath = Vegetation + "/DT_Hyrcanian_Fern.png";
+            File.WriteAllBytes(fernPath, MakeDetailTexture(true).EncodeToPNG());
+            AssetDatabase.ImportAsset(fernPath, ImportAssetOptions.ForceUpdate);
+            ConfigureTextureImport(fernPath, false, true);
+            Texture2D fernTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(fernPath);
+
+            data.detailPrototypes = new[]
+            {
+                new DetailPrototype
+                {
+                    prototypeTexture = grassTexture,
+                    renderMode = DetailRenderMode.GrassBillboard,
+                    healthyColor = new Color(.38f,.48f,.24f),
+                    dryColor = new Color(.38f,.32f,.20f),
+                    minWidth = .45f, maxWidth = .95f,
+                    minHeight = .55f, maxHeight = 1.15f,
+                    noiseSpread = .18f,
+                    usePrototypeMesh = false,
+                    useInstancing = true
+                },
+                new DetailPrototype
+                {
+                    prototypeTexture = fernTexture,
+                    renderMode = DetailRenderMode.GrassBillboard,
+                    healthyColor = new Color(.20f,.34f,.12f),
+                    dryColor = new Color(.30f,.28f,.17f),
+                    minWidth = .75f, maxWidth = 1.45f,
+                    minHeight = .35f, maxHeight = .75f,
+                    noiseSpread = .28f,
+                    usePrototypeMesh = false,
+                    useInstancing = true
+                }
+            };
+
+            var grass = new int[resolution, resolution];
+            var ferns = new int[resolution, resolution];
+            for (int z = 0; z < resolution; z++)
+            for (int x = 0; x < resolution; x++)
+            {
+                float wx = OriginX + (x + .5f) * Width / resolution;
+                float wz = OriginZ + (z + .5f) * Length / resolution;
+                float slope = data.GetSteepness(x / (float)(resolution - 1), z / (float)(resolution - 1));
+                float forest = Mathf.SmoothStep(-55f, 35f, wx) * (1f - Mathf.SmoothStep(395f, 465f, wx));
+                float slopeMask = 1f - Mathf.SmoothStep(26f, 42f, slope);
+                float riverMask = 1f - Mathf.SmoothStep(8f, 22f, Mathf.Abs(wx - RiverCenterX(wz)));
+                float route = Mathf.Max(
+                    RouteInfluence(wx,wz,new Vector2(0f,-15f),new Vector2(0f,288f),17f),
+                    RouteInfluence(wx,wz,new Vector2(0f,288f),new Vector2(-155f,355f),14f));
+                route = Mathf.Max(route, RouteInfluence(wx,wz,new Vector2(115f,465f),new Vector2(290f,670f),12f));
+                float patch = .45f + Noise(wx,wz,.032f,47f) * .55f;
+                grass[z,x] = Mathf.RoundToInt(4f * forest * slopeMask * riverMask * (1f-route) * patch);
+                ferns[z,x] = Mathf.RoundToInt(3f * forest * slopeMask * riverMask * (1f-route) *
+                    Noise(wx,wz,.018f,121f));
+            }
+            data.SetDetailLayer(0, 0, 0, grass);
+            data.SetDetailLayer(0, 0, 1, ferns);
+        }
+
+        static Texture2D MakeDetailTexture(bool fern)
+        {
+            const int width = 64, height = 128;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, true, false);
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                float alpha = 0f;
+                float t = y / (float)(height - 1);
+                if (!fern)
+                {
+                    for (int blade = 0; blade < 7; blade++)
+                    {
+                        float start = 30f + blade * 5.1f;
+                        float bend = Mathf.Sin(t * (2.1f + blade * .13f) + blade) * (3f + blade * .45f);
+                        float center = start + bend - 17f * t;
+                        float halfWidth = Mathf.Lerp(2.2f, .35f, t) * (.72f + .28f * Mathf.Sin(blade + t * 4f));
+                        if (y > 5 && Mathf.Abs(x - center) <= halfWidth) alpha = Mathf.Max(alpha, 1f);
+                    }
+                }
+                else
+                {
+                    float stemX = 32f + Mathf.Sin(t * 2.5f) * 3f;
+                    if (y > 8 && y < 120 && Mathf.Abs(x - stemX) < 1.1f) alpha = 1f;
+                    for (int pair = 0; pair < 7; pair++)
+                    {
+                        float py = 18f + pair * 14f;
+                        float dx = (x - stemX) * (pair % 2 == 0 ? 1f : -1f);
+                        float dy = y - py;
+                        float leaf = 1f - (dx * dx / 115f + dy * dy / 44f);
+                        if (dx >= 0f && leaf > 0f) alpha = Mathf.Max(alpha, leaf);
+                    }
+                }
+                pixels[y * width + x] = new Color32(255,255,255,(byte)Mathf.RoundToInt(alpha * 255f));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(true, false);
+            return texture;
         }
 
         static void AddWaterAndRoutes(Transform root, TerrainData data)
         {
             Material water = CreateWaterMaterial();
-            CreateWaterGrid(root, water, new Vector2(-535f, 452f), new Vector2(220f, 1024f),
-                32, 128, 1.75f, "Caspian Sea | animated western shelf");
+            CreateWaterGrid(root, water, new Vector2(0f, -150f), new Vector2(1300f, 180f),
+                64, 18, 1.75f, "Caspian Sea | southern landing shelf");
+            CreateWaterGrid(root, water, new Vector2(-520f, 452f), new Vector2(260f, 1024f),
+                38, 128, 1.75f, "Caspian Sea | animated western shelf");
             CreateRiver(root, data, water);
 
             Material road = CreateMaterial("Packed Forest Track", new Color(.25f,.22f,.16f), .01f);
-            // The original 0..288 m mission corridor belongs to LandingIsland. New trails
-            // begin at its northern edge rather than drawing a second road over that floor.
+            // All route segments are authored directly on the continuous Terrain. The old
+            // 36 x 288 m floor has been retired; this path continues north into the forest network.
             CreateTrail(root, data, road, new Vector2(0f, 288f), new Vector2(-155f, 355f), 5f);
+            CreateTrail(root, data, road, new Vector2(-9f, 91f), new Vector2(-155f, 125f), 4f);
+            CreateTrail(root, data, road, new Vector2(-155f, 125f), new Vector2(-350f, 150f), 3.5f);
             CreateTrail(root, data, road, new Vector2(-155f, 355f), new Vector2(-350f, 150f), 4.5f);
             CreateTrail(root, data, road, new Vector2(0f, 288f), new Vector2(115f, 465f), 5f);
             CreateTrail(root, data, road, new Vector2(115f, 465f), new Vector2(290f, 670f), 4f);
@@ -434,7 +947,7 @@ namespace DeadEarth.EditorTools
         {
             const int steps = 180;
             const float startZ = 292f;
-            const float endZ = 970f;
+            const float endZ = 964f;
             var vertices = new Vector3[(steps + 1) * 2];
             var triangles = new int[steps * 6];
             for (int i = 0; i <= steps; i++)
@@ -562,20 +1075,20 @@ namespace DeadEarth.EditorTools
 
         static void AddLandmarks(Transform root, TerrainData data)
         {
-            Material concrete = CreateMaterial("Salt Stained Concrete", new Color(.31f,.33f,.31f), .12f);
-            Material rust = CreateMaterial("Oxidized Steel", new Color(.19f,.13f,.09f), .62f);
-            Material timber = CreateMaterial("Weathered Timber", new Color(.31f,.22f,.13f), .02f);
+            Material concrete = RedBayRealismAssetBuilder.GetSurfaceMaterial("SaltConcrete") ??
+                CreateMaterial("Salt Stained Concrete", new Color(.31f,.33f,.31f), .12f);
+            Material rust = RedBayRealismAssetBuilder.GetSurfaceMaterial("OxideSteel") ??
+                CreateMaterial("Oxidized Steel", new Color(.19f,.13f,.09f), .62f);
+            Material timber = RedBayRealismAssetBuilder.GetSurfaceMaterial("WeatheredTimber") ??
+                CreateMaterial("Weathered Timber", new Color(.31f,.22f,.13f), .02f);
             Material warning = CreateMaterial("Faded Signal Paint", new Color(.48f,.34f,.12f), .08f);
 
-            // 1. Fisherman's cove: stilt huts, jetty, net racks and beached boats.
+            // 1. Fisherman's cove: jetty, net racks and beached skiff; house/shed are supplied by the story architecture kit.
             Vector3 cove = TerrainPoint(data, -350f, 150f);
             var village = new GameObject("POI 01 | Fisherman's Cove");
             village.transform.SetParent(root, false);
             village.transform.localPosition = cove;
-            BuildHut(village.transform, new Vector3(0,0,0), timber, rust);
-            BuildHut(village.transform, new Vector3(16,0,12), timber, rust);
-            BuildHut(village.transform, new Vector3(-19,0,18), timber, rust);
-            AddBox(village.transform, "Jetty", new Vector3(-30,1.1f,5), new Vector3(42,1.2f,5), timber);
+            AddBox(village.transform, "Jetty", new Vector3(-36,1.1f,5), new Vector3(68,1.2f,5), timber);
             AddBox(village.transform, "Net rack", new Vector3(10,2.1f,-8), new Vector3(8,3.8f,.3f), rust);
             AddBox(village.transform, "Beached skiff", new Vector3(-12,.8f,-12), new Vector3(8,1.0f,2.2f), warning);
 
@@ -597,7 +1110,11 @@ namespace DeadEarth.EditorTools
             bridge.transform.SetParent(root, false);
             bridge.transform.localPosition = crossing;
             AddBox(bridge.transform, "Bridge deck", Vector3.up * 2.1f, new Vector3(24,1.2f,8), concrete);
-            AddBox(bridge.transform, "Broken span", new Vector3(17,1.5f,3), new Vector3(8,.8f,7), rust);
+            AddRotatedBox(bridge.transform, "Bridge approach ramp A", new Vector3(-16f,1.275f,0f),
+                new Vector3(8f,.35f,8f), new Vector3(0f,0f,17.7f), concrete);
+            AddRotatedBox(bridge.transform, "Bridge approach ramp B", new Vector3(16f,1.275f,0f),
+                new Vector3(8f,.35f,8f), new Vector3(0f,0f,-17.7f), concrete);
+            AddBox(bridge.transform, "Broken span", new Vector3(17,2.55f,3), new Vector3(8,.8f,7), rust);
             AddBox(bridge.transform, "Guard rail A", new Vector3(0,3.0f,-4), new Vector3(24,.45f,.45f), rust);
             AddBox(bridge.transform, "Guard rail B", new Vector3(0,3.0f,4), new Vector3(24,.45f,.45f), rust);
             AddCylinder(bridge.transform, "Culvert pipe", new Vector3(-10,.2f,0), new Vector3(2.2f,4f,2.2f), rust);
@@ -624,17 +1141,56 @@ namespace DeadEarth.EditorTools
             AddCylinder(ship.transform, "Mast", new Vector3(0,7,-2), new Vector3(.25f,5f,.25f), rust);
         }
 
-        static void BuildHut(Transform parent, Vector3 position, Material timber, Material roof)
+        static List<NavMeshBuildSource> AddLandmarkNavigationSources(
+            Transform worldRoot, List<Bounds> terrainExclusions)
         {
-            var hut = new GameObject("Stilt fishing hut");
-            hut.transform.SetParent(parent, false);
-            hut.transform.localPosition = position;
-            AddBox(hut.transform, "Raised floor", new Vector3(0,2.2f,0), new Vector3(9,.5f,7), timber);
-            AddBox(hut.transform, "Hut body", new Vector3(0,4.3f,0), new Vector3(8,4f,6), timber);
-            AddBox(hut.transform, "Roof", new Vector3(0,6.6f,0), new Vector3(9,.8f,7), roof);
-            for (int x=-1; x<=1; x+=2)
-            for (int z=-1; z<=1; z+=2)
-                AddBox(hut.transform, "Stilt", new Vector3(x*3.2f,1.1f,z*2.2f), new Vector3(.35f,2.2f,.35f), roof);
+            string[] landmarkNames =
+            {
+                "POI 01 | Fisherman's Cove",
+                "POI 02 | Black Pine Radar Station",
+                "POI 03 | Flooded River Crossing",
+                "POI 04 | Ridge Watchtower",
+                "POI 05 | The Salt Wreck"
+            };
+            var sources = new List<NavMeshBuildSource>();
+            int walkableSources = 0;
+            int obstacleSources = 0;
+
+            foreach (string landmarkName in landmarkNames)
+            {
+                Transform landmark = worldRoot.Find(landmarkName);
+                if (!landmark) continue;
+                MeshFilter[] filters = landmark.GetComponentsInChildren<MeshFilter>(true);
+                foreach (MeshFilter filter in filters)
+                {
+                    if (!filter || !filter.sharedMesh) continue;
+                    MeshRenderer renderer = filter.GetComponent<MeshRenderer>();
+                    if (!renderer) continue;
+
+                    Bounds worldBounds = renderer.bounds;
+                    terrainExclusions.Add(new Bounds(
+                        new Vector3(worldBounds.center.x,0f,worldBounds.center.z),
+                        new Vector3(worldBounds.size.x+1f,Height+30f,worldBounds.size.z+1f)));
+
+                    string partName = filter.gameObject.name;
+                    bool walkable = partName == "Bridge deck" ||
+                        partName == "Bridge approach ramp A" ||
+                        partName == "Bridge approach ramp B";
+                    sources.Add(new NavMeshBuildSource
+                    {
+                        shape = NavMeshBuildSourceShape.Mesh,
+                        sourceObject = filter.sharedMesh,
+                        transform = filter.transform.localToWorldMatrix,
+                        area = walkable ? 0 : 1
+                    });
+                    if (walkable) walkableSources++; else obstacleSources++;
+                }
+            }
+
+            Debug.Log("Red Bay landmark navigation: " + walkableSources +
+                " walkable bridge surfaces and " + obstacleSources +
+                " non-walkable landmark meshes registered; Terrain NavMesh cutouts applied.");
+            return sources;
         }
 
         static Vector3 TerrainPoint(TerrainData data, float x, float z)
@@ -654,6 +1210,18 @@ namespace DeadEarth.EditorTools
             go.transform.localScale = scale;
             var collider = go.GetComponent<Collider>();
             if (collider) UnityEngine.Object.DestroyImmediate(collider);
+            go.GetComponent<MeshRenderer>().sharedMaterial = material;
+        }
+
+        static void AddRotatedBox(Transform parent, string name, Vector3 position,
+            Vector3 scale, Vector3 euler, Material material)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(parent,false);
+            go.transform.localPosition = position;
+            go.transform.localRotation = Quaternion.Euler(euler);
+            go.transform.localScale = scale;
             go.GetComponent<MeshRenderer>().sharedMaterial = material;
         }
 
@@ -698,9 +1266,9 @@ namespace DeadEarth.EditorTools
             return material;
         }
 
-        static Mesh BuildNavigationSource(TerrainData data)
+        static Mesh BuildNavigationSource(TerrainData data, List<Bounds> terrainExclusions)
         {
-            const int stride = 4;
+            const int stride = 2;
             int side = (HeightResolution - 1) / stride + 1;
             var vertices = new Vector3[side * side];
             var triangles = new List<int>((side - 1) * (side - 1) * 6);
@@ -711,15 +1279,28 @@ namespace DeadEarth.EditorTools
                 float v = z * stride / (HeightResolution - 1f);
                 vertices[z * side + x] = new Vector3(u * Width, data.GetInterpolatedHeight(u, v), v * Length);
                 if (x == 0 || z == 0) continue;
-                float worldX = OriginX + (x - .5f) * stride * Width / (HeightResolution - 1f);
-                float worldZ = OriginZ + (z - .5f) * stride * Length / (HeightResolution - 1f);
-                if (Mathf.Abs(worldX) <= 18.5f && worldZ >= -5.25f && worldZ <= 283.25f)
-                    continue;
+                float cellWorldX = OriginX + (x - .5f) * stride * Width / (HeightResolution - 1f);
+                float cellWorldZ = OriginZ + (z - .5f) * stride * Length / (HeightResolution - 1f);
+                // The modular outpost owns its own walkable floor and obstacle sources.
+                // Exclude its footprint from the Terrain NavMesh to avoid stacked surfaces.
+                bool excluded = cellWorldX >= -17f && cellWorldX <= 9f &&
+                    cellWorldZ >= 123f && cellWorldZ <= 145f;
+                if (!excluded && terrainExclusions != null)
+                {
+                    Vector3 cellCenter = new Vector3(cellWorldX, 0f, cellWorldZ);
+                    for (int e = 0; e < terrainExclusions.Count; e++)
+                    {
+                        if (!terrainExclusions[e].Contains(cellCenter)) continue;
+                        excluded = true;
+                        break;
+                    }
+                }
+                if (excluded) continue;
                 int i = z * side + x;
                 triangles.Add(i - side - 1); triangles.Add(i - 1); triangles.Add(i);
                 triangles.Add(i); triangles.Add(i - side); triangles.Add(i - side - 1);
             }
-            var mesh = new Mesh { name = "Red Bay | coarse navigation terrain" };
+            var mesh = new Mesh { name = "Red Bay | navigation terrain (2 m grid)" };
             mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.vertices = vertices;
             mesh.SetTriangles(triangles, 0);
@@ -728,7 +1309,299 @@ namespace DeadEarth.EditorTools
             return mesh;
         }
 
-        static NavMeshData BakeNavMesh(TerrainData terrain, Mesh sourceMesh)
+        static List<NavMeshBuildSource> AddWorldArchitecture(
+            Transform worldRoot, TerrainData data, List<Bounds> terrainExclusions)
+        {
+            const string prefabRoot = "Assets/Generated/RedBayRealism/Prefabs/Architecture";
+            var navSources = new List<NavMeshBuildSource>();
+            var group = new GameObject("Red Bay | Story Architecture");
+            group.transform.SetParent(worldRoot, false);
+
+            foreach (ArchitecturePlacement placement in ArchitecturePlacements)
+            {
+                string path = prefabRoot + "/DE_RB_" + placement.id + ".prefab";
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (!prefab)
+                    throw new FileNotFoundException("Red Bay architecture prefab is missing: " + path);
+
+                GameObject instance = PrefabUtility.InstantiatePrefab(prefab, worldRoot.gameObject.scene) as GameObject;
+                if (!instance) throw new InvalidOperationException("Could not instantiate Red Bay architecture: " + placement.id);
+                instance.name = "ARCH | " + placement.id;
+                instance.transform.SetParent(group.transform, false);
+                Vector3 ground = TerrainPoint(data, placement.x, placement.z);
+                instance.transform.localPosition = new Vector3(placement.x, ground.y - .20f, placement.z);
+                instance.transform.localRotation = Quaternion.Euler(0f, placement.yaw, 0f);
+                instance.transform.localScale = Vector3.one;
+
+                float radians = placement.yaw * Mathf.Deg2Rad;
+                Vector3 entryOffset = placement.enterable
+                    ? Quaternion.Euler(0f, placement.yaw, 0f) * new Vector3(0f, 0f, -.9f)
+                    : Vector3.zero;
+                float halfX = Mathf.Abs(Mathf.Cos(radians)) * placement.width * .5f +
+                              Mathf.Abs(Mathf.Sin(radians)) * placement.depth * .5f +
+                              .25f + Mathf.Abs(entryOffset.x);
+                float halfZ = Mathf.Abs(Mathf.Sin(radians)) * placement.width * .5f +
+                              Mathf.Abs(Mathf.Cos(radians)) * placement.depth * .5f +
+                              .25f + Mathf.Abs(entryOffset.z);
+                terrainExclusions.Add(new Bounds(
+                    new Vector3(placement.x, 0f, placement.z),
+                    new Vector3(halfX * 2f, Height + 100f, halfZ * 2f)));
+
+                MeshFilter[] filters = instance.GetComponentsInChildren<MeshFilter>(true);
+                if (filters.Length == 0)
+                    throw new InvalidOperationException("Red Bay architecture prefab contains no meshes: " + placement.id);
+                foreach (MeshFilter filter in filters)
+                {
+                    if (!filter || !filter.sharedMesh) continue;
+                    string partName = filter.gameObject.name;
+                    if (partName.StartsWith("LOD1 |", StringComparison.Ordinal)) continue;
+                    if (partName.StartsWith("Foundation |", StringComparison.Ordinal)) continue;
+                    bool walkableFloor = placement.enterable &&
+                        (partName.StartsWith("Interior | raised floor slab", StringComparison.Ordinal) ||
+                         partName.StartsWith("Entry |", StringComparison.Ordinal));
+                    navSources.Add(new NavMeshBuildSource
+                    {
+                        shape = NavMeshBuildSourceShape.Mesh,
+                        sourceObject = filter.sharedMesh,
+                        transform = filter.transform.localToWorldMatrix,
+                        area = walkableFloor ? 0 : 1
+                    });
+                }
+
+                foreach (Transform child in instance.GetComponentsInChildren<Transform>(true))
+                    GameObjectUtility.SetStaticEditorFlags(child.gameObject,
+                        StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+            }
+            return navSources;
+        }
+
+        static List<NavMeshBuildSource> AddPropPackDressing(Transform worldRoot, TerrainData data)
+        {
+            const string prefabRoot = "Assets/Generated/RedBayPropPack/Prefabs";
+            var navSources = new List<NavMeshBuildSource>();
+            var group = new GameObject("Red Bay | Production Prop Dressing");
+            group.transform.SetParent(worldRoot, false);
+
+            for (int i = 0; i < PropPlacements.Length; i++)
+            {
+                PropPlacement placement = PropPlacements[i];
+                string path = prefabRoot + "/DE_RB_" + placement.id + ".prefab";
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (!prefab)
+                    throw new FileNotFoundException("Red Bay production prop prefab is missing: " + path);
+                if (!prefab.GetComponent<LODGroup>() || !prefab.GetComponent<BoxCollider>())
+                    throw new InvalidOperationException("Red Bay prop must contain LODGroup and root BoxCollider: " + path);
+
+                GameObject instance = PrefabUtility.InstantiatePrefab(prefab, worldRoot.gameObject.scene) as GameObject;
+                if (!instance) throw new InvalidOperationException("Could not instantiate Red Bay prop: " + placement.id);
+                instance.name = "PROP | " + placement.id + " | " + i.ToString("00");
+                instance.transform.SetParent(group.transform, false);
+                Vector3 ground = TerrainPoint(data, placement.x, placement.z);
+                instance.transform.localPosition = ground + Vector3.up * .015f;
+                instance.transform.localRotation = Quaternion.Euler(0f, placement.yaw, 0f);
+                instance.transform.localScale = Vector3.one;
+                foreach (Transform child in instance.GetComponentsInChildren<Transform>(true))
+                    GameObjectUtility.SetStaticEditorFlags(child.gameObject,
+                        StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+
+                if (placement.blocksNavigation)
+                {
+                    BoxCollider box = instance.GetComponent<BoxCollider>();
+                    navSources.Add(new NavMeshBuildSource
+                    {
+                        shape = NavMeshBuildSourceShape.Box,
+                        size = box.size,
+                        transform = instance.transform.localToWorldMatrix *
+                            Matrix4x4.TRS(box.center, Quaternion.identity, Vector3.one),
+                        area = 1
+                    });
+                }
+            }
+            return navSources;
+        }
+
+        static List<NavMeshBuildSource> AddCommunicationsOutpost(Transform worldRoot, TerrainData terrainData)
+        {
+            TextAsset layoutAsset = Resources.Load<TextAsset>("Environment/RedBay/OutpostLayout");
+            if (!layoutAsset)
+                throw new FileNotFoundException("Red Bay OutpostLayout.json is required for the production world build.");
+
+            OutpostLayout layout = JsonUtility.FromJson<OutpostLayout>(layoutAsset.text);
+            if (layout == null || layout.placements == null || layout.placements.Length == 0)
+                throw new InvalidOperationException("Red Bay communications outpost layout is empty.");
+
+            Material concrete = CreateMaterial("Outpost Weathered Concrete", new Color(.31f,.34f,.32f), .06f);
+            Material metal = CreateMaterial("Outpost Corroded Metal", new Color(.18f,.22f,.21f), .48f);
+            Material timber = CreateMaterial("Outpost Aged Timber", new Color(.34f,.27f,.19f), .02f);
+            Material rubble = CreateMaterial("Outpost Dark Rubble", new Color(.21f,.23f,.22f), .03f);
+
+            float u = Mathf.InverseLerp(OriginX, OriginX + Width, -10f);
+            float v = Mathf.InverseLerp(OriginZ, OriginZ + Length, 130f);
+            float groundY = TerrainY + terrainData.GetInterpolatedHeight(u, v) + .02f;
+
+            var outpost = new GameObject("Red Bay - Abandoned Communications Outpost");
+            outpost.transform.SetParent(worldRoot, false);
+            outpost.transform.localPosition = new Vector3(-10f, groundY, 130f);
+
+            var navSources = new List<NavMeshBuildSource>();
+            int builtMeshes = 0;
+            foreach (OutpostPiece placement in layout.placements)
+            {
+                if (placement == null || string.IsNullOrEmpty(placement.asset))
+                    throw new InvalidOperationException("Red Bay outpost layout contains an empty placement.");
+
+                GameObject prefab = Resources.Load<GameObject>("Environment/RedBay/Models/" + placement.asset);
+                if (!prefab)
+                    throw new FileNotFoundException("Red Bay outpost model is missing: " + placement.asset);
+
+                GameObject piece = UnityEngine.Object.Instantiate(prefab, outpost.transform, false);
+                piece.name = placement.asset;
+                foreach (Transform child in piece.GetComponentsInChildren<Transform>(true))
+                    GameObjectUtility.SetStaticEditorFlags(child.gameObject,
+                        StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+                piece.transform.localPosition = new Vector3(placement.x, placement.y, placement.z);
+                piece.transform.localRotation = Quaternion.Euler(0f, placement.yaw, 0f);
+                piece.transform.localScale = Vector3.one * Mathf.Max(.01f, placement.scale);
+
+                Material pieceMaterial = placement.asset == "SM_Crate_Broken" ? timber :
+                    placement.asset == "SM_Rubble_Pile" ? rubble :
+                    placement.asset == "SM_Barrel_Dented" || placement.asset == "SM_Pipe_2m" ||
+                    placement.asset == "SM_Vent_Wall" || placement.asset.StartsWith("SM_Roof_", StringComparison.Ordinal) ||
+                    placement.asset == "SM_Wall_Reinforced_4m" ? metal : concrete;
+
+                MeshFilter[] filters = piece.GetComponentsInChildren<MeshFilter>(true);
+                if (filters.Length == 0)
+                    throw new InvalidOperationException("Outpost model has no MeshFilter: " + placement.asset);
+
+                foreach (MeshFilter filter in filters)
+                {
+                    Mesh mesh = filter.sharedMesh;
+                    MeshRenderer renderer = filter.GetComponent<MeshRenderer>();
+                    if (!mesh || !renderer)
+                        throw new InvalidOperationException("Outpost mesh or renderer is missing: " + placement.asset);
+
+                    Material[] slots = renderer.sharedMaterials;
+                    if (slots == null || slots.Length == 0) slots = new Material[mesh.subMeshCount];
+                    for (int i = 0; i < slots.Length; i++) slots[i] = pieceMaterial;
+                    renderer.sharedMaterials = slots;
+
+                    MeshCollider collider = filter.GetComponent<MeshCollider>();
+                    if (!collider) collider = filter.gameObject.AddComponent<MeshCollider>();
+                    collider.sharedMesh = mesh;
+                    collider.convex = false;
+
+                    bool walkable = placement.asset == "SM_Floor_4m" || placement.asset == "SM_Stairs_4m";
+                    navSources.Add(new NavMeshBuildSource
+                    {
+                        shape = NavMeshBuildSourceShape.Mesh,
+                        sourceObject = mesh,
+                        transform = filter.transform.localToWorldMatrix,
+                        area = walkable ? 0 : 1
+                    });
+                    builtMeshes++;
+                }
+            }
+
+            if (builtMeshes == 0)
+                throw new InvalidOperationException("Red Bay communications outpost produced no navigation/render meshes.");
+
+            BuildOutpostLOD1(outpost);
+            return navSources;
+        }
+
+        static void BuildOutpostLOD1(GameObject outpost)
+        {
+            if (!outpost) throw new ArgumentNullException(nameof(outpost));
+            if (outpost.GetComponent<LODGroup>()) return;
+            Material lodMaterial = CreateMaterial("Outpost Weathered Concrete",
+                new Color(.31f,.34f,.32f), .06f);
+
+            const string lodFolder = "Assets/Resources/World/RedBay/OutpostLOD";
+            const string meshPath = lodFolder + "/DE_RB_Outpost_LOD1_Silhouette.asset";
+            EnsureFolder("Assets/Resources/World");
+            EnsureFolder("Assets/Resources/World/RedBay");
+            EnsureFolder(lodFolder);
+            AssetDatabase.DeleteAsset(meshPath);
+
+            Renderer[] lod0 = outpost.GetComponentsInChildren<Renderer>(true);
+            var boxes = new List<CombineInstance>(outpost.transform.childCount);
+            Matrix4x4 worldToOutpost = outpost.transform.worldToLocalMatrix;
+            GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Mesh cubeMesh = cube.GetComponent<MeshFilter>().sharedMesh;
+            UnityEngine.Object.DestroyImmediate(cube);
+
+            // One oriented bounds proxy per authored module, not one proxy per sub-mesh.
+            // This keeps the distant compound silhouette to roughly 800 triangles.
+            foreach (Transform piece in outpost.transform)
+            {
+                if (!piece || piece.name.StartsWith("LOD1 |", StringComparison.Ordinal)) continue;
+                MeshFilter[] pieceFilters = piece.GetComponentsInChildren<MeshFilter>(true);
+                bool hasBounds = false;
+                Bounds pieceBounds = new Bounds();
+                foreach (MeshFilter filter in pieceFilters)
+                {
+                    if (!filter || !filter.sharedMesh) continue;
+                    Bounds meshBounds = filter.sharedMesh.bounds;
+                    Matrix4x4 meshToPiece = piece.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                    for (int corner = 0; corner < 8; corner++)
+                    {
+                        Vector3 localCorner = new Vector3(
+                            (corner & 1) == 0 ? meshBounds.min.x : meshBounds.max.x,
+                            (corner & 2) == 0 ? meshBounds.min.y : meshBounds.max.y,
+                            (corner & 4) == 0 ? meshBounds.min.z : meshBounds.max.z);
+                        Vector3 point = meshToPiece.MultiplyPoint3x4(localCorner);
+                        if (!hasBounds)
+                        {
+                            pieceBounds = new Bounds(point,Vector3.zero);
+                            hasBounds = true;
+                        }
+                        else pieceBounds.Encapsulate(point);
+                    }
+                }
+                if (!hasBounds || pieceBounds.size.sqrMagnitude < .0001f) continue;
+                boxes.Add(new CombineInstance
+                {
+                    mesh = cubeMesh,
+                    transform = worldToOutpost * piece.localToWorldMatrix *
+                                Matrix4x4.TRS(pieceBounds.center,Quaternion.identity,pieceBounds.size)
+                });
+            }
+
+            if (boxes.Count == 0 || lod0.Length == 0)
+                throw new InvalidOperationException("Red Bay outpost LOD generation found no source geometry.");
+
+            var silhouette = new Mesh { name = "DE_RB_Outpost_LOD1_Silhouette" };
+            silhouette.indexFormat = IndexFormat.UInt32;
+            silhouette.CombineMeshes(boxes.ToArray(),true,true,false);
+            silhouette.RecalculateBounds();
+            silhouette.RecalculateNormals();
+            AssetDatabase.CreateAsset(silhouette,meshPath);
+
+            var lodObject = new GameObject("LOD1 | Outpost | Silhouette");
+            lodObject.transform.SetParent(outpost.transform,false);
+            lodObject.AddComponent<MeshFilter>().sharedMesh = silhouette;
+            MeshRenderer lodRenderer = lodObject.AddComponent<MeshRenderer>();
+            lodRenderer.sharedMaterial = lodMaterial;
+            lodRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            GameObjectUtility.SetStaticEditorFlags(lodObject,
+                StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+
+            LODGroup group = outpost.AddComponent<LODGroup>();
+            group.fadeMode = LODFadeMode.CrossFade;
+            group.animateCrossFading = true;
+            group.fadeTransitionWidth = .15f;
+            group.SetLODs(new[]
+            {
+                new LOD(.38f,lod0),
+                new LOD(.08f,new Renderer[] { lodRenderer })
+            });
+            group.RecalculateBounds();
+            AssetDatabase.SaveAssets();
+            Debug.Log("Red Bay outpost LOD1: " + boxes.Count + " module bounds, " +
+                      (silhouette.triangles.Length / 3) + " triangles, one renderer.");
+        }
+
+        static NavMeshData BakeNavMesh(TerrainData terrain, Mesh sourceMesh, List<NavMeshBuildSource> outpostSources)
         {
             if (NavMesh.GetSettingsCount() == 0)
                 throw new InvalidOperationException("No NavMesh agent settings are configured in this project.");
@@ -741,6 +1614,7 @@ namespace DeadEarth.EditorTools
                 area = 0
             };
             var sources = new List<NavMeshBuildSource> { source };
+            if (outpostSources != null) sources.AddRange(outpostSources);
             var bounds = new Bounds(
                 new Vector3(0f, Height * .5f + TerrainY, Length * .5f + OriginZ),
                 new Vector3(Width, Height + 30f, Length));

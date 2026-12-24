@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: fe2a2de644f3c02f0b99721cb46d24ad
+TextureImporter:
+  serializedVersion: 13
+  mipmaps:
+    enableMipMap: 0
+  maxTextureSize: 2048
+  nPOTScale: 0
+  alphaIsTransparency: 1
+  textureType: 0
+  externalObjects: {}
+  userData: Source-only Red Bay concept reference; not a runtime texture.
+  assetBundleName:
+  assetBundleVariant:

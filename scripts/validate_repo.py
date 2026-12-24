@@ -379,18 +379,13 @@ def main():
             "Rendering and enemy hearing must share geometry-based acoustic propagation.")
 
     island_source = read_text("Assets/Scripts/World/LandingIsland.cs")
-    vista_source = read_text("Assets/Scripts/World/RedBayVista.cs")
-    require(exists("Assets/Scripts/World/RedBayVista.cs.meta") and
-            "RedBayVista.Build(root, Models.Surface)" in island_source,
-            "Red Bay vista must be integrated and carry stable Unity metadata.")
-    for marker in ("BuildCoastalRidge", "BuildForestHills", "BuildTreeLine",
-                   "BuildSea", "BuildRiver", "UploadMeshData(true)"):
-        require(marker in vista_source, f"Red Bay vista generation contract missing: {marker}")
-    require("NavMeshBuildSource" not in vista_source and "Collider" not in vista_source,
-            "Distant Red Bay vista geometry must remain non-colliding and outside NavMesh sources.")
-    require("surfaces.AddRange(RedBayVista.Build" in island_source and
-            "foreach(var mesh in surfaces) Object.Destroy(mesh);" in island_source,
-            "Red Bay vista meshes must follow LandingIsland's owned-mesh disposal lifecycle.")
+    require(not exists("Assets/Scripts/World/RedBayVista.cs") and
+            "RedBayVista.Build" not in island_source and "FloorLegacy" not in island_source,
+            "The old low-poly vista and 36 x 288 m legacy floor must remain retired.")
+    for marker in ("FloorScaled(level)", "expandedRedBayWorld ? 1024f : 36f",
+                   "expandedRedBayWorld ? 1024f : 288f", "RED BAY | 1 km Open World",
+                   "openWorldNavigation.Activate()"):
+        require(marker in island_source, f"Continuous Red Bay world integration missing: {marker}")
     model_source = read_text("Assets/Scripts/World/FieldModels.cs")
     for marker in ("LoadSector(", "UnloadSector(", "ActivePropCount", "UpdateNavMeshDataAsync"):
         require(marker in island_source, f"World streaming/navigation contract missing: {marker}")
@@ -402,10 +397,26 @@ def main():
     require(exists("Assets/Editor/RedBayOpenWorldBuilder.cs.meta") and
             "Assemble Red Bay Open World (1 km)" in world_builder,
             "Red Bay open-world builder must exist and carry stable Unity metadata.")
+    realism_builder = read_text("Assets/Editor/RedBayRealismAssetBuilder.cs")
+    require('GetSurfaceMaterial("SaltConcrete")' in world_builder and
+            'GetSurfaceMaterial("OxideSteel")' in world_builder and
+            'GetSurfaceMaterial("WeatheredTimber")' in world_builder,
+            "Landmark geometry must reuse the shared PBR surface library.")
+    require("BuildArchitectureLODPass()" in realism_builder and
+            "new LOD(.42f,lod0)" in realism_builder and
+            "new LOD(.08f,lod1)" in realism_builder,
+            "Story-building LOD0/LOD1 silhouette generation is missing.")
+
     for marker in ("HeightResolution = 1025", "AlphaResolution = 1024",
-                   "TreeCount = 1450", "BuildSplatmap", "BuildNavigationSource",
+                   "TreeCount = 2800", "treeMaximumFullLODCount = 300", "IsClearTreePoint(wx,wz)",
+                   "const int stride = 2;", "AddLandmarkNavigationSources(root.transform, terrainNavExclusions)",
+                   "Bridge approach ramp A", "Bridge approach ramp B", "BuildSplatmap", "BuildNavigationSource",
                    "BuildNavMeshData", "RedBay_OpenWorld.prefab",
-                   "Fisherman's Cove", "Black Pine Radar Station",
+                   "RedBayRealismAssetBuilder.BuildForOpenWorld(terrain)",
+                   "RedBayPropPackBuilder.BuildAll()", "InstantiateOpenWorldDetailPass",
+                   "AddWorldArchitecture", "AddPropPackDressing",
+                   "BuildTreeStructureMesh", "BuildTreeCanopyMesh", "BuildOutpostLOD1", "TerrainPad",
+                   "500-point", "Fisherman's Cove", "Black Pine Radar Station",
                    "Flooded River Crossing", "Ridge Watchtower", "The Salt Wreck"):
         require(marker in world_builder,
                 f"Red Bay open-world content contract missing: {marker}")

@@ -1,0 +1,57 @@
+# DEAD-EARTH PBR material reference; Unity materials are authored by the project builder
+
+newmtl Olive
+Ka 0.05 0.05 0.05
+Kd 0.22 0.25 0.18
+Ks 0.2 0.2 0.2
+Ns 37
+Pm 0.32
+Pr 0.7
+
+newmtl OxideSteel
+Ka 0.05 0.05 0.05
+Kd 0.14 0.17 0.16
+Ks 0.2 0.2 0.2
+Ns 41
+Pm 0.78
+Pr 0.6599999999999999
+
+newmtl Rubber
+Ka 0.05 0.05 0.05
+Kd 0.035 0.04 0.038
+Ks 0.2 0.2 0.2
+Ns 25
+Pm 0
+Pr 0.8200000000000001
+
+newmtl Galvanized
+Ka 0.05 0.05 0.05
+Kd 0.38 0.41 0.39
+Ks 0.2 0.2 0.2
+Ns 54
+Pm 0.82
+Pr 0.52
+
+newmtl Glass
+Ka 0.05 0.05 0.05
+Kd 0.06 0.08 0.085
+Ks 0.2 0.2 0.2
+Ns 83
+Pm 0.18
+Pr 0.21999999999999997
+
+newmtl Screen
+Ka 0.05 0.05 0.05
+Kd 0.025 0.06 0.05
+Ks 0.2 0.2 0.2
+Ns 87
+Pm 0.05
+Pr 0.18000000000000005
+
+newmtl Brass
+Ka 0.05 0.05 0.05
+Kd 0.34 0.23 0.08
+Ks 0.2 0.2 0.2
+Ns 56
+Pm 0.72
+Pr 0.5

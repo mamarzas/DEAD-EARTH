@@ -1,0 +1,699 @@
+{
+  "schema_version": "2.0.0",
+  "title": "RED BAY Chapter 01 Master Map",
+  "status": "design_authoritative_source_corrections_committed_unity_unverified",
+  "units": "metres",
+  "coordinate_system": {
+    "origin": "Red Bay world root local origin",
+    "x_axis": "east_positive",
+    "z_axis": "north_positive",
+    "y_axis": "elevation",
+    "terrain_translation": {
+      "x": -512,
+      "y": -0.3,
+      "z": -60
+    },
+    "terrain_size": {
+      "x": 1024,
+      "z": 1024
+    },
+    "terrain_bounds": {
+      "x_min": -512,
+      "x_max": 512,
+      "z_min": -60,
+      "z_max": 964
+    },
+    "heightmap_resolution": 1025,
+    "mission_01_01_coordinates": "unscaled Landing.json local coordinates"
+  },
+  "sea": {
+    "world_y": 1.75,
+    "shelves": [
+      {
+        "id": "south_landing_shelf",
+        "center": {
+          "x": 0,
+          "z": -150
+        },
+        "size": {
+          "x": 1300,
+          "z": 180
+        },
+        "purpose": "southern landing beach waterline"
+      },
+      {
+        "id": "west_cove_shelf",
+        "center": {
+          "x": -520,
+          "z": 452
+        },
+        "size": {
+          "x": 260,
+          "z": 1024
+        },
+        "purpose": "western coast, Fisherman's Cove and Salt Wreck"
+      }
+    ]
+  },
+  "player_entry": {
+    "design_spawn_anchor": {
+      "x": 0,
+      "z": 0
+    },
+    "runtime_spawn_source_verified": true,
+    "unity_ground_alignment_verified": false,
+    "helicopter_wreck": {
+      "x": -5.3,
+      "z": 12
+    },
+    "initial_heading": "north",
+    "entry_type": "southern_caspian_beach",
+    "first_minute": "orientation, camera, movement and equipment; no forced firefight"
+  },
+  "missions": [
+    {
+      "id": "01-01",
+      "name": "Shore Landing",
+      "duration_minutes": [
+        20,
+        30
+      ],
+      "objective_ids": [
+        "shore.radio",
+        "shore.medkit",
+        "shore.cache",
+        "shore.reach_relay"
+      ]
+    },
+    {
+      "id": "01-02",
+      "name": "Fog Forest",
+      "duration_minutes": [
+        30,
+        40
+      ],
+      "objective_ids": [
+        "forest.map",
+        "forest.patrol",
+        "forest.disruptor",
+        "forest.free_eldraski",
+        "forest.trace"
+      ]
+    },
+    {
+      "id": "01-03",
+      "name": "Forest Escape",
+      "duration_minutes": [
+        15,
+        25
+      ],
+      "objective_ids": [
+        "escape.smoke",
+        "escape.cave",
+        "escape.scout",
+        "escape.extract"
+      ]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "shore.radio",
+      "x": 0,
+      "z": 7
+    },
+    {
+      "id": "shore.medkit",
+      "x": 5,
+      "z": 17
+    },
+    {
+      "id": "shore.cache",
+      "x": -1,
+      "z": 30
+    },
+    {
+      "id": "shore.reach_relay",
+      "x": 3,
+      "z": 73
+    },
+    {
+      "id": "forest.map",
+      "x": -9,
+      "z": 91
+    },
+    {
+      "id": "forest.patrol",
+      "x": 6,
+      "z": 117
+    },
+    {
+      "id": "forest.disruptor",
+      "x": -6,
+      "z": 147
+    },
+    {
+      "id": "forest.free_eldraski",
+      "x": 8,
+      "z": 164
+    },
+    {
+      "id": "forest.trace",
+      "x": 2,
+      "z": 176
+    },
+    {
+      "id": "escape.smoke",
+      "x": -5,
+      "z": 196
+    },
+    {
+      "id": "escape.cave",
+      "x": 0,
+      "z": 224
+    },
+    {
+      "id": "escape.scout",
+      "x": 7,
+      "z": 247
+    },
+    {
+      "id": "escape.extract",
+      "x": -4,
+      "z": 278
+    }
+  ],
+  "patrols": [
+    {
+      "id": "beach.a",
+      "start": {
+        "x": -4,
+        "z": 46
+      },
+      "end": {
+        "x": 6,
+        "z": 43
+      },
+      "role": "first beach sentry"
+    },
+    {
+      "id": "beach.b",
+      "start": {
+        "x": 11,
+        "z": 60
+      },
+      "end": {
+        "x": 1,
+        "z": 64
+      },
+      "role": "second beach sentry"
+    },
+    {
+      "id": "ridge.a",
+      "start": {
+        "x": -12,
+        "z": 107
+      },
+      "end": {
+        "x": -3,
+        "z": 102
+      },
+      "role": "forest approach sentry"
+    },
+    {
+      "id": "station.a",
+      "start": {
+        "x": 9,
+        "z": 137
+      },
+      "end": {
+        "x": 1,
+        "z": 131
+      },
+      "role": "outpost perimeter sentry"
+    },
+    {
+      "id": "station.b",
+      "start": {
+        "x": -8,
+        "z": 153
+      },
+      "end": {
+        "x": 0,
+        "z": 143
+      },
+      "role": "outpost heavier guard"
+    },
+    {
+      "id": "station.c",
+      "start": {
+        "x": 14,
+        "z": 161
+      },
+      "end": {
+        "x": 0,
+        "z": 157
+      },
+      "role": "holding-yard sentry"
+    },
+    {
+      "id": "river.a",
+      "start": {
+        "x": 4,
+        "z": 203
+      },
+      "end": {
+        "x": -6,
+        "z": 209
+      },
+      "role": "escape search sentry"
+    },
+    {
+      "id": "river.b",
+      "start": {
+        "x": 1,
+        "z": 234
+      },
+      "end": {
+        "x": -5,
+        "z": 236
+      },
+      "role": "escape heavier guard"
+    },
+    {
+      "id": "river.c",
+      "start": {
+        "x": -11,
+        "z": 256
+      },
+      "end": {
+        "x": 7,
+        "z": 262
+      },
+      "role": "scout perimeter sentry"
+    },
+    {
+      "id": "river.d",
+      "start": {
+        "x": 11,
+        "z": 267
+      },
+      "end": {
+        "x": 2,
+        "z": 272
+      },
+      "role": "extraction approach sentry"
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "south_landing_beach",
+      "x": 0,
+      "z": 0,
+      "access": "primary",
+      "state": "coast_corrected_source_unity_unverified"
+    },
+    {
+      "id": "helicopter_wreck",
+      "x": -5.3,
+      "z": 12,
+      "access": "primary",
+      "state": "existing_prop"
+    },
+    {
+      "id": "relay_service_hut",
+      "x": 3,
+      "z": 73,
+      "access": "primary",
+      "state": "builder_repositioned"
+    },
+    {
+      "id": "communications_outpost",
+      "x": -10,
+      "z": 130,
+      "access": "primary",
+      "state": "modular_blockout_needs_visual_qa"
+    },
+    {
+      "id": "jammer",
+      "x": -6,
+      "z": 147,
+      "access": "primary",
+      "state": "objective_anchor"
+    },
+    {
+      "id": "eldraski_holding_annex",
+      "x": 8,
+      "z": 164,
+      "access": "primary",
+      "state": "required_missing_or_unverified"
+    },
+    {
+      "id": "echo_trace_terminal",
+      "x": 2,
+      "z": 176,
+      "access": "primary",
+      "state": "objective_anchor"
+    },
+    {
+      "id": "river_cave",
+      "x": 0,
+      "z": 224,
+      "access": "primary",
+      "state": "missing_hero_geometry"
+    },
+    {
+      "id": "near_bank_extraction",
+      "x": -4,
+      "z": 278,
+      "access": "primary",
+      "state": "objective_anchor"
+    },
+    {
+      "id": "fishermans_cove",
+      "x": -350,
+      "z": 150,
+      "access": "optional",
+      "state": "procedural_landmark_needs_upgrade"
+    },
+    {
+      "id": "salt_wreck",
+      "x": -430,
+      "z": -15,
+      "access": "visible_optional",
+      "state": "procedural_blockout_needs_upgrade"
+    },
+    {
+      "id": "field_clinic",
+      "x": -48,
+      "z": 260,
+      "access": "optional",
+      "state": "architecture_prefab"
+    },
+    {
+      "id": "quarantine_checkpoint",
+      "x": 42,
+      "z": 310,
+      "access": "later_optional",
+      "state": "architecture_prefab"
+    },
+    {
+      "id": "flooded_river_crossing",
+      "x": 90,
+      "z": 455,
+      "access": "later_optional",
+      "state": "procedural_blockout_needs_upgrade"
+    },
+    {
+      "id": "water_pump_house",
+      "x": 160,
+      "z": 510,
+      "access": "later",
+      "state": "architecture_prefab"
+    },
+    {
+      "id": "forest_ranger_shelter",
+      "x": -190,
+      "z": 560,
+      "access": "later_optional",
+      "state": "architecture_prefab"
+    },
+    {
+      "id": "ridge_watchtower",
+      "x": 285,
+      "z": 670,
+      "access": "foreshadowed",
+      "state": "procedural_blockout_needs_upgrade"
+    },
+    {
+      "id": "black_pine_radar_station",
+      "x": 365,
+      "z": 825,
+      "access": "foreshadowed",
+      "state": "procedural_blockout_needs_upgrade"
+    },
+    {
+      "id": "maintenance_warehouse",
+      "x": 405,
+      "z": 850,
+      "access": "later",
+      "state": "architecture_prefab"
+    }
+  ],
+  "routes": [
+    {
+      "id": "A_main_service_route",
+      "type": "primary",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          62
+        ],
+        [
+          3,
+          73
+        ],
+        [
+          3,
+          83
+        ],
+        [
+          -9,
+          91
+        ],
+        [
+          6,
+          117
+        ],
+        [
+          2,
+          126
+        ],
+        [
+          -2,
+          143
+        ],
+        [
+          -6,
+          147
+        ],
+        [
+          8,
+          164
+        ],
+        [
+          2,
+          176
+        ],
+        [
+          -5,
+          196
+        ],
+        [
+          0,
+          224
+        ],
+        [
+          7,
+          247
+        ],
+        [
+          -4,
+          278
+        ]
+      ],
+      "risk": "higher_patrol_exposure",
+      "benefit": "fastest_readable_path"
+    },
+    {
+      "id": "B_western_shoreline_to_cove",
+      "type": "optional",
+      "points": [
+        [
+          -9,
+          91
+        ],
+        [
+          -155,
+          125
+        ],
+        [
+          -350,
+          150
+        ]
+      ],
+      "risk": "longer_route_low_direct_outpost_exposure",
+      "benefit": "fishing_ledger_supplies_and_evacuation_evidence"
+    },
+    {
+      "id": "C_western_forest_flank",
+      "type": "optional_design_target",
+      "points": [
+        [
+          -30,
+          105
+        ],
+        [
+          -52,
+          130
+        ],
+        [
+          -45,
+          158
+        ],
+        [
+          -18,
+          180
+        ]
+      ],
+      "risk": "poor_visibility_and_wet_footing",
+      "benefit": "concealed_outpost_approach"
+    },
+    {
+      "id": "D_eastern_utility_flank",
+      "type": "optional_design_target",
+      "points": [
+        [
+          18,
+          105
+        ],
+        [
+          38,
+          126
+        ],
+        [
+          42,
+          153
+        ],
+        [
+          22,
+          178
+        ]
+      ],
+      "risk": "more_exposed_generator_noise",
+      "benefit": "shorter_approach_and_service_cover"
+    },
+    {
+      "id": "E_north_ridge_continuation",
+      "type": "later_world_route",
+      "points": [
+        [
+          0,
+          288
+        ],
+        [
+          115,
+          465
+        ],
+        [
+          290,
+          670
+        ],
+        [
+          365,
+          825
+        ]
+      ],
+      "risk": "ridge_sightlines",
+      "benefit": "connects_future_chapter_space"
+    }
+  ],
+  "regions": [
+    {
+      "id": "south_landing",
+      "bounds": {
+        "x": [
+          -90,
+          90
+        ],
+        "z": [
+          -60,
+          90
+        ]
+      },
+      "chapter_access": "primary"
+    },
+    {
+      "id": "fog_forest",
+      "bounds": {
+        "x": [
+          -220,
+          180
+        ],
+        "z": [
+          80,
+          240
+        ]
+      },
+      "chapter_access": "primary"
+    },
+    {
+      "id": "fishermans_cove",
+      "bounds": {
+        "x": [
+          -470,
+          -270
+        ],
+        "z": [
+          80,
+          230
+        ]
+      },
+      "chapter_access": "optional"
+    },
+    {
+      "id": "river_escape",
+      "bounds": {
+        "x": [
+          -90,
+          90
+        ],
+        "z": [
+          190,
+          300
+        ]
+      },
+      "chapter_access": "primary"
+    },
+    {
+      "id": "flooded_valley",
+      "bounds": {
+        "x": [
+          20,
+          220
+        ],
+        "z": [
+          292,
+          620
+        ]
+      },
+      "chapter_access": "later_optional"
+    },
+    {
+      "id": "north_ridge",
+      "bounds": {
+        "x": [
+          220,
+          470
+        ],
+        "z": [
+          620,
+          920
+        ]
+      },
+      "chapter_access": "foreshadowed_later"
+    }
+  ],
+  "implementation_constraints": [
+    "Landing.json remains authoritative for mission and patrol IDs/coordinates.",
+    "The 1600x1600 m master-island concept is future expansion, not the current Terrain.",
+    "The Chapter 01 player spawn transform must be checked in Unity before approval.",
+    "Do not mark procedural landmark blockouts as production-ready.",
+    "The cave requires complete hero entrance/interior geometry, collision, lighting and navigation.",
+    "The holding annex must be authored at the existing objective coordinate and connected to the outpost yard.",
+    "Unity Editor generation, Play Mode, visual QA and Android profiling remain mandatory release gates."
+  ]
+}
