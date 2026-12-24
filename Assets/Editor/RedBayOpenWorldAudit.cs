@@ -1,0 +1,185 @@
+#if UNITY_EDITOR
+using System;
+using System.IO;
+using System.Text;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace DeadEarth.EditorTools
+{
+    /// <summary>
+    /// Structural production audit for the authored Red Bay open world.
+    /// This validates imported Unity assets and serialized world structure;
+    /// Play Mode, GPU profiling and device QA remain separate release gates.
+    /// </summary>
+    public static class RedBayOpenWorldAudit
+    {
+        const string RootName = "RED BAY | 1 km Open World";
+        const string ReportPath = "Documentation/Reports/RED_BAY_WORLD_AUDIT.md";
+
+        [MenuItem("DEAD-EARTH/World/Run Red Bay Production Audit")]
+        public static string Run()
+        {
+            var report = new StringBuilder();
+            int pass = 0, warn = 0, fail = 0;
+            report.AppendLine("# Red Bay Open World — Production Audit");
+            report.AppendLine();
+            report.AppendLine("Generated: " + DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss") + " UTC");
+            report.AppendLine("Scene: " + SceneManager.GetActiveScene().path);
+            report.AppendLine("Unity: " + Application.unityVersion);
+            report.AppendLine();
+            report.AppendLine("> This is an Editor-side structural audit. It does not claim Play Mode, GPU timing, memory profiling, visual review or Android device validation.");
+            report.AppendLine();
+
+            void Check(string label, bool condition, string detail, bool warningOnly = false)
+            {
+                string state = condition ? "PASS" : warningOnly ? "WARN" : "FAIL";
+                if (condition) pass++;
+                else if (warningOnly) warn++;
+                else fail++;
+                report.AppendLine("- **" + state + " — " + label + ":** " + detail);
+            }
+
+            GameObject root = GameObject.Find(RootName);
+            Check("Open-world root", root != null,
+                root ? "Found in active scene." : "Missing. Run Build + Install Red Bay into Chapter 01.");
+
+            if (root)
+            {
+                Terrain terrain = root.GetComponentInChildren<Terrain>(true);
+                Check("Terrain component", terrain != null, terrain ? "Terrain component found." : "No Terrain component under world root.");
+                if (terrain && terrain.terrainData)
+                {
+                    TerrainData data = terrain.terrainData;
+                    Check("World dimensions", Mathf.Abs(data.size.x - 1024f) < .1f &&
+                        Mathf.Abs(data.size.z - 1024f) < .1f,
+                        data.size.x.ToString("F1") + " x " + data.size.z.ToString("F1") + " m.");
+                    Check("Heightmap resolution", data.heightmapResolution == 1025,
+                        data.heightmapResolution + " samples per axis.");
+                    Check("Terrain layers", data.terrainLayers != null && data.terrainLayers.Length == 5,
+                        (data.terrainLayers == null ? 0 : data.terrainLayers.Length) + " layers assigned.");
+
+                    int layerNormals = 0, layerDiffuse = 0;
+                    if (data.terrainLayers != null)
+                    {
+                        foreach (TerrainLayer layer in data.terrainLayers)
+                        {
+                            if (!layer) continue;
+                            if (layer.diffuseTexture) layerDiffuse++;
+                            if (layer.normalMapTexture) layerNormals++;
+                        }
+                    }
+                    Check("Terrain diffuse maps", layerDiffuse == 5, layerDiffuse + "/5 layers have diffuse maps.");
+                    Check("Terrain normal maps", layerNormals == 5, layerNormals + "/5 layers have normal maps.");
+
+                    int treeCount = data.treeInstances == null ? 0 : data.treeInstances.Length;
+                    int treePrototypes = data.treePrototypes == null ? 0 : data.treePrototypes.Length;
+                    Check("Tree population", treeCount >= 1400, treeCount + " instances; target is at least 1,400.");
+                    Check("Tree silhouette diversity", treePrototypes >= 3,
+                        treePrototypes + " tree prototypes; target is 3 or more.");
+
+                    int detailPrototypes = data.detailPrototypes == null ? 0 : data.detailPrototypes.Length;
+                    Check("Understory detail prototypes", detailPrototypes >= 2,
+                        detailPrototypes + " detail prototypes; target is at least 2.");
+
+                    int holes = 0;
+                    int resolution = data.holesResolution;
+                    if (resolution > 0)
+                    {
+                        bool[,] solid = data.GetHoles(0, 0, resolution, resolution);
+                        for (int z = 0; z < resolution; z++)
+                        for (int x = 0; x < resolution; x++)
+                            if (!solid[z, x]) holes++;
+                    }
+                    Check("Legacy corridor cut-out removed", holes == 0,
+                        holes == 0 ? "Terrain is continuous; no Terrain holes remain." : holes + " Terrain hole cells remain.");
+
+                    Check("Terrain instancing", terrain.drawInstanced,
+                        terrain.drawInstanced ? "GPU instancing enabled." : "Terrain instancing is disabled.");
+                    Check("Ground-cover distance", terrain.detailObjectDistance >= 60f,
+                        terrain.detailObjectDistance.ToString("F0") + " m detail distance.");
+                    Check("Terrain collider", terrain.GetComponent<TerrainCollider>() &&
+                        terrain.GetComponent<TerrainCollider>().terrainData == data,
+                        "TerrainCollider references the active TerrainData.");
+                }
+                else
+                {
+                    Check("Terrain data", false, "Terrain or TerrainData is missing.");
+                }
+
+                var bootstrap = root.GetComponent<DeadEarth.World.RedBayNavMeshBootstrap>();
+                bool hasNav = false;
+                if (bootstrap)
+                {
+                    var serialized = new SerializedObject(bootstrap);
+                    var navProperty = serialized.FindProperty("navMeshData");
+                    hasNav = navProperty != null && navProperty.objectReferenceValue != null;
+                }
+                Check("Full-world baked NavMesh", bootstrap && hasNav,
+                    hasNav ? "RedBayNavMeshBootstrap has a NavMeshData asset assigned." :
+                    "Missing bootstrap component or NavMeshData reference.");
+
+                Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
+                Collider[] colliders = root.GetComponentsInChildren<Collider>(true);
+                MeshFilter[] filters = root.GetComponentsInChildren<MeshFilter>(true);
+                LODGroup[] lods = root.GetComponentsInChildren<LODGroup>(true);
+                int missingMaterials = 0;
+                foreach (Renderer renderer in renderers)
+                {
+                    if (renderer.sharedMaterials == null || renderer.sharedMaterials.Length == 0)
+                    {
+                        missingMaterials++;
+                        continue;
+                    }
+                    foreach (Material material in renderer.sharedMaterials)
+                        if (!material) missingMaterials++;
+                }
+                Check("Renderable geometry", filters.Length > 0 && renderers.Length > 0,
+                    filters.Length + " MeshFilters; " + renderers.Length + " Renderers.");
+                Check("Material assignment", missingMaterials == 0,
+                    missingMaterials + " missing material slots.");
+                Check("Collider inventory", colliders.Length > 0,
+                    colliders.Length + " colliders; review MeshCollider complexity in device profiling.", true);
+                Check("LOD inventory", lods.Length > 0,
+                    lods.Length + " LODGroups found. Terrain trees use Unity's terrain tree billboard path; imported hero props still need LOD review.", true);
+
+                report.AppendLine();
+                report.AppendLine("## Structural counts");
+                report.AppendLine();
+                report.AppendLine("| Metric | Count |");
+                report.AppendLine("|---|---:|");
+                report.AppendLine("| MeshFilters | " + filters.Length + " |");
+                report.AppendLine("| Renderers | " + renderers.Length + " |");
+                report.AppendLine("| Colliders | " + colliders.Length + " |");
+                report.AppendLine("| LODGroups | " + lods.Length + " |");
+            }
+
+            report.AppendLine();
+            report.AppendLine("## Summary");
+            report.AppendLine();
+            report.AppendLine("- PASS: " + pass);
+            report.AppendLine("- WARN: " + warn);
+            report.AppendLine("- FAIL: " + fail);
+            report.AppendLine();
+            report.AppendLine("## Required manual release gates");
+            report.AppendLine();
+            report.AppendLine("1. Open Chapter01 in Unity and inspect the coast, terrain joins, landmarks and route readability in Scene and Game views.");
+            report.AppendLine("2. Run Play Mode through the opening landing, outpost approach, forest route and river transition.");
+            report.AppendLine("3. Verify player, enemy and interaction NavMesh sampling across the full terrain.");
+            report.AppendLine("4. Profile CPU, GPU, memory, overdraw, draw calls and texture residency on the minimum supported Android device.");
+            report.AppendLine("5. Check URP shader variants, texture compression overrides, shadows, rain and water at Low / Medium / High quality.");
+            report.AppendLine("6. Record screenshots and profiler captures before marking the world production-ready.");
+
+            string directory = Path.GetDirectoryName(ReportPath);
+            if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
+            File.WriteAllText(ReportPath, report.ToString(), new UTF8Encoding(false));
+            AssetDatabase.Refresh();
+
+            if (fail > 0) Debug.LogError("Red Bay production audit: " + pass + " PASS, " + warn + " WARN, " + fail + " FAIL. See " + ReportPath);
+            else Debug.Log("Red Bay production audit: " + pass + " PASS, " + warn + " WARN, " + fail + " FAIL. See " + ReportPath);
+            return report.ToString();
+        }
+    }
+}
+#endif
