@@ -10,7 +10,12 @@ namespace DeadEarth.World
         [SerializeField] NavMeshData navMeshData;
         NavMeshDataInstance instance;
 
-        void OnEnable()
+        public bool HasNavMeshData => navMeshData != null;
+        public bool IsActive => instance.valid;
+
+        void OnEnable() => Activate();
+
+        public void Activate()
         {
             if (!navMeshData)
             {
