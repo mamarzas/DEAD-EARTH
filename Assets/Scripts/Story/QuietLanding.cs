@@ -110,9 +110,13 @@ namespace DeadEarth.Story
         {
             get
             {
+                string[] ids = Save != null ? Save.Current.campaignEvidenceIds : null;
+                Mission0101EvidenceDefinition[] definitions = Mission0101EvidenceCatalog.All;
+                if (ids == null || definitions == null) return 0;
                 int count = 0;
-                for (int i = 0; i < evidenceClues.Count; i++)
-                    if (evidenceClues[i] && evidenceClues[i].IsDiscovered) count++;
+                for (int i = 0; i < definitions.Length; i++)
+                    if (definitions[i] != null &&
+                        Array.IndexOf(ids, definitions[i].Id) >= 0) count++;
                 return count;
             }
         }
