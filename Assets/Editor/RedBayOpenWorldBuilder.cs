@@ -83,7 +83,7 @@ namespace DeadEarth.EditorTools
             new ArchitecturePlacement { id="CaspianFisherHouse", x=-370f, z=150f, yaw=28f, width=8.6f, depth=7.2f, enterable=true },
             new ArchitecturePlacement { id="FishingNetShed", x=-330f, z=180f, yaw=92f, width=7.4f, depth=5.8f, enterable=false },
             new ArchitecturePlacement { id="QuarantineCheckpointOffice", x=42f, z=310f, yaw=180f, width=12.5f, depth=8.4f, enterable=false },
-            new ArchitecturePlacement { id="RelayServiceHut", x=-35f, z=95f, yaw=12f, width=8.2f, depth=6.4f, enterable=true },
+            new ArchitecturePlacement { id="RelayServiceHut", x=3f, z=73f, yaw=12f, width=8.2f, depth=6.4f, enterable=true },
             new ArchitecturePlacement { id="FieldClinic", x=-48f, z=260f, yaw=90f, width=13.2f, depth=9.4f, enterable=true },
             new ArchitecturePlacement { id="ForestRangerShelter", x=-190f, z=560f, yaw=32f, width=7.8f, depth=6.8f, enterable=true },
             new ArchitecturePlacement { id="CoastalMaintenanceWarehouse", x=405f, z=850f, yaw=90f, width=18.4f, depth=12.4f, enterable=false },
@@ -287,14 +287,22 @@ namespace DeadEarth.EditorTools
             float coast = 1f - Mathf.SmoothStep(-430f, -300f, wx);
             h = Mathf.Lerp(h, 2.2f + detail * 1.8f, coast * .92f);
 
+            // The Chapter 01 insertion is on the southern shore, not 300 m inland.
+            // Match the southern beach edge to the 1.75 m sea plane while keeping the
+            // opening service route safely above water after TerrainY is applied.
+            float southCoast = 1f - Mathf.SmoothStep(-60f, 55f, wz);
+            h = Mathf.Lerp(h, 2.05f + detail * .55f, southCoast * .92f);
+
             float route = Mathf.Max(
                 RouteInfluence(wx, wz, new Vector2(0f, -15f), new Vector2(0f, 288f), 19f),
                 RouteInfluence(wx, wz, new Vector2(0f, 250f), new Vector2(-155f, 355f), 15f));
             route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(-155f, 355f), new Vector2(-350f, 150f), 14f));
+            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(-9f, 91f), new Vector2(-155f, 125f), 13f));
+            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(-155f, 125f), new Vector2(-350f, 150f), 12f));
             route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(0f, 288f), new Vector2(115f, 465f), 16f));
             route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(115f, 465f), new Vector2(290f, 670f), 13f));
             route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 12f));
-            float routeHeight = Mathf.Lerp(.45f, 30f, Mathf.InverseLerp(288f, 825f, wz));
+            float routeHeight = Mathf.Lerp(2.35f, 30f, Mathf.InverseLerp(288f, 825f, wz));
             h = Mathf.Lerp(h, routeHeight, route);
 
             float saddle = RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 28f);
@@ -459,7 +467,9 @@ namespace DeadEarth.EditorTools
                 float wx = OriginX + u * Width, wz = OriginZ + v * Length;
                 float h = data.GetInterpolatedHeight(u, v);
                 float slope = data.GetSteepness(u, v);
-                float beach = 1f - Mathf.SmoothStep(-420f, -285f, wx);
+                float beachWest = 1f - Mathf.SmoothStep(-420f, -285f, wx);
+                float beachSouth = 1f - Mathf.SmoothStep(-60f, 85f, wz);
+                float beach = Mathf.Max(beachWest, beachSouth);
                 float wet = beach * (1f - Mathf.SmoothStep(2f, 11f, h));
                 float forest = Mathf.SmoothStep(-20f, 65f, wx) * (1f - Mathf.SmoothStep(390f, 470f, wx));
                 float grass = Mathf.SmoothStep(18f, 52f, h) * (1f - Mathf.SmoothStep(105f, 145f, slope));
@@ -841,14 +851,18 @@ namespace DeadEarth.EditorTools
         static void AddWaterAndRoutes(Transform root, TerrainData data)
         {
             Material water = CreateWaterMaterial();
-            CreateWaterGrid(root, water, new Vector2(-535f, 452f), new Vector2(220f, 1024f),
-                32, 128, 1.75f, "Caspian Sea | animated western shelf");
+            CreateWaterGrid(root, water, new Vector2(0f, -150f), new Vector2(1300f, 180f),
+                64, 18, 1.75f, "Caspian Sea | southern landing shelf");
+            CreateWaterGrid(root, water, new Vector2(-520f, 452f), new Vector2(260f, 1024f),
+                38, 128, 1.75f, "Caspian Sea | animated western shelf");
             CreateRiver(root, data, water);
 
             Material road = CreateMaterial("Packed Forest Track", new Color(.25f,.22f,.16f), .01f);
             // All route segments are authored directly on the continuous Terrain. The old
             // 36 x 288 m floor has been retired; this path continues north into the forest network.
             CreateTrail(root, data, road, new Vector2(0f, 288f), new Vector2(-155f, 355f), 5f);
+            CreateTrail(root, data, road, new Vector2(-9f, 91f), new Vector2(-155f, 125f), 4f);
+            CreateTrail(root, data, road, new Vector2(-155f, 125f), new Vector2(-350f, 150f), 3.5f);
             CreateTrail(root, data, road, new Vector2(-155f, 355f), new Vector2(-350f, 150f), 4.5f);
             CreateTrail(root, data, road, new Vector2(0f, 288f), new Vector2(115f, 465f), 5f);
             CreateTrail(root, data, road, new Vector2(115f, 465f), new Vector2(290f, 670f), 4f);
@@ -1062,7 +1076,7 @@ namespace DeadEarth.EditorTools
             var village = new GameObject("POI 01 | Fisherman's Cove");
             village.transform.SetParent(root, false);
             village.transform.localPosition = cove;
-            AddBox(village.transform, "Jetty", new Vector3(-30,1.1f,5), new Vector3(42,1.2f,5), timber);
+            AddBox(village.transform, "Jetty", new Vector3(-36,1.1f,5), new Vector3(68,1.2f,5), timber);
             AddBox(village.transform, "Net rack", new Vector3(10,2.1f,-8), new Vector3(8,3.8f,.3f), rust);
             AddBox(village.transform, "Beached skiff", new Vector3(-12,.8f,-12), new Vector3(8,1.0f,2.2f), warning);
 
