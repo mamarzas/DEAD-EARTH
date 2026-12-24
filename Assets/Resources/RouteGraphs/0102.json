@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "graphId": "route.01-02",
+  "missionId": "01-02",
+  "contentRevision": 1,
+  "coordinateSpace": "mission-layout-local-xz-v1",
+  "coordinateContract": {
+    "xMin": -18,
+    "xMax": 18,
+    "zMin": 0,
+    "zMax": 288,
+    "yPolicy": "height_owned_by_scene_adapter",
+    "transformOwner": "mission-root-transform",
+    "applyMissionWorldProfileScaleAgain": false
+  },
+  "sourceBindings": {
+    "objectiveCatalog": "Assets/Scripts/Story/CampaignContent.cs",
+    "spatialData": "Assets/Resources/Campaign/MissionLayouts.json",
+    "worldProfile": "Assets/Resources/Campaign/MissionWorldProfiles.json",
+    "profileRuntimeScale": true
+  },
+  "activation": {
+    "runtimeEnabled": false,
+    "requiredGate": "scene_geometry_and_navmesh_validation",
+    "reason": "Authored coordinates and logical connectivity do not prove walkable geometry."
+  },
+  "nodes": [
+    {
+      "id": "0102.obj.01",
+      "kind": "objective_anchor",
+      "localPosition": {
+        "x": -7,
+        "z": 42
+      },
+      "objectiveId": "forest.map",
+      "spatialBinding": {
+        "sourceFile": "Assets/Resources/Campaign/MissionLayouts.json",
+        "sourceRecordId": "forest.map",
+        "geometryStatus": "not_scene_verified"
+      }
+    },
+    {
+      "id": "0102.obj.02",
+      "kind": "objective_anchor",
+      "localPosition": {
+        "x": 4,
+        "z": 91
+      },
+      "objectiveId": "forest.patrol",
+      "spatialBinding": {
+        "sourceFile": "Assets/Resources/Campaign/MissionLayouts.json",
+        "sourceRecordId": "forest.patrol",
+        "geometryStatus": "not_scene_verified"
+      }
+    },
+    {
+      "id": "0102.obj.03",
+      "kind": "objective_anchor",
+      "localPosition": {
+        "x": -5,
+        "z": 151
+      },
+      "objectiveId": "forest.disruptor",
+      "spatialBinding": {
+        "sourceFile": "Assets/Resources/Campaign/MissionLayouts.json",
+        "sourceRecordId": "forest.disruptor",
+        "geometryStatus": "not_scene_verified"
+      }
+    },
+    {
+      "id": "0102.obj.04",
+      "kind": "objective_anchor",
+      "localPosition": {
+        "x": 8,
+        "z": 211
+      },
+      "objectiveId": "forest.free_eldraski",
+      "spatialBinding": {
+        "sourceFile": "Assets/Resources/Campaign/MissionLayouts.json",
+        "sourceRecordId": "forest.free_eldraski",
+        "geometryStatus": "not_scene_verified"
+      }
+    },
+    {
+      "id": "0102.obj.05",
+      "kind": "objective_anchor",
+      "localPosition": {
+        "x": 0,
+        "z": 266
+      },
+      "objectiveId": "forest.trace",
+      "spatialBinding": {
+        "sourceFile": "Assets/Resources/Campaign/MissionLayouts.json",
+        "sourceRecordId": "forest.trace",
+        "geometryStatus": "not_scene_verified"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "0102.candidate.primary.01",
+      "fromNodeId": "0102.obj.01",
+      "toNodeId": "0102.obj.02",
+      "routeRole": "primary_candidate",
+      "directionality": "bidirectional",
+      "traversalMode": "on_foot",
+      "accessConditions": [],
+      "geometryBinding": null,
+      "validationState": "unverified",
+      "runtimeEnabled": false
+    },
+    {
+      "id": "0102.candidate.primary.02",
+      "fromNodeId": "0102.obj.02",
+      "toNodeId": "0102.obj.03",
+      "routeRole": "primary_candidate",
+      "directionality": "bidirectional",
+      "traversalMode": "on_foot",
+      "accessConditions": [],
+      "geometryBinding": null,
+      "validationState": "unverified",
+      "runtimeEnabled": false
+    },
+    {
+      "id": "0102.candidate.primary.03",
+      "fromNodeId": "0102.obj.03",
+      "toNodeId": "0102.obj.04",
+      "routeRole": "primary_candidate",
+      "directionality": "bidirectional",
+      "traversalMode": "on_foot",
+      "accessConditions": [],
+      "geometryBinding": null,
+      "validationState": "unverified",
+      "runtimeEnabled": false
+    },
+    {
+      "id": "0102.candidate.primary.04",
+      "fromNodeId": "0102.obj.04",
+      "toNodeId": "0102.obj.05",
+      "routeRole": "primary_candidate",
+      "directionality": "bidirectional",
+      "traversalMode": "on_foot",
+      "accessConditions": [],
+      "geometryBinding": null,
+      "validationState": "unverified",
+      "runtimeEnabled": false
+    },
+    {
+      "id": "0102.candidate.alternate.01",
+      "fromNodeId": "0102.obj.01",
+      "toNodeId": "0102.obj.03",
+      "routeRole": "alternate_candidate",
+      "directionality": "bidirectional",
+      "traversalMode": "on_foot",
+      "accessConditions": [
+        "authored_route_geometry_required"
+      ],
+      "geometryBinding": null,
+      "validationState": "unverified",
+      "runtimeEnabled": false
+    }
+  ],
+  "threatBindings": [
+    {
+      "patrolId": "M0102_PATROL_01",
+      "model": "Sentry",
+      "routeStart": {
+        "x": 10,
+        "z": 79
+      },
+      "routeEnd": {
+        "x": -10,
+        "z": 98
+      },
+      "sourceFile": "Assets/Resources/Campaign/MissionLayouts.json",
+      "geometryStatus": "authored_patrol_points_not_scene_verified"
+    },
+    {
+      "patrolId": "M0102_PATROL_02",
+      "model": "Warden",
+      "routeStart": {
+        "x": -11,
+        "z": 178
+      },
+      "routeEnd": {
+        "x": 10,
+        "z": 194
+      },
+      "sourceFile": "Assets/Resources/Campaign/MissionLayouts.json",
+      "geometryStatus": "authored_patrol_points_not_scene_verified"
+    },
+    {
+      "patrolId": "M0102_PATROL_03",
+      "model": "Sentry",
+      "routeStart": {
+        "x": 10,
+        "z": 242
+      },
+      "routeEnd": {
+        "x": -8,
+        "z": 260
+      },
+      "sourceFile": "Assets/Resources/Campaign/MissionLayouts.json",
+      "geometryStatus": "authored_patrol_points_not_scene_verified"
+    }
+  ]
+}
