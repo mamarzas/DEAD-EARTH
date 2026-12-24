@@ -68,3 +68,15 @@ The Red Bay medical incident fixture is defined by [Documentation/DesignData/red
 - Unity Editor compilation/import, PlayMode execution, Android IL2CPP build, physical-device behavior, visual QA and performance profiling are **not verified**.
 
 Do not describe the game as bug-free, fully playable, Android-ready or 10/10 until those gates and the remaining campaign/content work are completed.
+
+
+## Seven-pillar development roadmap
+
+The seven development domains and their implementation dependencies are defined in
+[the Persian seven-pillar roadmap](Documentation/SEVEN_PILLAR_DEVELOPMENT_ROADMAP_FA.md).
+The first pillar is decomposed into auditable execution phases in
+[the Dynamic World & Player Freedom execution plan](Documentation/AXIS_01_DYNAMIC_WORLD_EXECUTION_PLAN_FA.md).
+These documents distinguish authored/design scope, source implementation, scene integration,
+Unity verification and Android device verification. The immediate next step is a data audit
+and Route Graph schema/fixture for the three active Chapter 01 missions; no new runtime
+Route Graph implementation is claimed by these planning documents.
