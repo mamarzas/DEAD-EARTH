@@ -114,6 +114,11 @@ namespace DeadEarth.EditorTools
                     Check("PBR texture import settings", pbrTextureImportsValid,
                         "Shared surface maps use mipmaps, compression and correct sRGB/linear/normal import settings.");
 
+                    Mesh navTerrainSource = AssetDatabase.LoadAssetAtPath<Mesh>(
+                        "Assets/Resources/World/RedBay/RedBay_NavMeshSource.asset");
+                    Check("2 m navigation terrain sampling", navTerrainSource && navTerrainSource.vertexCount >= 260000,
+                        navTerrainSource ? navTerrainSource.vertexCount + " vertices; target is at least 260,000." : "Navigation terrain source mesh is missing.");
+
                     int treeCount = data.treeInstances == null ? 0 : data.treeInstances.Length;
                     int treePrototypes = data.treePrototypes == null ? 0 : data.treePrototypes.Length;
                     Check("Tree population", treeCount >= 2500, treeCount + " instances; target is 2,800 with a 2,500 minimum.");
