@@ -71,7 +71,8 @@ def main() -> int:
             "Mission layout validation does not include world profiles.")
     for token in ("MapPosition(Vector3 legacyPosition)", "ScaleX", "ScaleZ", "AreaSquareKilometers"):
         require(token in profile_code, f"World profile API missing {token}.")
-    for token in ("FloorScaled(map)", "MapPosition(p.Location)", "worldWidth", "worldLength", "navSize"):
+    for token in ("FloorScaled(level)", "MapPosition(p.Location)", "worldWidth", "worldLength", "navSize",
+                  "expandedRedBayWorld ? 1024f : 36f", "expandedRedBayWorld ? 1024f : 288f"):
         require(token in landing_code, f"Runtime world bounds/scaling missing {token}.")
     require("profile.ScaleX" in blockout_code and "profile.ScaleZ" in blockout_code,
             "Mission blockout coordinates are not transformed.")
