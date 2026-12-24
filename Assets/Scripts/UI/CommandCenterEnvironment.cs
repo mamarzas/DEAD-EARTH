@@ -121,10 +121,9 @@ namespace DeadEarth.UI
             hologram = new GameObject("Holographic scan ring").transform;
             hologram.SetParent(sceneRoot, false);
             hologram.position = new Vector3(0f, 1.39f, 2.25f);
-            Cylinder("Scan ring outer", hologram, new Vector3(0f, 0f, 0f),
-                new Vector3(2.15f, .012f, 2.15f), screen);
-            Cylinder("Scan ring inner", hologram, new Vector3(0f, .006f, 0f),
-                new Vector3(1.35f, .009f, 1.35f), ember);
+            CreateTorus("Scan ring outer", hologram, Vector3.zero, 1.08f, .018f, screen);
+            CreateTorus("Scan ring inner", hologram, new Vector3(0f, .008f, 0f),
+                .69f, .012f, ember);
         }
 
         void BuildWallDisplays()
@@ -228,17 +227,54 @@ namespace DeadEarth.UI
             return item;
         }
 
-        void Cylinder(string name, Transform parent, Vector3 localPosition,
-            Vector3 scale, Material material)
+        void CreateTorus(string name, Transform parent, Vector3 localPosition,
+            float majorRadius, float minorRadius, Material material)
         {
-            GameObject item = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            item.name = name;
+            const int segments = 64;
+            const int sides = 8;
+            Vector3[] vertices = new Vector3[segments * sides];
+            int[] triangles = new int[segments * sides * 6];
+            for (int i = 0; i < segments; i++)
+            {
+                float around = i * Mathf.PI * 2f / segments;
+                float cosAround = Mathf.Cos(around);
+                float sinAround = Mathf.Sin(around);
+                for (int j = 0; j < sides; j++)
+                {
+                    float tube = j * Mathf.PI * 2f / sides;
+                    float cosTube = Mathf.Cos(tube);
+                    float sinTube = Mathf.Sin(tube);
+                    int index = i * sides + j;
+                    vertices[index] = new Vector3(
+                        (majorRadius + minorRadius * cosTube) * cosAround,
+                        minorRadius * sinTube,
+                        (majorRadius + minorRadius * cosTube) * sinAround);
+                    int nextI = (i + 1) % segments;
+                    int nextJ = (j + 1) % sides;
+                    int a = index;
+                    int b = nextI * sides + j;
+                    int d = i * sides + nextJ;
+                    int e = nextI * sides + nextJ;
+                    int tri = index * 6;
+                    triangles[tri] = a;
+                    triangles[tri + 1] = b;
+                    triangles[tri + 2] = e;
+                    triangles[tri + 3] = a;
+                    triangles[tri + 4] = e;
+                    triangles[tri + 5] = d;
+                }
+            }
+
+            Mesh mesh = new Mesh { name = name + " mesh" };
+            mesh.vertices = vertices;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            GameObject item = new GameObject(name);
             item.transform.SetParent(parent, false);
             item.transform.localPosition = localPosition;
-            item.transform.localScale = scale;
-            item.GetComponent<Renderer>().sharedMaterial = material;
-            Collider collider = item.GetComponent<Collider>();
-            if (collider) Destroy(collider);
+            item.AddComponent<MeshFilter>().sharedMesh = mesh;
+            item.AddComponent<MeshRenderer>().sharedMaterial = material;
         }
 
         void CreateQuad(string name, Vector3 position, float width, float height,
