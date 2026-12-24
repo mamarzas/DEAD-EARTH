@@ -13,7 +13,7 @@
    - Coastal Relay — a recovered field record contradicts the official register.
    - Three Knocks — an emergency pattern persists beyond the known relay; Ajax is deployed to recover the original evidence.
 4. The player can continue card-by-card or skip the sequence. Completion is stored in PlayerPrefs under `dead_earth_opening_v1`.
-5. Returning players go directly to the existing menu. Existing Continue, New Campaign, Campaign Dossier, Armory, Squad Files, Echo Archive, Settings, Credits and Exit behavior is retained.
+5. Returning players go directly to the existing menu. The REPLAY OPENING action replays the narrative cards and Red Bay-to-command-center reveal without changing campaign progress. Existing Continue, New Campaign, Campaign Dossier, Armory, Squad Files, Echo Archive, Settings, Credits and Exit behavior is retained.
 6. The menu camera builds a compact 3D command center at runtime: observation panes, operational wall displays, a generated Red Bay tactical map, a holographic table, status pedestals and low-cost lighting.
 7. After the first-launch cards, the existing Red Bay vista (`Art/RedBay`) fades into the 3D command center while the camera dollies into its home position. The transition is unscaled and can be skipped with Escape.
 8. The existing Deploy / New Operation action opens a bilingual briefing for mission 01-01. It uses the canonical mission ID and approved task wording, and only starts the campaign after the player selects Deploy Ajax.
