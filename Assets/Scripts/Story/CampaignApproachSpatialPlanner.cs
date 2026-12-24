@@ -20,6 +20,8 @@ namespace DeadEarth.Story
         public const float MinimumCoverSeparationMeters = 8f;
         public const float MinimumTargetClearanceMeters = 5.5f;
         public const float MinimumPatrolClearanceMeters = 6f;
+        public static float CoverRadiusMeters =>
+            Mathf.Sqrt(CoverWidthMeters * CoverWidthMeters + CoverDepthMeters * CoverDepthMeters) * 0.5f;
 
         private static readonly float[] RouteStationsLegacyZ = { 38f, 82f, 132f, 184f, 236f };
         private static readonly Vector2[] CoverOffsets =
@@ -97,8 +99,7 @@ namespace DeadEarth.Story
             resolved = proposed;
             if (level == null) return false;
 
-            float coverRadius = Mathf.Sqrt(
-                CoverWidthMeters * CoverWidthMeters + CoverDepthMeters * CoverDepthMeters) * 0.5f;
+            float coverRadius = CoverRadiusMeters;
 
             for (int i = 0; i < CoverOffsets.Length; i++)
             {
