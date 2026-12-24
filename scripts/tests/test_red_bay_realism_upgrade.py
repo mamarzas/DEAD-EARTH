@@ -22,6 +22,12 @@ class RedBayRealismUpgradeTests(unittest.TestCase):
             self.assertIn('Id="' + building_id + '"', self.builder)
         self.assertEqual(8, self.builder.count("new BuildingSpec { Id="))
 
+    def test_enterable_buildings_have_walkable_steps_and_no_sealed_foundation(self):
+        self.assertIn('AddBox(root,"Entry | lower stone step"', self.builder)
+        self.assertIn('AddBox(root,"Entry | upper stone step"', self.builder)
+        self.assertIn('new Vector3(s.Width+0.5f,0.34f,s.Depth+0.5f),concrete,false)', self.builder)
+        self.assertIn('partName.StartsWith("Entry |"', self.builder)
+
     def test_shared_urp_materials_have_complete_pbr_maps(self):
         for surface in (
             "SaltPlaster", "WeatheredTimber", "OxideSteel", "SaltConcrete",
