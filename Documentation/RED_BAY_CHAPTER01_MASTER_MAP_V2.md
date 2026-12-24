@@ -313,6 +313,7 @@ Every ambience layer needs a controlled fade-in, steady-state level, fade-out, s
 - Moved the Relay Service Hut to the existing `shore.reach_relay` objective anchor.
 - Extended the western cove jetty to reach the water.
 - Added a direct west-coast trail connection from the forest route to Fisherman's Cove.
+- Disabled the obsolete 360 × 420 m terrain menu item so it cannot accidentally create a second, undersized Red Bay Terrain.
 - Added regression assertions for the coast, relay alignment and cove connection.
 
 ### Still required before calling the map production-ready
