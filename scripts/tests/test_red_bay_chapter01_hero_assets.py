@@ -61,9 +61,12 @@ class RedBayChapter01HeroAssetTests(unittest.TestCase):
         self.assertEqual(placements["echo_trace_recorder"], {"x": 2, "y": 0, "z": 176})
 
     def test_manifest_does_not_claim_baked_or_runtime_ready_assets(self):
-        self.assertFalse(self.manifest["unity_editor_bake_completed"])
-        self.assertFalse(self.manifest["runtime_ready"])
-        self.assertEqual(self.manifest["status"], "source_builder_committed_unity_bake_pending")
+        self.assertFalse(self.manifest["builder"]["unity_editor_bake_completed"])
+        self.assertFalse(self.manifest["builder"]["runtime_ready"])
+        self.assertFalse(self.manifest["source_model_pipeline"]["unity_editor_executed"])
+        self.assertFalse(self.manifest["source_model_pipeline"]["prefab_assets_baked"])
+        self.assertFalse(self.manifest["source_model_pipeline"]["scene_instances_saved"])
+        self.assertEqual(self.manifest["status"], "source_geometry_committed_unity_import_pending")
 
 
 if __name__ == "__main__":
