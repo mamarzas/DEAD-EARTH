@@ -12,6 +12,7 @@ namespace DeadEarth.UI
     public sealed class CommandCenterEnvironment : MonoBehaviour
     {
         readonly List<Material> ownedMaterials = new List<Material>();
+        readonly List<Mesh> ownedMeshes = new List<Mesh>();
         Material dark, metal, trim, screen, glass, ember, mapScreen;
         Texture2D mapTexture;
         Transform hologram;
@@ -257,15 +258,16 @@ namespace DeadEarth.UI
                     int e = nextI * sides + nextJ;
                     int tri = index * 6;
                     triangles[tri] = a;
-                    triangles[tri + 1] = b;
+                    triangles[tri + 1] = d;
                     triangles[tri + 2] = e;
                     triangles[tri + 3] = a;
                     triangles[tri + 4] = e;
-                    triangles[tri + 5] = d;
+                    triangles[tri + 5] = b;
                 }
             }
 
             Mesh mesh = new Mesh { name = name + " mesh" };
+            ownedMeshes.Add(mesh);
             mesh.vertices = vertices;
             mesh.triangles = triangles;
             mesh.RecalculateNormals();
@@ -310,6 +312,8 @@ namespace DeadEarth.UI
         {
             for (int i = 0; i < ownedMaterials.Count; i++)
                 if (ownedMaterials[i] != null) Destroy(ownedMaterials[i]);
+            for (int i = 0; i < ownedMeshes.Count; i++)
+                if (ownedMeshes[i] != null) Destroy(ownedMeshes[i]);
             if (mapTexture != null) Destroy(mapTexture);
             RenderSettings.ambientLight = previousAmbient;
             if (sceneRoot != null) Destroy(sceneRoot.gameObject);
