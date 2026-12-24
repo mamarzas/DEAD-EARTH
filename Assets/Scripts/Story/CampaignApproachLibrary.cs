@@ -104,6 +104,7 @@ namespace DeadEarth.Story
                 if (plan.options == null || plan.options.Length != 3)
                     return Fail("Every mission must expose exactly three approach options: " + plan.missionId, out error);
 
+                bool[] laneSeen = new bool[3];
                 for (int j = 0; j < plan.options.Length; j++)
                 {
                     CampaignApproachOption option = plan.options[j];
@@ -117,10 +118,13 @@ namespace DeadEarth.Story
                         !Enum.IsDefined(typeof(WorldConsequenceSignalKind), option.signalKind))
                         return Fail("Invalid approach option in mission " + plan.missionId + ".", out error);
 
+                    laneSeen[option.entryLane + 1] = true;
                     for (int k = 0; k < j; k++)
                         if (plan.options[k].id == option.id)
                             return Fail("Duplicate approach ID in mission " + plan.missionId + ".", out error);
                 }
+                if (!laneSeen[0] || !laneSeen[1] || !laneSeen[2])
+                    return Fail("Every mission must provide left, centre, and right insertion lanes: " + plan.missionId, out error);
             }
             return true;
         }
