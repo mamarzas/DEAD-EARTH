@@ -39,6 +39,13 @@ namespace DeadEarth.EditorTools
             new Color(.22f,.19f,.13f), new Color(.20f,.27f,.13f), new Color(.34f,.34f,.31f)
         };
 
+        [Serializable] sealed class OutpostLayout { public OutpostPiece[] placements; }
+        [Serializable] sealed class OutpostPiece
+        {
+            public string asset;
+            public float x, y, z, yaw, scale = 1f;
+        }
+
         [MenuItem("DEAD-EARTH/World/Assemble Red Bay Open World (1 km)")]
         public static void Build()
         {
@@ -95,12 +102,13 @@ namespace DeadEarth.EditorTools
             AddLandmarks(root.transform, data);
             AddStormWeather(root.transform);
             ShoreLandingArtPassBuilder.Build(root.transform);
+            List<NavMeshBuildSource> outpostNavSources = AddCommunicationsOutpost(root.transform, data);
 
             Mesh navMeshSource = BuildNavigationSource(data);
             string navMeshSourcePath = Root + "/RedBay_NavMeshSource.asset";
             AssetDatabase.DeleteAsset(navMeshSourcePath);
             AssetDatabase.CreateAsset(navMeshSource, navMeshSourcePath);
-            NavMeshData navData = BakeNavMesh(data, navMeshSource);
+            NavMeshData navData = BakeNavMesh(data, navMeshSource, outpostNavSources);
             string navDataPath = Root + "/RedBay_OpenWorld_NavMesh.asset";
             AssetDatabase.DeleteAsset(navDataPath);
             AssetDatabase.CreateAsset(navData, navDataPath);
@@ -118,7 +126,7 @@ namespace DeadEarth.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Debug.Log("RED BAY assembled: continuous 1,024 x 1,024 m Terrain (no legacy floor cut-out), multi-variant Hyrcanian canopy, instanced understory, five PBR terrain layers, five landmarks, Caspian/river water, storm weather and full-world baked NavMesh. Run the Red Bay production audit and device profiling before release.");
+            Debug.Log("RED BAY assembled: continuous 1,024 x 1,024 m Terrain (no legacy floor cut-out), multi-variant Hyrcanian canopy, instanced understory, five diffuse/normal/mask terrain layer sets, five landmarks, modular communications outpost, Caspian/river water, storm weather and full-world baked NavMesh. Run the Red Bay production audit and device profiling before release.");
         }
 
         [MenuItem("DEAD-EARTH/World/Build + Install Red Bay into Chapter 01")]
@@ -920,6 +928,12 @@ namespace DeadEarth.EditorTools
                 float v = z * stride / (HeightResolution - 1f);
                 vertices[z * side + x] = new Vector3(u * Width, data.GetInterpolatedHeight(u, v), v * Length);
                 if (x == 0 || z == 0) continue;
+                float cellWorldX = OriginX + (x - .5f) * stride * Width / (HeightResolution - 1f);
+                float cellWorldZ = OriginZ + (z - .5f) * stride * Length / (HeightResolution - 1f);
+                // The modular outpost owns its own walkable floor and obstacle sources.
+                // Exclude its footprint from the Terrain NavMesh to avoid stacked surfaces.
+                if (cellWorldX >= -18f && cellWorldX <= 10f &&
+                    cellWorldZ >= 120f && cellWorldZ <= 148f) continue;
                 int i = z * side + x;
                 triangles.Add(i - side - 1); triangles.Add(i - 1); triangles.Add(i);
                 triangles.Add(i); triangles.Add(i - side); triangles.Add(i - side - 1);
@@ -933,7 +947,92 @@ namespace DeadEarth.EditorTools
             return mesh;
         }
 
-        static NavMeshData BakeNavMesh(TerrainData terrain, Mesh sourceMesh)
+        static List<NavMeshBuildSource> AddCommunicationsOutpost(Transform worldRoot, TerrainData terrainData)
+        {
+            TextAsset layoutAsset = Resources.Load<TextAsset>("Environment/RedBay/OutpostLayout");
+            if (!layoutAsset)
+                throw new FileNotFoundException("Red Bay OutpostLayout.json is required for the production world build.");
+
+            OutpostLayout layout = JsonUtility.FromJson<OutpostLayout>(layoutAsset.text);
+            if (layout == null || layout.placements == null || layout.placements.Length == 0)
+                throw new InvalidOperationException("Red Bay communications outpost layout is empty.");
+
+            Material concrete = CreateMaterial("Outpost Weathered Concrete", new Color(.31f,.34f,.32f), .06f);
+            Material metal = CreateMaterial("Outpost Corroded Metal", new Color(.18f,.22f,.21f), .48f);
+            Material timber = CreateMaterial("Outpost Aged Timber", new Color(.34f,.27f,.19f), .02f);
+            Material rubble = CreateMaterial("Outpost Dark Rubble", new Color(.21f,.23f,.22f), .03f);
+
+            float u = Mathf.InverseLerp(OriginX, OriginX + Width, -10f);
+            float v = Mathf.InverseLerp(OriginZ, OriginZ + Length, 130f);
+            float groundY = TerrainY + terrainData.GetInterpolatedHeight(u, v) + .02f;
+
+            var outpost = new GameObject("Red Bay - Abandoned Communications Outpost");
+            outpost.transform.SetParent(worldRoot, false);
+            outpost.transform.localPosition = new Vector3(-10f, groundY, 130f);
+
+            var navSources = new List<NavMeshBuildSource>();
+            int builtMeshes = 0;
+            foreach (OutpostPiece placement in layout.placements)
+            {
+                if (placement == null || string.IsNullOrEmpty(placement.asset))
+                    throw new InvalidOperationException("Red Bay outpost layout contains an empty placement.");
+
+                GameObject prefab = Resources.Load<GameObject>("Environment/RedBay/Models/" + placement.asset);
+                if (!prefab)
+                    throw new FileNotFoundException("Red Bay outpost model is missing: " + placement.asset);
+
+                GameObject piece = UnityEngine.Object.Instantiate(prefab, outpost.transform, false);
+                piece.name = placement.asset;
+                piece.transform.localPosition = new Vector3(placement.x, placement.y, placement.z);
+                piece.transform.localRotation = Quaternion.Euler(0f, placement.yaw, 0f);
+                piece.transform.localScale = Vector3.one * Mathf.Max(.01f, placement.scale);
+
+                Material pieceMaterial = placement.asset == "SM_Crate_Broken" ? timber :
+                    placement.asset == "SM_Rubble_Pile" ? rubble :
+                    placement.asset == "SM_Barrel_Dented" || placement.asset == "SM_Pipe_2m" ||
+                    placement.asset == "SM_Vent_Wall" || placement.asset.StartsWith("SM_Roof_", StringComparison.Ordinal) ||
+                    placement.asset == "SM_Wall_Reinforced_4m" ? metal : concrete;
+
+                MeshFilter[] filters = piece.GetComponentsInChildren<MeshFilter>(true);
+                if (filters.Length == 0)
+                    throw new InvalidOperationException("Outpost model has no MeshFilter: " + placement.asset);
+
+                foreach (MeshFilter filter in filters)
+                {
+                    Mesh mesh = filter.sharedMesh;
+                    MeshRenderer renderer = filter.GetComponent<MeshRenderer>();
+                    if (!mesh || !renderer)
+                        throw new InvalidOperationException("Outpost mesh or renderer is missing: " + placement.asset);
+
+                    Material[] slots = renderer.sharedMaterials;
+                    if (slots == null || slots.Length == 0) slots = new Material[mesh.subMeshCount];
+                    for (int i = 0; i < slots.Length; i++) slots[i] = pieceMaterial;
+                    renderer.sharedMaterials = slots;
+
+                    MeshCollider collider = filter.GetComponent<MeshCollider>();
+                    if (!collider) collider = filter.gameObject.AddComponent<MeshCollider>();
+                    collider.sharedMesh = mesh;
+                    collider.convex = false;
+
+                    bool walkable = placement.asset == "SM_Floor_4m" || placement.asset == "SM_Stairs_4m";
+                    navSources.Add(new NavMeshBuildSource
+                    {
+                        shape = NavMeshBuildSourceShape.Mesh,
+                        sourceObject = mesh,
+                        transform = filter.transform.localToWorldMatrix,
+                        area = walkable ? 0 : 1
+                    });
+                    builtMeshes++;
+                }
+            }
+
+            if (builtMeshes == 0)
+                throw new InvalidOperationException("Red Bay communications outpost produced no navigation/render meshes.");
+
+            return navSources;
+        }
+
+        static NavMeshData BakeNavMesh(TerrainData terrain, Mesh sourceMesh, List<NavMeshBuildSource> outpostSources)
         {
             if (NavMesh.GetSettingsCount() == 0)
                 throw new InvalidOperationException("No NavMesh agent settings are configured in this project.");
@@ -946,6 +1045,7 @@ namespace DeadEarth.EditorTools
                 area = 0
             };
             var sources = new List<NavMeshBuildSource> { source };
+            if (outpostSources != null) sources.AddRange(outpostSources);
             var bounds = new Bounds(
                 new Vector3(0f, Height * .5f + TerrainY, Length * .5f + OriginZ),
                 new Vector3(Width, Height + 30f, Length));
