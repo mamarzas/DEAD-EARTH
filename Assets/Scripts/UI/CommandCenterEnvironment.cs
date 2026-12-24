@@ -18,6 +18,9 @@ namespace DeadEarth.UI
         Transform hologram;
         Transform sceneRoot;
         Light keyLight;
+        Light beaconLight;
+        Vector3 cameraHomePosition;
+        Quaternion cameraHomeRotation;
         public int GeneratedRendererCount => sceneRoot ? sceneRoot.GetComponentsInChildren<Renderer>(true).Length : 0;
         Color previousAmbient;
         Camera menuCamera;
@@ -40,6 +43,8 @@ namespace DeadEarth.UI
 
             transform.position = new Vector3(0f, 3.1f, -10.8f);
             transform.rotation = Quaternion.LookRotation(new Vector3(0f, 2.15f, 2.4f) - transform.position);
+            cameraHomePosition = transform.position;
+            cameraHomeRotation = transform.rotation;
             sceneRoot = new GameObject("Command center world").transform;
             sceneRoot.position = Vector3.zero;
             sceneRoot.rotation = Quaternion.identity;
@@ -171,12 +176,12 @@ namespace DeadEarth.UI
             GameObject beacon = new GameObject("Emergency beacon");
             beacon.transform.SetParent(sceneRoot, false);
             beacon.transform.position = new Vector3(4.4f, 2.6f, 5.5f);
-            Light point = beacon.AddComponent<Light>();
-            point.type = LightType.Point;
-            point.range = 4.5f;
-            point.intensity = .65f;
-            point.color = new Color(1f, .12f, .045f);
-            point.shadows = LightShadows.None;
+            beaconLight = beacon.AddComponent<Light>();
+            beaconLight.type = LightType.Point;
+            beaconLight.range = 4.5f;
+            beaconLight.intensity = .65f;
+            beaconLight.color = new Color(1f, .12f, .045f);
+            beaconLight.shadows = LightShadows.None;
             pulseLights.Add(beacon.transform);
         }
 
@@ -254,11 +259,17 @@ namespace DeadEarth.UI
 
         void Update()
         {
-            float pulse = .55f + .35f * Mathf.Sin(Time.unscaledTime * 1.7f);
+            float time = Time.unscaledTime;
+            float pulse = .55f + .35f * Mathf.Sin(time * 1.7f);
+            transform.position = cameraHomePosition +
+                new Vector3(Mathf.Sin(time * .17f) * .075f, Mathf.Sin(time * .23f) * .025f, 0f);
+            transform.rotation = cameraHomeRotation *
+                Quaternion.Euler(Mathf.Sin(time * .11f) * .2f, Mathf.Sin(time * .14f) * .28f, 0f);
             if (ember != null && ember.HasProperty("_EmissionColor"))
                 ember.SetColor("_EmissionColor", new Color(.8f, .1f, .025f) * pulse);
             if (hologram != null) hologram.Rotate(Vector3.up, 2.5f * Time.unscaledDeltaTime, Space.World);
             if (keyLight != null) keyLight.intensity = .42f + .05f * pulse;
+            if (beaconLight != null) beaconLight.intensity = .42f + .38f * pulse;
         }
 
         void OnDestroy()
