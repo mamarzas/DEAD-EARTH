@@ -932,8 +932,8 @@ namespace DeadEarth.EditorTools
                 float cellWorldZ = OriginZ + (z - .5f) * stride * Length / (HeightResolution - 1f);
                 // The modular outpost owns its own walkable floor and obstacle sources.
                 // Exclude its footprint from the Terrain NavMesh to avoid stacked surfaces.
-                if (cellWorldX >= -18f && cellWorldX <= 10f &&
-                    cellWorldZ >= 120f && cellWorldZ <= 148f) continue;
+                if (cellWorldX >= -17f && cellWorldX <= 9f &&
+                    cellWorldZ >= 123f && cellWorldZ <= 145f) continue;
                 int i = z * side + x;
                 triangles.Add(i - side - 1); triangles.Add(i - 1); triangles.Add(i);
                 triangles.Add(i); triangles.Add(i - side); triangles.Add(i - side - 1);
