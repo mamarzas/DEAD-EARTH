@@ -11,6 +11,7 @@ using DeadEarth.App;
 using DeadEarth.Characters;
 using DeadEarth.Combat;
 using DeadEarth.Story;
+using DeadEarth.Settings;
 using DeadEarth.Input;
 using DeadEarth.UI;
 
@@ -230,6 +231,27 @@ namespace DeadEarth.Tests
 
             Assert.Less(meter.rectTransform.sizeDelta.x, fullWidth,
                 "The HUD health fill must shrink when HealthComponent takes damage.");
+        }
+
+        [Test]
+        public void CampaignRadioRequestsResolveLocalizedReadableText()
+        {
+            string previousLanguage = GameSettings.Current.language;
+            try
+            {
+                GameSettings.Current.language = "fa";
+                StringAssert.Contains("رد لاشه", CampaignContent.RadioLine("radio.shore"));
+
+                GameSettings.Current.language = "en";
+                StringAssert.Contains("wreck markers", CampaignContent.RadioLine("radio.shore"));
+
+                Assert.IsEmpty(CampaignContent.RadioLine("radio.unknown"),
+                    "Unknown campaign radio IDs must fail closed instead of displaying an identifier.");
+            }
+            finally
+            {
+                GameSettings.Current.language = previousLanguage;
+            }
         }
 
         [Test]
