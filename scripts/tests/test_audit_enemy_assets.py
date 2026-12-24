@@ -53,6 +53,68 @@ class EnemyAssetAuditTests(unittest.TestCase):
             report = build_report(root)
             self.assertEqual(report["missing_runtime_model_keys"], ["NotImported"])
 
+
+    def test_chapter01_audit_counts_fifty_profiles_and_twenty_blacktide_archetypes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.make_project(root)
+            landing = {"enemies": [
+                {"id": f"01-01-{i:02d}", "model": "Sentry" if i % 2 == 0 else "Warden"}
+                for i in range(17)
+            ]}
+            (root / "Assets/Resources/Landing.json").write_text(json.dumps(landing), encoding="utf-8")
+
+            (root / "Assets/Resources/Campaign").mkdir(parents=True)
+            layouts = {"layouts": [
+                {"missionId": "01-02", "data": {"enemies": [
+                    {"id": f"01-02-{i:02d}", "model": "Sentry" if i % 2 == 0 else "Warden"}
+                    for i in range(17)
+                ]}},
+                {"missionId": "01-03", "data": {"enemies": [
+                    {"id": f"01-03-{i:02d}", "model": "Sentry" if i % 2 == 0 else "Warden"}
+                    for i in range(16)
+                ]}},
+            ]}
+            (root / "Assets/Resources/Campaign/MissionLayouts.json").write_text(
+                json.dumps(layouts), encoding="utf-8"
+            )
+
+            all_ids = [entry["id"] for entry in landing["enemies"]]
+            all_ids += [entry["id"] for layout in layouts["layouts"] for entry in layout["data"]["enemies"]]
+            (root / "Assets/Resources/EnemyProfiles").mkdir(parents=True)
+            profiles = {"version": 2, "profiles": [
+                {"id": item, "archetypeId": f"bt-{(i % 20) + 1:02d}",
+                 "squadId": "squad-" + str(i % 7), "commandGroupId": "redbay-command",
+                 "biographyEn": "Bio", "biographyFa": "شرح", "taskEn": "Task",
+                 "taskFa": "وظیفه", "routineStyle": "look"}
+                for i, item in enumerate(all_ids)
+            ]}
+            (root / "Assets/Resources/EnemyProfiles/Chapter01.json").write_text(
+                json.dumps(profiles), encoding="utf-8"
+            )
+
+            (root / "Assets/Resources/CharacterArchetypes").mkdir(parents=True)
+            archetypes = {"entries": [
+                {"id": f"bt-{i + 1:02d}", "faction": "BLACKTIDE"} for i in range(20)
+            ] + [
+                {"id": f"survivor-{i}", "faction": "SURVIVORS"} for i in range(7)
+            ] + [
+                {"id": f"infected-{i}", "faction": "INFECTED"} for i in range(7)
+            ]}
+            (root / "Assets/Resources/CharacterArchetypes/Expansion20.json").write_text(
+                json.dumps(archetypes), encoding="utf-8"
+            )
+
+            report = build_report(root, target=5, archetype_target=20)
+            self.assertEqual(report["chapter01_enemy_spawn_entries"], 50)
+            self.assertEqual(report["chapter01_mission_enemy_spawn_counts"],
+                             {"01-01": 17, "01-02": 17, "01-03": 16})
+            self.assertEqual(report["chapter01_enemy_profile_count"], 50)
+            self.assertEqual(report["chapter01_missing_profile_ids"], [])
+            self.assertEqual(report["chapter01_orphan_profile_ids"], [])
+            self.assertEqual(report["blacktide_archetype_count"], 20)
+            self.assertTrue(report["chapter01_roster_valid"])
+
     def test_does_not_infer_a_repository_license(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
