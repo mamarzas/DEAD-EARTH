@@ -1,74 +1,144 @@
-# BLACKTIDE — Chapter 01 Enemy AI
+# BLACKTIDE — Chapter 01 Living Enemy Intelligence
 
-Status: implementation in a review branch; Unity runtime validation is pending.
-Target: Unity 6000.7.1f1, URP, Android, offline single-player.
+**Status:** implemented in the review branch; repository-level static checks and regression tests are being added. Unity compilation, Play Mode, NavMesh and Android/device validation remain intentionally deferred.  
+**Target:** Unity 6000.7.1f1, URP, Android, offline single-player.  
+**Canonical scope:** Chapter 01 missions 01-01, 01-02 and 01-03. The design preserves the existing Dead Earth / Red Bay / Eldraski narrative and does not add the previously improvised Harlan/Neda plot as canon.
 
-## Design decision
+## Production result
 
-The enemy system uses a deterministic hybrid rather than a neural network, runtime LLM, or a full GOAP/HTN planner:
+- 50 authored BLACKTIDE enemy appearances across three playable missions: 17 / 17 / 16.
+- 50 unique bilingual runtime profiles, each keyed by the same stable ID as its spawn entry.
+- 20 BLACKTIDE role/visual archetypes, plus 7 SURVIVORS and 7 INFECTED definitions in the 34-entry character catalog.
+- Seven operational units and eight tactical squads; the coastal observation unit has two separately identified squads.
+- The current runtime still uses the existing Sentry and Warden model families. The 20 archetypes are not 20 newly generated, rigged or imported models. No new voice recordings are claimed.
 
-- A finite-state machine owns the lifecycle: Patrol → Suspicious → Investigate → Search → Engage → Dead.
-- Evidence-based perception builds awareness over time and remembers a confidence-weighted last-known position.
-- A small utility selector chooses the next tactical action from available evidence and reachable options.
-- A scene-local coordinator distributes delayed, expiring intel and prevents multiple agents from claiming the same cover point.
-- NavMesh queries discover reachable cover, flank and reposition points. Failed movement is detected and bounded.
+The 50 are chapter-wide authored presences, not 50 fully simulated agents running simultaneously. Existing QuietLanding suspension and NavMesh path stopping remain the distance/performance gate.
 
-This is appropriate for the first 15–20 minute playable slice: predictable to debug, inexpensive enough for Android, fully offline and legible to players. It deliberately avoids a third-party AI package, copied repository code, network service or model inference dependency.
+## Architecture decision
 
-## What's new in the implementation
+The implementation extends the existing deterministic hybrid AI. It does not add a second brain, neural inference, runtime LLM, cloud dependency, third-party AI package or network service.
 
-### 1. Perception that behaves like an imperfect human observer
+1. Existing FSM owns lifecycle: Patrol → Suspicious → Investigate → Search → Engage → Dead.
+2. Perception remains evidence-based and imperfect.
+3. EnemyAgentMemory stores bounded, provenance-aware evidence.
+4. EnemySquadCoordinator delivers delayed local reports and commander-only command relays.
+5. EnemyTacticalUtility scores only currently feasible actions and incorporates profile risk tolerance.
+6. Patrol routine pauses use existing Look/Listen animation states; no new animation clips are fabricated.
 
-- Visual detection checks range, field of view and the first non-self physics hit.
-- Awareness builds across several observation ticks instead of instantly locking on.
-- Detection responds to distance and the player's crouch state.
-- Suspicion decays when visual evidence disappears.
-- Lost visual contact transitions into investigation of a short-horizon, velocity-predicted last-known position projected back onto the NavMesh, then a short deterministic search.
-- Player footsteps use the existing movement noise bus (crouch 2 m, walk 7 m, sprint 15 m), with one stimulus per actual step; landings add an 8 m cue or 13 m for a hard fall. Weapon fire uses the weapon's authored noise radius. All stimuli are range checked and attenuated by obstruction.
-- Damage supplies a directional clue rather than magically revealing the player to every enemy. Target velocity is estimated only from recent direct observations and capped before a brief loss-of-sight prediction.
-- A saturated non-allocating raycast buffer fails closed: the enemy does not treat an ambiguous ray as a confirmed sight or firing lane.
+Suppression and wounded condition are overlays, not new top-level FSM states: damage sets a short suppression window and the existing FieldActor animation bridge requests Hit; the wounded flag derives from current health.
 
-### 2. Fire-team awareness without omniscience
+## Individual evidence memory
 
-EnemySquadCoordinator is scoped to the Chapter 01 runtime object. The patrol ID prefix (for example beach, station or river) defines a local fire team. Roles are assigned within each team (Anchor, Flanker, Support, Reserve; Warden is Heavy), so the first enemy on the entire island does not become the only Flanker. Intel is shared only inside that team as short delayed reports containing position, confidence and expiry.
+Each EnemyCombatBrain owns one EnemyAgentMemory with a hard capacity of eight records. Records store:
+- transmission/evidence kind and original source evidence kind;
+- observed world position and confidence;
+- source profile ID and source runtime ID;
+- observation time and expiry time;
+- whether the record came through a command relay.
 
-Recipients do not receive the player's Transform or continuously updated live position. Reports arrive after a short distance-based delay and their confidence expires. This lets a nearby guard investigate a colleague's last report without making the whole island instantly aware.
+Evidence channels are Visual, Audio, Damage, SquadReport, CommandRelay and Environment. Confidence decays exponentially:
 
-Cover reservations and a separation penalty reduce multiple enemies stacking on one point. Claims expire and are released when the owning agent dies or is removed.
+C(t) = C0 × exp(-lambda_kind × (t - t0))
 
-### 3. Tactical choices
+Initial decay coefficients are tuning defaults, not measured probabilities:
+- Visual: 0.055
+- Audio: 0.22
+- Damage: 0.13
+- SquadReport: 0.19
+- CommandRelay: 0.29
+- Environment: 0.16
 
-EnemyTacticalUtility scores only actions that have passed their availability checks:
+Expired or near-zero records are pruned every 0.5 seconds. Repeated evidence from the same source, channel and nearby position merges into one record; repeated radio packets do not become multiple independent witnesses. When full, the weakest decayed record is evicted.
 
-- Hold and fire: maintain a useful line and weapon range.
-- Move to cover: use a NavMesh-reachable point that blocks the known threat lane but has a plausible peek lane.
-- Flank: the Flanker role may seek a reachable lateral angle, avoiding close ally positions. A committed cover/flank route is not discarded merely because the maneuver temporarily blocks the enemy's direct sight; it finishes against last-known evidence.
-- Advance: close distance when the preferred engagement range is not reached.
-- Retreat: low-health enemies may break contact and seek distance or cover.
+The memory stores evidence, not a player Transform. An expired or spatially unrelated record cannot be promoted back into a valid target location by the legacy confidence scalar.
 
-A short decision interval and a minimum movement commitment prevent action flicker. Navigation is still owned by NavMeshAgent; this layer only selects a tactical destination. QuietLanding suspends distant/locked brains and their NavMesh paths; reactivation resets the perception clock so disabled time cannot create an instant detection.
+## Squad and command intelligence
 
-### 4. Combat fairness
+Each profile now supplies squadId, commandGroupId, isCommander, knowledgeTier and relationshipGroup.
 
-- Shot wind-up remains visible and audible.
-- A shot is revalidated against live line of sight immediately before damage.
-- Hitscan damage still uses the existing IDamageable / DamageInfo pipeline.
-- The enemy cannot deliberately damage the player through a wall.
-- Difficulty continues to scale perception, reaction and damage from the existing settings service.
-- Existing Alerted, Pan, Searching, SetTarget, Configure and Shot integration points are retained for the HUD, spatial audio and runtime actor.
+Seven operational units:
+- Coastal Observation — 6
+- Forest Trackers — 7
+- Deep Recon — 6
+- Perimeter Security — 8
+- Blacksite Garrison — 9
+- Rapid Response — 7
+- River Interdiction — 7
 
-## Performance and scope
+The Coastal Observation unit uses two tactical squads, so the runtime data has eight distinct squad IDs.
 
-The hot path uses cached raycast/collider arrays and a cached NavMeshPath. Tactical search is sampled on a slower decision tick, not performed as an unbounded per-frame search. Squad data is local, bounded by the Chapter 01 encounter and expires. There is no ML inference, cloud call, online dependency or third-party package.
+### Local squad reports
+- Same-squad recipients only.
+- Default communication range: 34 m.
+- Delivery delay: 0.10 s + distance × 0.014.
+- Default report lifetime: 6.5 s.
+- Maximum 8 pending messages per recipient; maximum 96 messages in the coordinator.
+- Same-origin/same-kind reports coalesce; one observer is not counted as several witnesses.
 
-This is a focused vertical-slice upgrade, not a claim that every future enemy archetype, animation, squad command or boss behavior is complete. Further complexity should be earned by profiling and encounter-specific QA.
+### Command relay
+- Only a registered commander can relay.
+- Relay recipients must also be commanders in the same commandGroupId.
+- Ordinary members do not receive command-wide reports.
+- A relay preserves the original source ID/profile and source evidence kind.
+- A command relay is terminal and cannot be relayed again.
+- Default relay delay: 0.48 s + distance × 0.018.
+- Default confidence multiplier: 0.78.
 
-## Tests added
+These values are initial deterministic tuning defaults. They require encounter tuning after the deferred Unity QA stage.
 
-EnemyTacticalUtilityTests covers cover preference under fire, Flanker selection, low-health retreat, unavailable action rejection, deterministic scoring and role assignment per authored patrol group. Existing repository invariants continue to require Search, bounded raycasts, difficulty integration and spatial audio hooks.
+## Personality and decision-making
 
-## Validation still required
+Profiles include bounded values for vigilanceScale, patienceScale, memoryScale, listeningScale, communicationBias, riskTolerance, teamTrust and routinePauseMin/routinePauseMax.
 
-The source changes and tests in this branch have not been compiled in Unity Editor 6000.7.1f1. EditMode/PlayMode tests, baked-NavMesh encounter observation, Android build, touch playtest, frame-time profiling and device soak must be completed before the branch is considered production-ready.
+Runtime clamps prevent extreme values. Vigilance changes detection build time; patience and memory change evidence persistence; listening changes hearing sensitivity; communication bias changes report cadence; teamTrust adjusts how strongly an agent weights incoming intel; riskTolerance shifts the relative utility of cover, flank, advance and retreat.
 
-A practical Unity QA pass must include: two enemies seeing the player at different times; noise behind hard cover; losing sight while moving; one enemy taking cover while another flanks; a stuck or unreachable destination; death during a squad report; pause/resume during combat; and the same encounter on Story, Standard and Tactical difficulty.
+The tactical selector remains deterministic. Risk tolerance changes scores but cannot make an unavailable cover, flank or retreat destination feasible.
+
+## Patrol life and suppression
+
+At a patrol waypoint, the agent stops for a deterministic per-profile/per-waypoint interval derived from its stable profile ID and patrol index. The profile selects an existing Look or Listen clip based on routineStyle. Initial profile pauses range from 1.15 to 2.85 seconds.
+
+This provides a low-cost rhythm change without inventing animations. Drinking, talking in pairs, repairing equipment or complex object interactions are not claimed as runtime-complete because their clips and event hooks are not present in the current actor adapter.
+
+Damage applies a 0.62-second suppression overlay and exposes a wounded condition when health falls below 65%. FieldActor routes suppression to the existing Hit action.
+
+## Narrative and roster contract
+
+The 20 BLACKTIDE archetypes are role/visual templates, not a promise of 20 unique meshes:
+BT-01 Scout; BT-02 Rifleman; BT-03 Lookout; BT-04 Patrol Lead; BT-05 Heavy Guard; BT-06 Flanker; BT-07 Field Medic; BT-08 Radio Technician; BT-09 Rain Patrol; BT-10 Night Patrol; BT-11 Veteran; BT-12 Breacher; BT-13 Signal Interceptor; BT-14 Breach Specialist; BT-15 Tracker; BT-16 Detention Warden; BT-17 Communications Officer; BT-18 Dock Enforcer; BT-19 Purge Liaison; BT-20 Evidence Custodian.
+
+The 50 runtime profiles add individual names, call signs, bilingual biographies/tasks/callouts, unit membership, commander status and behavioral tuning. The long-form character arcs remain in the Persian Character Dossier and the Chapter 01 Encounter Bible.
+
+BLACKTIDE remains human. INFECTED is a separate family; a corrupted soldier is not silently added to human patrols.
+
+## Asset and audio truth
+
+- Runtime model families currently referenced: Sentry and Warden.
+- 20 BLACKTIDE archetypes and 34 total archetype definitions are data/design entries.
+- BT-19 and BT-20 have detailed character-generation prompts; no new 3D models were generated in this pass.
+- Rig, skin weights, UVs, PBR maps, deformation, LOD, prefab wiring and Android memory acceptance remain pending for new models.
+- Bilingual callout strings exist in the profiles. New voice recordings, radio foley, weapon sounds or music have not been generated in this pass.
+
+Character art remains grounded southern-Caspian coastal-collapse realism: natural pores, skin microtexture, subtle redness, spots and asymmetry; no plastic retouching; salt bloom, wet fabric, mud, abrasion, repaired seams and oxidized fasteners.
+
+## Regression coverage added
+
+- EnemyAgentMemoryTests: bounded capacity, source merge, channel decay, provenance preservation, expiry pruning and spatial radius.
+- EnemySquadCoordinatorTests: same-source report coalescing, bounded queue, commander-only relay and no command-wide intel for ordinary members.
+- EnemyTacticalUtilityTests: role utility, risk tolerance, feasibility, suppression and hysteresis.
+- EnemyCharacterProfileTests: 50 unique bilingual profiles, required identity/behavior fields and bounded tuning.
+- CharacterArchetypeCatalogTests: 34 unique definitions and exact 20/7/7 faction distribution.
+- Python static audits: 50 spawn/profile mapping, 17/17/16 mission counts, 20 BLACKTIDE archetypes, and runtime model-family inventory.
+
+Tests have been authored but Unity EditMode tests have not been run.
+
+## Deferred validation boundary
+
+Do not run these during the asset-production phase:
+- Unity Editor compilation and prefab/scene validation;
+- Play Mode and runtime encounter observation;
+- NavMesh bake/validation and physics runtime;
+- Android build, device FPS/memory/thermal profiling;
+- visual QA and animation deformation review inside Unity.
+
+Those are final integration gates. Repository JSON/Python static validation is allowed now. No claim of Unity-verified or device-verified behavior is made.

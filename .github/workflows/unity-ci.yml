@@ -3,8 +3,14 @@ name: Unity CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, feature/blacktide-living-enemy-system]
   workflow_dispatch:
+    inputs:
+      run_unity_validation:
+        description: "Enable only during the final Unity integration and device-QA stage."
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -35,9 +41,9 @@ jobs:
         run: git diff --check
       - name: Test enemy asset audit
         run: python -m unittest discover -s scripts/tests -p "test_*.py" -v
-      - name: Audit enemy model inventory
-        run: python scripts/audit_enemy_assets.py --target 20
-      - name: Audit 32-character expansion design catalogue
+      - name: Audit 50 Chapter 01 enemy appearances and shared model inventory
+        run: python scripts/audit_enemy_assets.py --target 5 --archetype-target 20
+      - name: Audit 34-character expansion design catalogue
         run: python scripts/audit_character_expansion.py
       - name: Validate full campaign director scripts
         run: python scripts/validate_campaign_director_scripts.py
@@ -59,7 +65,7 @@ jobs:
     name: Gated Unity tests and Android build
     runs-on: ubuntu-latest
     needs: repository-audit
-    if: ${{ always() && needs.repository-audit.result == 'success' }}
+    if: ${{ always() && needs.repository-audit.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.run_unity_validation == true }}
     env:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}

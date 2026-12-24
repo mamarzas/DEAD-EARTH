@@ -39,7 +39,7 @@ namespace DeadEarth.EditorTools
             HumanBodyBones.RightFoot
         };
 
-        [MenuItem("DEAD-EARTH/Characters/Run 20-Character Model Compatibility Audit")]
+        [MenuItem("DEAD-EARTH/Characters/Run 34-Character Model Compatibility Audit")]
         public static void RunFromMenu()
         {
             CharacterArchetypeCatalogData catalog = CharacterArchetypeCatalog.Load();
@@ -287,7 +287,7 @@ namespace DeadEarth.EditorTools
 
         static void Log(CharacterModelCompatibilityReport report)
         {
-            Debug.Log("DEAD-EARTH 32-character model audit: " + report.CheckedModels +
+            Debug.Log("DEAD-EARTH 34-character model audit: " + report.CheckedModels +
                       " checked, " + report.CompatibleModels + " compatible, " +
                       report.MissingModels.Count + " missing, " + report.Errors.Count +
                       " errors, " + report.Warnings.Count + " warnings.");

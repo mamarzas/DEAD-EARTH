@@ -1,16 +1,17 @@
-# DEAD-EARTH — Expansion Roster 32
+# DEAD-EARTH — Character Expansion Roster 34
 
 **Target:** Unity 6000.7.1f1, URP, offline Android  
-**Visual direction:** semi-realistic cinematic survival realism  
-**Scope:** 32 non-Ajax character archetypes, authored together as one roster batch.
+**Visual direction:** grounded semi-realistic coastal-collapse survival  
+**Scope:** 34 non-Ajax archetype definitions: 20 BLACKTIDE, 7 SURVIVORS and 7 INFECTED.  
+**Chapter 01 runtime roster:** 50 BLACKTIDE enemy appearances across missions 01-01 / 01-02 / 01-03 (17 / 17 / 16).
 
-## Narrative fit
+## Narrative and art-direction contract
 
-Red Bay is a quarantined southern-Caspian coastal zone. The cast is shaped by the wreck shoreline, Hyrcanian forest, radar/communications outpost, village routes and flooded river valley. The BLACKTIDE containment force remains a human hostile faction. Nanochemical exposure cases are a separate infected family and are not silently mixed into BLACKTIDE patrols. Civilian and rescue survivors are allies and potential story witnesses.
+The roster belongs to Red Bay, the southern Caspian coast, the Hyrcanian forest, the relay network, the quarantine infrastructure and the Dead Earth nanochemical crisis. BLACKTIDE remains a human military faction. INFECTED is a separate family and must not be mixed into human patrols without an explicit narrative decision.
 
-The southern Caspian setting supports damp field layers, fishing/rescue equipment, salt-weathered fabric, rain shells, river gear and practical forest clothing. The Hyrcanian forest's dense broadleaf canopy and humid environment inform the forest-tracker and survivor silhouettes. Background references: UNESCO Hyrcanian Forests and published Mazandaran coastal geography.
+The visual target is not clean military cosplay, neon sci-fi or generic zombie-theme-park design. Use natural skin pores, microtexture, subtle redness, small spots, scars and asymmetry; no plastic smoothing or beauty retouch. Clothing should show damp woven fabric, wet/dry variation, salt bloom, mud, abrasion, repaired seams and oxidized fasteners. Equipment must have believable attachment, weight and use wear. Silhouettes must remain readable at mobile camera distance.
 
-## The 32 character definitions
+## Complete 34-entry roster
 
 | # | ID | Faction | Character / role |
 |---:|---|---|---|
@@ -26,89 +27,61 @@ The southern Caspian setting supports damp field layers, fishing/rescue equipmen
 | 10 | bt-10-night-patrol | BLACKTIDE | Soren Pike — Night Patrol |
 | 11 | bt-11-veteran | BLACKTIDE | Farhad Orl — Veteran |
 | 12 | bt-12-breacher | BLACKTIDE | Leyla Dorn — Breacher |
-| 13 | sur-13-rescue-swimmer | SURVIVORS | Elias Venn — Rescue Swimmer |
-| 14 | sur-14-village-guide | SURVIVORS | Nastaran Dary — Village Guide |
-| 15 | sur-15-scientist | SURVIVORS | Dr. Arman Saye — Field Scientist |
-| 16 | sur-16-river-boatwoman | SURVIVORS | Pari Nouri — River Boatwoman |
-| 17 | inf-17-shoreline-drifter | INFECTED | The Drowned — Shoreline Infected |
-| 18 | inf-18-forest-stalker | INFECTED | The Rootwalker — Forest Infected |
-| 19 | inf-19-flooded-bloater | INFECTED | The Siltbound — Flooded Infected |
-| 20 | inf-20-containment-runner | INFECTED | The Runner — Runner Infected |
+| 13 | bt-13-signal-interceptor | BLACKTIDE | Mina Rook — Signal Interceptor |
+| 14 | bt-14-breach-specialist | BLACKTIDE | Oren Vask — Breach Specialist |
+| 15 | bt-15-tracker | BLACKTIDE | Soren Pell — Tracker |
+| 16 | bt-16-detention-warden | BLACKTIDE | Vera Noll — Detention Warden |
+| 17 | bt-17-comms-officer | BLACKTIDE | Hadi Mercer — Communications Officer |
+| 18 | bt-18-dock-enforcer | BLACKTIDE | Petra Sol — Dock Enforcer |
+| 19 | bt-19-purge-liaison | BLACKTIDE | Nadia Kelm — Purge Liaison |
+| 20 | bt-20-evidence-custodian | BLACKTIDE | Reza Nouri — Evidence Custodian |
+| 21 | sur-13-rescue-swimmer | SURVIVORS | Elias Venn — Rescue Swimmer |
+| 22 | sur-14-village-guide | SURVIVORS | Nastaran Dary — Village Guide |
+| 23 | sur-15-scientist | SURVIVORS | Dr. Arman Saye — Field Scientist |
+| 24 | sur-16-river-boatwoman | SURVIVORS | Pari Nouri — River Boatwoman |
+| 25 | sv-05-evacuation-guide | SURVIVORS | Roya Daryan — Evacuation Guide |
+| 26 | sv-06-mechanic | SURVIVORS | Arman Khosravi — Field Mechanic |
+| 27 | sv-07-radio-amateur | SURVIVORS | Niloofar Saye — Radio Amateur |
+| 28 | inf-17-shoreline-drifter | INFECTED | The Drowned — Shoreline Infected |
+| 29 | inf-18-forest-stalker | INFECTED | The Rootwalker — Forest Infected |
+| 30 | inf-19-flooded-bloater | INFECTED | The Siltbound — Flooded Infected |
+| 31 | inf-20-containment-runner | INFECTED | The Runner — Runner Infected |
+| 32 | inf-05-echo-carrier | INFECTED | The Husher — Echo Carrier |
+| 33 | inf-06-brine-stalker | INFECTED | Brine Stalker — Brine Stalker |
+| 34 | inf-07-ash-sentinel | INFECTED | Ash Sentinel — Ash Sentinel |
 
-Every entry includes English/Persian names, faction/alignment, hair, facial hair, face, teeth, wardrobe, equipment, silhouette, narrative hook and a full semi-realistic 3D generation prompt. Facial and dental variation is intentionally restrained and human; infected variants use non-graphic nanochemical exposure cues.
+## Runtime integration
 
-## Unity integration
+- Archetype data: Assets/Resources/CharacterArchetypes/Expansion20.json
+- Profile data: Assets/Resources/EnemyProfiles/Chapter01.json
+- Mission 01-01 spawn data: Assets/Resources/Landing.json
+- Mission 01-02 and 01-03 spawn data: Assets/Resources/Campaign/MissionLayouts.json
+- Typed catalog and validation: Assets/Scripts/Characters/CharacterArchetypeCatalog.cs
+- Editor validator: DEAD-EARTH > Characters > 34-Character Expansion Validator
+- Model compatibility audit: DEAD-EARTH > Characters > Run 34-Character Model Compatibility Audit
+- Persian character dossier: Documentation/CHARACTERS/CHARACTER_DOSSIER_BIBLE_FA.md
+- Encounter and roster bible: Documentation/Production/BLACKTIDE_CHAPTER01_ENCOUNTER_BIBLE_FA.md
 
-- Runtime data: `Assets/Resources/CharacterArchetypes/Expansion20.json`
-- Typed catalog reader and structural validator: `Assets/Scripts/Characters/CharacterArchetypeCatalog.cs`
-- Editor roster inspection: `DEAD-EARTH > Characters > 20-Character Expansion Validator`
-- Each archetype declares a stable future prefab path under `Assets/_Project/Art/Characters/Expansion20/<id>/`.
-- Existing Ajax identity, active prefabs, Chapter 01 patrol positions, Sentry/Warden models and the existing 10 bilingual Chapter 01 profiles are untouched.
-- The roster is an expansion catalogue, not a claim that all 32 models are already active in Chapter 01 gameplay.
+The filename and Resources key Expansion20 are retained for backward compatibility; they do not describe the current entry count.
 
-## Asset-generation and acceptance status
+The 50 runtime profiles are individuals, not 50 separate meshes. Each profile points to one role archetype and carries call sign, bilingual biography/task/callouts, squad membership, commander status, knowledge tier, routine style and bounded personality tuning.
 
-**Important: this commit contains the 32 complete character designs and their generation prompts, not 20 finished 3D meshes.** The connected Creations3D account currently reports 4 credits, while its game-model generation cost is 4 credits per model. A 20-model batch would require 80 credits. No purchase or external charge was authorized, so no partial one-model generation was submitted and no credits were spent.
+## Model strategy and honest asset status
 
-All 20 3D prompts target a consistent semi-realistic AAA survival-game look, 1.78 m human scale, full-body neutral A-pose, PBR materials, believable anatomy, and distinct hair/face/teeth/clothing/equipment. Model assets remain pending until the 20 outputs can be generated and inspected. No generated model is promoted to production without checking mesh, UVs, PBR maps, scale, rig/weights, deformation, materials and Unity import.
+The correct production strategy is a small number of compatible humanoid base rigs with modular equipment, clothing, head/hair/face variation and condition layers. A different material tint alone does not create a distinct character.
 
-## Quality and preservation rules
+Current runtime geometry still resolves through the existing Sentry and Warden model families. No new BT-01…BT-20 model meshes, rigged prefabs, UV/PBR sets, retargeted animation clips or Android-ready LOD packages were generated or imported in this implementation pass. BT-19 and BT-20 have detailed full-body generation prompts in the catalog, but prompts are not models.
 
-- Never overwrite Ajax, the live Sentry/Warden prefabs or the existing model payloads.
-- Do not use the legacy `.bytes` loader for arbitrary skinned GLBs.
-- Do not label an image or an unrigged GLB as a production-ready rigged character.
-- Do not reduce geometry, textures, material detail or appearance to meet a guessed Android limit. Profile actual full-quality assets on the target device and make any quality-tier decision explicit.
-- Keep infected characters as a separate model/animation family unless a narrative change explicitly approves otherwise.
-- The editor validator reports missing model prefabs instead of generating placeholder geometry.
+Every new model remains pending until source provenance/license, scale/axis/pivot, Humanoid mapping, skin weights, deformation, UV0, normal/tangent data, PBR maps, material count, LODs, weapon socket, animation compatibility and Android memory/draw-call budgets are inspected.
+
+The legacy FieldModels.cs loader reads a narrow custom GLB-derived .bytes payload; it is not a general glTF/FBX skinned-character importer. Never copy an arbitrary GLB/FBX into Resources/Models and assume it will work. Any import route must be explicit and compatible with FieldActor's current animation and weapon-mount contract.
+
+## AI and encounter contract
+
+The 50 chapter appearances are distributed across seven operational units and eight tactical squads. Individual, squad and command knowledge is implemented in the existing enemy brain/coordinator, not by a second AI stack. Profiles are bounded by evidence memory, source provenance, delayed reports and commander-only relay. Routine pauses use existing Look/Listen clips; no missing animations are fabricated.
+
+See Documentation/BLACKTIDE_ENEMY_AI.md for the implemented architecture and exact tuning defaults.
 
 ## Verification boundary
 
-The JSON is structurally validated during authoring. Unity Editor compilation, native resource import, model generation, Humanoid mapping, animation retargeting, PlayMode, Android build and device profiling remain pending. The editor tool provides a one-click audit once opened in the pinned Unity Editor.
-
-
-## Model compatibility gate (new)
-
-Before a character prefab is accepted, run **DEAD-EARTH > Characters > Run 20-Character Model Compatibility Audit** in the pinned Unity Editor. The audit is read-only: it does not repair or rewrite assets.
-
-Hard failures include:
-- missing prefab, Animator or valid Humanoid Avatar;
-- missing required hips/head/limb mappings;
-- no SkinnedMeshRenderer, missing mesh, UV0, bind poses or bone references;
-- null/out-of-hierarchy skin bones, bind-pose/bone-count mismatch, empty/non-triangle submeshes;
-- missing material slots/shaders;
-- non-Humanoid ModelImporter, non-positive import scale or enabled mesh compression.
-
-Warnings include:
-- suspicious human-scale bounds, low vertex count, absent normals/tangents, absent blend shapes;
-- unrecognized base-colour, normal or metallic/roughness texture slots;
-- animation import disabled or unset skinning root.
-
-The audit intentionally does not auto-fix, decimate, compress, simplify, remap or replace any geometry. A warning about blend shapes means facial variants need explicit blend-shape support or modular face/teeth meshes; the validator does not invent those features. A passing audit is a compatibility gate, not a substitute for animation retargeting, deformation tests, visual review, PlayMode or Android device profiling.
-
-EditMode tests added:
-- 32 unique and complete character definitions;
-- exact 18/7/7 faction distribution and valid catalog invariants;
-- duplicate IDs and prefab paths are rejected.
-
-**Current asset state remains pending:** the 32 visual designs/prompts are in the catalog; actual 3D meshes/prefabs have not been generated or imported. The account currently has 4 Creations3D credits and game-model generation costs 4 credits each. No purchase was authorized. The audit therefore reports all 32 model files as missing until real assets are supplied.
-
-
-## Safe prefab import (new)
-
-1. Place each approved source model inside its character folder:
-   `Assets/_Project/Art/Characters/Expansion20/<character-id>/`.
-2. Name the source file exactly as the character `id` or `baseModelKey` in the JSON catalog (for example `bt-01-scout.glb` or `BT_Scout.fbx`).
-3. Confirm Unity imports a valid Humanoid Avatar and a skinned mesh. The batch builder will reject a missing/invalid Avatar, absent skinning data, bind-pose mismatch, or empty material/shader slot.
-4. Run **DEAD-EARTH > Characters > Build Missing Prefabs From Imported Models**.
-5. Run **DEAD-EARTH > Characters > Run 20-Character Model Compatibility Audit**.
-
-The builder only creates missing prefab wrappers, never overwrites an existing prefab, never edits the source model or importer settings, and never applies decimation, mesh compression, texture resizing or LOD reduction. The compatibility audit remains read-only. Source assets that fail validation stay in their original import location for review.
-
-
-## Expanded narrative and 32-character production update
-
-The catalogue now contains 32 character definitions with an 18 BLACKTIDE / 7 SURVIVORS / 7 INFECTED distribution. Every entry includes structured backstory, motivation, secret, character arc, voice profile and combat-behavior profile in addition to the visual design fields. The Persian dossier and relationship bible is stored at Documentation/CHARACTERS/CHARACTER_DOSSIER_BIBLE_FA.md. It covers the 32 roster characters and the eight central campaign characters, including relationship conflicts and implementation rules.
-
-The 12 additional roster entries are Mina Rook, Oren Vask, Soren Pell, Vera Noll, Hadi Mercer, Petra Sol, Roya Daryan, Arman Khosravi, Niloofar Saye, The Husher, Brine Stalker and Ash Sentinel. All 32 models remain pending generation/import. At 4 credits per model, generating the full 32-model roster requires 128 credits; no purchase was made.
-
-The legacy filename Expansion20.json and Expansion20 resource key are retained to avoid breaking existing Resources references. The runtime catalog and editor validator now expect 32 entries.
+Static JSON/Python validation and EditMode regression tests are authored. Unity Editor compilation, prefab/scene validation, Play Mode, NavMesh, Android build, FPS/memory/thermal profiling and device visual QA remain deferred to the final integration stage. No model, rig, animation, audio or runtime behavior is labeled production-ready without its actual acceptance evidence.
