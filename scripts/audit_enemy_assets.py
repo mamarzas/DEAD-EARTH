@@ -143,11 +143,14 @@ def build_report(root: Path, target: int = 5, archetype_target: int = 20) -> dic
         orphan_profile_ids = sorted(profile_id_set - spawn_id_set)
         profile_metadata_complete = (
             len(profile_ids) == len(profiles)
+            and len({str(profile.get("callSign", "")).strip() for profile in profiles if isinstance(profile, dict)}) == len(profiles)
+            and len({str(profile.get("displayNameEn", "")).strip() for profile in profiles if isinstance(profile, dict)}) == len(profiles)
             and all(
                 isinstance(profile, dict)
                 and all(str(profile.get(field, "")).strip() for field in
-                        ("id", "archetypeId", "squadId", "commandGroupId", "knowledgeTier",
-                         "biographyEn", "biographyFa", "taskEn", "taskFa", "routineStyle",
+                        ("id", "callSign", "displayNameEn", "displayNameFa", "archetypeId",
+                         "squadId", "commandGroupId", "knowledgeTier", "biographyEn",
+                         "biographyFa", "taskEn", "taskFa", "routineStyle",
                          "vigilanceScale", "patienceScale", "memoryScale", "listeningScale",
                          "communicationBias", "riskTolerance", "teamTrust",
                          "routinePauseMin", "routinePauseMax"))

@@ -90,7 +90,9 @@ class EnemyAssetAuditTests(unittest.TestCase):
             )
             commanders = {0, 4, 11, 18, 25, 32, 39, 45, 48}
             profiles = {"version": 2, "profiles": [
-                {"id": item, "archetypeId": f"bt-{(i % 20) + 1:02d}",
+                {"id": item, "callSign": f"CALL-{i:02d}",
+                 "displayNameEn": f"Enemy {i:02d}", "displayNameFa": f"دشمن {i:02d}",
+                 "archetypeId": f"bt-{(i % 20) + 1:02d}",
                  "squadId": squads[i], "commandGroupId": "redbay-command",
                  "isCommander": i in commanders,
                  "knowledgeTier": "unit" if i in commanders else "local",
