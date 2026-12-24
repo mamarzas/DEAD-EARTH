@@ -20,6 +20,7 @@ namespace DeadEarth.Story
         public const float MinimumCoverSeparationMeters = 8f;
         public const float MinimumTargetClearanceMeters = 5.5f;
         public const float MinimumPatrolClearanceMeters = 6f;
+        public const float MinimumInsertionPropClearanceMeters = 1.5f;
         public static float CoverRadiusMeters =>
             Mathf.Sqrt(CoverWidthMeters * CoverWidthMeters + CoverDepthMeters * CoverDepthMeters) * 0.5f;
 
@@ -207,7 +208,7 @@ namespace DeadEarth.Story
             ref bool found)
         {
             if (!WithinBounds(candidate, worldWidth, worldLength, 1.5f) ||
-                !HasClearance(level, profile, candidate, 5.5f, 8f, 1.25f) ||
+                !HasClearance(level, profile, candidate, 5.5f, 8f, MinimumInsertionPropClearanceMeters) ||
                 (runtimeValidator != null && !runtimeValidator(candidate)))
                 return;
 
