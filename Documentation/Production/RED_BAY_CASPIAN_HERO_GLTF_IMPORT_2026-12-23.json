@@ -30,5 +30,42 @@
     "collision_baked": false,
     "unity_import_verified": false
   },
-  "status": "source_glb_downloaded_and_binary_validated"
+  "status": "source_glb_downloaded_blender_inspected_and_gltf_validated",
+  "source_audit": {
+    "blender": {
+      "version": "4.3.2",
+      "mesh_objects": 1,
+      "vertices": 59945,
+      "triangles": 89546,
+      "uv_layers": 1,
+      "materials": 1,
+      "embedded_images": 3,
+      "image_dimensions_px": [
+        2048,
+        2048
+      ],
+      "animations": 0,
+      "skins": false,
+      "morph_targets": false,
+      "import_bounds_units": [
+        1.000272,
+        0.319911,
+        0.662764
+      ],
+      "scale_correction_applied": false
+    },
+    "gltf_validator": {
+      "package": "gltf-validator 2.0.0-dev.3.10",
+      "errors": 0,
+      "warnings": 0,
+      "infos": 0,
+      "hints": 4,
+      "hint_code": "BUFFER_VIEW_TARGET_MISSING",
+      "extensions_required": [
+        "KHR_mesh_quantization"
+      ]
+    },
+    "sha256_verified": true,
+    "unity_editor_import_verified": false
+  }
 }
