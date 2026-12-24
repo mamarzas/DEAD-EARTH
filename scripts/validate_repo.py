@@ -409,7 +409,8 @@ def main():
 
     for marker in ("HeightResolution = 1025", "AlphaResolution = 1024",
                    "TreeCount = 2800", "treeMaximumFullLODCount = 300", "IsClearTreePoint(wx,wz)",
-                   "const int stride = 2;", "BuildSplatmap", "BuildNavigationSource",
+                   "const int stride = 2;", "AddLandmarkNavigationSources(root.transform, terrainNavExclusions)",
+                   "Bridge approach ramp A", "Bridge approach ramp B", "BuildSplatmap", "BuildNavigationSource",
                    "BuildNavMeshData", "RedBay_OpenWorld.prefab",
                    "RedBayRealismAssetBuilder.BuildForOpenWorld(terrain)",
                    "RedBayPropPackBuilder.BuildAll()", "InstantiateOpenWorldDetailPass",
