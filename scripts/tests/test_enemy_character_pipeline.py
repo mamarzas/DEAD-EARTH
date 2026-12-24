@@ -91,7 +91,6 @@ class EnemyCharacterPipelineTests(unittest.TestCase):
             path.write_bytes(make_glb(document))
             parsed = parse_glb(path)
         self.assertEqual("2.0", parsed["asset"]["version"])
-        self.assertEqual(path.stat().st_size if False else 0, 0)
         self.assertEqual(64, len(parsed["_validation"]["sha256"]))
 
     def test_glb_bad_magic_is_rejected(self):
@@ -130,9 +129,8 @@ class EnemyCharacterPipelineTests(unittest.TestCase):
         }
         errors = inspect_glb(document, {"id": "test"}, profile)
         self.assertTrue(any("no skin/skeleton" in error for error in errors))
-        self.assertTrue(any("no animation clips" in error for error in errors))
-        self.assertTrue(any("Missing animation clips" in error for error in errors))
         self.assertTrue(any("missing TANGENT" in error for error in errors))
+        self.assertTrue(any("JOINTS_0 and WEIGHTS_0" in error for error in errors))
         self.assertTrue(any("missing glTF PBR maps" in error for error in errors))
 
 
