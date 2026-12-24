@@ -99,6 +99,37 @@ namespace DeadEarth.EditorTools
         [MenuItem("DEAD-EARTH/Production/Build Red Bay Realism Kit")]
         public static void BuildAll()
         {
+            BuildAllInternal(false, null);
+        }
+
+        /// <summary>Builds the complete Red Bay architecture/material/VFX library and deterministically refreshes the 500-point dressing pass for the supplied world Terrain.</summary>
+        public static void BuildForOpenWorld(Terrain terrain)
+        {
+            if (!terrain || !terrain.terrainData)
+                throw new ArgumentException("A valid Red Bay Terrain is required for the open-world realism pass.", nameof(terrain));
+            BuildAllInternal(true, terrain);
+        }
+
+        public static GameObject InstantiateOpenWorldDetailPass(Transform worldRoot)
+        {
+            if (!worldRoot) throw new ArgumentNullException(nameof(worldRoot));
+            Transform existing = worldRoot.Find(DressingRootName);
+            if (existing) return existing.gameObject;
+
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(DressingPrefabPath);
+            if (!prefab)
+                throw new InvalidOperationException("The 500-point Red Bay detail prefab is missing. Build the Realism Kit before installing the world.");
+            GameObject instance = PrefabUtility.InstantiatePrefab(prefab, worldRoot.gameObject.scene) as GameObject;
+            if (!instance) throw new InvalidOperationException("Unity could not instantiate the Red Bay 500-point detail prefab.");
+            instance.transform.SetParent(worldRoot, false);
+            instance.transform.localPosition = Vector3.zero;
+            instance.transform.localRotation = Quaternion.identity;
+            instance.transform.localScale = Vector3.one;
+            return instance;
+        }
+
+        static void BuildAllInternal(bool forceDetailRebuild, Terrain terrainOverride)
+        {
             Materials.Clear();
             EnsureFolder("Assets/Generated");
             EnsureFolder(Root);
@@ -113,15 +144,15 @@ namespace DeadEarth.EditorTools
             BuildArchitectureKit();
             BuildVfxLibrary();
 
-            Terrain terrain = Terrain.activeTerrain;
+            Terrain terrain = terrainOverride ? terrainOverride : Terrain.activeTerrain;
             if (terrain && terrain.terrainData)
-                BuildEnvironmentalDetailPass(terrain);
+                BuildEnvironmentalDetailPass(terrain, forceDetailRebuild);
             else
-                Debug.LogWarning("Red Bay architecture and VFX assets were built. The 500-point world dressing pass was skipped: open Chapter01 with the generated Red Bay Terrain active, then run Build Red Bay Realism Kit again.");
+                Debug.LogWarning("Red Bay architecture and VFX assets were built. The 500-point world dressing pass was skipped because no active Terrain was supplied.");
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            Debug.Log("Red Bay Realism Kit authoring pass finished. It creates eight architecture prefabs, seven shared PBR surface families, eleven bounded VFX prefabs and (when the Red Bay Terrain is active) a separate 500-placement static detail prefab. No campaign or mission state was changed.");
+            Debug.Log("Red Bay Realism Kit authoring pass finished: eight architecture prefabs, seven shared PBR surface families, eleven bounded VFX prefabs and a deterministic 500-placement static detail prefab. No campaign or mission state was changed.");
         }
 
         [MenuItem("DEAD-EARTH/World/Install 500-point Detail Pass into Chapter 01")]
@@ -742,12 +773,19 @@ namespace DeadEarth.EditorTools
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
-        private static void BuildEnvironmentalDetailPass(Terrain terrain)
+        private static void BuildEnvironmentalDetailPass(Terrain terrain, bool forceRebuild)
         {
-            if(AssetDatabase.LoadAssetAtPath<GameObject>(DressingPrefabPath))
+            if(!forceRebuild && AssetDatabase.LoadAssetAtPath<GameObject>(DressingPrefabPath))
             {
-                Debug.Log("The existing 500-point detail prefab was preserved. Delete it intentionally after backup to rebuild its deterministic placement.");
+                Debug.Log("The existing 500-point detail prefab was preserved. Use the open-world builder to force a deterministic refresh.");
                 return;
+            }
+            if(forceRebuild)
+            {
+                AssetDatabase.DeleteAsset(DressingPrefabPath);
+                string[] oldMeshes = AssetDatabase.FindAssets("Dressing_", new[] { MeshRoot });
+                foreach (string guid in oldMeshes)
+                    AssetDatabase.DeleteAsset(AssetDatabase.GUIDToAssetPath(guid));
             }
 
             var bySector=new Dictionary<int,Dictionary<string,List<CombineInstance>>>();
@@ -844,7 +882,8 @@ namespace DeadEarth.EditorTools
 
         private static bool IsClearDetailPoint(float x,float z)
         {
-            if(Mathf.Abs(x)<=18.5f && z>=-5.25f && z<=283.25f) return false;
+            // The former 36 m mission-floor clearance is retired. Keep only a narrow 13 m gameplay lane clear.
+            if(Mathf.Abs(x)<=6.5f && z>=-5.25f && z<=283.25f) return false;
             if(Mathf.Abs(x-(118f+Mathf.Sin(z*0.008f)*55f+Mathf.Sin(z*0.021f)*13f))<12f && z>=292f) return false;
             if(Vector2.Distance(new Vector2(x,z),new Vector2(-350f,150f))<28f) return false;
             if(Vector2.Distance(new Vector2(x,z),new Vector2(365f,825f))<28f) return false;
