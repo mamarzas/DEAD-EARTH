@@ -1599,7 +1599,8 @@ namespace DeadEarth.Combat
             CancelWindup();
             routinePaused = false;
 
-            // QuietLanding suspends distant/locked patrol brains; stop their agents as well.
+            // Missions using component-level patrol LOD must stop the NavMesh agent
+            // as well; 01-01 keeps patrol brains enabled and gates perception instead.
             if (state != BrainState.Dead && agent && agent.enabled && agent.isOnNavMesh)
             {
                 agent.isStopped = true;
