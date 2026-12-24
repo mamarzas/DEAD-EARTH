@@ -139,7 +139,7 @@ Acceptance gates:
 1. No 36 × 288 m legacy floor mesh, floor BoxCollider or Terrain hole remains in 01-01.
 2. TerrainData is 1,024 × 1,024 m with 1,025 height samples per axis.
 3. All five terrain layers have diffuse and normal maps.
-4. Three tree prototypes and at least 1,400 tree instances are present.
+4. Three tree prototypes and at least 2,500 tree instances are present.
 5. Two or more sparse understory detail prototypes are present.
 6. Full-world NavMesh asset is assigned and activated.
 7. Player movement, enemy pathing, interactions and objective locations are checked in Play Mode.
