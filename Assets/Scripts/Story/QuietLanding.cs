@@ -769,6 +769,7 @@ namespace DeadEarth.Story
             if(Time.unscaledTime<nextUi)return;
             nextUi=Time.unscaledTime+.072f;
             bool spotted=false;
+            bool underInvestigation=false;
             for(int i=0;i<hostiles.Count;i++)
             {
                 var actor=hostiles[i];bool alive=actor.Health.IsAlive;
@@ -806,13 +807,15 @@ namespace DeadEarth.Story
                     (actor.Brain.Alerted||actor.Brain.Suspicious||
                      actor.Brain.Searching||actor.Brain.Investigating);
                 spotted|=alive&&enabledNow&&actor.Brain.enabled&&actor.Brain.Alerted;
+                underInvestigation|=alive&&enabledNow&&actor.Brain.enabled&&
+                    (actor.Brain.Suspicious||actor.Brain.Searching||actor.Brain.Investigating);
                 warnings[i].enabled=visible;
                 warnings[i].text=actor.Brain.Alerted?"!":"?";
                 warnings[i].color=actor.Brain.Alerted?Ember:new Color(1f,.72f,.22f);
                 if(visible)PlaceLabel(warnings[i],actor.transform.position+Vector3.up*2.12f);
             }
             string scoreState=spotted?"Combat":
-                Controls.Crouch?"Stealth":
+                (Controls.Crouch||underInvestigation)?"Stealth":
                 Target.id.StartsWith("escape.",StringComparison.Ordinal)?"Escape":
                 openingMission && (int)ActiveMission0101Phase >= (int)Mission0101Phase.NorthApproach
                     ? "Canopy" : pos.z<62?"Shore":"Canopy";
