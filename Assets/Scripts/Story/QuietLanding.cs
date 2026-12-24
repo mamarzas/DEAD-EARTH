@@ -167,11 +167,15 @@ namespace DeadEarth.Story
             string savedApproachId = Director.GetResolvedApproachId(Director.CurrentMission.id);
             CampaignApproachOption savedApproach = CampaignApproachLibrary.FindOption(
                 Director.CurrentMission.id, savedApproachId);
-            if (savedApproach != null)
-                island.BuildApproachRoute(savedApproach.entryLane, Director.CurrentMission.id);
             CampaignMissionPresentation.Apply(Director.CurrentMission.id, island.Models.Surface);
             while (!island.NavigationReady) yield return null;
             island.ActivateNavigation();
+            if (savedApproach != null)
+            {
+                island.BuildApproachRoute(savedApproach.entryLane, Director.CurrentMission.id);
+                // Let the dynamic NavMeshObstacle carving register before actors are spawned.
+                yield return null;
+            }
             player=Instantiate(ajax,new Vector3(0,.02f,0),Quaternion.identity);
             player.gameObject.SetActive(true);
             player.Player(island.Models,audioBus,view);
