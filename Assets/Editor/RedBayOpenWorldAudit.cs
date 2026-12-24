@@ -150,6 +150,12 @@ namespace DeadEarth.EditorTools
                 Check("Outpost LOD", outpostLod && outpostLodLevels.Length >= 2 &&
                     outpostLodLevels[0].renderers.Length > 0 && outpostLodLevels[1].renderers.Length > 0,
                     outpostLodLevels.Length + " LOD levels; expected populated LOD0/LOD1.");
+                Transform outpostLodTransform = outpost ? outpost.transform.Find("LOD1 | Outpost | Silhouette") : null;
+                MeshFilter outpostLodFilter = outpostLodTransform ? outpostLodTransform.GetComponent<MeshFilter>() : null;
+                int outpostLodTriangles = outpostLodFilter && outpostLodFilter.sharedMesh
+                    ? outpostLodFilter.sharedMesh.triangles.Length / 3 : 0;
+                Check("Outpost LOD triangle budget", outpostLodTriangles > 0 && outpostLodTriangles <= 3000,
+                    outpostLodTriangles + " silhouette triangles; budget is <= 3,000.");
                 Check("Legacy floor object removed", root.transform.Find("Red Bay shore and trail") == null,
                     "No duplicate 36 x 288 m legacy floor mesh is present.");
 
