@@ -61,7 +61,7 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("openWorldNavigation.Activate()", self.landing)
         self.assertIn("public bool HasNavMeshData", self.nav)
         self.assertIn("public bool IsActive", self.nav)
-        self.assertIn("BuildNavigationSource(data)", self.builder)
+        self.assertIn("BuildNavigationSource(data, terrainNavExclusions)", self.builder)
         self.assertIn("NavMeshBuilder.BuildNavMeshData", self.builder)
 
     def test_01_01_exposes_full_world_bounds_without_scaling_legacy_objectives(self):
