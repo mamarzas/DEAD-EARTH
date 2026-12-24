@@ -51,8 +51,9 @@
     "screenRelativeCullThreshold": 0.015,
     "lodPolicy": "Four-level LODGroup; transitions are screen-relative, cross-fade only after overdraw and GPU cost are measured."
   },
-  "profiles": {
-    "combat_humanoid": {
+  "profiles": [
+    {
+      "id": "combat_humanoid",
       "rig": "Humanoid",
       "heightMeters": [
         1.5,
@@ -107,7 +108,8 @@
       ],
       "textureNotes": "Weathered uniform and gear use material separation with shared atlases; skin retains pores, vellus hair, asymmetry, localized redness and small healed blemishes. Skin Enhancer is the final subtle pass only."
     },
-    "civilian_humanoid": {
+    {
+      "id": "civilian_humanoid",
       "rig": "Humanoid",
       "heightMeters": [
         1.48,
@@ -161,7 +163,8 @@
       ],
       "textureNotes": "Natural unretouched skin, variable roughness, pores, vellus hair, fine redness and small imperfections; practical soaked coastal clothing and believable wear. Skin Enhancer is the final subtle pass only."
     },
-    "infected_humanoid": {
+    {
+      "id": "infected_humanoid",
       "rig": "Humanoid",
       "heightMeters": [
         1.45,
@@ -211,7 +214,7 @@
       ],
       "textureNotes": "Grounded biological degradation, salt encrustation, damp cloth, restrained pallor, localized discoloration and material-specific roughness. No fantasy glow, toy proportions or gratuitous gore."
     }
-  },
+  ],
   "entries": [
     {
       "id": "bt-01-scout",
@@ -256,7 +259,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-02-rifleman",
@@ -295,7 +299,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-03-lookout",
@@ -334,7 +339,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-04-patrol-lead",
@@ -373,7 +379,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-05-heavy-guard",
@@ -412,7 +419,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-06-flanker",
@@ -451,7 +459,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-07-field-medic",
@@ -490,7 +499,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-08-radio-tech",
@@ -529,7 +539,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-09-rain-patrol",
@@ -568,7 +579,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-10-night-patrol",
@@ -607,7 +619,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-11-veteran",
@@ -646,7 +659,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-12-breacher",
@@ -685,7 +699,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "sur-13-rescue-swimmer",
@@ -724,7 +739,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "sur-14-village-guide",
@@ -763,7 +779,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "sur-15-scientist",
@@ -802,7 +819,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "sur-16-river-boatwoman",
@@ -841,7 +859,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "inf-17-shoreline-drifter",
@@ -880,7 +899,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "inf-18-forest-stalker",
@@ -919,7 +939,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "inf-19-flooded-bloater",
@@ -958,7 +979,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "inf-20-containment-runner",
@@ -997,7 +1019,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-13-signal-interceptor",
@@ -1036,7 +1059,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-14-breach-specialist",
@@ -1075,7 +1099,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-15-tracker",
@@ -1114,7 +1139,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-16-detention-warden",
@@ -1153,7 +1179,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-17-comms-officer",
@@ -1192,7 +1219,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-18-dock-enforcer",
@@ -1231,7 +1259,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "sv-05-evacuation-guide",
@@ -1270,7 +1299,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "sv-06-mechanic",
@@ -1309,7 +1339,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "sv-07-radio-amateur",
@@ -1348,7 +1379,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "inf-05-echo-carrier",
@@ -1387,7 +1419,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "inf-06-brine-stalker",
@@ -1426,7 +1459,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "inf-07-ash-sentinel",
@@ -1465,7 +1499,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-19-purge-liaison",
@@ -1504,7 +1539,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     },
     {
       "id": "bt-20-evidence-custodian",
@@ -1543,7 +1579,8 @@
         "prefab_audit_report",
         "chapter01_playmode_report",
         "android_device_profile"
-      ]
+      ],
+      "acceptanceEvidence": null
     }
   ]
 }
