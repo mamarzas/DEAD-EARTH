@@ -19,6 +19,7 @@ namespace DeadEarth.Characters
         public string id, displayNameEn, displayNameFa, faction, alignment, role, gender;
         public string baseModelKey, prefabPath, hair, facialHair, face, teeth, wardrobe, gear, silhouette;
         public string narrative, gameplayIdentity, assetState, generationPrompt;
+        public string skinEnhancerDirective, modelCandidateRef;
         public string backstory, motivation, secret, characterArc, voiceProfile, combatBehavior;
     }
 
@@ -64,6 +65,11 @@ namespace DeadEarth.Characters
                     string.IsNullOrWhiteSpace(entry.voiceProfile) ||
                     string.IsNullOrWhiteSpace(entry.combatBehavior))
                     errors.Add("Incomplete bilingual/story/visual/behavior definition: " + entry.id);
+                if ((entry.faction == "BLACKTIDE" || entry.faction == "SURVIVORS") &&
+                    (string.IsNullOrWhiteSpace(entry.skinEnhancerDirective) ||
+                     string.IsNullOrWhiteSpace(entry.generationPrompt) ||
+                     entry.generationPrompt.IndexOf("Skin Enhancer", StringComparison.OrdinalIgnoreCase) < 0))
+                    errors.Add("Human character prompt is missing the final Skin Enhancer microdetail pass: " + entry.id);
                 if (entry.alignment != "ally" && entry.alignment != "hostile")
                     errors.Add("Invalid alignment: " + entry.id);
                 if (entry.faction != "BLACKTIDE" && entry.faction != "SURVIVORS" && entry.faction != "INFECTED")

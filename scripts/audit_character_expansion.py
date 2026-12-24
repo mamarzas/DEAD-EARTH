@@ -81,6 +81,12 @@ def validate_catalog(catalog: dict) -> list[str]:
         prompt = entry.get("generationPrompt", "")
         if isinstance(prompt, str) and prompt and "semi-realistic" not in prompt.casefold():
             errors.append(f"{label} prompt must retain the semi-realistic art direction.")
+        if faction in {"BLACKTIDE", "SURVIVORS"}:
+            directive = entry.get("skinEnhancerDirective")
+            if not isinstance(directive, str) or not directive.strip():
+                errors.append(f"{label} is missing the final Skin Enhancer directive.")
+            if not isinstance(prompt, str) or "skin enhancer" not in prompt.casefold():
+                errors.append(f"{label} generationPrompt must end with the Skin Enhancer microdetail pass.")
 
     for faction, expected in EXPECTED_FACTIONS.items():
         if faction_counts[faction] != expected:

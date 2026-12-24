@@ -39,6 +39,11 @@ namespace DeadEarth.Tests
                 Assert.IsNotEmpty(entry.wardrobe);
                 Assert.IsNotEmpty(entry.gear);
                 Assert.IsNotEmpty(entry.silhouette);
+                if (entry.faction == "BLACKTIDE" || entry.faction == "SURVIVORS")
+                {
+                    Assert.IsNotEmpty(entry.skinEnhancerDirective);
+                    StringAssert.Contains("Skin Enhancer", entry.generationPrompt);
+                }
             }
         }
 
@@ -72,7 +77,8 @@ namespace DeadEarth.Tests
                 baseModelKey = "Scout", prefabPath = "Assets/_Project/Art/Characters/Expansion20/test/test.prefab",
                 hair = "hair", facialHair = "none", face = "face", teeth = "teeth",
                 wardrobe = "wardrobe", gear = "gear", silhouette = "silhouette",
-                narrative = "story", assetState = "pending", generationPrompt = "complete prompt"
+                narrative = "story", assetState = "pending", generationPrompt = "complete prompt with Skin Enhancer",
+                skinEnhancerDirective = "preserve pores"
             };
             var catalog = new CharacterArchetypeCatalogData
             {
