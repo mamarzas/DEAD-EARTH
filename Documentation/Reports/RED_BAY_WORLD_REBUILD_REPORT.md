@@ -29,6 +29,7 @@
 - Collision-backed entry steps and walkable floor sources for enterable buildings.
 - A 500-placement environmental dressing pass combined into 24 m sector meshes; visual-only details do not add per-object colliders.
 - Twelve LOD prop families with 28 authored placements across the cove, wreck, outpost, river crossing, ridge and radar station.
+- The communications outpost receives a one-renderer box-silhouette LOD1 proxy; the Editor audit enforces a 3,000-triangle ceiling. The world audit expects 37 populated LODGroups (8 buildings + 28 props + 1 outpost).
 - The modular communications outpost is authored into the world once; its floors/stairs and structural obstacles contribute to the baked NavMesh.
 - Ten concept reference sheets and an 8.2 MB fishing-skiff GLB source are staged. The skiff is intentionally not a runtime instance until its LOD and collision proxy are authored and reviewed.
 
