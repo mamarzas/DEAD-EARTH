@@ -30,6 +30,13 @@ class RedBayRealismUpgradeTests(unittest.TestCase):
         self.assertIn('new Vector3(s.Width+0.5f,0.34f,s.Depth+0.5f),concrete,false)', self.builder)
         self.assertIn('partName.StartsWith("Entry |"', self.world_builder)
 
+    def test_story_buildings_receive_two_level_lod_silhouettes(self):
+        self.assertIn("BuildArchitectureLODPass()", self.builder)
+        self.assertIn("new LOD(.42f,lod0)", self.builder)
+        self.assertIn("new LOD(.08f,lod1)", self.builder)
+        self.assertIn('new GameObject("LOD1 | silhouette proxy")', self.builder)
+        self.assertIn("DestroyImmediate(collider)", self.builder)
+
     def test_shared_urp_materials_have_complete_pbr_maps(self):
         for surface in (
             "SaltPlaster", "WeatheredTimber", "OxideSteel", "SaltConcrete",
