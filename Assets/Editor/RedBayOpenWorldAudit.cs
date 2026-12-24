@@ -214,8 +214,8 @@ namespace DeadEarth.EditorTools
                     missingMaterials + " missing material slots.");
                 Check("Collider inventory", colliders.Length > 0,
                     colliders.Length + " colliders; review MeshCollider complexity in device profiling.", true);
-                Check("LOD inventory", lods.Length >= 36,
-                    lods.Length + " LODGroups found; target is 8 architecture plus 28 prop instances.");
+                Check("LOD inventory", lods.Length >= 37,
+                    lods.Length + " LODGroups found; target is 8 architecture, 28 props and 1 outpost proxy.");
 
                 report.AppendLine();
                 report.AppendLine("## Structural counts");
