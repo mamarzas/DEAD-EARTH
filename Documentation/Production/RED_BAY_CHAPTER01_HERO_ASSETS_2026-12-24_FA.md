@@ -47,7 +47,7 @@ Builder هندسه را با Meshهای اختصاصی می‌سازد؛ از `G
 
 **River Cave Mouth**
 - ابعاد هدف: 22×12×8 متر.
-- دهانه‌ی مرکزی واقعی با عرض 6.4 متر و ارتفاع 4.1 متر.
+- دهانه‌ی مرکزی واقعی با عرض حدود 6.4 متر و ارتفاع هندسی حدود 5.25 متر.
 - مش arch از حلقه‌ی سنگی جلو/عقب، ضخامت بیرونی و سطح داخلی تونل ساخته می‌شود.
 - LOD0 با 96 segment و LOD1 با 24 segment.
 - MeshCollider غیرمحدب فقط روی مش arch قرار می‌گیرد؛ BoxCollider سراسری روی دهانه ممنوع است، چون مسیر عبور بازیکن را مسدود می‌کند.
@@ -57,6 +57,25 @@ Builder هندسه را با Meshهای اختصاصی می‌سازد؛ از `G
 - chassis، محافظ لاستیکی گوشه‌ها، دو لایه‌ی نمایشگر، rotary selector، دکمه‌ها، speaker ports، پایه و آنتن، درِ باتری و fastenerها مش‌های جدا دارند.
 - pivot در پایین مدل و BoxCollider در ابعاد pickup قرار می‌گیرد.
 
+## هندسه‌ی واقعی اضافه‌شده به Assets
+
+سه فایل هندسی واقعی به‌صورت Wavefront OBJ به مسیر زیر اضافه شده‌اند و کنار هرکدام MTL متناظر قرار دارد:
+
+`Assets/Art/RedBay/SourceModels/`
+
+| دارایی | فایل OBJ | مثلث | حدود هندسی تقریبی |
+|---|---|---:|---|
+| Holding Annex | `DE_RB_HoldingAnnex_Source.obj` | 2,548 | 16.2×12.3×4.83 متر با cage |
+| River Cave Mouth | `DE_RB_RiverCaveMouth_Source.obj` | 3,280 | 22×12×7.25 متر؛ دهانه‌ی باز حدود 6.4×5.25 متر |
+| Echo Trace Recorder | `DE_RB_EchoTraceRecorder_Source.obj` | 1,276 | بدنه 0.12×0.19×0.05 متر؛ با آنتن ارتفاع کل حدود 0.235 متر |
+
+هر سه OBJ دارای UV و indexهای معتبر هستند؛ شمارش و ارجاع indexها به‌صورت ایستا بررسی شد. MTLها شامل material groups و رنگ/پارامترهای پایه‌اند؛ این‌ها هنوز تکسچرهای PBR نهایی یا scanهای سطح AAA نیستند.
+
+راهنمای import:
+`Assets/Art/RedBay/SourceModels/README.md`
+
+Unity مدل‌های OBJ را هنگام بازشدن/Refresh پروژه از مسیر Assets وارد می‌کند. Unity Editor در این محیط اجرا نشده؛ بنابراین فایل‌های منبع اکنون در مخزن هستند، اما هنوز .metaهای تولیدشده توسط Unity، prefabهای نهایی، LOD بهینه‌شده، colliderهای تأییدشده یا نصب در Scene نداریم. هیچ صحنه یا objectiveای تغییر نکرده است.
+
 ## محدودیت واقعی تولید ابری
 
 سه مدل Meshy برای همین دارایی‌ها ساخته و تکسچر شدند، اما مرحله‌ی دانلود GLB با پیام `Please upgrade plan to download models` از طرف حساب Meshy رد شد. بنابراین آن مدل‌های ابری به مخزن منتقل نشده‌اند و در این بسته به‌عنوان فایل سه‌بعدی تحویل‌شده معرفی نمی‌شوند.
@@ -65,9 +84,9 @@ Builder هندسه را با Meshهای اختصاصی می‌سازد؛ از `G
 
 ## وضعیت پذیرش
 
-وضعیت فعلی: **Source Builder موجود است؛ Bake در Unity انجام نشده است.**
+وضعیت فعلی: **سه Source Model واقعی در مسیر Assets ثبت شده‌اند؛ Import/Prefab Bake و Scene Installation در Unity هنوز انجام نشده‌اند.**
 
-این یعنی هنوز ادعا نمی‌کنیم prefab، mesh، texture یا material نهایی روی دیسک ساخته و بازبینی شده است. اجرای منوی Build در Unity Editor لازم است. پس از آن منوی Validate باید اجرا شود و شمارش واقعی Mesh/triangles، UV، normals، tangents، LOD و collider ثبت گردد.
+فایل‌های OBJ/MTL اکنون در مخزن موجودند و Unity آن‌ها را در بازشدن/Refresh پروژه به‌عنوان Model Asset می‌شناسد. بااین‌حال، prefabهای نهایی و نصب در Scene هنوز انجام نشده‌اند. اجرای import و سپس بررسی material assignment، normals، bounds و ساخت collider/prefab در Unity لازم است. Builder رویه‌ای قبلی نیز موجود است و می‌تواند به‌عنوان مسیر prefab bake استفاده شود.
 
 ### گیت‌های باز
 
