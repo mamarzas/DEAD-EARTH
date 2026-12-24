@@ -21,10 +21,11 @@
 - Deterministic building and landmark terrain pads so authored structures sit on flattened ground.
 - Three procedural broadleaf tree silhouettes built from tapered trunk/branch meshes and clustered canopy meshes; target 1,450 Terrain tree instances.
 - Two mask-driven understory detail prototypes.
+- The 500-point detail pass reads `Landing.json` and avoids authored objectives, prop footprints and patrol endpoints.
 - Continuous coastal and river geography, routes, five named landmarks, storm weather and full-world baked navigation.
 
 ### Reused production asset libraries
-- Eight named story-building prefabs with shared 1K URP PBR surface families.
+- Eight named story-building prefabs with shared 1K URP PBR surface families; enterable buildings include collision-backed steps and walkable NavMesh floor sources.
 - Collision-backed entry steps and walkable floor sources for enterable buildings.
 - A 500-placement environmental dressing pass combined into 24 m sector meshes; visual-only details do not add per-object colliders.
 - Twelve LOD prop families with 28 authored placements across the cove, wreck, outpost, river crossing, ridge and radar station.
