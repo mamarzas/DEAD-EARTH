@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dead-earth.invalid/schemas/route-graph-v1.schema.json",
+  "title": "DEAD-EARTH Mission Route Graph",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "graphId", "missionId", "contentRevision", "coordinateSpace", "coordinateContract", "sourceBindings", "activation", "nodes", "edges", "threatBindings"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "graphId": {"type": "string", "pattern": "^route\\.[0-9]{2}-[0-9]{2}$"},
+    "missionId": {"type": "string", "pattern": "^[0-9]{2}-[0-9]{2}$"},
+    "contentRevision": {"type": "integer", "minimum": 1},
+    "coordinateSpace": {"const": "mission-layout-local-xz-v1"},
+    "coordinateContract": {
+      "type": "object", "additionalProperties": false,
+      "required": ["xMin", "xMax", "zMin", "zMax", "yPolicy", "transformOwner", "applyMissionWorldProfileScaleAgain"],
+      "properties": {
+        "xMin": {"const": -18}, "xMax": {"const": 18}, "zMin": {"const": 0}, "zMax": {"const": 288},
+        "yPolicy": {"const": "height_owned_by_scene_adapter"},
+        "transformOwner": {"const": "mission-root-transform"},
+        "applyMissionWorldProfileScaleAgain": {"const": false}
+      }
+    },
+    "sourceBindings": {
+      "type": "object", "additionalProperties": false,
+      "required": ["objectiveCatalog", "spatialData", "worldProfile", "profileRuntimeScale"],
+      "properties": {
+        "objectiveCatalog": {"const": "Assets/Scripts/Story/CampaignContent.cs"},
+        "spatialData": {"enum": ["Assets/Resources/Landing.json", "Assets/Resources/Campaign/MissionLayouts.json"]},
+        "worldProfile": {"const": "Assets/Resources/Campaign/MissionWorldProfiles.json"},
+        "profileRuntimeScale": {"type": "boolean"}
+      }
+    },
+    "activation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["runtimeEnabled", "requiredGate", "reason"],
+      "properties": {
+        "runtimeEnabled": {"const": false},
+        "requiredGate": {"const": "scene_geometry_and_navmesh_validation"},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    },
+    "nodes": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/node"}},
+    "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}},
+    "threatBindings": {"type": "array", "items": {"$ref": "#/$defs/threatBinding"}}
+  },
+  "$defs": {
+    "point": {
+      "type": "object", "additionalProperties": false, "required": ["x", "z"],
+      "properties": {"x": {"type": "number", "minimum": -18, "maximum": 18}, "z": {"type": "number", "minimum": 0, "maximum": 288}}
+    },
+    "node": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "localPosition", "objectiveId", "spatialBinding"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "kind": {"const": "objective_anchor"},
+        "localPosition": {"$ref": "#/$defs/point"},
+        "objectiveId": {"type": "string", "minLength": 1},
+        "spatialBinding": {
+          "type": "object", "additionalProperties": false,
+          "required": ["sourceFile", "sourceRecordId", "geometryStatus"],
+          "properties": {
+            "sourceFile": {"enum": ["Assets/Resources/Landing.json", "Assets/Resources/Campaign/MissionLayouts.json"]},
+            "sourceRecordId": {"type": "string", "minLength": 1},
+            "geometryStatus": {"const": "not_scene_verified"}
+          }
+        }
+      }
+    },
+    "edge": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "fromNodeId", "toNodeId", "routeRole", "directionality", "traversalMode", "accessConditions", "geometryBinding", "validationState", "runtimeEnabled"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "fromNodeId": {"type": "string", "minLength": 1},
+        "toNodeId": {"type": "string", "minLength": 1},
+        "routeRole": {"enum": ["primary_candidate", "alternate_candidate"]},
+        "directionality": {"const": "bidirectional"},
+        "traversalMode": {"enum": ["on_foot", "ladder", "crouch", "swim", "climb", "vehicle"]},
+        "accessConditions": {"type": "array", "items": {"type": "string"}},
+        "geometryBinding": {"type": ["object", "null"]},
+        "validationState": {"const": "unverified"},
+        "runtimeEnabled": {"const": false}
+      }
+    },
+    "threatBinding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["patrolId", "model", "routeStart", "routeEnd", "sourceFile", "geometryStatus"],
+      "properties": {
+        "patrolId": {"type": "string", "minLength": 1},
+        "model": {"enum": ["Sentry", "Warden"]},
+        "routeStart": {"$ref": "#/$defs/point"},
+        "routeEnd": {"$ref": "#/$defs/point"},
+        "sourceFile": {"enum": ["Assets/Resources/Landing.json", "Assets/Resources/Campaign/MissionLayouts.json"]},
+        "geometryStatus": {"const": "authored_patrol_points_not_scene_verified"}
+      }
+    }
+  }
+}
