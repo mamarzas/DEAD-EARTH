@@ -99,6 +99,55 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void AllFortyFiveMissionLanesResolveToSafeDistinctInsertionPositions()
+        {
+            CampaignApproachFile approaches = CampaignApproachLibrary.Content;
+            TextAsset openingAsset = Resources.Load<TextAsset>("Landing");
+            Assert.IsNotNull(openingAsset);
+            LandingData opening = JsonUtility.FromJson<LandingData>(openingAsset.text);
+            opening.missionId = "01-01";
+
+            int resolvedCount = 0;
+            for (int missionIndex = 0; missionIndex < approaches.missions.Length; missionIndex++)
+            {
+                CampaignMissionApproachPlan plan = approaches.missions[missionIndex];
+                LandingData layout = missionIndex == 0 ? opening : CampaignMissionLayoutLibrary.Find(plan.missionId);
+                CampaignMissionWorldProfile profile = CampaignMissionWorldProfileLibrary.Find(plan.missionId);
+                Assert.IsNotNull(layout, "Missing layout " + plan.missionId);
+                Assert.IsNotNull(profile, "Missing profile " + plan.missionId);
+
+                float width = profile.applyRuntimeScale ? profile.widthMeters : 36f;
+                float length = profile.applyRuntimeScale ? profile.lengthMeters : 288f;
+                var missionPositions = new List<Vector3>(3);
+                for (int optionIndex = 0; optionIndex < plan.options.Length; optionIndex++)
+                {
+                    int lane = plan.options[optionIndex].entryLane;
+                    Vector3 legacyPreferred = new Vector3(lane * 10.5f, 0.02f, 8f);
+                    Vector3 preferred = profile.applyRuntimeScale
+                        ? profile.MapPosition(legacyPreferred)
+                        : legacyPreferred;
+
+                    Assert.IsTrue(CampaignApproachSpatialPlanner.TryFindInsertionPosition(
+                        layout, profile, lane, preferred, width, length, null, out Vector3 resolved),
+                        plan.missionId + " lane " + lane + " has no safe insertion candidate");
+                    Assert.GreaterOrEqual(MinimumTargetDistance(layout, profile, resolved), 5.5f);
+                    Assert.GreaterOrEqual(MinimumPatrolDistance(layout, profile, resolved), 8f);
+                    Assert.GreaterOrEqual(MinimumPropSurfaceClearance(layout, profile, resolved),
+                        CampaignApproachSpatialPlanner.MinimumInsertionPropClearanceMeters);
+                    missionPositions.Add(resolved);
+                    resolvedCount++;
+                }
+
+                for (int i = 0; i < missionPositions.Count; i++)
+                for (int j = i + 1; j < missionPositions.Count; j++)
+                    Assert.Greater(Vector3.Distance(missionPositions[i], missionPositions[j]), 8f,
+                        plan.missionId + " has overlapping insertion lanes.");
+            }
+
+            Assert.AreEqual(45, resolvedCount);
+        }
+
+        [Test]
         public void CoverAndMarkerDimensionsRemainWorldMetresAcrossScaledMissions()
         {
             Assert.AreEqual(3.5f, CampaignApproachSpatialPlanner.CoverWidthMeters, 0.001f);
