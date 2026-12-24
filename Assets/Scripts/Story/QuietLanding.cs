@@ -430,6 +430,18 @@ namespace DeadEarth.Story
             if (!string.IsNullOrWhiteSpace(localizedRadioText))
                 radioCaptions.Enqueue(localizedRadioText);
         }
+        void RequestMissionRadioOnce(string actionId, string radioId)
+        {
+            if (string.IsNullOrWhiteSpace(actionId) || string.IsNullOrWhiteSpace(radioId) ||
+                Save.HasCompletedWorldAction(actionId))
+                return;
+
+            // Queue first, then persist the one-shot gate. This favors at-least-once
+            // delivery if the app is interrupted between the event and disk commit.
+            Director.RequestRadio(radioId);
+            if (Save.TryCompleteWorldAction(actionId))
+                Save.Save();
+        }
         void RemoveQueuedCall(string dialogueId)
         {
             int queued = calls.Count;
@@ -820,6 +832,8 @@ namespace DeadEarth.Story
                 Target.id.StartsWith("escape.",StringComparison.Ordinal)?"Escape":
                 openingMission && (int)ActiveMission0101Phase >= (int)Mission0101Phase.NorthApproach
                     ? "Canopy" : pos.z<62?"Shore":"Canopy";
+            if(openingMission && underInvestigation)
+                RequestMissionRadioOnce("mission.0101.radio.first_contact","radio.first_contact");
             audioBus.Score(scoreState,
                 pos.z>209&&pos.z<239?"Cave":pos.z<60?"Coast":"Jungle");
             alert.text=spotted?Format(L("CONTACT","شناسایی شدید")):"";
