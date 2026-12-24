@@ -125,6 +125,7 @@ namespace DeadEarth.Story
             AdventureSaveSystem save = AdventureSaveSystem.Instance;
             discovered = save != null && save.Current.campaignEvidenceIds != null &&
                 Array.IndexOf(save.Current.campaignEvidenceIds, definition.Id) >= 0;
+            box.enabled = !discovered;
         }
 
         public string GetPrompt()
@@ -154,6 +155,8 @@ namespace DeadEarth.Story
                     // Normalize saves made before the world-action marker existed.
                     saveSystem.TryCompleteWorldAction(definition.ActionId);
                     saveSystem.Save();
+                    BoxCollider box = GetComponent<BoxCollider>();
+                    if (box) box.enabled = false;
                 }
                 return;
             }
@@ -163,6 +166,8 @@ namespace DeadEarth.Story
             saveSystem.Save();
             discovered = true;
             discoveredThisInteraction = true;
+            BoxCollider discoveredCollider = GetComponent<BoxCollider>();
+            if (discoveredCollider) discoveredCollider.enabled = false;
             Discovered?.Invoke(definition);
         }
     }
