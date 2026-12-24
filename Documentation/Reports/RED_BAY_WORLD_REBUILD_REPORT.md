@@ -19,7 +19,7 @@
 - 1,024 × 1,024 m Terrain, 1,025 × 1,025 heightmap and 1,024 alphamap.
 - Five biome TerrainLayers with diffuse, normal and linear mask maps, plus mipmap/compression import validation.
 - Deterministic building and landmark terrain pads so authored structures sit on flattened ground.
-- Three procedural broadleaf tree silhouettes built from tapered trunk/branch meshes and clustered canopy meshes; target 1,450 Terrain tree instances.
+- Three procedural broadleaf tree silhouettes built from tapered trunk/branch meshes and clustered canopy meshes; target 2,800 Terrain tree instances with a 300 full-geometry LOD cap and billboard fallback.
 - Two mask-driven understory detail prototypes.
 - The 500-point detail pass reads `Landing.json` and avoids authored objectives, prop footprints and patrol endpoints.
 - Continuous coastal and river geography, routes, five named landmarks, storm weather and full-world baked navigation.
