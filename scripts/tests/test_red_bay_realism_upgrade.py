@@ -30,6 +30,12 @@ class RedBayRealismUpgradeTests(unittest.TestCase):
         self.assertIn('new Vector3(s.Width+0.5f,0.34f,s.Depth+0.5f),concrete,false)', self.builder)
         self.assertIn('partName.StartsWith("Entry |"', self.world_builder)
 
+    def test_landmarks_reuse_shared_pbr_surface_library(self):
+        self.assertIn('GetSurfaceMaterial("SaltConcrete")', self.world_builder)
+        self.assertIn('GetSurfaceMaterial("OxideSteel")', self.world_builder)
+        self.assertIn('GetSurfaceMaterial("WeatheredTimber")', self.world_builder)
+        self.assertIn('public static Material GetSurfaceMaterial(string id)', self.builder)
+
     def test_story_buildings_receive_two_level_lod_silhouettes(self):
         self.assertIn("BuildArchitectureLODPass()", self.builder)
         self.assertIn("new LOD(.42f,lod0)", self.builder)
@@ -38,6 +44,9 @@ class RedBayRealismUpgradeTests(unittest.TestCase):
         self.assertIn("DestroyImmediate(collider)", self.builder)
 
     def test_shared_urp_materials_have_complete_pbr_maps(self):
+        self.assertIn('material.SetTexture("_BaseMap", baseMap)', self.builder)
+        self.assertIn('material.SetTexture("_BumpMap", normalMap)', self.builder)
+        self.assertIn('material.SetTexture("_MetallicGlossMap", maskMap)', self.builder)
         for surface in (
             "SaltPlaster", "WeatheredTimber", "OxideSteel", "SaltConcrete",
             "TerracottaTile", "WetCanvas", "SmokedGlass",
