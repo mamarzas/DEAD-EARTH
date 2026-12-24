@@ -15,7 +15,7 @@ namespace DeadEarth.EditorTools
         public string unityVersion;
         public string renderPipeline;
         public EnemyCharacterProductionEntry[] entries = Array.Empty<EnemyCharacterProductionEntry>();
-        public EnemyCharacterProductionProfile[] unusedProfiles;
+        public EnemyCharacterProductionProfile[] profiles;
     }
 
     [Serializable]
@@ -36,6 +36,7 @@ namespace DeadEarth.EditorTools
     {
         public string id;
         public string rig;
+        public float[] heightMeters;
         public int maxBones;
         public int maxSkinInfluences;
         public int maxMaterialSlots;
@@ -295,7 +296,9 @@ namespace DeadEarth.EditorTools
                     if (!ContainsClip(clips, required))
                         errors.Add("Required animation clip is missing: " + required);
 
-            int materialSlots = 0;
+            var uniqueMaterials = new HashSet<int>();
+            bool hasBounds = false;
+            Bounds combinedBounds = new Bounds(Vector3.zero, Vector3.zero);
             foreach (SkinnedMeshRenderer renderer in renderers)
             {
                 Mesh mesh = renderer.sharedMesh;
@@ -327,31 +330,55 @@ namespace DeadEarth.EditorTools
                     }
                 }
 
+                Bounds rendererBounds = renderer.bounds;
+                if (rendererBounds.size.sqrMagnitude > 0.0001f)
+                {
+                    if (!hasBounds) { combinedBounds = rendererBounds; hasBounds = true; }
+                    else combinedBounds.Encapsulate(rendererBounds);
+                }
                 Material[] materials = renderer.sharedMaterials;
-                materialSlots += materials == null ? 0 : materials.Length;
                 if (materials == null || materials.Length < mesh.subMeshCount)
                     errors.Add(renderer.name + ": material slots are fewer than mesh submeshes.");
                 if (materials != null)
                     foreach (Material material in materials)
                     {
                         if (material == null || material.shader == null) { errors.Add(renderer.name + ": material/shader is missing."); continue; }
+                        uniqueMaterials.Add(material.GetInstanceID());
                         if (!HasTexture(material, "_BaseMap", "_MainTex")) errors.Add(material.name + ": BaseColor texture missing.");
                         if (!HasTexture(material, "_BumpMap", "_NormalMap")) errors.Add(material.name + ": Normal texture missing.");
                         if (!HasTexture(material, "_MetallicGlossMap", "_MetallicMap")) errors.Add(material.name + ": Metallic/Roughness texture missing.");
+                        if (!HasTexture(material, "_OcclusionMap")) errors.Add(material.name + ": Occlusion texture missing.");
+                        AuditTextureSize(material, profile.maxTextureResolution, errors);
                     }
             }
 
-            if (materialSlots > profile.maxMaterialSlots)
-                errors.Add("Character uses " + materialSlots + " material slots; budget is " + profile.maxMaterialSlots + ".");
+            if (uniqueMaterials.Count > profile.maxMaterialSlots)
+                errors.Add("Character uses " + uniqueMaterials.Count + " unique materials; budget is " + profile.maxMaterialSlots + ".");
+
+            if (hasBounds && profile.heightMeters != null && profile.heightMeters.Length == 2)
+            {
+                float height = combinedBounds.size.y;
+                if (height < profile.heightMeters[0] || height > profile.heightMeters[1])
+                    errors.Add("Character height is " + height.ToString("F2") + " m; profile range is " +
+                               profile.heightMeters[0].ToString("F2") + "–" + profile.heightMeters[1].ToString("F2") + " m.");
+            }
 
             if (stage == "technical_approved" || stage == "runtime_approved")
                 AuditLods(root, profile, errors);
 
             if (animator != null && animator.avatar != null && animator.avatar.isHuman)
             {
-                Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips);
-                Transform head = animator.GetBoneTransform(HumanBodyBones.Head);
-                if (hips == null || head == null) errors.Add("Humanoid hips/head mapping is incomplete.");
+                HumanBodyBones[] requiredBones =
+                {
+                    HumanBodyBones.Hips, HumanBodyBones.Head,
+                    HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm,
+                    HumanBodyBones.LeftHand, HumanBodyBones.RightHand,
+                    HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg,
+                    HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot
+                };
+                foreach (HumanBodyBones bone in requiredBones)
+                    if (animator.GetBoneTransform(bone) == null)
+                        errors.Add("Required Humanoid bone is not mapped: " + bone);
             }
             if (profile.maxBones > 0)
             {
@@ -402,6 +429,19 @@ namespace DeadEarth.EditorTools
                 if (mesh.GetTopology(i) == MeshTopology.Triangles)
                     total += (int)(mesh.GetIndexCount(i) / 3);
             return total;
+        }
+
+        static void AuditTextureSize(Material material, int maximum, List<string> errors)
+        {
+            string[] maps = { "_BaseMap", "_MainTex", "_BumpMap", "_NormalMap", "_MetallicGlossMap", "_MetallicMap", "_OcclusionMap" };
+            foreach (string property in maps)
+            {
+                if (!material.HasProperty(property)) continue;
+                Texture2D texture = material.GetTexture(property) as Texture2D;
+                if (texture != null && (texture.width > maximum || texture.height > maximum))
+                    errors.Add(material.name + ": " + property + " exceeds " + maximum + " px (" +
+                               texture.width + "x" + texture.height + ").");
+            }
         }
 
         static bool HasTexture(Material material, params string[] properties)
