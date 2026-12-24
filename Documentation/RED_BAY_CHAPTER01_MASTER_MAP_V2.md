@@ -79,16 +79,42 @@ This corrects a major previous mismatch: the old builder placed water only along
 
 Roads follow usable gradients. Buildings sit on stable pads. Water follows low ground. The river does not cross ridges. The player should be guided by landform, vegetation breaks, power cables, antenna silhouettes, sound and civilian/military signage—not by floating waypoint markers alone.
 
+### 2.4 Top-down reading schematic (not to scale)
+
+```text
+                                  NORTH  +Z
+     WEST  -X                                                   EAST  +X
+  ┌────────────────────────────────────────────────────────────────────┐
+  │  Forest Ranger Shelter (-190,560)       River / Flooded Valley     │
+  │                                                Crossing (90,455)    │
+  │                                      Pump House (160,510)           │
+  │                                                                      │
+  │  Fisherman's Cove (-350,150)       Hyrcanian Forest                 │
+  │  [west-coast detour]               [outpost / jammer / annex]        │
+  │                                     Outpost (-10,130)                │
+  │                                     Relay (3,73)                     │
+  │                                                                      │
+  │  Salt Wreck (-430,-15)             SOUTH BEACH / SPAWN (0,0)         │
+  │  WEST SEA                          Wreck (-5,12) → NORTH              │
+  └────────────────────────────────────────────────────────────────────┘
+                         SOUTHERN SEA  -Z
+
+  North ridge continuation: Watchtower (285,670) → Radar Station (365,825)
+  Chapter 01 objective spine: (0,0) → (3,73) → (-10,130) → (0,224) → (-4,278)
+```
+
+This sketch communicates adjacency and route intent only; use the machine-readable map layout for exact coordinates and terrain bounds.
+
 ## 3. Player entry and first ten minutes
 
 ### 3.1 Entry point
 
-**Design spawn anchor:** (0, 0).  
+**Initial runtime spawn:** (0, 0, 0), authored in `QuietLanding.cs` as `new Vector3(0,.02f,0)`. A saved resume position may subsequently restore its own persisted transform.  
 **Helicopter wreck centre:** approximately (-5.3, 12), retained from the existing prop data.  
 **First playable heading:** north, toward the relay and tree line.  
 **Water is behind the player to the south; the forested interior is ahead.**
 
-The exact runtime spawn transform is not stored in `Landing.json`; the anchor above is the level-design target and must be reconciled with the actual player-spawn component before final Unity approval.
+The runtime spawn source is verified in `Assets/Scripts/Story/QuietLanding.cs`; the actual ground contact, camera framing and waterline relationship still require Unity Editor generation and Play Mode inspection.
 
 Opening composition:
 - wet pebble/sand underfoot, shallow receding water and storm debris behind;
