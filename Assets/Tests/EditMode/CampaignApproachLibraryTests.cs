@@ -25,20 +25,21 @@ namespace DeadEarth.Tests
                     chapterThemeFa = "تم",
                     options = new[]
                     {
-                        Option(missionId + ".stealth"),
-                        Option(missionId + ".direct"),
-                        Option(missionId + ".environment")
+                        Option(missionId + ".stealth", -1),
+                        Option(missionId + ".direct", 0),
+                        Option(missionId + ".environment", 1)
                     }
                 };
             }
             return file;
         }
 
-        static CampaignApproachOption Option(string id)
+        static CampaignApproachOption Option(string id, int lane)
         {
             return new CampaignApproachOption
             {
                 id = id,
+                entryLane = lane,
                 titleEn = "Title",
                 titleFa = "عنوان",
                 descriptionEn = "Description",
@@ -101,6 +102,17 @@ namespace DeadEarth.Tests
             string error;
             Assert.IsFalse(CampaignApproachLibrary.Validate(content, out error));
             StringAssert.Contains("Invalid approach option", error);
+        }
+
+        [Test]
+        public void DuplicateInsertionLaneIsRejected()
+        {
+            CampaignApproachFile content = CreateValidContent();
+            content.missions[0].options[2].entryLane = 0;
+
+            string error;
+            Assert.IsFalse(CampaignApproachLibrary.Validate(content, out error));
+            StringAssert.Contains("left, centre, and right", error);
         }
 
         [Test]
