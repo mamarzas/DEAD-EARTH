@@ -924,8 +924,9 @@ namespace DeadEarth.Story
                 if(visible)PlaceLabel(warnings[i],actor.transform.position+Vector3.up*2.12f);
             }
             string scoreState=spotted?"Combat":
-                (Controls.Crouch||underInvestigation)?"Stealth":
+                Controls.Crouch?"Stealth":
                 Target.id.StartsWith("escape.",StringComparison.Ordinal)?"Escape":
+                openingMission && underInvestigation?"Stealth":
                 openingMission && (int)ActiveMission0101Phase >= (int)Mission0101Phase.NorthApproach
                     ? "Canopy" : pos.z<62?"Shore":"Canopy";
             if(openingMission && (underInvestigation || spotted))
