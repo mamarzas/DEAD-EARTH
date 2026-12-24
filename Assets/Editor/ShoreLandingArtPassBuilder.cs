@@ -8,9 +8,9 @@ using UnityEngine;
 namespace DeadEarth.EditorTools
 {
     /// <summary>
-    /// Adds a mission-authored art pass to the existing 01-01 landing corridor.
-    /// Gameplay targets, patrol routes, mission IDs and the legacy floor remain owned
-    /// by Landing.json/LandingIsland; this builder adds non-interactive visual dressing.
+    /// Adds a mission-authored art pass to the continuous 01-01 coastal terrain.
+    /// Gameplay targets, patrol routes and mission IDs remain owned by Landing.json/LandingIsland;
+    /// this builder adds non-interactive visual dressing.
     /// </summary>
     public static class ShoreLandingArtPassBuilder
     {
@@ -44,7 +44,7 @@ namespace DeadEarth.EditorTools
             var world = GameObject.Find("RED BAY | 1 km Open World");
             if (!world)
                 throw new InvalidOperationException(
-                    "Build the Red Bay 1 km world first. The art pass is aligned to its preserved Chapter 01 corridor.");
+                    "Build the Red Bay 1 km world first. The art pass is aligned to the opening coastal approach.");
 
             Build(world.transform);
             const string worldPrefabPath = "Assets/Resources/World/RedBay/RedBay_OpenWorld.prefab";
@@ -194,7 +194,7 @@ namespace DeadEarth.EditorTools
 
         static void AddTideLine(Transform parent, Dictionary<string, Material> m, System.Random rng)
         {
-            // Decorative tide rocks and sea wrack stay outside the 36 m mission floor.
+            // Decorative tide rocks and sea wrack stay outside the central objective and movement lanes.
             for (int i = 0; i < 26; i++)
             {
                 float x = -21.5f - (float)rng.NextDouble() * 4.2f;
@@ -379,7 +379,7 @@ namespace DeadEarth.EditorTools
 
             EditorSceneManager.MarkSceneDirty(artRoot.gameObject.scene);
             Debug.Log("Installed authored 01-01 GLB (" + renderers.Length +
-                      " renderers). No gameplay colliders, objectives, or NavMesh sources were added.");
+                      " renderers). No gameplay colliders, objectives, or AI navigation geometry were added.");
         }
 
         static void CombineStaticMeshes(Transform root)
