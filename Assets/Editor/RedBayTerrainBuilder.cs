@@ -8,9 +8,8 @@ using UnityEngine.SceneManagement;
 namespace DeadEarth.EditorTools
 {
     /// <summary>
-    /// Creates an authored Unity TerrainData asset for Red Bay and places a Terrain
-    /// with a matching TerrainCollider in the active scene. This is an editor-time
-    /// authoring tool; it never creates terrain during mobile gameplay startup.
+    /// Retired 360 x 420 m prototype builder. Its menu entry is intentionally disabled
+    /// so it cannot overwrite or confuse the canonical 1,024 x 1,024 m Chapter 01 world.
     /// </summary>
     public static class RedBayTerrainBuilder
     {
@@ -22,51 +21,14 @@ namespace DeadEarth.EditorTools
         const float Height = 96f;
         const float OriginZ = -60f;
 
-        [MenuItem("DEAD-EARTH/World/Build Red Bay Terrain")]
+        [MenuItem("DEAD-EARTH/World/LEGACY (disabled) Build 360 x 420 Red Bay Terrain")]
         public static void Build()
         {
-            EnsureFolder("Assets/Resources/World");
-            EnsureFolder(Root);
-            EnsureFolder(Root + "/Layers");
-
-            var data = new TerrainData
-            {
-                heightmapResolution = Resolution,
-                alphamapResolution = AlphaResolution,
-                size = new Vector3(Width, Height, Length)
-            };
-            data.SetHeights(0, 0, BuildHeights());
-            data.terrainLayers = BuildLayers();
-            data.SetAlphamaps(0, 0, BuildSplatmap(data));
-            data.baseMapResolution = 1024;
-            data.SetDetailResolution(512, 16);
-
-            string dataPath = Root + "/RedBay_TerrainData.asset";
-            AssetDatabase.DeleteAsset(dataPath);
-            AssetDatabase.CreateAsset(data, dataPath);
-
-            var terrainObject = Terrain.CreateTerrainGameObject(data);
-            terrainObject.name = "Red Bay - authored terrain";
-            terrainObject.transform.position = new Vector3(-Width * .5f, 0f, OriginZ);
-            var terrain = terrainObject.GetComponent<Terrain>();
-            terrain.drawInstanced = true;
-            terrain.heightmapPixelError = 8f;
-            terrain.basemapDistance = 800f;
-            terrain.detailObjectDistance = 0f;
-            terrain.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            terrain.allowAutoConnect = false;
-
-            var collider = terrainObject.GetComponent<TerrainCollider>();
-            collider.terrainData = data;
-
-            string prefabPath = Root + "/RedBay_Terrain.prefab";
-            PrefabUtility.SaveAsPrefabAsset(terrainObject, prefabPath);
-            Undo.RegisterCreatedObjectUndo(terrainObject, "Create Red Bay terrain");
-            Selection.activeGameObject = terrainObject;
-            EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-            Debug.Log("Red Bay Terrain created: 360 x 420 m, 513 heightmap, TerrainCollider, four terrain layers. Review the central flat corridor and bake/update NavMesh before enabling expanded traversal.");
+            const string message =
+                "The 360 x 420 m Red Bay terrain builder is retired and cannot modify the active scene. " +
+                "Use DEAD-EARTH/World/Build + Install Red Bay into Chapter 01 to build the canonical 1,024 x 1,024 m world.";
+            Debug.LogWarning(message);
+            EditorUtility.DisplayDialog("Legacy Red Bay Terrain Builder Disabled", message, "OK");
         }
 
         static float[,] BuildHeights()
