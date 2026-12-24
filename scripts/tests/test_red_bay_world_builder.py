@@ -102,7 +102,7 @@ class RedBayWorldBuilderTests(unittest.TestCase):
     def test_open_world_route_remains_sculpted_into_terrain(self):
         self.assertRegex(
             self.builder,
-            r"routeHeight\s*=\s*Mathf\.Lerp\(\.45f,\s*30f,\s*Mathf\.InverseLerp\(288f,\s*825f,\s*wz\)\)",
+            r"routeHeight\s*=\s*Mathf\.Lerp\(2\.35f,\s*30f,\s*Mathf\.InverseLerp\(288f,\s*825f,\s*wz\)\)",
         )
         self.assertIn("Build + Install Red Bay into Chapter 01", self.builder)
         self.assertIn("new Vector2(0f, -15f)", self.builder)
@@ -132,6 +132,21 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("Full-world baked NavMesh", self.audit)
         self.assertIn("RED_BAY_WORLD_AUDIT.md", self.audit)
 
+
+    def test_southern_beach_is_connected_to_the_sea_and_starts_above_water(self):
+        self.assertIn("float southCoast = 1f - Mathf.SmoothStep(-60f, 55f, wz)", self.builder)
+        self.assertIn("new Vector2(0f, -150f)", self.builder)
+        self.assertIn("new Vector2(1300f, 180f)", self.builder)
+        self.assertIn('Caspian Sea | southern landing shelf', self.builder)
+        self.assertIn("Mathf.Lerp(2.35f, 30f", self.builder)
+
+    def test_relay_hut_is_aligned_to_the_authored_relay_objective(self):
+        self.assertIn('id="RelayServiceHut", x=3f, z=73f', self.builder)
+        self.assertIn('"id": "shore.reach_relay"', (ROOT / "Assets" / "Resources" / "Landing.json").read_text(encoding="utf-8"))
+
+    def test_west_cove_is_reachable_from_the_chapter_route(self):
+        self.assertIn("new Vector2(-9f, 91f), new Vector2(-155f, 125f)", self.builder)
+        self.assertIn("new Vector2(-155f, 125f), new Vector2(-350f, 150f)", self.builder)
 
 if __name__ == "__main__":
     unittest.main()
