@@ -281,8 +281,21 @@ namespace DeadEarth.EditorTools
                     AddTube(high, "CageSideBar_" + i, new Vector3(x,.2f,-2.7f), new Vector3(x,cageHeight,-2.7f), .018f, Materials["Galvanized"], 6);
                     AddTube(high, "CageSideBarN_" + i, new Vector3(x,.2f,2.7f), new Vector3(x,cageHeight,2.7f), .018f, Materials["Galvanized"], 6);
                 }
-                AddTube(high, "CageGateHinge", new Vector3(8.05f,.25f,-.9f), new Vector3(8.05f,2.9f,-.9f), .065f, Materials["Steel"], 10);
-                AddBox(high, "CageGatePanel", new Vector3(8.04f,1.55f,.8f), new Vector3(.08f,2.7f,1.5f), Materials["Steel"], false);
+                // The annex-facing cage wall is barred, with a separate narrow gate opening.
+                for (int i=0;i<=28;i++)
+                {
+                    float z = Mathf.Lerp(-2.7f,2.7f,i/28f);
+                    if (Mathf.Abs(z) < .82f) continue;
+                    AddTube(high, "CageFrontBar_" + i, new Vector3(8.0f,.2f,z), new Vector3(8.0f,cageHeight,z), .018f, Materials["Galvanized"], 6);
+                }
+                AddTube(high, "CageGateHinge", new Vector3(8.05f,.25f,-.82f), new Vector3(8.05f,2.9f,-.82f), .065f, Materials["Steel"], 10);
+                AddTube(high, "CageGateFrameTop", new Vector3(8.04f,2.9f,-.82f), new Vector3(8.04f,2.9f,.82f), .045f, Materials["Steel"], 8);
+                AddTube(high, "CageGateFrameBottom", new Vector3(8.04f,.2f,-.82f), new Vector3(8.04f,.2f,.82f), .045f, Materials["Steel"], 8);
+                for (int i=0;i<=8;i++)
+                {
+                    float z = Mathf.Lerp(-.72f,.72f,i/8f);
+                    AddTube(high, "CageGateBar_" + i, new Vector3(8.04f,.2f,z), new Vector3(8.04f,2.9f,z), .018f, Materials["Galvanized"], 6);
+                }
 
                 AddBox(low, "AnnexMassProxy", new Vector3(0,2.2f,0), new Vector3(16,4.4f,10), Materials["Plaster"], false);
                 AddBox(low, "CageMassProxy", new Vector3(10.2f,1.5f,0), new Vector3(4.6f,3f,5.4f), Materials["Steel"], false);
@@ -377,14 +390,14 @@ namespace DeadEarth.EditorTools
             {
                 Transform high = Child(root.transform, "LOD0_RockFormation");
                 Transform low = Child(root.transform, "LOD1_RockSilhouette");
-                Mesh highMesh = BuildArchRingMesh("DE_RB_RiverCaveMouth_LOD0", 22f, 8f, 6.4f, 4.1f, 12f, 40);
+                Mesh highMesh = BuildArchRingMesh("DE_RB_RiverCaveMouth_LOD0", 22f, 8f, 6.4f, 4.1f, 12f, 96);
                 AddMeshObject(high, "WalkThroughLimestoneArch", highMesh, Materials["Limestone"], true, false);
                 AddTube(high, "EmbeddedRoot_A", new Vector3(-8f,5.7f,-4.5f), new Vector3(-5.5f,6.3f,-2.4f), .11f, Materials["Moss"], 8);
                 AddTube(high, "EmbeddedRoot_B", new Vector3(7.4f,5.9f,4.2f), new Vector3(5.2f,6.2f,1.2f), .09f, Materials["Moss"], 8);
                 AddBox(high, "WetMineralShelf_L", new Vector3(-8.6f,.38f,-.4f), new Vector3(2.2f,.55f,4.8f), Materials["WetRock"], false);
                 AddBox(high, "WetMineralShelf_R", new Vector3(8.8f,.32f,.8f), new Vector3(1.8f,.48f,3.8f), Materials["WetRock"], false);
 
-                Mesh lowMesh = BuildArchRingMesh("DE_RB_RiverCaveMouth_LOD1", 22f, 8f, 6.4f, 4.1f, 12f, 14);
+                Mesh lowMesh = BuildArchRingMesh("DE_RB_RiverCaveMouth_LOD1", 22f, 8f, 6.4f, 4.1f, 12f, 24);
                 AddMeshObject(low, "CaveArchProxy", lowMesh, Materials["Limestone"], false, false);
                 AddLod(root, high, low);
                 // The arch mesh itself owns the non-convex collision surface; no envelope collider may block the tunnel opening.
