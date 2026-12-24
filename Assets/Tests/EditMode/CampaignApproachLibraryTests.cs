@@ -93,6 +93,17 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void EntryLaneOutsideTheThreeAuthoredLanesIsRejected()
+        {
+            CampaignApproachFile content = CreateValidContent();
+            content.missions[0].options[0].entryLane = 2;
+
+            string error;
+            Assert.IsFalse(CampaignApproachLibrary.Validate(content, out error));
+            StringAssert.Contains("Invalid approach option", error);
+        }
+
+        [Test]
         public void NonCanonicalMissionOrderIsRejected()
         {
             CampaignApproachFile content = CreateValidContent();
