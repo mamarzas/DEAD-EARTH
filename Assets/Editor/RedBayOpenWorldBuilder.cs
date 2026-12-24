@@ -1207,15 +1207,16 @@ namespace DeadEarth.EditorTools
                 instance.name = "ARCH | " + placement.id;
                 instance.transform.SetParent(group.transform, false);
                 Vector3 ground = TerrainPoint(data, placement.x, placement.z);
-                instance.transform.localPosition = new Vector3(placement.x, ground.y - .10f, placement.z);
+                instance.transform.localPosition = new Vector3(placement.x, ground.y - .20f, placement.z);
                 instance.transform.localRotation = Quaternion.Euler(0f, placement.yaw, 0f);
                 instance.transform.localScale = Vector3.one;
 
                 float radians = placement.yaw * Mathf.Deg2Rad;
                 float halfX = Mathf.Abs(Mathf.Cos(radians)) * placement.width * .5f +
-                              Mathf.Abs(Mathf.Sin(radians)) * placement.depth * .5f + .75f;
+                              Mathf.Abs(Mathf.Sin(radians)) * placement.depth * .5f + .25f;
+                float entryClearance = placement.enterable ? 1.0f : .25f;
                 float halfZ = Mathf.Abs(Mathf.Sin(radians)) * placement.width * .5f +
-                              Mathf.Abs(Mathf.Cos(radians)) * placement.depth * .5f + .75f;
+                              Mathf.Abs(Mathf.Cos(radians)) * placement.depth * .5f + entryClearance;
                 terrainExclusions.Add(new Bounds(
                     new Vector3(placement.x, 0f, placement.z),
                     new Vector3(halfX * 2f, Height + 100f, halfZ * 2f)));
@@ -1229,7 +1230,8 @@ namespace DeadEarth.EditorTools
                     string partName = filter.gameObject.name;
                     if (partName.StartsWith("Foundation |", StringComparison.Ordinal)) continue;
                     bool walkableFloor = placement.enterable &&
-                        partName.StartsWith("Interior | raised floor slab", StringComparison.Ordinal);
+                        (partName.StartsWith("Interior | raised floor slab", StringComparison.Ordinal) ||
+                         partName.StartsWith("Entry |", StringComparison.Ordinal));
                     navSources.Add(new NavMeshBuildSource
                     {
                         shape = NavMeshBuildSourceShape.Mesh,
