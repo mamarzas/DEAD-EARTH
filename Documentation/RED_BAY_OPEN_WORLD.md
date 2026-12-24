@@ -21,7 +21,7 @@ The Chapter 01 builder creates:
 
 - Continuous 1,024 × 1,024 m Unity Terrain, 1,025 × 1,025 heightmap and 1,024 alphamap.
 - Five biome TerrainLayers: Caspian pebble, wet sand, forest soil, Hyrcanian grass and exposed limestone.
-- 512 px diffuse, normal and linear mask maps per TerrainLayer.
+- 512 px diffuse, normal and linear mask maps per TerrainLayer, imported with mipmaps and compression.
 - Three Hyrcanian broadleaf tree silhouettes (ironwood, hornbeam and alder) with a deterministic target of 1,450 terrain tree instances.
 - Two sparse, mask-driven understory detail prototypes (grass and fern), excluded from the main route, steep slopes and river channel.
 - Caspian water shelf, curved river, packed-earth routes, five named landmarks and local storm weather.
@@ -41,6 +41,8 @@ The following legacy geometry has been removed from the 01-01 runtime path:
 `Landing.json` remains authoritative for mission objective IDs, enemy patrols and prop placements. Sector streaming remains in `LandingIsland`; it now adds mission content to the authored Terrain rather than creating a second ground plane. Later scaled missions retain their own mission-specific floor generation.
 
 The communications outpost is generated as part of the Editor-authored world, not instantiated a second time at runtime. `LandingIsland` locates and reuses that scene-owned outpost and does not destroy it when mission runtime state is disposed.
+
+The 01-01 runtime exposes the full 1 km world bounds to traversal and camera systems while retaining existing objective and prop coordinates in their original coastal-route coordinate space.
 
 The Terrain NavMesh excludes only the modular outpost's floor footprint. The outpost's floor and stair meshes are walkable sources; its wall/roof modules are non-walkable sources. This avoids overlapping Terrain and outpost navigation surfaces.
 
