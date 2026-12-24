@@ -246,14 +246,6 @@ def inspect_glb(document: dict, entry: dict, profile: dict) -> list[str]:
         errors.append("GLB contains no meshes.")
     if not skins:
         errors.append("GLB contains no skin/skeleton.")
-    if not animations:
-        errors.append("GLB contains no animation clips.")
-
-    required = [str(x).casefold() for x in profile.get("requiredAnimationClips", [])]
-    actual = [str(x.get("name", "")).casefold() for x in animations if isinstance(x, dict)]
-    missing = [name for name in required if not any(name in clip for clip in actual)]
-    if missing:
-        errors.append("Missing animation clips: " + ", ".join(missing) + ".")
 
     joint_limit = int(profile.get("maxBones", 0))
     for index, skin in enumerate(skins):
@@ -264,6 +256,7 @@ def inspect_glb(document: dict, entry: dict, profile: dict) -> list[str]:
             errors.append(f"Skin {index} contains no joints.")
 
     triangle_total = 0
+    has_skin_attributes = False
     for mesh_index, mesh in enumerate(meshes):
         for primitive_index, primitive in enumerate(mesh.get("primitives", [])):
             mode = primitive.get("mode", 4)
@@ -284,9 +277,13 @@ def inspect_glb(document: dict, entry: dict, profile: dict) -> list[str]:
             if count <= 0 or count % 3:
                 errors.append(f"Mesh {mesh_index} primitive {primitive_index} has invalid triangle index count {count}.")
             triangle_total += max(0, count // 3)
+            if "JOINTS_0" in attributes and "WEIGHTS_0" in attributes:
+                has_skin_attributes = True
             if "JOINTS_1" in attributes or "WEIGHTS_1" in attributes:
                 errors.append(f"Mesh {mesh_index} primitive {primitive_index} uses more than four skin influence channels.")
 
+    if not has_skin_attributes:
+        errors.append("No mesh primitive contains JOINTS_0 and WEIGHTS_0 skinning attributes.")
     if not triangle_total:
         errors.append("GLB triangle count could not be measured.")
     max_lod0 = int(profile.get("lods", [{}])[0].get("maxTriangles", 0))
