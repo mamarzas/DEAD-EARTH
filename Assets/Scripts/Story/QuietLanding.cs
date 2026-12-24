@@ -61,8 +61,21 @@ namespace DeadEarth.Story
         Coroutine sequence;
         Action afterFilm;
         readonly Queue<string> calls=new Queue<string>();
-        readonly Queue<string> radioCaptions=new Queue<string>();
+        readonly Queue<PendingRadioCaption> radioCaptions=new Queue<PendingRadioCaption>();
+        readonly HashSet<string> queuedRadioActionIds=new HashSet<string>();
         readonly Queue<EnemyCallout> enemyCalls=new Queue<EnemyCallout>();
+        string pendingRadioActionId = string.Empty;
+
+        readonly struct PendingRadioCaption
+        {
+            public readonly string Text;
+            public readonly string ActionId;
+            public PendingRadioCaption(string text, string actionId)
+            {
+                Text = text ?? string.Empty;
+                ActionId = actionId ?? string.Empty;
+            }
+        }
         EnemySquadCoordinator enemySquad;
         EnemyCharacterProfileBook enemyProfiles;
         CampaignDirector Director => CampaignDirector.Instance;
@@ -427,20 +440,25 @@ namespace DeadEarth.Story
         void OnDialogue(CampaignDialogueBeat beat) => calls.Enqueue(beat.id);
         void OnRadioRequested(string localizedRadioText)
         {
-            if (!string.IsNullOrWhiteSpace(localizedRadioText))
-                radioCaptions.Enqueue(localizedRadioText);
+            if (string.IsNullOrWhiteSpace(localizedRadioText)) return;
+            radioCaptions.Enqueue(new PendingRadioCaption(
+                localizedRadioText, pendingRadioActionId));
+            if (!string.IsNullOrWhiteSpace(pendingRadioActionId))
+                queuedRadioActionIds.Add(pendingRadioActionId);
         }
         void RequestMissionRadioOnce(string actionId, string radioId)
         {
             if (string.IsNullOrWhiteSpace(actionId) || string.IsNullOrWhiteSpace(radioId) ||
-                Save.HasCompletedWorldAction(actionId))
+                Save.HasCompletedWorldAction(actionId) || queuedRadioActionIds.Contains(actionId))
                 return;
 
-            // Queue first, then persist the one-shot gate. This favors at-least-once
-            // delivery if the app is interrupted between the event and disk commit.
+            // CampaignDirector dispatches RadioRequested synchronously. Keep its
+            // stable action ID attached to the queued caption, but do not commit it
+            // to disk until the caption actually starts playing. If the app exits
+            // while the line is still waiting behind dialogue, it will be retried.
+            pendingRadioActionId = actionId;
             Director.RequestRadio(radioId);
-            if (Save.TryCompleteWorldAction(actionId))
-                Save.Save();
+            pendingRadioActionId = string.Empty;
         }
         void RemoveQueuedCall(string dialogueId)
         {
@@ -843,9 +861,16 @@ namespace DeadEarth.Story
             }
             else if(Time.unscaledTime>=audioBus.VoiceEnd&&radioCaptions.Count>0)
             {
-                string announcement=radioCaptions.Dequeue();
+                PendingRadioCaption announcement=radioCaptions.Dequeue();
                 audioBus.Fx("Radio");
-                audioBus.SayCaption(announcement,Mathf.Clamp(announcement.Length/15f,2.6f,7f));
+                audioBus.SayCaption(announcement.Text,
+                    Mathf.Clamp(announcement.Text.Length/15f,2.6f,7f));
+                if(!string.IsNullOrWhiteSpace(announcement.ActionId))
+                {
+                    Save.TryCompleteWorldAction(announcement.ActionId);
+                    Save.Save();
+                    queuedRadioActionIds.Remove(announcement.ActionId);
+                }
             }
             else if(Time.unscaledTime>=audioBus.VoiceEnd&&enemyCalls.Count>0)
             {
