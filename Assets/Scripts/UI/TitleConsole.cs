@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using DeadEarth.App;
@@ -15,11 +16,15 @@ namespace DeadEarth.UI
         [SerializeField] TextAsset communications;
         FieldUI ui;
         FieldAudio audioBus;
+        CommandCenterEnvironment commandCenter;
         GameFlowController Flow => GameFlowController.Instance;
         AdventureSaveSystem Save => AdventureSaveSystem.Instance;
         string section;
         readonly string[] names={"Ajax","Shadow","Medix","Blaze","Cypher","Eldraski","Airman","Sentry","Warden","Crow","Marlowe"};
         int person;
+        bool openingSequenceActive;
+        bool openingSkipRequested;
+        bool briefingReplaceSave;
 
         void Awake()
         {
@@ -27,14 +32,144 @@ namespace DeadEarth.UI
             var cameraObject=new GameObject("Menu camera",typeof(Camera),typeof(AudioListener));
             cameraObject.GetComponent<Camera>().clearFlags=CameraClearFlags.SolidColor;
             cameraObject.GetComponent<Camera>().backgroundColor=Color.black;
+            commandCenter=cameraObject.AddComponent<CommandCenterEnvironment>();
             ui=new FieldUI(transform);
             audioBus=new FieldAudio(gameObject,communications);
         }
 
-        void Start(){Draw("home");}
+        const string OpeningSeenKey = "dead_earth_opening_v1";
+
+        IEnumerator Start()
+        {
+            if (PlayerPrefs.GetInt(OpeningSeenKey, 0) == 0)
+            {
+                yield return PlayOpeningSequence();
+                yield return PlayCommandCenterArrival();
+            }
+
+            Draw("home");
+        }
+
+        IEnumerator ReplayOpeningRoutine()
+        {
+            yield return PlayOpeningSequence();
+            yield return PlayCommandCenterArrival();
+            Draw("home");
+        }
+
+        IEnumerator PlayCommandCenterArrival()
+        {
+            openingSequenceActive = true;
+            openingSkipRequested = false;
+            Flow.GoTo(GameFlowState.Intro);
+            ui.Clear();
+            Texture2D vista = Resources.Load<Texture2D>("Art/RedBay");
+            ui.Cover(vista);
+            Image veil = ui.Fill(0, 0, ui.Width, ui.Height,
+                new Color(.003f, .012f, .022f, .28f));
+            RawImage vistaImage = ui.Root.childCount > 0
+                ? ui.Root.GetChild(0).GetComponent<RawImage>() : null;
+
+            const float duration = 2.8f;
+            Coroutine cameraMove = commandCenter
+                ? StartCoroutine(commandCenter.EnterFromVista(duration)) : null;
+            float elapsed = 0f;
+            while (elapsed < duration && !openingSkipRequested)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                float eased = t * t * (3f - 2f * t);
+                if (vistaImage) vistaImage.color = new Color(1f, 1f, 1f, 1f - eased);
+                if (veil) veil.color = new Color(.003f, .012f, .022f, .28f * (1f - eased));
+                yield return null;
+            }
+
+            if (cameraMove != null && openingSkipRequested)
+            {
+                StopCoroutine(cameraMove);
+                if (commandCenter) commandCenter.SnapToHome();
+            }
+            else if (cameraMove != null)
+            {
+                yield return cameraMove;
+            }
+
+            ui.Clear();
+            openingSequenceActive = false;
+            Flow.GoTo(GameFlowState.MainMenu);
+        }
+
+        IEnumerator PlayOpeningSequence()
+        {
+            openingSequenceActive = true;
+            openingSkipRequested = false;
+            Flow.GoTo(GameFlowState.Intro);
+            audioBus.UpdateVolume();
+            audioBus.Score("Three_Impulses", "Coast");
+
+            string[] headings =
+            {
+                L("RED BAY  /  SOUTH SHORE", "خلیج سرخ  /  ساحل جنوبی"),
+                L("THE EMPTY REGISTER", "دفتر خالی"),
+                L("THREE KNOCKS  /  COASTAL SHELTER", "سه ضربه  /  پناهگاه ساحلی")
+            };
+            string[] reports =
+            {
+                L("A HELICOPTER CRASH  /  THE EVACUATION RECORD IS IN QUESTION", 
+                    "سقوط بالگرد  /  گزارش تخلیه زیر سؤال می‌رود"),
+                L("Each recovered page turns erased names from a statistic into people.",
+                    "هر صفحه بازیابی‌شده، نام‌های حذف‌شده را از یک آمار به انسان‌هایی واقعی تبدیل می‌کند."),
+                L("Three knocks began as a human emergency pattern from a coastal shelter. The network repeats it through audio reconstructions, stripping away its meaning.",
+                    "سه ضربه، الگوی اضطراری انسان‌ها در یک پناهگاه ساحلی بود. شبکه آن را در بازسازی‌های صوتی تکرار می‌کند و معنای انسانی‌اش را می‌رباید.")
+            };
+
+            bool skipped = false;
+            for (int i = 0; i < headings.Length; i++)
+            {
+                audioBus.Fx(i == 0 ? "Radio" : i == 1 ? "Interference" : "Alert");
+                ui.Clear();
+                ui.Cover(keyArt);
+                ui.Fill(0, 0, ui.Width, ui.Height, new Color(.003f, .012f, .022f, .80f));
+                ui.Fill(0, 0, ui.Width, 5, Ember);
+                if (wordmark) ui.ImageAt(wordmark, 54, 28, 286, 58);
+                else ui.Label("DEAD-EARTH", 54, 38, 286, 34, 22);
+                ui.Label(L("RESTRICTED CHANNEL  /  INCIDENT FILE  00" + (i + 1),
+                    "کانال محرمانه  /  پرونده حادثه  ۰۰" + (i + 1)),
+                    54, 92, ui.Width - 108, 28, 15, true);
+                ui.Label(headings[i], 70, ui.Height * .37f,
+                    ui.Width - 140, 72, 34, true);
+                ui.Label(reports[i], ui.Width * .15f, ui.Height * .49f,
+                    ui.Width * .70f, 112, 24, true);
+                ui.Fill(54, ui.Height - 20, (ui.Width - 108) * (i + 1f) / headings.Length,
+                    2, Ember);
+
+                bool advance = false;
+                float buttonY = Mathf.Max(440f, ui.Height - 105f);
+                ui.Action(L(i == headings.Length - 1 ? "ENTER THE FIELD" : "CONTINUE",
+                    i == headings.Length - 1 ? "ورود به میدان" : "ادامه"),
+                    ui.Width * .5f - 150f, buttonY, 300f, 58f,
+                    () => advance = true, true);
+                ui.Action(L("SKIP INTRO", "رد کردن مقدمه"),
+                    ui.Width - 230f, 34f, 176f, 42f,
+                    () => { skipped = true; advance = true; });
+
+                yield return new WaitUntil(() => advance || openingSkipRequested);
+                if (skipped || openingSkipRequested) break;
+            }
+
+            PlayerPrefs.SetInt(OpeningSeenKey, 1);
+            PlayerPrefs.Save();
+            openingSequenceActive = false;
+            Flow.GoTo(GameFlowState.MainMenu);
+        }
 
         void Update()
         {
+            if (openingSequenceActive)
+            {
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) openingSkipRequested = true;
+                return;
+            }
             if (Flow.State==GameFlowState.Loading) return;
             if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) Draw(section=="home"?"exit":"home");
             else if (ui.Resize()) Draw(section);
@@ -48,7 +183,7 @@ namespace DeadEarth.UI
             audioBus.UpdateVolume();
             audioBus.Score("Three_Impulses","Coast");
             Flow.GoTo(page=="settings"?GameFlowState.Settings:GameFlowState.MainMenu);
-            ui.Cover(keyArt);
+            if (page!="home" && page!="briefing") ui.Cover(keyArt);
 
             if (page=="settings")
             {
@@ -64,13 +199,18 @@ namespace DeadEarth.UI
                 return;
             }
 
+            if (page=="briefing")
+            {
+                DrawOperationBriefing();
+                MenuAtmosphere.Draw(ui,page);
+                return;
+            }
+
             ui.Fill(0,0,ui.Width,ui.Height,Night);
             MenuAtmosphere.Draw(ui,page);
             float x=ui.Width*.073f;
             void Entry(string title,float y,System.Action action,bool hot=false) =>
                 ui.Action(title,x,y,337,52,()=>{audioBus.Fx("Confirm");action();},hot);
-            void StartRun(){if (Save.CanContinue) Draw("new"); else Flow.StartNewGame();}
-
             if (page=="armory")
             {
                 DrawArmory();
@@ -125,7 +265,8 @@ namespace DeadEarth.UI
             if (page=="new")
             {
                 ui.Label(L("Replace this campaign and its checkpoints?","ذخیره بازی قبلی پاک شود؟"),x,233,872,103,36);
-                Entry(L("REPLACE SAVE","شروع دوباره"),370,Flow.StartNewGame,true);
+                Entry(L("REVIEW NEW OPERATION","بررسی عملیات جدید"),370,
+                    ()=>{briefingReplaceSave=true;Draw("briefing");},true);
             }
 
             if (page=="exit")
@@ -233,6 +374,8 @@ namespace DeadEarth.UI
             ui.Label(L("SURVIVAL THRILLER  /  FIELD COMMAND","تریلر بقا  /  مرکز فرماندهی"),54,87,430,31,18);
             ui.Fill(w-355,31,304,42,new Color(.015f,.04f,.055f,.86f));
             ui.Label("OFFLINE  /  RED BAY QUARANTINE",w-340,31,278,42,16,true);
+            ui.Action(L("REPLAY OPENING","پخش دوباره مقدمه"),
+                w-250,78,196,27,()=>StartCoroutine(ReplayOpeningRoutine()));
 
             float left=54;
             float menuW=318;
@@ -286,7 +429,7 @@ namespace DeadEarth.UI
             ui.Fill(rx,108,rw,4,Ember);
             ui.Label(L("ACTIVE OPERATION","عملیات فعال"),rx+25,130,rw-50,29,18);
             ui.Label(mission!=null?mission.id+"  /  "+L("CHAPTER "+mission.chapter,"فصل "+mission.chapter):"01-01",rx+25,170,rw-50,36,22);
-            ui.Label(mission!=null?L("THE QUIET LANDING",mission.title):L("THE QUIET LANDING","فرود خاموش"),
+            ui.Label(mission!=null?(Fa?mission.title:MissionTitleEn(mission.id)):L("THE QUIET LANDING","فرود خاموش"),
                 rx+25,211,rw-50,56,31);
             ui.Label(mission!=null?L("ISLAND OPERATIONS AREA",mission.location):L("RED BAY / SOUTH SHORE","خلیج سرخ / ساحل جنوبی"),
                 rx+25,267,rw-50,31,18);
@@ -320,8 +463,45 @@ namespace DeadEarth.UI
 
         void StartRunFromMenu()
         {
-            if(Save.CanContinue) Draw("new");
-            else Flow.StartNewGame();
+            briefingReplaceSave = Save.CanContinue;
+            if (briefingReplaceSave) Draw("new");
+            else Draw("briefing");
+        }
+
+        void DrawOperationBriefing()
+        {
+            CampaignMission mission = CampaignContent.Missions.Length > 0
+                ? CampaignContent.Missions[0] : null;
+            float width = ui.Width;
+            ui.Fill(0, 0, width, ui.Height, new Color(.006f, .018f, .027f, .72f));
+            ui.Fill(54, 44, width - 108, 3, Ember);
+            ui.Label(L("MISSION BRIEFING  /  RESTRICTED",
+                "توجیه مأموریت  /  محرمانه"), 66, 68, width - 132, 34, 19);
+            ui.Label(mission != null ? mission.id + "  /  " + L("CHAPTER ONE", "فصل اول") : "01-01",
+                66, 128, width - 132, 34, 18);
+            ui.Label(mission != null ? L("THE QUIET LANDING", mission.title) : "THE QUIET LANDING",
+                66, 174, width - 132, 64, 42);
+            ui.Label(L("RED BAY / SOUTH SHORE", "خلیج سرخ / ساحل جنوبی"),
+                66, 243, width - 132, 34, 21);
+            ui.Fill(66, 294, width - 132, 1, new Color(1f, 1f, 1f, .2f));
+            ui.Label(L("SITUATION", "وضعیت"), 66, 318, 250, 28, 17);
+            ui.Label(L("Ajax wakes on the southern shore after a helicopter crash. Recover the radio and field kit, secure the weapon cache and reach the injured airman at the relay.",
+                "آژاکس پس از سقوط بالگرد در ساحل جنوبی به هوش می‌آید. رادیو و کیت درمان را بازیابی کنید، صندوق سلاح را بردارید و به خلبان زخمی در رله برسید."),
+                66, 354, width - 132, 90, 23);
+            ui.Label(L("PRIMARY TASKS", "وظایف اصلی"), 66, 466, 300, 28, 17);
+            string objectives = L(
+                "Recover radio  /  Secure trauma kit  /  Collect weapon cache  /  Reach the injured airman",
+                "بازیابی رادیو  /  یافتن کیت درمان  /  جمع‌آوری صندوق سلاح  /  رسیدن به خلبان زخمی");
+            ui.Label(objectives, 66, 501, width - 132, 50, 17);
+            if (briefingReplaceSave)
+                ui.Label(L("DEPLOYING WILL REPLACE THE CURRENT CAMPAIGN SAVE.",
+                    "با اعزام، ذخیره کمپین فعلی جایگزین خواهد شد."),
+                    66, 558, width - 132, 28, 16);
+            ui.Action(L("BACK TO COMMAND", "بازگشت به فرماندهی"),
+                66, ui.Height - 88, 250, 58, () => Draw("home"));
+            ui.Action(L("DEPLOY AJAX", "اعزام آژاکس"),
+                width - 316, ui.Height - 88, 250, 58,
+                () => { audioBus.Fx("Confirm"); Flow.StartNewGame(); }, true);
         }
 
         void DrawArmory()
@@ -542,6 +722,29 @@ namespace DeadEarth.UI
         CampaignMission CurrentMission()
         {
             return FindMission(Save.Current.campaignMissionId);
+        }
+
+        static string MissionTitleEn(string id)
+        {
+            switch (id)
+            {
+                case "01-01": return "THE QUIET LANDING";
+                case "01-02": return "FOG FOREST";
+                case "01-03": return "FOREST ESCAPE";
+                case "02-01": return "FOGLINE";
+                case "02-02": return "SILENT CONVOY";
+                case "02-03": return "RELAY STATION";
+                case "03-01": return "BLACK PERIMETER";
+                case "03-02": return "ASH ARCHIVE";
+                case "03-03": return "THE WITNESS";
+                case "04-01": return "BROKEN COMMAND";
+                case "04-02": return "SHADOW SIGNAL";
+                case "04-03": return "CROW'S TRIBUNAL";
+                case "05-01": return "CORE DESCENT";
+                case "05-02": return "LAST TRANSMISSION";
+                case "05-03": return "LAST SIGNAL";
+                default: return id;
+            }
         }
 
         CampaignMission FindMission(string id)

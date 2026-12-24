@@ -25,12 +25,18 @@ namespace DeadEarth.Tests
         string settingsPath;
         byte[][] settingsBackup;
         const string Options="dead_earth_settings_v1";
+        const string OpeningSeen="dead_earth_opening_v1";
+        int openingSeenBackup;
+        bool hadOpeningSeenBackup;
 
         [UnitySetUp] public IEnumerator Boot()
         {
             path=Path.Combine(Application.persistentDataPath,"adventure-save.json");
             backup=suffixes.Select(s=>File.Exists(path+s)?File.ReadAllBytes(path+s):null).ToArray();
             settings=PlayerPrefs.GetString(Options,"");PlayerPrefs.DeleteKey(Options);
+            hadOpeningSeenBackup=PlayerPrefs.HasKey(OpeningSeen);
+            openingSeenBackup=PlayerPrefs.GetInt(OpeningSeen,0);
+            PlayerPrefs.SetInt(OpeningSeen,1);
             settingsPath=Path.Combine(Application.persistentDataPath,"dead-earth-settings.json");
             settingsBackup=suffixes.Select(s=>File.Exists(settingsPath+s)?File.ReadAllBytes(settingsPath+s):null).ToArray();
             foreach(var s in suffixes)
@@ -59,8 +65,81 @@ namespace DeadEarth.Tests
                 else if(File.Exists(settingsFile))File.Delete(settingsFile);
             }
             if(settings!="")PlayerPrefs.SetString(Options,settings);else PlayerPrefs.DeleteKey(Options);
+            if(hadOpeningSeenBackup)PlayerPrefs.SetInt(OpeningSeen,openingSeenBackup);
+            else PlayerPrefs.DeleteKey(OpeningSeen);
             PlayerPrefs.Save();
         }
+
+        [UnityTest] public IEnumerator FirstLaunchOpeningCanBeSkippedAndReturnsToCommandMenu()
+        {
+            PlayerPrefs.SetInt(OpeningSeen,0);
+            yield return SceneManager.LoadSceneAsync("MainMenu");
+            yield return null;
+            Assert.AreEqual(GameFlowState.Intro,GameFlowController.Instance.State,
+                "A fresh local profile must enter the opening sequence.");
+            var skip=UnityEngine.Object.FindObjectsByType<Button>()
+                .FirstOrDefault(b=>b.name.Contains("SKIP") || b.name.Contains("رد کردن"));
+            Assert.IsNotNull(skip,"The opening sequence must always expose a skip action.");
+            skip.onClick.Invoke();
+            for(int frame=0;frame<300 &&
+                !UnityEngine.Object.FindObjectsByType<Button>().Any(b=>b.name.Contains("REPLAY OPENING"));frame++)
+                yield return null;
+            Assert.AreEqual(GameFlowState.MainMenu,GameFlowController.Instance.State);
+            Assert.AreEqual(1,PlayerPrefs.GetInt(OpeningSeen,0));
+            Assert.IsTrue(UnityEngine.Object.FindObjectsByType<Button>()
+                .Any(b=>b.name.Contains("DEPLOY") || b.name.Contains("اعزام") || b.name.Contains("عملیات")),
+                "The existing command menu must be reachable after the intro.");
+        }
+
+
+
+        [UnityTest] public IEnumerator ReturningPlayerCanReplayTheOpeningWithoutChangingCampaignState()
+        {
+            Click("REPLAY OPENING");
+            yield return null;
+            Assert.AreEqual(GameFlowState.Intro,GameFlowController.Instance.State);
+            var skip=UnityEngine.Object.FindObjectsByType<Button>()
+                .First(b=>b.name.Contains("SKIP") || b.name.Contains("رد کردن"));
+            skip.onClick.Invoke();
+            for(int frame=0;frame<300 && GameFlowController.Instance.State!=GameFlowState.MainMenu;frame++)
+                yield return null;
+            Assert.AreEqual(GameFlowState.MainMenu,GameFlowController.Instance.State);
+            Assert.IsTrue(UnityEngine.Object.FindObjectsByType<Button>()
+                .Any(b=>b.name.Contains("REPLAY OPENING")),
+                "The replay action must return to the home command center.");
+            Assert.IsFalse(AdventureSaveSystem.Instance.CanContinue,
+                "Replaying the opening must not create or modify campaign progress.");
+        }
+
+        [UnityTest] public IEnumerator NewOperationOpensCanonMissionBriefingBeforeDeployment()
+        {
+            Click("DEPLOY / NEW OPERATION");
+            yield return null;
+            Assert.IsTrue(UnityEngine.Object.FindObjectsByType<Button>()
+                .Any(b=>b.name.Contains("DEPLOY AJAX") || b.name.Contains("اعزام آژاکس")),
+                "A new operation must show the mission briefing before loading Chapter 01.");
+            Assert.IsTrue(UnityEngine.Object.FindObjectsByType<Text>()
+                .Any(t=>t.text.Contains("01-01") || t.text.Contains("THE QUIET LANDING") || t.text.Contains("ساحل فرود")),
+                "The briefing must identify the canonical opening mission.");
+            var back=UnityEngine.Object.FindObjectsByType<Button>()
+                .First(b=>b.name.Contains("BACK TO COMMAND") || b.name.Contains("بازگشت به فرماندهی"));
+            back.onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(UnityEngine.Object.FindObjectsByType<Button>()
+                .Any(b=>b.name.Contains("DEPLOY / NEW OPERATION")),
+                "The briefing back action must return to the existing command menu.");
+        }
+
+        [UnityTest] public IEnumerator MainMenuBuildsTheProceduralCommandCenter()
+        {
+            var environment=UnityEngine.Object.FindAnyObjectByType<CommandCenterEnvironment>();
+            Assert.IsNotNull(environment,"MainMenu must attach the procedural command center to its camera.");
+            Assert.Greater(environment.GeneratedRendererCount,20,
+                "The command center must build its room, operational displays and holographic table.");
+            Assert.IsNotNull(environment.GetComponent<Camera>());
+            yield return null;
+        }
+
         static void Click(string name)
         {
             var button=UnityEngine.Object.FindObjectsByType<Button>().First(b=>b.name==name);
@@ -68,7 +147,27 @@ namespace DeadEarth.Tests
         }
         static IEnumerator StartRun()
         {
-            Click("NEW GAME");
+            var operation=UnityEngine.Object.FindObjectsByType<Button>()
+                .FirstOrDefault(b=>b.name.Contains("DEPLOY / NEW OPERATION") ||
+                    b.name.Contains("اعزام") || b.name.Contains("عملیات"));
+            Assert.IsNotNull(operation,"The command center must expose a new-operation action.");
+            operation.onClick.Invoke();
+            yield return null;
+
+            var review=UnityEngine.Object.FindObjectsByType<Button>()
+                .FirstOrDefault(b=>b.name.Contains("REVIEW NEW OPERATION") ||
+                    b.name.Contains("بررسی عملیات جدید"));
+            if(review)
+            {
+                review.onClick.Invoke();
+                yield return null;
+            }
+
+            var deploy=UnityEngine.Object.FindObjectsByType<Button>()
+                .FirstOrDefault(b=>b.name.Contains("DEPLOY AJAX") || b.name.Contains("اعزام آژاکس"));
+            Assert.IsNotNull(deploy,"The mission briefing must expose Deploy Ajax.");
+            deploy.onClick.Invoke();
+
             QuietLanding world = null;
             for (int i = 0; i < 900; i++)
             {
