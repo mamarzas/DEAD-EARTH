@@ -379,18 +379,13 @@ def main():
             "Rendering and enemy hearing must share geometry-based acoustic propagation.")
 
     island_source = read_text("Assets/Scripts/World/LandingIsland.cs")
-    vista_source = read_text("Assets/Scripts/World/RedBayVista.cs")
-    require(exists("Assets/Scripts/World/RedBayVista.cs.meta") and
-            "RedBayVista.Build(root, Models.Surface)" in island_source,
-            "Red Bay vista must be integrated and carry stable Unity metadata.")
-    for marker in ("BuildCoastalRidge", "BuildForestHills", "BuildTreeLine",
-                   "BuildSea", "BuildRiver", "UploadMeshData(true)"):
-        require(marker in vista_source, f"Red Bay vista generation contract missing: {marker}")
-    require("NavMeshBuildSource" not in vista_source and "Collider" not in vista_source,
-            "Distant Red Bay vista geometry must remain non-colliding and outside NavMesh sources.")
-    require("surfaces.AddRange(RedBayVista.Build" in island_source and
-            "foreach(var mesh in surfaces) Object.Destroy(mesh);" in island_source,
-            "Red Bay vista meshes must follow LandingIsland's owned-mesh disposal lifecycle.")
+    require(not exists("Assets/Scripts/World/RedBayVista.cs") and
+            "RedBayVista.Build" not in island_source and "FloorLegacy" not in island_source,
+            "The old low-poly vista and 36 x 288 m legacy floor must remain retired.")
+    for marker in ("FloorScaled(level)", "expandedRedBayWorld ? 1024f : 36f",
+                   "expandedRedBayWorld ? 1024f : 288f", "RED BAY | 1 km Open World",
+                   "openWorldNavigation.Activate()"):
+        require(marker in island_source, f"Continuous Red Bay world integration missing: {marker}")
     model_source = read_text("Assets/Scripts/World/FieldModels.cs")
     for marker in ("LoadSector(", "UnloadSector(", "ActivePropCount", "UpdateNavMeshDataAsync"):
         require(marker in island_source, f"World streaming/navigation contract missing: {marker}")
@@ -405,7 +400,11 @@ def main():
     for marker in ("HeightResolution = 1025", "AlphaResolution = 1024",
                    "TreeCount = 1450", "BuildSplatmap", "BuildNavigationSource",
                    "BuildNavMeshData", "RedBay_OpenWorld.prefab",
-                   "Fisherman's Cove", "Black Pine Radar Station",
+                   "RedBayRealismAssetBuilder.BuildForOpenWorld(terrain)",
+                   "RedBayPropPackBuilder.BuildAll()", "InstantiateOpenWorldDetailPass",
+                   "AddWorldArchitecture", "AddPropPackDressing",
+                   "BuildTreeStructureMesh", "BuildTreeCanopyMesh", "TerrainPad",
+                   "500-point", "Fisherman's Cove", "Black Pine Radar Station",
                    "Flooded River Crossing", "Ridge Watchtower", "The Salt Wreck"):
         require(marker in world_builder,
                 f"Red Bay open-world content contract missing: {marker}")
