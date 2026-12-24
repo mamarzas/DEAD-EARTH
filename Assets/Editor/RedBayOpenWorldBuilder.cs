@@ -1391,8 +1391,8 @@ namespace DeadEarth.EditorTools
         {
             if (!outpost) throw new ArgumentNullException(nameof(outpost));
             if (outpost.GetComponent<LODGroup>()) return;
-            if (outpostMaterials.Count == 0)
-                throw new InvalidOperationException("Outpost LOD material library was not initialized.");
+            Material lodMaterial = CreateMaterial("Outpost Weathered Concrete",
+                new Color(.31f,.34f,.32f), .06f);
 
             const string lodFolder = "Assets/Resources/World/RedBay/OutpostLOD";
             const string meshPath = lodFolder + "/DE_RB_Outpost_LOD1_Silhouette.asset";
@@ -1438,7 +1438,7 @@ namespace DeadEarth.EditorTools
             lodObject.transform.SetParent(outpost.transform,false);
             lodObject.AddComponent<MeshFilter>().sharedMesh = silhouette;
             MeshRenderer lodRenderer = lodObject.AddComponent<MeshRenderer>();
-            lodRenderer.sharedMaterial = outpostMaterials[0];
+            lodRenderer.sharedMaterial = lodMaterial;
             lodRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             GameObjectUtility.SetStaticEditorFlags(lodObject,
                 StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
