@@ -19,6 +19,7 @@ namespace DeadEarth.World
         readonly List<Mesh> surfaces = new List<Mesh>();
         readonly List<Material> outpostMaterials = new List<Material>();
         GameObject industrialOutpost;
+        bool ownsIndustrialOutpost;
         const string OutpostResourcePath = "Environment/RedBay";
         static readonly Vector3 OutpostOrigin = new Vector3(-10f, .02f, 130f);
         [Serializable] sealed class OutpostLayout { public OutpostPiece[] placements; }
@@ -122,7 +123,24 @@ namespace DeadEarth.World
                 }
             }
             if (string.IsNullOrEmpty(level.missionId) || level.missionId == "01-01")
-                BuildIndustrialOutpost();
+            {
+                if (expandedRedBayWorld)
+                {
+                    Transform authoredOutpost = openWorldRoot.transform.Find("Red Bay - Abandoned Communications Outpost");
+                    industrialOutpost = authoredOutpost ? authoredOutpost.gameObject : null;
+                    if (industrialOutpost)
+                    {
+                        OutpostPlacementCount = industrialOutpost.transform.childCount;
+                        OutpostMeshCount = industrialOutpost.GetComponentsInChildren<MeshFilter>(true).Length;
+                        OutpostColliderCount = industrialOutpost.GetComponentsInChildren<MeshCollider>(true).Length;
+                        OutpostLoaded = OutpostMeshCount > 0 && OutpostColliderCount == OutpostMeshCount;
+                    }
+                    else
+                        Debug.LogError("The installed Red Bay world is missing its authored communications outpost.");
+                }
+                else if (string.IsNullOrEmpty(level.missionId))
+                    BuildIndustrialOutpost();
+            }
             else
                 CampaignMissionWorldBlockout.Build(root, Models.Surface, level.missionId, worldProfile);
 
@@ -282,6 +300,7 @@ namespace DeadEarth.World
                 new Color(.21f, .23f, .22f, 1f), .03f, .18f);
 
             industrialOutpost = new GameObject("Red Bay - Abandoned Communications Outpost");
+            ownsIndustrialOutpost = true;
             industrialOutpost.transform.SetParent(root, false);
             industrialOutpost.transform.localPosition = OutpostOrigin;
             industrialOutpost.transform.localRotation = Quaternion.identity;
@@ -388,6 +407,7 @@ namespace DeadEarth.World
                 new Color(.12f, .17f, .18f, 1f), .42f, .3f);
 
             industrialOutpost = new GameObject("Red Bay - Procedural Communications Outpost");
+            ownsIndustrialOutpost = true;
             industrialOutpost.transform.SetParent(root, false);
             industrialOutpost.transform.localPosition = OutpostOrigin;
             industrialOutpost.transform.localRotation = Quaternion.identity;
@@ -541,7 +561,7 @@ namespace DeadEarth.World
             foreach (int sectorIndex in loadedSectors) UnloadSector(sectorIndex);
             if(active.valid)active.Remove();
             if(navigation)Object.Destroy(navigation);
-            if(industrialOutpost)Object.Destroy(industrialOutpost);
+            if(industrialOutpost && ownsIndustrialOutpost)Object.Destroy(industrialOutpost);
             foreach(var material in outpostMaterials) if(material) Object.Destroy(material);
             foreach(var mesh in surfaces) Object.Destroy(mesh);
             Models.Dispose();
