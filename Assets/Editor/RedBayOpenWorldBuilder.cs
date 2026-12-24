@@ -472,11 +472,23 @@ namespace DeadEarth.EditorTools
                 float beach = Mathf.Max(beachWest, beachSouth);
                 float wet = beach * (1f - Mathf.SmoothStep(2f, 11f, h));
                 float forest = Mathf.SmoothStep(-20f, 65f, wx) * (1f - Mathf.SmoothStep(390f, 470f, wx));
+                float path = Mathf.Max(
+                    RouteInfluence(wx, wz, new Vector2(0f, -15f), new Vector2(0f, 288f), 7f),
+                    RouteInfluence(wx, wz, new Vector2(-9f, 91f), new Vector2(-155f, 125f), 5f));
+                path = Mathf.Max(path,
+                    RouteInfluence(wx, wz, new Vector2(-155f, 125f), new Vector2(-350f, 150f), 5f));
+                path = Mathf.Max(path,
+                    RouteInfluence(wx, wz, new Vector2(0f, 288f), new Vector2(115f, 465f), 5f));
+                path = Mathf.Max(path,
+                    RouteInfluence(wx, wz, new Vector2(115f, 465f), new Vector2(290f, 670f), 5f));
+                path = Mathf.Max(path,
+                    RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 4.5f));
                 float grass = Mathf.SmoothStep(18f, 52f, h) * (1f - Mathf.SmoothStep(105f, 145f, slope));
                 float rock = Mathf.SmoothStep(92f, 150f, h) * .8f + Mathf.SmoothStep(30f, 52f, slope);
                 float w0 = beach * .57f;
                 float w1 = wet * .95f + .035f;
-                float w2 = forest * .72f;
+                // Packed forest soil doubles as a natural, non-paved footpath material.
+                float w2 = Mathf.Max(forest * .72f, path * .68f);
                 float w3 = grass * .66f;
                 float w4 = Mathf.Clamp01(rock);
                 float total = w0 + w1 + w2 + w3 + w4;
