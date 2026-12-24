@@ -1,10 +1,14 @@
 import math
 import pathlib
+import re
 import unittest
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BUILDER = ROOT / "Assets" / "Editor" / "RedBayOpenWorldBuilder.cs"
+LANDING = ROOT / "Assets" / "Scripts" / "World" / "LandingIsland.cs"
+NAV_BOOTSTRAP = ROOT / "Assets" / "Scripts" / "World" / "RedBayNavMeshBootstrap.cs"
+AUDIT = ROOT / "Assets" / "Editor" / "RedBayOpenWorldAudit.cs"
 WATER_SHADER = ROOT / "Assets" / "Resources" / "Shaders" / "RedBayWater.shader"
 WEATHER_SCRIPT = ROOT / "Assets" / "Scripts" / "World" / "RedBayWeatherController.cs"
 
@@ -13,34 +17,66 @@ class RedBayWorldBuilderTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.builder = BUILDER.read_text(encoding="utf-8")
+        cls.landing = LANDING.read_text(encoding="utf-8")
+        cls.nav = NAV_BOOTSTRAP.read_text(encoding="utf-8")
+        cls.audit = AUDIT.read_text(encoding="utf-8")
         cls.shader = WATER_SHADER.read_text(encoding="utf-8")
         cls.weather = WEATHER_SCRIPT.read_text(encoding="utf-8")
 
-    def test_all_tree_primitive_calls_have_a_local_helper(self):
+    def test_tree_prefabs_have_three_distinct_broadleaf_variants(self):
+        self.assertIn("CreateTreePrefab(0)", self.builder)
+        self.assertIn("CreateTreePrefab(1)", self.builder)
+        self.assertIn("CreateTreePrefab(2)", self.builder)
+        self.assertIn("prototypeIndex = random.Next(0, prototypes.Length)", self.builder)
         self.assertIn("static void AddPrimitive(", self.builder)
-        self.assertGreaterEqual(self.builder.count("AddPrimitive(root.transform"), 4)
 
-    def test_legacy_chapter_corridor_is_preserved(self):
-        self.assertIn("ApplyLegacyCorridorHoles(data);", self.builder)
-        self.assertIn("data.SetHoles(0, 0, holes);", self.builder)
-        self.assertRegex(
-            self.builder,
-            r"Mathf\.Abs\(worldX\)\s*<=\s*18\.5f\s*&&\s*worldZ\s*>=\s*-5\.25f",
-        )
-        self.assertIn("mesh.SetTriangles(triangles, 0);", self.builder)
+    def test_legacy_01_01_floor_and_terrain_hole_are_retired(self):
+        self.assertNotIn("ApplyLegacyCorridorHoles(data);", self.builder)
+        self.assertNotIn("data.SetHoles(0, 0, holes);", self.builder)
+        self.assertNotIn("FloorLegacy", self.landing)
+        self.assertNotIn("RedBayVista.Build", self.landing)
+        self.assertNotIn("new Vector3(36,.5f,288)", self.landing)
+        self.assertIn("continuous 1 km Terrain", self.landing)
 
-    def test_open_world_route_meets_the_existing_corridor(self):
+    def test_01_01_uses_editor_authored_full_world_navigation(self):
+        self.assertIn("usesBakedOpenWorldNavigation", self.landing)
+        self.assertIn("openWorldNavigation.Activate()", self.landing)
+        self.assertIn("public bool HasNavMeshData", self.nav)
+        self.assertIn("public bool IsActive", self.nav)
+        self.assertIn("BuildNavigationSource(data)", self.builder)
+        self.assertIn("NavMeshBuilder.BuildNavMeshData", self.builder)
+
+    def test_outpost_is_authored_once_and_included_in_navmesh(self):
+        self.assertIn("AddCommunicationsOutpost(root.transform, data)", self.builder)
+        self.assertIn("outpostSources.AddRange", self.builder)
+        self.assertIn("area = walkable ? 0 : 1", self.builder)
+        self.assertIn("Red Bay - Abandoned Communications Outpost", self.builder)
+        self.assertIn("authoredOutpost", self.landing)
+        self.assertIn("ownsIndustrialOutpost", self.landing)
+
+    def test_terrain_uses_diffuse_normal_and_linear_mask_maps(self):
+        self.assertIn("diffuseTexture = diffuse", self.builder)
+        self.assertIn("normalMapTexture = normal", self.builder)
+        self.assertIn("maskMapTexture = mask", self.builder)
+        self.assertIn("MakeNormalTile(i)", self.builder)
+        self.assertIn("MakeMaskTile(i)", self.builder)
+        self.assertIn("importer.sRGBTexture = !normalMap && !linearData", self.builder)
+
+    def test_understory_is_sparse_and_mask_driven(self):
+        self.assertIn("AddTerrainDetails(data)", self.builder)
+        self.assertIn("DT_Caspian_Grass.png", self.builder)
+        self.assertIn("DT_Hyrcanian_Fern.png", self.builder)
+        self.assertIn("data.SetDetailLayer(0, 0, 0, grass)", self.builder)
+        self.assertIn("data.SetDetailLayer(0, 0, 1, ferns)", self.builder)
+        self.assertIn("terrain.detailObjectDistance = 78f", self.builder)
+
+    def test_open_world_route_remains_sculpted_into_terrain(self):
         self.assertRegex(
             self.builder,
             r"routeHeight\s*=\s*Mathf\.Lerp\(\.45f,\s*30f,\s*Mathf\.InverseLerp\(288f,\s*825f,\s*wz\)\)",
         )
         self.assertIn("Build + Install Red Bay into Chapter 01", self.builder)
-
-    def test_expanded_world_opens_only_the_legacy_perimeter(self):
-        landing = (ROOT / "Assets" / "Scripts" / "World" / "LandingIsland.cs").read_text(encoding="utf-8")
-        self.assertIn('GameObject.Find("RED BAY | 1 km Open World")', landing)
-        self.assertIn("if (!expandedRedBayWorld)", landing)
-        self.assertIn("Box(new Vector3(0,-.25f,139),new Vector3(36,.5f,288),0);", landing)
+        self.assertIn("new Vector2(0f, -15f)", self.builder)
 
     def test_river_crossing_is_aligned_to_the_authored_landmark(self):
         center_x = 118 + math.sin(455 * 0.008) * 55 + math.sin(455 * 0.021) * 13
@@ -48,7 +84,7 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("static void CreateRiver(", self.builder)
         self.assertIn("CreateRiver(root, data, water);", self.builder)
 
-    def test_water_is_vertex_animated_and_uses_a_bounded_mesh(self):
+    def test_water_is_vertex_animated_and_avoids_unnecessary_shadows(self):
         self.assertIn('Shader "DeadEarth/RedBay/AnimatedWater"', self.shader)
         self.assertIn("positionWS.y += wave;", self.shader)
         self.assertIn("CreateWaterGrid(root, water", self.builder)
@@ -59,6 +95,13 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("cachedTarget = Camera.main.transform;", self.weather)
         self.assertIn("rain.transform.position = cachedTarget.position + Vector3.up * rainHeight;", self.weather)
         self.assertIn("RenderSettings.fogDensity = Mathf.Clamp", self.weather)
+
+    def test_production_audit_covers_terrain_and_navigation(self):
+        self.assertIn("GetHoles", self.audit)
+        self.assertIn("treePrototypes", self.audit)
+        self.assertIn("detailPrototypes", self.audit)
+        self.assertIn("Full-world baked NavMesh", self.audit)
+        self.assertIn("RED_BAY_WORLD_AUDIT.md", self.audit)
 
 
 if __name__ == "__main__":
