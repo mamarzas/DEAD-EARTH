@@ -22,7 +22,7 @@ The Chapter 01 builder creates:
 - Continuous 1,024 × 1,024 m Unity Terrain, 1,025 × 1,025 heightmap and 1,024 alphamap.
 - Five biome TerrainLayers: Caspian pebble, wet sand, forest soil, Hyrcanian grass and exposed limestone.
 - 512 px diffuse, normal and linear mask maps per TerrainLayer, imported with mipmaps and compression.
-- Three mesh-built Hyrcanian broadleaf tree silhouettes (ironwood, hornbeam and alder) with tapered trunk/branch structures, clustered low-poly canopies and a deterministic target of 1,450 terrain tree instances.
+- Three mesh-built Hyrcanian broadleaf tree silhouettes (ironwood, hornbeam and alder) with tapered trunk/branch structures, clustered low-poly canopies and a deterministic target of 2,800 terrain tree instances (300 full-geometry LOD slots; the remainder use Terrain billboards).
 - Two sparse, mask-driven understory detail prototypes (grass and fern), excluded from the main route, steep slopes and river channel.
 - A deterministic 500-placement environmental detail pass, combined into 24 m sector meshes and kept visual-only (no extra colliders). Placement reads `Landing.json` and clears mission targets, existing prop footprints and patrol endpoints before sampling.
 - Eight story architecture prefabs (fisher house, net shed, checkpoint office, relay hut, clinic, ranger shelter, warehouse and pump house), grounded against flattened Terrain pads. Each has a detailed LOD0 and a lightweight LOD1 silhouette proxy; enterable buildings have collision-backed entry steps and walkable floor/step NavMesh sources.
@@ -82,7 +82,7 @@ The communications outpost uses the existing licensed modular kit and retains it
 - [ ] Unity compiles runtime and Editor scripts without errors.
 - [ ] Terrain has no holes and no legacy 36 × 288 m floor mesh/collider is spawned.
 - [ ] Five terrain layers have diffuse, normal and linear mask maps.
-- [ ] Three tree prototypes, at least 1,400 tree instances and two detail prototypes are present.
+- [ ] Three tree prototypes, at least 2,500 tree instances and two detail prototypes are present.
 - [ ] Outpost is authored once, grounded to Terrain and included in baked navigation.
 - [ ] Terrain and outpost NavMesh surfaces connect without stacked or unreachable islands.
 - [ ] Player movement, enemy patrols, objective interactions, checkpoints and mission transitions pass in Play Mode.
