@@ -403,7 +403,8 @@ def main():
                    "RedBayRealismAssetBuilder.BuildForOpenWorld(terrain)",
                    "RedBayPropPackBuilder.BuildAll()", "InstantiateOpenWorldDetailPass",
                    "AddWorldArchitecture", "AddPropPackDressing",
-                   "BuildTreeStructureMesh", "BuildTreeCanopyMesh", "BuildArchitectureLODPass", "TerrainPad",
+                   "BuildTreeStructureMesh", "BuildTreeCanopyMesh", "BuildArchitectureLODPass",
+                   "BuildOutpostLOD1", "TerrainPad",
                    "500-point", "Fisherman's Cove", "Black Pine Radar Station",
                    "Flooded River Crossing", "Ridge Watchtower", "The Salt Wreck"):
         require(marker in world_builder,
