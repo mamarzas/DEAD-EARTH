@@ -56,8 +56,8 @@ namespace DeadEarth.Story
             public string[] contradictingObservationIds = Array.Empty<string>();
         }
 
-        // One evidence family contributes at most once to either side. This prevents
-        // several near-duplicate radio fragments from masquerading as independent evidence.
+        // Correlated observations are capped by family. If one family appears on both
+        // sides, that family is treated as ambiguous and contributes to neither side.
         public static Evaluation Evaluate(Hypothesis hypothesis, IList<Observation> discovered)
         {
             if (hypothesis == null || string.IsNullOrWhiteSpace(hypothesis.id))
@@ -80,25 +80,34 @@ namespace DeadEarth.Story
 
             HashSet<string> supportRefs = ToSet(hypothesis.supports);
             HashSet<string> contradictionRefs = ToSet(hypothesis.contradicts);
-            var overlap = new HashSet<string>(supportRefs, StringComparer.Ordinal);
-            overlap.IntersectWith(contradictionRefs);
+            var sharedIds = new HashSet<string>(supportRefs, StringComparer.Ordinal);
+            sharedIds.IntersectWith(contradictionRefs);
 
             var supportFamilies = new Dictionary<string, Observation>(StringComparer.Ordinal);
             var contradictionFamilies = new Dictionary<string, Observation>(StringComparer.Ordinal);
             var supportIds = new List<string>();
             var contradictionIds = new List<string>();
 
-            Accumulate(supportRefs, overlap, observedById, supportFamilies, supportIds,
+            Accumulate(supportRefs, sharedIds, observedById, supportFamilies, supportIds,
                 ref result.unseenReferences, ref result.ambiguousReferences);
-            Accumulate(contradictionRefs, overlap, observedById, contradictionFamilies, contradictionIds,
+            Accumulate(contradictionRefs, sharedIds, observedById, contradictionFamilies, contradictionIds,
                 ref result.unseenReferences, ref result.ambiguousReferences);
+
+            var crossSideFamilies = new HashSet<string>(supportFamilies.Keys, StringComparer.Ordinal);
+            crossSideFamilies.IntersectWith(contradictionFamilies.Keys);
+            foreach (string family in crossSideFamilies)
+            {
+                supportFamilies.Remove(family);
+                contradictionFamilies.Remove(family);
+                result.ambiguousReferences++;
+            }
 
             result.supportingFamilies = supportFamilies.Count;
             result.contradictingFamilies = contradictionFamilies.Count;
             result.supportStrength = MeanReliability(supportFamilies);
             result.contradictionStrength = MeanReliability(contradictionFamilies);
-            result.supportingObservationIds = supportIds.ToArray();
-            result.contradictingObservationIds = contradictionIds.ToArray();
+            result.supportingObservationIds = FilterByRemainingFamilies(supportIds, observedById, supportFamilies);
+            result.contradictingObservationIds = FilterByRemainingFamilies(contradictionIds, observedById, contradictionFamilies);
 
             if (result.supportingFamilies == 0 && result.contradictingFamilies == 0)
                 result.confidence = ConfidenceBand.Unresolved;
@@ -118,7 +127,7 @@ namespace DeadEarth.Story
 
         private static void Accumulate(
             HashSet<string> references,
-            HashSet<string> overlap,
+            HashSet<string> sharedIds,
             Dictionary<string, Observation> observedById,
             Dictionary<string, Observation> byFamily,
             List<string> matchedIds,
@@ -127,7 +136,7 @@ namespace DeadEarth.Story
         {
             foreach (string id in references)
             {
-                if (overlap.Contains(id)) { ambiguous++; continue; }
+                if (sharedIds.Contains(id)) { ambiguous++; continue; }
                 if (!observedById.TryGetValue(id, out Observation observation))
                 { unseen++; continue; }
 
@@ -138,6 +147,19 @@ namespace DeadEarth.Story
                     byFamily[observation.evidenceFamily] = observation;
                 matchedIds.Add(id);
             }
+        }
+
+        private static string[] FilterByRemainingFamilies(
+            List<string> ids,
+            Dictionary<string, Observation> observedById,
+            Dictionary<string, Observation> remainingFamilies)
+        {
+            var result = new List<string>();
+            for (int i = 0; i < ids.Count; i++)
+                if (observedById.TryGetValue(ids[i], out Observation item) &&
+                    remainingFamilies.ContainsKey(item.evidenceFamily))
+                    result.Add(ids[i]);
+            return result.ToArray();
         }
 
         private static HashSet<string> ToSet(string[] values)
