@@ -91,7 +91,7 @@ namespace DeadEarth.EditorTools
 
                     int treeCount = data.treeInstances == null ? 0 : data.treeInstances.Length;
                     int treePrototypes = data.treePrototypes == null ? 0 : data.treePrototypes.Length;
-                    Check("Tree population", treeCount >= 1400, treeCount + " instances; target is at least 1,400.");
+                    Check("Tree population", treeCount >= 2500, treeCount + " instances; target is 2,800 with a 2,500 minimum.");
                     Check("Tree silhouette diversity", treePrototypes >= 3,
                         treePrototypes + " tree prototypes; target is 3 or more.");
 
