@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "graphId": "route.01-01",
+  "missionId": "01-01",
+  "contentRevision": 1,
+  "coordinateSpace": "mission-layout-local-xz-v1",
+  "coordinateContract": {
+    "xMin": -18,
+    "xMax": 18,
+    "zMin": 0,
+    "zMax": 288,
+    "yPolicy": "height_owned_by_scene_adapter",
+    "transformOwner": "mission-root-transform",
+    "applyMissionWorldProfileScaleAgain": false
+  },
+  "sourceBindings": {
+    "objectiveCatalog": "Assets/Scripts/Story/CampaignContent.cs",
+    "spatialData": "Assets/Resources/Landing.json",
+    "worldProfile": "Assets/Resources/Campaign/MissionWorldProfiles.json",
+    "profileRuntimeScale": false
+  },
+  "activation": {
+    "runtimeEnabled": false,
+    "requiredGate": "scene_geometry_and_navmesh_validation",
+    "reason": "Authored coordinates and logical connectivity do not prove walkable geometry."
+  },
+  "nodes": [
+    {
+      "id": "0101.obj.01",
+      "kind": "objective_anchor",
+      "localPosition": {
+        "x": 0,
+        "z": 7
+      },
+      "objectiveId": "shore.radio",
+      "spatialBinding": {
+        "sourceFile": "Assets/Resources/Landing.json",
+        "sourceRecordId": "shore.radio",
+        "geometryStatus": "not_scene_verified"
+      }
+    },
+    {
+      "id": "0101.obj.02",
+      "kind": "objective_anchor",
+      "localPosition": {
+        "x": 5,
+        "z": 17
+      },
+      "objectiveId": "shore.medkit",
+      "spatialBinding": {
+        "sourceFile": "Assets/Resources/Landing.json",
+        "sourceRecordId": "shore.medkit",
+        "geometryStatus": "not_scene_verified"
+      }
+    },
+    {
+      "id": "0101.obj.03",
+      "kind": "objective_anchor",
+      "localPosition": {
+        "x": -1,
+        "z": 30
+      },
+      "objectiveId": "shore.cache",
+      "spatialBinding": {
+        "sourceFile": "Assets/Resources/Landing.json",
+        "sourceRecordId": "shore.cache",
+        "geometryStatus": "not_scene_verified"
+      }
+    },
+    {
+      "id": "0101.obj.04",
+      "kind": "objective_anchor",
+      "localPosition": {
+        "x": 3,
+        "z": 73
+      },
+      "objectiveId": "shore.reach_relay",
+      "spatialBinding": {
+        "sourceFile": "Assets/Resources/Landing.json",
+        "sourceRecordId": "shore.reach_relay",
+        "geometryStatus": "not_scene_verified"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "0101.candidate.primary.01",
+      "fromNodeId": "0101.obj.01",
+      "toNodeId": "0101.obj.02",
+      "routeRole": "primary_candidate",
+      "directionality": "bidirectional",
+      "traversalMode": "on_foot",
+      "accessConditions": [],
+      "geometryBinding": null,
+      "validationState": "unverified",
+      "runtimeEnabled": false
+    },
+    {
+      "id": "0101.candidate.primary.02",
+      "fromNodeId": "0101.obj.02",
+      "toNodeId": "0101.obj.03",
+      "routeRole": "primary_candidate",
+      "directionality": "bidirectional",
+      "traversalMode": "on_foot",
+      "accessConditions": [],
+      "geometryBinding": null,
+      "validationState": "unverified",
+      "runtimeEnabled": false
+    },
+    {
+      "id": "0101.candidate.primary.03",
+      "fromNodeId": "0101.obj.03",
+      "toNodeId": "0101.obj.04",
+      "routeRole": "primary_candidate",
+      "directionality": "bidirectional",
+      "traversalMode": "on_foot",
+      "accessConditions": [],
+      "geometryBinding": null,
+      "validationState": "unverified",
+      "runtimeEnabled": false
+    }
+  ],
+  "threatBindings": [
+    {
+      "patrolId": "beach.a",
+      "model": "Sentry",
+      "routeStart": {
+        "x": -4,
+        "z": 46
+      },
+      "routeEnd": {
+        "x": 6,
+        "z": 43
+      },
+      "sourceFile": "Assets/Resources/Landing.json",
+      "geometryStatus": "authored_patrol_points_not_scene_verified"
+    },
+    {
+      "patrolId": "beach.b",
+      "model": "Sentry",
+      "routeStart": {
+        "x": 11,
+        "z": 60
+      },
+      "routeEnd": {
+        "x": 1,
+        "z": 64
+      },
+      "sourceFile": "Assets/Resources/Landing.json",
+      "geometryStatus": "authored_patrol_points_not_scene_verified"
+    }
+  ]
+}
