@@ -27,100 +27,100 @@
       "name": "Wrecked transport fuselage section",
       "category": "environment",
       "targetScale": "8-12m",
-      "status": "design_only",
+      "status": "authored_3d_jutsu_glb_export_available_not_unity_imported",
       "unityPrefab": null,
       "sourceLicense": null,
-      "notes": "Not yet generated/imported; do not count as production-ready."
+      "notes": "Present in the committed 3D Jutsu revision 26 GLB. Not yet imported into Unity. Source/license provenance, Unity import, visual QA and Android profiling remain release gates."
     },
     {
       "id": "RB-ENV-002",
       "name": "Coastal relay hut exterior kit",
       "category": "environment",
       "targetScale": "4x3x3m",
-      "status": "design_only",
+      "status": "authored_3d_jutsu_glb_export_available_not_unity_imported",
       "unityPrefab": null,
       "sourceLicense": null,
-      "notes": "Not yet generated/imported; do not count as production-ready."
+      "notes": "Present in the committed 3D Jutsu revision 26 GLB. Not yet imported into Unity. Source/license provenance, Unity import, visual QA and Android profiling remain release gates."
     },
     {
       "id": "RB-ENV-003",
       "name": "Salt-weathered relay mast",
       "category": "environment",
       "targetScale": "6-9m",
-      "status": "design_only",
+      "status": "authored_3d_jutsu_glb_export_available_not_unity_imported",
       "unityPrefab": null,
       "sourceLicense": null,
-      "notes": "Not yet generated/imported; do not count as production-ready."
+      "notes": "Present in the committed 3D Jutsu revision 26 GLB. Not yet imported into Unity. Source/license provenance, Unity import, visual QA and Android profiling remain release gates."
     },
     {
       "id": "RB-PRP-001",
       "name": "Evacuation transfer ledger",
       "category": "story_prop",
       "targetScale": "A4/0.30m",
-      "status": "design_only",
+      "status": "authored_3d_jutsu_glb_export_available_not_unity_imported",
       "unityPrefab": null,
       "sourceLicense": null,
-      "notes": "Not yet generated/imported; do not count as production-ready."
+      "notes": "Present in the committed 3D Jutsu revision 26 GLB. Not yet imported into Unity. Source/license provenance, Unity import, visual QA and Android profiling remain release gates."
     },
     {
       "id": "RB-PRP-002",
       "name": "Waterproof evidence sleeve",
       "category": "story_prop",
       "targetScale": "0.32m",
-      "status": "design_only",
+      "status": "authored_3d_jutsu_glb_export_available_not_unity_imported",
       "unityPrefab": null,
       "sourceLicense": null,
-      "notes": "Not yet generated/imported; do not count as production-ready."
+      "notes": "Present in the committed 3D Jutsu revision 26 GLB. Not yet imported into Unity. Source/license provenance, Unity import, visual QA and Android profiling remain release gates."
     },
     {
       "id": "RB-PRP-003",
       "name": "Torn fishing net and mooring rope",
       "category": "environment_prop",
       "targetScale": "3-5m",
-      "status": "design_only",
+      "status": "authored_3d_jutsu_glb_export_available_not_unity_imported",
       "unityPrefab": null,
       "sourceLicense": null,
-      "notes": "Not yet generated/imported; do not count as production-ready."
+      "notes": "Present in the committed 3D Jutsu revision 26 GLB. Not yet imported into Unity. Source/license provenance, Unity import, visual QA and Android profiling remain release gates."
     },
     {
       "id": "RB-PRP-004",
-      "name": "Muddy child's boot",
+      "name": "Abandoned child's shoe",
       "category": "story_prop",
       "targetScale": "0.22m",
-      "status": "design_only",
+      "status": "authored_3d_jutsu_glb_export_available_not_unity_imported",
       "unityPrefab": null,
       "sourceLicense": null,
-      "notes": "Not yet generated/imported; do not count as production-ready."
+      "notes": "Present in the committed 3D Jutsu revision 26 GLB. Not yet imported into Unity. Source/license provenance, Unity import, visual QA and Android profiling remain release gates."
     },
     {
       "id": "RB-PRP-005",
       "name": "Field radio set",
       "category": "interactive_prop",
       "targetScale": "0.28m",
-      "status": "design_only",
+      "status": "authored_3d_jutsu_glb_export_available_not_unity_imported",
       "unityPrefab": null,
       "sourceLicense": null,
-      "notes": "Not yet generated/imported; do not count as production-ready."
+      "notes": "Present in the committed 3D Jutsu revision 26 GLB. Not yet imported into Unity. Source/license provenance, Unity import, visual QA and Android profiling remain release gates."
     },
     {
       "id": "RB-PRP-006",
       "name": "Abandoned field medic bag",
       "category": "loot_prop",
       "targetScale": "0.38m",
-      "status": "design_only",
+      "status": "authored_3d_jutsu_glb_export_available_not_unity_imported",
       "unityPrefab": null,
       "sourceLicense": null,
-      "notes": "Not yet generated/imported; do not count as production-ready."
+      "notes": "Present in the committed 3D Jutsu revision 26 GLB. Not yet imported into Unity. Source/license provenance, Unity import, visual QA and Android profiling remain release gates."
     },
     {
       "id": "RB-PRP-007",
       "name": "Broken signal canister",
       "category": "loot_prop",
       "targetScale": "0.22m",
-      "status": "design_only",
+      "status": "authored_3d_jutsu_glb_export_available_not_unity_imported",
       "unityPrefab": null,
       "sourceLicense": null,
-      "notes": "Not yet generated/imported; do not count as production-ready."
+      "notes": "Present in the committed 3D Jutsu revision 26 GLB. Not yet imported into Unity. Source/license provenance, Unity import, visual QA and Android profiling remain release gates."
     }
   ],
   "referenceArt": {
@@ -129,5 +129,27 @@
     "type": "static_concept_reference",
     "gameplayAsset": false,
     "generatedThisSession": true
+  },
+  "sourceProject": {
+    "platform": "Higgsfield 3D Jutsu",
+    "projectId": "8a6b82ab-7210-430e-b922-e6ab7f16096a",
+    "projectUrl": "https://higgsfield.ai/3d-jutsu/8a6b82ab-7210-430e-b922-e6ab7f16096a",
+    "revision": 26,
+    "sceneObjects": 458,
+    "meshObjects": 357,
+    "storyPropCollection": "06 | Story prop completion",
+    "storyPropCollectionObjects": 32,
+    "glbExport": {
+      "available": true,
+      "sizeBytes": 43902352,
+      "etag": "efda9dcbc8aa303e0d4962ef8aedfc21",
+      "intendedUnityPath": "Assets/ArtSource/RedBay/RedBay_ShoreLanding.glb",
+      "unityImportStatus": "pending"
+    },
+    "validation": {
+      "structuralAudit": "passed: 4 prop groups, 25 mesh objects, all mesh objects have material slots, original 01-01 anchors preserved",
+      "visualAudit": "pending: preview rendered but could not be retrieved for direct visual inspection",
+      "licenseAudit": "pending: curated catalog source licenses and provenance must be recorded before release"
+    }
   }
 }
