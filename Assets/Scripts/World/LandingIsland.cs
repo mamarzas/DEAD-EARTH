@@ -134,7 +134,10 @@ namespace DeadEarth.World
                     industrialOutpost = authoredOutpost ? authoredOutpost.gameObject : null;
                     if (industrialOutpost)
                     {
-                        OutpostPlacementCount = industrialOutpost.transform.childCount;
+                        OutpostPlacementCount = 0;
+                        foreach (Transform child in industrialOutpost.transform)
+                            if (!child.name.StartsWith("LOD1 |", StringComparison.Ordinal))
+                                OutpostPlacementCount++;
                         MeshFilter[] outpostFilters = industrialOutpost.GetComponentsInChildren<MeshFilter>(true);
                         MeshCollider[] outpostMeshColliders = industrialOutpost.GetComponentsInChildren<MeshCollider>(true);
                         OutpostMeshCount = 0;
