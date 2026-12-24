@@ -1383,7 +1383,93 @@ namespace DeadEarth.EditorTools
             if (builtMeshes == 0)
                 throw new InvalidOperationException("Red Bay communications outpost produced no navigation/render meshes.");
 
+            BuildOutpostLOD1(outpost);
             return navSources;
+        }
+
+        static void BuildOutpostLOD1(GameObject outpost)
+        {
+            if (!outpost) throw new ArgumentNullException(nameof(outpost));
+            if (outpost.GetComponent<LODGroup>()) return;
+
+            const string lodFolder = "Assets/Resources/World/RedBay/OutpostLOD";
+            EnsureFolder("Assets/Resources/World");
+            EnsureFolder("Assets/Resources/World/RedBay");
+            EnsureFolder(lodFolder);
+            string[] oldMeshes = AssetDatabase.FindAssets("DE_RB_Outpost_LOD1_", new[] { lodFolder });
+            foreach (string guid in oldMeshes)
+                AssetDatabase.DeleteAsset(AssetDatabase.GUIDToAssetPath(guid));
+
+            Renderer[] lod0 = outpost.GetComponentsInChildren<Renderer>(true);
+            var byMaterial = new Dictionary<Material,List<CombineInstance>>();
+            MeshFilter[] filters = outpost.GetComponentsInChildren<MeshFilter>(true);
+            Matrix4x4 rootWorldToLocal = outpost.transform.worldToLocalMatrix;
+
+            foreach (MeshFilter filter in filters)
+            {
+                if (!filter || !filter.sharedMesh || filter.gameObject.name.StartsWith("LOD1 |", StringComparison.Ordinal))
+                    continue;
+                MeshRenderer renderer = filter.GetComponent<MeshRenderer>();
+                if (!renderer) continue;
+                Material[] slots = renderer.sharedMaterials;
+                if (slots == null || slots.Length == 0) continue;
+
+                for (int sub = 0; sub < filter.sharedMesh.subMeshCount; sub++)
+                {
+                    Material material = slots[Mathf.Min(sub,slots.Length-1)];
+                    if (!material) continue;
+                    if (!byMaterial.TryGetValue(material,out List<CombineInstance> list))
+                    {
+                        list = new List<CombineInstance>();
+                        byMaterial.Add(material,list);
+                    }
+                    list.Add(new CombineInstance
+                    {
+                        mesh = filter.sharedMesh,
+                        subMeshIndex = sub,
+                        transform = rootWorldToLocal * filter.transform.localToWorldMatrix
+                    });
+                }
+            }
+
+            var lod1Renderers = new List<Renderer>();
+            int materialIndex = 0;
+            foreach (KeyValuePair<Material,List<CombineInstance>> pair in byMaterial)
+            {
+                if (pair.Value.Count == 0) continue;
+                var combined = new Mesh { name = "DE_RB_Outpost_LOD1_" + materialIndex.ToString("00") };
+                combined.indexFormat = IndexFormat.UInt32;
+                combined.CombineMeshes(pair.Value.ToArray(),true,true,false);
+                combined.RecalculateBounds();
+                string meshPath = lodFolder + "/" + combined.name + ".asset";
+                AssetDatabase.CreateAsset(combined,meshPath);
+
+                var lodObject = new GameObject("LOD1 | Outpost | " + pair.Key.name);
+                lodObject.transform.SetParent(outpost.transform,false);
+                MeshFilter lodFilter = lodObject.AddComponent<MeshFilter>();
+                lodFilter.sharedMesh = combined;
+                MeshRenderer lodRenderer = lodObject.AddComponent<MeshRenderer>();
+                lodRenderer.sharedMaterial = pair.Key;
+                GameObjectUtility.SetStaticEditorFlags(lodObject,
+                    StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+                lod1Renderers.Add(lodRenderer);
+                materialIndex++;
+            }
+
+            if (lod0.Length == 0 || lod1Renderers.Count == 0)
+                throw new InvalidOperationException("Red Bay outpost LOD generation produced an empty renderer set.");
+
+            LODGroup group = outpost.AddComponent<LODGroup>();
+            group.fadeMode = LODFadeMode.CrossFade;
+            group.animateCrossFading = true;
+            group.fadeTransitionWidth = .15f;
+            group.SetLODs(new[]
+            {
+                new LOD(.38f,lod0),
+                new LOD(.08f,lod1Renderers.ToArray())
+            });
+            group.RecalculateBounds();
+            AssetDatabase.SaveAssets();
         }
 
         static NavMeshData BakeNavMesh(TerrainData terrain, Mesh sourceMesh, List<NavMeshBuildSource> outpostSources)
