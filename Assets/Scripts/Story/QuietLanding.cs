@@ -36,6 +36,7 @@ namespace DeadEarth.Story
         Image subtitleBackdrop;
         Button action;
         readonly List<FieldActor> hostiles=new List<FieldActor>();
+        readonly List<string> hostileIds=new List<string>();
         readonly List<GameObject> objects=new List<GameObject>();
         readonly List<Text> warnings=new List<Text>();
         GameObject scientist;
@@ -216,6 +217,7 @@ namespace DeadEarth.Story
                 npc.Enemy(island.Models,audioBus,player.transform,mappedPatrol,enemySquad,profile,EnemyCampaignScaling.StageForMission(Director.CurrentMission != null ? Director.CurrentMission.id : "01-01"));
                 if (!island.NavigationAvailable && npc.Brain) npc.Brain.enabled = false;
                 hostiles.Add(npc);
+                hostileIds.Add(a.id);
             }
             Director.ChoiceRequested+=OnChoice;
             Director.DialogueRequested+=OnDialogue;
@@ -704,19 +706,29 @@ namespace DeadEarth.Story
             for(int i=0;i<hostiles.Count;i++)
             {
                 var actor=hostiles[i];bool alive=actor.Health.IsAlive;
-                bool relayCombatUnlocked=Target.id=="shore.reach_relay" ||
-                    Target.id.StartsWith("forest.",StringComparison.Ordinal) ||
-                    Target.id.StartsWith("escape.",StringComparison.Ordinal);
-                // 01-01 beach patrols are already living actors, not scenery that
-                // suddenly wakes up at the relay. Let the southern shoreline pair
-                // become perceptive only after the player leaves the immediate
-                // crash site; the ridge, station and river groups remain gated.
-                bool earlyBeachPresence=Director.CurrentMission.id=="01-01" &&
-                    actor.transform.position.z<=70f && pos.z>=12f;
-                bool combatUnlocked=relayCombatUnlocked || earlyBeachPresence;
-                float activationRadius=earlyBeachPresence && !relayCombatUnlocked ? 30f : 50f;
-                bool enabledNow=Time.time>=smokeUntil && combatUnlocked &&
-                    (pos-actor.transform.position).sqrMagnitude<activationRadius*activationRadius;
+                bool enabledNow;
+                float distanceSquared=(pos-actor.transform.position).sqrMagnitude;
+                if(Director.CurrentMission.id=="01-01")
+                {
+                    // The opening mission is spatially staged. Beach sentries do not
+                    // acquire the player during recovery; they become perceptive as
+                    // the player leaves the cache sector, then the ridge pair joins
+                    // near the relay. The forest/station/river groups stay dormant
+                    // until the coastal trace has actually been resolved.
+                    enabledNow=Time.time>=smokeUntil &&
+                        Mission0101EncounterRules.IsPatrolEligible(
+                            hostileIds[i],pos.z,distanceSquared,
+                            Director.IsObjectiveComplete("shore.cache"),
+                            Director.IsObjectiveComplete("shore.reach_relay"));
+                }
+                else
+                {
+                    bool combatUnlocked=Target.id=="shore.reach_relay" ||
+                        Target.id.StartsWith("forest.",StringComparison.Ordinal) ||
+                        Target.id.StartsWith("escape.",StringComparison.Ordinal);
+                    enabledNow=Time.time>=smokeUntil && combatUnlocked &&
+                        distanceSquared<2500f;
+                }
                 if(alive&&actor.Brain.enabled!=enabledNow)actor.Brain.enabled=enabledNow;
                 bool visible=alive&&enabledNow&&(actor.Brain.Alerted||actor.Brain.Suspicious||actor.Brain.Searching||actor.Brain.Investigating);spotted|=alive&&enabledNow&&actor.Brain.Alerted;
                 warnings[i].enabled=visible;
@@ -887,7 +899,8 @@ namespace DeadEarth.Story
             string objectiveId=completedId;
             if (Director.IsObjectiveComplete(objectiveId))return;
             player.Use();
-            if(completedId=="shore.medkit")player.Health.RestoreFull();
+            // The medical case is a physical inventory pickup. Completing the map
+            // objective must not grant a free heal or silently consume the kit.
             if(completedId=="shore.cache")player.Collect();
             if(completedId=="forest.disruptor")player.Weapon.AddReserveAmmo(30);
             if(completedId=="escape.smoke"){smokeUntil=Time.time+15;audioBus.Fx("Smoke");}
