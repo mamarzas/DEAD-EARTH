@@ -38,24 +38,27 @@ This is not a zombie level, an empty landscape with scattered points of interest
 
 ## 2.1 Master-world target
 
-| Parameter | Design target |
+| Parameter | Canonical target |
 |---|---:|
-| Master-world bounds | 1,600 m × 1,600 m |
-| Master-world area | 2.56 km² |
-| Chapter 01 active gameplay envelope | approximately 1,200 m × 1,000 m |
-| Chapter 01 active area | approximately 1.2 km² before inaccessible terrain |
-| Main traversal | beach → coastal service route → forest → relay outpost → river cave → extraction bank |
+| Current Chapter 01 Terrain | 1,024 m × 1,024 m |
+| Current Terrain area | 1.048576 km² |
+| Current Terrain X bounds | -512 m to +512 m |
+| Current Terrain Z bounds | -60 m to +964 m |
+| Chapter 01 objective spine | approximately 300 m from southern landing to near-bank extraction |
+| Optional exploration | western Fisherman's Cove and forest/utility flanks |
+| Future master-island expansion target | 1,600 m × 1,600 m (not current Terrain) |
+| Main traversal | south beach → relay → forest → communications outpost → river cave → extraction bank |
 | Genre | third-person tactical action / survival shooter |
 | Target platform | Android, offline single-player |
 | District plan | eight connected districts |
 
-These are world-design targets, not measurements of the current Unity scene. Actual walkable area will be smaller after cliffs, water, locked compounds and non-traversable vegetation are accounted for.
+The 1,600 m figure is a future master-island target only. The active Chapter 01 Terrain is 1,024 m square. Its current coordinates and shoreline are governed by `RED_BAY_CHAPTER01_MASTER_MAP_V2.md`; actual walkable area is smaller after cliffs, water, locked compounds and non-traversable vegetation are accounted for.
 
 ## 2.2 Master layout coordinate convention
 
-For the future master layout, origin (0,0) is the south-west corner; X increases east and Z increases north. The Caspian-facing coastline is predominantly along the south and south-east. Northern and north-western edges rise into foothills. The main river drains from northern high ground toward the south-east coast. Elevation is tracked separately.
+For the current Chapter 01 Terrain, the Red Bay world root is the local coordinate origin; X increases east and Z increases north. The Terrain object is translated to (-512, -0.3, -60), giving local bounds X=[-512,512] and Z=[-60,964]. The corrected playable landing beach is on the south edge; the western coast contains Fisherman's Cove and The Salt Wreck.
 
-Do not copy master-world coordinates into existing runtime JSON. The current Chapter 01 prototype uses a much smaller local placement system, including 24 m prop sectors and a modular outpost at its existing local transform. A documented transform/scale mapping must be designed and tested before any coordinate migration.
+Do not copy the future 1,600 m master-island coordinates into current runtime JSON. `Landing.json` remains authoritative for the 01-01 objective and patrol coordinates, which are unscaled in the current world. The canonical spatial layout and route topology are in `RED_BAY_CHAPTER01_MASTER_MAP_V2.md` and `Production/RED_BAY_CHAPTER01_MAP_LAYOUT_V2.json`. Any future coordinate migration must be explicit, documented and regression-tested.
 
 ## 2.3 Macro geography
 
@@ -214,7 +217,7 @@ Communicate cause and effect: a status light changes, radio clears briefly, then
 
 ### Beat 4 — The captive scientist
 
-Dr. Eldraski is held inside a secured room in the forest communications outpost. The compound reads as a former communications site adapted for military containment: main room, equipment bay, service corridor, guarded entrance and exterior utility area.
+Dr. Eldraski is held in a detached secure holding annex near the existing `forest.free_eldraski` objective at (8,164), connected to the main communications outpost by a fenced utility yard. The main outpost is centred near (-10,130); the jammer is on its north service perimeter near (-6,147). This spatial arrangement preserves the authored objective coordinates and makes the rescue location physically consistent with the map.
 
 Offer more than one approach where feasible, but do not build a huge branching infiltration system for this first chapter. The player must understand the compound layout before committing.
 
