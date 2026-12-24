@@ -35,13 +35,13 @@ namespace DeadEarth.UI
             glass = MakeMaterial(new Color(.012f, .045f, .052f), .08f, new Color(.01f, .12f, .15f));
             ember = MakeMaterial(new Color(.42f, .075f, .035f), .08f, new Color(.8f, .12f, .035f));
 
+            transform.position = new Vector3(0f, 3.1f, -10.8f);
+            transform.rotation = Quaternion.LookRotation(new Vector3(0f, 2.15f, 2.4f) - transform.position);
+
             BuildRoom();
             BuildOperationsTable();
             BuildWallDisplays();
             BuildLighting();
-
-            transform.position = new Vector3(0f, 3.1f, -10.8f);
-            transform.rotation = Quaternion.LookRotation(new Vector3(0f, 2.15f, 2.4f) - transform.position);
         }
 
         Material MakeMaterial(Color color, float metallic, Color emission = default(Color))
