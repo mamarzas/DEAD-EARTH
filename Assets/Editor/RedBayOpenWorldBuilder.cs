@@ -1027,6 +1027,106 @@ namespace DeadEarth.EditorTools
             return mesh;
         }
 
+        static List<NavMeshBuildSource> AddWorldArchitecture(
+            Transform worldRoot, TerrainData data, List<Bounds> terrainExclusions)
+        {
+            const string prefabRoot = "Assets/Generated/RedBayRealism/Prefabs/Architecture";
+            var navSources = new List<NavMeshBuildSource>();
+            var group = new GameObject("Red Bay | Story Architecture");
+            group.transform.SetParent(worldRoot, false);
+
+            foreach (ArchitecturePlacement placement in ArchitecturePlacements)
+            {
+                string path = prefabRoot + "/DE_RB_" + placement.id + ".prefab";
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (!prefab)
+                    throw new FileNotFoundException("Red Bay architecture prefab is missing: " + path);
+
+                GameObject instance = PrefabUtility.InstantiatePrefab(prefab, worldRoot.gameObject.scene) as GameObject;
+                if (!instance) throw new InvalidOperationException("Could not instantiate Red Bay architecture: " + placement.id);
+                instance.name = "ARCH | " + placement.id;
+                instance.transform.SetParent(group.transform, false);
+                Vector3 ground = TerrainPoint(data, placement.x, placement.z);
+                instance.transform.localPosition = new Vector3(placement.x, ground.y - .10f, placement.z);
+                instance.transform.localRotation = Quaternion.Euler(0f, placement.yaw, 0f);
+                instance.transform.localScale = Vector3.one;
+
+                float radians = placement.yaw * Mathf.Deg2Rad;
+                float halfX = Mathf.Abs(Mathf.Cos(radians)) * placement.width * .5f +
+                              Mathf.Abs(Mathf.Sin(radians)) * placement.depth * .5f + .75f;
+                float halfZ = Mathf.Abs(Mathf.Sin(radians)) * placement.width * .5f +
+                              Mathf.Abs(Mathf.Cos(radians)) * placement.depth * .5f + .75f;
+                terrainExclusions.Add(new Bounds(
+                    new Vector3(placement.x, 0f, placement.z),
+                    new Vector3(halfX * 2f, Height + 100f, halfZ * 2f)));
+
+                MeshFilter[] filters = instance.GetComponentsInChildren<MeshFilter>(true);
+                if (filters.Length == 0)
+                    throw new InvalidOperationException("Red Bay architecture prefab contains no meshes: " + placement.id);
+                foreach (MeshFilter filter in filters)
+                {
+                    if (!filter || !filter.sharedMesh) continue;
+                    string partName = filter.gameObject.name;
+                    if (partName.StartsWith("Foundation |", StringComparison.Ordinal)) continue;
+                    bool walkableFloor = placement.enterable &&
+                        partName.StartsWith("Interior | raised floor slab", StringComparison.Ordinal);
+                    navSources.Add(new NavMeshBuildSource
+                    {
+                        shape = NavMeshBuildSourceShape.Mesh,
+                        sourceObject = filter.sharedMesh,
+                        transform = filter.transform.localToWorldMatrix,
+                        area = walkableFloor ? 0 : 1
+                    });
+                }
+
+                GameObjectUtility.SetStaticEditorFlags(instance,
+                    StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+            }
+            return navSources;
+        }
+
+        static List<NavMeshBuildSource> AddPropPackDressing(Transform worldRoot, TerrainData data)
+        {
+            const string prefabRoot = "Assets/Generated/RedBayPropPack/Prefabs";
+            var navSources = new List<NavMeshBuildSource>();
+            var group = new GameObject("Red Bay | Production Prop Dressing");
+            group.transform.SetParent(worldRoot, false);
+
+            for (int i = 0; i < PropPlacements.Length; i++)
+            {
+                PropPlacement placement = PropPlacements[i];
+                string path = prefabRoot + "/DE_RB_" + placement.id + ".prefab";
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (!prefab)
+                    throw new FileNotFoundException("Red Bay production prop prefab is missing: " + path);
+                if (!prefab.GetComponent<LODGroup>() || !prefab.GetComponent<BoxCollider>())
+                    throw new InvalidOperationException("Red Bay prop must contain LODGroup and root BoxCollider: " + path);
+
+                GameObject instance = PrefabUtility.InstantiatePrefab(prefab, worldRoot.gameObject.scene) as GameObject;
+                if (!instance) throw new InvalidOperationException("Could not instantiate Red Bay prop: " + placement.id);
+                instance.name = "PROP | " + placement.id + " | " + i.ToString("00");
+                instance.transform.SetParent(group.transform, false);
+                Vector3 ground = TerrainPoint(data, placement.x, placement.z);
+                instance.transform.localPosition = ground + Vector3.up * .015f;
+                instance.transform.localRotation = Quaternion.Euler(0f, placement.yaw, 0f);
+                instance.transform.localScale = Vector3.one;
+
+                if (placement.blocksNavigation)
+                {
+                    BoxCollider box = instance.GetComponent<BoxCollider>();
+                    navSources.Add(new NavMeshBuildSource
+                    {
+                        shape = NavMeshBuildSourceShape.Box,
+                        size = box.size,
+                        transform = instance.transform.localToWorldMatrix *
+                            Matrix4x4.TRS(box.center, Quaternion.identity, Vector3.one),
+                        area = 1
+                    });
+                }
+            }
+            return navSources;
+        }
+
         static List<NavMeshBuildSource> AddCommunicationsOutpost(Transform worldRoot, TerrainData terrainData)
         {
             TextAsset layoutAsset = Resources.Load<TextAsset>("Environment/RedBay/OutpostLayout");
