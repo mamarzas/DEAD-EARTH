@@ -340,6 +340,35 @@ namespace DeadEarth.Tests
             }
         }
 
+        [Test]
+        public void Mission0101EvidenceCatalogUsesBundledModelsAndUniqueStableIds()
+        {
+            Mission0101EvidenceDefinition[] definitions = Mission0101EvidenceCatalog.All;
+            Assert.AreEqual(4, definitions.Length);
+            for (int i = 0; i < definitions.Length; i++)
+            {
+                Mission0101EvidenceDefinition item = definitions[i];
+                Assert.IsNotNull(item);
+                Assert.IsNotEmpty(item.Id);
+                Assert.IsNotEmpty(item.ActionId);
+                Assert.LessOrEqual(item.ActionId.Length, 80,
+                    "World-action IDs must remain within AdventureSaveSystem's stable ID limit.");
+                Assert.IsNotNull(Resources.Load<TextAsset>("Models/" + item.Model),
+                    "Evidence clue must use a bundled world model: " + item.Model);
+                Assert.Greater(item.ColliderSize.x, 0f);
+                Assert.Greater(item.ColliderSize.y, 0f);
+                Assert.Greater(item.ColliderSize.z, 0f);
+
+                for (int j = i + 1; j < definitions.Length; j++)
+                {
+                    Assert.AreNotEqual(item.Id, definitions[j].Id,
+                        "Evidence IDs are persisted campaign contracts and must be unique.");
+                    Assert.AreNotEqual(item.ActionId, definitions[j].ActionId,
+                        "World-action IDs must not collide between clues.");
+                }
+            }
+        }
+
         [UnityTest]
         public IEnumerator OptionalShoreEvidenceArchivesWithoutAdvancingMissionObjectives()
         {
