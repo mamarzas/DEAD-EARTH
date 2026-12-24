@@ -1135,8 +1135,9 @@ namespace DeadEarth.EditorTools
                 instance.transform.localPosition = ground + Vector3.up * .015f;
                 instance.transform.localRotation = Quaternion.Euler(0f, placement.yaw, 0f);
                 instance.transform.localScale = Vector3.one;
-                GameObjectUtility.SetStaticEditorFlags(instance,
-                    StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+                foreach (Transform child in instance.GetComponentsInChildren<Transform>(true))
+                    GameObjectUtility.SetStaticEditorFlags(child.gameObject,
+                        StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
 
                 if (placement.blocksNavigation)
                 {
@@ -1190,8 +1191,9 @@ namespace DeadEarth.EditorTools
 
                 GameObject piece = UnityEngine.Object.Instantiate(prefab, outpost.transform, false);
                 piece.name = placement.asset;
-                GameObjectUtility.SetStaticEditorFlags(piece,
-                    StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+                foreach (Transform child in piece.GetComponentsInChildren<Transform>(true))
+                    GameObjectUtility.SetStaticEditorFlags(child.gameObject,
+                        StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
                 piece.transform.localPosition = new Vector3(placement.x, placement.y, placement.z);
                 piece.transform.localRotation = Quaternion.Euler(0f, placement.yaw, 0f);
                 piece.transform.localScale = Vector3.one * Mathf.Max(.01f, placement.scale);
