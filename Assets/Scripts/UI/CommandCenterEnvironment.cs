@@ -321,6 +321,13 @@ namespace DeadEarth.UI
             transitionActive = false;
         }
 
+        public void SnapToHome()
+        {
+            transitionActive = false;
+            transform.position = cameraHomePosition;
+            transform.rotation = cameraHomeRotation;
+        }
+
         void Update()
         {
             float time = Time.unscaledTime;
