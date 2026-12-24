@@ -449,13 +449,19 @@ namespace DeadEarth.Story
         void RequestMissionRadioOnce(string actionId, string radioId)
         {
             if (string.IsNullOrWhiteSpace(actionId) || string.IsNullOrWhiteSpace(radioId) ||
-                Save.HasCompletedWorldAction(actionId) || queuedRadioActionIds.Contains(actionId))
+                Save.HasCompletedWorldAction(actionId + ".played") ||
+                queuedRadioActionIds.Contains(actionId))
                 return;
 
-            // CampaignDirector dispatches RadioRequested synchronously. Keep its
-            // stable action ID attached to the queued caption, but do not commit it
-            // to disk until the caption actually starts playing. If the app exits
-            // while the line is still waiting behind dialogue, it will be retried.
+            // Two-phase persistence prevents both duplicate playback and lost radio
+            // cues. The pending marker survives process exit; the played marker is
+            // committed only when the caption actually enters the audio/subtitle bus.
+            if (!Save.HasCompletedWorldAction(actionId + ".pending"))
+            {
+                if (!Save.TryCompleteWorldAction(actionId + ".pending")) return;
+                Save.Save();
+            }
+
             pendingRadioActionId = actionId;
             Director.RequestRadio(radioId);
             pendingRadioActionId = string.Empty;
@@ -754,6 +760,11 @@ namespace DeadEarth.Story
                     Director.IsObjectiveComplete("shore.cache"),
                     Director.IsObjectiveComplete("shore.reach_relay"),
                     pos.z,distanceToRelay);
+
+                const string firstContactRadio = "mission.0101.radio.first_contact";
+                if (Save.HasCompletedWorldAction(firstContactRadio + ".pending") &&
+                    !Save.HasCompletedWorldAction(firstContactRadio + ".played"))
+                    RequestMissionRadioOnce(firstContactRadio,"radio.first_contact");
             }
 
             // Story pressure and companion confidence are a persistent undertone, not
@@ -867,7 +878,7 @@ namespace DeadEarth.Story
                     Mathf.Clamp(announcement.Text.Length/15f,2.6f,7f));
                 if(!string.IsNullOrWhiteSpace(announcement.ActionId))
                 {
-                    Save.TryCompleteWorldAction(announcement.ActionId);
+                    Save.TryCompleteWorldAction(announcement.ActionId + ".played");
                     Save.Save();
                     queuedRadioActionIds.Remove(announcement.ActionId);
                 }
