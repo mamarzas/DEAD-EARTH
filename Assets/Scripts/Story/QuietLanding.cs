@@ -103,6 +103,7 @@ namespace DeadEarth.Story
         public bool PatrolNavigationAvailable => island != null && island.NavigationAvailable;
         public Mission0101Phase ActiveMission0101Phase { get; private set; } =
             Mission0101Phase.Awakening;
+        public int PendingRadioCaptionCount => radioCaptions.Count;
         public int AlivePatrolCount
         {
             get
