@@ -35,7 +35,7 @@
   "stageRules": {
     "design_only": "Narrative and appearance specification only. Does not count as a generated model.",
     "candidate_external_unreviewed": "An external candidate exists but has not been downloaded, license-cleared, imported or tested. Does not count as an integrated model.",
-    "source_imported": "A local GLB exists and passes static GLB/PBR/skin/animation source checks; still not a Unity prefab.",
+    "source_imported": "A local GLB exists and passes static mesh, skinning, PBR and topology checks. Animation clips may be separate Unity assets and are accepted only after the prefab/controller audit.",
     "prefab_built": "A Unity prefab exists at the catalog path and preserves the real imported hierarchy. It is not yet technically approved.",
     "technical_approved": "Unity Editor audit passes Humanoid, skinning, PBR, four LODs, animation and scale checks. Not yet a Chapter 01 playable acceptance.",
     "runtime_approved": "Chapter 01 PlayMode and Android device acceptance evidence exists; only this stage counts as production integrated."
@@ -1582,5 +1582,6 @@
       ],
       "acceptanceEvidence": null
     }
-  ]
+  ],
+  "animationPolicy": "Required clips may be imported GLB sub-assets, standalone .anim assets or AnimatorController clips; all required names must resolve from the final prefab before prefab_built can pass."
 }
