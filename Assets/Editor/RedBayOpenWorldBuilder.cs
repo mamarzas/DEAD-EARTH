@@ -1088,7 +1088,7 @@ namespace DeadEarth.EditorTools
                 new Vector3(8f,.35f,8f), new Vector3(0f,0f,17.7f), concrete);
             AddRotatedBox(bridge.transform, "Bridge approach ramp B", new Vector3(16f,1.275f,0f),
                 new Vector3(8f,.35f,8f), new Vector3(0f,0f,-17.7f), concrete);
-            AddBox(bridge.transform, "Broken span", new Vector3(17,1.5f,3), new Vector3(8,.8f,7), rust);
+            AddBox(bridge.transform, "Broken span", new Vector3(17,2.55f,3), new Vector3(8,.8f,7), rust);
             AddBox(bridge.transform, "Guard rail A", new Vector3(0,3.0f,-4), new Vector3(24,.45f,.45f), rust);
             AddBox(bridge.transform, "Guard rail B", new Vector3(0,3.0f,4), new Vector3(24,.45f,.45f), rust);
             AddCylinder(bridge.transform, "Culvert pipe", new Vector3(-10,.2f,0), new Vector3(2.2f,4f,2.2f), rust);
@@ -1162,7 +1162,7 @@ namespace DeadEarth.EditorTools
             }
 
             Debug.Log("Red Bay landmark navigation: " + walkableSources +
-                " walkable bridge/jetty surfaces and " + obstacleSources +
+                " walkable bridge surfaces and " + obstacleSources +
                 " non-walkable landmark meshes registered; Terrain NavMesh cutouts applied.");
             return sources;
         }
