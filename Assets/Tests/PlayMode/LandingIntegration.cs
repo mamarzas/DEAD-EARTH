@@ -266,6 +266,49 @@ namespace DeadEarth.Tests
         }
 
         [UnityTest]
+        public IEnumerator OpeningPatrolsKeepTheirRoutinesButPerceiveOnlyInsideTheirSector()
+        {
+            yield return StartRun();
+
+            QuietLanding world = UnityEngine.Object.FindAnyObjectByType<QuietLanding>();
+            FieldActor actor = GameObject.FindWithTag("Player").GetComponent<FieldActor>();
+            CharacterController controller = actor.GetComponent<CharacterController>();
+
+            Assert.AreEqual(0, world.PerceptivePatrolCount,
+                "No BLACKTIDE patrol should acquire the player inside the opening recovery pocket.");
+            if (world.PatrolNavigationAvailable)
+            {
+                Assert.AreEqual(world.AlivePatrolCount, world.ActivePatrolRoutineCount,
+                    "All surviving patrol brains should keep their authored NavMesh routines running.");
+            }
+
+            var layout = JsonUtility.FromJson<World.LandingData>(
+                Resources.Load<TextAsset>("Landing").text);
+            for (int i = 0; i < 3; i++)
+            {
+                controller.enabled = false;
+                actor.transform.position = layout.targets[i].Location + Vector3.up * .02f;
+                controller.enabled = true;
+                Physics.SyncTransforms();
+                world.Interact(actor.gameObject);
+                Assert.AreEqual(i + 1, world.ActiveIndex,
+                    "Canonical opening objective order must remain intact.");
+                yield return null;
+            }
+
+            controller.enabled = false;
+            actor.transform.position = new Vector3(-17f, .02f, 34f);
+            controller.enabled = true;
+            Physics.SyncTransforms();
+            yield return new WaitForSeconds(.22f);
+
+            Assert.AreEqual(1, world.PerceptivePatrolCount,
+                "Only beach.c should enter perception at this position; other patrol groups remain staged.");
+            Assert.AreEqual(world.AlivePatrolCount, world.ActivePatrolRoutineCount,
+                "Enabling one encounter sector must not suspend the other patrol routines.");
+        }
+
+        [UnityTest]
         public IEnumerator CompletingMedkitObjectiveDoesNotGrantFreeHealing()
         {
             yield return StartRun();
