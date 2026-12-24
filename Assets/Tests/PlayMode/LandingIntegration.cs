@@ -277,6 +277,34 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void Mission0101EncounterTableCoversEveryAuthoredLandingPatrolExactlyOnce()
+        {
+            TextAsset asset = Resources.Load<TextAsset>("Landing");
+            Assert.IsNotNull(asset);
+            World.LandingData layout = JsonUtility.FromJson<World.LandingData>(asset.text);
+            Assert.AreEqual(17, layout.enemies.Length,
+                "The opening route's authored encounter budget is 17 patrol presences.");
+
+            int mapped = 0;
+            for (int i = 0; i < layout.enemies.Length; i++)
+            {
+                float minimumZ, radius;
+                bool requiresCache, requiresRelay;
+                Assert.IsTrue(Mission0101EncounterRules.TryGetGate(
+                    layout.enemies[i].id, out minimumZ, out radius,
+                    out requiresCache, out requiresRelay),
+                    "Missing encounter gate for " + layout.enemies[i].id);
+                Assert.Greater(radius, 0f, "Every gate needs a finite positive activation radius.");
+                Assert.GreaterOrEqual(minimumZ, 0f);
+                mapped++;
+                for (int j = i + 1; j < layout.enemies.Length; j++)
+                    Assert.AreNotEqual(layout.enemies[i].id, layout.enemies[j].id,
+                        "Patrol IDs must remain unique in Landing.json.");
+            }
+            Assert.AreEqual(layout.enemies.Length, mapped);
+        }
+
+        [Test]
         public void Mission0101PatrolActivationIsSpatialAndObjectiveGated()
         {
             Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
