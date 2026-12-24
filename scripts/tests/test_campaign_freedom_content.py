@@ -38,6 +38,8 @@ class CampaignFreedomContentTests(unittest.TestCase):
             self.assertEqual(3, len(options), mission["missionId"])
             ids = [item["id"] for item in options]
             self.assertEqual(len(ids), len(set(ids)), mission["missionId"])
+            self.assertEqual([-1, 0, 1], sorted(item["entryLane"] for item in options),
+                             mission["missionId"] + " must expose left, centre, and right insertion lanes")
             for option in options:
                 self.assertTrue(option["id"].startswith(mission["missionId"] + "."))
                 self.assertRegex(option["id"], r"^[a-z0-9.-]+$")
