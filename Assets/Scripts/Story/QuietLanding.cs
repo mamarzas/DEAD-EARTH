@@ -464,7 +464,11 @@ namespace DeadEarth.Story
                 bool endingBeat = key.StartsWith("dlg.ending.", StringComparison.Ordinal);
                 string art=endingBeat || Target.id=="escape.extract"?"Egress":Target.id=="forest.free_eldraski"?"Station":crash?"Mayday":key=="dlg.open.02"?"Shore":"Approach";
                 var picture=Resources.Load<Texture2D>("Art/"+art);
-                ui.Cover(picture);ui.Fill(0,0,ui.Width,44,Color.black);ui.Fill(0,ui.Height-81,ui.Width,81,Color.black);
+                ui.Cover(picture);
+                RawImage filmImage = ui.Root.childCount > 0
+                    ? ui.Root.GetChild(0).GetComponent<RawImage>() : null;
+                Rect originalUv = filmImage ? filmImage.uvRect : new Rect(0f, 0f, 1f, 1f);
+                ui.Fill(0,0,ui.Width,44,Color.black);ui.Fill(0,ui.Height-81,ui.Width,81,Color.black);
                 if (endingBeat && !string.IsNullOrWhiteSpace(pendingEndingId))
                     ui.Label(Format(CampaignStoryScriptLibrary.GetEndingTitle(
                         pendingEndingId, GameSettings.Current.language == "fa")),88,87,ui.Width-176,66,42,true);
@@ -483,7 +487,24 @@ namespace DeadEarth.Story
                     ui.Label(Format(audioBus.CaptionBody),116,subtitleY+24,ui.Width-232,47,
                         29+GameSettings.Current.subtitleSize*4,true);
                 }
-                yield return new WaitForSecondsRealtime(Mathf.Max(1,audioBus.VoiceEnd-Time.unscaledTime));
+                float shotDuration = Mathf.Max(1f, audioBus.VoiceEnd - Time.unscaledTime);
+                float shotStart = Time.unscaledTime;
+                float zoomAmount = crash ? .065f : .028f;
+                while (Time.unscaledTime - shotStart < shotDuration)
+                {
+                    float progress = Mathf.Clamp01((Time.unscaledTime - shotStart) / shotDuration);
+                    if (filmImage)
+                    {
+                        float zoom = 1f + zoomAmount * progress;
+                        float uvWidth = originalUv.width / zoom;
+                        float uvHeight = originalUv.height / zoom;
+                        filmImage.uvRect = new Rect(
+                            originalUv.x + (originalUv.width - uvWidth) * .5f,
+                            originalUv.y + (originalUv.height - uvHeight) * .5f,
+                            uvWidth, uvHeight);
+                    }
+                    yield return null;
+                }
             }
             sequence=null;afterFilm();
         }
