@@ -890,6 +890,17 @@ namespace DeadEarth.EditorTools
             if(Vector2.Distance(new Vector2(x,z),new Vector2(90f,455f))<22f) return false;
             if(Vector2.Distance(new Vector2(x,z),new Vector2(285f,670f))<24f) return false;
             if(Vector2.Distance(new Vector2(x,z),new Vector2(-430f,-15f))<24f) return false;
+
+            // Keep authored architecture, the communications compound and their access clear.
+            Vector2 point = new Vector2(x,z);
+            if(Vector2.Distance(point,new Vector2(-10f,130f))<34f) return false;
+            if(Vector2.Distance(point,new Vector2(-330f,180f))<14f) return false;
+            if(Vector2.Distance(point,new Vector2(42f,310f))<18f) return false;
+            if(Vector2.Distance(point,new Vector2(-35f,95f))<15f) return false;
+            if(Vector2.Distance(point,new Vector2(-48f,260f))<17f) return false;
+            if(Vector2.Distance(point,new Vector2(-190f,560f))<15f) return false;
+            if(Vector2.Distance(point,new Vector2(405f,850f))<22f) return false;
+            if(Vector2.Distance(point,new Vector2(160f,510f))<17f) return false;
             return true;
         }
 
