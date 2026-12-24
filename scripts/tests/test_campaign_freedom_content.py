@@ -48,6 +48,7 @@ class CampaignFreedomContentTests(unittest.TestCase):
                 self.assertTrue(option["consequenceEn"].strip())
                 self.assertTrue(option["consequenceFa"].strip())
                 self.assertIn(option["signalKind"], range(0, 11))
+                self.assertIn(option["entryLane"], (-1, 0, 1))
                 self.assertGreaterEqual(option["strength"], 0.0)
                 self.assertLessEqual(option["strength"], 1.0)
             all_ids.extend(ids)
