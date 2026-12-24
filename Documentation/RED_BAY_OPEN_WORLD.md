@@ -1,5 +1,7 @@
 # Red Bay Open World — Chapter 01 integration
 
+> **Canonical map authority:** see [RED_BAY_CHAPTER01_MASTER_MAP_V2.md](RED_BAY_CHAPTER01_MASTER_MAP_V2.md) and [RED_BAY_CHAPTER01_MAP_LAYOUT_V2.json](Production/RED_BAY_CHAPTER01_MAP_LAYOUT_V2.json). The active Terrain is 1,024 × 1,024 m; the 1,600 m figure is future master-island expansion only. The corrected player entry is the southern beach, not the western coast.
+
 **Project target:** Unity 6000.7.1f1, URP 17.7, offline Android survival game.  
 **Status:** open-world generation and migration code authored on `world/red-bay-open-world-rebuild`. Generated TerrainData, textures, prefabs, NavMesh and Scene serialization still require the Unity Editor build command. No Play Mode, visual or Android performance pass is claimed yet.
 
