@@ -349,8 +349,9 @@ namespace DeadEarth.EditorTools
             Material glass = Materials["SmokedGlass"];
             Material canvas = Materials["WetCanvas"];
 
+            // Visual plinth only: a full-footprint collider would seal the doorway.
             AddBox(root,"Foundation | salt-stained plinth",new Vector3(0,0.17f,0),
-                new Vector3(s.Width+0.5f,0.34f,s.Depth+0.5f),concrete,true);
+                new Vector3(s.Width+0.5f,0.34f,s.Depth+0.5f),concrete,false);
             AddBox(root,"Interior | raised floor slab",new Vector3(0,0.36f,0),
                 new Vector3(s.Width-0.18f,0.16f,s.Depth-0.18f),s.TimberCladding?timber:concrete,true);
 
