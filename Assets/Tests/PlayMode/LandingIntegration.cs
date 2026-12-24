@@ -25,12 +25,18 @@ namespace DeadEarth.Tests
         string settingsPath;
         byte[][] settingsBackup;
         const string Options="dead_earth_settings_v1";
+        const string OpeningSeen="dead_earth_opening_v1";
+        int openingSeenBackup;
+        bool hadOpeningSeenBackup;
 
         [UnitySetUp] public IEnumerator Boot()
         {
             path=Path.Combine(Application.persistentDataPath,"adventure-save.json");
             backup=suffixes.Select(s=>File.Exists(path+s)?File.ReadAllBytes(path+s):null).ToArray();
             settings=PlayerPrefs.GetString(Options,"");PlayerPrefs.DeleteKey(Options);
+            hadOpeningSeenBackup=PlayerPrefs.HasKey(OpeningSeen);
+            openingSeenBackup=PlayerPrefs.GetInt(OpeningSeen,0);
+            PlayerPrefs.SetInt(OpeningSeen,1);
             settingsPath=Path.Combine(Application.persistentDataPath,"dead-earth-settings.json");
             settingsBackup=suffixes.Select(s=>File.Exists(settingsPath+s)?File.ReadAllBytes(settingsPath+s):null).ToArray();
             foreach(var s in suffixes)
@@ -59,8 +65,41 @@ namespace DeadEarth.Tests
                 else if(File.Exists(settingsFile))File.Delete(settingsFile);
             }
             if(settings!="")PlayerPrefs.SetString(Options,settings);else PlayerPrefs.DeleteKey(Options);
+            if(hadOpeningSeenBackup)PlayerPrefs.SetInt(OpeningSeen,openingSeenBackup);
+            else PlayerPrefs.DeleteKey(OpeningSeen);
             PlayerPrefs.Save();
         }
+
+        [UnityTest] public IEnumerator FirstLaunchOpeningCanBeSkippedAndReturnsToCommandMenu()
+        {
+            PlayerPrefs.SetInt(OpeningSeen,0);
+            yield return SceneManager.LoadSceneAsync("MainMenu");
+            yield return null;
+            Assert.AreEqual(GameFlowState.Intro,GameFlowController.Instance.State,
+                "A fresh local profile must enter the opening sequence.");
+            var skip=UnityEngine.Object.FindObjectsByType<Button>()
+                .FirstOrDefault(b=>b.name.Contains("SKIP") || b.name.Contains("رد کردن"));
+            Assert.IsNotNull(skip,"The opening sequence must always expose a skip action.");
+            skip.onClick.Invoke();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(GameFlowState.MainMenu,GameFlowController.Instance.State);
+            Assert.AreEqual(1,PlayerPrefs.GetInt(OpeningSeen,0));
+            Assert.IsTrue(UnityEngine.Object.FindObjectsByType<Button>()
+                .Any(b=>b.name.Contains("DEPLOY") || b.name.Contains("اعزام") || b.name.Contains("عملیات")),
+                "The existing command menu must be reachable after the intro.");
+        }
+
+        [UnityTest] public IEnumerator MainMenuBuildsTheProceduralCommandCenter()
+        {
+            var environment=UnityEngine.Object.FindAnyObjectByType<CommandCenterEnvironment>();
+            Assert.IsNotNull(environment,"MainMenu must attach the procedural command center to its camera.");
+            Assert.Greater(environment.transform.childCount,20,
+                "The command center must build its room, operational displays and holographic table.");
+            Assert.IsNotNull(environment.GetComponent<Camera>());
+            yield return null;
+        }
+
         static void Click(string name)
         {
             var button=UnityEngine.Object.FindObjectsByType<Button>().First(b=>b.name==name);
