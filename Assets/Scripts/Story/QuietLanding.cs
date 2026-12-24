@@ -813,7 +813,7 @@ namespace DeadEarth.Story
             string scoreState=spotted?"Combat":
                 Controls.Crouch?"Stealth":
                 Target.id.StartsWith("escape.",StringComparison.Ordinal)?"Escape":
-                openingMission && ActiveMission0101Phase>=Mission0101Phase.NorthApproach
+                openingMission && (int)ActiveMission0101Phase >= (int)Mission0101Phase.NorthApproach
                     ? "Canopy" : pos.z<62?"Shore":"Canopy";
             audioBus.Score(scoreState,
                 pos.z>209&&pos.z<239?"Cave":pos.z<60?"Coast":"Jungle");
