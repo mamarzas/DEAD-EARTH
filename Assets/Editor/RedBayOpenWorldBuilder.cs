@@ -220,10 +220,17 @@ namespace DeadEarth.EditorTools
                 ConfigureTextureImport(normalPath, true);
                 Texture2D normal = AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath);
 
+                string maskPath = Layers + "/" + LayerNames[i] + "_Mask.png";
+                File.WriteAllBytes(maskPath, MakeMaskTile(i).EncodeToPNG());
+                AssetDatabase.ImportAsset(maskPath, ImportAssetOptions.ForceUpdate);
+                ConfigureTextureImport(maskPath, false, false, true);
+                Texture2D mask = AssetDatabase.LoadAssetAtPath<Texture2D>(maskPath);
+
                 var layer = new TerrainLayer
                 {
                     diffuseTexture = diffuse,
                     normalMapTexture = normal,
+                    maskMapTexture = mask,
                     normalScale = i == 4 ? 1.05f : .78f,
                     metallic = 0f,
                     smoothness = i == 1 ? .22f : .08f,
@@ -238,12 +245,12 @@ namespace DeadEarth.EditorTools
             return result;
         }
 
-        static void ConfigureTextureImport(string path, bool normalMap, bool alphaIsTransparency = false)
+        static void ConfigureTextureImport(string path, bool normalMap, bool alphaIsTransparency = false, bool linearData = false)
         {
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (importer == null) return;
             importer.textureType = normalMap ? TextureImporterType.NormalMap : TextureImporterType.Default;
-            importer.sRGBTexture = !normalMap;
+            importer.sRGBTexture = !normalMap && !linearData;
             importer.alphaIsTransparency = alphaIsTransparency;
             importer.mipmapEnabled = true;
             importer.wrapMode = normalMap || !alphaIsTransparency ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
@@ -296,6 +303,28 @@ namespace DeadEarth.EditorTools
                     normal.x * .5f + .5f,
                     normal.y * .5f + .5f,
                     normal.z * .5f + .5f, 1f);
+            }
+            texture.SetPixels(pixels);
+            texture.Apply(true, false);
+            return texture;
+        }
+
+        static Texture2D MakeMaskTile(int layer)
+        {
+            const int size = 512;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, true);
+            var pixels = new Color[size * size];
+            float wetness = layer == 1 ? .68f : layer == 0 ? .24f : .08f;
+            float roughness = layer == 1 ? .34f : layer == 0 ? .78f : .88f;
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float broad = Noise(x, y, .009f, layer * 17f + 31f);
+                float fine = Noise(x, y, .055f, layer * 23f + 9f);
+                float occlusion = Mathf.Clamp01(.82f + (broad - .5f) * .22f - fine * .08f);
+                float height = Mathf.Clamp01(.28f + broad * .48f + fine * .24f);
+                float smoothness = Mathf.Clamp01(1f - roughness + (broad - .5f) * .08f);
+                pixels[y * size + x] = new Color(0f, occlusion, height, smoothness);
             }
             texture.SetPixels(pixels);
             texture.Apply(true, false);
