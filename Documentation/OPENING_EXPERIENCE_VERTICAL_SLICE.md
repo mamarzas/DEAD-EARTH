@@ -1,7 +1,7 @@
 # DEAD-EARTH — Opening experience vertical slice
 
 **Implementation branch:** `feature/opening-experience-vertical-slice`  
-**Status:** first-launch narrative sequence implemented in the existing MainMenu runtime; cinematic world presentation and new art/audio assets remain planned, not implemented.  
+**Status:** first-launch narrative sequence, procedural 3D command-center environment, and first-mission briefing implemented in the existing MainMenu runtime. The helicopter insertion shot and custom authored art/audio package remain follow-up work.  
 **Product contract:** `Documentation/AAA_GAME_VISION_AND_QUALITY_BAR.md`
 
 ## Player-facing flow
@@ -14,11 +14,15 @@
    - Three Knocks — an emergency pattern persists beyond the known relay; Ajax is deployed to recover the original evidence.
 4. The player can continue card-by-card or skip the sequence. Completion is stored in PlayerPrefs under `dead_earth_opening_v1`.
 5. Returning players go directly to the existing menu. Existing Continue, New Campaign, Campaign Dossier, Armory, Squad Files, Echo Archive, Settings, Credits and Exit behavior is retained.
+6. The menu camera builds a compact 3D command center at runtime: observation panes, operational wall displays, a generated Red Bay tactical map, a holographic table, status pedestals and low-cost lighting.
+7. The existing Deploy / New Operation action opens a bilingual briefing for mission 01-01. It uses the canonical mission ID and stable objective IDs, and only starts the campaign after the player selects Deploy Ajax.
 
 ## Runtime integration
 
 - The sequence runs inside `Assets/Scenes/MainMenu.unity` through the already-attached `TitleConsole`; no new scene or Build Settings entry is required.
-- It reuses the serialized `keyArt`, existing `FieldUI` safe-area layout, language selection, UI scaling, and existing `FieldAudio` score route (`Three_Impulses`, `Coast`).
+- It reuses the serialized `keyArt` for the incident cards and non-home pages, existing `FieldUI` safe-area layout, language selection, UI scaling, and existing `FieldAudio` score route (`Three_Impulses`, `Coast`).
+- The home screen now renders the procedural 3D command center behind its existing translucent UI; it does not obscure the existing Ajax portrait or replace the approved character asset.
+- The command center geometry and tactical map are generated from built-in Unity primitives and a single 256×256 runtime texture. This is a functional presentation scaffold, not a substitute for final authored environment art.
 - It uses `GameFlowState.Intro` while the cards are active and returns to `MainMenu` before the existing menu is drawn.
 - Campaign/save ownership remains in `CampaignDirector` and `AdventureSaveSystem`. The intro does not write campaign progress or change mission/objective IDs.
 - No Ajax model, approved character asset, save schema, mission data, or scene catalog was modified.
@@ -74,10 +78,10 @@ Every added asset must include its Unity `.meta` file, stable GUID, source URL o
 
 ## Not implemented in this slice
 
-- A real-time 3D Command Center or hybrid Red Bay-to-command-center camera move.
-- A helicopter insertion cinematic or playable deployment handoff.
-- New custom panorama, character animation, voiceover, sound design, or environmental meshes.
-- A dedicated Timeline/PlayableDirector asset and automated PlayMode coverage.
+- A hybrid Red Bay-to-command-center camera move during the opening.
+- A helicopter insertion cinematic or playable deployment handoff. The existing 01-01 film sequence remains authoritative and must not be duplicated.
+- New custom panorama, helicopter/character animation, voiceover, sound design, or final authored environmental meshes.
+- A dedicated Timeline/PlayableDirector asset and final automated PlayMode verification of the whole sequence.
 - Android device verification or Unity Editor compilation.
 
 These are explicit follow-up deliverables, not implied by the presence of this document or the three opening cards.
