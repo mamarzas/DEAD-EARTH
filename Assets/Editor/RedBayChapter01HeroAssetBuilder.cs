@@ -538,8 +538,8 @@ namespace DeadEarth.EditorTools
             Vector3 a = center + rotation * Vector3.down * (height*.5f);
             Vector3 b = center + rotation * Vector3.up * (height*.5f);
             AddTube(parent,name,a,b,radius,material,sides);
-            AddBoxlessCap(parent,name+"_CapA",a,radius,material,sides);
-            AddBoxlessCap(parent,name+"_CapB",b,radius,material,sides);
+            AddBoxlessCap(parent,name+"_CapA",a,radius,material,sides,rotation,true);
+            AddBoxlessCap(parent,name+"_CapB",b,radius,material,sides,rotation,false);
         }
 
         private static void AddBoxlessCap(Transform parent, string name, Vector3 center, float radius, Material material, int sides, Quaternion rotation, bool reverse)
