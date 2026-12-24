@@ -82,3 +82,15 @@ The first pillar is decomposed into auditable execution phases in
 [the Dynamic World & Player Freedom execution plan](Documentation/AXIS_01_DYNAMIC_WORLD_EXECUTION_PLAN_FA.md), with the completed source-level data audit in [Phase 1A](Documentation/AXIS_01_PHASE_1A_DATA_AUDIT_FA.md).
 These documents distinguish authored/design scope, source implementation, scene integration,
 Unity verification and Android device verification. The Phase 1A data audit and Phase 1B Route Graph contract/fixtures are recorded. See the [Route Graph ADR](Documentation/ADR_001_ROUTE_GRAPH_CONTRACT_FA.md), [schema](Assets/Resources/RouteGraphs/route-graph-v1.schema.json), and [validation commands](Tools/validate_route_graphs.py). All candidate edges remain disabled until Unity scene geometry and NavMesh validation; no runtime Route Graph adapter is claimed yet.
+
+
+## Enemy character asset production pipeline
+
+The 34-character expansion now has a versioned production manifest and explicit asset-acceptance stages. The pipeline distinguishes design-only entries, external candidates, locally imported GLBs, Unity prefabs, technical approvals and Chapter 01 / Android runtime approvals. It does not count a design or an unreviewed external candidate as an integrated model.
+
+- Production manifest: `Assets/Resources/CharacterArchetypes/ProductionManifestV1.json`
+- Unity Editor audit: `Assets/Editor/EnemyCharacterProductionPipeline.cs`
+- Static GLB and roster validator: `scripts/validate_enemy_character_pipeline.py`
+- Persian production contract: `docs/production/ENEMY_CHARACTER_ASSET_PIPELINE_V1_FA.md`
+
+The current model inventory remains unchanged until actual GLB files, valid Humanoid rigs, animation clips, four LODs, prefabs, provenance and runtime/device acceptance evidence are imported and audited.
