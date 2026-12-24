@@ -158,6 +158,12 @@ class CampaignApproachGeometryAuditTests(unittest.TestCase):
         self.assertEqual(1843, len(self.opening["props"]) + later_props)
         self.assertEqual(58, len(self.opening["targets"]) + later_targets)
         self.assertEqual(49, len(self.opening["enemies"]) + later_patrols)
+        profile_values = list(self.profiles.values())
+        profile_area = sum(p["widthMeters"] * p["lengthMeters"] for p in profile_values) / 1_000_000
+        self.assertAlmostEqual(26.0162, profile_area, places=4)
+        self.assertEqual(437, sum(p["targetPlaytimeMinutes"] for p in profile_values))
+        self.assertEqual(36, sum(p["verticalLevels"] for p in profile_values))
+        self.assertEqual(70, 14 * 5, "one selected lane across 14 later missions")
 
     def test_all_210_later_mission_cover_anchors_have_clearance(self):
         total = 0
