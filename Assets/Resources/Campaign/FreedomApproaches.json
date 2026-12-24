@@ -17,7 +17,8 @@
           "consequenceEn": "Enemy alert rises less, but the route takes longer.",
           "consequenceFa": "هشدار دشمن کمتر بالا می‌رود، اما مسیر طولانی‌تر است.",
           "signalKind": 6,
-          "strength": 0.65
+          "strength": 0.65,
+          "entryLane": -1
         },
         {
           "id": "01-01.direct",
@@ -28,7 +29,8 @@
           "consequenceEn": "Faster access, but regional alert increases.",
           "consequenceFa": "زمان کمتر، اما هشدار منطقه بیشتر می‌شود.",
           "signalKind": 10,
-          "strength": 0.75
+          "strength": 0.75,
+          "entryLane": 0
         },
         {
           "id": "01-01.environment",
@@ -39,7 +41,8 @@
           "consequenceEn": "Regional evidence quality improves.",
           "consequenceFa": "مدرک منطقه‌ای تقویت می‌شود.",
           "signalKind": 8,
-          "strength": 0.7
+          "strength": 0.7,
+          "entryLane": 1
         }
       ]
     },
@@ -57,7 +60,8 @@
           "consequenceEn": "Enemy alert is reduced.",
           "consequenceFa": "هشدار دشمن کاهش می‌یابد.",
           "signalKind": 6,
-          "strength": 0.8
+          "strength": 0.8,
+          "entryLane": -1
         },
         {
           "id": "01-02.direct",
@@ -68,7 +72,8 @@
           "consequenceEn": "Alert rises, but access is faster.",
           "consequenceFa": "هشدار بالا می‌رود، اما دسترسی سریع‌تر می‌شود.",
           "signalKind": 10,
-          "strength": 0.85
+          "strength": 0.85,
+          "entryLane": 0
         },
         {
           "id": "01-02.environment",
@@ -79,7 +84,8 @@
           "consequenceEn": "Network power is disrupted and evidence is better preserved.",
           "consequenceFa": "توان شبکه مختل و مدرک بهتر حفظ می‌شود.",
           "signalKind": 9,
-          "strength": 0.65
+          "strength": 0.65,
+          "entryLane": 1
         }
       ]
     },
@@ -97,7 +103,8 @@
           "consequenceEn": "Enemy alert is reduced.",
           "consequenceFa": "هشدار دشمن کاهش می‌یابد.",
           "signalKind": 6,
-          "strength": 0.7
+          "strength": 0.7,
+          "entryLane": -1
         },
         {
           "id": "01-03.direct",
@@ -108,7 +115,8 @@
           "consequenceEn": "Faster escape, but the region goes on alert.",
           "consequenceFa": "خروج سریع‌تر، اما دشمن منطقه را آماده‌باش می‌کند.",
           "signalKind": 10,
-          "strength": 0.9
+          "strength": 0.9,
+          "entryLane": 0
         },
         {
           "id": "01-03.environment",
@@ -119,7 +127,8 @@
           "consequenceEn": "Survivor morale improves.",
           "consequenceFa": "روحیه بازماندگان بهتر می‌شود.",
           "signalKind": 4,
-          "strength": 0.65
+          "strength": 0.65,
+          "entryLane": 1
         }
       ]
     },
@@ -137,7 +146,8 @@
           "consequenceEn": "Independent evidence is strengthened.",
           "consequenceFa": "مدرک مستقل تقویت می‌شود.",
           "signalKind": 8,
-          "strength": 0.75
+          "strength": 0.75,
+          "entryLane": -1
         },
         {
           "id": "02-01.direct",
@@ -148,7 +158,8 @@
           "consequenceEn": "Regional alert increases.",
           "consequenceFa": "هشدار منطقه بالا می‌رود.",
           "signalKind": 10,
-          "strength": 0.7
+          "strength": 0.7,
+          "entryLane": 0
         },
         {
           "id": "02-01.environment",
@@ -159,7 +170,8 @@
           "consequenceEn": "Regional power and information access improve.",
           "consequenceFa": "برق منطقه و دسترسی اطلاعاتی بهتر می‌شود.",
           "signalKind": 9,
-          "strength": 0.7
+          "strength": 0.7,
+          "entryLane": 1
         }
       ]
     },
@@ -177,7 +189,8 @@
           "consequenceEn": "A survivor is rescued, at a supply cost.",
           "consequenceFa": "بازمانده نجات می‌یابد، اما منابع مصرف می‌شود.",
           "signalKind": 4,
-          "strength": 0.8
+          "strength": 0.8,
+          "entryLane": -1
         },
         {
           "id": "02-02.direct",
@@ -188,7 +201,8 @@
           "consequenceEn": "Enemy alert and regional pressure increase.",
           "consequenceFa": "هشدار دشمن و فشار منطقه افزایش می‌یابد.",
           "signalKind": 10,
-          "strength": 0.85
+          "strength": 0.85,
+          "entryLane": 0
         },
         {
           "id": "02-02.environment",
@@ -199,7 +213,8 @@
           "consequenceEn": "Shelter supplies are better preserved.",
           "consequenceFa": "ذخایر پناهگاه بهتر حفظ می‌شوند.",
           "signalKind": 3,
-          "strength": 0.65
+          "strength": 0.65,
+          "entryLane": 1
         }
       ]
     },
@@ -217,7 +232,8 @@
           "consequenceEn": "Evidence quality increases.",
           "consequenceFa": "کیفیت شواهد بالا می‌رود.",
           "signalKind": 8,
-          "strength": 0.85
+          "strength": 0.85,
+          "entryLane": -1
         },
         {
           "id": "02-03.direct",
@@ -228,7 +244,8 @@
           "consequenceEn": "Enemy alert rises sharply.",
           "consequenceFa": "هشدار دشمن شدیدتر می‌شود.",
           "signalKind": 10,
-          "strength": 0.8
+          "strength": 0.8,
+          "entryLane": 0
         },
         {
           "id": "02-03.environment",
@@ -239,7 +256,8 @@
           "consequenceEn": "Network power drops and the escape route becomes safer.",
           "consequenceFa": "توان شبکه کاهش می‌یابد و مسیر فرار امن‌تر می‌شود.",
           "signalKind": 6,
-          "strength": 0.7
+          "strength": 0.7,
+          "entryLane": 1
         }
       ]
     },
@@ -257,7 +275,8 @@
           "consequenceEn": "Lower alert and better-preserved evidence.",
           "consequenceFa": "هشدار کمتر و مدرک سالم‌تر.",
           "signalKind": 8,
-          "strength": 0.75
+          "strength": 0.75,
+          "entryLane": -1
         },
         {
           "id": "03-01.direct",
@@ -268,7 +287,8 @@
           "consequenceEn": "Base alert increases.",
           "consequenceFa": "هشدار پایگاه بالا می‌رود.",
           "signalKind": 10,
-          "strength": 0.9
+          "strength": 0.9,
+          "entryLane": 0
         },
         {
           "id": "03-01.environment",
@@ -279,7 +299,8 @@
           "consequenceEn": "Power integrity shifts and an alternate route opens.",
           "consequenceFa": "یکپارچگی برق تغییر می‌کند و مسیر جایگزین باز می‌شود.",
           "signalKind": 9,
-          "strength": 0.75
+          "strength": 0.75,
+          "entryLane": 1
         }
       ]
     },
@@ -297,7 +318,8 @@
           "consequenceEn": "Independent evidence quality increases.",
           "consequenceFa": "کیفیت مدرک مستقل بالا می‌رود.",
           "signalKind": 8,
-          "strength": 0.9
+          "strength": 0.9,
+          "entryLane": -1
         },
         {
           "id": "03-02.direct",
@@ -308,7 +330,8 @@
           "consequenceEn": "Base alert rises, but access is fast.",
           "consequenceFa": "هشدار پایگاه بالا می‌رود، اما دسترسی سریع است.",
           "signalKind": 10,
-          "strength": 0.8
+          "strength": 0.8,
+          "entryLane": 0
         },
         {
           "id": "03-02.environment",
@@ -319,7 +342,8 @@
           "consequenceEn": "Power and data access improve.",
           "consequenceFa": "برق و دسترسی به داده‌ها بهتر می‌شود.",
           "signalKind": 9,
-          "strength": 0.85
+          "strength": 0.85,
+          "entryLane": 1
         }
       ]
     },
@@ -337,7 +361,8 @@
           "consequenceEn": "Survivor morale is better protected.",
           "consequenceFa": "روحیه بازماندگان بهتر حفظ می‌شود.",
           "signalKind": 7,
-          "strength": 0.75
+          "strength": 0.75,
+          "entryLane": -1
         },
         {
           "id": "03-03.direct",
@@ -348,7 +373,8 @@
           "consequenceEn": "Alert rises, but the witness remains secure.",
           "consequenceFa": "هشدار بالا می‌رود اما شاهد در امان می‌ماند.",
           "signalKind": 10,
-          "strength": 0.8
+          "strength": 0.8,
+          "entryLane": 0
         },
         {
           "id": "03-03.environment",
@@ -359,7 +385,8 @@
           "consequenceEn": "Survivor morale and support increase.",
           "consequenceFa": "روحیه و پشتیبانی بازماندگان افزایش می‌یابد.",
           "signalKind": 4,
-          "strength": 0.75
+          "strength": 0.75,
+          "entryLane": 1
         }
       ]
     },
@@ -377,7 +404,8 @@
           "consequenceEn": "Evidence becomes stronger.",
           "consequenceFa": "شواهد قوی‌تر می‌شوند.",
           "signalKind": 8,
-          "strength": 0.9
+          "strength": 0.9,
+          "entryLane": -1
         },
         {
           "id": "04-01.direct",
@@ -388,7 +416,8 @@
           "consequenceEn": "Regional alert increases.",
           "consequenceFa": "هشدار منطقه بالا می‌رود.",
           "signalKind": 10,
-          "strength": 0.9
+          "strength": 0.9,
+          "entryLane": 0
         },
         {
           "id": "04-01.environment",
@@ -399,7 +428,8 @@
           "consequenceEn": "Enemy alert is reduced.",
           "consequenceFa": "هشدار دشمن کاهش می‌یابد.",
           "signalKind": 6,
-          "strength": 0.8
+          "strength": 0.8,
+          "entryLane": 1
         }
       ]
     },
@@ -417,7 +447,8 @@
           "consequenceEn": "Evidence quality increases.",
           "consequenceFa": "کیفیت شواهد افزایش می‌یابد.",
           "signalKind": 8,
-          "strength": 0.8
+          "strength": 0.8,
+          "entryLane": -1
         },
         {
           "id": "04-02.direct",
@@ -428,7 +459,8 @@
           "consequenceEn": "Enemy alert increases.",
           "consequenceFa": "هشدار دشمن افزایش می‌یابد.",
           "signalKind": 10,
-          "strength": 0.8
+          "strength": 0.8,
+          "entryLane": 0
         },
         {
           "id": "04-02.environment",
@@ -439,7 +471,8 @@
           "consequenceEn": "Survivor morale increases.",
           "consequenceFa": "روحیه بازماندگان افزایش می‌یابد.",
           "signalKind": 4,
-          "strength": 0.9
+          "strength": 0.9,
+          "entryLane": 1
         }
       ]
     },
@@ -457,7 +490,8 @@
           "consequenceEn": "Regional evidence is strengthened.",
           "consequenceFa": "مدرک منطقه‌ای تقویت می‌شود.",
           "signalKind": 8,
-          "strength": 0.9
+          "strength": 0.9,
+          "entryLane": -1
         },
         {
           "id": "04-03.direct",
@@ -468,7 +502,8 @@
           "consequenceEn": "Enemy alert approaches its peak.",
           "consequenceFa": "هشدار دشمن به اوج نزدیک می‌شود.",
           "signalKind": 10,
-          "strength": 0.95
+          "strength": 0.95,
+          "entryLane": 0
         },
         {
           "id": "04-03.environment",
@@ -479,7 +514,8 @@
           "consequenceEn": "Regional defensive power is reduced.",
           "consequenceFa": "توان دفاعی منطقه کاهش می‌یابد.",
           "signalKind": 6,
-          "strength": 0.85
+          "strength": 0.85,
+          "entryLane": 1
         }
       ]
     },
@@ -497,7 +533,8 @@
           "consequenceEn": "Evidence and route safety improve.",
           "consequenceFa": "شواهد و ایمنی مسیر بهتر می‌شوند.",
           "signalKind": 8,
-          "strength": 0.85
+          "strength": 0.85,
+          "entryLane": -1
         },
         {
           "id": "05-01.direct",
@@ -508,7 +545,8 @@
           "consequenceEn": "Core alert increases.",
           "consequenceFa": "هشدار هسته افزایش می‌یابد.",
           "signalKind": 10,
-          "strength": 0.9
+          "strength": 0.9,
+          "entryLane": 0
         },
         {
           "id": "05-01.environment",
@@ -519,7 +557,8 @@
           "consequenceEn": "Power integrity improves.",
           "consequenceFa": "یکپارچگی برق بهتر می‌شود.",
           "signalKind": 9,
-          "strength": 0.9
+          "strength": 0.9,
+          "entryLane": 1
         }
       ]
     },
@@ -537,7 +576,8 @@
           "consequenceEn": "Public evidence quality increases.",
           "consequenceFa": "کیفیت شواهد عمومی بالا می‌رود.",
           "signalKind": 8,
-          "strength": 0.95
+          "strength": 0.95,
+          "entryLane": -1
         },
         {
           "id": "05-02.direct",
@@ -548,7 +588,8 @@
           "consequenceEn": "Regional alert and pressure increase.",
           "consequenceFa": "هشدار و فشار منطقه افزایش می‌یابد.",
           "signalKind": 10,
-          "strength": 0.9
+          "strength": 0.9,
+          "entryLane": 0
         },
         {
           "id": "05-02.environment",
@@ -559,7 +600,8 @@
           "consequenceEn": "Survivor morale increases.",
           "consequenceFa": "روحیه بازماندگان افزایش می‌یابد.",
           "signalKind": 4,
-          "strength": 0.95
+          "strength": 0.95,
+          "entryLane": 1
         }
       ]
     },
@@ -577,7 +619,8 @@
           "consequenceEn": "Final evidence is strengthened.",
           "consequenceFa": "مدرک نهایی تقویت می‌شود.",
           "signalKind": 8,
-          "strength": 1
+          "strength": 1,
+          "entryLane": -1
         },
         {
           "id": "05-03.direct",
@@ -588,7 +631,8 @@
           "consequenceEn": "System alert and pressure increase.",
           "consequenceFa": "هشدار و فشار سیستم افزایش می‌یابد.",
           "signalKind": 10,
-          "strength": 0.95
+          "strength": 0.95,
+          "entryLane": 0
         },
         {
           "id": "05-03.environment",
@@ -599,7 +643,8 @@
           "consequenceEn": "Survivors receive additional support.",
           "consequenceFa": "بازماندگان حمایت بیشتری دریافت می‌کنند.",
           "signalKind": 4,
-          "strength": 1
+          "strength": 1,
+          "entryLane": 1
         }
       ]
     }
