@@ -63,8 +63,14 @@ namespace DeadEarth.World
             worldProfile = CampaignMissionWorldProfileLibrary.Find(level != null ? level.missionId : string.Empty);
             scaledMission = worldProfile != null && worldProfile.applyRuntimeScale &&
                 !string.Equals(level.missionId, "01-01", StringComparison.Ordinal);
-            worldWidth = scaledMission ? worldProfile.widthMeters : 36f;
-            worldLength = scaledMission ? worldProfile.lengthMeters : 288f;
+
+            // The open-world Terrain is now the authoritative 01-01 playable footprint.
+            // Keep Landing.json prop/objective coordinates local to the original coastal route,
+            // but expose the true world bounds to camera, traversal and out-of-bounds systems.
+            GameObject openWorldRoot = GameObject.Find("RED BAY | 1 km Open World");
+            bool expandedRedBayWorld = !scaledMission && openWorldRoot != null;
+            worldWidth = scaledMission ? worldProfile.widthMeters : expandedRedBayWorld ? 1024f : 36f;
+            worldLength = scaledMission ? worldProfile.lengthMeters : expandedRedBayWorld ? 1024f : 288f;
             scaleX = worldWidth / 36f;
             scaleZ = worldLength / 288f;
             RenderSettings.fog=true;
@@ -72,8 +78,6 @@ namespace DeadEarth.World
             RenderSettings.fogMode=FogMode.ExponentialSquared;
             RenderSettings.fogDensity=scaledMission ? Mathf.Clamp(0.021f * (288f / worldLength), .0025f, .021f) : .0065f;
 
-            GameObject openWorldRoot = GameObject.Find("RED BAY | 1 km Open World");
-            bool expandedRedBayWorld = !scaledMission && openWorldRoot != null;
             openWorldNavigation = expandedRedBayWorld
                 ? openWorldRoot.GetComponent<RedBayNavMeshBootstrap>()
                 : null;
