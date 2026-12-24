@@ -920,7 +920,7 @@ namespace DeadEarth.EditorTools
         {
             const int steps = 180;
             const float startZ = 292f;
-            const float endZ = 970f;
+            const float endZ = 964f;
             var vertices = new Vector3[(steps + 1) * 2];
             var triangles = new int[steps * 6];
             for (int i = 0; i <= steps; i++)
@@ -1170,7 +1170,7 @@ namespace DeadEarth.EditorTools
 
         static Mesh BuildNavigationSource(TerrainData data, List<Bounds> terrainExclusions)
         {
-            const int stride = 4;
+            const int stride = 2;
             int side = (HeightResolution - 1) / stride + 1;
             var vertices = new Vector3[side * side];
             var triangles = new List<int>((side - 1) * (side - 1) * 6);
@@ -1202,7 +1202,7 @@ namespace DeadEarth.EditorTools
                 triangles.Add(i - side - 1); triangles.Add(i - 1); triangles.Add(i);
                 triangles.Add(i); triangles.Add(i - side); triangles.Add(i - side - 1);
             }
-            var mesh = new Mesh { name = "Red Bay | coarse navigation terrain" };
+            var mesh = new Mesh { name = "Red Bay | navigation terrain (2 m grid)" };
             mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             mesh.vertices = vertices;
             mesh.SetTriangles(triangles, 0);
