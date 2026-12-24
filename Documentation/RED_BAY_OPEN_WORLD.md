@@ -24,6 +24,9 @@ The Chapter 01 builder creates:
 - 512 px diffuse, normal and linear mask maps per TerrainLayer, imported with mipmaps and compression.
 - Three Hyrcanian broadleaf tree silhouettes (ironwood, hornbeam and alder) with a deterministic target of 1,450 terrain tree instances.
 - Two sparse, mask-driven understory detail prototypes (grass and fern), excluded from the main route, steep slopes and river channel.
+- A deterministic 500-placement environmental detail pass, combined into 24 m sector meshes and kept visual-only (no extra colliders).
+- Eight story architecture prefabs (fisher house, net shed, checkpoint office, relay hut, clinic, ranger shelter, warehouse and pump house), grounded against Terrain height.
+- Twenty-eight placed instances from the 12-family LOD prop pack; each placed prefab must carry LODGroup and a reviewed BoxCollider.
 - Caspian water shelf, curved river, packed-earth routes, five named landmarks and local storm weather.
 - The modular communications outpost authored into the world prefab, grounded against the Terrain height and included in the full-world NavMesh bake.
 - A full-world baked NavMesh asset and runtime bootstrap; Android startup does not bake the 1 km terrain.
@@ -57,6 +60,16 @@ The Terrain NavMesh excludes only the modular outpost's floor footprint. The out
 7. Build and profile on the minimum supported Android device and at least one mid-tier device.
 
 The older **Assemble Red Bay Open World (1 km)** menu remains available for generation into the currently active scene. The Chapter 01 installer is the preferred path.
+
+## Reused production asset libraries
+
+The world builder now reuses the existing production asset work instead of duplicating it:
+
+- Eight 1024 px PBR architecture prefabs and seven shared URP material families from `RedBayRealismAssetBuilder`.
+- A deterministic 500-placement, 24 m sector-combined environmental detail pass.
+- Twelve LOD prop families from `RedBayPropPackBuilder`, with 28 authored placements across the cove, wreck, outpost, river crossing, ridge and radar station.
+- Ten concept reference sheets under `Assets/ArtSource/RedBay/ConceptSheets/`.
+- An 8.2 MB Caspian fishing-skiff GLB source under `Assets/ArtSource/RedBay/Generated/`. The hero import pipeline deliberately does not fabricate LODs or collision; the skiff remains a source asset, not a runtime-ready placed object.
 
 ## Quality boundary
 
