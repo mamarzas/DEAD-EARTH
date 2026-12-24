@@ -156,8 +156,15 @@ namespace DeadEarth.EditorTools
 
                 Transform propDressing = root.transform.Find("Red Bay | Production Prop Dressing");
                 LODGroup[] propLods = propDressing ? propDressing.GetComponentsInChildren<LODGroup>(true) : Array.Empty<LODGroup>();
-                Check("LOD prop dressing", propDressing && propLods.Length >= 28,
-                    propLods.Length + " LODGroup instances; target is 28.");
+                int validPropLods = 0;
+                foreach (LODGroup lodGroup in propLods)
+                {
+                    LOD[] levels = lodGroup.GetLODs();
+                    if (levels.Length >= 2 && levels[0].renderers.Length > 0 && levels[1].renderers.Length > 0)
+                        validPropLods++;
+                }
+                Check("LOD prop dressing", propDressing && validPropLods >= 28,
+                    validPropLods + "/28 prop instances have populated LOD0 and LOD1 renderer sets.");
 
                 string heroSourcePath = "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_Tripo.glb";
                 bool heroSourceStaged = File.Exists(heroSourcePath) && new FileInfo(heroSourcePath).Length > 1024 * 1024;
@@ -233,6 +240,7 @@ namespace DeadEarth.EditorTools
             if (importer == null) return false;
             return importer.mipmapEnabled &&
                    importer.textureCompression != TextureImporterCompression.Uncompressed &&
+                   importer.maxTextureSize >= 512 &&
                    importer.sRGBTexture == (!normalMap && !linearData) &&
                    (!normalMap || importer.textureType == TextureImporterType.NormalMap);
         }
