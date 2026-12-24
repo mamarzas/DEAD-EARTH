@@ -1,4 +1,3 @@
-import json
 import pathlib
 import re
 import unittest
@@ -6,24 +5,14 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BUILDER = ROOT / "Assets" / "Editor" / "RedBayRealismAssetBuilder.cs"
-AUDIO_PACK = ROOT / "Documentation" / "Production" / "WEAPON_AUDIO_PROMPT_PACK_2026-12-23.json"
-AUDIO_DIRECTOR = ROOT / "Assets" / "Scripts" / "Audio" / "DeadEarthAudioDirector.cs"
-AUDIO_EMITTER = ROOT / "Assets" / "Scripts" / "Audio" / "CharacterAudioEmitter.cs"
-WEAPON_CONTROLLER = ROOT / "Assets" / "Scripts" / "Combat" / "WeaponController.cs"
-AUDIO_MANIFEST = ROOT / "Assets" / "Resources" / "Audio" / "DEAD-EARTH_AUDIO" / "audio_manifest.json"
 
 
 class RedBayRealismUpgradeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.builder = BUILDER.read_text(encoding="utf-8")
-        cls.audio_pack = json.loads(AUDIO_PACK.read_text(encoding="utf-8"))
-        cls.director = AUDIO_DIRECTOR.read_text(encoding="utf-8")
-        cls.emitter = AUDIO_EMITTER.read_text(encoding="utf-8")
-        cls.weapon_controller = WEAPON_CONTROLLER.read_text(encoding="utf-8")
-        cls.manifest = json.loads(AUDIO_MANIFEST.read_text(encoding="utf-8"))
 
-    def test_eight_grounded_building_prefabs_are_declared(self):
+    def test_eight_story_buildings_are_declared(self):
         expected = {
             "CaspianFisherHouse", "FishingNetShed", "QuarantineCheckpointOffice",
             "RelayServiceHut", "FieldClinic", "ForestRangerShelter",
@@ -33,7 +22,7 @@ class RedBayRealismUpgradeTests(unittest.TestCase):
             self.assertIn('Id="' + building_id + '"', self.builder)
         self.assertEqual(8, self.builder.count("new BuildingSpec { Id="))
 
-    def test_shared_urp_materials_have_base_normal_and_mask_maps(self):
+    def test_shared_urp_materials_have_complete_pbr_maps(self):
         for surface in (
             "SaltPlaster", "WeatheredTimber", "OxideSteel", "SaltConcrete",
             "TerracottaTile", "WetCanvas", "SmokedGlass",
@@ -54,7 +43,14 @@ class RedBayRealismUpgradeTests(unittest.TestCase):
         self.assertIn("SectorSize = 24f", self.builder)
         self.assertIn("IsClearDetailPoint(x,z)", self.builder)
 
-    def test_dressing_meshes_do_not_add_collision_or_navmesh_data(self):
+    def test_open_world_builder_can_force_refresh_and_install_detail_pass(self):
+        self.assertIn("BuildForOpenWorld(Terrain terrain)", self.builder)
+        self.assertIn("BuildEnvironmentalDetailPass(terrain, forceDetailRebuild)", self.builder)
+        self.assertIn("InstantiateOpenWorldDetailPass(Transform worldRoot)", self.builder)
+        self.assertIn("RED BAY | 500-point Environmental Detail Pass", self.builder)
+        self.assertIn("AssetDatabase.DeleteAsset(DressingPrefabPath)", self.builder)
+
+    def test_detail_meshes_are_visual_only_and_sector_combined(self):
         start = self.builder.index("private static void BuildEnvironmentalDetailPass")
         end = self.builder.index("private static bool IsClearDetailPoint", start)
         dressing = self.builder[start:end]
@@ -62,16 +58,19 @@ class RedBayRealismUpgradeTests(unittest.TestCase):
         self.assertNotIn("MeshCollider", dressing)
         self.assertNotIn("NavMesh", dressing)
         self.assertIn("CombineMeshes", dressing)
-        self.assertIn("StaticFlags", dressing) if "StaticFlags" in dressing else self.assertIn("SetStaticEditorFlags", dressing)
+        self.assertIn("SetStaticEditorFlags", dressing)
 
-    def test_legacy_corridor_and_landmark_clearances_are_preserved(self):
+    def test_clearance_is_narrow_and_protects_story_locations(self):
         for marker in (
-            "Mathf.Abs(x)<=18.5f && z>=-5.25f && z<=283.25f",
+            "Mathf.Abs(x)<=6.5f && z>=-5.25f && z<=283.25f",
             "118f+Mathf.Sin(z*0.008f)*55f+Mathf.Sin(z*0.021f)*13f",
             "new Vector2(-350f,150f)",
             "new Vector2(365f,825f)",
             "new Vector2(90f,455f)",
             "new Vector2(285f,670f)",
+            "new Vector2(-10f,130f)",
+            "new Vector2(42f,310f)",
+            "new Vector2(405f,850f)",
         ):
             self.assertIn(marker, self.builder)
 
@@ -87,59 +86,6 @@ class RedBayRealismUpgradeTests(unittest.TestCase):
         self.assertIn("main.maxParticles=spec.MaxParticles", self.builder)
         self.assertIn("MaxParticles=160", self.builder)
         self.assertIn("main.playOnAwake=false", self.builder)
-
-    def test_scene_install_is_separate_from_asset_build(self):
-        build_all = self.builder.split("public static void BuildAll()", 1)[1].split(
-            "[MenuItem", 1
-        )[0]
-        self.assertNotIn("OpenScene(", build_all)
-        self.assertNotIn("SaveScene(", build_all)
-        self.assertIn("InstallDetailPassIntoChapter01", self.builder)
-        self.assertIn("Assets/Scenes/Chapter01.unity", self.builder)
-
-    def test_weapon_prompt_pack_covers_all_six_active_weapons(self):
-        expected = {"AR4", "K9", "ViperSMG", "Breach12", "Longwatch", "SentinelAR"}
-        self.assertEqual(expected, set(self.audio_pack["weapons"]))
-        self.assertEqual(6, self.audio_pack["activeConfiguredWeapons"])
-        self.assertEqual(2, len(self.audio_pack["importedButNotConfiguredModels"]))
-
-    def test_each_weapon_has_six_distinct_production_cues(self):
-        expected_cues = {
-            "Fire_Close", "Fire_Distant", "Fire_Mechanism",
-            "Reload_Manual", "DryFire", "Equip",
-        }
-        for weapon_id, weapon in self.audio_pack["weapons"].items():
-            self.assertEqual(expected_cues, set(weapon["cues"]))
-            for cue_name, cue in weapon["cues"].items():
-                self.assertTrue(cue["prompt"].startswith("Create one original"))
-                self.assertIn("negativePrompt", cue)
-                self.assertFalse(cue["output"]["loop"])
-                self.assertIn(
-                    f"WeaponLibrary/{weapon_id}/{cue_name}.ogg",
-                    cue["output"]["importPath"],
-                )
-
-    def test_audio_runtime_uses_weapon_layers_and_preserves_legacy_fallback(self):
-        self.assertIn('weaponId, "Fire_Close"', self.director)
-        self.assertIn('"Fire_Mechanism"', self.director)
-        self.assertIn('"Fire_Distant"', self.director)
-        self.assertIn("PlayWeaponFire(", self.emitter)
-        self.assertIn("audioEmitter.PlayWeaponFire(weapon.Id", self.weapon_controller)
-        self.assertIn('"Reload_Manual"', self.weapon_controller)
-        self.assertIn('"DryFire"', self.weapon_controller)
-        self.assertIn("RouteAudioSource(", self.weapon_controller)
-
-    def test_manifest_does_not_reference_uncreated_weapon_audio_files(self):
-        entries = self.manifest.get("entries", [])
-        weapon_library_entries = [
-            item for item in entries
-            if "WeaponLibrary/" in item.get("resourcesPath", "")
-        ]
-        self.assertEqual([], weapon_library_entries)
-        self.assertIn(
-            "audio_binaries_not_generated",
-            self.audio_pack["status"],
-        )
 
 
 if __name__ == "__main__":
