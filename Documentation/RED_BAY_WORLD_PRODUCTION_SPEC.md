@@ -1,5 +1,7 @@
 # DEAD-EARTH — Red Bay Open-World Production Specification
 
+> **Canonical spatial authority:** [RED_BAY_CHAPTER01_MASTER_MAP_V2.md](RED_BAY_CHAPTER01_MASTER_MAP_V2.md) and [RED_BAY_CHAPTER01_MAP_LAYOUT_V2.json](Production/RED_BAY_CHAPTER01_MAP_LAYOUT_V2.json). Use those files for player entry, mission route, objective coordinates, access topology and coast corrections. This document remains the terrain/material/performance implementation specification.
+
 **Status:** implementation pass in progress  
 **Target:** Unity 6 / URP / Android-first open-world chapter  
 **World footprint:** 1,024 × 1,024 metres  
