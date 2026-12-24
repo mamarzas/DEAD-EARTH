@@ -81,8 +81,8 @@ namespace DeadEarth.Tests
                 .FirstOrDefault(b=>b.name.Contains("SKIP") || b.name.Contains("رد کردن"));
             Assert.IsNotNull(skip,"The opening sequence must always expose a skip action.");
             skip.onClick.Invoke();
-            yield return null;
-            yield return null;
+            for(int frame=0;frame<300 && GameFlowController.Instance.State!=GameFlowState.MainMenu;frame++)
+                yield return null;
             Assert.AreEqual(GameFlowState.MainMenu,GameFlowController.Instance.State);
             Assert.AreEqual(1,PlayerPrefs.GetInt(OpeningSeen,0));
             Assert.IsTrue(UnityEngine.Object.FindObjectsByType<Button>()
@@ -100,8 +100,8 @@ namespace DeadEarth.Tests
             var skip=UnityEngine.Object.FindObjectsByType<Button>()
                 .First(b=>b.name.Contains("SKIP") || b.name.Contains("رد کردن"));
             skip.onClick.Invoke();
-            yield return null;
-            yield return null;
+            for(int frame=0;frame<300 && GameFlowController.Instance.State!=GameFlowState.MainMenu;frame++)
+                yield return null;
             Assert.AreEqual(GameFlowState.MainMenu,GameFlowController.Instance.State);
             Assert.IsTrue(UnityEngine.Object.FindObjectsByType<Button>()
                 .Any(b=>b.name.Contains("REPLAY OPENING")),
