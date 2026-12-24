@@ -375,10 +375,10 @@ namespace DeadEarth.Tests
             for (int i = 0; i < layout.enemies.Length; i++)
             {
                 float minimumZ, radius;
-                bool requiresCache, requiresRelay;
+                bool requiresCache;
                 Assert.IsTrue(Mission0101EncounterRules.TryGetGate(
                     layout.enemies[i].id, out minimumZ, out radius,
-                    out requiresCache, out requiresRelay),
+                    out requiresCache),
                     "Missing encounter gate for " + layout.enemies[i].id);
                 Assert.Greater(radius, 0f, "Every gate needs a finite positive activation radius.");
                 Assert.GreaterOrEqual(minimumZ, 0f);
@@ -420,19 +420,20 @@ namespace DeadEarth.Tests
                 "beach.b", 53f, 35f * 35f, true, false),
                 "The observer's activation radius is bounded.");
             Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
-                "forest.a", 110f, 4f, true, false),
-                "Forest and station units must remain gated until the coastal relay evidence is resolved.");
+                "forest.a", 110f, 4f, false),
+                "Inland patrols remain gated until Ajax secures the cache, even when he reaches their sector.");
             Assert.IsTrue(Mission0101EncounterRules.IsPatrolEligible(
-                "forest.a", 110f, 4f, true, true));
+                "forest.a", 110f, 4f, true),
+                "Inland patrols are available for optional exploration after the cache; they must not wait for an objective that ends the mission.");
             Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
-                "river.b", 220f, 4f, true, true),
+                "river.b", 220f, 4f, true),
                 "Downstream teams must not wake before their own sector.");
             Assert.IsTrue(Mission0101EncounterRules.IsPatrolEligible(
-                "river.b", 224f, 4f, true, true));
+                "river.b", 224f, 4f, true));
             Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
-                "unknown.patrol", 300f, 1f, true, true));
+                "unknown.patrol", 300f, 1f, true));
             Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
-                "beach.a", float.NaN, 1f, true, true));
+                "beach.a", float.NaN, 1f, true));
         }
 
         [UnityTest]
