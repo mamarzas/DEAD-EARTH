@@ -5,12 +5,14 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BUILDER = ROOT / "Assets" / "Editor" / "RedBayRealismAssetBuilder.cs"
+WORLD_BUILDER = ROOT / "Assets" / "Editor" / "RedBayOpenWorldBuilder.cs"
 
 
 class RedBayRealismUpgradeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.builder = BUILDER.read_text(encoding="utf-8")
+        cls.world_builder = WORLD_BUILDER.read_text(encoding="utf-8")
 
     def test_eight_story_buildings_are_declared(self):
         expected = {
@@ -26,7 +28,7 @@ class RedBayRealismUpgradeTests(unittest.TestCase):
         self.assertIn('AddBox(root,"Entry | lower stone step"', self.builder)
         self.assertIn('AddBox(root,"Entry | upper stone step"', self.builder)
         self.assertIn('new Vector3(s.Width+0.5f,0.34f,s.Depth+0.5f),concrete,false)', self.builder)
-        self.assertIn('partName.StartsWith("Entry |"', self.builder)
+        self.assertIn('partName.StartsWith("Entry |"', self.world_builder)
 
     def test_shared_urp_materials_have_complete_pbr_maps(self):
         for surface in (
