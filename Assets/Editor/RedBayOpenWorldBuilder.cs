@@ -526,8 +526,12 @@ namespace DeadEarth.EditorTools
         static GameObject CreateTreePrefab(int variant)
         {
             string suffix = (variant + 1).ToString("00");
-            string path = Vegetation + "/SM_Hyrcanian_Broadleaf_Tree_" + suffix + ".prefab";
-            AssetDatabase.DeleteAsset(path);
+            string prefabPath = Vegetation + "/SM_Hyrcanian_Broadleaf_Tree_" + suffix + ".prefab";
+            string trunkPath = Vegetation + "/SM_Hyrcanian_Broadleaf_Tree_" + suffix + "_Structure.asset";
+            string canopyPath = Vegetation + "/SM_Hyrcanian_Broadleaf_Tree_" + suffix + "_Canopy.asset";
+            AssetDatabase.DeleteAsset(prefabPath);
+            AssetDatabase.DeleteAsset(trunkPath);
+            AssetDatabase.DeleteAsset(canopyPath);
 
             Material bark = CreateMaterial("Hyrcanian Bark", new Color(.20f,.13f,.075f), .02f);
             Color[] leafColors =
@@ -537,34 +541,166 @@ namespace DeadEarth.EditorTools
                 new Color(.10f,.19f,.075f)
             };
             Material leaves = CreateMaterial("Hyrcanian Leaves " + suffix, leafColors[variant], .02f);
-            var root = new GameObject("SM_Hyrcanian_Broadleaf_Tree_" + suffix);
 
+            Mesh structure = BuildTreeStructureMesh(variant);
+            Mesh canopy = BuildTreeCanopyMesh(variant);
+            AssetDatabase.CreateAsset(structure, trunkPath);
+            AssetDatabase.CreateAsset(canopy, canopyPath);
+
+            var root = new GameObject("SM_Hyrcanian_Broadleaf_Tree_" + suffix);
+            var trunkObject = new GameObject("Trunk and Branch Structure");
+            trunkObject.transform.SetParent(root.transform, false);
+            trunkObject.AddComponent<MeshFilter>().sharedMesh = structure;
+            trunkObject.AddComponent<MeshRenderer>().sharedMaterial = bark;
+
+            var canopyObject = new GameObject("Broadleaf Canopy Clusters");
+            canopyObject.transform.SetParent(root.transform, false);
+            canopyObject.AddComponent<MeshFilter>().sharedMesh = canopy;
+            canopyObject.AddComponent<MeshRenderer>().sharedMaterial = leaves;
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+            UnityEngine.Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        static Mesh BuildTreeStructureMesh(int variant)
+        {
+            var vertices = new List<Vector3>();
+            var triangles = new List<int>();
+            Vector3 top = variant == 1 ? new Vector3(.10f,7.1f,-.05f) :
+                variant == 2 ? new Vector3(.42f,5.4f,-.22f) : new Vector3(.08f,5.9f,.12f);
+            Vector3 middle = variant == 2 ? new Vector3(.18f,2.7f,0f) : new Vector3(0f,3.0f,0f);
+            AddTaperedSegment(vertices,triangles,Vector3.zero,middle,variant==1?.25f:.30f,.20f,8);
+            AddTaperedSegment(vertices,triangles,middle,top,.20f,.085f,7);
+
+            int branchCount = variant == 1 ? 7 : variant == 2 ? 5 : 6;
+            for (int i = 0; i < branchCount; i++)
+            {
+                float angle = (i / (float)branchCount) * Mathf.PI * 2f + variant * .47f;
+                float height = variant == 1 ? 2.25f + i * .58f : 2.15f + i * .48f;
+                float length = variant == 1 ? 1.55f + (i % 3) * .22f : 1.85f + (i % 2) * .48f;
+                Vector3 origin = new Vector3(
+                    Mathf.Sin(angle * .4f) * .12f,
+                    height,
+                    Mathf.Cos(angle * .4f) * .12f);
+                Vector3 endPoint = origin + new Vector3(
+                    Mathf.Cos(angle) * length,
+                    length * (variant == 1 ? .52f : .34f),
+                    Mathf.Sin(angle) * length);
+                AddTaperedSegment(vertices,triangles,origin,endPoint,.105f,.035f,6);
+
+                Vector3 twigEnd = endPoint + new Vector3(
+                    Mathf.Cos(angle + .55f) * length * .42f,
+                    length * .22f,
+                    Mathf.Sin(angle + .55f) * length * .42f);
+                AddTaperedSegment(vertices,triangles,endPoint,twigEnd,.045f,.012f,5);
+            }
+
+            var mesh = new Mesh { name = "Hyrcanian Tree " + variant + " | trunk and branches" };
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(triangles,0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        static Mesh BuildTreeCanopyMesh(int variant)
+        {
+            var vertices = new List<Vector3>();
+            var triangles = new List<int>();
             if (variant == 0)
             {
-                AddPrimitive(root.transform, PrimitiveType.Cylinder, "Ironwood trunk", new Vector3(0f,2.45f,0f), new Vector3(.24f,2.45f,.24f), bark);
-                AddPrimitive(root.transform, PrimitiveType.Sphere, "Main crown", new Vector3(0f,5.0f,0f), new Vector3(3.6f,2.45f,3.3f), leaves);
-                AddPrimitive(root.transform, PrimitiveType.Sphere, "Crown lobe west", new Vector3(-1.25f,4.55f,.45f), new Vector3(2.1f,1.7f,2.2f), leaves);
-                AddPrimitive(root.transform, PrimitiveType.Sphere, "Crown lobe east", new Vector3(1.15f,4.75f,-.55f), new Vector3(2.2f,1.8f,2.0f), leaves);
-                AddPrimitive(root.transform, PrimitiveType.Sphere, "Crown lobe north", new Vector3(.25f,5.45f,1.15f), new Vector3(1.7f,1.45f,1.8f), leaves);
+                AddEllipsoid(vertices,triangles,new Vector3(0f,5.15f,0f),new Vector3(2.15f,1.45f,2.05f),5,7);
+                AddEllipsoid(vertices,triangles,new Vector3(-1.25f,4.75f,.48f),new Vector3(1.45f,1.12f,1.48f),4,6);
+                AddEllipsoid(vertices,triangles,new Vector3(1.28f,4.95f,-.52f),new Vector3(1.55f,1.18f,1.42f),4,6);
+                AddEllipsoid(vertices,triangles,new Vector3(.15f,6.0f,.65f),new Vector3(1.25f,1.12f,1.28f),4,6);
+                AddEllipsoid(vertices,triangles,new Vector3(-.35f,4.45f,-1.05f),new Vector3(1.15f,.95f,1.18f),4,6);
             }
             else if (variant == 1)
             {
-                AddPrimitive(root.transform, PrimitiveType.Cylinder, "Hornbeam trunk", new Vector3(0f,2.9f,0f), new Vector3(.19f,2.9f,.19f), bark);
-                AddPrimitive(root.transform, PrimitiveType.Sphere, "Tall crown", new Vector3(0f,5.65f,0f), new Vector3(2.55f,3.1f,2.45f), leaves);
-                AddPrimitive(root.transform, PrimitiveType.Sphere, "Upper crown", new Vector3(.35f,7.15f,-.25f), new Vector3(1.75f,1.9f,1.8f), leaves);
-                AddPrimitive(root.transform, PrimitiveType.Sphere, "Lower crown", new Vector3(-.45f,4.55f,.35f), new Vector3(1.9f,1.65f,1.9f), leaves);
+                AddEllipsoid(vertices,triangles,new Vector3(0f,5.6f,0f),new Vector3(1.62f,2.05f,1.55f),5,7);
+                AddEllipsoid(vertices,triangles,new Vector3(.18f,7.05f,-.12f),new Vector3(1.20f,1.45f,1.18f),4,6);
+                AddEllipsoid(vertices,triangles,new Vector3(-.42f,4.55f,.28f),new Vector3(1.20f,1.05f,1.18f),4,6);
+                AddEllipsoid(vertices,triangles,new Vector3(.62f,4.85f,-.35f),new Vector3(1.05f,1.12f,1.02f),4,6);
             }
             else
             {
-                AddPrimitive(root.transform, PrimitiveType.Cylinder, "Alder trunk", new Vector3(0f,2.2f,0f), new Vector3(.22f,2.2f,.22f), bark);
-                AddPrimitive(root.transform, PrimitiveType.Sphere, "Main crown", new Vector3(.45f,4.45f,.15f), new Vector3(3.25f,2.1f,3.0f), leaves);
-                AddPrimitive(root.transform, PrimitiveType.Sphere, "Low crown west", new Vector3(-1.2f,3.65f,.5f), new Vector3(2.2f,1.55f,2.1f), leaves);
-                AddPrimitive(root.transform, PrimitiveType.Sphere, "Low crown east", new Vector3(1.55f,4.05f,-.6f), new Vector3(2.0f,1.7f,1.9f), leaves);
+                AddEllipsoid(vertices,triangles,new Vector3(.35f,4.7f,.10f),new Vector3(2.05f,1.32f,1.82f),5,7);
+                AddEllipsoid(vertices,triangles,new Vector3(-1.18f,4.05f,.52f),new Vector3(1.42f,1.02f,1.32f),4,6);
+                AddEllipsoid(vertices,triangles,new Vector3(1.52f,4.25f,-.62f),new Vector3(1.32f,1.08f,1.22f),4,6);
+                AddEllipsoid(vertices,triangles,new Vector3(.65f,5.75f,-.15f),new Vector3(1.38f,1.18f,1.32f),4,6);
             }
 
-            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
-            UnityEngine.Object.DestroyImmediate(root);
-            return prefab;
+            var mesh = new Mesh { name = "Hyrcanian Tree " + variant + " | leaf canopy clusters" };
+            mesh.SetVertices(vertices);
+            mesh.SetTriangles(triangles,0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        static void AddTaperedSegment(
+            List<Vector3> vertices, List<int> triangles,
+            Vector3 start, Vector3 end, float startRadius, float endRadius, int sides)
+        {
+            Vector3 axis = (end - start).normalized;
+            Vector3 tangent = Vector3.Cross(axis, Vector3.up);
+            if (tangent.sqrMagnitude < .001f) tangent = Vector3.Cross(axis, Vector3.right);
+            tangent.Normalize();
+            Vector3 bitangent = Vector3.Cross(axis,tangent).normalized;
+            int first = vertices.Count;
+            for (int ring = 0; ring < 2; ring++)
+            {
+                Vector3 center = ring == 0 ? start : end;
+                float radius = ring == 0 ? startRadius : endRadius;
+                for (int side = 0; side < sides; side++)
+                {
+                    float angle = side / (float)sides * Mathf.PI * 2f;
+                    Vector3 offset = (tangent * Mathf.Cos(angle) + bitangent * Mathf.Sin(angle)) * radius;
+                    vertices.Add(center + offset);
+                }
+            }
+            for (int side = 0; side < sides; side++)
+            {
+                int a = first + side;
+                int b = first + (side + 1) % sides;
+                int c = first + sides + (side + 1) % sides;
+                int d = first + sides + side;
+                triangles.Add(a); triangles.Add(b); triangles.Add(c);
+                triangles.Add(a); triangles.Add(c); triangles.Add(d);
+            }
+        }
+
+        static void AddEllipsoid(
+            List<Vector3> vertices, List<int> triangles,
+            Vector3 center, Vector3 scale, int rings, int segments)
+        {
+            int first = vertices.Count;
+            for (int ring = 0; ring <= rings; ring++)
+            {
+                float phi = Mathf.PI * ring / rings;
+                float y = Mathf.Cos(phi);
+                float radius = Mathf.Sin(phi);
+                for (int segment = 0; segment <= segments; segment++)
+                {
+                    float theta = Mathf.PI * 2f * segment / segments;
+                    vertices.Add(center + new Vector3(
+                        Mathf.Cos(theta) * radius * scale.x,
+                        y * scale.y,
+                        Mathf.Sin(theta) * radius * scale.z));
+                }
+            }
+            int row = segments + 1;
+            for (int ring = 0; ring < rings; ring++)
+            for (int segment = 0; segment < segments; segment++)
+            {
+                int a = first + ring * row + segment;
+                int b = a + row;
+                int c = b + 1;
+                int d = a + 1;
+                triangles.Add(a); triangles.Add(b); triangles.Add(c);
+                triangles.Add(a); triangles.Add(c); triangles.Add(d);
+            }
         }
 
         static void AddTerrainDetails(TerrainData data)
