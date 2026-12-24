@@ -160,6 +160,11 @@ namespace DeadEarth.Story
             enemyProfiles=EnemyCharacterProfileBook.Parse(profilesAsset?profilesAsset.text:string.Empty);
             bool intro=!Save.Current.hasPlayerPosition && Save.Current.campaignMissionId=="01-01";
             island=new LandingIsland(transform,level);
+            string savedApproachId = Director.GetResolvedApproachId(Director.CurrentMission.id);
+            CampaignApproachOption savedApproach = CampaignApproachLibrary.FindOption(
+                Director.CurrentMission.id, savedApproachId);
+            if (savedApproach != null)
+                island.BuildApproachRoute(savedApproach.entryLane, Director.CurrentMission.id);
             CampaignMissionPresentation.Apply(Director.CurrentMission.id, island.Models.Surface);
             while (!island.NavigationReady) yield return null;
             island.ActivateNavigation();
@@ -291,6 +296,7 @@ namespace DeadEarth.Story
 
             // Three insertion lanes create a real flank/centre choice on the shared Red Bay
             // mission terrain. The selected entry is saved so a reload does not reroll it.
+            island.BuildApproachRoute(option.entryLane, Director.CurrentMission.id);
             float legacyX = Mathf.Clamp(option.entryLane, -1, 1) * 10.5f;
             Vector3 insertion = island.MapPosition(new Vector3(legacyX, 0.02f, 8f));
             player.transform.position = insertion;
