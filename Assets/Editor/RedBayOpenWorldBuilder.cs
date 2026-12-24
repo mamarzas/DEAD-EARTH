@@ -60,6 +60,23 @@ namespace DeadEarth.EditorTools
             public bool blocksNavigation;
         }
 
+        struct TerrainPad
+        {
+            public float x, z, width, depth;
+            public TerrainPad(float x, float z, float width, float depth)
+            { this.x=x; this.z=z; this.width=width; this.depth=depth; }
+        }
+
+        static readonly TerrainPad[] LandmarkPads =
+        {
+            new TerrainPad(-350f,150f,40f,32f),
+            new TerrainPad(365f,825f,24f,18f),
+            new TerrainPad(90f,455f,30f,14f),
+            new TerrainPad(285f,670f,14f,14f),
+            new TerrainPad(-430f,-15f,36f,14f),
+            new TerrainPad(-10f,130f,32f,26f)
+        };
+
         static readonly ArchitecturePlacement[] ArchitecturePlacements =
         {
             new ArchitecturePlacement { id="CaspianFisherHouse", x=-370f, z=150f, yaw=28f, width=8.6f, depth=7.2f, enterable=true },
@@ -218,6 +235,18 @@ namespace DeadEarth.EditorTools
 
         static float[,] BuildHeights()
         {
+            var pads = new List<TerrainPad>(LandmarkPads);
+            foreach (ArchitecturePlacement building in ArchitecturePlacements)
+                pads.Add(new TerrainPad(building.x, building.z, building.width, building.depth));
+
+            var padHeights = new float[pads.Count];
+            var padRadii = new float[pads.Count];
+            for (int i = 0; i < pads.Count; i++)
+            {
+                padHeights[i] = BaseTerrainHeight(pads[i].x, pads[i].z);
+                padRadii[i] = Mathf.Max(pads[i].width, pads[i].depth) * .9f + 2f;
+            }
+
             var heights = new float[HeightResolution, HeightResolution];
             for (int z = 0; z < HeightResolution; z++)
             {
@@ -225,39 +254,50 @@ namespace DeadEarth.EditorTools
                 for (int x = 0; x < HeightResolution; x++)
                 {
                     float wx = OriginX + Width * x / (HeightResolution - 1f);
-                    float broad = Noise(wx, wz, .0028f, 130f);
-                    float detail = Noise(wx, wz, .012f, 17f);
-                    float ridge = Noise(wx, wz, .0065f, 73f);
-                    float east = Mathf.SmoothStep(-95f, 410f, wx);
-                    float h = 3.5f + east * (8f + broad * 86f + detail * 16f + ridge * 42f);
-
-                    // A broad river valley cuts through the eastern forest foothills.
-                    float riverDistance = Mathf.Abs(wx - RiverCenterX(wz));
-                    h -= (1f - Mathf.SmoothStep(9f, 62f, riverDistance)) * 18f;
-
-                    // Western lowland opens toward the Caspian shore.
-                    float coast = 1f - Mathf.SmoothStep(-430f, -300f, wx);
-                    h = Mathf.Lerp(h, 2.2f + detail * 1.8f, coast * .92f);
-
-                    // The primary coastal route is sculpted into this Terrain; no separate legacy floor is layered over it.
-                    float route = Mathf.Max(
-                        RouteInfluence(wx, wz, new Vector2(0f, -15f), new Vector2(0f, 288f), 19f),
-                        RouteInfluence(wx, wz, new Vector2(0f, 250f), new Vector2(-155f, 355f), 15f));
-                    route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(-155f, 355f), new Vector2(-350f, 150f), 14f));
-                    route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(0f, 288f), new Vector2(115f, 465f), 16f));
-                    route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(115f, 465f), new Vector2(290f, 670f), 13f));
-                    route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 12f));
-                    // Keep the opening coastal route traversable while blending naturally into the inland rise.
-                    float routeHeight = Mathf.Lerp(.45f, 30f, Mathf.InverseLerp(288f, 825f, wz));
-                    h = Mathf.Lerp(h, routeHeight, route);
-
-                    // Carve a lower marsh crossing at the river and a ridge saddle.
-                    float saddle = RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 28f);
-                    h = Mathf.Lerp(h, Mathf.Min(h, routeHeight + 1.5f), saddle * .45f);
+                    float h = BaseTerrainHeight(wx, wz);
+                    for (int p = 0; p < pads.Count; p++)
+                    {
+                        float dx = wx - pads[p].x;
+                        float dz = wz - pads[p].z;
+                        float distance = Mathf.Sqrt(dx * dx + dz * dz);
+                        float radius = padRadii[p];
+                        if (distance >= radius) continue;
+                        float blend = 1f - Mathf.SmoothStep(radius * .55f, radius, distance);
+                        h = Mathf.Lerp(h, padHeights[p], blend);
+                    }
                     heights[z, x] = Mathf.Clamp01(h / Height);
                 }
             }
             return heights;
+        }
+
+        static float BaseTerrainHeight(float wx, float wz)
+        {
+            float broad = Noise(wx, wz, .0028f, 130f);
+            float detail = Noise(wx, wz, .012f, 17f);
+            float ridge = Noise(wx, wz, .0065f, 73f);
+            float east = Mathf.SmoothStep(-95f, 410f, wx);
+            float h = 3.5f + east * (8f + broad * 86f + detail * 16f + ridge * 42f);
+
+            float riverDistance = Mathf.Abs(wx - RiverCenterX(wz));
+            h -= (1f - Mathf.SmoothStep(9f, 62f, riverDistance)) * 18f;
+
+            float coast = 1f - Mathf.SmoothStep(-430f, -300f, wx);
+            h = Mathf.Lerp(h, 2.2f + detail * 1.8f, coast * .92f);
+
+            float route = Mathf.Max(
+                RouteInfluence(wx, wz, new Vector2(0f, -15f), new Vector2(0f, 288f), 19f),
+                RouteInfluence(wx, wz, new Vector2(0f, 250f), new Vector2(-155f, 355f), 15f));
+            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(-155f, 355f), new Vector2(-350f, 150f), 14f));
+            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(0f, 288f), new Vector2(115f, 465f), 16f));
+            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(115f, 465f), new Vector2(290f, 670f), 13f));
+            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 12f));
+            float routeHeight = Mathf.Lerp(.45f, 30f, Mathf.InverseLerp(288f, 825f, wz));
+            h = Mathf.Lerp(h, routeHeight, route);
+
+            float saddle = RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 28f);
+            h = Mathf.Lerp(h, Mathf.Min(h, routeHeight + 1.5f), saddle * .45f);
+            return h;
         }
 
         static float RouteInfluence(float x, float z, Vector2 a, Vector2 b, float width)
