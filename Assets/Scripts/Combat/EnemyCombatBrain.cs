@@ -307,8 +307,18 @@ namespace DeadEarth.Combat
                 hadVisualContact = false;
                 lastDirectObservationAt = -1f;
                 estimatedTargetVelocity = Vector3.zero;
-                if (state != BrainState.Dead && state != BrainState.Patrol)
-                    ReturnToPatrol();
+
+                // Leaving a perception sector must not erase evidence already
+                // acquired. A suspicious or engaged guard transitions into a
+                // memory-driven investigation; Search/Investigate finish naturally.
+                if (state == BrainState.Suspicious || state == BrainState.Engage)
+                {
+                    if (hasEvidenceMemory || lastKnownConfidence > 0.05f)
+                        SetInvestigatePoint(lastKnownPosition,
+                            Mathf.Max(0.25f, CurrentMemoryConfidence()));
+                    else
+                        ReturnToPatrol();
+                }
             }
         }
 
