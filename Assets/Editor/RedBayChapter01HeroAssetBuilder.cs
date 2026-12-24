@@ -256,10 +256,10 @@ namespace DeadEarth.EditorTools
                 AddBox(high, "RoofParapetSouth", new Vector3(0,4.48f,-4.95f), new Vector3(16.2f,.34f,.22f), Materials["Concrete"], false);
                 AddBox(high, "RoofParapetNorth", new Vector3(0,4.48f,4.95f), new Vector3(16.2f,.34f,.22f), Materials["Concrete"], false);
 
-                AddWindowBars(high, -4.3f, -4.83f, 1.0f, 2.55f);
-                AddWindowBars(high, -1.0f, -4.83f, 1.0f, 2.55f);
-                AddSecurityDoor(high, 4.55f, -4.84f, 2.35f);
-                AddServiceHatch(high, new Vector3(0,2.0f,4.64f));
+                AddWindowBars(high, -4.3f, -4.83f, 1.32f, 2.87f);
+                AddWindowBars(high, -1.0f, -4.83f, 1.32f, 2.87f);
+                AddSecurityDoor(high, 4.55f, -4.84f, 2.35f, .32f);
+                AddServiceHatch(high, new Vector3(0,2.32f,4.64f));
                 AddExternalConduit(high, -7.52f, -3.8f, 3.85f);
                 AddDrainPipe(high, 7.45f, 4.0f, -4.7f);
 
@@ -334,14 +334,14 @@ namespace DeadEarth.EditorTools
             }
         }
 
-        private static void AddSecurityDoor(Transform parent, float x, float z, float height)
+        private static void AddSecurityDoor(Transform parent, float x, float z, float height, float baseY)
         {
-            AddBox(parent, "RecessedSteelDoor", new Vector3(x, height*.5f, z-.04f), new Vector3(1.12f,height-.08f,.08f), Materials["Olive"], false);
-            AddBox(parent, "DoorKickPlate", new Vector3(x,.22f,z-.09f), new Vector3(.88f,.36f,.025f), Materials["Steel"], false);
-            AddBox(parent, "DoorVisionSlit", new Vector3(x,1.78f,z-.095f), new Vector3(.38f,.12f,.02f), Materials["Glass"], false);
-            AddTube(parent, "DoorHandle", new Vector3(x+.38f,1.05f,z-.13f), new Vector3(x+.38f,1.38f,z-.13f), .025f, Materials["Steel"], 8);
+            AddBox(parent, "RecessedSteelDoor", new Vector3(x, baseY + height*.5f, z-.04f), new Vector3(1.12f,height-.08f,.08f), Materials["Olive"], false);
+            AddBox(parent, "DoorKickPlate", new Vector3(x,baseY+.22f,z-.09f), new Vector3(.88f,.36f,.025f), Materials["Steel"], false);
+            AddBox(parent, "DoorVisionSlit", new Vector3(x,baseY+1.78f,z-.095f), new Vector3(.38f,.12f,.02f), Materials["Glass"], false);
+            AddTube(parent, "DoorHandle", new Vector3(x+.38f,baseY+1.05f,z-.13f), new Vector3(x+.38f,baseY+1.38f,z-.13f), .025f, Materials["Steel"], 8);
             for (int i=0;i<4;i++)
-                AddCylinder(parent, "DoorHinge_" + i, new Vector3(x-.52f,.35f+i*.58f,z-.11f), .045f,.13f, Materials["Steel"], Quaternion.Euler(0,0,90), 10);
+                AddCylinder(parent, "DoorHinge_" + i, new Vector3(x-.52f,baseY+.35f+i*.58f,z-.11f), .045f,.13f, Materials["Steel"], Quaternion.Euler(0,0,90), 10);
         }
 
         private static void AddServiceHatch(Transform parent, Vector3 center)
@@ -387,7 +387,7 @@ namespace DeadEarth.EditorTools
                 Mesh lowMesh = BuildArchRingMesh("DE_RB_RiverCaveMouth_LOD1", 22f, 8f, 6.4f, 4.1f, 12f, 14);
                 AddMeshObject(low, "CaveArchProxy", lowMesh, Materials["Limestone"], false, false);
                 AddLod(root, high, low);
-                root.AddComponent<BoxCollider>().size = new Vector3(22f,8f,12f);
+                // The arch mesh itself owns the non-convex collision surface; no envelope collider may block the tunnel opening.
                 root.transform.position = Vector3.zero;
                 SavePrefab(root, path);
             }
@@ -542,7 +542,7 @@ namespace DeadEarth.EditorTools
             AddBoxlessCap(parent,name+"_CapB",b,radius,material,sides);
         }
 
-        private static void AddBoxlessCap(Transform parent, string name, Vector3 center, float radius, Material material, int sides)
+        private static void AddBoxlessCap(Transform parent, string name, Vector3 center, float radius, Material material, int sides, Quaternion rotation, bool reverse)
         {
             var vertices=new List<Vector3>{center};
             var uv=new List<Vector2>{new Vector2(.5f,.5f)};
@@ -550,10 +550,10 @@ namespace DeadEarth.EditorTools
             for(int i=0;i<sides;i++)
             {
                 float a=Mathf.PI*2f*i/sides;
-                vertices.Add(center+new Vector3(Mathf.Cos(a)*radius,0,Mathf.Sin(a)*radius));
+                vertices.Add(center+rotation*new Vector3(Mathf.Cos(a)*radius,0,Mathf.Sin(a)*radius));
                 uv.Add(new Vector2(.5f+.5f*Mathf.Cos(a),.5f+.5f*Mathf.Sin(a)));
             }
-            for(int i=0;i<sides;i++) AddTriangle(triangles,0,1+i,1+(i+1)%sides);
+            for(int i=0;i<sides;i++)\n            {\n                if(reverse) AddTriangle(triangles,0,1+(i+1)%sides,1+i);\n                else AddTriangle(triangles,0,1+i,1+(i+1)%sides);\n            }
             Mesh mesh=CreateMeshAsset("DE_RB_" + Safe(name),vertices,uv,triangles);
             AddMeshObject(parent,name,mesh,material,false,false);
         }
