@@ -107,7 +107,7 @@ planner برای هر 14 مأموریت، هر سه lane و هر پنج anchor �
 | 05-02 | 115.5 m | 13.1 m | 23.6 m | 0 m |
 | 05-03 | 95.6 m | 6.4 m | 34.2 m | 8 m |
 
-این جدول از مختصات JSON و الگوریتم planner محاسبه شده است؛ هنوز نتیجه Physics/NavMesh داخل Unity نیست.
+این جدول از مختصات JSON و الگوریتم planner محاسبه شده است؛ هنوز نتیجه Physics/NavMesh داخل Unity نیست. همچنین landmarkهای بصری `CampaignMissionWorldBlockout` در این فاصله‌سنجی وارد نشده‌اند؛ سازنده آن‌ها collider را حذف می‌کند، پس تداخل فیزیکی ایجاد نمی‌کنند اما هم‌پوشانی بصری آن‌ها باید در Scene View بررسی شود.
 
 ## 5) اصلاح اختصاصی مأموریت 01-01
 
@@ -156,7 +156,8 @@ planner برای هر 14 مأموریت، هر سه lane و هر پنج anchor �
 3. ارزیابی واقعی line-of-sight و cover effectiveness در میدان دید دشمن.
 4. تعاملات اجتماعی، مسیرهای دیالوگ و evidence gates وابسته به approach.
 5. coverهای اختصاصی محیطی مثل سنگر ساحلی، دیوار صنعتی، قفسه آرشیو و سازه رله؛ مکعب‌های فعلی placeholder فیزیکی‌اند.
-6. تست NavMesh carving، physics overlap، spawn و PlayMode در Unity Editor و تست عملکرد روی دستگاه.
+6. بررسی هم‌پوشانی بصری coverها با landmarkهای non-colliding در `CampaignMissionWorldBlockout`.
+7. تست NavMesh carving، physics overlap، spawn و PlayMode در Unity Editor و تست عملکرد روی دستگاه.
 
 ## 9) معیار پذیرش این revision
 
