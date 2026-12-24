@@ -340,6 +340,21 @@ namespace DeadEarth.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator CampaignDirectorRadioRequestsReachTheFieldCaptionQueue()
+        {
+            yield return StartRun();
+
+            QuietLanding world = UnityEngine.Object.FindAnyObjectByType<QuietLanding>();
+            Assert.IsNotNull(world);
+            int pendingBefore = world.PendingRadioCaptionCount;
+
+            CampaignDirector.Instance.RequestRadio("radio.first_contact");
+
+            Assert.AreEqual(pendingBefore + 1, world.PendingRadioCaptionCount,
+                "The campaign radio event must route through QuietLanding into the one shared FieldAudio caption queue.");
+        }
+
         [Test]
         public void Mission0101FlowResolvesTheSixAuthoredPhasesInOrder()
         {
