@@ -85,6 +85,7 @@ namespace DeadEarth.Combat
         private bool routinePaused;
         private float routinePauseUntil;
         [SerializeField] private bool perceptionEnabled = true;
+        private float nextRoutineLodUpdateAt;
         private readonly EnemyAgentMemory agentMemory = new EnemyAgentMemory();
         private bool hasEvidenceMemory;
         private float configuredAgentSpeed = 1.72f;
@@ -295,6 +296,7 @@ namespace DeadEarth.Combat
             if (perceptionEnabled == value) return;
 
             perceptionEnabled = value;
+            nextRoutineLodUpdateAt = Time.time;
             lastPerceptionAt = Time.time;
             nextPerceptionCheck = Time.time + 0.11f;
             nextIntelCheck = Time.time + 0.22f;
@@ -337,6 +339,15 @@ namespace DeadEarth.Combat
             {
                 nextIntelCheck = Time.time + 0.22f;
                 ConsumeSquadIntel();
+            }
+
+            // Distant 01-01 patrols retain real NavMesh movement, but their
+            // low-level waypoint/pause bookkeeping runs at 5 Hz until they
+            // become perceptive. NavigationAgent integration remains continuous.
+            if (!perceptionEnabled && state == BrainState.Patrol)
+            {
+                if (Time.time < nextRoutineLodUpdateAt) return;
+                nextRoutineLodUpdateAt = Time.time + 0.2f;
             }
 
             switch (state)
