@@ -12,7 +12,6 @@ namespace DeadEarth.UI
     public sealed class CommandCenterEnvironment : MonoBehaviour
     {
         readonly List<Material> ownedMaterials = new List<Material>();
-        readonly List<Transform> pulseLights = new List<Transform>();
         Material dark, metal, trim, screen, glass, ember, mapScreen;
         Texture2D mapTexture;
         Transform hologram;
@@ -182,7 +181,6 @@ namespace DeadEarth.UI
             beaconLight.intensity = .65f;
             beaconLight.color = new Color(1f, .12f, .045f);
             beaconLight.shadows = LightShadows.None;
-            pulseLights.Add(beacon.transform);
         }
 
         Texture2D BuildTacticalMap()
