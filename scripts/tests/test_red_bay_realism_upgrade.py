@@ -70,7 +70,7 @@ class RedBayRealismUpgradeTests(unittest.TestCase):
 
     def test_clearance_is_narrow_and_protects_story_locations(self):
         for marker in (
-            "Mathf.Abs(x)<=6.5f && z>=-5.25f && z<=283.25f",
+            "Mathf.Abs(x)<=11.5f && z>=-5.25f && z<=283.25f",
             "118f+Mathf.Sin(z*0.008f)*55f+Mathf.Sin(z*0.021f)*13f",
             "new Vector2(-350f,150f)",
             "new Vector2(365f,825f)",
@@ -79,6 +79,9 @@ class RedBayRealismUpgradeTests(unittest.TestCase):
             "new Vector2(-10f,130f)",
             "new Vector2(42f,310f)",
             "new Vector2(405f,850f)",
+            "LoadMissionClearancePoints()",
+            "Assets/Resources/Landing.json",
+            "MissionClearancePoints",
         ):
             self.assertIn(marker, self.builder)
 
