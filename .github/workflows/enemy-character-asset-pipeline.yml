@@ -1,0 +1,63 @@
+name: Enemy Character Asset Pipeline
+
+on:
+  push:
+    paths:
+      - "Assets/Resources/CharacterArchetypes/**"
+      - "Assets/Editor/EnemyCharacterProductionPipeline.cs"
+      - "scripts/validate_enemy_character_pipeline.py"
+      - "scripts/tests/test_enemy_character_pipeline.py"
+      - "docs/production/ENEMY_CHARACTER_ASSET_PIPELINE_V1_FA.md"
+      - ".github/workflows/enemy-character-asset-pipeline.yml"
+  pull_request:
+    paths:
+      - "Assets/Resources/CharacterArchetypes/**"
+      - "Assets/Editor/EnemyCharacterProductionPipeline.cs"
+      - "scripts/validate_enemy_character_pipeline.py"
+      - "scripts/tests/test_enemy_character_pipeline.py"
+      - "docs/production/ENEMY_CHARACTER_ASSET_PIPELINE_V1_FA.md"
+      - ".github/workflows/enemy-character-asset-pipeline.yml"
+  workflow_dispatch:
+    inputs:
+      strict_assets:
+        description: "Require all 34 characters to pass runtime acceptance (expected to fail while art production is incomplete)."
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: enemy-character-pipeline-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate character roster, GLB intake and production gates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate 34-character production manifest
+        run: python scripts/validate_enemy_character_pipeline.py --json-out artifacts/enemy-character-pipeline.json ${{ inputs.strict_assets && '--strict-assets' || '' }}
+      - name: Run production pipeline regression tests
+        run: python -m unittest discover -s scripts/tests -p "test_enemy_character_pipeline.py" -v
+      - name: Run existing character expansion tests
+        run: python -m unittest discover -s scripts/tests -p "test_character_expansion.py" -v
+      - name: Validate canonical character expansion
+        run: python scripts/audit_character_expansion.py
+      - name: Check whitespace and patch integrity
+        run: git diff --check
+      - name: Upload production audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEAD-EARTH-enemy-character-pipeline-audit
+          path: artifacts/enemy-character-pipeline.json
+          if-no-files-found: warn
+          retention-days: 14
