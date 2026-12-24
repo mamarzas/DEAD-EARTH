@@ -326,6 +326,18 @@ namespace DeadEarth.Tests
                 "beach.c", 34f, 4f, true, false),
                 "The close shoreline pair should wake after the cache is secured and the player enters its sector.");
             Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.c", 34f, 30f * 30f, true, false),
+                "A patrol must not activate outside its acquisition radius.");
+            Assert.IsTrue(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.c", 34f, 30f * 30f, true, false, true),
+                "A patrol already tracking the player receives a wider release radius to prevent boundary flicker.");
+            Assert.IsTrue(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.c", 29f, 4f, true, false, true),
+                "An active patrol should tolerate small backward movement across its Z threshold.");
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.c", 28.9f, 4f, true, false, true),
+                "The release hysteresis must remain bounded.");
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
                 "beach.a", 41.9f, 4f, true, false),
                 "The wreck-line observer has a later spatial gate.");
             Assert.IsTrue(Mission0101EncounterRules.IsPatrolEligible(
