@@ -84,6 +84,7 @@ namespace DeadEarth.Combat
         private float suppressedUntil;
         private bool routinePaused;
         private float routinePauseUntil;
+        [SerializeField] private bool perceptionEnabled = true;
         private readonly EnemyAgentMemory agentMemory = new EnemyAgentMemory();
         private bool hasEvidenceMemory;
         private float configuredAgentSpeed = 1.72f;
@@ -139,6 +140,7 @@ namespace DeadEarth.Combat
         public EnemyCharacterProfile CharacterProfile => characterProfile;
         public int MemoryRecordCount => agentMemory.Count;
         public bool RoutinePaused => routinePaused && state == BrainState.Patrol;
+        public bool PerceptionEnabled => perceptionEnabled;
         public bool Suppressed => Time.time < suppressedUntil;
         public bool Wounded => health && health.Normalized < 0.65f;
         public string RoutineAnimation
@@ -282,6 +284,32 @@ namespace DeadEarth.Combat
                 health.SetMaximumHealth(baseHealthMaximum * Mathf.Max(1f, healthMultiplier), false);
         }
 
+        /// <summary>
+        /// Toggles player perception without stopping the patrol simulation.
+        /// Locked or distant patrols continue their authored routines, but cannot
+        /// acquire the player, react to player noise, or consume squad intel until
+        /// their encounter sector is activated.
+        /// </summary>
+        public void SetPerceptionEnabled(bool value)
+        {
+            if (perceptionEnabled == value) return;
+
+            perceptionEnabled = value;
+            lastPerceptionAt = Time.time;
+            nextPerceptionCheck = Time.time + 0.11f;
+            nextIntelCheck = Time.time + 0.22f;
+
+            if (!value)
+            {
+                hasVisualContact = false;
+                hadVisualContact = false;
+                lastDirectObservationAt = -1f;
+                estimatedTargetVelocity = Vector3.zero;
+                if (state != BrainState.Dead && state != BrainState.Patrol)
+                    ReturnToPatrol();
+            }
+        }
+
         private void Update()
         {
             if (state == BrainState.Dead || !agent || !agent.enabled || !agent.isOnNavMesh)
@@ -297,7 +325,7 @@ namespace DeadEarth.Combat
             if (tracer && tracer.enabled && Time.time >= tracerHideAt)
                 tracer.enabled = false;
 
-            if (Time.time >= nextPerceptionCheck)
+            if (perceptionEnabled && Time.time >= nextPerceptionCheck)
             {
                 float elapsed = Mathf.Max(0.01f, Time.time - lastPerceptionAt);
                 lastPerceptionAt = Time.time;
@@ -305,7 +333,7 @@ namespace DeadEarth.Combat
                 UpdatePerception(elapsed);
             }
 
-            if (Time.time >= nextIntelCheck)
+            if (perceptionEnabled && Time.time >= nextIntelCheck)
             {
                 nextIntelCheck = Time.time + 0.22f;
                 ConsumeSquadIntel();
@@ -519,11 +547,13 @@ namespace DeadEarth.Combat
 
         private void OnNoiseHeard(PerceptionNoiseBus.Stimulus stimulus)
         {
+            if (!perceptionEnabled) return;
             InvestigateNoise(stimulus.Position, stimulus.Radius, stimulus.Source, stimulus.Kind);
         }
 
         private void OnCombatNoiseHeard(CombatNoiseBus.Stimulus stimulus)
         {
+            if (!perceptionEnabled) return;
             InvestigateNoise(
                 stimulus.Position,
                 stimulus.Radius,
