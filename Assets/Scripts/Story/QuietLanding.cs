@@ -44,6 +44,7 @@ namespace DeadEarth.Story
         bool embodiedCueValid;
         Transform embodiedFocusTarget;
         int index,frequency;
+        int relayTargetIndex = -1;
         float nextUi,smokeUntil;
         bool ready;
         bool ownsCommunications, ownsCoastalTrace, ownsPerimeterTrace;
@@ -86,6 +87,8 @@ namespace DeadEarth.Story
         public int TotalWorldPropCount => island != null ? island.TotalPropCount : 0;
         public int ActiveWorldSectorCount => island != null ? island.ActiveSectorCount : 0;
         public bool PatrolNavigationAvailable => island != null && island.NavigationAvailable;
+        public Mission0101Phase ActiveMission0101Phase { get; private set; } =
+            Mission0101Phase.Awakening;
         public int AlivePatrolCount
         {
             get
@@ -189,6 +192,8 @@ namespace DeadEarth.Story
             }
             if (level.props == null) level.props = Array.Empty<LandingData.Site>();
             if (level.enemies == null) level.enemies = Array.Empty<LandingData.Patrol>();
+            relayTargetIndex = Array.FindIndex(level.targets, target =>
+                target != null && target.id == "shore.reach_relay");
 
             EnsureRuntimeFallbackAssets();
             TextAsset profilesAsset=Resources.Load<TextAsset>("EnemyProfiles/Chapter01");
@@ -706,12 +711,28 @@ namespace DeadEarth.Story
             player.Probe.Nearby=Range<=3.25f?this:null;
             Vector3 pos=player.transform.position;
             island.Show(pos.z);
+            bool openingMission=Director.CurrentMission.id=="01-01";
+            if(openingMission)
+            {
+                float distanceToRelay=relayTargetIndex>=0
+                    ? Vector3.Distance(pos,island.MapPosition(level.targets[relayTargetIndex].Location))
+                    : float.PositiveInfinity;
+                ActiveMission0101Phase=Mission0101EncounterRules.ResolvePhase(
+                    Director.IsObjectiveComplete("shore.radio"),
+                    Director.IsObjectiveComplete("shore.medkit"),
+                    Director.IsObjectiveComplete("shore.cache"),
+                    Director.IsObjectiveComplete("shore.reach_relay"),
+                    pos.z,distanceToRelay);
+            }
 
             // Story pressure and companion confidence are a persistent undertone, not
             // a replacement for movement or one-shot interaction gestures.
             float teamTrust01 = Mathf.InverseLerp(-5f, 10f, Save.Current.campaignSquadTrust);
             float narrativePressure = Target.id.StartsWith("escape.", StringComparison.Ordinal)
                 ? 0.78f : Target.id.StartsWith("forest.", StringComparison.Ordinal) ? 0.58f : 0.36f;
+            if(openingMission)
+                narrativePressure=Mathf.Lerp(0.22f,0.68f,
+                    (int)ActiveMission0101Phase/5f);
             int evidenceCount = Save.Current.campaignEvidenceIds != null
                 ? Save.Current.campaignEvidenceIds.Length : 0;
             narrativePressure = Mathf.Clamp01(narrativePressure + Mathf.Min(3, evidenceCount) * 0.04f);
@@ -752,7 +773,6 @@ namespace DeadEarth.Story
                 var actor=hostiles[i];bool alive=actor.Health.IsAlive;
                 bool enabledNow;
                 float distanceSquared=(pos-actor.transform.position).sqrMagnitude;
-                bool openingMission=Director.CurrentMission.id=="01-01";
                 if(openingMission)
                 {
                     // Every patrol keeps its NavMesh routine alive in 01-01. Only
@@ -790,7 +810,12 @@ namespace DeadEarth.Story
                 warnings[i].color=actor.Brain.Alerted?Ember:new Color(1f,.72f,.22f);
                 if(visible)PlaceLabel(warnings[i],actor.transform.position+Vector3.up*2.12f);
             }
-            audioBus.Score(spotted?"Combat":Controls.Crouch?"Stealth":Target.id.StartsWith("escape.",StringComparison.Ordinal)?"Escape":pos.z<62?"Shore":"Canopy",
+            string scoreState=spotted?"Combat":
+                Controls.Crouch?"Stealth":
+                Target.id.StartsWith("escape.",StringComparison.Ordinal)?"Escape":
+                openingMission && ActiveMission0101Phase>=Mission0101Phase.NorthApproach
+                    ? "Canopy" : pos.z<62?"Shore":"Canopy";
+            audioBus.Score(scoreState,
                 pos.z>209&&pos.z<239?"Cave":pos.z<60?"Coast":"Jungle");
             alert.text=spotted?Format(L("CONTACT","شناسایی شدید")):"";
             if(Time.unscaledTime>=audioBus.VoiceEnd&&calls.Count>0){audioBus.Fx("Radio");audioBus.Say(calls.Dequeue());}
