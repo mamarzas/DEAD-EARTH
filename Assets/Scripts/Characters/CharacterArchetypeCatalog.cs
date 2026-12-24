@@ -37,8 +37,8 @@ namespace DeadEarth.Characters
             var errors = new List<string>();
             if (catalog == null) { errors.Add("Character archetype catalog is missing or invalid JSON."); return errors; }
             if (catalog.version != 1) errors.Add("Unsupported character archetype catalog version.");
-            if (catalog.entries == null || catalog.entries.Length != 32)
-                errors.Add("Expansion roster must contain exactly 32 entries.");
+            if (catalog.entries == null || catalog.entries.Length != 34)
+                errors.Add("Expansion roster must contain exactly 34 entries.");
 
             var ids = new HashSet<string>(StringComparer.Ordinal);
             var prefabPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -83,10 +83,10 @@ namespace DeadEarth.Characters
                 if (!string.IsNullOrEmpty(entry.id) && entry.id.IndexOf("ajax", StringComparison.OrdinalIgnoreCase) >= 0)
                     errors.Add("Expansion roster must not contain or replace the Ajax hero: " + entry.id);
             }
-            if (catalog.entries.Length == 32)
+            if (catalog.entries.Length == 34)
             {
-                if (!factionCounts.TryGetValue("BLACKTIDE", out int blacktide) || blacktide != 18)
-                    errors.Add("Expected exactly 18 BLACKTIDE characters.");
+                if (!factionCounts.TryGetValue("BLACKTIDE", out int blacktide) || blacktide != 20)
+                    errors.Add("Expected exactly 20 BLACKTIDE characters.");
                 if (!factionCounts.TryGetValue("SURVIVORS", out int survivors) || survivors != 7)
                     errors.Add("Expected exactly 7 SURVIVORS characters.");
                 if (!factionCounts.TryGetValue("INFECTED", out int infected) || infected != 7)
