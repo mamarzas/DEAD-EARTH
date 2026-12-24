@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-20  
 **Target:** Unity 6000.7.1f1, Android, URP, offline single-player  
-**Scope:** approximately 20 recognizable enemy variants; preserve the canonical Ajax protagonist.  
+**Scope:** 50 authored Chapter 01 enemy appearances, 20 BLACKTIDE role archetypes and shared humanoid asset families; preserve the canonical Ajax protagonist.  
 **Status:** source research and integration plan only. No third-party model is approved or imported by this document.
 
 ## Executive recommendation
@@ -14,9 +14,10 @@ The current Chapter 01 design is a grounded coastal-collapse survival game. Its 
 ## What is already in DEAD-EARTH
 
 - The canonical Unity project is at the repository root.
-- Chapter 01 currently contains 10 hostile spawn entries in `Assets/Resources/Landing.json`, using only `Sentry` and `Warden` model names.
+- Chapter 01 now contains 50 authored BLACKTIDE appearances across three playable missions (17 / 17 / 16), with 50 matching bilingual runtime profiles in `Assets/Resources/EnemyProfiles/Chapter01.json`.
+- Runtime geometry still resolves through only two model families, `Sentry` and `Warden`. The new role/archetype and profile data do not create new meshes or visual variants by themselves.
 - `Assets/Prefabs/Enemies/Sentry.prefab` and `Warden.prefab` are thin actor prefabs; `FieldActor` loads a model by name and attaches the existing AR4/K9 weapon visuals.
-- The production art bible already defines BLACKTIDE Scout, Rifleman and Lookout as the desired first hostile roles.
+- The production roster now defines 20 BLACKTIDE roles: Scout, Rifleman, Lookout, Patrol Lead, Heavy Guard, Flanker, Field Medic, Radio Technician, Rain Patrol, Night Patrol, Veteran, Breacher, Signal Interceptor, Breach Specialist, Tracker, Detention Warden, Communications Officer, Dock Enforcer, Purge Liaison and Evidence Custodian.
 - A BLACKTIDE Scout GLB candidate already exists in the provenance documentation, but it is explicitly **unapproved**. Its rig, skin weights, UVs, PBR maps, scale and deformation have not been inspected. Do not silently promote it to production.
 - The current model loader, `Assets/Scripts/World/FieldModels.cs`, reads a narrow custom GLB-derived `.bytes` format. It does not implement a general glTF skin/weight/UV/PBR import pipeline. `FieldActor.cs` uses Unity's legacy `Animation` component and expects specific clip names plus a specific weapon-mount hierarchy. A normal rigged GLB/FBX cannot simply be copied into `Resources/Models` and expected to work.
 
@@ -36,7 +37,7 @@ The listing advertises 14 ready-to-use soldier prefabs, 150+ modular gear parts,
 - Keep the pack in the authorized Unity Asset Store account/project checkout; commit only our own integration code, prefab references that can resolve locally, and permitted provenance notes.
 - Review and remove/replace real-world flags, country patches, manufacturer marks and readable third-party insignia to match the fictional BLACKTIDE identity.
 
-**Proposed use:** start with the 14 prefabs, then derive six controlled variants by swapping modular gear and material presets. Use the same Humanoid skeleton and shared animation set.
+**Proposed use:** start with the available prefabs, then derive controlled variants by swapping modular gear and material presets. The roster is 20 role archetypes, not a requirement for 20 unrelated meshes. Use the same Humanoid skeleton and shared animation set wherever compatible. The 50 chapter presences are distributed 17/17/16 and are not intended to run 50 full AI brains simultaneously.
 
 ### B. Existing project candidate: BLACKTIDE Scout
 
@@ -71,34 +72,34 @@ The 16 listed characters are: Cop, Overalls, Rotten Suit, Ragged, Bloater, Yello
 - Shooter Asset Library: https://github.com/Touhid-HZ/shooter-asset-library  
   A searchable catalogue of 3,309 CC0 GLB assets sourced from Kenney and Quaternius, including environment props. Helpful for greyboxing and map dressing; most of its character/environment style is low-poly, so it is not a substitute for the final realistic enemy set.
 
-## Recommended 20-variant BLACKTIDE roster
+## Recommended 20-role BLACKTIDE archetype roster
 
-This is a proposed design roster, not a claim that 20 production-ready models are already present. Build it from a small number of compatible body rigs and modular equipment permutations. Distinguish variants at mobile camera distance through head/shoulder silhouette, armor profile, backpack/radio placement and restrained color/value differences.
+These are 20 recognizable operational/visual archetypes, not 20 unrelated body meshes. Use three to five compatible humanoid base rigs where possible, then modularize head, hair, outerwear, vest, pouches, radio, pack, boots, materials and condition layers. Distinguish silhouettes and behavior at mobile camera distance; color-only duplicates do not count as a distinct archetype.
 
-| ID | Enemy variant | Visual distinction | Suggested gameplay identity |
+| ID | Archetype | Visual distinction | Gameplay / narrative identity |
 |---|---|---|---|
-| BT-01 | Scout | Light carrier, shoulder radio, compact pack | Fast patrol and early detection |
-| BT-02 | Rifleman | Standard carrier and balanced pouches | Baseline ranged patrol |
-| BT-03 | Lookout | Weather shell, optic carrier, antenna | Longer sightline; strong detection telegraph |
-| BT-04 | Patrol Lead | Distinct helmet and command radio | Coordinates nearby patrols |
-| BT-05 | Heavy Guard | Broader armor and heavier pack silhouette | High durability, slower reposition |
-| BT-06 | Flanker | Lightweight vest and asymmetric shoulder profile | Uses side routes and repositions |
-| BT-07 | Field Medic | Medical pouch and rescue marker | Supports or retreats toward allies |
-| BT-08 | Radio Technician | Antenna, cable and utility pack | Investigates noise and calls reinforcements |
-| BT-09 | Rain Patrol | Hood and weatherproof outer layer | Coastal / storm encounter variant |
-| BT-10 | Night Patrol | Dark shell and low-profile headgear | Low-light encounter; detection stays fair |
-| BT-11 | Veteran | Worn carrier, repaired straps, distinctive helmet | More experienced behaviour / aim discipline |
-| BT-12 | Young Recruit | Lighter kit and simpler silhouette | Less experienced, easier to suppress |
-| BT-13 | Breacher | Compact loadout and reinforced shoulder silhouette | Close-range pressure; use clear telegraphs |
-| BT-14 | Perimeter Guard | High-visibility utility marker and standard carrier | Holds a fixed position |
-| BT-15 | Forest Tracker | Camouflaged outer layer and compact pack | Tracks last-known player position |
-| BT-16 | Outpost Guard | Utility belt and extra communications gear | Guards story / objective locations |
-| BT-17 | Wounded Patrol | Damaged clothing and one-sided limp animation | Reduced mobility; reacts defensively |
-| BT-18 | Masked Patrol | Full face covering and altered head silhouette | Resistant-looking visual variant; balance must remain fair |
-| BT-19 | Blacktide Elite | Premium modular gear combination | Late-stage coordinated enemy |
-| BT-20 | Corrupted Soldier | Reworked human silhouette with restrained infected details | Separate infected / hybrid encounter, only if approved by narrative |
+| BT-01 | Scout | Light carrier, compact pack, shoulder radio | Observes, verifies evidence and reports before escalating |
+| BT-02 | Rifleman | Standard carrier and balanced pouches | Baseline line soldier with disciplined routine |
+| BT-03 | Lookout | Weather shell and optic carrier | Holds a defined observation sector |
+| BT-04 | Patrol Lead | Command radio and distinct field kit | Manages squad reports and orders |
+| BT-05 | Heavy Guard | Reinforced vest and heavier pack silhouette | Anchors a fixed defensive point; slower reposition |
+| BT-06 | Flanker | Lightweight vest and asymmetric profile | Uses lateral routes only when evidence supports movement |
+| BT-07 | Field Medic | Medical pouch, bandage roll and marked kit | Prioritizes casualties and medical resources |
+| BT-08 | Radio Technician | Antenna, cable pouch and service tools | Maintains relay hardware and notices signal faults |
+| BT-09 | Rain Patrol | Hood, rain shell and wet-weather layers | Works in rain and on slippery ground |
+| BT-10 | Night Patrol | Low-profile headgear and dark outer layer | Low-light watch with fair perception limits |
+| BT-11 | Veteran | Repaired straps, worn carrier and distinctive helmet | More patient, evidence-led and experienced |
+| BT-12 | Breacher | Compact loadout and reinforced shoulder silhouette | Inspects access points and structural hazards |
+| BT-13 | Signal Interceptor | Radio headset and recording pouch | Preserves original warnings and detects edited transmissions |
+| BT-14 | Breach Specialist | Rescue-entry tools and structural inspection kit | Opens damaged access without destroying occupied spaces |
+| BT-15 | Tracker | Field notebook, terrain tools and compact pack | Reads environmental evidence and trail changes |
+| BT-16 | Detention Warden | Ledger pouch and holding-area equipment | Maintains transfer records and holding-corridor routine |
+| BT-17 | Communications Officer | Mobile radio and repeater kit | Tracks signal origin, timing and report provenance |
+| BT-18 | Dock Enforcer | Mooring tools and waterproof utility layers | Controls quay, gates and transfer equipment |
+| BT-19 | Purge Liaison | Boundary meter, waterproof clipboard and pressure gauge | Compares containment readings and signed purge records |
+| BT-20 | Evidence Custodian | Document tube, carbon-copy wallet and evidence tags | Preserves transfer manifests and chain-of-custody records |
 
-The same model should not be counted as 20 separate production characters just because its material color changes. Each released variant needs a clearly readable silhouette or role identity, and its own provenance entry.
+The 50 runtime profiles are individual people assigned to these archetypes. The 20 archetypes must not be counted as 20 production-ready models until each source mesh, rig, skin weights, UV/PBR maps, animation compatibility, LOD and prefab path has passed acceptance.
 
 ## Integration plan and mandatory gates
 
@@ -117,6 +118,16 @@ The Shooter Asset Library and Quaternius packs can supply prototype barricades, 
 
 ## Decision
 
-**Recommended order:** (1) inspect the existing BLACKTIDE Scout; (2) if it fails, consider Soldier-AAA-Pack.vol2 as the primary paid option; (3) use the Polyy.AI CC0 16-zombie pack only for a separate infected roster; (4) reserve Quaternius and the GitHub shooter library for prototypes, background NPCs and map dressing.
+**Recommended order:** (1) inspect the existing BLACKTIDE Scout candidate; (2) if it fails, compare a licensed modular humanoid pack against the shared-rig contract before any purchase; (3) use the CC0 zombie pack only for a separate infected family; (4) reserve Quaternius and the GitHub shooter library for prototypes, background NPCs and map dressing.
 
 No model is production-approved by this research file. This report does not claim that assets have been downloaded, imported, wired into prefabs, or tested in Unity/Android.
+
+
+## Current Chapter 01 implementation status
+
+- 50 stable enemy spawn IDs and 50 profile records are authored across Landing.json and MissionLayouts.json.
+- The operational distribution is 6 Coastal Observation, 7 Forest Trackers, 6 Deep Recon, 8 Perimeter Security, 9 Blacksite Garrison, 7 Rapid Response and 7 River Interdiction. Coastal Observation is split into two tactical squads.
+- The 20 BLACKTIDE archetypes live in Expansion20.json alongside 7 survivors and 7 infected definitions.
+- Current runtime model families remain Sentry and Warden. New archetype prefabs, distinct meshes, rigs, UV/PBR maps, animation clips and Android memory acceptance are pending.
+- Do not copy a rigged GLB/FBX into Resources/Models and assume the legacy custom .bytes reader can load it.
+- Unity Editor, Play Mode, NavMesh and Android validation remain deferred to the final integration stage.
