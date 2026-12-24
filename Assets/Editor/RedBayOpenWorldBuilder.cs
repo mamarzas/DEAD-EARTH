@@ -314,7 +314,6 @@ namespace DeadEarth.EditorTools
             const int size = 512;
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, true);
             var pixels = new Color[size * size];
-            float wetness = layer == 1 ? .68f : layer == 0 ? .24f : .08f;
             float roughness = layer == 1 ? .34f : layer == 0 ? .78f : .88f;
             for (int y = 0; y < size; y++)
             for (int x = 0; x < size; x++)
