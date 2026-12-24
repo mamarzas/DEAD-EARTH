@@ -145,9 +145,16 @@ namespace DeadEarth.Story
 
             if (!CampaignDirector.Instance.DiscoverEvidence(definition.Id, 1))
             {
-                AdventureSaveData save = AdventureSaveSystem.Instance.Current;
+                AdventureSaveSystem saveSystem = AdventureSaveSystem.Instance;
+                AdventureSaveData save = saveSystem.Current;
                 discovered = save.campaignEvidenceIds != null &&
                     Array.IndexOf(save.campaignEvidenceIds, definition.Id) >= 0;
+                if (discovered)
+                {
+                    // Normalize saves made before the world-action marker existed.
+                    saveSystem.TryCompleteWorldAction(definition.ActionId);
+                    saveSystem.Save();
+                }
                 return;
             }
 
