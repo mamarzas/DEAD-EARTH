@@ -153,6 +153,16 @@ namespace DeadEarth.EditorTools
                 Transform architecture = root.transform.Find("Red Bay | Story Architecture");
                 Check("Story architecture", architecture && architecture.childCount == 8,
                     architecture ? architecture.childCount + "/8 authored building prefabs are installed." : "Architecture group is missing.");
+                LODGroup[] architectureLods = architecture ? architecture.GetComponentsInChildren<LODGroup>(true) : Array.Empty<LODGroup>();
+                int validArchitectureLods = 0;
+                foreach (LODGroup lodGroup in architectureLods)
+                {
+                    LOD[] levels = lodGroup.GetLODs();
+                    if (levels.Length >= 2 && levels[0].renderers.Length > 0 && levels[1].renderers.Length > 0)
+                        validArchitectureLods++;
+                }
+                Check("Architecture LODs", validArchitectureLods >= 8,
+                    validArchitectureLods + "/8 story buildings have populated LOD0/LOD1 renderer sets.");
 
                 Transform propDressing = root.transform.Find("Red Bay | Production Prop Dressing");
                 LODGroup[] architectureLods = architecture ? architecture.GetComponentsInChildren<LODGroup>(true) : Array.Empty<LODGroup>();
