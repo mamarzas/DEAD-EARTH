@@ -233,6 +233,28 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void Mission0101FlowResolvesTheSixAuthoredPhasesInOrder()
+        {
+            Assert.AreEqual(Mission0101Phase.Awakening,
+                Mission0101EncounterRules.ResolvePhase(false, false, false, false, 0f, 73f));
+            Assert.AreEqual(Mission0101Phase.Survival,
+                Mission0101EncounterRules.ResolvePhase(true, false, false, false, 20f, 53f));
+            Assert.AreEqual(Mission0101Phase.Preparation,
+                Mission0101EncounterRules.ResolvePhase(true, true, false, false, 30f, 43f));
+            Assert.AreEqual(Mission0101Phase.Preparation,
+                Mission0101EncounterRules.ResolvePhase(true, true, true, false, 32.99f, 40.01f));
+            Assert.AreEqual(Mission0101Phase.FirstContact,
+                Mission0101EncounterRules.ResolvePhase(true, true, true, false, 33f, 40f));
+            Assert.AreEqual(Mission0101Phase.NorthApproach,
+                Mission0101EncounterRules.ResolvePhase(true, true, true, false, 56f, 17f));
+            Assert.AreEqual(Mission0101Phase.Relay,
+                Mission0101EncounterRules.ResolvePhase(true, true, true, false, 65f, 8f));
+            Assert.AreEqual(Mission0101Phase.Relay,
+                Mission0101EncounterRules.ResolvePhase(true, true, true, true, 20f, 53f),
+                "Once the relay objective is complete, the phase remains the mission's relay conclusion even if the player moves away.");
+        }
+
+        [Test]
         public void Mission0101PatrolActivationIsSpatialAndObjectiveGated()
         {
             Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
