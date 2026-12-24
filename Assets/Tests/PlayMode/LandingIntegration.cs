@@ -547,6 +547,12 @@ namespace DeadEarth.Tests
                 actor.transform.position = layout.targets[i].Location + Vector3.up * .02f;
                 controller.enabled = true;
                 Physics.SyncTransforms();
+                if (i == 1)
+                {
+                    WorldLootPickup medicalPickup = UnityEngine.Object.FindAnyObjectByType<WorldLootPickup>();
+                    Assert.IsNotNull(medicalPickup);
+                    medicalPickup.Interact(actor.gameObject);
+                }
                 world.Interact(actor.gameObject);
                 Assert.AreEqual(i + 1, world.ActiveIndex,
                     "Canonical opening objective order must remain intact.");
