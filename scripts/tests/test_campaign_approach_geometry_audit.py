@@ -113,7 +113,7 @@ def planned_cover_points(mission, layout, profile):
                     continue
                 if prop_min < COVER_PROP_CLEARANCE:
                     continue
-                if any(distance(candidate, previous) < COVER_SEPARATION
+                if any(distance(candidate, previous[2]) < COVER_SEPARATION
                        for previous in output if previous[0] == mission["missionId"]
                        and previous[1] == lane):
                     continue
