@@ -1403,25 +1403,45 @@ namespace DeadEarth.EditorTools
             AssetDatabase.DeleteAsset(meshPath);
 
             Renderer[] lod0 = outpost.GetComponentsInChildren<Renderer>(true);
-            MeshFilter[] filters = outpost.GetComponentsInChildren<MeshFilter>(true);
-            var boxes = new List<CombineInstance>(filters.Length);
-            Matrix4x4 rootWorldToLocal = outpost.transform.worldToLocalMatrix;
+            var boxes = new List<CombineInstance>(outpost.transform.childCount);
+            Matrix4x4 worldToOutpost = outpost.transform.worldToLocalMatrix;
             GameObject cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Mesh cubeMesh = cube.GetComponent<MeshFilter>().sharedMesh;
             UnityEngine.Object.DestroyImmediate(cube);
 
-            foreach (MeshFilter filter in filters)
+            // One oriented bounds proxy per authored module, not one proxy per sub-mesh.
+            // This keeps the distant compound silhouette to roughly 800 triangles.
+            foreach (Transform piece in outpost.transform)
             {
-                if (!filter || !filter.sharedMesh ||
-                    filter.gameObject.name.StartsWith("LOD1 |", StringComparison.Ordinal))
-                    continue;
-                Bounds bounds = filter.sharedMesh.bounds;
-                if (bounds.size.sqrMagnitude < .0001f) continue;
+                if (!piece || piece.name.StartsWith("LOD1 |", StringComparison.Ordinal)) continue;
+                MeshFilter[] pieceFilters = piece.GetComponentsInChildren<MeshFilter>(true);
+                bool hasBounds = false;
+                Bounds pieceBounds = new Bounds();
+                foreach (MeshFilter filter in pieceFilters)
+                {
+                    if (!filter || !filter.sharedMesh) continue;
+                    Bounds meshBounds = filter.sharedMesh.bounds;
+                    Matrix4x4 meshToOutpost = worldToOutpost * filter.transform.localToWorldMatrix;
+                    for (int corner = 0; corner < 8; corner++)
+                    {
+                        Vector3 localCorner = new Vector3(
+                            (corner & 1) == 0 ? meshBounds.min.x : meshBounds.max.x,
+                            (corner & 2) == 0 ? meshBounds.min.y : meshBounds.max.y,
+                            (corner & 4) == 0 ? meshBounds.min.z : meshBounds.max.z);
+                        Vector3 point = meshToOutpost.MultiplyPoint3x4(localCorner);
+                        if (!hasBounds)
+                        {
+                            pieceBounds = new Bounds(point,Vector3.zero);
+                            hasBounds = true;
+                        }
+                        else pieceBounds.Encapsulate(point);
+                    }
+                }
+                if (!hasBounds || pieceBounds.size.sqrMagnitude < .0001f) continue;
                 boxes.Add(new CombineInstance
                 {
                     mesh = cubeMesh,
-                    transform = rootWorldToLocal * filter.transform.localToWorldMatrix *
-                                Matrix4x4.TRS(bounds.center,Quaternion.identity,bounds.size)
+                    transform = Matrix4x4.TRS(pieceBounds.center,Quaternion.identity,pieceBounds.size)
                 });
             }
 
@@ -1455,7 +1475,7 @@ namespace DeadEarth.EditorTools
             });
             group.RecalculateBounds();
             AssetDatabase.SaveAssets();
-            Debug.Log("Red Bay outpost LOD1: " + boxes.Count + " box proxies, " +
+            Debug.Log("Red Bay outpost LOD1: " + boxes.Count + " module bounds, " +
                       (silhouette.triangles.Length / 3) + " triangles, one renderer.");
         }
 
