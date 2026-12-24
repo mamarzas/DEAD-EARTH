@@ -258,6 +258,7 @@ namespace DeadEarth.Story
             }
             Director.ChoiceRequested+=OnChoice;
             Director.DialogueRequested+=OnDialogue;
+            Director.RadioRequested+=OnRadioRequested;
             Director.ObjectiveCompleted+=OnObjectiveCompleted;
             Director.MissionReadyToAdvance+=OnComplete;
             if (Director.CurrentMission.chapter > 1)
@@ -418,6 +419,11 @@ namespace DeadEarth.Story
                 objects[i].SetActive(i>=index || level.targets[i].id=="shore.reach_relay" || level.targets[i].id=="forest.free_eldraski");
         }
         void OnDialogue(CampaignDialogueBeat beat) => calls.Enqueue(beat.id);
+        void OnRadioRequested(string radioBeatId)
+        {
+            if (!string.IsNullOrWhiteSpace(radioBeatId))
+                calls.Enqueue(radioBeatId);
+        }
         void RemoveQueuedCall(string dialogueId)
         {
             int queued = calls.Count;
@@ -472,6 +478,7 @@ namespace DeadEarth.Story
             {
                 Director.ChoiceRequested-=OnChoice;
                 Director.DialogueRequested-=OnDialogue;
+                Director.RadioRequested-=OnRadioRequested;
                 Director.ObjectiveCompleted-=OnObjectiveCompleted;
                 Director.MissionReadyToAdvance-=OnComplete;
             }
