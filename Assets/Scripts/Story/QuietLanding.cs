@@ -1174,7 +1174,7 @@ namespace DeadEarth.Story
             ui.Action(L("CONFIRM","تأیید"),781,479,390,76,()=>{
                 if(!selected.HasValue)return;
                 bool consumedMedicalKit = medicalChoice && selected.Value;
-                if(consumedMedicalKit && !player.Inventory.Remove("field-medkit",1))
+                if(consumedMedicalKit && !player.Inventory.RemoveSilently("field-medkit",1))
                 {
                     audioBus.Fx("Empty");
                     current.text=Format(L("FIELD KIT IS NO LONGER AVAILABLE",
@@ -1183,6 +1183,12 @@ namespace DeadEarth.Story
                 }
                 if (Director.ResolveChoice(c.id,selected.Value))
                 {
+                    // CampaignDirector first commits the choice with the pre-removal
+                    // inventory snapshot. Publishing the silent removal afterwards
+                    // makes a crash between those writes recoverable by the legacy
+                    // medkit migration instead of losing the item without its choice.
+                    if(consumedMedicalKit)
+                        player.Inventory.NotifyChanged();
                     if (medicalChoice)
                     {
                         Save.TryCompleteWorldAction("mission.0101.medkit_choice_committed");
