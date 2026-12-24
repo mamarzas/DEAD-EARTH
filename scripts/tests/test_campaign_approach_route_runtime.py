@@ -38,6 +38,11 @@ class CampaignApproachRouteRuntimeTests(unittest.TestCase):
         self.assertIn("GetResolvedApproachId(string missionId)", self.director)
         self.assertIn('item.eventType == "campaign.approach.resolved"', self.director)
         self.assertIn("item.detailCode", self.director)
+        self.assertLess(
+            self.flow.index("island.ActivateNavigation();"),
+            self.flow.index("island.BuildApproachRoute(savedApproach.entryLane"),
+            "Restored cover obstacles must be created after NavMesh activation.",
+        )
 
 
 if __name__ == "__main__":
