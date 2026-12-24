@@ -553,7 +553,11 @@ namespace DeadEarth.EditorTools
                 vertices.Add(center+rotation*new Vector3(Mathf.Cos(a)*radius,0,Mathf.Sin(a)*radius));
                 uv.Add(new Vector2(.5f+.5f*Mathf.Cos(a),.5f+.5f*Mathf.Sin(a)));
             }
-            for(int i=0;i<sides;i++)\n            {\n                if(reverse) AddTriangle(triangles,0,1+(i+1)%sides,1+i);\n                else AddTriangle(triangles,0,1+i,1+(i+1)%sides);\n            }
+            for(int i=0;i<sides;i++)
+            {
+                if(reverse) AddTriangle(triangles,0,1+(i+1)%sides,1+i);
+                else AddTriangle(triangles,0,1+i,1+(i+1)%sides);
+            }
             Mesh mesh=CreateMeshAsset("DE_RB_" + Safe(name),vertices,uv,triangles);
             AddMeshObject(parent,name,mesh,material,false,false);
         }
@@ -588,7 +592,7 @@ namespace DeadEarth.EditorTools
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             mesh.RecalculateTangents();
-            string path=MeshRoot+"/"+name+"_"+meshSerial+++".asset";
+            string path=MeshRoot+"/"+name+"_"+(meshSerial++)+".asset";
             Mesh existing=AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if(existing!=null) { UnityEngine.Object.DestroyImmediate(mesh); return existing; }
             AssetDatabase.CreateAsset(mesh,path);
