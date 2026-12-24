@@ -46,6 +46,12 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("BuildNavigationSource(data)", self.builder)
         self.assertIn("NavMeshBuilder.BuildNavMeshData", self.builder)
 
+    def test_01_01_exposes_full_world_bounds_without_scaling_legacy_objectives(self):
+        self.assertIn("expandedRedBayWorld ? 1024f : 36f", self.landing)
+        self.assertIn("expandedRedBayWorld ? 1024f : 288f", self.landing)
+        self.assertIn("public Vector3 MapPosition(Vector3 legacyPosition)", self.landing)
+        self.assertIn("return scaledMission ? worldProfile.MapPosition(legacyPosition) : legacyPosition;", self.landing)
+
     def test_outpost_is_authored_once_and_included_in_navmesh(self):
         self.assertIn("AddCommunicationsOutpost(root.transform, data)", self.builder)
         self.assertIn("sources.AddRange(outpostSources)", self.builder)
