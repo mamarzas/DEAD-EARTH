@@ -237,13 +237,25 @@ namespace DeadEarth.Tests
         public void CampaignRadioRequestsResolveLocalizedReadableText()
         {
             string previousLanguage = GameSettings.Current.language;
+            string[] ids =
+            {
+                "radio.parachute", "radio.shore", "radio.first_contact",
+                "radio.trace", "radio.forest", "radio.escape",
+                "radio.shadow", "radio.command", "radio.final"
+            };
             try
             {
                 GameSettings.Current.language = "fa";
                 StringAssert.Contains("رد لاشه", CampaignContent.RadioLine("radio.shore"));
+                for (int i = 0; i < ids.Length; i++)
+                    Assert.IsNotEmpty(CampaignContent.RadioLine(ids[i]),
+                        "Missing Persian campaign radio line: " + ids[i]);
 
                 GameSettings.Current.language = "en";
                 StringAssert.Contains("wreck markers", CampaignContent.RadioLine("radio.shore"));
+                for (int i = 0; i < ids.Length; i++)
+                    Assert.IsNotEmpty(CampaignContent.RadioLine(ids[i]),
+                        "Missing English campaign radio line: " + ids[i]);
 
                 Assert.IsEmpty(CampaignContent.RadioLine("radio.unknown"),
                     "Unknown campaign radio IDs must fail closed instead of displaying an identifier.");
