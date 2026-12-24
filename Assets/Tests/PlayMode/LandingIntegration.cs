@@ -232,6 +232,78 @@ namespace DeadEarth.Tests
                 "The HUD health fill must shrink when HealthComponent takes damage.");
         }
 
+        [Test]
+        public void Mission0101PatrolActivationIsSpatialAndObjectiveGated()
+        {
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.c", 34f, 4f, false, false),
+                "Shoreline sentries must not perceive the player before the cache objective.");
+            Assert.IsTrue(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.c", 34f, 4f, true, false),
+                "The close shoreline pair should wake after the cache is secured and the player enters its sector.");
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.a", 41.9f, 4f, true, false),
+                "The wreck-line observer has a later spatial gate.");
+            Assert.IsTrue(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.a", 42f, 4f, true, false));
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.b", 53f, 35f * 35f, true, false),
+                "The observer's activation radius is bounded.");
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "forest.a", 110f, 4f, true, false),
+                "Forest and station units must remain gated until the coastal relay evidence is resolved.");
+            Assert.IsTrue(Mission0101EncounterRules.IsPatrolEligible(
+                "forest.a", 110f, 4f, true, true));
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "river.b", 220f, 4f, true, true),
+                "Downstream teams must not wake before their own sector.");
+            Assert.IsTrue(Mission0101EncounterRules.IsPatrolEligible(
+                "river.b", 224f, 4f, true, true));
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "unknown.patrol", 300f, 1f, true, true));
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.a", float.NaN, 1f, true, true));
+        }
+
+        [UnityTest]
+        public IEnumerator CompletingMedkitObjectiveDoesNotGrantFreeHealing()
+        {
+            yield return StartRun();
+
+            FieldActor actor = GameObject.FindWithTag("Player").GetComponent<FieldActor>();
+            QuietLanding world = UnityEngine.Object.FindAnyObjectByType<QuietLanding>();
+            var layout = JsonUtility.FromJson<World.LandingData>(
+                Resources.Load<TextAsset>("Landing").text);
+            CharacterController controller = actor.GetComponent<CharacterController>();
+
+            controller.enabled = false;
+            actor.transform.position = layout.targets[0].Location + Vector3.up * .02f;
+            controller.enabled = true;
+            world.Interact(actor.gameObject);
+            Assert.AreEqual(1, world.ActiveIndex,
+                "The radio objective must advance before testing medical recovery.");
+
+            actor.Health.ApplyDamage(new DamageInfo(25f, actor.transform.position,
+                Vector3.forward, null));
+            float woundedHealth = actor.Health.CurrentHealth;
+            Assert.Less(woundedHealth, actor.Health.MaximumHealth);
+
+            controller.enabled = false;
+            actor.transform.position = layout.targets[1].Location + Vector3.up * .02f;
+            controller.enabled = true;
+            world.Interact(actor.gameObject);
+
+            Assert.AreEqual(woundedHealth, actor.Health.CurrentHealth, .01f,
+                "Locating the medical cache must not automatically heal the player.");
+            Assert.AreEqual(0, actor.Inventory.Count("field-medkit"),
+                "The objective must not silently grant an inventory item; the nearby world pickup is authoritative.");
+            WorldLootPickup[] pickups = UnityEngine.Object.FindObjectsByType<WorldLootPickup>(
+                FindObjectsSortMode.None);
+            Assert.AreEqual(1, pickups.Length);
+            Assert.IsTrue(pickups[0].gameObject.activeSelf,
+                "The physical field kit remains available to collect and use.");
+        }
+
         [UnityTest] public IEnumerator HealthAndDeathRespawnAtCheckpoint()
         {
             yield return StartRun();
