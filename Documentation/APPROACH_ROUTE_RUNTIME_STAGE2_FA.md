@@ -50,3 +50,21 @@
 
 ## مرحله بعدی پیشنهادی فنی
 مرحله سوم باید به‌جای تولید رویه‌ای، برای هر یک از ۱۵ مأموریت یک RouteProfile داده‌محور با nodeهای ورودی/میانی/خروجی، cover anchors، patrol anchors، sightline blockers و interaction gates بسازد. سپس AI patrol باید waypointها را از profile بخواند و در انتخاب مخفی‌کاری/مستقیم/محیطی، موضع و الگوی گشت متفاوت دریافت کند. در نهایت dialogue conditions و evidence availability به همین شناسه route متصل شوند.
+
+
+## الحاقیه ممیزی کمی و اصلاح هندسه — Revision 1.1
+
+این الحاقیه بر توضیحات اولیه بالا اولویت دارد و وضعیت نهایی کد این شاخه را مشخص می‌کند:
+
+- نقشه 01-01 دارای 1703 رکورد prop دست‌ساز است؛ بنابراین ساخت پنج cover مکعبی عمومی در آن غیرفعال شد. این مأموریت از زمین موجود استفاده می‌کند و سه نقطه staging مستقل و collision-aware دارد.
+- 14 مأموریت بعدی، برای هر lane پنج anchor پوشش و پنج marker دارند. در یک اجرای کامل کمپین با یک انتخاب برای هر مأموریت، 70 cover و 70 marker ساخته می‌شود؛ 210 anchor بالقوه در سه lane وجود دارد.
+- ابعاد cover در world metres ثابت است: 3.50×1.24×0.82 متر. قطر marker برابر 0.42 متر است. ضرایب scale نقشه فقط روی مختصات anchor اعمال می‌شوند، نه اندازه جسم.
+- planner از مرکز objective، segment کامل patrol، footprint collider prop و فاصله بین coverها برای رد یا جابه‌جایی anchor استفاده می‌کند.
+- نقطه ورود 01-01 پیش از انتقال بازیکن با داده‌های objective/patrol/prop و سپس در Runtime با NavMesh و Physics بررسی می‌شود.
+- route root در `LandingIsland.Dispose()` پاک می‌شود.
+- تست‌های جدید در `CampaignApproachSpatialPlannerTests` و `test_campaign_approach_geometry_audit.py` تعداد 210 anchor بالقوه و سه staging point افتتاحیه را بررسی می‌کنند.
+
+جزئیات اعداد، جدول 15 مأموریت، حدود فاصله و یافته‌های ممیزی در فایل زیر است:
+`Documentation/APPROACH_ROUTE_SPATIAL_AUDIT_V1_FA.md`
+
+**مرز عملکرد:** این سیستم هنوز route graph پیوسته یا waypointهای گشت متفاوت برای هر رویکرد تولید نمی‌کند. coverهای فعلی anchorهای فیزیکی placeholder هستند؛ مسیرهای ورود/خروج چندمرحله‌ای و واکنش هوشمند patrol در مرحله بعدی پیاده می‌شوند.
