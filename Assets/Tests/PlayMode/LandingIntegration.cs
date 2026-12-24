@@ -131,6 +131,13 @@ namespace DeadEarth.Tests
             {
                 var cc=player.GetComponent<CharacterController>(); cc.enabled=false;
                 player.transform.position=def.targets[i].Location+Vector3.up*.02f;cc.enabled=true;
+                if(i==1)
+                {
+                    WorldLootPickup medicalPickup = UnityEngine.Object.FindAnyObjectByType<WorldLootPickup>();
+                    Assert.IsNotNull(medicalPickup);
+                    medicalPickup.Interact(player);
+                    Assert.AreEqual(1,player.GetComponent<FieldActor>().Inventory.Count("field-medkit"));
+                }
                 run.Interact(player);
                 if(i==3)
                 {
@@ -138,6 +145,10 @@ namespace DeadEarth.Tests
                     Click("RECONSTRUCT");Click("ARCHIVE");Click("A   /   TREAT THE PILOT");Click("CONFIRM");
                     Assert.IsTrue(AdventureSaveSystem.Instance.HasDiscoveredTrace("trace.coastal"));
                     Assert.AreEqual(1,AdventureSaveSystem.Instance.Current.campaignSurvivorsSaved);
+                    Assert.AreEqual(0,player.GetComponent<FieldActor>().Inventory.Count("field-medkit"),
+                        "Treating the wounded airman must consume the same physical field kit that was collected on the beach.");
+                    Assert.IsTrue(AdventureSaveSystem.Instance.HasCompletedWorldAction(
+                        "mission.0101.medkit_choice_committed"));
                     Assert.IsFalse(CampaignDirector.Instance.ResolveChoice("choice.medkit",false));
                     Click("NEXT MISSION");
                 }
@@ -432,15 +443,27 @@ namespace DeadEarth.Tests
             controller.enabled = true;
             world.Interact(actor.gameObject);
 
+            Assert.AreEqual(1, world.ActiveIndex,
+                "The find-medkit objective must not complete until the physical kit has been secured.");
             Assert.AreEqual(woundedHealth, actor.Health.CurrentHealth, .01f,
-                "Locating the medical cache must not automatically heal the player.");
-            Assert.AreEqual(0, actor.Inventory.Count("field-medkit"),
-                "The objective must not silently grant an inventory item; the nearby world pickup is authoritative.");
+                "Approaching the medical cache must not automatically heal the player.");
+            Assert.AreEqual(0, actor.Inventory.Count("field-medkit"));
+
             WorldLootPickup[] pickups = UnityEngine.Object.FindObjectsByType<WorldLootPickup>(
                 FindObjectsSortMode.None);
             Assert.AreEqual(1, pickups.Length);
             Assert.IsTrue(pickups[0].gameObject.activeSelf,
-                "The physical field kit remains available to collect and use.");
+                "The physical field kit must remain available when the objective is approached.");
+
+            pickups[0].Interact(actor.gameObject);
+            Assert.AreEqual(1, actor.Inventory.Count("field-medkit"));
+            Assert.IsFalse(pickups[0].gameObject.activeSelf);
+
+            world.Interact(actor.gameObject);
+            Assert.AreEqual(2, world.ActiveIndex,
+                "Securing the physical field kit completes the medical objective.");
+            Assert.AreEqual(woundedHealth, actor.Health.CurrentHealth, .01f,
+                "Collecting the kit does not consume it or heal automatically.");
         }
 
         [UnityTest] public IEnumerator HealthAndDeathRespawnAtCheckpoint()
