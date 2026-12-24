@@ -84,7 +84,7 @@ namespace DeadEarth.Tests
 
                 Assert.GreaterOrEqual(MinimumTargetDistance(opening, profile, resolved), 5.5f);
                 Assert.GreaterOrEqual(MinimumPatrolDistance(opening, profile, resolved), 8f);
-                Assert.GreaterOrEqual(MinimumPropSurfaceClearance(opening, profile, resolved), 1.25f);
+                Assert.GreaterOrEqual(MinimumPropSurfaceClearance(opening, profile, resolved), CampaignApproachSpatialPlanner.MinimumInsertionPropClearanceMeters);
                 positions.Add(resolved);
             }
 
