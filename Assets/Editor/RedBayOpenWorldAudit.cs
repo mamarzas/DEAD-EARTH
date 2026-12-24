@@ -186,6 +186,16 @@ namespace DeadEarth.EditorTools
                     ? outpostLodFilter.sharedMesh.triangles.Length / 3 : 0;
                 Check("Outpost LOD triangle budget", outpostLodTriangles > 0 && outpostLodTriangles <= 3000,
                     outpostLodTriangles + " silhouette triangles; budget is <= 3,000.");
+                Transform riverCrossing = root.transform.Find("POI 03 | Flooded River Crossing");
+                Transform bridgeDeck = riverCrossing ? riverCrossing.Find("Bridge deck") : null;
+                Transform bridgeRampA = riverCrossing ? riverCrossing.Find("Bridge approach ramp A") : null;
+                Transform bridgeRampB = riverCrossing ? riverCrossing.Find("Bridge approach ramp B") : null;
+                Check("Flooded crossing traversal geometry",
+                    bridgeDeck && bridgeDeck.GetComponent<BoxCollider>() &&
+                    bridgeRampA && bridgeRampA.GetComponent<BoxCollider>() &&
+                    bridgeRampB && bridgeRampB.GetComponent<BoxCollider>(),
+                    "Bridge deck and both collision-backed approach ramps are installed.");
+
                 Check("Legacy floor object removed", root.transform.Find("Red Bay shore and trail") == null,
                     "No duplicate 36 x 288 m legacy floor mesh is present.");
 
