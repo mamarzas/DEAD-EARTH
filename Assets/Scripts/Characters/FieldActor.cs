@@ -368,10 +368,16 @@ namespace DeadEarth.Characters
             {
                 Inventory.Remove("field-medkit", 1);
             }
-            else if (!choseTreatment && !save.medicalUsed && !worldPickupCollected &&
-                !Inventory.Has("field-medkit", 1))
+            else if (!choseTreatment && !save.medicalUsed && !worldPickupCollected)
             {
-                Inventory.Add("field-medkit", 1);
+                // Convert the legacy hidden B-choice charge into the one physical
+                // inventory item, then mark the old world pickup as the same charge.
+                // If inventory capacity prevents migration, leave the pickup available
+                // so the player can still secure the resource later.
+                bool hasMigratedItem = Inventory.Has("field-medkit", 1) ||
+                    Inventory.Add("field-medkit", 1);
+                if (hasMigratedItem)
+                    saveSystem.TryCollectWorldLoot("chapter01.fieldkit.001");
             }
 
             saveSystem.TryCompleteWorldAction("mission.0101.medkit_choice_committed");
