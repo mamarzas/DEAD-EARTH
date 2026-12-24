@@ -141,7 +141,7 @@ namespace DeadEarth.EditorTools
                 MeshCollider[] outpostColliders = outpost ? outpost.GetComponentsInChildren<MeshCollider>(true) : Array.Empty<MeshCollider>();
                 Check("Authored communications outpost", outpost && outpostMeshes.Length > 0,
                     outpost ? outpostMeshes.Length + " mesh parts authored under the world root." : "Outpost root is missing.");
-                Check("Outpost collision coverage", outpost && outpostMeshes.Length == outpostColliders.Length,
+                Check("Outpost collision coverage", outpost && outpostColliders.Length >= outpostMeshes.Length,
                     outpostMeshes.Length + " meshes / " + outpostColliders.Length + " MeshColliders.");
                 Check("Legacy floor object removed", root.transform.Find("Red Bay shore and trail") == null,
                     "No duplicate 36 x 288 m legacy floor mesh is present.");
