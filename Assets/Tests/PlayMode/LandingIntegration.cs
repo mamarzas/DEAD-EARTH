@@ -91,6 +91,25 @@ namespace DeadEarth.Tests
         }
 
 
+
+        [UnityTest] public IEnumerator ReturningPlayerCanReplayTheOpeningWithoutChangingCampaignState()
+        {
+            Click("REPLAY OPENING");
+            yield return null;
+            Assert.AreEqual(GameFlowState.Intro,GameFlowController.Instance.State);
+            var skip=UnityEngine.Object.FindObjectsByType<Button>()
+                .First(b=>b.name.Contains("SKIP") || b.name.Contains("رد کردن"));
+            skip.onClick.Invoke();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(GameFlowState.MainMenu,GameFlowController.Instance.State);
+            Assert.IsTrue(UnityEngine.Object.FindObjectsByType<Button>()
+                .Any(b=>b.name.Contains("REPLAY OPENING")),
+                "The replay action must return to the home command center.");
+            Assert.IsFalse(AdventureSaveSystem.Instance.CanContinue,
+                "Replaying the opening must not create or modify campaign progress.");
+        }
+
         [UnityTest] public IEnumerator NewOperationOpensCanonMissionBriefingBeforeDeployment()
         {
             Click("DEPLOY / NEW OPERATION");
