@@ -1,0 +1,181 @@
+{
+  "schema_version": "1.0.0",
+  "generated_on": "2026-12-24",
+  "project": "DEAD-EARTH",
+  "chapter": "01",
+  "region": "Red Bay",
+  "unity_target": "6000.7.1f1",
+  "render_pipeline": "URP 17.7.0",
+  "status": "source_builder_committed_unity_bake_pending",
+  "builder": {
+    "source": "Assets/Editor/RedBayChapter01HeroAssetBuilder.cs",
+    "menu": "DEAD-EARTH/Production/Build Chapter 01 Hero Assets",
+    "validation_menu": "DEAD-EARTH/Production/Validate Chapter 01 Hero Assets",
+    "rebuild_menu": "DEAD-EARTH/Production/Rebuild Chapter 01 Hero Assets",
+    "output_root": "Assets/Generated/RedBayChapter01Hero",
+    "generated_prefabs": true,
+    "unity_editor_bake_completed": false,
+    "runtime_ready": false,
+    "scene_installation_completed": false,
+    "mission_data_modified": false
+  },
+  "units": "metres",
+  "assets": [
+    {
+      "id": "holding_annex",
+      "name": "DE_RB_HoldingAnnex_PF",
+      "role": "Eldraski holding annex / mission 01-02 rescue landmark",
+      "placement": {
+        "x": 8,
+        "y": 0,
+        "z": 164
+      },
+      "target_dimensions": {
+        "width": 16,
+        "depth": 10,
+        "height": 4.65
+      },
+      "geometry": "custom mesh wall panels with real openings, steel door, barred observation windows, flat roof and parapet, attached detention cage with modeled bars and gate",
+      "materials": [
+        "salt concrete",
+        "damp plaster",
+        "oxide steel",
+        "galvanized steel",
+        "faded olive paint",
+        "smoked glass"
+      ],
+      "collision": "segmented BoxCollider components on structural panels and floor/roof; no single solid envelope collider",
+      "lod": [
+        "LOD0_ArchitecturalDetail",
+        "LOD1_Silhouette"
+      ],
+      "prefab_path": "Assets/Generated/RedBayChapter01Hero/Prefabs/DE_RB_HoldingAnnex_PF.prefab",
+      "status": "source_builder_committed_unity_bake_pending"
+    },
+    {
+      "id": "river_cave_mouth",
+      "name": "DE_RB_RiverCaveMouth_PF",
+      "role": "walk-through cave entrance / mission 01-03 escape objective",
+      "placement": {
+        "x": 0,
+        "y": 0,
+        "z": 224
+      },
+      "target_dimensions": {
+        "width": 22,
+        "depth": 12,
+        "height": 8
+      },
+      "geometry": "parametric arch-ring mesh with an open 6.4m x 4.1m walk-through aperture, front/back rock ring surfaces, outer rock depth and inner tunnel surfaces; 40-segment LOD0 and 14-segment LOD1",
+      "materials": [
+        "Hyrcanian limestone",
+        "wet limestone",
+        "rock moss"
+      ],
+      "collision": "non-convex MeshCollider on the arch mesh only; intentionally no bounding BoxCollider across the tunnel opening",
+      "lod": [
+        "LOD0_RockFormation",
+        "LOD1_RockSilhouette"
+      ],
+      "prefab_path": "Assets/Generated/RedBayChapter01Hero/Prefabs/DE_RB_RiverCaveMouth_PF.prefab",
+      "status": "source_builder_committed_unity_bake_pending"
+    },
+    {
+      "id": "echo_trace_recorder",
+      "name": "DE_RB_EchoTraceRecorder_PF",
+      "role": "interactive evidence recorder / mission 01-02 Echo Trace objective",
+      "placement": {
+        "x": 2,
+        "y": 0,
+        "z": 176
+      },
+      "target_dimensions": {
+        "width": 0.12,
+        "height": 0.19,
+        "depth": 0.05
+      },
+      "geometry": "custom chassis, rubber corner guards, separate screen layers, rotary control, record/function buttons, speaker ports, antenna, battery door and fasteners",
+      "materials": [
+        "faded olive paint",
+        "rubber",
+        "smoked glass",
+        "dark screen",
+        "oxide steel",
+        "galvanized steel"
+      ],
+      "collision": "root BoxCollider sized to pickup envelope",
+      "lod": [
+        "LOD0_RecorderDetail",
+        "LOD1_RecorderSilhouette"
+      ],
+      "prefab_path": "Assets/Generated/RedBayChapter01Hero/Prefabs/DE_RB_EchoTraceRecorder_PF.prefab",
+      "status": "source_builder_committed_unity_bake_pending"
+    }
+  ],
+  "material_pipeline": {
+    "shader": "Universal Render Pipeline/Lit with Standard fallback",
+    "generated_texture_resolution": "512x512",
+    "maps": [
+      "Base Color",
+      "Tangent-space Normal"
+    ],
+    "scalar_parameters": [
+      "Metallic",
+      "Smoothness"
+    ],
+    "not_generated": [
+      "ORM packed map",
+      "AO map",
+      "Height map"
+    ],
+    "note": "This is a procedural authoring material set, not a final scanned or hand-authored AAA texture set."
+  },
+  "external_generation": {
+    "provider": "Meshy",
+    "status": "models_generated_remotely_but_export_blocked",
+    "reason": "download_model returned 'Please upgrade plan to download models'; no GLB was delivered or added to the repository.",
+    "credits_initial": 49,
+    "credits_consumed": 48,
+    "credits_remaining": 1,
+    "tasks": [
+      {
+        "asset": "holding_annex",
+        "preview": "01a2a672-0bdd-711e-9598-0eb8b4f1fc00",
+        "textured": "01a2a672-8580-73b2-ba8a-88e0ad68684b",
+        "resized": "01a2a673-2f50-7662-bfda-109d60e89c32"
+      },
+      {
+        "asset": "river_cave_mouth",
+        "preview": "01a2a673-42ff-744f-9719-c8140c897e61",
+        "textured": "01a2a674-3e6f-7107-b210-ce2b394b4a4d",
+        "resized": "01a2a675-0bb4-735f-8f81-16c6c232e1ff"
+      },
+      {
+        "asset": "echo_trace_recorder",
+        "preview": "01a2a675-288d-76ee-9de2-fe75fcb8e361",
+        "textured": "01a2a675-a6ed-77cd-88fc-68775ec329fa",
+        "resized": "01a2a676-57d9-750a-af67-39f5fc29e8ca"
+      }
+    ],
+    "note": "Remote Meshy outputs are not project assets and are not represented as committed binaries. The committed Editor builder is the repository-side reproducible asset source."
+  },
+  "validation": {
+    "source_invariants_added": "scripts/tests/test_red_bay_chapter01_hero_assets.py",
+    "python_tests_executed": false,
+    "unity_editor_bake_executed": false,
+    "visual_review_executed": false,
+    "mesh_triangle_audit_executed": false,
+    "collider_traversal_executed": false,
+    "navmesh_validation_executed": false,
+    "android_profiling_executed": false
+  },
+  "acceptance_gates": [
+    "Run the Unity Editor builder and verify that all three prefabs, mesh assets, materials and textures are created.",
+    "Run the structural validator and record actual mesh, triangle, UV, normal, tangent, LOD and collider counts.",
+    "Inspect the cave aperture and walkable clearance from both sides; confirm the mesh collider does not obstruct the opening.",
+    "Inspect annex door/window openings, cage bars, wall thickness and roof drainage; confirm colliders do not block the door.",
+    "Inspect recorder dimensions, pivot, button/screen readability and pickup collider.",
+    "Place prefabs at the manifest coordinates only after visual and collision approval; then verify NavMesh and mission objective anchors.",
+    "Do not mark Production Ready until the above gates and visual review pass."
+  ]
+}
