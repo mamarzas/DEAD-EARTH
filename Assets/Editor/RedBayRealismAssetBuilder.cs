@@ -115,6 +115,12 @@ namespace DeadEarth.EditorTools
         }
 
         /// <summary>Builds the complete Red Bay architecture/material/VFX library and deterministically refreshes the 500-point dressing pass for the supplied world Terrain.</summary>
+        public static Material GetSurfaceMaterial(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            return Materials.TryGetValue(id,out Material material) ? material : null;
+        }
+
         public static void BuildForOpenWorld(Terrain terrain)
         {
             if (!terrain || !terrain.terrainData)
