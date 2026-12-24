@@ -355,6 +355,13 @@ namespace DeadEarth.EditorTools
                 new Vector3(s.Width-0.18f,0.16f,s.Depth-0.18f),s.TimberCladding?timber:concrete,true);
 
             float zFront = -s.Depth * 0.5f;
+            if (s.Enterable)
+            {
+                AddBox(root,"Entry | lower stone step",new Vector3(0,0.12f,zFront-0.62f),
+                    new Vector3(1.72f,0.24f,0.48f),concrete,true);
+                AddBox(root,"Entry | upper stone step",new Vector3(0,0.29f,zFront-0.28f),
+                    new Vector3(1.58f,0.26f,0.38f),concrete,true);
+            }
             float zBack = s.Depth * 0.5f;
             float wallY = 0.42f + s.WallHeight * 0.5f;
             float frontPanel = (s.Width - 1.35f) * 0.5f;
