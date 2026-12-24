@@ -85,6 +85,40 @@ namespace DeadEarth.Story
         public int ActiveWorldPropCount => island != null ? island.ActivePropCount : 0;
         public int TotalWorldPropCount => island != null ? island.TotalPropCount : 0;
         public int ActiveWorldSectorCount => island != null ? island.ActiveSectorCount : 0;
+        public bool PatrolNavigationAvailable => island != null && island.NavigationAvailable;
+        public int AlivePatrolCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < hostiles.Count; i++)
+                    if (hostiles[i] && hostiles[i].Health && hostiles[i].Health.IsAlive) count++;
+                return count;
+            }
+        }
+        public int ActivePatrolRoutineCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < hostiles.Count; i++)
+                    if (hostiles[i] && hostiles[i].Health && hostiles[i].Health.IsAlive &&
+                        hostiles[i].Brain && hostiles[i].Brain.isActiveAndEnabled) count++;
+                return count;
+            }
+        }
+        public int PerceptivePatrolCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < hostiles.Count; i++)
+                    if (hostiles[i] && hostiles[i].Health && hostiles[i].Health.IsAlive &&
+                        hostiles[i].Brain && hostiles[i].Brain.isActiveAndEnabled &&
+                        hostiles[i].Brain.PerceptionEnabled) count++;
+                return count;
+            }
+        }
 
         void Awake()
         {
@@ -215,7 +249,10 @@ namespace DeadEarth.Story
                     Debug.LogError("Missing BLACKTIDE profile for patrol ID " + a.id +
                         " in mission " + Director.CurrentMission.id + ".");
                 npc.Enemy(island.Models,audioBus,player.transform,mappedPatrol,enemySquad,profile,EnemyCampaignScaling.StageForMission(Director.CurrentMission != null ? Director.CurrentMission.id : "01-01"));
-                if (!island.NavigationAvailable && npc.Brain) npc.Brain.enabled = false;
+                if (!island.NavigationAvailable && npc.Brain)
+                    npc.Brain.enabled = false;
+                else if (Director.CurrentMission.id == "01-01" && npc.Brain)
+                    npc.Brain.SetPerceptionEnabled(false);
                 hostiles.Add(npc);
                 hostileIds.Add(a.id);
             }
@@ -708,18 +745,25 @@ namespace DeadEarth.Story
                 var actor=hostiles[i];bool alive=actor.Health.IsAlive;
                 bool enabledNow;
                 float distanceSquared=(pos-actor.transform.position).sqrMagnitude;
-                if(Director.CurrentMission.id=="01-01")
+                bool openingMission=Director.CurrentMission.id=="01-01";
+                if(openingMission)
                 {
-                    // The opening mission is spatially staged. Beach sentries do not
-                    // acquire the player during recovery; they become perceptive as
-                    // the player leaves the cache sector, then the ridge pair joins
-                    // near the relay. The forest/station/river groups stay dormant
-                    // until the coastal trace has actually been resolved.
-                    enabledNow=Time.time>=smokeUntil &&
+                    // Every patrol keeps its NavMesh routine alive in 01-01. Only
+                    // perception, noise response and squad-intel consumption are
+                    // sector-gated, so enemies move with purpose without acquiring
+                    // the player outside the active encounter space.
+                    enabledNow=Time.time>=smokeUntil && island.NavigationAvailable &&
                         Mission0101EncounterRules.IsPatrolEligible(
                             hostileIds[i],pos.z,distanceSquared,
                             Director.IsObjectiveComplete("shore.cache"),
                             Director.IsObjectiveComplete("shore.reach_relay"));
+                    if(alive && island.NavigationAvailable && !actor.Brain.enabled)
+                    {
+                        actor.Brain.enabled=true;
+                        actor.Brain.SetPerceptionEnabled(false);
+                    }
+                    if(alive && actor.Brain.enabled)
+                        actor.Brain.SetPerceptionEnabled(enabledNow);
                 }
                 else
                 {
@@ -728,9 +772,12 @@ namespace DeadEarth.Story
                         Target.id.StartsWith("escape.",StringComparison.Ordinal);
                     enabledNow=Time.time>=smokeUntil && combatUnlocked &&
                         distanceSquared<2500f;
+                    if(alive&&actor.Brain.enabled!=enabledNow)actor.Brain.enabled=enabledNow;
                 }
-                if(alive&&actor.Brain.enabled!=enabledNow)actor.Brain.enabled=enabledNow;
-                bool visible=alive&&enabledNow&&(actor.Brain.Alerted||actor.Brain.Suspicious||actor.Brain.Searching||actor.Brain.Investigating);spotted|=alive&&enabledNow&&actor.Brain.Alerted;
+                bool visible=alive&&enabledNow&&actor.Brain.enabled&&
+                    (actor.Brain.Alerted||actor.Brain.Suspicious||
+                     actor.Brain.Searching||actor.Brain.Investigating);
+                spotted|=alive&&enabledNow&&actor.Brain.enabled&&actor.Brain.Alerted;
                 warnings[i].enabled=visible;
                 warnings[i].text=actor.Brain.Alerted?"!":"?";
                 warnings[i].color=actor.Brain.Alerted?Ember:new Color(1f,.72f,.22f);
