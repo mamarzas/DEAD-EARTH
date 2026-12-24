@@ -154,14 +154,6 @@ namespace DeadEarth.UI
             float x=ui.Width*.073f;
             void Entry(string title,float y,System.Action action,bool hot=false) =>
                 ui.Action(title,x,y,337,52,()=>{audioBus.Fx("Confirm");action();},hot);
-            void StartRun(){StartRunFromMenu();}
-
-            if (page=="briefing")
-            {
-                DrawOperationBriefing();
-                return;
-            }
-
             if (page=="armory")
             {
                 DrawArmory();
@@ -430,17 +422,17 @@ namespace DeadEarth.UI
                 66, 128, width - 132, 34, 18);
             ui.Label(mission != null ? L("THE QUIET LANDING", mission.title) : "THE QUIET LANDING",
                 66, 174, width - 132, 64, 42);
-            ui.Label(mission != null ? L(mission.location, mission.location) : L("RED BAY / SOUTH SHORE", "خلیج سرخ / ساحل جنوبی"),
+            ui.Label(L("RED BAY / SOUTH SHORE", "خلیج سرخ / ساحل جنوبی"),
                 66, 243, width - 132, 34, 21);
             ui.Fill(66, 294, width - 132, 1, new Color(1f, 1f, 1f, .2f));
             ui.Label(L("SITUATION", "وضعیت"), 66, 318, 250, 28, 17);
-            ui.Label(mission != null ? L(mission.premise, mission.premise) :
-                L("Ajax has crashed on the southern shore. Survive, recover equipment and find a safe route.",
-                    "آژاکس در ساحل جنوبی سقوط کرده است. زنده بمانید، تجهیزات را بازیابی کنید و مسیر امن را بیابید."),
+            ui.Label(L("Ajax wakes on the southern shore after a helicopter crash. Survive, recover your equipment and find a safe route before the next patrol arrives.",
+                "آژاکس پس از سقوط بالگرد در خلیج سرخ به هوش می‌آید؛ باید پیش از گشت بعدی تجهیزات و مسیر امن را پیدا کند."),
                 66, 354, width - 132, 90, 23);
             ui.Label(L("PRIMARY TASKS", "وظایف اصلی"), 66, 466, 300, 28, 17);
-            string objectives = mission != null && mission.objectiveIds != null
-                ? string.Join("   /   ", mission.objectiveIds) : "shore.radio / shore.medkit / shore.cache / shore.reach_relay";
+            string objectives = L(
+                "Recover radio  /  Secure medkit  /  Search field cache  /  Reach the relay",
+                "بازیابی رادیو  /  تأمین کیت درمان  /  جست‌وجوی محموله  /  رسیدن به رله");
             ui.Label(objectives, 66, 501, width - 132, 50, 17);
             if (briefingReplaceSave)
                 ui.Label(L("DEPLOYING WILL REPLACE THE CURRENT CAMPAIGN SAVE.",
