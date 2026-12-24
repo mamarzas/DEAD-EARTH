@@ -147,7 +147,27 @@ namespace DeadEarth.Tests
         }
         static IEnumerator StartRun()
         {
-            Click("NEW GAME");
+            var operation=UnityEngine.Object.FindObjectsByType<Button>()
+                .FirstOrDefault(b=>b.name.Contains("DEPLOY / NEW OPERATION") ||
+                    b.name.Contains("اعزام") || b.name.Contains("عملیات"));
+            Assert.IsNotNull(operation,"The command center must expose a new-operation action.");
+            operation.onClick.Invoke();
+            yield return null;
+
+            var review=UnityEngine.Object.FindObjectsByType<Button>()
+                .FirstOrDefault(b=>b.name.Contains("REVIEW NEW OPERATION") ||
+                    b.name.Contains("بررسی عملیات جدید"));
+            if(review)
+            {
+                review.onClick.Invoke();
+                yield return null;
+            }
+
+            var deploy=UnityEngine.Object.FindObjectsByType<Button>()
+                .FirstOrDefault(b=>b.name.Contains("DEPLOY AJAX") || b.name.Contains("اعزام آژاکس"));
+            Assert.IsNotNull(deploy,"The mission briefing must expose Deploy Ajax.");
+            deploy.onClick.Invoke();
+
             QuietLanding world = null;
             for (int i = 0; i < 900; i++)
             {
