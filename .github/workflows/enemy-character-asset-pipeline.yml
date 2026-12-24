@@ -45,10 +45,10 @@ jobs:
           python-version: "3.12"
       - name: Validate 34-character production manifest
         run: python scripts/validate_enemy_character_pipeline.py --json-out artifacts/enemy-character-pipeline.json ${{ inputs.strict_assets && '--strict-assets' || '' }}
-      - name: Run production pipeline regression tests
-        run: python -m unittest discover -s scripts/tests -p "test_enemy_character_pipeline.py" -v
-      - name: Run existing character expansion tests
-        run: python -m unittest discover -s scripts/tests -p "test_character_expansion.py" -v
+      - name: Run all repository Python regression tests
+        run: python -m unittest discover -s scripts/tests -p "test_*.py" -v
+      - name: Audit existing enemy asset inventory
+        run: python scripts/audit_enemy_assets.py --target 5 --archetype-target 20
       - name: Validate canonical character expansion
         run: python scripts/audit_character_expansion.py
       - name: Check whitespace and patch integrity
