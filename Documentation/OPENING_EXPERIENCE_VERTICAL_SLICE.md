@@ -15,7 +15,8 @@
 4. The player can continue card-by-card or skip the sequence. Completion is stored in PlayerPrefs under `dead_earth_opening_v1`.
 5. Returning players go directly to the existing menu. Existing Continue, New Campaign, Campaign Dossier, Armory, Squad Files, Echo Archive, Settings, Credits and Exit behavior is retained.
 6. The menu camera builds a compact 3D command center at runtime: observation panes, operational wall displays, a generated Red Bay tactical map, a holographic table, status pedestals and low-cost lighting.
-7. The existing Deploy / New Operation action opens a bilingual briefing for mission 01-01. It uses the canonical mission ID and stable objective IDs, and only starts the campaign after the player selects Deploy Ajax.
+7. The existing Deploy / New Operation action opens a bilingual briefing for mission 01-01. It uses the canonical mission ID and approved task wording, and only starts the campaign after the player selects Deploy Ajax.
+8. Deployment enters the existing 01-01 film sequence in `QuietLanding` (Approach / Mayday / Shore art, existing Rotor and Mayday audio). The existing first-mission guard (`!hasPlayerPosition && missionId == 01-01`) prevents replay on save resume. The film now applies a restrained, unscaled Ken Burns push to the existing stills; it does not invent or substitute a helicopter model.
 
 ## Runtime integration
 
@@ -55,7 +56,8 @@
 - Main-menu key art and wordmark, assigned on the existing MainMenu scene object.
 - Existing FieldUI fonts and bilingual display path.
 - Existing audio score route used by the current menu.
-- Existing ambient and music library under `Assets/Resources/Audio/`.
+- Existing ambient and music library under `Assets/Resources/Audio/`, including Rotor, Coast, Mayday and the existing insertion score.
+- Existing cinematic stills under `Assets/Resources/Art/` (Approach, Mayday, Shore) used by the canonical first-mission film.
 
 No binary art, audio, model, animation, or scene payload was fabricated or imported in this change. The opening cards are intentionally a low-risk first vertical slice, not a claim that a complete cinematic package has shipped.
 
@@ -79,7 +81,7 @@ Every added asset must include its Unity `.meta` file, stable GUID, source URL o
 ## Not implemented in this slice
 
 - A hybrid Red Bay-to-command-center camera move during the opening.
-- A helicopter insertion cinematic or playable deployment handoff. The existing 01-01 film sequence remains authoritative and must not be duplicated.
+- A fully modeled/animated helicopter insertion shot and external aircraft mesh. The existing 01-01 film sequence remains authoritative and has been enhanced with motion on its approved stills; no replacement aircraft asset is fabricated.
 - New custom panorama, helicopter/character animation, voiceover, sound design, or final authored environmental meshes.
 - A dedicated Timeline/PlayableDirector asset and final automated PlayMode verification of the whole sequence.
 - Android device verification or Unity Editor compilation.
