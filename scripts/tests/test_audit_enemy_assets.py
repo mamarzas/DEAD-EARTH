@@ -82,11 +82,24 @@ class EnemyAssetAuditTests(unittest.TestCase):
             all_ids = [entry["id"] for entry in landing["enemies"]]
             all_ids += [entry["id"] for layout in layouts["layouts"] for entry in layout["data"]["enemies"]]
             (root / "Assets/Resources/EnemyProfiles").mkdir(parents=True)
+            squads = (
+                ["coast-observation-a"] * 4 + ["coast-observation-b"] * 2
+                + ["forest-trackers-a"] * 7 + ["deep-recon-a"] * 6
+                + ["perimeter-security-a"] * 8 + ["blacksite-garrison-a"] * 9
+                + ["rapid-response-a"] * 7 + ["river-interdiction-a"] * 7
+            )
+            commanders = {0, 4, 11, 18, 25, 32, 39, 45, 48}
             profiles = {"version": 2, "profiles": [
                 {"id": item, "archetypeId": f"bt-{(i % 20) + 1:02d}",
-                 "squadId": "squad-" + str(i % 7), "commandGroupId": "redbay-command",
+                 "squadId": squads[i], "commandGroupId": "redbay-command",
+                 "isCommander": i in commanders,
+                 "knowledgeTier": "unit" if i in commanders else "local",
                  "biographyEn": "Bio", "biographyFa": "شرح", "taskEn": "Task",
-                 "taskFa": "وظیفه", "routineStyle": "look"}
+                 "taskFa": "وظیفه", "routineStyle": "look",
+                 "vigilanceScale": 1.0, "patienceScale": 1.0, "memoryScale": 1.0,
+                 "listeningScale": 1.0, "communicationBias": 1.0,
+                 "riskTolerance": 0.5, "teamTrust": 0.8,
+                 "routinePauseMin": 1.1, "routinePauseMax": 2.8}
                 for i, item in enumerate(all_ids)
             ]}
             (root / "Assets/Resources/EnemyProfiles/Chapter01.json").write_text(
@@ -113,6 +126,8 @@ class EnemyAssetAuditTests(unittest.TestCase):
             self.assertEqual(report["chapter01_missing_profile_ids"], [])
             self.assertEqual(report["chapter01_orphan_profile_ids"], [])
             self.assertEqual(report["blacktide_archetype_count"], 20)
+            self.assertTrue(report["chapter01_profile_archetype_refs_valid"])
+            self.assertTrue(report["chapter01_squad_distribution_valid"])
             self.assertTrue(report["chapter01_roster_valid"])
 
     def test_does_not_infer_a_repository_license(self):

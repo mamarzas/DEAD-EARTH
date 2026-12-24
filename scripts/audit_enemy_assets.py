@@ -141,28 +141,61 @@ def build_report(root: Path, target: int = 5, archetype_target: int = 20) -> dic
         profile_id_set = set(profile_ids)
         missing_profile_ids = sorted(spawn_id_set - profile_id_set)
         orphan_profile_ids = sorted(profile_id_set - spawn_id_set)
-        profile_metadata_complete = all(
-            isinstance(profile, dict)
-            and all(str(profile.get(field, "")).strip() for field in
-                    ("id", "archetypeId", "squadId", "commandGroupId", "biographyEn",
-                     "biographyFa", "taskEn", "taskFa", "routineStyle"))
-            for profile in profiles
+        profile_metadata_complete = (
+            len(profile_ids) == len(profiles)
+            and all(
+                isinstance(profile, dict)
+                and all(str(profile.get(field, "")).strip() for field in
+                        ("id", "archetypeId", "squadId", "commandGroupId", "knowledgeTier",
+                         "biographyEn", "biographyFa", "taskEn", "taskFa", "routineStyle",
+                         "vigilanceScale", "patienceScale", "memoryScale", "listeningScale",
+                         "communicationBias", "riskTolerance", "teamTrust",
+                         "routinePauseMin", "routinePauseMax"))
+                and isinstance(profile.get("isCommander"), bool)
+                for profile in profiles
+            )
         )
 
     archetype_path = assets / "Resources" / "CharacterArchetypes" / "Expansion20.json"
     archetypes_available = archetype_path.is_file()
     faction_counts: dict[str, int] = {}
     blacktide_archetype_count = 0
+    archetype_ids: set[str] = set()
+    archetype_total = 0
     if archetypes_available:
         archetype_book = json.loads(archetype_path.read_text(encoding="utf-8"))
         entries = archetype_book.get("entries", [])
         if not isinstance(entries, list):
             raise ValueError("Expansion20 archetype catalog 'entries' must be a list")
+        archetype_total = len(entries)
         for entry in entries:
             if isinstance(entry, dict):
+                archetype_id = str(entry.get("id", "")).strip()
+                if archetype_id:
+                    archetype_ids.add(archetype_id)
                 faction = str(entry.get("faction", ""))
                 faction_counts[faction] = faction_counts.get(faction, 0) + 1
         blacktide_archetype_count = faction_counts.get("BLACKTIDE", 0)
+
+    profile_archetype_refs_valid = (
+        profiles_available and archetypes_available
+        and all(isinstance(profile, dict)
+                and str(profile.get("archetypeId", "")).strip() in archetype_ids
+                for profile in profiles)
+    )
+    squad_counts: dict[str, int] = {}
+    if profiles_available:
+        for profile in profiles:
+            if isinstance(profile, dict):
+                squad_id = str(profile.get("squadId", "")).strip()
+                squad_counts[squad_id] = squad_counts.get(squad_id, 0) + 1
+    expected_squad_counts = {
+        "coast-observation-a": 4, "coast-observation-b": 2,
+        "forest-trackers-a": 7, "deep-recon-a": 6,
+        "perimeter-security-a": 8, "blacksite-garrison-a": 9,
+        "rapid-response-a": 7, "river-interdiction-a": 7,
+    }
+    squad_distribution_valid = not profiles_available or squad_counts == expected_squad_counts
 
     enemy_payload_names = sorted(path.relative_to(root).as_posix() for path in enemy_model_files)
     enemy_families_from_files = sorted({_without_mobile_suffix(path.stem) for path in enemy_model_files})
@@ -210,7 +243,12 @@ def build_report(root: Path, target: int = 5, archetype_target: int = 20) -> dic
             and not missing_profile_ids
             and not orphan_profile_ids
             and profile_metadata_complete
-            and blacktide_archetype_count == archetype_target
+            and profile_archetype_refs_valid
+            and squad_distribution_valid
+            and archetype_total == 34
+            and faction_counts.get("BLACKTIDE", 0) == archetype_target
+            and faction_counts.get("SURVIVORS", 0) == 7
+            and faction_counts.get("INFECTED", 0) == 7
         )
 
     warnings = []
@@ -256,6 +294,10 @@ def build_report(root: Path, target: int = 5, archetype_target: int = 20) -> dic
         "chapter01_missing_profile_ids": missing_profile_ids,
         "chapter01_orphan_profile_ids": orphan_profile_ids,
         "chapter01_profile_metadata_complete": profile_metadata_complete if profiles_available else None,
+        "chapter01_profile_archetype_refs_valid": profile_archetype_refs_valid if roster_available else None,
+        "chapter01_squad_distribution": squad_counts,
+        "chapter01_squad_distribution_valid": squad_distribution_valid if profiles_available else None,
+        "archetype_catalog_entry_count": archetype_total if archetypes_available else None,
         "blacktide_archetype_count": blacktide_archetype_count if archetypes_available else None,
         "blacktide_archetype_gap": blacktide_gap if archetypes_available else None,
         "archetype_faction_counts": faction_counts,
