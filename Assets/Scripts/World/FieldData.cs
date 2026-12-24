@@ -240,7 +240,8 @@ namespace DeadEarth.World
         public void SayCaption(string text, float seconds = 4f)
         {
             if (string.IsNullOrWhiteSpace(text)) return;
-            speakerOverride = portraitOverride = null;
+            speakerOverride = "RADIO";
+            portraitOverride = null;
             Cue = "caption.radio." + captionSerial++;
             Caption = CaptionBody = text;
             VoiceEnd = Time.unscaledTime + Mathf.Clamp(seconds, 2.2f, 8f);
