@@ -21,6 +21,8 @@ namespace DeadEarth.UI
         string section;
         readonly string[] names={"Ajax","Shadow","Medix","Blaze","Cypher","Eldraski","Airman","Sentry","Warden","Crow","Marlowe"};
         int person;
+        bool openingSequenceActive;
+        bool openingSkipRequested;
 
         void Awake()
         {
@@ -44,6 +46,8 @@ namespace DeadEarth.UI
 
         IEnumerator PlayOpeningSequence()
         {
+            openingSequenceActive = true;
+            openingSkipRequested = false;
             Flow.GoTo(GameFlowState.Intro);
             audioBus.UpdateVolume();
             audioBus.Score("Three_Impulses", "Coast");
@@ -90,17 +94,23 @@ namespace DeadEarth.UI
                     ui.Width - 230f, 34f, 176f, 42f,
                     () => { skipped = true; advance = true; });
 
-                yield return new WaitUntil(() => advance);
-                if (skipped) break;
+                yield return new WaitUntil(() => advance || openingSkipRequested);
+                if (skipped || openingSkipRequested) break;
             }
 
             PlayerPrefs.SetInt(OpeningSeenKey, 1);
             PlayerPrefs.Save();
+            openingSequenceActive = false;
             Flow.GoTo(GameFlowState.MainMenu);
         }
 
         void Update()
         {
+            if (openingSequenceActive)
+            {
+                if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) openingSkipRequested = true;
+                return;
+            }
             if (Flow.State==GameFlowState.Loading) return;
             if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) Draw(section=="home"?"exit":"home");
             else if (ui.Resize()) Draw(section);
