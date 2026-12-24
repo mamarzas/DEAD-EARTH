@@ -704,8 +704,19 @@ namespace DeadEarth.Story
             for(int i=0;i<hostiles.Count;i++)
             {
                 var actor=hostiles[i];bool alive=actor.Health.IsAlive;
-                bool combatUnlocked=Target.id=="shore.reach_relay" || Target.id.StartsWith("forest.",StringComparison.Ordinal) || Target.id.StartsWith("escape.",StringComparison.Ordinal);
-                bool enabledNow=Time.time>=smokeUntil && combatUnlocked && (pos-actor.transform.position).sqrMagnitude<2500;
+                bool relayCombatUnlocked=Target.id=="shore.reach_relay" ||
+                    Target.id.StartsWith("forest.",StringComparison.Ordinal) ||
+                    Target.id.StartsWith("escape.",StringComparison.Ordinal);
+                // 01-01 beach patrols are already living actors, not scenery that
+                // suddenly wakes up at the relay. Let the southern shoreline pair
+                // become perceptive only after the player leaves the immediate
+                // crash site; the ridge, station and river groups remain gated.
+                bool earlyBeachPresence=Director.CurrentMission.id=="01-01" &&
+                    actor.transform.position.z<=70f && pos.z>=12f;
+                bool combatUnlocked=relayCombatUnlocked || earlyBeachPresence;
+                float activationRadius=earlyBeachPresence && !relayCombatUnlocked ? 30f : 50f;
+                bool enabledNow=Time.time>=smokeUntil && combatUnlocked &&
+                    (pos-actor.transform.position).sqrMagnitude<activationRadius*activationRadius;
                 if(alive&&actor.Brain.enabled!=enabledNow)actor.Brain.enabled=enabledNow;
                 bool visible=alive&&enabledNow&&(actor.Brain.Alerted||actor.Brain.Suspicious||actor.Brain.Searching||actor.Brain.Investigating);spotted|=alive&&enabledNow&&actor.Brain.Alerted;
                 warnings[i].enabled=visible;
@@ -784,10 +795,17 @@ namespace DeadEarth.Story
 
             action.gameObject.SetActive(
                 Range <= 3.25f || !string.IsNullOrEmpty(player.Probe.CurrentPrompt));
-            if(Target.id=="shore.reach_relay" && pos.z>39)
+            if(Target.id=="shore.reach_relay" && pos.z>39 &&
+                !Save.HasCompletedWorldAction("mission.0101.relay_approach"))
             {
-                Director.RequestDialogueBeat("dlg.contact.02");
-                Director.RequestDialogueBeat("dlg.ajax.memory.01");
+                // Persist before requesting the beats: reloads and repeated frame
+                // evaluation cannot replay this environmental story moment.
+                if(Save.TryCompleteWorldAction("mission.0101.relay_approach"))
+                {
+                    Save.Save();
+                    Director.RequestDialogueBeat("dlg.contact.02");
+                    Director.RequestDialogueBeat("dlg.ajax.memory.01");
+                }
             }
         }
 
