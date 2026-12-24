@@ -133,6 +133,12 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("RED_BAY_WORLD_AUDIT.md", self.audit)
 
 
+    def test_obsolete_small_terrain_builder_is_disabled(self):
+        legacy_builder = (ROOT / "Assets" / "Editor" / "RedBayTerrainBuilder.cs").read_text(encoding="utf-8")
+        self.assertIn('LEGACY (disabled) Build 360 x 420 Red Bay Terrain', legacy_builder)
+        self.assertIn('Legacy Red Bay Terrain Builder Disabled', legacy_builder)
+        self.assertNotIn('MenuItem("DEAD-EARTH/World/Build Red Bay Terrain")', legacy_builder)
+
     def test_southern_beach_is_connected_to_the_sea_and_starts_above_water(self):
         self.assertIn("float southCoast = 1f - Mathf.SmoothStep(-60f, 55f, wz)", self.builder)
         self.assertIn("new Vector2(0f, -150f)", self.builder)
