@@ -8,13 +8,13 @@ namespace DeadEarth.Tests
     public sealed class CharacterArchetypeCatalogTests
     {
         [Test]
-        public void ExpansionCatalogContainsThirtyTwoUniqueCompleteDesigns()
+        public void ExpansionCatalogContainsThirtyFourUniqueCompleteDesigns()
         {
             TextAsset asset = Resources.Load<TextAsset>(CharacterArchetypeCatalog.ResourceKey);
             Assert.IsNotNull(asset, "Expansion20 resource must be included in Resources.");
             CharacterArchetypeCatalogData catalog = JsonUtility.FromJson<CharacterArchetypeCatalogData>(asset.text);
             Assert.IsNotNull(catalog);
-            Assert.AreEqual(32, catalog.entries.Length);
+            Assert.AreEqual(34, catalog.entries.Length);
 
             var ids = new HashSet<string>();
             var paths = new HashSet<string>();
@@ -39,6 +39,11 @@ namespace DeadEarth.Tests
                 Assert.IsNotEmpty(entry.wardrobe);
                 Assert.IsNotEmpty(entry.gear);
                 Assert.IsNotEmpty(entry.silhouette);
+                if (entry.faction == "BLACKTIDE" || entry.faction == "SURVIVORS")
+                {
+                    Assert.IsNotEmpty(entry.skinEnhancerDirective);
+                    StringAssert.Contains("Skin Enhancer", entry.generationPrompt);
+                }
             }
         }
 
@@ -57,7 +62,7 @@ namespace DeadEarth.Tests
                 else if (entry.faction == "SURVIVORS") survivors++;
                 else if (entry.faction == "INFECTED") infected++;
             }
-            Assert.AreEqual(18, blacktide);
+            Assert.AreEqual(20, blacktide);
             Assert.AreEqual(7, survivors);
             Assert.AreEqual(7, infected);
         }
@@ -72,7 +77,8 @@ namespace DeadEarth.Tests
                 baseModelKey = "Scout", prefabPath = "Assets/_Project/Art/Characters/Expansion20/test/test.prefab",
                 hair = "hair", facialHair = "none", face = "face", teeth = "teeth",
                 wardrobe = "wardrobe", gear = "gear", silhouette = "silhouette",
-                narrative = "story", assetState = "pending", generationPrompt = "complete prompt"
+                narrative = "story", assetState = "pending", generationPrompt = "complete prompt with Skin Enhancer",
+                skinEnhancerDirective = "preserve pores"
             };
             var catalog = new CharacterArchetypeCatalogData
             {

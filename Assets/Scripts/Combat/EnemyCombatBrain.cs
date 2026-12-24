@@ -79,6 +79,13 @@ namespace DeadEarth.Combat
         private float nextCoverPeekAt, coverPeekEndAt;
         private EnemyCharacterProfile characterProfile;
         private float hearingMultiplier = 1f;
+        private float communicationInterval = 1.25f;
+        private float nextMemoryPruneAt;
+        private float suppressedUntil;
+        private bool routinePaused;
+        private float routinePauseUntil;
+        private readonly EnemyAgentMemory agentMemory = new EnemyAgentMemory();
+        private bool hasEvidenceMemory;
         private float configuredAgentSpeed = 1.72f;
         private float legInjuryUntil;
         private float armInjuryUntil;
@@ -130,6 +137,23 @@ namespace DeadEarth.Combat
         public bool InCover => coverMode;
         public bool Peeking => coverMode && peeking;
         public EnemyCharacterProfile CharacterProfile => characterProfile;
+        public int MemoryRecordCount => agentMemory.Count;
+        public bool RoutinePaused => routinePaused && state == BrainState.Patrol;
+        public bool Suppressed => Time.time < suppressedUntil;
+        public bool Wounded => health && health.Normalized < 0.65f;
+        public string RoutineAnimation
+        {
+            get
+            {
+                string style = characterProfile != null ? characterProfile.routineStyle : string.Empty;
+                if (string.IsNullOrWhiteSpace(style)) return "Look";
+                style = style.ToLowerInvariant();
+                return style.Contains("radio") || style.Contains("listen") || style.Contains("track") ||
+                       style.Contains("signal") || style.Contains("relay") || style.Contains("audit") ||
+                       style.Contains("evidence") || style.Contains("support") || style.Contains("deep")
+                    ? "Listen" : "Look";
+            }
+        }
         public bool Suspicious => state == BrainState.Suspicious;
         public bool MovingTactically => activeAction != EnemyTacticalAction.HoldAndFire &&
                                         agent && agent.hasPath && agent.remainingDistance > agent.stoppingDistance + 0.35f;
@@ -156,6 +180,7 @@ namespace DeadEarth.Combat
             hadVisualContact = false;
             lastDirectObservationAt = -1f;
             estimatedTargetVelocity = Vector3.zero;
+            routinePaused = false;
 
             if (state == BrainState.Engage)
             {
@@ -263,6 +288,11 @@ namespace DeadEarth.Combat
                 return;
 
             agent.speed = Time.time < legInjuryUntil ? configuredAgentSpeed * 0.62f : configuredAgentSpeed;
+            if (Time.time >= nextMemoryPruneAt)
+            {
+                agentMemory.Prune(Time.time);
+                nextMemoryPruneAt = Time.time + 0.5f;
+            }
 
             if (tracer && tracer.enabled && Time.time >= tracerHideAt)
                 tracer.enabled = false;
@@ -317,6 +347,10 @@ namespace DeadEarth.Combat
             if (hasVisualContact)
             {
                 Vector3 observedPosition = target.position;
+                agentMemory.Remember(EnemyEvidenceKind.Visual, observedPosition, 1f,
+                    characterProfile != null ? characterProfile.id : string.Empty,
+                    GetInstanceID(), Time.time, Time.time + memorySeconds);
+                hasEvidenceMemory = true;
                 if (lastDirectObservationAt >= 0f)
                 {
                     float sampleDelta = Time.time - lastDirectObservationAt;
@@ -364,10 +398,10 @@ namespace DeadEarth.Combat
                     }
 
                     if (squad && (newlyAcquired ||
-                        Time.time - lastSquadReportAt >= 1.25f ||
+                        Time.time - lastSquadReportAt >= communicationInterval ||
                         (lastKnownPosition - lastReportedPosition).sqrMagnitude >= 3f * 3f))
                     {
-                        squad.PublishObservation(this, lastKnownPosition, 1f);
+                        squad.PublishObservation(this, lastKnownPosition, 1f, EnemyEvidenceKind.Visual);
                         lastSquadReportAt = Time.time;
                         lastReportedPosition = lastKnownPosition;
                     }
@@ -550,16 +584,26 @@ namespace DeadEarth.Combat
             float confidence = Mathf.Clamp01(0.18f + strength * 0.72f);
             if (confidence < 0.22f) return;
 
+            EnemyCombatBrain sourceBrain = source ? source.GetComponentInParent<EnemyCombatBrain>() : null;
+            string sourceProfileId = sourceBrain && sourceBrain.CharacterProfile != null
+                ? sourceBrain.CharacterProfile.id
+                : source ? source.name : "environment";
+            agentMemory.Remember(EnemyEvidenceKind.Audio, position, confidence,
+                sourceProfileId, source ? source.GetInstanceID() : 0,
+                Time.time, Time.time + memorySeconds);
+            hasEvidenceMemory = true;
+
             if (state != BrainState.Engage || !hasVisualContact)
                 SetInvestigatePoint(position, confidence);
             if (announceSuspicion) RaiseCallout(EnemyCalloutKind.Suspicion);
 
-            if (squad) squad.PublishObservation(this, position, confidence);
+            if (squad) squad.PublishObservation(this, position, confidence, EnemyEvidenceKind.Audio);
         }
 
         private void OnDamaged(float current, float maximum, DamageInfo info)
         {
             lastDamagedAt = Time.time;
+            suppressedUntil = Time.time + 0.62f;
             EnemyHitZone hitZone = GetComponent<EnemyHitZone>();
             if (hitZone)
             {
@@ -585,13 +629,19 @@ namespace DeadEarth.Combat
             if (!IsFinite(evidence)) evidence = transform.position;
             if (state == BrainState.Dead) return;
 
+            int sourceRuntimeId = info.Instigator ? info.Instigator.GetInstanceID() : 0;
+            agentMemory.Remember(EnemyEvidenceKind.Damage, evidence, 0.78f,
+                info.Instigator ? "player" : "unknown", sourceRuntimeId,
+                Time.time, Time.time + memorySeconds);
+            hasEvidenceMemory = true;
+
             awareness = Mathf.Max(awareness, 0.45f);
             if (state != BrainState.Engage || !hasVisualContact)
                 SetInvestigatePoint(evidence, 0.78f);
             else
                 RefreshLastKnown(evidence, 0.78f);
 
-            if (squad) squad.PublishObservation(this, evidence, 0.78f);
+            if (squad) squad.PublishObservation(this, evidence, 0.78f, EnemyEvidenceKind.Damage);
         }
 
         private void RefreshLastKnown(Vector3 position, float confidence)
@@ -632,22 +682,42 @@ namespace DeadEarth.Combat
 
         private void ConsumeSquadIntel()
         {
-            if (!squad || state == BrainState.Dead) return;
-            if (!squad.TryConsumeIntel(this, out Vector3 position, out float confidence))
+            if (!squad || state == BrainState.Dead ||
+                !squad.TryConsumeIntel(this, out EnemyIntelReport report))
                 return;
 
-            bool sameArea = (position - lastKnownPosition).sqrMagnitude <= 4f * 4f;
-            if (sameArea && confidence <= CurrentMemoryConfidence() * 0.72f)
+            EnemyEvidenceKind memoryKind = report.IsCommandRelay
+                ? EnemyEvidenceKind.CommandRelay
+                : EnemyEvidenceKind.SquadReport;
+            agentMemory.Remember(memoryKind, report.Kind, report.Position, report.Confidence,
+                report.SourceProfileId, report.OriginRuntimeId, report.ObservedAt,
+                report.ExpiresAt, report.IsCommandRelay);
+            hasEvidenceMemory = true;
+
+            // A squad commander may relay one local report to command peers.
+            // A command relay is terminal and cannot be forwarded again.
+            if (characterProfile != null && characterProfile.isCommander && !report.IsCommandRelay)
+                squad.PublishCommandRelay(this, report);
+
+            bool sameArea = (report.Position - lastKnownPosition).sqrMagnitude <= 4f * 4f;
+            if (sameArea && report.Confidence <= CurrentMemoryConfidence() * 0.72f)
                 return;
 
-            SetInvestigatePoint(position, confidence);
+            SetInvestigatePoint(report.Position, report.Confidence);
         }
 
         private float CurrentMemoryConfidence()
         {
             float age = Mathf.Max(0f, Time.time - lastKnownAt);
-            return Mathf.Clamp01(lastKnownConfidence *
+            float legacyConfidence = Mathf.Clamp01(lastKnownConfidence *
                 (1f - age / Mathf.Max(0.5f, memorySeconds)));
+            if (!hasEvidenceMemory)
+                return legacyConfidence;
+
+            // Once evidence has provenance, an expired or spatially unrelated record
+            // cannot be replaced by the old unqualified confidence scalar.
+            return Mathf.Min(legacyConfidence,
+                agentMemory.ConfidenceAt(lastKnownPosition, Time.time, 6f));
         }
 
         private void UpdateInvestigation()
@@ -720,16 +790,51 @@ namespace DeadEarth.Combat
             if (patrolPoints == null || patrolPoints.Length == 0 || agent.pathPending)
                 return;
 
-            if (!agent.hasPath || agent.remainingDistance <= agent.stoppingDistance + 0.25f)
+            if (routinePaused)
             {
+                if (Time.time < routinePauseUntil)
+                {
+                    agent.isStopped = true;
+                    return;
+                }
+
+                routinePaused = false;
                 patrolIndex = (patrolIndex + 1) % patrolPoints.Length;
                 SetPatrolDestination();
+                return;
             }
+
+            if (!agent.hasPath || agent.remainingDistance <= agent.stoppingDistance + 0.25f)
+            {
+                routinePaused = true;
+                routinePauseUntil = Time.time + RoutinePauseDuration();
+                agent.isStopped = true;
+            }
+        }
+
+        private float RoutinePauseDuration()
+        {
+            float minimum = characterProfile != null
+                ? Mathf.Clamp(characterProfile.routinePauseMin, 0f, 8f)
+                : 0.9f;
+            float maximum = characterProfile != null
+                ? Mathf.Clamp(characterProfile.routinePauseMax, minimum, 10f)
+                : 2.2f;
+
+            // Stable per-profile/per-waypoint variation: no per-frame randomness or allocation.
+            string id = characterProfile != null ? characterProfile.id : string.Empty;
+            int hash = 17;
+            for (int i = 0; i < id.Length; i++)
+                hash = unchecked(hash * 31 + id[i]);
+            int seed = (hash + patrolIndex * 97) & 0x7fffffff;
+            float blend = (seed % 997) / 996f;
+            return Mathf.Lerp(minimum, maximum, blend);
         }
 
         private void ReturnToPatrol()
         {
             state = BrainState.Patrol;
+            routinePaused = false;
             awareness = 0f;
             lastKnownConfidence = 0f;
             estimatedTargetVelocity = Vector3.zero;
@@ -861,7 +966,8 @@ namespace DeadEarth.Combat
                 CoverBias = characterProfile != null ? characterProfile.coverBias : 0f,
                 FlankBias = characterProfile != null ? characterProfile.flankBias : 0f,
                 AdvanceBias = characterProfile != null ? characterProfile.advanceBias : 0f,
-                RetreatBias = characterProfile != null ? characterProfile.retreatBias : 0f
+                RetreatBias = characterProfile != null ? characterProfile.retreatBias : 0f,
+                RiskTolerance = characterProfile != null ? characterProfile.riskTolerance : 0.5f
             };
 
             EnemyTacticalAction selected = EnemyTacticalUtility.Choose(context, activeAction);
@@ -1261,6 +1367,7 @@ namespace DeadEarth.Combat
                 !agent || !agent.enabled || !agent.isOnNavMesh)
                 return;
 
+            routinePaused = false;
             agent.isStopped = false;
             if (patrolPoints[patrolIndex])
                 agent.SetDestination(patrolPoints[patrolIndex].position);
@@ -1285,12 +1392,20 @@ namespace DeadEarth.Combat
             EnemyCharacterProfile profile = null,
             int missionStage = 1)
         {
+            bool profileChanged = characterProfile != profile;
             SetTarget(player);
             patrolPoints = points;
             muzzle = barrel;
             isHeavy = heavy;
             squad = coordinator;
             characterProfile = profile;
+            if (profileChanged)
+            {
+                agentMemory.Clear();
+                hasEvidenceMemory = false;
+                suppressedUntil = 0f;
+                routinePaused = false;
+            }
             EnemyCampaignTuning campaign = EnemyCampaignScaling.ForStage(missionStage, profile != null && profile.isBoss);
 
             shotWindup = heavy ? 0.72f : 0.48f;
@@ -1305,15 +1420,29 @@ namespace DeadEarth.Combat
             damage *= campaign.Damage * (profile != null ? profile.damageScale : 1f);
             attackInterval *= campaign.AttackInterval * (profile != null ? profile.attackIntervalScale : 1f);
             sightRange *= campaign.Sight * (profile != null ? profile.sightScale : 1f);
-            memorySeconds *= campaign.Memory;
-            detectionBuildSeconds *= campaign.DetectionBuild;
+            float vigilance = profile != null ? Mathf.Clamp(profile.vigilanceScale, 0.75f, 1.35f) : 1f;
+            float patience = profile != null ? Mathf.Clamp(profile.patienceScale, 0.75f, 1.4f) : 1f;
+            float memoryScale = profile != null ? Mathf.Clamp(profile.memoryScale, 0.75f, 1.4f) : 1f;
+            float listening = profile != null ? Mathf.Clamp(profile.listeningScale, 0.75f, 1.4f) : 1f;
+            float communication = profile != null ? Mathf.Clamp(profile.communicationBias, 0.65f, 1.5f) : 1f;
+
+            memorySeconds *= campaign.Memory * memoryScale * patience;
+            detectionBuildSeconds *= campaign.DetectionBuild / vigilance;
+            suspicionDecaySeconds *= patience;
             shotSpreadDegrees *= campaign.Spread * (profile != null ? profile.spreadScale : 1f);
-            hearingMultiplier = campaign.Hearing * (profile != null ? profile.hearingScale : 1f);
+            hearingMultiplier = campaign.Hearing *
+                (profile != null ? profile.hearingScale : 1f) * listening;
+            communicationInterval = 1.25f / communication;
             difficultyConfigured = true;
 
             if (squad)
             {
-                squad.Register(this, squadGroupId, heavy);
+                string resolvedSquadId = profile != null && !string.IsNullOrWhiteSpace(profile.squadId)
+                    ? profile.squadId
+                    : squadGroupId;
+                string commandGroupId = profile != null ? profile.commandGroupId : string.Empty;
+                bool isCommander = profile != null && profile.isCommander;
+                squad.Register(this, resolvedSquadId, commandGroupId, isCommander, heavy);
                 role = squad.RoleFor(this, heavy);
             }
             else
@@ -1438,6 +1567,7 @@ namespace DeadEarth.Combat
             if (GameSettingsService.Instance)
                 GameSettingsService.Instance.Changed -= OnSettingsChanged;
             CancelWindup();
+            routinePaused = false;
 
             // QuietLanding suspends distant/locked patrol brains; stop their agents as well.
             if (state != BrainState.Dead && agent && agent.enabled && agent.isOnNavMesh)

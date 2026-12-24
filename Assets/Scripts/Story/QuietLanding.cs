@@ -158,6 +158,10 @@ namespace DeadEarth.Story
             EnsureRuntimeFallbackAssets();
             TextAsset profilesAsset=Resources.Load<TextAsset>("EnemyProfiles/Chapter01");
             enemyProfiles=EnemyCharacterProfileBook.Parse(profilesAsset?profilesAsset.text:string.Empty);
+            if (Director.CurrentMission != null && Director.CurrentMission.chapter == 1 &&
+                enemyProfiles.profiles.Length != 50)
+                Debug.LogError("Chapter 01 requires exactly 50 authored enemy profiles; found " +
+                    enemyProfiles.profiles.Length + ".");
             bool intro=!Save.Current.hasPlayerPosition && Save.Current.campaignMissionId=="01-01";
             island=new LandingIsland(transform,level);
             CampaignMissionPresentation.Apply(Director.CurrentMission.id, island.Models.Surface);
@@ -205,7 +209,11 @@ namespace DeadEarth.Story
                 };
                 var npc=Instantiate(enemyTemplate,island.MapPosition(a.Location),Quaternion.identity);
                 npc.gameObject.SetActive(true);
-                npc.Enemy(island.Models,audioBus,player.transform,mappedPatrol,enemySquad,enemyProfiles.Find(a.id),EnemyCampaignScaling.StageForMission(Director.CurrentMission != null ? Director.CurrentMission.id : "01-01"));
+                EnemyCharacterProfile profile = enemyProfiles.Find(a.id);
+                if (profile == null)
+                    Debug.LogError("Missing BLACKTIDE profile for patrol ID " + a.id +
+                        " in mission " + Director.CurrentMission.id + ".");
+                npc.Enemy(island.Models,audioBus,player.transform,mappedPatrol,enemySquad,profile,EnemyCampaignScaling.StageForMission(Director.CurrentMission != null ? Director.CurrentMission.id : "01-01"));
                 if (!island.NavigationAvailable && npc.Brain) npc.Brain.enabled = false;
                 hostiles.Add(npc);
             }

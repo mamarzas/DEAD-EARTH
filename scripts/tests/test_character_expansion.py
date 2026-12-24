@@ -16,7 +16,7 @@ class CharacterExpansionAuditTests(unittest.TestCase):
             (ROOT / "Assets/Resources/CharacterArchetypes/Expansion20.json").read_text(encoding="utf-8")
         )
 
-    def test_committed_roster_has_thirty_two_complete_designs(self):
+    def test_committed_roster_has_thirty_four_complete_designs(self):
         self.assertEqual([], validate_catalog(self.catalog))
         for entry in self.catalog["entries"]:
             for field in ("backstory", "motivation", "secret", "characterArc", "voiceProfile", "combatBehavior"):
@@ -35,7 +35,7 @@ class CharacterExpansionAuditTests(unittest.TestCase):
         broken["entries"][0]["faction"] = "SURVIVORS"
         errors = validate_catalog(broken)
         self.assertTrue(any("SURVIVORS must be allied" in error for error in errors))
-        self.assertTrue(any("Expected 18 BLACKTIDE" in error for error in errors))
+        self.assertTrue(any("Expected 20 BLACKTIDE" in error for error in errors))
 
     def test_missing_teeth_or_hair_design_is_rejected(self):
         broken = json.loads(json.dumps(self.catalog))

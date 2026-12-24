@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using DeadEarth.World;
 namespace DeadEarth.Story
@@ -73,6 +74,7 @@ namespace DeadEarth.Story
             if (content == null || content.layouts == null ||
                 content.layouts.Length != CampaignContent.Missions.Length-1)
                 return Fail("Expected exactly fourteen later mission layouts.", out validationError);
+            var patrolIds = new HashSet<string>(StringComparer.Ordinal);
             for (int i=1;i<CampaignContent.Missions.Length;i++)
             {
                 CampaignMission mission=CampaignContent.Missions[i];
@@ -84,6 +86,12 @@ namespace DeadEarth.Story
                     return Fail("Invalid mission metadata or objective count: "+mission.id,out validationError);
                 if (data.props==null || data.props.Length<8 || data.enemies==null || data.enemies.Length<2)
                     return Fail("Mission needs landmarks and patrols: "+mission.id,out validationError);
+                if (mission.id=="01-02" && data.enemies.Length!=17)
+                    return Fail("Chapter 01 mission 01-02 must contain exactly 17 authored enemy presences.",out validationError);
+                if (mission.id=="01-03" && data.enemies.Length!=16)
+                    return Fail("Chapter 01 mission 01-03 must contain exactly 16 authored enemy presences.",out validationError);
+                if (mission.chapter==1 && data.enemies.Length>18)
+                    return Fail("Chapter 01 mission exceeds the 18-presence authored budget: "+mission.id,out validationError);
                 for (int j=0;j<mission.objectiveIds.Length;j++)
                 {
                     LandingData.Task target=data.targets[j];
@@ -101,6 +109,8 @@ namespace DeadEarth.Story
                         patrol.x < -18f || patrol.x > 18f || patrol.x2 < -18f || patrol.x2 > 18f ||
                         patrol.z < 0f || patrol.z > 283f || patrol.z2 < 0f || patrol.z2 > 283f)
                         return Fail("Invalid patrol data: "+mission.id,out validationError);
+                    if (!patrolIds.Add(patrol.id))
+                        return Fail("Duplicate campaign patrol ID: "+patrol.id,out validationError);
                 }
             }
             if (!CampaignMissionWorldProfileLibrary.ValidateAgainstCampaign(out validationError)) return false;

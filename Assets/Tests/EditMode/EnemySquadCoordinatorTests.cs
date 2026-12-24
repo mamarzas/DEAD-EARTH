@@ -59,6 +59,48 @@ namespace DeadEarth.Tests
             Assert.LessOrEqual(coordinator.StoredIntelCount, 96);
         }
 
+
+        [Test]
+        public void CommanderObservationReachesSquadAndCommandPeersButNotOtherOrdinaryMembers()
+        {
+            EnemyCombatBrain source = CreateBrain("command-source");
+            EnemyCombatBrain squadMember = CreateBrain("command-squad-member");
+            EnemyCombatBrain commandPeer = CreateBrain("command-peer");
+            EnemyCombatBrain ordinaryPeer = CreateBrain("ordinary-peer");
+
+            coordinator.Register(source, "coast-alpha", "redbay-command", true, false);
+            coordinator.Register(squadMember, "coast-alpha", "redbay-command", false, false);
+            coordinator.Register(commandPeer, "forest-bravo", "redbay-command", true, false);
+            coordinator.Register(ordinaryPeer, "forest-bravo", "redbay-command", false, false);
+
+            coordinator.PublishObservation(source, new Vector3(2f, 0f, 3f), 0.9f, EnemyEvidenceKind.Visual);
+
+            Assert.AreEqual(1, coordinator.PendingIntelCountFor(squadMember));
+            Assert.AreEqual(1, coordinator.PendingIntelCountFor(commandPeer));
+            Assert.AreEqual(0, coordinator.PendingIntelCountFor(ordinaryPeer));
+        }
+
+        [Test]
+        public void OnlyACommanderCanRelayAReceivedSquadReport()
+        {
+            EnemyCombatBrain ordinary = CreateBrain("ordinary-relay-source");
+            EnemyCombatBrain commander = CreateBrain("commander-relay-source");
+            EnemyCombatBrain peer = CreateBrain("commander-peer");
+
+            coordinator.Register(ordinary, "squad-one", "redbay-command", false, false);
+            coordinator.Register(commander, "squad-two", "redbay-command", true, false);
+            coordinator.Register(peer, "squad-three", "redbay-command", true, false);
+
+            var report = new EnemyIntelReport(Vector3.one, 0.8f, 991, "origin-scout",
+                Time.time, Time.time, Time.time + 5f, EnemyEvidenceKind.Visual, false);
+
+            coordinator.PublishCommandRelay(ordinary, report);
+            Assert.AreEqual(0, coordinator.PendingIntelCountFor(peer));
+
+            coordinator.PublishCommandRelay(commander, report);
+            Assert.AreEqual(1, coordinator.PendingIntelCountFor(peer));
+        }
+
         private EnemyCombatBrain CreateBrain(string name)
         {
             var actor = new GameObject(name);
