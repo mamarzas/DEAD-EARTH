@@ -414,13 +414,11 @@ namespace DeadEarth.Story
         {
             if (definition == null || audioBus == null) return;
             string title = L(definition.TitleEn, definition.TitleFa);
-            string detail = L(definition.DetailEn, definition.DetailFa);
             audioBus.Fx("EvidenceSeal");
-            // No unrecorded VO is implied: Ajax's field note is presented as a
-            // caption over the existing seal cue and is fully localized.
-            string caption = title + ". " + detail;
-            audioBus.SayCaption(caption,
-                Mathf.Clamp(caption.Length / 16f, 4.2f, 8f), "AJAX");
+            // Keep the spoken-equivalent caption short enough to read at gameplay
+            // subtitle size. The full forensic observation lives in the journal.
+            audioBus.SayCaption(title,
+                Mathf.Clamp(title.Length / 14f + 1.8f, 2.8f, 4.6f), "AJAX");
         }
 
         void SpawnFieldMedkitPickup()
