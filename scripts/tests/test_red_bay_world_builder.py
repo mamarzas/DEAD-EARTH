@@ -43,6 +43,9 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("InstantiateOpenWorldDetailPass(root.transform)", self.builder)
         self.assertIn("AddWorldArchitecture(root.transform, data, terrainNavExclusions)", self.builder)
         self.assertIn("AddPropPackDressing(root.transform, data)", self.builder)
+        self.assertIn("BuildOutpostLOD1(outpost)", self.builder)
+        self.assertIn("new LOD(.38f,lod0)", self.builder)
+        self.assertIn("new LOD(.08f,lod1Renderers.ToArray())", self.builder)
         self.assertIn("ArchitecturePlacements", self.builder)
         self.assertIn("PropPlacements", self.builder)
 
