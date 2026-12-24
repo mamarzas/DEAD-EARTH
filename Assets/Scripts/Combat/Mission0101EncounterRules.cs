@@ -46,7 +46,8 @@ namespace DeadEarth.Combat
             float playerZ,
             float distanceSquared,
             bool shorelineCacheSecured,
-            bool coastalRelayResolved)
+            bool coastalRelayResolved,
+            bool previouslyEligible = false)
         {
             if (string.IsNullOrWhiteSpace(patrolId) ||
                 float.IsNaN(playerZ) || float.IsInfinity(playerZ) ||
@@ -64,9 +65,14 @@ namespace DeadEarth.Combat
 
             if (requiresCache && !shorelineCacheSecured) return false;
             if (requiresRelay && !coastalRelayResolved) return false;
-            if (playerZ < minimumPlayerZ) return false;
 
-            return distanceSquared <= maximumDistance * maximumDistance;
+            // Use a wider release boundary than the acquisition boundary. This
+            // avoids rapid enable/disable oscillation when the player rides the
+            // edge of a patrol's sight sector or steps around a terrain contour.
+            float hysteresis = previouslyEligible ? 4f : 0f;
+            if (playerZ < minimumPlayerZ - hysteresis) return false;
+            float effectiveRadius = maximumDistance + hysteresis;
+            return distanceSquared <= effectiveRadius * effectiveRadius;
         }
 
         public static bool TryGetGate(
