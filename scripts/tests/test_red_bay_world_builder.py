@@ -48,7 +48,7 @@ class RedBayWorldBuilderTests(unittest.TestCase):
 
     def test_outpost_is_authored_once_and_included_in_navmesh(self):
         self.assertIn("AddCommunicationsOutpost(root.transform, data)", self.builder)
-        self.assertIn("outpostSources.AddRange", self.builder)
+        self.assertIn("sources.AddRange(outpostSources)", self.builder)
         self.assertIn("area = walkable ? 0 : 1", self.builder)
         self.assertIn("Red Bay - Abandoned Communications Outpost", self.builder)
         self.assertIn("authoredOutpost", self.landing)
