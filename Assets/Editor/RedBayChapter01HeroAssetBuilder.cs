@@ -418,10 +418,10 @@ namespace DeadEarth.EditorTools
 
             for (int i=0;i<segments;i++)
             {
-                AddQuad(vertices,uv,triangles,outerFront[i],outerFront[i+1],innerFront[i+1],innerFront[i]);
-                AddQuad(vertices,uv,triangles,outerBack[i+1],outerBack[i],innerBack[i],innerBack[i+1]);
-                AddQuad(vertices,uv,triangles,outerFront[i],outerBack[i],outerBack[i+1],outerFront[i+1]);
-                AddQuad(vertices,uv,triangles,innerFront[i+1],innerBack[i+1],innerBack[i],innerFront[i]);
+                AddQuad(vertices,uv,triangles,outerFront[i],innerFront[i],innerFront[i+1],outerFront[i+1]);
+                AddQuad(vertices,uv,triangles,outerBack[i+1],innerBack[i+1],innerBack[i],outerBack[i]);
+                AddQuad(vertices,uv,triangles,outerFront[i],outerFront[i+1],outerBack[i+1],outerBack[i]);
+                AddQuad(vertices,uv,triangles,innerFront[i+1],innerFront[i],innerBack[i],innerBack[i+1]);
             }
             AddQuad(vertices,uv,triangles,outerFront[0],innerFront[0],innerBack[0],outerBack[0]);
             AddQuad(vertices,uv,triangles,outerFront[segments],outerBack[segments],innerBack[segments],innerFront[segments]);
@@ -589,6 +589,8 @@ namespace DeadEarth.EditorTools
             mesh.RecalculateBounds();
             mesh.RecalculateTangents();
             string path=MeshRoot+"/"+name+"_"+meshSerial+++".asset";
+            Mesh existing=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if(existing!=null) { UnityEngine.Object.DestroyImmediate(mesh); return existing; }
             AssetDatabase.CreateAsset(mesh,path);
             return mesh;
         }
