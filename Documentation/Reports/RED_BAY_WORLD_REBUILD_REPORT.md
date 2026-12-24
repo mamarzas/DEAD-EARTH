@@ -25,13 +25,12 @@
 - Continuous coastal and river geography, routes, five named landmarks, storm weather and full-world baked navigation.
 
 ### Reused production asset libraries
-- Eight named story-building prefabs with shared 1K URP PBR surface families; enterable buildings include collision-backed steps and walkable NavMesh floor sources.
-- Collision-backed entry steps and walkable floor sources for enterable buildings.
+- Eight named story-building prefabs with shared 1K URP PBR surface families and two-level LODGroups; enterable buildings include collision-backed steps and walkable NavMesh floor sources.
 - A 500-placement environmental dressing pass combined into 24 m sector meshes; visual-only details do not add per-object colliders.
 - Twelve LOD prop families with 28 authored placements across the cove, wreck, outpost, river crossing, ridge and radar station.
 - The communications outpost receives a one-renderer box-silhouette LOD1 proxy; the Editor audit enforces a 3,000-triangle ceiling. The world audit expects 37 populated LODGroups (8 buildings + 28 props + 1 outpost).
 - The modular communications outpost is authored into the world once; its floors/stairs and structural obstacles contribute to the baked NavMesh.
-- Ten concept reference sheets and an 8.2 MB fishing-skiff GLB source are staged. The skiff is intentionally not a runtime instance until its LOD and collision proxy are authored and reviewed.
+- Ten concept reference sheets and an 8.2 MB fishing-skiff GLB source are staged. Blender 4.3.2 imported it successfully (59,945 vertices, 89,546 triangles, one material and three 2K images); Khronos glTF Validator reported zero errors and zero warnings, with four non-fatal buffer-view hints. Its normalized scale is not verified, so the skiff remains a source asset rather than a runtime instance.
 
 ### Runtime and navigation
 - `LandingIsland` reuses the scene-owned outpost and pre-baked full-world NavMesh for 01-01.
