@@ -16,6 +16,7 @@ namespace DeadEarth.UI
         [SerializeField] TextAsset communications;
         FieldUI ui;
         FieldAudio audioBus;
+        CommandCenterEnvironment commandCenter;
         GameFlowController Flow => GameFlowController.Instance;
         AdventureSaveSystem Save => AdventureSaveSystem.Instance;
         string section;
@@ -31,7 +32,7 @@ namespace DeadEarth.UI
             var cameraObject=new GameObject("Menu camera",typeof(Camera),typeof(AudioListener));
             cameraObject.GetComponent<Camera>().clearFlags=CameraClearFlags.SolidColor;
             cameraObject.GetComponent<Camera>().backgroundColor=Color.black;
-            cameraObject.AddComponent<CommandCenterEnvironment>();
+            commandCenter=cameraObject.AddComponent<CommandCenterEnvironment>();
             ui=new FieldUI(transform);
             audioBus=new FieldAudio(gameObject,communications);
         }
@@ -41,7 +42,10 @@ namespace DeadEarth.UI
         IEnumerator Start()
         {
             if (PlayerPrefs.GetInt(OpeningSeenKey, 0) == 0)
+            {
                 yield return PlayOpeningSequence();
+                yield return PlayCommandCenterArrival();
+            }
 
             Draw("home");
         }
@@ -49,7 +53,50 @@ namespace DeadEarth.UI
         IEnumerator ReplayOpeningRoutine()
         {
             yield return PlayOpeningSequence();
+            yield return PlayCommandCenterArrival();
             Draw("home");
+        }
+
+        IEnumerator PlayCommandCenterArrival()
+        {
+            openingSequenceActive = true;
+            openingSkipRequested = false;
+            Flow.GoTo(GameFlowState.Intro);
+            ui.Clear();
+            Texture2D vista = Resources.Load<Texture2D>("Art/RedBay");
+            ui.Cover(vista);
+            Image veil = ui.Fill(0, 0, ui.Width, ui.Height,
+                new Color(.003f, .012f, .022f, .28f));
+            RawImage vistaImage = ui.Root.childCount > 0
+                ? ui.Root.GetChild(0).GetComponent<RawImage>() : null;
+
+            const float duration = 2.8f;
+            Coroutine cameraMove = commandCenter
+                ? StartCoroutine(commandCenter.EnterFromVista(duration)) : null;
+            float elapsed = 0f;
+            while (elapsed < duration && !openingSkipRequested)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                float eased = t * t * (3f - 2f * t);
+                if (vistaImage) vistaImage.color = new Color(1f, 1f, 1f, 1f - eased);
+                if (veil) veil.color = new Color(.003f, .012f, .022f, .28f * (1f - eased));
+                yield return null;
+            }
+
+            if (cameraMove != null && openingSkipRequested)
+            {
+                StopCoroutine(cameraMove);
+                if (commandCenter) commandCenter.SnapToHome();
+            }
+            else if (cameraMove != null)
+            {
+                yield return cameraMove;
+            }
+
+            ui.Clear();
+            openingSequenceActive = false;
+            Flow.GoTo(GameFlowState.MainMenu);
         }
 
         IEnumerator PlayOpeningSequence()
