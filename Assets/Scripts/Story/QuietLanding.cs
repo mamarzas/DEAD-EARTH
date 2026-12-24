@@ -797,7 +797,6 @@ namespace DeadEarth.Story
                         Mission0101EncounterRules.IsPatrolEligible(
                             hostileIds[i],pos.z,distanceSquared,
                             Director.IsObjectiveComplete("shore.cache"),
-                            Director.IsObjectiveComplete("shore.reach_relay"),
                             actor.Brain.PerceptionEnabled);
                     if(alive && island.NavigationAvailable && !actor.Brain.enabled)
                     {
