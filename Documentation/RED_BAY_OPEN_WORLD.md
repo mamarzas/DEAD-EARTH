@@ -25,8 +25,8 @@ The Chapter 01 builder creates:
 - Three mesh-built Hyrcanian broadleaf tree silhouettes (ironwood, hornbeam and alder) with tapered trunk/branch structures, clustered low-poly canopies and a deterministic target of 1,450 terrain tree instances.
 - Two sparse, mask-driven understory detail prototypes (grass and fern), excluded from the main route, steep slopes and river channel.
 - A deterministic 500-placement environmental detail pass, combined into 24 m sector meshes and kept visual-only (no extra colliders). Placement reads `Landing.json` and clears mission targets, existing prop footprints and patrol endpoints before sampling.
-- Eight story architecture prefabs (fisher house, net shed, checkpoint office, relay hut, clinic, ranger shelter, warehouse and pump house), grounded against flattened Terrain pads. Enterable buildings have collision-backed entry steps and walkable floor/step NavMesh sources.
-- Twenty-eight placed instances from the 12-family LOD prop pack; each placed prefab must carry LODGroup and a reviewed BoxCollider.
+- Eight story architecture prefabs (fisher house, net shed, checkpoint office, relay hut, clinic, ranger shelter, warehouse and pump house), grounded against flattened Terrain pads. Each has a detailed LOD0 and a lightweight LOD1 silhouette proxy; enterable buildings have collision-backed entry steps and walkable floor/step NavMesh sources.
+- Twenty-eight placed instances from the 12-family LOD prop pack; each placed prefab carries LOD0/LOD1, an LODGroup and a reviewed BoxCollider. The structural audit expects 36 LODGroups across eight buildings and 28 props.
 - Caspian water shelf, curved river, packed-earth routes, five named landmarks and local storm weather.
 - The modular communications outpost authored into the world prefab, grounded against the Terrain height and included in the full-world NavMesh bake.
 - A full-world baked NavMesh asset and runtime bootstrap; Android startup does not bake the 1 km terrain.
