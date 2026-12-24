@@ -155,6 +155,10 @@ namespace DeadEarth.EditorTools
                     architecture ? architecture.childCount + "/8 authored building prefabs are installed." : "Architecture group is missing.");
 
                 Transform propDressing = root.transform.Find("Red Bay | Production Prop Dressing");
+                LODGroup[] architectureLods = architecture ? architecture.GetComponentsInChildren<LODGroup>(true) : Array.Empty<LODGroup>();
+                Check("Architecture LODs", architectureLods.Length >= 8,
+                    architectureLods.Length + "/8 story buildings have authored LOD0/LOD1 groups.");
+
                 LODGroup[] propLods = propDressing ? propDressing.GetComponentsInChildren<LODGroup>(true) : Array.Empty<LODGroup>();
                 int validPropLods = 0;
                 foreach (LODGroup lodGroup in propLods)
@@ -193,8 +197,8 @@ namespace DeadEarth.EditorTools
                     missingMaterials + " missing material slots.");
                 Check("Collider inventory", colliders.Length > 0,
                     colliders.Length + " colliders; review MeshCollider complexity in device profiling.", true);
-                Check("LOD inventory", lods.Length >= 28,
-                    lods.Length + " LODGroups found; the 28 placed prop instances should all carry authored LODs.");
+                Check("LOD inventory", lods.Length >= 36,
+                    lods.Length + " LODGroups found; target is 8 architecture plus 28 prop instances.");
 
                 report.AppendLine();
                 report.AppendLine("## Structural counts");
