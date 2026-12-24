@@ -237,10 +237,10 @@ namespace DeadEarth.World
         /// than as a recorded voice key. It uses the existing subtitle/caller lifetime
         /// so the HUD never creates a second dialogue presentation system.
         /// </summary>
-        public void SayCaption(string text, float seconds = 4f)
+        public void SayCaption(string text, float seconds = 4f, string speaker = "RADIO")
         {
             if (string.IsNullOrWhiteSpace(text)) return;
-            speakerOverride = "RADIO";
+            speakerOverride = string.IsNullOrWhiteSpace(speaker) ? "RADIO" : speaker;
             portraitOverride = null;
             Cue = "caption.radio." + captionSerial++;
             Caption = CaptionBody = text;
