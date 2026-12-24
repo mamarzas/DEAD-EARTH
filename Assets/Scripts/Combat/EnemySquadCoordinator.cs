@@ -5,18 +5,50 @@ using UnityEngine;
 
 namespace DeadEarth.Combat
 {
+    public readonly struct EnemyIntelReport
+    {
+        public readonly Vector3 Position;
+        public readonly float Confidence;
+        public readonly int OriginRuntimeId;
+        public readonly string SourceProfileId;
+        public readonly float ObservedAt;
+        public readonly float DeliveredAt;
+        public readonly float ExpiresAt;
+        public readonly EnemyEvidenceKind Kind;
+        public readonly bool IsCommandRelay;
+
+        public EnemyIntelReport(Vector3 position, float confidence, int originRuntimeId,
+            string sourceProfileId, float observedAt, float deliveredAt, float expiresAt,
+            EnemyEvidenceKind kind, bool isCommandRelay)
+        {
+            Position = position;
+            Confidence = Mathf.Clamp01(confidence);
+            OriginRuntimeId = originRuntimeId;
+            SourceProfileId = sourceProfileId ?? string.Empty;
+            ObservedAt = observedAt;
+            DeliveredAt = deliveredAt;
+            ExpiresAt = expiresAt;
+            Kind = kind;
+            IsCommandRelay = isCommandRelay;
+        }
+    }
+
     /// <summary>
-    /// Scene-local radio and spacing coordinator. Patrol groups share delayed evidence,
-    /// not a live player Transform or omniscient target state.
+    /// Scene-local radio and spacing coordinator. Individual actors publish evidence;
+    /// squads receive delayed local reports; only commanders relay to command peers.
+    /// No member receives a live player Transform or omniscient target state.
     /// </summary>
     public sealed class EnemySquadCoordinator : MonoBehaviour
     {
         private const int MaxPendingMessages = 96;
         private const int MaxPendingMessagesPerRecipient = 8;
+
         private sealed class Member
         {
             public EnemyCombatBrain Brain;
             public string GroupId;
+            public string CommandGroupId;
+            public bool IsCommander;
             public EnemySquadRole Role;
         }
 
@@ -24,10 +56,15 @@ namespace DeadEarth.Combat
         {
             public int RecipientId;
             public int SourceId;
+            public int OriginId;
+            public string SourceProfileId;
             public Vector3 Position;
             public float Confidence;
+            public float ObservedAt;
             public float DeliverAt;
             public float ExpiresAt;
+            public EnemyEvidenceKind Kind;
+            public bool IsCommandRelay;
             public bool Delivered;
         }
 
@@ -39,8 +76,11 @@ namespace DeadEarth.Combat
         }
 
         [SerializeField, Min(5f)] private float communicationRange = 34f;
+        [SerializeField, Min(10f)] private float commandRange = 76f;
         [SerializeField, Min(0.5f)] private float reportLifetime = 6.5f;
         [SerializeField, Min(0.5f)] private float coverClaimLifetime = 8f;
+        [SerializeField, Min(0.1f)] private float commandRelayDelay = 0.48f;
+        [SerializeField, Range(0.4f, 0.95f)] private float commandRelayConfidenceScale = 0.78f;
 
         private readonly List<Member> members = new List<Member>(12);
         private readonly List<IntelMessage> messages = new List<IntelMessage>(MaxPendingMessages);
@@ -60,11 +100,19 @@ namespace DeadEarth.Combat
             CalloutRaised?.Invoke(callout);
         }
 
+        // Backward-compatible registration for older patrol data and existing tests.
         public void Register(EnemyCombatBrain brain, string groupId, bool isHeavy)
+        {
+            Register(brain, groupId, string.Empty, false, isHeavy);
+        }
+
+        public void Register(EnemyCombatBrain brain, string squadId, string commandGroupId,
+            bool isCommander, bool isHeavy)
         {
             if (!brain) return;
 
-            string normalizedGroup = NormalizeGroup(groupId);
+            string normalizedGroup = NormalizeGroup(squadId);
+            string normalizedCommand = NormalizeGroup(commandGroupId);
             Member existing = FindMember(brain);
             int slot = 0;
 
@@ -87,6 +135,8 @@ namespace DeadEarth.Combat
             if (existing != null)
             {
                 existing.GroupId = normalizedGroup;
+                existing.CommandGroupId = normalizedCommand;
+                existing.IsCommander = isCommander;
                 existing.Role = assignedRole;
             }
             else
@@ -95,6 +145,8 @@ namespace DeadEarth.Combat
                 {
                     Brain = brain,
                     GroupId = normalizedGroup,
+                    CommandGroupId = normalizedCommand,
+                    IsCommander = isCommander,
                     Role = assignedRole
                 });
             }
@@ -104,6 +156,7 @@ namespace DeadEarth.Combat
         {
             if (!brain) return;
 
+            int id = brain.GetInstanceID();
             for (int i = members.Count - 1; i >= 0; i--)
             {
                 if (!members[i].Brain || members[i].Brain == brain)
@@ -112,8 +165,8 @@ namespace DeadEarth.Combat
 
             for (int i = messages.Count - 1; i >= 0; i--)
             {
-                if (messages[i].RecipientId == brain.GetInstanceID() ||
-                    messages[i].SourceId == brain.GetInstanceID())
+                IntelMessage message = messages[i];
+                if (message.RecipientId == id || (message.SourceId == id && !message.IsCommandRelay))
                     messages.RemoveAt(i);
             }
 
@@ -129,6 +182,12 @@ namespace DeadEarth.Combat
 
         public void PublishObservation(EnemyCombatBrain source, Vector3 position, float confidence)
         {
+            PublishObservation(source, position, confidence, EnemyEvidenceKind.Visual);
+        }
+
+        public void PublishObservation(EnemyCombatBrain source, Vector3 position, float confidence,
+            EnemyEvidenceKind kind)
+        {
             if (!source || !IsFinite(position) || !IsFinite(confidence)) return;
             Member sourceMember = FindMember(source);
             if (sourceMember == null) return;
@@ -139,6 +198,9 @@ namespace DeadEarth.Combat
             float now = Time.time;
             PruneExpiredMessages(now);
             int sourceId = source.GetInstanceID();
+            string sourceProfileId = source.CharacterProfile != null
+                ? source.CharacterProfile.id
+                : string.Empty;
 
             for (int i = 0; i < members.Count; i++)
             {
@@ -155,10 +217,78 @@ namespace DeadEarth.Combat
                 {
                     RecipientId = recipient.GetInstanceID(),
                     SourceId = sourceId,
+                    OriginId = sourceId,
+                    SourceProfileId = sourceProfileId,
                     Position = position,
                     Confidence = confidence,
+                    ObservedAt = now,
                     DeliverAt = now + 0.10f + distance * 0.014f,
                     ExpiresAt = now + reportLifetime,
+                    Kind = kind,
+                    IsCommandRelay = false,
+                    Delivered = false
+                }, now);
+            }
+
+            // A commander can report direct evidence to other command peers, but
+            // ordinary members never receive island-wide knowledge directly.
+            if (sourceMember.IsCommander && !string.IsNullOrWhiteSpace(sourceMember.CommandGroupId))
+            {
+                PublishCommandEvidence(sourceMember, sourceId, sourceId, sourceProfileId,
+                    position, confidence, now, kind);
+            }
+        }
+
+        public void PublishCommandRelay(EnemyCombatBrain commander, EnemyIntelReport report)
+        {
+            if (!commander || report.IsCommandRelay || report.Confidence < 0.12f)
+                return;
+
+            Member sourceMember = FindMember(commander);
+            if (sourceMember == null || !sourceMember.IsCommander ||
+                string.IsNullOrWhiteSpace(sourceMember.CommandGroupId))
+                return;
+
+            PublishCommandEvidence(sourceMember, commander.GetInstanceID(), report.OriginRuntimeId,
+                report.SourceProfileId, report.Position,
+                report.Confidence * commandRelayConfidenceScale,
+                report.ObservedAt, report.Kind);
+        }
+
+        private void PublishCommandEvidence(Member sourceMember, int relaySourceId, int originId,
+            string sourceProfileId, Vector3 position, float confidence, float observedAt,
+            EnemyEvidenceKind kind)
+        {
+            EnemyCombatBrain source = sourceMember.Brain;
+            if (!source) return;
+
+            float now = Time.time;
+            for (int i = 0; i < members.Count; i++)
+            {
+                Member recipientMember = members[i];
+                EnemyCombatBrain recipient = recipientMember.Brain;
+                if (!recipient || recipient == source || !recipient.isActiveAndEnabled ||
+                    !recipientMember.IsCommander ||
+                    recipientMember.CommandGroupId != sourceMember.CommandGroupId ||
+                    recipientMember.GroupId == sourceMember.GroupId)
+                    continue;
+
+                float distance = Vector3.Distance(source.transform.position, recipient.transform.position);
+                if (distance > commandRange) continue;
+
+                EnqueueIntel(new IntelMessage
+                {
+                    RecipientId = recipient.GetInstanceID(),
+                    SourceId = relaySourceId,
+                    OriginId = originId,
+                    SourceProfileId = sourceProfileId,
+                    Position = position,
+                    Confidence = confidence,
+                    ObservedAt = observedAt,
+                    DeliverAt = now + commandRelayDelay + distance * 0.018f,
+                    ExpiresAt = now + reportLifetime * 0.82f,
+                    Kind = kind,
+                    IsCommandRelay = true,
                     Delivered = false
                 }, now);
             }
@@ -166,17 +296,22 @@ namespace DeadEarth.Combat
 
         private void EnqueueIntel(IntelMessage incoming, float now)
         {
-            // Coalesce repeated reports from the same observer to the same recipient.
-            // This preserves the newest evidence without allowing radio spam to grow memory.
+            // Same origin/evidence/recipient is one report, not multiple witnesses.
             for (int i = 0; i < messages.Count; i++)
             {
                 IntelMessage existing = messages[i];
                 if (existing.RecipientId != incoming.RecipientId ||
-                    existing.SourceId != incoming.SourceId || existing.Delivered)
+                    existing.OriginId != incoming.OriginId ||
+                    existing.Kind != incoming.Kind ||
+                    existing.IsCommandRelay != incoming.IsCommandRelay ||
+                    existing.Delivered)
                     continue;
 
+                existing.SourceId = incoming.SourceId;
+                existing.SourceProfileId = incoming.SourceProfileId;
                 existing.Position = incoming.Position;
                 existing.Confidence = incoming.Confidence;
+                existing.ObservedAt = incoming.ObservedAt;
                 existing.DeliverAt = incoming.DeliverAt;
                 existing.ExpiresAt = incoming.ExpiresAt;
                 return;
@@ -202,10 +337,8 @@ namespace DeadEarth.Combat
 
             if (recipientCount >= MaxPendingMessagesPerRecipient)
             {
-                if (weakestRecipientIndex < 0 ||
-                    weakestRecipientConfidence >= incoming.Confidence)
+                if (weakestRecipientIndex < 0 || weakestRecipientConfidence >= incoming.Confidence)
                     return;
-
                 messages.RemoveAt(weakestRecipientIndex);
             }
 
@@ -229,24 +362,37 @@ namespace DeadEarth.Combat
 
                 if (weakestIndex < 0 || weakestValue >= incoming.Confidence)
                     return;
-
                 messages.RemoveAt(weakestIndex);
             }
 
             messages.Add(incoming);
         }
 
-        public bool TryConsumeIntel(
-            EnemyCombatBrain recipient, out Vector3 position, out float confidence)
+        // Compatibility wrapper for callers that only need a location and confidence.
+        public bool TryConsumeIntel(EnemyCombatBrain recipient, out Vector3 position, out float confidence)
         {
             position = Vector3.zero;
             confidence = 0f;
+            if (!TryConsumeIntel(recipient, out EnemyIntelReport report))
+                return false;
+            position = report.Position;
+            confidence = report.Confidence;
+            return true;
+        }
+
+        public bool TryConsumeIntel(EnemyCombatBrain recipient, out EnemyIntelReport report)
+        {
+            report = default;
             if (!recipient) return false;
 
             int recipientId = recipient.GetInstanceID();
             float now = Time.time;
             int bestIndex = -1;
             float bestConfidence = 0f;
+            float teamTrust = recipient.CharacterProfile != null
+                ? Mathf.Clamp01(recipient.CharacterProfile.teamTrust)
+                : 0.75f;
+            float trustScale = Mathf.Lerp(0.78f, 1f, teamTrust);
 
             for (int i = 0; i < messages.Count; i++)
             {
@@ -258,7 +404,7 @@ namespace DeadEarth.Combat
                 float lifetime = Mathf.Max(0.1f, message.ExpiresAt - message.DeliverAt);
                 float age = Mathf.Max(0f, now - message.DeliverAt);
                 float remaining = Mathf.Clamp01(1f - age / lifetime);
-                float value = message.Confidence * remaining;
+                float value = message.Confidence * remaining * trustScale;
 
                 if (value > bestConfidence)
                 {
@@ -267,20 +413,22 @@ namespace DeadEarth.Combat
                 }
             }
 
-            if (bestIndex < 0 || bestConfidence < 0.12f) return false;
+            if (bestIndex < 0 || bestConfidence < 0.12f)
+                return false;
 
             IntelMessage selected = messages[bestIndex];
             selected.Delivered = true;
-            position = selected.Position;
-            confidence = bestConfidence;
+            report = new EnemyIntelReport(selected.Position, bestConfidence, selected.OriginId,
+                selected.SourceProfileId, selected.ObservedAt, now, selected.ExpiresAt,
+                selected.Kind, selected.IsCommandRelay);
             return true;
         }
 
         public bool TryReserveCover(EnemyCombatBrain owner, Vector3 position)
         {
             if (!owner || !IsFinite(position)) return false;
-
             float now = Time.time;
+
             for (int i = coverClaims.Count - 1; i >= 0; i--)
             {
                 CoverClaim claim = coverClaims[i];
