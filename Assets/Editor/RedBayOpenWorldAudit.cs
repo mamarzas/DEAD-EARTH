@@ -89,6 +89,31 @@ namespace DeadEarth.EditorTools
                     Check("Terrain texture import settings", textureImportsValid,
                         "Diffuse/normal/mask maps have mipmaps, compression and correct colour-space import settings.");
 
+                    const string pbrMaterialRoot = "Assets/Generated/RedBayRealism/Materials";
+                    string[] pbrMaterialGuids = AssetDatabase.FindAssets("t:Material", new[] { pbrMaterialRoot });
+                    int validPbrSurfaces = 0;
+                    bool pbrTextureImportsValid = true;
+                    foreach (string guid in pbrMaterialGuids)
+                    {
+                        string path = AssetDatabase.GUIDToAssetPath(guid);
+                        Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+                        if (!material) continue;
+                        Texture2D baseMap = material.GetTexture("_BaseMap") as Texture2D;
+                        Texture2D normalMap = material.GetTexture("_BumpMap") as Texture2D;
+                        Texture2D maskMap = material.GetTexture("_MetallicGlossMap") as Texture2D;
+                        if (!baseMap || !normalMap || !maskMap ||
+                            baseMap.width < 1024 || normalMap.width < 1024 || maskMap.width < 1024)
+                            continue;
+                        validPbrSurfaces++;
+                        pbrTextureImportsValid &= ValidTextureImport(baseMap,false,false);
+                        pbrTextureImportsValid &= ValidTextureImport(normalMap,true,false);
+                        pbrTextureImportsValid &= ValidTextureImport(maskMap,false,true);
+                    }
+                    Check("PBR surface library", validPbrSurfaces >= 7,
+                        validPbrSurfaces + "/7 shared URP surfaces have 1K base, normal and metallic/roughness maps.");
+                    Check("PBR texture import settings", pbrTextureImportsValid,
+                        "Shared surface maps use mipmaps, compression and correct sRGB/linear/normal import settings.");
+
                     int treeCount = data.treeInstances == null ? 0 : data.treeInstances.Length;
                     int treePrototypes = data.treePrototypes == null ? 0 : data.treePrototypes.Length;
                     Check("Tree population", treeCount >= 2500, treeCount + " instances; target is 2,800 with a 2,500 minimum.");
