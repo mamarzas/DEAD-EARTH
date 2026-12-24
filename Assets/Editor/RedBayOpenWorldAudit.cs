@@ -137,12 +137,19 @@ namespace DeadEarth.EditorTools
                     "Missing bootstrap component or NavMeshData reference.");
 
                 Transform outpost = root.transform.Find("Red Bay - Abandoned Communications Outpost");
-                MeshFilter[] outpostMeshes = outpost ? outpost.GetComponentsInChildren<MeshFilter>(true) : Array.Empty<MeshFilter>();
+                MeshFilter[] allOutpostMeshes = outpost ? outpost.GetComponentsInChildren<MeshFilter>(true) : Array.Empty<MeshFilter>();
+                MeshFilter[] outpostMeshes = Array.FindAll(allOutpostMeshes,
+                    filter => filter && !filter.gameObject.name.StartsWith("LOD1 |", StringComparison.Ordinal));
                 MeshCollider[] outpostColliders = outpost ? outpost.GetComponentsInChildren<MeshCollider>(true) : Array.Empty<MeshCollider>();
                 Check("Authored communications outpost", outpost && outpostMeshes.Length > 0,
-                    outpost ? outpostMeshes.Length + " mesh parts authored under the world root." : "Outpost root is missing.");
+                    outpost ? outpostMeshes.Length + " collidable LOD0 mesh parts authored under the world root." : "Outpost root is missing.");
                 Check("Outpost collision coverage", outpost && outpostColliders.Length >= outpostMeshes.Length,
-                    outpostMeshes.Length + " meshes / " + outpostColliders.Length + " MeshColliders.");
+                    outpostMeshes.Length + " LOD0 meshes / " + outpostColliders.Length + " MeshColliders.");
+                LODGroup outpostLod = outpost ? outpost.GetComponent<LODGroup>() : null;
+                LOD[] outpostLodLevels = outpostLod ? outpostLod.GetLODs() : Array.Empty<LOD>();
+                Check("Outpost LOD", outpostLod && outpostLodLevels.Length >= 2 &&
+                    outpostLodLevels[0].renderers.Length > 0 && outpostLodLevels[1].renderers.Length > 0,
+                    outpostLodLevels.Length + " LOD levels; expected populated LOD0/LOD1.");
                 Check("Legacy floor object removed", root.transform.Find("Red Bay shore and trail") == null,
                     "No duplicate 36 x 288 m legacy floor mesh is present.");
 
