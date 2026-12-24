@@ -83,7 +83,7 @@ namespace DeadEarth.Story
                 "evidence.0101.cutoff_radio",
                 "mission.0101.evidence.cutoff_radio",
                 "Radio",
-                new Vector3(14f, 0f, 61f),
+                new Vector3(11f, 0f, 48f),
                 191f, .78f, new Vector3(.9f, .72f, .72f),
                 "Cut-off portable radio",
                 "بی‌سیم نیمه‌خاموش",
