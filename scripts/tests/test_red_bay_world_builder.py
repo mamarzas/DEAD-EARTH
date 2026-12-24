@@ -1,6 +1,5 @@
 import math
 import pathlib
-import re
 import unittest
 
 
@@ -37,6 +36,25 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertNotIn("RedBayVista.Build", self.landing)
         self.assertNotIn("new Vector3(36,.5f,288)", self.landing)
         self.assertIn("continuous 1 km Terrain", self.landing)
+
+    def test_world_builder_installs_production_realism_and_prop_libraries(self):
+        self.assertIn("RedBayRealismAssetBuilder.BuildForOpenWorld(terrain)", self.builder)
+        self.assertIn("RedBayPropPackBuilder.BuildAll()", self.builder)
+        self.assertIn("InstantiateOpenWorldDetailPass(root.transform)", self.builder)
+        self.assertIn("AddWorldArchitecture(root.transform, data, terrainNavExclusions)", self.builder)
+        self.assertIn("AddPropPackDressing(root.transform, data)", self.builder)
+        self.assertIn("ArchitecturePlacements", self.builder)
+        self.assertIn("PropPlacements", self.builder)
+
+    def test_tree_variants_are_mesh_built_not_primitive_spheres(self):
+        start = self.builder.index("static GameObject CreateTreePrefab(int variant)")
+        end = self.builder.index("static void AddTerrainDetails", start)
+        tree_builder = self.builder[start:end]
+        self.assertIn("BuildTreeStructureMesh(variant)", tree_builder)
+        self.assertIn("BuildTreeCanopyMesh(variant)", tree_builder)
+        self.assertIn("AddTaperedSegment", tree_builder)
+        self.assertIn("AddEllipsoid", tree_builder)
+        self.assertNotIn("PrimitiveType.Sphere", tree_builder)
 
     def test_01_01_uses_editor_authored_full_world_navigation(self):
         self.assertIn("usesBakedOpenWorldNavigation", self.landing)
