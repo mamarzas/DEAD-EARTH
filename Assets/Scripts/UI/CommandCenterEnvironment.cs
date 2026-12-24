@@ -13,7 +13,7 @@ namespace DeadEarth.UI
     {
         readonly List<Material> ownedMaterials = new List<Material>();
         readonly List<Transform> pulseLights = new List<Transform>();
-        Material dark, metal, trim, screen, glass, ember;
+        Material dark, metal, trim, screen, glass, ember, mapScreen;
         Texture2D mapTexture;
         Transform hologram;
         Transform sceneRoot;
@@ -108,11 +108,11 @@ namespace DeadEarth.UI
                 new Vector3(4.85f, .07f, 3.28f), trim);
 
             mapTexture = BuildTacticalMap();
-            Material mapMaterial = MakeMaterial(Color.white, 0f);
-            mapMaterial.mainTexture = mapTexture;
-            mapMaterial.color = new Color(.55f, .88f, .82f, 1f);
+            mapScreen = MakeMaterial(Color.white, 0f);
+            mapScreen.mainTexture = mapTexture;
+            mapScreen.color = new Color(.72f, .92f, .86f, 1f);
             CreateQuad("Red Bay tactical projection", new Vector3(0f, 1.355f, 2.25f),
-                4.55f, 2.98f, mapMaterial, Quaternion.Euler(90f, 0f, 0f));
+                4.55f, 2.98f, mapScreen, Quaternion.Euler(90f, 0f, 0f));
 
             hologram = new GameObject("Holographic scan ring").transform;
             hologram.SetParent(sceneRoot, false);
@@ -126,11 +126,11 @@ namespace DeadEarth.UI
         void BuildWallDisplays()
         {
             CreateMonitor("Operations monitor left", new Vector3(-5.6f, 3.55f, 7.95f),
-                2.9f, 1.85f, screen, Quaternion.Euler(0f, 18f, 0f));
+                2.9f, 1.85f, metal, mapScreen, Quaternion.Euler(0f, 18f, 0f));
             CreateMonitor("Signal monitor center", new Vector3(0f, 5.55f, 8.0f),
-                3.6f, 1.55f, glass, Quaternion.identity);
+                3.6f, 1.55f, metal, screen, Quaternion.identity);
             CreateMonitor("Operations monitor right", new Vector3(5.6f, 3.55f, 7.95f),
-                2.9f, 1.85f, screen, Quaternion.Euler(0f, -18f, 0f));
+                2.9f, 1.85f, metal, mapScreen, Quaternion.Euler(0f, -18f, 0f));
 
             for (int i = 0; i < 3; i++)
             {
@@ -143,7 +143,7 @@ namespace DeadEarth.UI
         }
 
         void CreateMonitor(string name, Vector3 position, float width, float height,
-            Material frameMaterial, Quaternion rotation)
+            Material frameMaterial, Material displayMaterial, Quaternion rotation)
         {
             GameObject frame = Box(name + " frame", position,
                 new Vector3(width + .18f, height + .18f, .18f), frameMaterial);
@@ -151,8 +151,7 @@ namespace DeadEarth.UI
             Vector3 forward = rotation * Vector3.forward;
             Vector3 panelPosition = position - forward * .105f;
             CreateQuad(name + " display", panelPosition, width, height,
-                frameMaterial == glass ? glass : screen,
-                Quaternion.LookRotation(transform.position - panelPosition));
+                displayMaterial, Quaternion.LookRotation(transform.position - panelPosition));
         }
 
         void BuildLighting()
