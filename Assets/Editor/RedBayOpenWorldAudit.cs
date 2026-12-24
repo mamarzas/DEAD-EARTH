@@ -146,6 +146,25 @@ namespace DeadEarth.EditorTools
                 Check("Legacy floor object removed", root.transform.Find("Red Bay shore and trail") == null,
                     "No duplicate 36 x 288 m legacy floor mesh is present.");
 
+                Transform detailPass = root.transform.Find("RED BAY | 500-point Environmental Detail Pass");
+                Check("500-point biome detail pass", detailPass != null,
+                    detailPass ? "Static, sector-combined visual dressing is installed." : "Generated detail-pass prefab is missing.");
+
+                Transform architecture = root.transform.Find("Red Bay | Story Architecture");
+                Check("Story architecture", architecture && architecture.childCount == 8,
+                    architecture ? architecture.childCount + "/8 authored building prefabs are installed." : "Architecture group is missing.");
+
+                Transform propDressing = root.transform.Find("Red Bay | Production Prop Dressing");
+                LODGroup[] propLods = propDressing ? propDressing.GetComponentsInChildren<LODGroup>(true) : Array.Empty<LODGroup>();
+                Check("LOD prop dressing", propDressing && propLods.Length >= 28,
+                    propLods.Length + " LODGroup instances; target is 28.");
+
+                string heroSourcePath = "Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_Tripo.glb";
+                bool heroSourceStaged = File.Exists(heroSourcePath) && new FileInfo(heroSourcePath).Length > 1024 * 1024;
+                Check("Caspian skiff hero source", heroSourceStaged,
+                    heroSourceStaged ? "8 MB source GLB is staged for later LOD/collision authoring; not yet a runtime instance." :
+                    "Hero source GLB is missing; the boat is not yet runtime-ready.", true);
+
                 Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
                 Collider[] colliders = root.GetComponentsInChildren<Collider>(true);
                 MeshFilter[] filters = root.GetComponentsInChildren<MeshFilter>(true);
@@ -167,8 +186,8 @@ namespace DeadEarth.EditorTools
                     missingMaterials + " missing material slots.");
                 Check("Collider inventory", colliders.Length > 0,
                     colliders.Length + " colliders; review MeshCollider complexity in device profiling.", true);
-                Check("LOD inventory", lods.Length > 0,
-                    lods.Length + " LODGroups found. Terrain trees use Unity's terrain tree billboard path; imported hero props still need LOD review.", true);
+                Check("LOD inventory", lods.Length >= 28,
+                    lods.Length + " LODGroups found; the 28 placed prop instances should all carry authored LODs.");
 
                 report.AppendLine();
                 report.AppendLine("## Structural counts");
