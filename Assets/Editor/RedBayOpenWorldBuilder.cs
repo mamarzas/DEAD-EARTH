@@ -190,6 +190,7 @@ namespace DeadEarth.EditorTools
             additionalNavSources.AddRange(AddWorldArchitecture(root.transform, data, terrainNavExclusions));
             additionalNavSources.AddRange(AddPropPackDressing(root.transform, data));
             additionalNavSources.AddRange(AddCommunicationsOutpost(root.transform, data));
+            additionalNavSources.AddRange(AddLandmarkNavigationSources(root.transform, terrainNavExclusions));
 
             Mesh navMeshSource = BuildNavigationSource(data, terrainNavExclusions);
             string navMeshSourcePath = Root + "/RedBay_NavMeshSource.asset";
@@ -1083,6 +1084,10 @@ namespace DeadEarth.EditorTools
             bridge.transform.SetParent(root, false);
             bridge.transform.localPosition = crossing;
             AddBox(bridge.transform, "Bridge deck", Vector3.up * 2.1f, new Vector3(24,1.2f,8), concrete);
+            AddRotatedBox(bridge.transform, "Bridge approach ramp A", new Vector3(-16f,1.275f,0f),
+                new Vector3(8f,.35f,8f), new Vector3(0f,0f,17.7f), concrete);
+            AddRotatedBox(bridge.transform, "Bridge approach ramp B", new Vector3(16f,1.275f,0f),
+                new Vector3(8f,.35f,8f), new Vector3(0f,0f,-17.7f), concrete);
             AddBox(bridge.transform, "Broken span", new Vector3(17,1.5f,3), new Vector3(8,.8f,7), rust);
             AddBox(bridge.transform, "Guard rail A", new Vector3(0,3.0f,-4), new Vector3(24,.45f,.45f), rust);
             AddBox(bridge.transform, "Guard rail B", new Vector3(0,3.0f,4), new Vector3(24,.45f,.45f), rust);
@@ -1110,6 +1115,58 @@ namespace DeadEarth.EditorTools
             AddCylinder(ship.transform, "Mast", new Vector3(0,7,-2), new Vector3(.25f,5f,.25f), rust);
         }
 
+        static List<NavMeshBuildSource> AddLandmarkNavigationSources(
+            Transform worldRoot, List<Bounds> terrainExclusions)
+        {
+            string[] landmarkNames =
+            {
+                "POI 01 | Fisherman's Cove",
+                "POI 02 | Black Pine Radar Station",
+                "POI 03 | Flooded River Crossing",
+                "POI 04 | Ridge Watchtower",
+                "POI 05 | The Salt Wreck"
+            };
+            var sources = new List<NavMeshBuildSource>();
+            int walkableSources = 0;
+            int obstacleSources = 0;
+
+            foreach (string landmarkName in landmarkNames)
+            {
+                Transform landmark = worldRoot.Find(landmarkName);
+                if (!landmark) continue;
+                MeshFilter[] filters = landmark.GetComponentsInChildren<MeshFilter>(true);
+                foreach (MeshFilter filter in filters)
+                {
+                    if (!filter || !filter.sharedMesh) continue;
+                    MeshRenderer renderer = filter.GetComponent<MeshRenderer>();
+                    if (!renderer) continue;
+
+                    Bounds worldBounds = renderer.bounds;
+                    terrainExclusions.Add(new Bounds(
+                        new Vector3(worldBounds.center.x,0f,worldBounds.center.z),
+                        new Vector3(worldBounds.size.x+1f,Height+30f,worldBounds.size.z+1f)));
+
+                    string partName = filter.gameObject.name;
+                    bool walkable = partName == "Bridge deck" ||
+                        partName == "Bridge approach ramp A" ||
+                        partName == "Bridge approach ramp B";
+                    sources.Add(new NavMeshBuildSource
+                    {
+                        shape = NavMeshBuildSourceShape.Mesh,
+                        sourceObject = filter.sharedMesh,
+                        transform = filter.transform.localToWorldMatrix,
+                        area = walkable ? 0 : 1
+                    });
+                    if (walkable) walkableSources++; else obstacleSources++;
+                }
+            }
+
+            Debug.Log("Red Bay landmark navigation: " + walkableSources +
+                " walkable bridge/jetty surfaces and " + obstacleSources +
+                " non-walkable landmark meshes registered; Terrain NavMesh cutouts applied.");
+            return sources;
+        }
+
         static Vector3 TerrainPoint(TerrainData data, float x, float z)
         {
             float u = Mathf.InverseLerp(OriginX, OriginX + Width, x);
@@ -1127,6 +1184,18 @@ namespace DeadEarth.EditorTools
             go.transform.localScale = scale;
             var collider = go.GetComponent<Collider>();
             if (collider) UnityEngine.Object.DestroyImmediate(collider);
+            go.GetComponent<MeshRenderer>().sharedMaterial = material;
+        }
+
+        static void AddRotatedBox(Transform parent, string name, Vector3 position,
+            Vector3 scale, Vector3 euler, Material material)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(parent,false);
+            go.transform.localPosition = position;
+            go.transform.localRotation = Quaternion.Euler(euler);
+            go.transform.localScale = scale;
             go.GetComponent<MeshRenderer>().sharedMaterial = material;
         }
 
