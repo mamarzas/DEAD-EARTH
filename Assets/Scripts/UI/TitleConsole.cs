@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using DeadEarth.App;
@@ -31,7 +32,72 @@ namespace DeadEarth.UI
             audioBus=new FieldAudio(gameObject,communications);
         }
 
-        void Start(){Draw("home");}
+        const string OpeningSeenKey = "dead_earth_opening_v1";
+
+        IEnumerator Start()
+        {
+            if (PlayerPrefs.GetInt(OpeningSeenKey, 0) == 0)
+                yield return PlayOpeningSequence();
+
+            Draw("home");
+        }
+
+        IEnumerator PlayOpeningSequence()
+        {
+            Flow.GoTo(GameFlowState.Intro);
+            audioBus.UpdateVolume();
+            audioBus.Score("Three_Impulses", "Coast");
+
+            string[] headings =
+            {
+                L("RED BAY  /  SOUTH SHORE", "خلیج سرخ  /  ساحل جنوبی"),
+                L("COASTAL RELAY  /  RAW RECORD", "رله ساحلی  /  ثبت خام"),
+                L("THREE KNOCKS  /  SOURCE UNKNOWN", "سه ضربه  /  منبع نامشخص")
+            };
+            string[] reports =
+            {
+                L("OFFICIAL EVACUATION RECORD  /  STATUS: INCOMPLETE",
+                    "گزارش رسمی تخلیه  /  وضعیت: ناقص"),
+                L("A recovered field record contradicts the evacuation register.",
+                    "یک ثبت میدانی بازیابی‌شده با دفتر رسمی تخلیه تناقض دارد."),
+                L("An emergency pattern persists beyond the known relay. Ajax is being deployed to recover the original evidence.",
+                    "الگوی اضطراری فراتر از رله شناخته‌شده ادامه دارد. آژاکس برای بازیابی مدرک اصلی اعزام می‌شود.")
+            };
+
+            bool skipped = false;
+            for (int i = 0; i < headings.Length; i++)
+            {
+                ui.Clear();
+                ui.Cover(keyArt);
+                ui.Fill(0, 0, ui.Width, ui.Height, new Color(.003f, .012f, .022f, .80f));
+                ui.Fill(0, 0, ui.Width, 5, Ember);
+                ui.Label("DEAD-EARTH  //  RESTRICTED CHANNEL",
+                    54, 38, ui.Width - 108, 34, 17, true);
+                ui.Label("INCIDENT FILE  /  00" + (i + 1),
+                    54, ui.Height * .29f, ui.Width - 108, 34, 16, true);
+                ui.Label(headings[i], 70, ui.Height * .37f,
+                    ui.Width - 140, 72, 34, true);
+                ui.Label(reports[i], ui.Width * .15f, ui.Height * .49f,
+                    ui.Width * .70f, 112, 24, true);
+
+                bool advance = false;
+                float buttonY = Mathf.Max(440f, ui.Height - 105f);
+                ui.Action(L(i == headings.Length - 1 ? "ENTER THE FIELD" : "CONTINUE",
+                    i == headings.Length - 1 ? "ورود به میدان" : "ادامه"),
+                    ui.Width * .5f - 150f, buttonY, 300f, 58f,
+                    () => advance = true, true);
+                ui.Action(L("SKIP INTRO", "رد کردن مقدمه"),
+                    ui.Width - 230f, 34f, 176f, 42f,
+                    () => { skipped = true; advance = true; });
+
+                yield return new WaitUntil(() => advance);
+                if (skipped) break;
+            }
+
+            PlayerPrefs.SetInt(OpeningSeenKey, 1);
+            PlayerPrefs.Save();
+            Flow.GoTo(GameFlowState.MainMenu);
+        }
 
         void Update()
         {
