@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -21,6 +22,7 @@ namespace DeadEarth.UI
         Light beaconLight;
         Vector3 cameraHomePosition;
         Quaternion cameraHomeRotation;
+        bool transitionActive;
         public int GeneratedRendererCount => sceneRoot ? sceneRoot.GetComponentsInChildren<Renderer>(true).Length : 0;
         Color previousAmbient;
         Camera menuCamera;
@@ -293,14 +295,43 @@ namespace DeadEarth.UI
             if (collider) Destroy(collider);
         }
 
+
+        public IEnumerator EnterFromVista(float duration)
+        {
+            duration = Mathf.Max(.1f, duration);
+            Vector3 startPosition = cameraHomePosition + new Vector3(0f, .9f, -8.5f);
+            Quaternion startRotation = cameraHomeRotation * Quaternion.Euler(-1.2f, 0f, 0f);
+            transform.position = startPosition;
+            transform.rotation = startRotation;
+            transitionActive = true;
+
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / duration);
+                float eased = t * t * (3f - 2f * t);
+                transform.position = Vector3.Lerp(startPosition, cameraHomePosition, eased);
+                transform.rotation = Quaternion.Slerp(startRotation, cameraHomeRotation, eased);
+                yield return null;
+            }
+
+            transform.position = cameraHomePosition;
+            transform.rotation = cameraHomeRotation;
+            transitionActive = false;
+        }
+
         void Update()
         {
             float time = Time.unscaledTime;
             float pulse = .55f + .35f * Mathf.Sin(time * 1.7f);
-            transform.position = cameraHomePosition +
-                new Vector3(Mathf.Sin(time * .17f) * .075f, Mathf.Sin(time * .23f) * .025f, 0f);
-            transform.rotation = cameraHomeRotation *
-                Quaternion.Euler(Mathf.Sin(time * .11f) * .2f, Mathf.Sin(time * .14f) * .28f, 0f);
+            if (!transitionActive)
+            {
+                transform.position = cameraHomePosition +
+                    new Vector3(Mathf.Sin(time * .17f) * .075f, Mathf.Sin(time * .23f) * .025f, 0f);
+                transform.rotation = cameraHomeRotation *
+                    Quaternion.Euler(Mathf.Sin(time * .11f) * .2f, Mathf.Sin(time * .14f) * .28f, 0f);
+            }
             if (ember != null && ember.HasProperty("_EmissionColor"))
                 ember.SetColor("_EmissionColor", new Color(.8f, .1f, .025f) * pulse);
             if (hologram != null) hologram.Rotate(Vector3.up, 2.5f * Time.unscaledDeltaTime, Space.World);
