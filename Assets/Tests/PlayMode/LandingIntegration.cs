@@ -94,7 +94,7 @@ namespace DeadEarth.Tests
         {
             var environment=UnityEngine.Object.FindAnyObjectByType<CommandCenterEnvironment>();
             Assert.IsNotNull(environment,"MainMenu must attach the procedural command center to its camera.");
-            Assert.Greater(environment.transform.childCount,20,
+            Assert.Greater(environment.transform.childCount > 0 ? environment.transform.GetChild(0).childCount : 0,20,
                 "The command center must build its room, operational displays and holographic table.");
             Assert.IsNotNull(environment.GetComponent<Camera>());
             yield return null;
