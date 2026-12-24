@@ -7,6 +7,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using DeadEarth.World;
 
 namespace DeadEarth.EditorTools
 {
@@ -28,6 +29,17 @@ namespace DeadEarth.EditorTools
         private const string DressingRootName = "RED BAY | 500-point Environmental Detail Pass";
         private const int TextureSize = 1024;
         private const int DetailTarget = 500;
+
+        private struct DetailClearance
+        {
+            public Vector2 Position;
+            public float Radius;
+            public DetailClearance(Vector2 position, float radius)
+            { Position = position; Radius = radius; }
+        }
+
+        private static readonly List<DetailClearance> MissionClearancePoints =
+            new List<DetailClearance>(1800);
         private const float SectorSize = 24f;
         private const float TerrainOriginX = -512f;
         private const float TerrainOriginZ = -60f;
@@ -796,6 +808,7 @@ namespace DeadEarth.EditorTools
                     AssetDatabase.DeleteAsset(AssetDatabase.GUIDToAssetPath(guid));
             }
 
+            LoadMissionClearancePoints();
             var bySector=new Dictionary<int,Dictionary<string,List<CombineInstance>>>();
             var sectorOrigins=new Dictionary<int,Vector3>();
             var random=new System.Random(20261223);
@@ -888,10 +901,40 @@ namespace DeadEarth.EditorTools
             Debug.Log("Created exactly "+placed+" visual-only environmental placements across "+bySector.Count+" terrain sectors. Meshes are combined by family and sector; no gameplay collision, pathfinding data, objective triggers or live particle emitters are added.");
         }
 
+        private static void LoadMissionClearancePoints()
+        {
+            MissionClearancePoints.Clear();
+            TextAsset landingJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/Landing.json");
+            if (!landingJson)
+            {
+                Debug.LogWarning("Landing.json was unavailable; environmental detail placement will use landmark/path exclusions only.");
+                return;
+            }
+
+            LandingData data = JsonUtility.FromJson<LandingData>(landingJson.text);
+            if (data == null) return;
+            if (data.targets != null)
+                foreach (LandingData.Task target in data.targets)
+                    if (target != null)
+                        MissionClearancePoints.Add(new DetailClearance(new Vector2(target.x,target.z),9f));
+            if (data.props != null)
+                foreach (LandingData.Site prop in data.props)
+                    if (prop != null)
+                        MissionClearancePoints.Add(new DetailClearance(
+                            new Vector2(prop.x,prop.z),Mathf.Max(2.2f,prop.r*1.08f)));
+            if (data.enemies != null)
+                foreach (LandingData.Patrol patrol in data.enemies)
+                {
+                    if (patrol == null) continue;
+                    MissionClearancePoints.Add(new DetailClearance(new Vector2(patrol.x,patrol.z),8f));
+                    MissionClearancePoints.Add(new DetailClearance(new Vector2(patrol.x2,patrol.z2),8f));
+                }
+        }
+
         private static bool IsClearDetailPoint(float x,float z)
         {
-            // The former 36 m mission-floor clearance is retired. Keep only a narrow 13 m gameplay lane clear.
-            if(Mathf.Abs(x)<=6.5f && z>=-5.25f && z<=283.25f) return false;
+            // The former 36 m mission-floor clearance is retired. Keep a 23 m gameplay lane clear.
+            if(Mathf.Abs(x)<=11.5f && z>=-5.25f && z<=283.25f) return false;
             if(Mathf.Abs(x-(118f+Mathf.Sin(z*0.008f)*55f+Mathf.Sin(z*0.021f)*13f))<12f && z>=292f) return false;
             if(Vector2.Distance(new Vector2(x,z),new Vector2(-350f,150f))<28f) return false;
             if(Vector2.Distance(new Vector2(x,z),new Vector2(365f,825f))<28f) return false;
@@ -909,6 +952,14 @@ namespace DeadEarth.EditorTools
             if(Vector2.Distance(point,new Vector2(-190f,560f))<15f) return false;
             if(Vector2.Distance(point,new Vector2(405f,850f))<22f) return false;
             if(Vector2.Distance(point,new Vector2(160f,510f))<17f) return false;
+
+            // Never scatter new dressing on top of authored objectives, props or patrol spawn points.
+            for (int i = 0; i < MissionClearancePoints.Count; i++)
+            {
+                DetailClearance clearance = MissionClearancePoints[i];
+                if ((point - clearance.Position).sqrMagnitude < clearance.Radius * clearance.Radius)
+                    return false;
+            }
             return true;
         }
 
