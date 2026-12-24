@@ -77,6 +77,4 @@ The seven development domains and their implementation dependencies are defined 
 The first pillar is decomposed into auditable execution phases in
 [the Dynamic World & Player Freedom execution plan](Documentation/AXIS_01_DYNAMIC_WORLD_EXECUTION_PLAN_FA.md), with the completed source-level data audit in [Phase 1A](Documentation/AXIS_01_PHASE_1A_DATA_AUDIT_FA.md).
 These documents distinguish authored/design scope, source implementation, scene integration,
-Unity verification and Android device verification. The immediate next step is a data audit
-and Route Graph schema/fixture for the three active Chapter 01 missions; no new runtime
-Route Graph implementation is claimed by these planning documents.
+Unity verification and Android device verification. The Phase 1A data audit and Phase 1B Route Graph contract/fixtures are recorded. See the [Route Graph ADR](Documentation/ADR_001_ROUTE_GRAPH_CONTRACT_FA.md), [schema](Assets/Resources/RouteGraphs/route-graph-v1.schema.json), and [validation commands](Tools/validate_route_graphs.py). All candidate edges remain disabled until Unity scene geometry and NavMesh validation; no runtime Route Graph adapter is claimed yet.
