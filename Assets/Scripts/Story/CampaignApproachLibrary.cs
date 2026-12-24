@@ -15,6 +15,7 @@ namespace DeadEarth.Story
         public string consequenceEn;
         public string consequenceFa;
         public WorldConsequenceSignalKind signalKind;
+        [Range(-1, 1)] public int entryLane;
         [Range(0f, 1f)] public float strength = 0.5f;
     }
 
@@ -111,6 +112,7 @@ namespace DeadEarth.Story
                         string.IsNullOrWhiteSpace(option.titleEn) || string.IsNullOrWhiteSpace(option.titleFa) ||
                         string.IsNullOrWhiteSpace(option.descriptionEn) || string.IsNullOrWhiteSpace(option.descriptionFa) ||
                         string.IsNullOrWhiteSpace(option.consequenceEn) || string.IsNullOrWhiteSpace(option.consequenceFa) ||
+                        option.entryLane < -1 || option.entryLane > 1 ||
                         !IsFinite(option.strength) || option.strength < 0f || option.strength > 1f ||
                         !Enum.IsDefined(typeof(WorldConsequenceSignalKind), option.signalKind))
                         return Fail("Invalid approach option in mission " + plan.missionId + ".", out error);
