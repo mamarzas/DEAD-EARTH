@@ -75,6 +75,20 @@ namespace DeadEarth.EditorTools
                     Check("Terrain normal maps", layerNormals == 5, layerNormals + "/5 layers have normal maps.");
                     Check("Terrain mask maps", layerMasks == 5, layerMasks + "/5 layers have linear metallic/AO/height/smoothness masks.");
 
+                    bool textureImportsValid = true;
+                    if (data.terrainLayers != null)
+                    {
+                        foreach (TerrainLayer layer in data.terrainLayers)
+                        {
+                            if (!layer) continue;
+                            textureImportsValid &= ValidTextureImport(layer.diffuseTexture, false, false);
+                            textureImportsValid &= ValidTextureImport(layer.normalMapTexture, true, false);
+                            textureImportsValid &= ValidTextureImport(layer.maskMapTexture, false, true);
+                        }
+                    }
+                    Check("Terrain texture import settings", textureImportsValid,
+                        "Diffuse/normal/mask maps have mipmaps, compression and correct colour-space import settings.");
+
                     int treeCount = data.treeInstances == null ? 0 : data.treeInstances.Length;
                     int treePrototypes = data.treePrototypes == null ? 0 : data.treePrototypes.Length;
                     Check("Tree population", treeCount >= 1400, treeCount + " instances; target is at least 1,400.");
@@ -121,6 +135,16 @@ namespace DeadEarth.EditorTools
                 Check("Full-world baked NavMesh", bootstrap && hasNav,
                     hasNav ? "RedBayNavMeshBootstrap has a NavMeshData asset assigned." :
                     "Missing bootstrap component or NavMeshData reference.");
+
+                Transform outpost = root.transform.Find("Red Bay - Abandoned Communications Outpost");
+                MeshFilter[] outpostMeshes = outpost ? outpost.GetComponentsInChildren<MeshFilter>(true) : Array.Empty<MeshFilter>();
+                MeshCollider[] outpostColliders = outpost ? outpost.GetComponentsInChildren<MeshCollider>(true) : Array.Empty<MeshCollider>();
+                Check("Authored communications outpost", outpost && outpostMeshes.Length > 0,
+                    outpost ? outpostMeshes.Length + " mesh parts authored under the world root." : "Outpost root is missing.");
+                Check("Outpost collision coverage", outpost && outpostMeshes.Length == outpostColliders.Length,
+                    outpostMeshes.Length + " meshes / " + outpostColliders.Length + " MeshColliders.");
+                Check("Legacy floor object removed", root.transform.Find("Red Bay shore and trail") == null,
+                    "No duplicate 36 x 288 m legacy floor mesh is present.");
 
                 Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
                 Collider[] colliders = root.GetComponentsInChildren<Collider>(true);
@@ -182,6 +206,18 @@ namespace DeadEarth.EditorTools
             else Debug.Log("Red Bay production audit: " + pass + " PASS, " + warn + " WARN, " + fail + " FAIL. See " + ReportPath);
             return report.ToString();
         }
+        static bool ValidTextureImport(Texture texture, bool normalMap, bool linearData)
+        {
+            if (!texture) return false;
+            string path = AssetDatabase.GetAssetPath(texture);
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null) return false;
+            return importer.mipmapEnabled &&
+                   importer.textureCompression != TextureImporterCompression.Uncompressed &&
+                   importer.sRGBTexture == (!normalMap && !linearData) &&
+                   (!normalMap || importer.textureType == TextureImporterType.NormalMap);
+        }
+
     }
 }
 #endif
