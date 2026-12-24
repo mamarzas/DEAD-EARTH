@@ -406,34 +406,55 @@ Edge جهت‌دار است؛ برای مسیر دوطرفه باید دو جه�
 
 ---
 
-## 10. فهرست کارهای بعدی به ترتیب
+## 10. فازبندی اجرایی و وضعیت واقعی
 
-1. **Route data audit:** دریافت و تحلیل محتوای کامل `Landing.json`، `MissionLayouts.json`، `MissionWorldProfiles.json` و consumerها.
-2. **Schema ADR:** تصمیم درباره JSON schema، field naming، versioning و validation boundary.
-3. **Graph fixtures:** تعریف node/edge واقعی برای 01-01 تا 01-03؛ هیچ node تخیلی یا غیرقابل‌دسترسی.
-4. **Pure validator:** پیاده‌سازی validator مستقل از Unity و تست‌های invariant.
-5. **Runtime adapter:** اتصال graph به mission bootstrap/NavMesh در یک مأموریت.
-6. **World object state:** انتخاب دو interactable واقعی و state persistence.
-7. **AI integration:** اتصال patrol/investigation به route graph و knowledge constraints.
-8. **Streaming/performance:** اندازه‌گیری و تعیین budgets.
-9. **Campaign regression:** اجرای کامل 01-01 → 01-02 → 01-03 با save/reload.
-10. **Expansion:** پس از عبور از gates، graph و content برای مأموریت‌های بعدی.
+| فاز | خروجی | وضعیت |
+|---|---|---|
+| 1A — Data/consumer audit | ممیزی منابع و مصرف‌کننده‌های واقعی | انجام‌شده در سطح source؛ Scene/NavMesh هنوز pending |
+| 1B — Route Graph contract & fixtures | ADR، JSON Schema، fixture سه مأموریت، validator و تست invariant | ایجاد و commit شده؛ اجرای validator/test suite هنوز نیازمند runner |
+| 1C — Scene evidence & runtime adapter | بررسی Chapter01/Mission0102، anchor resolution، NavMesh validation، pure C# model و adapter | بعدی؛ نیازمند Unity Editor |
+| 1D — Persistent interactables | دو object state واقعی با Save ownership موجود | بعد از انتخاب object و audit Save |
+| 1E — AI/World integration | patrol adaptation، alert propagation و world consequence bindings | پس از 1C/1D |
+| 1F — Streaming/performance | sector budgets، pooling و profiling | پس از vertical slice |
+| 1G — Regression/release gate | campaign flow و device validation | پیش از گسترش به ۱۵ مأموریت |
 
----
+### خروجی‌های افزوده‌شده در فاز 1B
 
-## 11. وضعیت این مرحله
+- `Documentation/ADR_001_ROUTE_GRAPH_CONTRACT_FA.md`
+- `Assets/Resources/RouteGraphs/route-graph-v1.schema.json`
+- `Assets/Resources/RouteGraphs/0101.json`
+- `Assets/Resources/RouteGraphs/0102.json`
+- `Assets/Resources/RouteGraphs/0103.json`
+- `Tools/validate_route_graphs.py`
+- `Tools/tests/test_route_graphs.py`
 
-| مورد | وضعیت در این تغییر |
+Fixtureها دقیقاً از Objective IDهای `CampaignContent` و مختصات target/patrol در فایل‌های canonical ساخته شده‌اند. در 01-01 فقط چهار Objective همان مأموریت انتخاب شده‌اند؛ targetهای 01-02 و 01-03 که در `Landing.json` هم حضور دارند به اشتباه به graph مأموریت اول نسبت داده نشده‌اند.
+
+تعداد anchorهای Objective به‌ترتیب ۴، ۵ و ۴ است. edgeها فقط topology پیشنهادی هستند؛ همه edgeها و کل graph با `runtimeEnabled=false` باقی می‌مانند، چون وجود اتصال هندسی/قابل پیمایش از JSON قابل اثبات نیست. Patrol bindingها نیز جدا از مسیر بازیکن نگهداری می‌شوند.
+
+### دستور اعتبارسنجی
+
+از ریشه مخزن:
+
+```bash
+python3 Tools/validate_route_graphs.py
+python3 -m unittest discover -s Tools/tests -v
+```
+
+Validator از کتابخانه استاندارد Python استفاده می‌کند و Objective parity، coordinate parity، bounds، edge references، patrol parity و policy جلوگیری از double-scale را بررسی می‌کند. این دستورات هنوز در این محیط اجرا نشده‌اند؛ تا زمان اجرای موفق، فاز 1B از نظر آزمون خودکار سبز اعلام نمی‌شود.
+
+## 11. معیارهای تکمیل فاز 1B
+
+| Gate | وضعیت |
 |---|---|
-| ممیزی قرارداد محصول و مخزن | انجام‌شده در سطح source/docs |
-| ممیزی داده‌های واقعی مأموریت و consumerها (فاز 1A) | انجام‌شده در سطح source؛ جزئیات در `AXIS_01_PHASE_1A_DATA_AUDIT_FA.md` |
-| تعیین مالکیت داده و مرزهای معماری | پیشنهاد شده بر اساس کد موجود |
-| تقسیم محور ۱ به فازهای اجرایی | انجام‌شده |
-| Route Graph schema | طراحی‌شده، نیازمند ADR و fixture نهایی |
-| Graphهای 01-01 تا 01-03 | هنوز ساخته نشده‌اند |
-| Runtime graph adapter | هنوز پیاده‌سازی نشده |
-| Scene/prefab wiring | انجام نشده |
-| Unity EditMode/PlayMode | اجرا نشده |
-| Android build/device profiling | اجرا نشده |
+| ADR و coordinate ownership | ثبت و commit شد |
+| JSON Schema نسخه ۱ | ثبت و commit شد |
+| Fixtureهای 01-01 تا 01-03 | ثبت و با source JSON در سطح authoring تطبیق داده شد |
+| Candidate edges بدون ادعای geometry | ثبت؛ runtime غیرفعال |
+| Patrol bindings مستقل | ثبت |
+| Validator و تست‌های منفی/مثبت | کد ثبت شد؛ اجرا pending |
+| Unity Scene/NavMesh validation | pending |
+| Unity EditMode/PlayMode | pending |
+| Android build/device profiling | pending |
 
-**گام بعدی قطعی:** فاز 1A در سطح source/data انجام شده است؛ تأیید scene و NavMesh آن هنوز نیازمند Unity Editor است. اکنون فاز 1B را با ADR نهایی و fixtureهای واقعی Route Graph برای 01-01 تا 01-03 شروع کن. قبل از ساخت graph، مختصات را از Landing/Layouts و policy هر mission profile بخوان؛ مختصات حدسی یا manager موازی نساز.
+**گام بعدی قطعی — فاز 1C:** در Unity صحنه‌های Chapter01 و Mission0102 را بازبینی کن؛ برای 01-02 ابتدا یک route corridor واقعی از دو approach قابل پیمایش انتخاب کن، collider/NavMesh evidence و transform root را ثبت کن، سپس pure C# RouteGraph domain و adapter صحنه را بساز. تا آن زمان edgeهای fixture فعال نشوند و Save schema تغییر نکند.
