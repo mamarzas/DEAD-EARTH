@@ -74,7 +74,25 @@ Builder هندسه را با Meshهای اختصاصی می‌سازد؛ از `G
 راهنمای import:
 `Assets/Art/RedBay/SourceModels/README.md`
 
-Unity مدل‌های OBJ را هنگام بازشدن/Refresh پروژه از مسیر Assets وارد می‌کند. Unity Editor در این محیط اجرا نشده؛ بنابراین فایل‌های منبع اکنون در مخزن هستند، اما هنوز .metaهای تولیدشده توسط Unity، prefabهای نهایی، LOD بهینه‌شده، colliderهای تأییدشده یا نصب در Scene نداریم. هیچ صحنه یا objectiveای تغییر نکرده است.
+برای مرحله‌ی بعد، pipeline اجرایی Editor نیز به مخزن اضافه شده است:
+
+`Assets/Editor/RedBayChapter01SourceModelPipeline.cs`
+
+فرمان اصلی در Unity:
+`DEAD-EARTH/Production/Import + Build Chapter 01 Source Prefabs`
+
+این فرمان:
+1. هر سه OBJ را با Scale=1، فشرده‌سازی خاموش، Normal/Tangent محاسبه‌شده و MTL import می‌کند.
+2. Prefabهای واقعی و Materialهای پروژه را زیر `Assets/Generated/RedBayChapter01Source/` می‌سازد.
+3. برای Annex و Cave، MeshCollider غیرمحدب می‌سازد. مثلث‌های تمام submeshهای متریال در collision mesh واحد تجمیع می‌شوند تا سطوحی از برخورد جا نیفتند؛ collider حجمی روی دهانه‌ی غار ساخته نمی‌شود.
+4. برای Recorder، BoxCollider را از Bounds واقعی Renderer محاسبه می‌کند.
+5. LOD0 را با هندسه‌ی کامل نگه می‌دارد و LOD1 را به‌صورت distance-cull تعریف می‌کند؛ این LOD کم‌پلی نیست و به‌عنوان LOD نهایی معرفی نمی‌شود.
+6. سه Prefab را به‌صورت idempotent زیر `Red Bay/Chapter01_HeroAsset_Instances` در `Assets/Scenes/Chapter01.unity` و در مختصات نقشه نصب و Scene را ذخیره می‌کند.
+7. بررسی ساختاری Mesh/UV/Normal/Material/LOD/Collider را در Console گزارش می‌کند.
+
+فرمان‌های جداگانه‌ی Build Only، Install و Validate نیز در منوی DEAD-EARTH/Production موجودند. تست source-level این pipeline در `scripts/tests/test_red_bay_chapter01_source_model_pipeline.py` اضافه شده است.
+
+**محدودیت اجرا:** Unity Editor یا یک Unity runner متصل به این نشست در دسترس نیست؛ بنابراین اسکریپت را به‌عنوان pipeline اجرایی ثبت کرده‌ام، اما نمی‌توانم ادعا کنم Prefabها bake شده‌اند یا Scene واقعاً ذخیره شده است. اجرای Unity و بازبینی بصری/برخورد همچنان گیت پذیرش هستند.
 
 ## محدودیت واقعی تولید ابری
 
@@ -84,18 +102,18 @@ Unity مدل‌های OBJ را هنگام بازشدن/Refresh پروژه از �
 
 ## وضعیت پذیرش
 
-وضعیت فعلی: **سه Source Model واقعی در مسیر Assets ثبت شده‌اند؛ Import/Prefab Bake و Scene Installation در Unity هنوز انجام نشده‌اند.**
+وضعیت فعلی: **سه Source Model در Assets ثبت شده‌اند و pipeline کامل Import → Prefab → Collider → Scene Install به Unity Editor اضافه شده است؛ اجرای Editor هنوز pending است.**
 
-فایل‌های OBJ/MTL اکنون در مخزن موجودند و Unity آن‌ها را در بازشدن/Refresh پروژه به‌عنوان Model Asset می‌شناسد. بااین‌حال، prefabهای نهایی و نصب در Scene هنوز انجام نشده‌اند. اجرای import و سپس بررسی material assignment، normals، bounds و ساخت collider/prefab در Unity لازم است. Builder رویه‌ای قبلی نیز موجود است و می‌تواند به‌عنوان مسیر prefab bake استفاده شود.
+فایل‌های OBJ/MTL، pipeline ساخت Prefab، material mapping، collider mesh تجمیع‌شده و نصب idempotent در Chapter01 اکنون در مخزن موجودند. اما فایل‌های generated prefab و تغییر ذخیره‌شده‌ی Scene تنها پس از اجرای Unity Editor ساخته می‌شوند؛ این مرحله در این نشست اجرا نشده است.
 
 ### گیت‌های باز
 
-1. اجرای Builder و تأیید ساخته‌شدن سه prefab و تمام وابستگی‌ها.
+1. اجرای `Import + Build Chapter 01 Source Prefabs` در Unity 6000.7.1f1 و تأیید ساخته‌شدن سه prefab و تمام وابستگی‌ها.
 2. بازبینی بصری Annex، ضخامت دیوار، بازشوها، در، cage و خوانایی متریال.
 3. عبور دادن بازیکن از دهانه‌ی غار از هر دو سمت و بررسی برخورد واقعی MeshCollider.
 4. بررسی مقیاس، pivot و خوانایی recorder در فاصله‌ی دوربین gameplay.
 5. نصب در مختصات Manifest فقط پس از تأیید بصری/برخورد؛ سپس بررسی NavMesh و اتصال به objectiveها.
-6. بررسی نهایی LOD و هزینه‌ی رندر روی سخت‌افزار هدف.
+6. تولید LOD کم‌پلی واقعی (در حال حاضر LOD1 فقط distance-cull است) و بررسی هزینه‌ی رندر روی سخت‌افزار هدف.
 
 تا عبور از این گیت‌ها، هر سه دارایی در وضعیت **Needs Upgrade / Unverified** باقی می‌مانند؛ نه Production Ready.
 
