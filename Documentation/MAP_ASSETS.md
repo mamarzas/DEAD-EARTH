@@ -13,6 +13,15 @@ Chapter 01 uses the modular abandoned communications outpost kit:
 
 The source pack contains 38 modular meshes (approximately 40,600 triangles across the complete kit). Its geometry uses bevels and weighted normals; the source README describes simple PBR placeholder materials. Red Bay uses a curated subset and assigns URP/Lit weathered-concrete, corroded-metal, timber and rubble materials.
 
+## Additional story architecture and prop pack
+
+The world builder also consumes the Red Bay production libraries:
+
+- `RedBayRealismAssetBuilder` generates eight named story buildings, seven shared URP PBR surface families, eleven bounded VFX prefabs and a deterministic 500-point environmental detail pass.
+- `RedBayPropPackBuilder` generates twelve reusable LOD0/LOD1 prop prefabs with root BoxColliders. The world layout places 28 instances around Fisherman's Cove, The Salt Wreck, the communications outpost, Flooded River Crossing, Ridge Watchtower and Black Pine Radar Station.
+- Ten concept sheets are stored in `Assets/ArtSource/RedBay/ConceptSheets/` as visual references only.
+- The 8.2 MB Caspian fishing-skiff GLB is staged under `Assets/ArtSource/RedBay/Generated/`. It is not placed in runtime because the source wrapper intentionally has no fabricated LODGroup or collision proxy.
+
 ## Editor-time world integration
 
 The production builder reads `OutpostLayout.json`, instantiates the required FBX prefabs beneath `RED BAY | 1 km Open World`, assigns the environment materials, creates static MeshColliders and collects navigation sources.
