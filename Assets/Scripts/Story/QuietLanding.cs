@@ -61,6 +61,7 @@ namespace DeadEarth.Story
         Coroutine sequence;
         Action afterFilm;
         readonly Queue<string> calls=new Queue<string>();
+        readonly Queue<string> radioCaptions=new Queue<string>();
         readonly Queue<EnemyCallout> enemyCalls=new Queue<EnemyCallout>();
         EnemySquadCoordinator enemySquad;
         EnemyCharacterProfileBook enemyProfiles;
@@ -424,10 +425,10 @@ namespace DeadEarth.Story
                 objects[i].SetActive(i>=index || level.targets[i].id=="shore.reach_relay" || level.targets[i].id=="forest.free_eldraski");
         }
         void OnDialogue(CampaignDialogueBeat beat) => calls.Enqueue(beat.id);
-        void OnRadioRequested(string radioBeatId)
+        void OnRadioRequested(string localizedRadioText)
         {
-            if (!string.IsNullOrWhiteSpace(radioBeatId))
-                calls.Enqueue(radioBeatId);
+            if (!string.IsNullOrWhiteSpace(localizedRadioText))
+                radioCaptions.Enqueue(localizedRadioText);
         }
         void RemoveQueuedCall(string dialogueId)
         {
@@ -818,7 +819,17 @@ namespace DeadEarth.Story
             audioBus.Score(scoreState,
                 pos.z>209&&pos.z<239?"Cave":pos.z<60?"Coast":"Jungle");
             alert.text=spotted?Format(L("CONTACT","شناسایی شدید")):"";
-            if(Time.unscaledTime>=audioBus.VoiceEnd&&calls.Count>0){audioBus.Fx("Radio");audioBus.Say(calls.Dequeue());}
+            if(Time.unscaledTime>=audioBus.VoiceEnd&&calls.Count>0)
+            {
+                audioBus.Fx("Radio");
+                audioBus.Say(calls.Dequeue());
+            }
+            else if(Time.unscaledTime>=audioBus.VoiceEnd&&radioCaptions.Count>0)
+            {
+                string announcement=radioCaptions.Dequeue();
+                audioBus.Fx("Radio");
+                audioBus.SayCaption(announcement,Mathf.Clamp(announcement.Length/15f,2.6f,7f));
+            }
             else if(Time.unscaledTime>=audioBus.VoiceEnd&&enemyCalls.Count>0)
             {
                 EnemyCallout callout=enemyCalls.Dequeue();
