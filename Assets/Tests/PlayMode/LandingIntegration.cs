@@ -90,6 +90,26 @@ namespace DeadEarth.Tests
                 "The existing command menu must be reachable after the intro.");
         }
 
+
+        [UnityTest] public IEnumerator NewOperationOpensCanonMissionBriefingBeforeDeployment()
+        {
+            Click("DEPLOY / NEW OPERATION");
+            yield return null;
+            Assert.IsTrue(UnityEngine.Object.FindObjectsByType<Button>()
+                .Any(b=>b.name.Contains("DEPLOY AJAX") || b.name.Contains("اعزام آژاکس")),
+                "A new operation must show the mission briefing before loading Chapter 01.");
+            Assert.IsTrue(UnityEngine.Object.FindObjectsByType<Text>()
+                .Any(t=>t.text.Contains("01-01") || t.text.Contains("THE QUIET LANDING") || t.text.Contains("ساحل فرود")),
+                "The briefing must identify the canonical opening mission.");
+            var back=UnityEngine.Object.FindObjectsByType<Button>()
+                .First(b=>b.name.Contains("BACK TO COMMAND") || b.name.Contains("بازگشت به فرماندهی"));
+            back.onClick.Invoke();
+            yield return null;
+            Assert.IsTrue(UnityEngine.Object.FindObjectsByType<Button>()
+                .Any(b=>b.name.Contains("DEPLOY / NEW OPERATION")),
+                "The briefing back action must return to the existing command menu.");
+        }
+
         [UnityTest] public IEnumerator MainMenuBuildsTheProceduralCommandCenter()
         {
             var environment=UnityEngine.Object.FindAnyObjectByType<CommandCenterEnvironment>();
