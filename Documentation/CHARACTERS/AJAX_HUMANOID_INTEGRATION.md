@@ -47,7 +47,10 @@ No mobile reduction is authorized. The full-detail rigged model must be used on 
 
 ## Current gates
 
-A rig-generation request has been submitted. Do not mark the rig as complete until its job returns a terminal success and its output URL is recorded. Do not claim Unity import, Humanoid Avatar validation, PlayMode QA, Android build, or in-device performance validation until those steps have actually run.
+- Rig-generation job `5c51edd7-76bb-4fd3-945a-c14aa9a82321` reached terminal `completed` status on 2026-12-24.
+- Output GLB: `https://d8j0ntlcm91z4.cloudfront.net/user_3JtD94FKMKgTaCZUmE6EppR4DAv/hf_20261221_024901_5c51edd7-76bb-4fd3-945a-c14aa9a82321.glb`
+- Requested output: humanoid rig plus walk clip (action 30), height 1.71 m.
+- The output has not been downloaded and visually inspected in this environment. Unity import, Humanoid Avatar validation, PlayMode QA, Android build, and in-device performance validation remain unverified. Do not promote the candidate until those gates pass.
 
 ## Files and rollback policy
 
