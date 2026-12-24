@@ -42,7 +42,10 @@ class ShoreLandingArtPassTests(unittest.TestCase):
         self.assertIn('"shore.reach_relay"', self.landing)
         self.assertNotIn("File.WriteAllText", self.art)
         self.assertNotIn("JsonUtility", self.art)
-        self.assertNotIn("NavMesh", self.art)
+        self.assertNotIn("UnityEngine.AI", self.art)
+        self.assertNotIn("NavMeshBuilder", self.art)
+        self.assertNotIn("NavMeshSurface", self.art)
+        self.assertNotIn("NavMeshAgent", self.art)
         self.assertNotIn("AddComponent<Collider>", self.art)
 
     def test_authored_glb_installer_uses_gltfast_and_preserves_animated_nodes(self):

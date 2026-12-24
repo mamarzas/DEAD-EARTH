@@ -19,7 +19,22 @@ namespace DeadEarth.UI
         Accessibility,
         Gameplay,
         Interface,
-        Reset
+        Reset,
+        Campaign,
+        Personnel,
+        Archive,
+        Evidence,
+        Compass,
+        Radio,
+        Medical,
+        Ammo,
+        Objective,
+        Interact,
+        Confirm,
+        Warning,
+        Save,
+        Resume,
+        Back
     }
 
     /// <summary>Small resolution-independent line icons for the field command interface.</summary>
@@ -27,6 +42,7 @@ namespace DeadEarth.UI
     public sealed class MenuGlyph : MaskableGraphic
     {
         public MenuGlyphKind glyph = MenuGlyphKind.Target;
+        private const float OpticalStrokeScale = 1.6667f;
 
         protected override void OnPopulateMesh(VertexHelper vh)
         {
@@ -54,7 +70,8 @@ namespace DeadEarth.UI
             {
                 Vector2 delta = b - a;
                 if (delta.sqrMagnitude < 0.0001f) return;
-                Vector2 normal = new Vector2(-delta.y, delta.x).normalized * (thickness * scale * .5f);
+                Vector2 normal = new Vector2(-delta.y, delta.x).normalized *
+                    (thickness * scale * .5f * OpticalStrokeScale);
                 Quad(a + normal, b + normal, b - normal, a - normal);
             }
 
@@ -194,6 +211,99 @@ namespace DeadEarth.UI
                 case MenuGlyphKind.Reset:
                     Poly(new float[,] { { 49, 24 }, { 49, 12 }, { 37, 12 } }, false, 4f);
                     Poly(new float[,] { { 49, 17 }, { 55, 28 }, { 54, 39 }, { 47, 49 }, { 36, 55 }, { 24, 54 }, { 14, 47 }, { 9, 36 }, { 11, 24 }, { 18, 15 }, { 28, 10 } }, false, 3.4f);
+                    break;
+
+                case MenuGlyphKind.Campaign:
+                    Poly(new float[,] { { 8, 15 }, { 24, 9 }, { 40, 15 }, { 56, 9 }, { 56, 49 }, { 40, 55 }, { 24, 49 }, { 8, 55 } }, true, 3.1f);
+                    Line(P(24, 9), P(24, 49), 2.8f);
+                    Line(P(40, 15), P(40, 55), 2.8f);
+                    Poly(new float[,] { { 14, 37 }, { 23, 30 }, { 31, 34 }, { 43, 23 }, { 49, 26 } }, false, 3f);
+                    Circle(49, 26, 3, 2.5f, 16);
+                    break;
+
+                case MenuGlyphKind.Personnel:
+                    Circle(32, 19, 9, 3.2f, 24);
+                    Poly(new float[,] { { 13, 55 }, { 15, 46 }, { 21, 39 }, { 27, 36 }, { 37, 36 }, { 43, 39 }, { 49, 46 }, { 51, 55 } }, false, 3.5f);
+                    Line(P(23, 43), P(41, 43), 2.8f);
+                    break;
+
+                case MenuGlyphKind.Archive:
+                    Poly(new float[,] { { 8, 17 }, { 56, 17 }, { 53, 53 }, { 11, 53 } }, true, 3.2f);
+                    Line(P(8, 24), P(56, 24), 3f);
+                    Poly(new float[,] { { 16, 36 }, { 21, 36 }, { 25, 28 }, { 30, 45 }, { 35, 33 }, { 40, 40 }, { 47, 40 } }, false, 3.1f);
+                    break;
+
+                case MenuGlyphKind.Evidence:
+                    Circle(27, 27, 15, 3.2f, 28);
+                    Line(P(38, 38), P(55, 55), 4f);
+                    Circle(27, 27, 5, 2.4f, 18);
+                    Line(P(27, 7), P(27, 12), 2.4f);
+                    break;
+
+                case MenuGlyphKind.Compass:
+                    Circle(32, 32, 25, 3f, 32);
+                    Poly(new float[,] { { 32, 8 }, { 24, 39 }, { 32, 33 }, { 40, 39 } }, true, 3.1f);
+                    Circle(32, 32, 4, 2.5f, 18);
+                    Line(P(32, 3), P(32, 8), 2.5f);
+                    break;
+
+                case MenuGlyphKind.Radio:
+                    Poly(new float[,] { { 13, 17 }, { 51, 17 }, { 51, 56 }, { 13, 56 } }, true, 3.2f);
+                    Line(P(20, 17), P(29, 6), 3f);
+                    Circle(23, 30, 5, 2.8f, 20);
+                    Line(P(34, 27), P(45, 27), 2.6f);
+                    Line(P(34, 35), P(45, 35), 2.6f);
+                    Line(P(34, 43), P(45, 43), 2.6f);
+                    break;
+
+                case MenuGlyphKind.Medical:
+                    Poly(new float[,] { { 32, 6 }, { 53, 16 }, { 49, 39 }, { 32, 57 }, { 15, 39 }, { 11, 16 } }, true, 3.3f);
+                    Line(P(32, 19), P(32, 43), 4.5f);
+                    Line(P(20, 31), P(44, 31), 4.5f);
+                    break;
+
+                case MenuGlyphKind.Ammo:
+                    Poly(new float[,] { { 18, 8 }, { 46, 8 }, { 49, 55 }, { 15, 55 } }, true, 3.2f);
+                    Line(P(18, 17), P(46, 17), 2.5f);
+                    Line(P(21, 26), P(43, 26), 2.5f);
+                    Line(P(20, 35), P(44, 35), 2.5f);
+                    Line(P(19, 44), P(45, 44), 2.5f);
+                    break;
+
+                case MenuGlyphKind.Objective:
+                    Line(P(17, 7), P(17, 57), 3.2f);
+                    Poly(new float[,] { { 19, 10 }, { 49, 16 }, { 39, 29 }, { 49, 39 }, { 19, 33 } }, true, 3.2f);
+                    Circle(17, 58, 2.5f, 2.4f, 14);
+                    break;
+
+                case MenuGlyphKind.Interact:
+                    Poly(new float[,] { { 17, 52 }, { 14, 42 }, { 16, 35 }, { 21, 34 }, { 25, 43 }, { 25, 20 }, { 28, 15 }, { 32, 19 }, { 32, 35 }, { 35, 20 }, { 39, 18 }, { 42, 23 }, { 40, 37 }, { 45, 28 }, { 49, 29 }, { 50, 35 }, { 45, 48 }, { 37, 55 }, { 25, 56 } }, false, 3.1f);
+                    break;
+
+                case MenuGlyphKind.Confirm:
+                    Poly(new float[,] { { 10, 34 }, { 25, 49 }, { 54, 15 } }, false, 5f);
+                    break;
+
+                case MenuGlyphKind.Warning:
+                    Poly(new float[,] { { 32, 7 }, { 58, 54 }, { 6, 54 } }, true, 3.5f);
+                    Line(P(32, 22), P(32, 38), 4f);
+                    Circle(32, 46, 2, 3f, 14);
+                    break;
+
+                case MenuGlyphKind.Save:
+                    Poly(new float[,] { { 10, 8 }, { 47, 8 }, { 55, 16 }, { 55, 56 }, { 9, 56 } }, true, 3.2f);
+                    Poly(new float[,] { { 19, 8 }, { 19, 25 }, { 43, 25 }, { 43, 8 } }, true, 2.8f);
+                    Poly(new float[,] { { 18, 36 }, { 46, 36 }, { 46, 52 }, { 18, 52 } }, true, 2.8f);
+                    break;
+
+                case MenuGlyphKind.Resume:
+                    Poly(new float[,] { { 19, 10 }, { 52, 32 }, { 19, 54 } }, true, 4f);
+                    break;
+
+                case MenuGlyphKind.Back:
+                    Line(P(53, 32), P(11, 32), 3.8f);
+                    Line(P(11, 32), P(28, 15), 3.8f);
+                    Line(P(11, 32), P(28, 49), 3.8f);
                     break;
             }
         }

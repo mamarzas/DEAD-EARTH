@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: ce9b2004a9524602225ed7220a670874
+TextureImporter:
+  serializedVersion: 13
+  mipmaps:
+    enableMipMap: 0
+  maxTextureSize: 2048
+  nPOTScale: 0
+  alphaIsTransparency: 0
+  textureType: 0
+  externalObjects: {}
+  userData: Generated DEAD-EARTH Red Bay main-menu environment plate. Original image; no title, UI or HUD is baked into the texture.
+  assetBundleName:
+  assetBundleVariant:

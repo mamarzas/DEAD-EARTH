@@ -48,7 +48,7 @@ namespace DeadEarth.UI
             audioBus.UpdateVolume();
             audioBus.Score("Three_Impulses","Coast");
             Flow.GoTo(page=="settings"?GameFlowState.Settings:GameFlowState.MainMenu);
-            ui.Cover(keyArt);
+            ui.Cover(ResolvePageBackground(page));
 
             if (page=="settings")
             {
@@ -64,7 +64,14 @@ namespace DeadEarth.UI
                 return;
             }
 
-            ui.Fill(0,0,ui.Width,ui.Height,Night);
+            Color pageScrim = page == "archive"
+                ? MenuThemeTokens.WithAlpha(MenuThemeTokens.Ink, .56f)
+                : page == "armory"
+                    ? MenuThemeTokens.WithAlpha(MenuThemeTokens.Ink, .66f)
+                    : page == "chapters"
+                        ? MenuThemeTokens.WithAlpha(MenuThemeTokens.Ink, .48f)
+                        : Night;
+            ui.Fill(0,0,ui.Width,ui.Height,pageScrim);
             MenuAtmosphere.Draw(ui,page);
             float x=ui.Width*.073f;
             void Entry(string title,float y,System.Action action,bool hot=false) =>
@@ -135,6 +142,32 @@ namespace DeadEarth.UI
             }
         }
 
+        Texture2D ResolvePageBackground(string page)
+        {
+            string resource = null;
+            switch (page)
+            {
+                case "home":
+                case "files":
+                case "credits":
+                case "exit":
+                    resource = "Art/Environments/RedBay_MainMenu_Background";
+                    break;
+                case "chapters":
+                case "armory":
+                    resource = "Art/Environments/RedBay_ShoreLanding_Background";
+                    break;
+                case "archive":
+                    resource = "Art/Environments/RedBay_EchoArchive_Background";
+                    break;
+            }
+
+            Texture2D pageArt = string.IsNullOrEmpty(resource)
+                ? null
+                : Resources.Load<Texture2D>(resource);
+            return pageArt ? pageArt : keyArt;
+        }
+
         Texture2D LoadDossierArt(string dossier)
         {
             Texture2D portrait=Resources.Load<Texture2D>("Art/Dossiers/"+dossier);
@@ -176,7 +209,7 @@ namespace DeadEarth.UI
                 "نزول به هسته  /  آخرین مخابره  /  آخرین سیگنال"
             };
 
-            ui.Fill(0,0,width,ui.Height,new Color(.006f,.016f,.026f,.94f));
+            ui.Fill(0,0,width,ui.Height,MenuThemeTokens.WithAlpha(MenuThemeTokens.Ink,.54f));
             ui.Label(L("CAMPAIGN DOSSIER","پرونده کمپین"),52,24,740,52,38);
             ui.Label(L("5 CHAPTERS  /  15 AUTHORED MISSIONS","۵ فصل  /  ۱۵ مأموریت طراحی‌شده"),
                 55,77,760,28,17);
@@ -225,13 +258,13 @@ namespace DeadEarth.UI
         {
             float w=ui.Width;
             float h=ui.Height;
-            ui.Fill(0,0,w,h,new Color(.008f,.018f,.03f,.66f));
-            ui.Fill(0,0,6,h,Ember);
-            ui.Fill(0,Mathf.Max(0,h-4),w,4,new Color(.92f,.26f,.095f,.78f));
+            ui.Fill(0,0,w,h,MenuThemeTokens.WithAlpha(MenuThemeTokens.Ink,.52f));
+            ui.Fill(0,0,6,h,MenuThemeTokens.RescueOrange);
+            ui.Fill(0,Mathf.Max(0,h-4),w,4,MenuThemeTokens.WithAlpha(MenuThemeTokens.RescueOrange,.78f));
 
             if(wordmark) ui.ImageAt(wordmark,52,23,294,60);
             ui.Label(L("SURVIVAL THRILLER  /  FIELD COMMAND","تریلر بقا  /  مرکز فرماندهی"),54,87,430,31,18);
-            ui.Fill(w-355,31,304,42,new Color(.015f,.04f,.055f,.86f));
+            ui.Fill(w-355,31,304,42,MenuThemeTokens.WithAlpha(MenuThemeTokens.Panel,.92f));
             ui.Label("OFFLINE  /  RED BAY QUARANTINE",w-340,31,278,42,16,true);
 
             float left=54;
@@ -242,30 +275,30 @@ namespace DeadEarth.UI
             bool canContinue=Save.CanContinue && Save.Current.campaignChapter==1;
             if (Save.NewerSavePresent)
             {
-                ui.Fill(left,185,menuW,70,new Color(.34f,.08f,.045f,.9f));
+                ui.Fill(left,185,menuW,70,MenuThemeTokens.WithAlpha(MenuThemeTokens.Threat,.22f));
                 AddGlyph(null,MenuGlyphKind.Lock,left+17,203,34,34,Ember);
                 ui.Label(L("SAVE FROM A NEWER BUILD","ذخیره مربوط به نسخه جدیدتر است"),left+63,190,menuW-77,58,18);
             }
             else
             {
                 NavAction(canContinue?L("RESUME OPERATION","ادامه عملیات"):L("DEPLOY / NEW OPERATION","شروع عملیات"),
-                    MenuGlyphKind.Target,left,186,menuW,72,
+                    canContinue ? MenuGlyphKind.Resume : MenuGlyphKind.Target,left,186,menuW,72,
                     ()=>{audioBus.Fx("Confirm");if(canContinue)Flow.ContinueGame();else StartRunFromMenu();},true);
             }
 
             if(canContinue)
                 ui.Action(L("START A NEW CAMPAIGN","شروع کمپین جدید"),left,263,menuW,40,()=>Draw("new"));
             float row=canContinue?312:267;
-            NavAction(L("CAMPAIGN DOSSIER","پرونده مراحل"),MenuGlyphKind.Dossier,left,row,menuW,52,()=>{audioBus.Fx("Confirm");Draw("chapters");});
+            NavAction(L("CAMPAIGN DOSSIER","پرونده مراحل"),MenuGlyphKind.Campaign,left,row,menuW,52,()=>{audioBus.Fx("Confirm");Draw("chapters");});
             NavAction(L("WEAPON ARMORY","اسلحه‌خانه"),MenuGlyphKind.Rifle,left,row+57,menuW,52,()=>{audioBus.Fx("Confirm");Draw("armory");});
-            NavAction(L("SQUAD FILES","پرونده نیروها"),MenuGlyphKind.Signal,left,row+114,menuW,52,()=>{audioBus.Fx("Confirm");Draw("files");});
-            NavAction(L("ECHO ARCHIVE","آرشیو پژواک"),MenuGlyphKind.Dossier,left,row+171,menuW,52,()=>{audioBus.Fx("Confirm");Draw("archive");});
+            NavAction(L("SQUAD FILES","پرونده نیروها"),MenuGlyphKind.Personnel,left,row+114,menuW,52,()=>{audioBus.Fx("Confirm");Draw("files");});
+            NavAction(L("ECHO ARCHIVE","آرشیو پژواک"),MenuGlyphKind.Archive,left,row+171,menuW,52,()=>{audioBus.Fx("Confirm");Draw("archive");});
             NavAction(L("SETTINGS","تنظیمات"),MenuGlyphKind.Settings,left,row+228,menuW,52,()=>{audioBus.Fx("Confirm");Draw("settings");});
             NavAction(L("CREDITS","عوامل"),MenuGlyphKind.Dossier,left,row+285,menuW,52,()=>{audioBus.Fx("Confirm");Draw("credits");});
             NavAction(L("EXIT GAME","خروج از بازی"),MenuGlyphKind.Exit,left,row+342,menuW,39,()=>{audioBus.Fx("Confirm");Draw("exit");});
 
             Texture2D ajax=LoadDossierArt("Ajax");
-            ui.Fill(399,108,395,500,new Color(.015f,.035f,.052f,.58f));
+            ui.Fill(399,108,395,500,MenuThemeTokens.WithAlpha(MenuThemeTokens.Panel,.62f));
             if(ajax) DrawTextureCover(ajax,402,110,389,494);
             ui.Fill(402,494,389,110,new Color(.008f,.018f,.028f,.88f));
             ui.Fill(402,494,4,110,Ember);
@@ -282,7 +315,7 @@ namespace DeadEarth.UI
 
             float rx=822;
             float rw=Mathf.Max(344,w-rx-54);
-            ui.Fill(rx,108,rw,367,new Color(.018f,.043f,.061f,.9f));
+            ui.Fill(rx,108,rw,367,MenuThemeTokens.WithAlpha(MenuThemeTokens.Panel,.94f));
             ui.Fill(rx,108,rw,4,Ember);
             ui.Label(L("ACTIVE OPERATION","عملیات فعال"),rx+25,130,rw-50,29,18);
             ui.Label(mission!=null?mission.id+"  /  "+L("CHAPTER "+mission.chapter,"فصل "+mission.chapter):"01-01",rx+25,170,rw-50,36,22);
@@ -299,7 +332,7 @@ namespace DeadEarth.UI
             ui.Label(L("UNVERIFIED SIGNAL  /  THREE KNOCKS","سیگنال تأییدنشده  /  سه ضربه"),
                 rx+25,449,rw-50,18,13);
 
-            ui.Fill(rx,493,rw,115,new Color(.018f,.043f,.061f,.9f));
+            ui.Fill(rx,493,rw,115,MenuThemeTokens.WithAlpha(MenuThemeTokens.Panel,.94f));
             ui.Label(L("NEXT ARMORY REWARD","جایزه بعدی اسلحه‌خانه"),rx+25,507,rw-50,25,17);
             WeaponDefinition next=WeaponProgression.GetNextPrimaryUnlock(Save.Current);
             if(next!=null)
@@ -481,15 +514,16 @@ namespace DeadEarth.UI
         void NavAction(string title,MenuGlyphKind glyph,float x,float y,float width,float height,
             System.Action callback,bool hot=false)
         {
-            var image=ui.Fill(x,y,width,height,hot?new Color(.72f,.16f,.075f,.97f):new Color(.012f,.04f,.06f,.86f));
+            var image=ui.Fill(x,y,width,height,MenuThemeTokens.WithAlpha(
+                hot ? MenuThemeTokens.RescueOrange : MenuThemeTokens.Panel, hot ? .96f : .90f));
             image.raycastTarget=true;
             image.name=title;
             var button=image.gameObject.AddComponent<Button>();
             button.targetGraphic=image;
             ColorBlock colors=button.colors;
             colors.normalColor=Color.white;
-            colors.highlightedColor=new Color(1f,.82f,.75f,1f);
-            colors.pressedColor=new Color(.73f,.73f,.73f,1f);
+            colors.highlightedColor=MenuThemeTokens.Bone;
+            colors.pressedColor=MenuThemeTokens.WithAlpha(MenuThemeTokens.RescueOrange,.55f);
             button.colors=colors;
 
             var iconRect=new GameObject("Menu glyph",typeof(RectTransform),typeof(MenuGlyph)).GetComponent<RectTransform>();
@@ -500,7 +534,7 @@ namespace DeadEarth.UI
             iconRect.anchoredPosition=Vector2.zero;
             var icon=iconRect.GetComponent<MenuGlyph>();
             icon.glyph=glyph;
-            icon.color=hot?Frost:Ember;
+            icon.color=hot?MenuThemeTokens.Bone:MenuThemeTokens.RescueOrange;
             icon.raycastTarget=false;
 
             ui.Label(title,58,0,width-72,height,24,false,image.transform);

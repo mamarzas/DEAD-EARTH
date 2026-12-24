@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: a244c84fddb0b37a84b5d3da65ff96f6
+TextureImporter:
+  serializedVersion: 13
+  mipmaps:
+    enableMipMap: 0
+  maxTextureSize: 2048
+  nPOTScale: 0
+  alphaIsTransparency: 1
+  textureType: 0
+  externalObjects: {}
+  userData: Generated 20-icon transparent DEAD-EARTH equipment atlas. Five columns x four rows; 128 px logical cells, vector-derived bone/ember/signal line art.
+  assetBundleName:
+  assetBundleVariant:

@@ -50,6 +50,34 @@ Typography remains Rajdhani for headings/actions, IBM Plex Sans for explanatory 
 - Existing menu routes, save identifiers, mission identifiers, weapon progression, Ajax assets and offline behavior are unchanged.
 - The title screen's “three knocks” wording reflects the story's current mystery; it does not reveal the later human origin of the signal.
 
+## Runtime UI refinement — field-console pass
+
+The current implementation extends the existing Unity UI owners rather than replacing them:
+
+- `MenuThemeTokens` centralizes the nine approved colors, 8 px base spacing, 6 px control radius and contrast calculation.
+- `MenuGlyph` now includes semantic Campaign, Personnel, Archive, Evidence, Compass, Radio, Medical, Ammo, Objective, Interact, Confirm, Warning, Save, Resume and Back vectors in the same authored outline family.
+- `TitleConsole` uses semantic glyphs for the seven home navigation destinations and retains the Red Bay operation panel, Ajax dossier, save gate, campaign progress and Echo Trace story motif.
+- `FieldUI.Settings` retains all six functional tabs and the existing settings-service callbacks; its tab labels, card scale, selected edge and spacing adapt to narrower landscape safe areas.
+- `MenuAtmosphere` now draws from the shared palette. No third-party icon pack, remote font, new package, network call or runtime texture was introduced.
+
+Graphics settings remain limited to the supported Performance/Balanced/Quality preset and frame-rate selector. The implementation does not invent shadow, anti-aliasing, motion-blur or resolution controls that the runtime settings service does not currently expose.
+
+## Runtime art package — Red Bay screens and equipment
+
+The field-console visual pass now includes page-specific environment plates and a shared inventory pictogram atlas:
+
+- Home, Personnel Files, Credits and Exit use the Red Bay Caspian coast environment plate.
+- Campaign Dossier and Armory use a separate Chapter 01 shore-landing environment plate.
+- Echo Archive uses a separate abandoned coastal relay-room environment plate.
+- Settings uses the Red Bay environment plate with the existing dark Ink scrim.
+- Missing page art still falls back to the serialized legacy keyArt reference.
+
+These are static 2D screen-space environment plates; they are not terrain, playable 3D scene content, or a substitute for Chapter 01 environment integration. Their composition keeps primary menu copy over a quieter dark area, while the damaged aircraft, mast and location landmarks sit away from the main button stack.
+
+The inventory atlas is a transparent 640 × 512 PNG arranged as five columns by four rows, with 128 × 128 px logical cells and twenty semantic equipment symbols. The editable vector source lives in Documentation/Production/ArtSource/DEAD_EARTH_InventoryAtlas.svg. InventoryIconAtlas maps the existing item IDs to sprites; FieldInventoryPanel renders a 24-slot icon-first view and adds matching action-button pictograms. InventoryService remains the authority for item IDs, quantities, usage and persistence.
+
+See Documentation/Production/RED_BAY_UI_ART_ASSET_MANIFEST.md for the full import settings, resource names, icon order, item mapping and verification boundary.
+
 ## Verification status
 
-Source changes are committed. Unity Editor import/compilation, visual review at 16:9 and phone safe-area sizes, touch interaction, Android performance and screenshot QA have **not** been run in this environment. Do not mark the menu as visually approved until those checks are performed in Unity.
+Source and art assets are integrated on the feature branch. GitHub Actions passed the current branch's repository static validation and all 47 Python tests at commit `563704c`, including the updated page-routing and inventory grid/action-icon contract. The 13 Causal World Memory tests, campaign validators and canonical Unity structure/GUID audit also passed. The Unity test/build job was skipped because `UNITY_LICENSE` is not configured; Unity EditMode/PlayMode, Android packaging, Unity Editor texture import, in-Editor screenshot review, phone safe-area touch QA and device performance remain **unverified**. Do not mark the art or UI as visually approved or AAA-finished until those checks are completed in Unity.
