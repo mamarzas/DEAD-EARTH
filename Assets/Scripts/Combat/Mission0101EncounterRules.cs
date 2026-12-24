@@ -117,8 +117,9 @@ namespace DeadEarth.Combat
                     requiresCache = true;
                     return true;
 
-                // These units are behind the coastal story reveal. Reaching their
-                // sector is not sufficient until the relay evidence is archived.
+                // Optional inland patrols stay on their authored routes. Once
+                // Ajax secures the cache, entering each local sector is sufficient
+                // to let that patrol perceive and investigate him.
                 case "forest.a":
                     minimumPlayerZ = 108f;
                     maximumDistance = 34f;
