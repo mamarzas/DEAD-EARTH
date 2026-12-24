@@ -1053,7 +1053,7 @@ namespace DeadEarth.EditorTools
             Material timber = CreateMaterial("Weathered Timber", new Color(.31f,.22f,.13f), .02f);
             Material warning = CreateMaterial("Faded Signal Paint", new Color(.48f,.34f,.12f), .08f);
 
-            // 1. Fisherman's cove: stilt huts, jetty, net racks and beached boats.
+            // 1. Fisherman's cove: jetty, net racks and beached skiff; house/shed are supplied by the story architecture kit.
             Vector3 cove = TerrainPoint(data, -350f, 150f);
             var village = new GameObject("POI 01 | Fisherman's Cove");
             village.transform.SetParent(root, false);
