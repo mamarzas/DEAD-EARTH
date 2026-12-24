@@ -46,6 +46,12 @@ namespace DeadEarth.UI
             Draw("home");
         }
 
+        IEnumerator ReplayOpeningRoutine()
+        {
+            yield return PlayOpeningSequence();
+            Draw("home");
+        }
+
         IEnumerator PlayOpeningSequence()
         {
             openingSequenceActive = true;
@@ -321,6 +327,8 @@ namespace DeadEarth.UI
             ui.Label(L("SURVIVAL THRILLER  /  FIELD COMMAND","تریلر بقا  /  مرکز فرماندهی"),54,87,430,31,18);
             ui.Fill(w-355,31,304,42,new Color(.015f,.04f,.055f,.86f));
             ui.Label("OFFLINE  /  RED BAY QUARANTINE",w-340,31,278,42,16,true);
+            ui.Action(L("REPLAY OPENING","پخش دوباره مقدمه"),
+                w-250,78,196,27,()=>StartCoroutine(ReplayOpeningRoutine()));
 
             float left=54;
             float menuW=318;
