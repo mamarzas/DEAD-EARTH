@@ -397,14 +397,19 @@ def main():
     require(exists("Assets/Editor/RedBayOpenWorldBuilder.cs.meta") and
             "Assemble Red Bay Open World (1 km)" in world_builder,
             "Red Bay open-world builder must exist and carry stable Unity metadata.")
+    realism_builder = read_text("Assets/Editor/RedBayRealismAssetBuilder.cs")
+    require("BuildArchitectureLODPass()" in realism_builder and
+            "new LOD(.42f,lod0)" in realism_builder and
+            "new LOD(.08f,lod1)" in realism_builder,
+            "Story-building LOD0/LOD1 silhouette generation is missing.")
+
     for marker in ("HeightResolution = 1025", "AlphaResolution = 1024",
                    "TreeCount = 1450", "BuildSplatmap", "BuildNavigationSource",
                    "BuildNavMeshData", "RedBay_OpenWorld.prefab",
                    "RedBayRealismAssetBuilder.BuildForOpenWorld(terrain)",
                    "RedBayPropPackBuilder.BuildAll()", "InstantiateOpenWorldDetailPass",
                    "AddWorldArchitecture", "AddPropPackDressing",
-                   "BuildTreeStructureMesh", "BuildTreeCanopyMesh", "BuildArchitectureLODPass",
-                   "BuildOutpostLOD1", "TerrainPad",
+                   "BuildTreeStructureMesh", "BuildTreeCanopyMesh", "BuildOutpostLOD1", "TerrainPad",
                    "500-point", "Fisherman's Cove", "Black Pine Radar Station",
                    "Flooded River Crossing", "Ridge Watchtower", "The Salt Wreck"):
         require(marker in world_builder,
