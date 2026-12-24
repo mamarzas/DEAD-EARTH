@@ -1,0 +1,25 @@
+# DEAD-EARTH PBR material reference; Unity materials are authored by the project builder
+
+newmtl Limestone
+Ka 0.05 0.05 0.05
+Kd 0.34 0.37 0.35
+Ks 0.2 0.2 0.2
+Ns 31
+Pm 0.02
+Pr 0.76
+
+newmtl WetRock
+Ka 0.05 0.05 0.05
+Kd 0.17 0.21 0.2
+Ks 0.2 0.2 0.2
+Ns 48
+Pm 0.03
+Pr 0.5800000000000001
+
+newmtl Moss
+Ka 0.05 0.05 0.05
+Kd 0.09 0.14 0.09
+Ks 0.2 0.2 0.2
+Ns 24
+Pm 0
+Pr 0.83
