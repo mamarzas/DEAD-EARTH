@@ -75,7 +75,7 @@ Do not describe the game as bug-free, fully playable, Android-ready or 10/10 unt
 The seven development domains and their implementation dependencies are defined in
 [the Persian seven-pillar roadmap](Documentation/SEVEN_PILLAR_DEVELOPMENT_ROADMAP_FA.md).
 The first pillar is decomposed into auditable execution phases in
-[the Dynamic World & Player Freedom execution plan](Documentation/AXIS_01_DYNAMIC_WORLD_EXECUTION_PLAN_FA.md).
+[the Dynamic World & Player Freedom execution plan](Documentation/AXIS_01_DYNAMIC_WORLD_EXECUTION_PLAN_FA.md), with the completed source-level data audit in [Phase 1A](Documentation/AXIS_01_PHASE_1A_DATA_AUDIT_FA.md).
 These documents distinguish authored/design scope, source implementation, scene integration,
 Unity verification and Android device verification. The immediate next step is a data audit
 and Route Graph schema/fixture for the three active Chapter 01 missions; no new runtime
