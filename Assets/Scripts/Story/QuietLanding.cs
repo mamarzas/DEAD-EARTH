@@ -915,7 +915,7 @@ namespace DeadEarth.Story
                     (actor.Brain.Alerted||actor.Brain.Suspicious||
                      actor.Brain.Searching||actor.Brain.Investigating);
                 spotted|=alive&&enabledNow&&actor.Brain.enabled&&actor.Brain.Alerted;
-                underInvestigation|=alive&&enabledNow&&actor.Brain.enabled&&
+                underInvestigation|=alive&&actor.Brain.enabled&&
                     (actor.Brain.Suspicious||actor.Brain.Searching||actor.Brain.Investigating);
                 warnings[i].enabled=visible;
                 warnings[i].text=actor.Brain.Alerted?"!":"?";
