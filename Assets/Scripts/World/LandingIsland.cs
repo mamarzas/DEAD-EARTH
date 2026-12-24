@@ -137,7 +137,7 @@ namespace DeadEarth.World
                         OutpostPlacementCount = industrialOutpost.transform.childCount;
                         OutpostMeshCount = industrialOutpost.GetComponentsInChildren<MeshFilter>(true).Length;
                         OutpostColliderCount = industrialOutpost.GetComponentsInChildren<MeshCollider>(true).Length;
-                        OutpostLoaded = OutpostMeshCount > 0 && OutpostColliderCount == OutpostMeshCount;
+                        OutpostLoaded = OutpostMeshCount > 0 && OutpostColliderCount >= OutpostMeshCount;
                     }
                     else
                         Debug.LogError("The installed Red Bay world is missing its authored communications outpost.");
