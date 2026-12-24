@@ -60,7 +60,8 @@
       "x": 0,
       "z": 0
     },
-    "runtime_spawn_verified": false,
+    "runtime_spawn_source_verified": true,
+    "unity_ground_alignment_verified": false,
     "helicopter_wreck": {
       "x": -5.3,
       "z": 12
