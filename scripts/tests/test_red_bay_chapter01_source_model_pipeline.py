@@ -35,7 +35,9 @@ class RedBayChapter01SourceModelPipelineTests(unittest.TestCase):
     def test_annex_and_cave_use_mesh_colliders_not_envelope_boxes(self):
         self.assertIn('CollisionMode="mesh"', self.source)
         self.assertIn("collider.convex = false", self.source)
-        self.assertIn("collider.sharedMesh = filter.sharedMesh", self.source)
+        self.assertIn("BuildSingleSubmeshCollisionAsset", self.source)
+        self.assertIn("collider.sharedMesh = collisionMesh", self.source)
+        self.assertIn("for (int sub = 0; sub < source.subMeshCount; sub++)", self.source)
         self.assertIn("Each imported mesh gets a collider", self.source)
 
     def test_recorder_uses_bounds_derived_box_collider(self):
