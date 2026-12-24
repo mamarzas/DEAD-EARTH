@@ -276,9 +276,27 @@ namespace DeadEarth.Story
                     () =>
                     {
                         if (Director.ResolveApproach(option.id))
+                        {
+                            ApplyApproachEntry(option);
                             Play();
+                        }
                     }, true);
             }
+        }
+
+
+        void ApplyApproachEntry(CampaignApproachOption option)
+        {
+            if (option == null || !player || island == null || Save == null) return;
+
+            // Three insertion lanes create a real flank/centre choice on the shared Red Bay
+            // mission terrain. The selected entry is saved so a reload does not reroll it.
+            float legacyX = Mathf.Clamp(option.entryLane, -1, 1) * 10.5f;
+            Vector3 insertion = island.MapPosition(new Vector3(legacyX, 0.02f, 8f));
+            player.transform.position = insertion;
+            player.Snapshot();
+            Save.CapturePlayer(player.transform, Save.Current.lastScene);
+            Save.Save();
         }
 
         void EnsureRuntimeFallbackAssets()
