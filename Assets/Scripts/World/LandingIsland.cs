@@ -28,6 +28,7 @@ namespace DeadEarth.World
             public float x, y, z, yaw, scale = 1f;
         }
         readonly Transform root;
+        readonly LandingData levelData;
         readonly CampaignMissionWorldProfile worldProfile;
         readonly bool scaledMission;
         readonly float worldWidth;
@@ -42,6 +43,10 @@ namespace DeadEarth.World
         int current=-100;
         private GameObject approachRouteRoot;
         private bool approachRouteBuilt;
+        private int approachRouteLane = 99;
+        private int approachRouteCoverCount;
+        private int approachRouteMarkerCount;
+        private bool approachRouteUsesAuthoredTerrain;
         const int Span=24;
         public int TotalPropCount { get; private set; }
         public int ActivePropCount { get; private set; }
@@ -53,10 +58,16 @@ namespace DeadEarth.World
         public int OutpostPlacementCount { get; private set; }
         public int OutpostMeshCount { get; private set; }
         public int OutpostColliderCount { get; private set; }
+        public bool ApproachRouteBuilt => approachRouteBuilt;
+        public int ApproachRouteLane => approachRouteLane;
+        public int ApproachRouteCoverCount => approachRouteCoverCount;
+        public int ApproachRouteMarkerCount => approachRouteMarkerCount;
+        public bool ApproachRouteUsesAuthoredTerrain => approachRouteUsesAuthoredTerrain;
 
         public LandingIsland(Transform parent,LandingData level)
         {
             root=parent;
+            levelData=level;
             worldProfile = CampaignMissionWorldProfileLibrary.Find(level != null ? level.missionId : string.Empty);
             scaledMission = worldProfile != null && worldProfile.applyRuntimeScale &&
                 !string.Equals(level.missionId, "01-01", StringComparison.Ordinal);
@@ -467,39 +478,54 @@ namespace DeadEarth.World
         }
 
         /// <summary>
-        /// Builds the physical cover spine for the selected mission approach. The lane is
-        /// authored in legacy mission coordinates so scaled campaign layouts use the same
-        /// route contract through MapPosition().
+        /// Builds one selected, collision-aware approach route. Cover dimensions are world
+        /// metres and must never inherit the mission's coordinate scale.
         /// </summary>
         public bool BuildApproachRoute(int entryLane, string missionId)
         {
-            if (approachRouteBuilt || string.IsNullOrWhiteSpace(missionId)) return false;
+            if (approachRouteBuilt || string.IsNullOrWhiteSpace(missionId) ||
+                levelData == null || !string.Equals(levelData.missionId, missionId, StringComparison.Ordinal))
+                return false;
+
             entryLane = Mathf.Clamp(entryLane, -1, 1);
+            approachRouteLane = entryLane;
+            approachRouteBuilt = true;
+
+            // The opening landing already contains a dense authored prop field and bespoke
+            // cover. Adding generic cubes there would overlap its handcrafted encounter.
+            if (missionId == "01-01")
+            {
+                approachRouteUsesAuthoredTerrain = true;
+                return true;
+            }
+
+            var coverPositions = new List<Vector3>(5);
+            if (!CampaignApproachSpatialPlanner.TryBuildCoverPositions(
+                levelData, worldProfile, entryLane, worldWidth, worldLength, coverPositions))
+            {
+                approachRouteBuilt = false;
+                Debug.LogWarning("No safe approach cover layout could be resolved for " + missionId +
+                    ". The mission remains playable without generated route cover.");
+                return false;
+            }
+
             approachRouteRoot = new GameObject("Campaign Approach Route | " + missionId + " | " +
                 (entryLane < 0 ? "LEFT" : entryLane > 0 ? "RIGHT" : "CENTRE"));
             approachRouteRoot.transform.SetParent(root, false);
 
-            float laneX = entryLane * 10.5f;
-            int missionSeed = 0;
-            for (int i = 0; i < missionId.Length; i++) missionSeed += missionId[i];
-            float phase = (missionSeed % 7 - 3) * 1.15f;
-            float[] stations = { 38f, 82f, 132f, 184f, 236f };
-            for (int i = 0; i < stations.Length; i++)
+            for (int i = 0; i < coverPositions.Count; i++)
             {
-                float side;
-                if (entryLane == 0) side = i % 2 == 0 ? -1f : 1f;
-                else side = entryLane < 0 ? 1f : -1f;
-
-                float x = Mathf.Clamp(laneX + side * (entryLane == 0 ? 3.2f : 2.8f), -15.2f, 15.2f);
-                float z = Mathf.Clamp(stations[i] + phase + (i % 2 == 0 ? -2.5f : 2.5f), 12f, 270f);
-                Vector3 mapped = MapPosition(new Vector3(x, 0.02f, z));
-
+                Vector3 mapped = coverPositions[i];
                 GameObject cover = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 cover.name = "Route Cover " + (i + 1).ToString("00");
                 cover.transform.SetParent(approachRouteRoot.transform, true);
-                cover.transform.position = mapped + Vector3.up * 0.62f;
+                cover.transform.position = mapped + Vector3.up * (CampaignApproachSpatialPlanner.CoverHeightMeters * 0.5f);
                 cover.transform.rotation = Quaternion.Euler(0f, (i % 2 == 0 ? 8f : -8f), 0f);
-                cover.transform.localScale = new Vector3(3.5f * scaleX, 1.24f, 0.82f * scaleZ);
+                cover.transform.localScale = new Vector3(
+                    CampaignApproachSpatialPlanner.CoverWidthMeters,
+                    CampaignApproachSpatialPlanner.CoverHeightMeters,
+                    CampaignApproachSpatialPlanner.CoverDepthMeters);
+
                 MeshRenderer renderer = cover.GetComponent<MeshRenderer>();
                 if (renderer && Models.Surface) renderer.sharedMaterial = Models.Surface;
 
@@ -508,20 +534,57 @@ namespace DeadEarth.World
                 obstacle.size = Vector3.one;
                 obstacle.carving = true;
                 obstacle.carveOnlyStationary = true;
+                approachRouteCoverCount++;
 
-                Vector3 markerPosition = MapPosition(new Vector3(laneX, 0.04f, z + 5.5f));
                 GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 marker.name = "Route Marker " + (i + 1).ToString("00");
                 marker.transform.SetParent(approachRouteRoot.transform, true);
-                marker.transform.position = markerPosition + Vector3.up * 0.055f;
-                marker.transform.localScale = new Vector3(0.22f * scaleX, 0.055f, 0.22f * scaleZ);
+                marker.transform.position = mapped + Vector3.forward * 5.5f + Vector3.up * 0.055f;
+                marker.transform.localScale = new Vector3(
+                    CampaignApproachSpatialPlanner.MarkerDiameterMeters,
+                    CampaignApproachSpatialPlanner.MarkerHeightScale,
+                    CampaignApproachSpatialPlanner.MarkerDiameterMeters);
                 Collider markerCollider = marker.GetComponent<Collider>();
                 if (markerCollider) Object.Destroy(markerCollider);
                 MeshRenderer markerRenderer = marker.GetComponent<MeshRenderer>();
                 if (markerRenderer && Models.Surface) markerRenderer.sharedMaterial = Models.Surface;
+                approachRouteMarkerCount++;
             }
 
-            approachRouteBuilt = true;
+            return true;
+        }
+
+        public bool TryFindApproachInsertionPosition(int entryLane, out Vector3 insertion)
+        {
+            insertion = Vector3.zero;
+            if (levelData == null) return false;
+            entryLane = Mathf.Clamp(entryLane, -1, 1);
+            Vector3 preferred = MapPosition(new Vector3(entryLane * 10.5f, 0.02f, 8f));
+
+            bool RuntimeClear(Vector3 candidate)
+            {
+                Vector3 sampled = candidate;
+                if (active.valid)
+                {
+                    if (!NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
+                        return false;
+                    if (Vector3.Distance(candidate, hit.position) > 1.5f) return false;
+                    sampled = hit.position;
+                }
+
+                Vector3 bottom = sampled + Vector3.up * 0.42f;
+                Vector3 top = sampled + Vector3.up * 1.42f;
+                return !Physics.CheckCapsule(bottom, top, 0.34f,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            }
+
+            if (!CampaignApproachSpatialPlanner.TryFindInsertionPosition(
+                levelData, worldProfile, entryLane, preferred, worldWidth, worldLength,
+                RuntimeClear, out insertion))
+                return false;
+
+            if (active.valid && NavMesh.SamplePosition(insertion, out NavMeshHit resolved, 2.5f, NavMesh.AllAreas))
+                insertion = new Vector3(resolved.position.x, Mathf.Max(0.02f, resolved.position.y), resolved.position.z);
             return true;
         }
 
@@ -634,6 +697,7 @@ namespace DeadEarth.World
             if(active.valid)active.Remove();
             if(navigation)Object.Destroy(navigation);
             if(industrialOutpost)Object.Destroy(industrialOutpost);
+            if(approachRouteRoot)Object.Destroy(approachRouteRoot);
             foreach(var material in outpostMaterials) if(material) Object.Destroy(material);
             foreach(var mesh in surfaces) Object.Destroy(mesh);
             Models.Dispose();
