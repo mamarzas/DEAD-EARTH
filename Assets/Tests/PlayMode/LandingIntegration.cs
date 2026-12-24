@@ -383,10 +383,13 @@ namespace DeadEarth.Tests
                 "Mission 01-01 should expose four optional environmental clues.");
             Assert.AreEqual(0, world.ActiveIndex);
             int evidenceScoreBefore = AdventureSaveSystem.Instance.Current.campaignEvidenceScore;
+            int pendingCaptionCount = world.PendingRadioCaptionCount;
             string evidenceId = clues[0].EvidenceId;
 
             clues[0].Interact(actor.gameObject);
 
+            Assert.AreEqual(pendingCaptionCount + 1, world.PendingRadioCaptionCount,
+                "Evidence discovery must enqueue one short Ajax caption on the shared audio queue.");
             CollectionAssert.Contains(
                 AdventureSaveSystem.Instance.Current.campaignEvidenceIds, evidenceId);
             Assert.IsTrue(AdventureSaveSystem.Instance.HasCompletedWorldAction(
@@ -401,6 +404,8 @@ namespace DeadEarth.Tests
             Assert.AreEqual(evidenceScoreBefore + 1,
                 AdventureSaveSystem.Instance.Current.campaignEvidenceScore,
                 "Re-examining the same clue must be idempotent.");
+            Assert.AreEqual(pendingCaptionCount + 1, world.PendingRadioCaptionCount,
+                "An archived clue must not enqueue a duplicate discovery caption.");
             Assert.AreEqual(1, world.DiscoveredEvidenceClueCount);
         }
 
