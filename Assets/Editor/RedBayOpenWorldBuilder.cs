@@ -1421,14 +1421,14 @@ namespace DeadEarth.EditorTools
                 {
                     if (!filter || !filter.sharedMesh) continue;
                     Bounds meshBounds = filter.sharedMesh.bounds;
-                    Matrix4x4 meshToOutpost = worldToOutpost * filter.transform.localToWorldMatrix;
+                    Matrix4x4 meshToPiece = piece.worldToLocalMatrix * filter.transform.localToWorldMatrix;
                     for (int corner = 0; corner < 8; corner++)
                     {
                         Vector3 localCorner = new Vector3(
                             (corner & 1) == 0 ? meshBounds.min.x : meshBounds.max.x,
                             (corner & 2) == 0 ? meshBounds.min.y : meshBounds.max.y,
                             (corner & 4) == 0 ? meshBounds.min.z : meshBounds.max.z);
-                        Vector3 point = meshToOutpost.MultiplyPoint3x4(localCorner);
+                        Vector3 point = meshToPiece.MultiplyPoint3x4(localCorner);
                         if (!hasBounds)
                         {
                             pieceBounds = new Bounds(point,Vector3.zero);
@@ -1441,7 +1441,8 @@ namespace DeadEarth.EditorTools
                 boxes.Add(new CombineInstance
                 {
                     mesh = cubeMesh,
-                    transform = Matrix4x4.TRS(pieceBounds.center,Quaternion.identity,pieceBounds.size)
+                    transform = worldToOutpost * piece.localToWorldMatrix *
+                                Matrix4x4.TRS(pieceBounds.center,Quaternion.identity,pieceBounds.size)
                 });
             }
 
