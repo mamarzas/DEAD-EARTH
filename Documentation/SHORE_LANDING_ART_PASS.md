@@ -3,7 +3,7 @@
 **Mission:** 01-01 / Shore Landing / ساحل فرود  
 **Scene:** `Assets/Scenes/Chapter01.unity`  
 **World foundation:** `RedBayOpenWorldBuilder` (1 km Red Bay terrain)  
-**Status:** Unity art-pass source and the GLB installer are committed on the integration branch. The separate [3D Jutsu Shore Landing scene](https://higgsfield.ai/3d-jutsu/8a6b82ab-7210-430e-b922-e6ab7f16096a) has a 363-object authored scene with catalog tree/fern/rock/boat/shack/fence assets, wreck detailing, objective props, animated water/flag/canopy and a relay beacon. Its GLB is an export artifact and is not yet checked into the repository; the editor installer below consumes it once copied to the source path.
+**Status:** Unity art-pass source and the GLB installer are committed on the integration branch. The separate [3D Jutsu Shore Landing scene](https://higgsfield.ai/3d-jutsu/8a6b82ab-7210-430e-b922-e6ab7f16096a) has a 458-object authored scene (357 mesh objects) with catalog tree/fern/rock/boat/shack/fence assets, wreck detailing, objective props, animated water/flag/canopy and a relay beacon. Revision 26 adds a dedicated 32-object story-prop collection: field medical bag, waterproof evidence sleeve, broken emergency signal canister and mooring rope coil. The committed GLB export is 43,902,352 bytes (ETag `efda9dcbc8aa303e0d4962ef8aedfc21`). Its GLB is an export artifact and is not yet checked into the repository; the editor installer below consumes it once copied to the source path.
 
 ## Narrative-to-space translation
 
@@ -12,8 +12,8 @@ The opening mission is a short, exposed coastal survival route. The player wakes
 The art pass adds visual evidence rather than new mission logic:
 
 - **Crash site:** snapped rotor spar, bent blade, broken tail spar, torn alloy fragments and a subtle fuel sheen reinforce the existing `Wreck` placement. The original wreck remains the single focal object.
-- **Human traces:** a child's shoe, open ration tin, cut mooring rope and cracked fishing float make the coast feel abandoned rather than procedurally empty.
-- **Fishing traces:** a suspended torn net, hemp rope and salt-bleached driftwood establish a Caspian fishing settlement history.
+- **Human traces:** a child's shoe, open ration tin, evacuation ledger, waterproof evidence sleeve, abandoned field medical bag, cut mooring rope and broken signal canister make the coast feel abandoned rather than procedurally empty.
+- **Fishing traces:** a suspended torn net, new hand-laid mooring rope coil and salt-bleached driftwood establish a Caspian fishing settlement history.
 - **Relay destination:** a bent mast, cabinet, signal lens, incomplete evacuation ledger, blank delivery receipt and three-impact marker visually support the mission's conflicting evacuation report and the recurring three-knock motif.
 - **Tide edge:** deterministic shale and limestone scatter sits beyond the legacy corridor boundary, preserving the player route and the 01-01 interaction anchors.
 
@@ -49,4 +49,4 @@ Open the canonical repository-root Unity project in **Unity 6000.7.1f1**. The pr
 - [ ] Imported material GPU instancing is enabled where supported; animated water/flag/tree nodes are not static-batched.
 - [ ] Static batching/combined meshes reduce renderer count; Android CPU/GPU/memory and sustained frame-time budgets are measured before release.
 
-This is an authored environment pass and import pipeline, not a claim that the map has passed Unity visual QA or reached final AAA art quality. The 3D Jutsu scene uses curated catalog meshes and procedural materials; bespoke hero meshes, PBR texture atlases, decal integration, collision/occlusion review, animation playback verification, audio ambience and device profiling remain production gates. The GLB binary itself is not currently committed; its exact destination and installer are now defined above.
+This is an authored environment pass and import pipeline, not a claim that the map has passed Unity visual QA or reached final AAA art quality. The 3D Jutsu scene uses curated catalog meshes and procedural materials; bespoke hero meshes, PBR texture atlases, decal integration, collision/occlusion review, animation playback verification, audio ambience and device profiling remain production gates. The GLB binary itself is not currently committed; its exact destination and installer are now defined above. The revision-26 export is available from the 3D Jutsu project, but license/provenance review, binary transfer into the repository, Unity import, visual review and Android profiling remain open. Structural inspection passed for the new prop groups (32 objects / 25 mesh objects; no mesh without a material slot); the rendered preview could not be retrieved for direct visual inspection in this environment.
