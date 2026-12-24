@@ -398,6 +398,10 @@ def main():
             "Assemble Red Bay Open World (1 km)" in world_builder,
             "Red Bay open-world builder must exist and carry stable Unity metadata.")
     realism_builder = read_text("Assets/Editor/RedBayRealismAssetBuilder.cs")
+    require('GetSurfaceMaterial("SaltConcrete")' in world_builder and
+            'GetSurfaceMaterial("OxideSteel")' in world_builder and
+            'GetSurfaceMaterial("WeatheredTimber")' in world_builder,
+            "Landmark geometry must reuse the shared PBR surface library.")
     require("BuildArchitectureLODPass()" in realism_builder and
             "new LOD(.42f,lod0)" in realism_builder and
             "new LOD(.08f,lod1)" in realism_builder,
