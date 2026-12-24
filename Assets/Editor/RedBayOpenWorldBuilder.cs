@@ -1048,9 +1048,12 @@ namespace DeadEarth.EditorTools
 
         static void AddLandmarks(Transform root, TerrainData data)
         {
-            Material concrete = CreateMaterial("Salt Stained Concrete", new Color(.31f,.33f,.31f), .12f);
-            Material rust = CreateMaterial("Oxidized Steel", new Color(.19f,.13f,.09f), .62f);
-            Material timber = CreateMaterial("Weathered Timber", new Color(.31f,.22f,.13f), .02f);
+            Material concrete = RedBayRealismAssetBuilder.GetSurfaceMaterial("SaltConcrete") ??
+                CreateMaterial("Salt Stained Concrete", new Color(.31f,.33f,.31f), .12f);
+            Material rust = RedBayRealismAssetBuilder.GetSurfaceMaterial("OxideSteel") ??
+                CreateMaterial("Oxidized Steel", new Color(.19f,.13f,.09f), .62f);
+            Material timber = RedBayRealismAssetBuilder.GetSurfaceMaterial("WeatheredTimber") ??
+                CreateMaterial("Weathered Timber", new Color(.31f,.22f,.13f), .02f);
             Material warning = CreateMaterial("Faded Signal Paint", new Color(.48f,.34f,.12f), .08f);
 
             // 1. Fisherman's cove: jetty, net racks and beached skiff; house/shed are supplied by the story architecture kit.
