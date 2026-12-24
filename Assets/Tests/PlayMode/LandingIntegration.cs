@@ -341,6 +341,41 @@ namespace DeadEarth.Tests
         }
 
         [UnityTest]
+        public IEnumerator OptionalShoreEvidenceArchivesWithoutAdvancingMissionObjectives()
+        {
+            yield return StartRun();
+
+            QuietLanding world = UnityEngine.Object.FindAnyObjectByType<QuietLanding>();
+            FieldActor actor = GameObject.FindWithTag("Player").GetComponent<FieldActor>();
+            Mission0101EvidenceClue[] clues = UnityEngine.Object.FindObjectsByType<Mission0101EvidenceClue>(
+                FindObjectsSortMode.None);
+
+            Assert.AreEqual(4, clues.Length,
+                "Mission 01-01 should expose four optional environmental clues.");
+            Assert.AreEqual(0, world.ActiveIndex);
+            int evidenceScoreBefore = AdventureSaveSystem.Instance.Current.campaignEvidenceScore;
+            string evidenceId = clues[0].EvidenceId;
+
+            clues[0].Interact(actor.gameObject);
+
+            CollectionAssert.Contains(
+                AdventureSaveSystem.Instance.Current.campaignEvidenceIds, evidenceId);
+            Assert.IsTrue(AdventureSaveSystem.Instance.HasCompletedWorldAction(
+                "mission.0101.evidence." + evidenceId.Substring("evidence.0101.".Length)));
+            Assert.AreEqual(evidenceScoreBefore + 1,
+                AdventureSaveSystem.Instance.Current.campaignEvidenceScore);
+            Assert.AreEqual(1, world.DiscoveredEvidenceClueCount);
+            Assert.AreEqual(0, world.ActiveIndex,
+                "Optional evidence must not advance or replace the canonical radio objective.");
+
+            clues[0].Interact(actor.gameObject);
+            Assert.AreEqual(evidenceScoreBefore + 1,
+                AdventureSaveSystem.Instance.Current.campaignEvidenceScore,
+                "Re-examining the same clue must be idempotent.");
+            Assert.AreEqual(1, world.DiscoveredEvidenceClueCount);
+        }
+
+        [UnityTest]
         public IEnumerator CampaignDirectorRadioRequestsReachTheFieldCaptionQueue()
         {
             yield return StartRun();
