@@ -139,6 +139,8 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("new Vector2(1300f, 180f)", self.builder)
         self.assertIn('Caspian Sea | southern landing shelf', self.builder)
         self.assertIn("Mathf.Lerp(2.35f, 30f", self.builder)
+        self.assertIn("float path = Mathf.Max(", self.builder)
+        self.assertIn("float w2 = Mathf.Max(forest * .72f, path * .68f)", self.builder)
 
     def test_relay_hut_is_aligned_to_the_authored_relay_objective(self):
         self.assertIn('id="RelayServiceHut", x=3f, z=73f', self.builder)
