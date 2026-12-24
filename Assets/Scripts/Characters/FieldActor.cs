@@ -481,8 +481,10 @@ namespace DeadEarth.Characters
             }
             else if(Brain)
             {
-                if(Brain.Searching) next="Search";
+                if (Brain.Suppressed) next="Hit";
+                else if(Brain.Searching) next="Search";
                 else if(Brain.Suspicious || Brain.Investigating) next="Listen";
+                else if(Brain.RoutinePaused) next=Brain.RoutineAnimation;
                 else next=Brain.InCover&&!Brain.Peeking?(speed>.12f?"Stalk":"Low"):
                     Brain.Alerted?(Brain.MovingTactically||speed>.12f?"Walk":"Aim"):
                     speed>.03f?"Walk":"Look";

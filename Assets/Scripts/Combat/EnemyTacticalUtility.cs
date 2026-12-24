@@ -24,6 +24,7 @@ namespace DeadEarth.Combat
         public bool HasRetreatOption;
         public bool IsHeavy;
         public float CoverBias, FlankBias, AdvanceBias, RetreatBias;
+        public float RiskTolerance;
     }
 
     public static class EnemyTacticalUtility
@@ -39,6 +40,9 @@ namespace DeadEarth.Combat
             float distance = NonNegative(context.DistanceToThreat);
             float preferredRange = Mathf.Max(1f, NonNegative(context.PreferredRange, 1f));
             float rangeError = Mathf.Abs(distance - preferredRange);
+            float riskTolerance = context.RiskTolerance > 0f
+                ? Unit(context.RiskTolerance, 0.5f)
+                : 0.5f;
 
             switch (action)
             {
@@ -56,7 +60,8 @@ namespace DeadEarth.Combat
                            (1f - health) * 0.45f +
                            (context.Role == EnemySquadRole.Anchor ? 0.17f : 0f) -
                            (context.IsHeavy ? 0.10f : 0f) +
-                           Bias(context.CoverBias);
+                           Bias(context.CoverBias) +
+                           (1f - riskTolerance) * 0.08f;
 
                 case EnemyTacticalAction.Flank:
                     if (!context.HasFlankOption ||
@@ -68,7 +73,8 @@ namespace DeadEarth.Combat
                            (distance > preferredRange * 0.75f ? 0.15f : 0f) +
                            confidence * 0.12f -
                            (context.IsHeavy ? 0.10f : 0f) +
-                           Bias(context.FlankBias);
+                           Bias(context.FlankBias) +
+                           riskTolerance * 0.18f;
 
                 case EnemyTacticalAction.Advance:
                     if (distance <= preferredRange + 1.5f) return float.NegativeInfinity;
@@ -76,14 +82,16 @@ namespace DeadEarth.Combat
                     return 0.30f + excess * 0.62f +
                            (context.IsHeavy ? 0.20f : 0f) -
                            (context.UnderFire ? 0.16f : 0f) +
-                           Bias(context.AdvanceBias);
+                           Bias(context.AdvanceBias) +
+                           riskTolerance * 0.12f;
 
                 case EnemyTacticalAction.Retreat:
                     // Retreat is a survival action, not a random alternative at healthy state.
                     if (health >= 0.35f || !context.HasRetreatOption) return float.NegativeInfinity;
                     return 1.15f + (0.35f - health) * 1.60f +
                            (context.UnderFire ? 0.25f : 0f) +
-                           Bias(context.RetreatBias);
+                           Bias(context.RetreatBias) +
+                           (1f - riskTolerance) * 0.10f;
 
                 default:
                     return float.NegativeInfinity;
