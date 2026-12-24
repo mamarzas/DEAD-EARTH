@@ -60,7 +60,7 @@ namespace DeadEarth.EditorTools
                     Check("Terrain layers", data.terrainLayers != null && data.terrainLayers.Length == 5,
                         (data.terrainLayers == null ? 0 : data.terrainLayers.Length) + " layers assigned.");
 
-                    int layerNormals = 0, layerDiffuse = 0;
+                    int layerNormals = 0, layerDiffuse = 0, layerMasks = 0;
                     if (data.terrainLayers != null)
                     {
                         foreach (TerrainLayer layer in data.terrainLayers)
@@ -68,10 +68,12 @@ namespace DeadEarth.EditorTools
                             if (!layer) continue;
                             if (layer.diffuseTexture) layerDiffuse++;
                             if (layer.normalMapTexture) layerNormals++;
+                            if (layer.maskMapTexture) layerMasks++;
                         }
                     }
                     Check("Terrain diffuse maps", layerDiffuse == 5, layerDiffuse + "/5 layers have diffuse maps.");
                     Check("Terrain normal maps", layerNormals == 5, layerNormals + "/5 layers have normal maps.");
+                    Check("Terrain mask maps", layerMasks == 5, layerMasks + "/5 layers have linear metallic/AO/height/smoothness masks.");
 
                     int treeCount = data.treeInstances == null ? 0 : data.treeInstances.Length;
                     int treePrototypes = data.treePrototypes == null ? 0 : data.treePrototypes.Length;
