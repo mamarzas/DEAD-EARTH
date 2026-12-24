@@ -422,7 +422,7 @@ namespace DeadEarth.Story
             // Keep the spoken-equivalent caption short enough to read at gameplay
             // subtitle size. The full forensic observation lives in the journal.
             audioBus.SayCaption(title,
-                Mathf.Clamp(title.Length / 14f + 1.8f, 2.8f, 4.6f), "AJAX");
+                Mathf.Clamp(title.Length / 14f + 1.8f, 2.8f, 4.6f), "Ajax");
         }
 
         void SpawnFieldMedkitPickup()
