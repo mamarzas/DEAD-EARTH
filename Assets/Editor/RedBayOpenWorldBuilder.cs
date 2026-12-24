@@ -1232,6 +1232,7 @@ namespace DeadEarth.EditorTools
                 {
                     if (!filter || !filter.sharedMesh) continue;
                     string partName = filter.gameObject.name;
+                    if (partName.StartsWith("LOD1 |", StringComparison.Ordinal)) continue;
                     if (partName.StartsWith("Foundation |", StringComparison.Ordinal)) continue;
                     bool walkableFloor = placement.enterable &&
                         (partName.StartsWith("Interior | raised floor slab", StringComparison.Ordinal) ||
