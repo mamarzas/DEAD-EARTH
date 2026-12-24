@@ -18,6 +18,7 @@ namespace DeadEarth.UI
         Transform hologram;
         Transform sceneRoot;
         Light keyLight;
+        public int GeneratedRendererCount => sceneRoot ? sceneRoot.GetComponentsInChildren<Renderer>(true).Length : 0;
         Color previousAmbient;
         Camera menuCamera;
 
@@ -40,7 +41,6 @@ namespace DeadEarth.UI
             transform.position = new Vector3(0f, 3.1f, -10.8f);
             transform.rotation = Quaternion.LookRotation(new Vector3(0f, 2.15f, 2.4f) - transform.position);
             sceneRoot = new GameObject("Command center world").transform;
-            sceneRoot.SetParent(transform, false);
             sceneRoot.position = Vector3.zero;
             sceneRoot.rotation = Quaternion.identity;
 
@@ -243,7 +243,7 @@ namespace DeadEarth.UI
         {
             GameObject item = GameObject.CreatePrimitive(PrimitiveType.Quad);
             item.name = name;
-            item.transform.SetParent(transform, false);
+            item.transform.SetParent(sceneRoot, false);
             item.transform.position = position;
             item.transform.rotation = rotation;
             item.transform.localScale = new Vector3(width, height, 1f);
@@ -267,6 +267,7 @@ namespace DeadEarth.UI
                 if (ownedMaterials[i] != null) Destroy(ownedMaterials[i]);
             if (mapTexture != null) Destroy(mapTexture);
             RenderSettings.ambientLight = previousAmbient;
+            if (sceneRoot != null) Destroy(sceneRoot.gameObject);
         }
     }
 }
