@@ -138,6 +138,7 @@ class CampaignApproachGeometryAuditTests(unittest.TestCase):
             for item in json.loads(PROFILE_PATH.read_text(encoding="utf-8"))["profiles"]
         }
         cls.opening = json.loads(OPENING_PATH.read_text(encoding="utf-8"))
+        cls.opening["missionId"] = "01-01"
         cls.planner = PLANNER_PATH.read_text(encoding="utf-8")
         cls.island = ISLAND_PATH.read_text(encoding="utf-8")
         cls.flow = FLOW_PATH.read_text(encoding="utf-8")
