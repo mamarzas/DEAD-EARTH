@@ -84,6 +84,10 @@ namespace DeadEarth.Story
         public int ActiveWorldPropCount => island != null ? island.ActivePropCount : 0;
         public int TotalWorldPropCount => island != null ? island.TotalPropCount : 0;
         public int ActiveWorldSectorCount => island != null ? island.ActiveSectorCount : 0;
+        public int ActiveApproachCoverCount => island != null ? island.ApproachRouteCoverCount : 0;
+        public int ActiveApproachMarkerCount => island != null ? island.ApproachRouteMarkerCount : 0;
+        public int ActiveApproachRouteLane => island != null ? island.ApproachRouteLane : 99;
+        public bool ApproachUsesAuthoredOpeningTerrain => island != null && island.ApproachRouteUsesAuthoredTerrain;
 
         void Awake()
         {
@@ -297,8 +301,13 @@ namespace DeadEarth.Story
             // Three insertion lanes create a real flank/centre choice on the shared Red Bay
             // mission terrain. The selected entry is saved so a reload does not reroll it.
             island.BuildApproachRoute(option.entryLane, Director.CurrentMission.id);
-            float legacyX = Mathf.Clamp(option.entryLane, -1, 1) * 10.5f;
-            Vector3 insertion = island.MapPosition(new Vector3(legacyX, 0.02f, 8f));
+            if (!island.TryFindApproachInsertionPosition(option.entryLane, out Vector3 insertion))
+            {
+                Debug.LogWarning("No collision-free insertion point was found for " +
+                    Director.CurrentMission.id + ". Ajax keeps the current safe position.");
+                return;
+            }
+
             player.transform.position = insertion;
             player.Snapshot();
             Save.CapturePlayer(player.transform, Save.Current.lastScene);
