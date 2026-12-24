@@ -15,14 +15,16 @@
 4. The player can continue card-by-card or skip the sequence. Completion is stored in PlayerPrefs under `dead_earth_opening_v1`.
 5. Returning players go directly to the existing menu. Existing Continue, New Campaign, Campaign Dossier, Armory, Squad Files, Echo Archive, Settings, Credits and Exit behavior is retained.
 6. The menu camera builds a compact 3D command center at runtime: observation panes, operational wall displays, a generated Red Bay tactical map, a holographic table, status pedestals and low-cost lighting.
-7. The existing Deploy / New Operation action opens a bilingual briefing for mission 01-01. It uses the canonical mission ID and approved task wording, and only starts the campaign after the player selects Deploy Ajax.
-8. Deployment enters the existing 01-01 film sequence in `QuietLanding` (Approach / Mayday / Shore art, existing Rotor and Mayday audio). The existing first-mission guard (`!hasPlayerPosition && missionId == 01-01`) prevents replay on save resume. The film now applies a restrained, unscaled Ken Burns push to the existing stills; it does not invent or substitute a helicopter model.
+7. After the first-launch cards, the existing Red Bay vista (`Art/RedBay`) fades into the 3D command center while the camera dollies into its home position. The transition is unscaled and can be skipped with Escape.
+8. The existing Deploy / New Operation action opens a bilingual briefing for mission 01-01. It uses the canonical mission ID and approved task wording, and only starts the campaign after the player selects Deploy Ajax.
+9. Deployment enters the existing 01-01 film sequence in `QuietLanding` (Approach / Mayday / Shore art, existing Rotor and Mayday audio). The existing first-mission guard (`!hasPlayerPosition && missionId == 01-01`) prevents replay on save resume. The film now applies a restrained, unscaled Ken Burns push to the existing stills; it does not invent or substitute a helicopter model.
 
 ## Runtime integration
 
 - The sequence runs inside `Assets/Scenes/MainMenu.unity` through the already-attached `TitleConsole`; no new scene or Build Settings entry is required.
 - It reuses the serialized `keyArt` for the incident cards and non-home pages, existing `FieldUI` safe-area layout, language selection, UI scaling, and existing `FieldAudio` score route (`Three_Impulses`, `Coast`).
 - The home screen now renders the procedural 3D command center behind its existing translucent UI; it does not obscure the existing Ajax portrait or replace the approved character asset.
+- The first-launch transition reuses the existing Red Bay key art and fades it away while the menu camera moves from an exterior approach position into the command center. Returning players skip this arrival shot; Replay Opening plays it again.
 - The command center geometry and tactical map are generated from built-in Unity primitives and a single 256×256 runtime texture. This is a functional presentation scaffold, not a substitute for final authored environment art.
 - It uses `GameFlowState.Intro` while the cards are active and returns to `MainMenu` before the existing menu is drawn.
 - Campaign/save ownership remains in `CampaignDirector` and `AdventureSaveSystem`. The intro does not write campaign progress or change mission/objective IDs.
@@ -80,7 +82,6 @@ Every added asset must include its Unity `.meta` file, stable GUID, source URL o
 
 ## Not implemented in this slice
 
-- A hybrid Red Bay-to-command-center camera move during the opening.
 - A fully modeled/animated helicopter insertion shot and external aircraft mesh. The existing 01-01 film sequence remains authoritative and has been enhanced with motion on its approved stills; no replacement aircraft asset is fabricated.
 - New custom panorama, helicopter/character animation, voiceover, sound design, or final authored environmental meshes.
 - A dedicated Timeline/PlayableDirector asset and final automated PlayMode verification of the whole sequence.
