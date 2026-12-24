@@ -46,6 +46,64 @@ namespace DeadEarth.EditorTools
             public float x, y, z, yaw, scale = 1f;
         }
 
+        sealed class ArchitecturePlacement
+        {
+            public string id;
+            public float x, z, yaw, width, depth;
+            public bool enterable;
+        }
+
+        sealed class PropPlacement
+        {
+            public string id;
+            public float x, z, yaw;
+            public bool blocksNavigation;
+        }
+
+        static readonly ArchitecturePlacement[] ArchitecturePlacements =
+        {
+            new ArchitecturePlacement { id="CaspianFisherHouse", x=-370f, z=150f, yaw=28f, width=8.6f, depth=7.2f, enterable=true },
+            new ArchitecturePlacement { id="FishingNetShed", x=-330f, z=180f, yaw=92f, width=7.4f, depth=5.8f, enterable=false },
+            new ArchitecturePlacement { id="QuarantineCheckpointOffice", x=42f, z=310f, yaw=180f, width=12.5f, depth=8.4f, enterable=false },
+            new ArchitecturePlacement { id="RelayServiceHut", x=-35f, z=95f, yaw=12f, width=8.2f, depth=6.4f, enterable=true },
+            new ArchitecturePlacement { id="FieldClinic", x=-48f, z=260f, yaw=90f, width=13.2f, depth=9.4f, enterable=true },
+            new ArchitecturePlacement { id="ForestRangerShelter", x=-190f, z=560f, yaw=32f, width=7.8f, depth=6.8f, enterable=true },
+            new ArchitecturePlacement { id="CoastalMaintenanceWarehouse", x=405f, z=850f, yaw=90f, width=18.4f, depth=12.4f, enterable=false },
+            new ArchitecturePlacement { id="WaterPumpHouse", x=160f, z=510f, yaw=0f, width=9.4f, depth=7.8f, enterable=false }
+        };
+
+        static readonly PropPlacement[] PropPlacements =
+        {
+            new PropPlacement { id="CaspianFishCrate", x=-370f, z=138f, yaw=22f },
+            new PropPlacement { id="CaspianFishCrate", x=-360f, z=160f, yaw=72f },
+            new PropPlacement { id="CaspianFishCrate", x=-344f, z=164f, yaw=138f },
+            new PropPlacement { id="NetDryingFrame", x=-322f, z=174f, yaw=88f, blocksNavigation=true },
+            new PropPlacement { id="WeatheredBuoy", x=-382f, z=162f, yaw=0f },
+            new PropPlacement { id="HempRopeCoil", x=-348f, z=142f, yaw=12f },
+            new PropPlacement { id="CoastalCableReel", x=-327f, z=158f, yaw=42f, blocksNavigation=true },
+            new PropPlacement { id="OxideFuelDrum", x=-325f, z=190f, yaw=0f },
+            new PropPlacement { id="FieldSupplyChest", x=-358f, z=180f, yaw=18f },
+            new PropPlacement { id="WreckedSeatFrame", x=-447f, z=-12f, yaw=18f, blocksNavigation=true },
+            new PropPlacement { id="FieldSupplyChest", x=-414f, z=-9f, yaw=45f },
+            new PropPlacement { id="OxideFuelDrum", x=-438f, z=-2f, yaw=0f },
+            new PropPlacement { id="MilitarySandbagCover", x=-28f, z=118f, yaw=90f, blocksNavigation=true },
+            new PropPlacement { id="ConcreteRoadBarrier", x=14f, z=112f, yaw=0f, blocksNavigation=true },
+            new PropPlacement { id="DieselGenerator", x=13f, z=142f, yaw=90f, blocksNavigation=true },
+            new PropPlacement { id="OxideFuelDrum", x=18f, z=148f, yaw=0f },
+            new PropPlacement { id="CoastalCableReel", x=-25f, z=138f, yaw=0f, blocksNavigation=true },
+            new PropPlacement { id="FieldSupplyChest", x=-22f, z=151f, yaw=15f },
+            new PropPlacement { id="ConcreteRoadBarrier", x=110f, z=470f, yaw=0f, blocksNavigation=true },
+            new PropPlacement { id="OxideFuelDrum", x=118f, z=466f, yaw=0f },
+            new PropPlacement { id="FieldSupplyChest", x=78f, z=480f, yaw=35f },
+            new PropPlacement { id="DieselGenerator", x=130f, z=485f, yaw=15f, blocksNavigation=true },
+            new PropPlacement { id="MilitarySandbagCover", x=275f, z=655f, yaw=45f, blocksNavigation=true },
+            new PropPlacement { id="ConcreteRoadBarrier", x=300f, z=685f, yaw=90f, blocksNavigation=true },
+            new PropPlacement { id="DieselGenerator", x=340f, z=830f, yaw=45f, blocksNavigation=true },
+            new PropPlacement { id="CoastalCableReel", x=344f, z=812f, yaw=0f, blocksNavigation=true },
+            new PropPlacement { id="OxideFuelDrum", x=386f, z=840f, yaw=0f },
+            new PropPlacement { id="FieldSupplyChest", x=385f, z=810f, yaw=20f }
+        };
+
         [MenuItem("DEAD-EARTH/World/Assemble Red Bay Open World (1 km)")]
         public static void Build()
         {
@@ -96,19 +154,30 @@ namespace DeadEarth.EditorTools
             var collider = terrainObject.GetComponent<TerrainCollider>();
             collider.terrainData = data;
 
+            // Generate the authored PBR architecture/material library, LOD prop pack
+            // and 500-point static dressing against this exact TerrainData.
+            RedBayRealismAssetBuilder.BuildForOpenWorld(terrain);
+            RedBayPropPackBuilder.BuildAll();
+            RedBayRealismAssetBuilder.InstantiateOpenWorldDetailPass(root.transform);
+
             AddTerrainTrees(data, terrain);
             AddTerrainDetails(data);
             AddWaterAndRoutes(root.transform, data);
             AddLandmarks(root.transform, data);
             AddStormWeather(root.transform);
             ShoreLandingArtPassBuilder.Build(root.transform);
-            List<NavMeshBuildSource> outpostNavSources = AddCommunicationsOutpost(root.transform, data);
 
-            Mesh navMeshSource = BuildNavigationSource(data);
+            var terrainNavExclusions = new List<Bounds>();
+            var additionalNavSources = new List<NavMeshBuildSource>();
+            additionalNavSources.AddRange(AddWorldArchitecture(root.transform, data, terrainNavExclusions));
+            additionalNavSources.AddRange(AddPropPackDressing(root.transform, data));
+            additionalNavSources.AddRange(AddCommunicationsOutpost(root.transform, data));
+
+            Mesh navMeshSource = BuildNavigationSource(data, terrainNavExclusions);
             string navMeshSourcePath = Root + "/RedBay_NavMeshSource.asset";
             AssetDatabase.DeleteAsset(navMeshSourcePath);
             AssetDatabase.CreateAsset(navMeshSource, navMeshSourcePath);
-            NavMeshData navData = BakeNavMesh(data, navMeshSource, outpostNavSources);
+            NavMeshData navData = BakeNavMesh(data, navMeshSource, additionalNavSources);
             string navDataPath = Root + "/RedBay_OpenWorld_NavMesh.asset";
             AssetDatabase.DeleteAsset(navDataPath);
             AssetDatabase.CreateAsset(navData, navDataPath);
@@ -126,7 +195,7 @@ namespace DeadEarth.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Debug.Log("RED BAY assembled: continuous 1,024 x 1,024 m Terrain (no legacy floor cut-out), multi-variant Hyrcanian canopy, instanced understory, five diffuse/normal/mask terrain layer sets, five landmarks, modular communications outpost, Caspian/river water, storm weather and full-world baked NavMesh. Run the Red Bay production audit and device profiling before release.");
+            Debug.Log("RED BAY assembled: continuous 1,024 x 1,024 m Terrain, five diffuse/normal/mask biome sets, three Hyrcanian tree silhouettes, instanced understory, 500-point biome dressing, eight story architecture prefabs, 12 LOD prop families, modular outpost, five landmarks, Caspian/river water and full-world baked NavMesh. Run the structural audit, Play Mode and Android profiling before release.");
         }
 
         [MenuItem("DEAD-EARTH/World/Build + Install Red Bay into Chapter 01")]
@@ -915,7 +984,7 @@ namespace DeadEarth.EditorTools
             return material;
         }
 
-        static Mesh BuildNavigationSource(TerrainData data)
+        static Mesh BuildNavigationSource(TerrainData data, List<Bounds> terrainExclusions)
         {
             const int stride = 4;
             int side = (HeightResolution - 1) / stride + 1;
@@ -932,8 +1001,19 @@ namespace DeadEarth.EditorTools
                 float cellWorldZ = OriginZ + (z - .5f) * stride * Length / (HeightResolution - 1f);
                 // The modular outpost owns its own walkable floor and obstacle sources.
                 // Exclude its footprint from the Terrain NavMesh to avoid stacked surfaces.
-                if (cellWorldX >= -17f && cellWorldX <= 9f &&
-                    cellWorldZ >= 123f && cellWorldZ <= 145f) continue;
+                bool excluded = cellWorldX >= -17f && cellWorldX <= 9f &&
+                    cellWorldZ >= 123f && cellWorldZ <= 145f;
+                if (!excluded && terrainExclusions != null)
+                {
+                    Vector3 cellCenter = new Vector3(cellWorldX, 0f, cellWorldZ);
+                    for (int e = 0; e < terrainExclusions.Count; e++)
+                    {
+                        if (!terrainExclusions[e].Contains(cellCenter)) continue;
+                        excluded = true;
+                        break;
+                    }
+                }
+                if (excluded) continue;
                 int i = z * side + x;
                 triangles.Add(i - side - 1); triangles.Add(i - 1); triangles.Add(i);
                 triangles.Add(i); triangles.Add(i - side); triangles.Add(i - side - 1);
