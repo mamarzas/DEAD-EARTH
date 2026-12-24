@@ -46,7 +46,6 @@ namespace DeadEarth.Combat
             float playerZ,
             float distanceSquared,
             bool shorelineCacheSecured,
-            bool coastalRelayResolved,
             bool previouslyEligible = false)
         {
             if (string.IsNullOrWhiteSpace(patrolId) ||
@@ -58,13 +57,11 @@ namespace DeadEarth.Combat
             float minimumPlayerZ;
             float maximumDistance;
             bool requiresCache;
-            bool requiresRelay;
             if (!TryGetGate(patrolId, out minimumPlayerZ, out maximumDistance,
-                out requiresCache, out requiresRelay))
+                out requiresCache))
                 return false;
 
             if (requiresCache && !shorelineCacheSecured) return false;
-            if (requiresRelay && !coastalRelayResolved) return false;
 
             // Use a wider release boundary than the acquisition boundary. This
             // avoids rapid enable/disable oscillation when the player rides the
@@ -79,13 +76,11 @@ namespace DeadEarth.Combat
             string patrolId,
             out float minimumPlayerZ,
             out float maximumDistance,
-            out bool requiresCache,
-            out bool requiresRelay)
+            out bool requiresCache)
         {
             minimumPlayerZ = 0f;
             maximumDistance = 0f;
             requiresCache = false;
-            requiresRelay = false;
 
             switch (patrolId)
             {
@@ -127,32 +122,32 @@ namespace DeadEarth.Combat
                 case "forest.a":
                     minimumPlayerZ = 108f;
                     maximumDistance = 34f;
-                    requiresRelay = true;
+                    requiresCache = true;
                     return true;
                 case "station.d":
                     minimumPlayerZ = 126f;
                     maximumDistance = 31f;
-                    requiresRelay = true;
+                    requiresCache = true;
                     return true;
                 case "station.a":
                     minimumPlayerZ = 132f;
                     maximumDistance = 32f;
-                    requiresRelay = true;
+                    requiresCache = true;
                     return true;
                 case "station.b":
                     minimumPlayerZ = 145f;
                     maximumDistance = 32f;
-                    requiresRelay = true;
+                    requiresCache = true;
                     return true;
                 case "station.c":
                     minimumPlayerZ = 155f;
                     maximumDistance = 32f;
-                    requiresRelay = true;
+                    requiresCache = true;
                     return true;
                 case "forest.b":
                     minimumPlayerZ = 172f;
                     maximumDistance = 34f;
-                    requiresRelay = true;
+                    requiresCache = true;
                     return true;
 
                 // River interdiction is staged by actual downstream approach,
@@ -160,27 +155,27 @@ namespace DeadEarth.Combat
                 case "river.a":
                     minimumPlayerZ = 192f;
                     maximumDistance = 34f;
-                    requiresRelay = true;
+                    requiresCache = true;
                     return true;
                 case "river.e":
                     minimumPlayerZ = 207f;
                     maximumDistance = 33f;
-                    requiresRelay = true;
+                    requiresCache = true;
                     return true;
                 case "river.b":
                     minimumPlayerZ = 224f;
                     maximumDistance = 34f;
-                    requiresRelay = true;
+                    requiresCache = true;
                     return true;
                 case "river.c":
                     minimumPlayerZ = 246f;
                     maximumDistance = 35f;
-                    requiresRelay = true;
+                    requiresCache = true;
                     return true;
                 case "river.d":
                     minimumPlayerZ = 258f;
                     maximumDistance = 35f;
-                    requiresRelay = true;
+                    requiresCache = true;
                     return true;
                 default:
                     return false;
