@@ -130,7 +130,7 @@ class CampaignApproachGeometryAuditTests(unittest.TestCase):
     def setUpClass(cls):
         cls.approaches = json.loads(APPROACH_PATH.read_text(encoding="utf-8"))["missions"]
         cls.layouts = {
-            item["missionId"]: item["data"]
+            item["missionId"]: dict(item["data"], missionId=item["missionId"])
             for item in json.loads(LAYOUT_PATH.read_text(encoding="utf-8"))["layouts"]
         }
         cls.profiles = {
