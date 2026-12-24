@@ -1,3 +1,4 @@
+import json
 import math
 import pathlib
 import unittest
@@ -150,7 +151,13 @@ class RedBayWorldBuilderTests(unittest.TestCase):
 
     def test_relay_hut_is_aligned_to_the_authored_relay_objective(self):
         self.assertIn('id="RelayServiceHut", x=3f, z=73f', self.builder)
-        self.assertIn('"id": "shore.reach_relay"', (ROOT / "Assets" / "Resources" / "Landing.json").read_text(encoding="utf-8"))
+        landing_data = json.loads((ROOT / "Assets" / "Resources" / "Landing.json").read_text(encoding="utf-8"))
+        relay = next(target for target in landing_data["targets"] if target["id"] == "shore.reach_relay")
+        self.assertEqual((relay["x"], relay["z"]), (3, 73))
+
+    def test_player_entry_anchor_matches_runtime_spawn_source(self):
+        quiet_landing = (ROOT / "Assets" / "Scripts" / "Story" / "QuietLanding.cs").read_text(encoding="utf-8")
+        self.assertIn("Instantiate(ajax,new Vector3(0,.02f,0),Quaternion.identity)", quiet_landing)
 
     def test_west_cove_is_reachable_from_the_chapter_route(self):
         self.assertIn("new Vector2(-9f, 91f), new Vector2(-155f, 125f)", self.builder)
