@@ -30,7 +30,7 @@ namespace DeadEarth.EditorTools
         const float OriginX = -512f;
         const float OriginZ = -60f;
         const float TerrainY = -0.3f;
-        const int TreeCount = 1450;
+        const int TreeCount = 2800;
 
         static readonly string[] LayerNames =
             { "Caspian_Pebble", "Wet_Sand", "Forest_Soil", "Hyrcanian_Grass", "Exposed_Limestone" };
@@ -161,9 +161,9 @@ namespace DeadEarth.EditorTools
             terrain.heightmapPixelError = 5f;
             terrain.basemapDistance = 1100f;
             terrain.treeDistance = 420f;
-            terrain.treeBillboardDistance = 120f;
+            terrain.treeBillboardDistance = 110f;
             terrain.treeCrossFadeLength = 24f;
-            terrain.treeMaximumFullLODCount = 140;
+            terrain.treeMaximumFullLODCount = 300;
             terrain.detailObjectDistance = 78f;
             terrain.detailObjectDensity = .38f;
             terrain.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
@@ -494,7 +494,7 @@ namespace DeadEarth.EditorTools
             var trees = new List<TreeInstance>(TreeCount);
             var random = new System.Random(481516);
             int attempts = 0;
-            while (trees.Count < TreeCount && attempts < TreeCount * 10)
+            while (trees.Count < TreeCount && attempts < TreeCount * 16)
             {
                 attempts++;
                 float u = (float)random.NextDouble();
@@ -504,8 +504,7 @@ namespace DeadEarth.EditorTools
                 if (wx < -35f || wx > 430f || wz < 30f) continue;
                 float density = Noise(wx, wz, .003f, 91f);
                 if (density < .29f) continue;
-                if (Mathf.Abs(wx - RiverCenterX(wz)) < 34f) continue;
-                if (RouteInfluence(wx, wz, new Vector2(0f, -15f), new Vector2(0f, 288f), 25f) > .05f) continue;
+                if (!IsClearTreePoint(wx,wz)) continue;
                 float normalizedY = data.GetInterpolatedHeight(u, v) / Height;
                 float scale = Mathf.Lerp(.78f, 1.38f, (float)random.NextDouble());
                 trees.Add(new TreeInstance
@@ -522,6 +521,30 @@ namespace DeadEarth.EditorTools
             terrain.Flush();
             if (trees.Count < TreeCount)
                 Debug.LogWarning("Red Bay vegetation placement reached " + trees.Count + "/" + TreeCount + " trees.");
+        }
+
+        static bool IsClearTreePoint(float x,float z)
+        {
+            Vector2 point = new Vector2(x,z);
+            if (Mathf.Abs(x - RiverCenterX(z)) < 34f && z >= 292f) return false;
+
+            // Preserve the landing corridor and the three navigable forest/ridge routes.
+            if (RouteInfluence(x,z,new Vector2(0f,-15f),new Vector2(0f,288f),20f) > .05f) return false;
+            if (RouteInfluence(x,z,new Vector2(0f,288f),new Vector2(115f,465f),14f) > .05f) return false;
+            if (RouteInfluence(x,z,new Vector2(115f,465f),new Vector2(285f,670f),12f) > .05f) return false;
+            if (RouteInfluence(x,z,new Vector2(285f,670f),new Vector2(365f,825f),11f) > .05f) return false;
+
+            // Keep the compound, five landmarks and authored building footprints readable.
+            if (Vector2.Distance(point,new Vector2(-10f,130f)) < 45f) return false;
+            if (Vector2.Distance(point,new Vector2(-35f,95f)) < 19f) return false;
+            if (Vector2.Distance(point,new Vector2(-48f,260f)) < 19f) return false;
+            if (Vector2.Distance(point,new Vector2(42f,310f)) < 22f) return false;
+            if (Vector2.Distance(point,new Vector2(160f,510f)) < 22f) return false;
+            if (Vector2.Distance(point,new Vector2(285f,670f)) < 28f) return false;
+            if (Vector2.Distance(point,new Vector2(365f,825f)) < 34f) return false;
+            if (Vector2.Distance(point,new Vector2(90f,455f)) < 28f) return false;
+            if (Vector2.Distance(point,new Vector2(405f,850f)) < 30f) return false;
+            return true;
         }
 
         static GameObject CreateTreePrefab(int variant)
