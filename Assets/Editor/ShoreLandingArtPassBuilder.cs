@@ -379,7 +379,7 @@ namespace DeadEarth.EditorTools
 
             EditorSceneManager.MarkSceneDirty(artRoot.gameObject.scene);
             Debug.Log("Installed authored 01-01 GLB (" + renderers.Length +
-                      " renderers). No gameplay colliders, objectives, or NavMesh sources were added.");
+                      " renderers). No gameplay colliders or objectives were added.");
         }
 
         static void CombineStaticMeshes(Transform root)

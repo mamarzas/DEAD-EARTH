@@ -20,7 +20,7 @@ namespace DeadEarth.Story
         [SerializeField] TextAsset layout, communications;
         [SerializeField] FieldActor ajax, sentry, warden;
         [SerializeField] EchoTraceDefinition coastal, perimeter;
-        enum Page { Loading, Play, Pause, Settings, Journal, Trace, Evidence, Choice, Film, Debrief }
+        enum Page { Loading, Play, Pause, Settings, Journal, Trace, Evidence, Choice, Approach, Film, Debrief }
         Page page;
         FieldUI ui;
         FieldAudio audioBus;
@@ -84,6 +84,10 @@ namespace DeadEarth.Story
         public int ActiveWorldPropCount => island != null ? island.ActivePropCount : 0;
         public int TotalWorldPropCount => island != null ? island.TotalPropCount : 0;
         public int ActiveWorldSectorCount => island != null ? island.ActiveSectorCount : 0;
+        public int ActiveApproachCoverCount => island != null ? island.ApproachRouteCoverCount : 0;
+        public int ActiveApproachMarkerCount => island != null ? island.ApproachRouteMarkerCount : 0;
+        public int ActiveApproachRouteLane => island != null ? island.ApproachRouteLane : 99;
+        public bool ApproachUsesAuthoredOpeningTerrain => island != null && island.ApproachRouteUsesAuthoredTerrain;
 
         void Awake()
         {
@@ -160,9 +164,18 @@ namespace DeadEarth.Story
             enemyProfiles=EnemyCharacterProfileBook.Parse(profilesAsset?profilesAsset.text:string.Empty);
             bool intro=!Save.Current.hasPlayerPosition && Save.Current.campaignMissionId=="01-01";
             island=new LandingIsland(transform,level);
+            string savedApproachId = Director.GetResolvedApproachId(Director.CurrentMission.id);
+            CampaignApproachOption savedApproach = CampaignApproachLibrary.FindOption(
+                Director.CurrentMission.id, savedApproachId);
             CampaignMissionPresentation.Apply(Director.CurrentMission.id, island.Models.Surface);
             while (!island.NavigationReady) yield return null;
             island.ActivateNavigation();
+            if (savedApproach != null)
+            {
+                island.BuildApproachRoute(savedApproach.entryLane, Director.CurrentMission.id);
+                // Let the dynamic NavMeshObstacle carving register before actors are spawned.
+                yield return null;
+            }
             player=Instantiate(ajax,new Vector3(0,.02f,0),Quaternion.identity);
             player.gameObject.SetActive(true);
             player.Player(island.Models,audioBus,view);
@@ -234,8 +247,75 @@ namespace DeadEarth.Story
                 Target.id.StartsWith("escape.",StringComparison.Ordinal);
             if(weaponsStage&&!Save.Current.hasLoadout)player.Collect();
             if (Director.AreObjectivesComplete(Director.CurrentMission)) Results();
-            else if (intro) Film(new[]{"dlg.open.01","check","grid","loop","mayday","dlg.open.02"},Play);
+            else if (intro) Film(new[]{"dlg.open.01","check","grid","loop","mayday","dlg.open.02"},ShowApproachBriefing);
+            else if (!Director.HasResolvedApproach(Director.CurrentMission.id)) ShowApproachBriefing();
             else Play();
+        }
+
+
+        void ShowApproachBriefing()
+        {
+            CampaignMission mission = Director != null ? Director.CurrentMission : null;
+            CampaignMissionApproachPlan plan = mission != null ? CampaignApproachLibrary.FindMission(mission.id) : null;
+            if (plan == null || plan.options == null || plan.options.Length != 3 ||
+                Director.HasResolvedApproach(mission.id))
+            {
+                Play();
+                return;
+            }
+
+            Begin(Page.Approach);
+            ui.Cover(Resources.Load<Texture2D>("Art/Approach"));
+            ui.Fill(0, 0, ui.Width, ui.Height, new Color(.012f, .025f, .04f, .94f));
+            ui.Label(L("MISSION APPROACH  /  CHOOSE YOUR METHOD",
+                "روش انجام مأموریت  /  رویکردت را انتخاب کن"), 72, 42, ui.Width - 144, 68, 39, true);
+            ui.Label(Format(mission.id + "  /  " + mission.title), 88, 116, ui.Width - 176, 52, 27, true);
+            ui.Label(L("This changes regional pressure, not your main objective.",
+                "این انتخاب فشار منطقه را تغییر می‌دهد، نه هدف اصلی مأموریت را."), 88, 164, ui.Width - 176, 38, 19, true);
+
+            for (int i = 0; i < plan.options.Length; i++)
+            {
+                CampaignApproachOption option = plan.options[i];
+                if (option == null) continue;
+                float y = 216 + i * 145;
+                ui.Fill(72, y, ui.Width - 144, 126, new Color(.025f, .055f, .08f, .96f));
+                ui.Fill(72, y, 5, 126, i == 1 ? Ember : new Color(.22f, .62f, .72f, 1f));
+                ui.Label(Format(L(option.titleEn, option.titleFa)), 96, y + 8, 300, 38, 24);
+                ui.Label(Format(L(option.descriptionEn, option.descriptionFa)), 96, y + 47, ui.Width - 500, 67, 18);
+                ui.Label(Format(L(option.consequenceEn, option.consequenceFa)),
+                    ui.Width - 390, y + 12, 292, 48, 17, true);
+                ui.Action(L("SELECT APPROACH", "انتخاب رویکرد"),
+                    ui.Width - 382, y + 69, 274, 47,
+                    () =>
+                    {
+                        if (Director.ResolveApproach(option.id))
+                        {
+                            ApplyApproachEntry(option);
+                            Play();
+                        }
+                    }, true);
+            }
+        }
+
+
+        void ApplyApproachEntry(CampaignApproachOption option)
+        {
+            if (option == null || !player || island == null || Save == null) return;
+
+            // Three insertion lanes create a real flank/centre choice on the shared Red Bay
+            // mission terrain. The selected entry is saved so a reload does not reroll it.
+            island.BuildApproachRoute(option.entryLane, Director.CurrentMission.id);
+            if (!island.TryFindApproachInsertionPosition(option.entryLane, out Vector3 insertion))
+            {
+                Debug.LogWarning("No collision-free insertion point was found for " +
+                    Director.CurrentMission.id + ". Ajax keeps the current safe position.");
+                return;
+            }
+
+            player.transform.position = insertion;
+            player.Snapshot();
+            Save.CapturePlayer(player.transform, Save.Current.lastScene);
+            Save.Save();
         }
 
         void EnsureRuntimeFallbackAssets()

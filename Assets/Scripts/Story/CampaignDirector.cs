@@ -21,6 +21,7 @@ namespace DeadEarth.Story
         public event Action<string> RadioRequested;
         public event Action<CampaignDialogueBeat> DialogueRequested;
         public event Action<string> EndingResolved;
+        public event Action<string, string> ApproachResolved;
 
         private void Awake()
         {
@@ -178,6 +179,81 @@ namespace DeadEarth.Story
             if (choiceId == "choice.medkit" && chooseA)
                 WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.SuppliesRecovered, choiceId, 0.5f);
             AdventureSaveSystem.SaveCurrent(); ChoiceResolved?.Invoke(choiceId,chooseA); return true;
+        }
+
+
+        public bool HasResolvedApproach(string missionId)
+        {
+            AdventureSaveData data = AdventureSaveSystem.Instance != null ? AdventureSaveSystem.Instance.Current : null;
+            WorldMemorySaveData memory = data != null ? data.worldMemory : null;
+            if (memory == null || memory.events == null) return false;
+            for (int i = 0; i < memory.events.Length; i++)
+            {
+                WorldMemoryEventData item = memory.events[i];
+                if (item != null && item.eventType == "campaign.approach.resolved" && item.sourceId == missionId)
+                    return true;
+            }
+            return false;
+        }
+
+        public string GetResolvedApproachId(string missionId)
+        {
+            AdventureSaveData data = AdventureSaveSystem.Instance != null ? AdventureSaveSystem.Instance.Current : null;
+            WorldMemorySaveData memory = data != null ? data.worldMemory : null;
+            if (memory == null || memory.events == null) return string.Empty;
+            for (int i = memory.events.Length - 1; i >= 0; i--)
+            {
+                WorldMemoryEventData item = memory.events[i];
+                if (item != null && item.eventType == "campaign.approach.resolved" &&
+                    item.sourceId == missionId)
+                    return item.detailCode ?? string.Empty;
+            }
+            return string.Empty;
+        }
+
+        public bool ResolveApproach(string approachId)
+        {
+            CampaignMission mission = CurrentMission;
+            AdventureSaveData data = AdventureSaveSystem.Instance != null ? AdventureSaveSystem.Instance.Current : null;
+            if (mission == null || data == null || HasResolvedApproach(mission.id)) return false;
+            CampaignApproachOption option = CampaignApproachLibrary.FindOption(mission.id, approachId);
+            if (option == null) return false;
+            if (data.worldMemory == null) data.worldMemory = WorldMemoryLedger.CreateEmpty();
+
+            string regionId = mission.chapter == 1 ? "redbay" : "chapter-" + mission.chapter.ToString("00");
+            WorldMemoryEventData proposed = new WorldMemoryEventData
+            {
+                eventId = "event.campaign.approach." + mission.id,
+                idempotencyKey = "campaign-approach:" + mission.id,
+                regionId = regionId,
+                eventType = "campaign.approach.resolved",
+                sourceId = mission.id,
+                detailCode = option.id,
+                rulesetRevision = "freedom.approach.v1",
+                targetIds = new[] { option.id },
+                parentEventIds = Array.Empty<string>(),
+                tick = data.worldMemory.nextTick,
+                sequence = 0,
+                persistenceTier = (int)WorldMemoryPersistenceTier.Campaign
+            };
+
+            WorldMemoryEventData committed;
+            bool added;
+            string error;
+            if (!WorldMemoryLedger.TryAppendCampaignEvent(data.worldMemory, proposed, out committed, out added, out error))
+            {
+                if (!string.IsNullOrEmpty(error)) Debug.LogWarning("Campaign approach was not committed: " + error);
+                return false;
+            }
+            if (!added) return false;
+
+            if (!WorldConsequenceRuntime.ReportSignalOnce(option.signalKind,
+                "approach-" + mission.id + "-" + option.id, option.strength))
+                Debug.LogWarning("Approach was saved, but its regional consequence could not be applied: " + option.id);
+
+            AdventureSaveSystem.SaveCurrent();
+            ApproachResolved?.Invoke(mission.id, option.id);
+            return true;
         }
 
         private bool IsChoiceAvailable(string choiceId)

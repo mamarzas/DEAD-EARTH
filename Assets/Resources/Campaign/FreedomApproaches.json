@@ -1,0 +1,652 @@
+{
+  "schemaVersion": 1,
+  "product": "DEAD-EARTH",
+  "designRevision": "red-bay-freedom-v1",
+  "missions": [
+    {
+      "missionId": "01-01",
+      "chapterThemeFa": "فرود و انکار",
+      "chapterThemeEn": "Landing and denial",
+      "options": [
+        {
+          "id": "01-01.stealth",
+          "titleEn": "Quiet approach",
+          "titleFa": "نفوذ آرام",
+          "descriptionEn": "Move through the tide line and wreckage; observe the beach patrol from cover.",
+          "descriptionFa": "از خط جزر و لاشه قایق‌ها حرکت کن؛ نگهبان ساحل را از دور زیر نظر بگیر.",
+          "consequenceEn": "Enemy alert rises less, but the route takes longer.",
+          "consequenceFa": "هشدار دشمن کمتر بالا می‌رود، اما مسیر طولانی‌تر است.",
+          "signalKind": 6,
+          "strength": 0.65,
+          "entryLane": -1
+        },
+        {
+          "id": "01-01.direct",
+          "titleEn": "Beach assault",
+          "titleFa": "یورش ساحلی",
+          "descriptionEn": "Cross the open sand and secure the equipment before the patrol closes in.",
+          "descriptionFa": "از میان شن باز عبور کن و پیش از رسیدن گشت، تجهیزات را بردار.",
+          "consequenceEn": "Faster access, but regional alert increases.",
+          "consequenceFa": "زمان کمتر، اما هشدار منطقه بیشتر می‌شود.",
+          "signalKind": 10,
+          "strength": 0.75,
+          "entryLane": 0
+        },
+        {
+          "id": "01-01.environment",
+          "titleEn": "Cliff route",
+          "titleFa": "مسیر صخره‌ای",
+          "descriptionEn": "Use the rock fissure and inspect the transfer register before reaching the relay.",
+          "descriptionFa": "از شکاف صخره‌ها عبور کن و دفتر انتقال را پیش از رسیدن به رله بررسی کن.",
+          "consequenceEn": "Regional evidence quality improves.",
+          "consequenceFa": "مدرک منطقه‌ای تقویت می‌شود.",
+          "signalKind": 8,
+          "strength": 0.7,
+          "entryLane": 1
+        }
+      ]
+    },
+    {
+      "missionId": "01-02",
+      "chapterThemeFa": "فرود و انکار",
+      "chapterThemeEn": "Landing and denial",
+      "options": [
+        {
+          "id": "01-02.stealth",
+          "titleEn": "Fog stealth",
+          "titleFa": "سایه در مه",
+          "descriptionEn": "Track patrols by sound and light; reach the shack without firing.",
+          "descriptionFa": "گشت را از روی صدا و نور ردیابی کن؛ بدون شلیک به کلبه برس.",
+          "consequenceEn": "Enemy alert is reduced.",
+          "consequenceFa": "هشدار دشمن کاهش می‌یابد.",
+          "signalKind": 6,
+          "strength": 0.8,
+          "entryLane": -1
+        },
+        {
+          "id": "01-02.direct",
+          "titleEn": "Break the perimeter",
+          "titleFa": "شکستن محاصره",
+          "descriptionEn": "Disable the jammer with a direct push and open the rescue route.",
+          "descriptionFa": "مختل‌ساز را با حمله مستقیم از کار بینداز و مسیر آزادسازی را باز کن.",
+          "consequenceEn": "Alert rises, but access is faster.",
+          "consequenceFa": "هشدار بالا می‌رود، اما دسترسی سریع‌تر می‌شود.",
+          "signalKind": 10,
+          "strength": 0.85,
+          "entryLane": 0
+        },
+        {
+          "id": "01-02.environment",
+          "titleEn": "Relay blackout",
+          "titleFa": "خاموشی رله",
+          "descriptionEn": "Use the secondary power box to blind cameras while preserving the raw file.",
+          "descriptionFa": "از جعبه برق فرعی استفاده کن تا دوربین‌ها خاموش شوند و فایل خام سالم بماند.",
+          "consequenceEn": "Network power is disrupted and evidence is better preserved.",
+          "consequenceFa": "توان شبکه مختل و مدرک بهتر حفظ می‌شود.",
+          "signalKind": 9,
+          "strength": 0.65,
+          "entryLane": 1
+        }
+      ]
+    },
+    {
+      "missionId": "01-03",
+      "chapterThemeFa": "فرود و انکار",
+      "chapterThemeEn": "Landing and denial",
+      "options": [
+        {
+          "id": "01-03.stealth",
+          "titleEn": "River shadow",
+          "titleFa": "رد رودخانه",
+          "descriptionEn": "Follow the water and use the current to mask your footsteps.",
+          "descriptionFa": "در امتداد آب حرکت کن و از صدای جریان برای پوشاندن قدم‌ها استفاده کن.",
+          "consequenceEn": "Enemy alert is reduced.",
+          "consequenceFa": "هشدار دشمن کاهش می‌یابد.",
+          "signalKind": 6,
+          "strength": 0.7,
+          "entryLane": -1
+        },
+        {
+          "id": "01-03.direct",
+          "titleEn": "Break contact",
+          "titleFa": "شکستن حلقه",
+          "descriptionEn": "Use smoke and covering fire to break the purge cordon.",
+          "descriptionFa": "با دود و آتش پوششی حلقه پاکسازی را بشکن.",
+          "consequenceEn": "Faster escape, but the region goes on alert.",
+          "consequenceFa": "خروج سریع‌تر، اما دشمن منطقه را آماده‌باش می‌کند.",
+          "signalKind": 10,
+          "strength": 0.9,
+          "entryLane": 0
+        },
+        {
+          "id": "01-03.environment",
+          "titleEn": "Hidden cave",
+          "titleFa": "غار فرعی",
+          "descriptionEn": "Take the side cave and mark a safer route for survivors.",
+          "descriptionFa": "از غار فرعی عبور کن و مسیر امن را برای بازماندگان علامت‌گذاری کن.",
+          "consequenceEn": "Survivor morale improves.",
+          "consequenceFa": "روحیه بازماندگان بهتر می‌شود.",
+          "signalKind": 4,
+          "strength": 0.65,
+          "entryLane": 1
+        }
+      ]
+    },
+    {
+      "missionId": "02-01",
+      "chapterThemeFa": "مه و اطلاعات",
+      "chapterThemeEn": "Fog and information",
+      "options": [
+        {
+          "id": "02-01.stealth",
+          "titleEn": "Silent ridgeline",
+          "titleFa": "خط‌الرأس خاموش",
+          "descriptionEn": "Use the ridge and compare patrol report timestamps with camera records.",
+          "descriptionFa": "از بلندی‌ها حرکت کن و زمان‌بندی گزارش گشت را با دوربین‌ها تطبیق بده.",
+          "consequenceEn": "Independent evidence is strengthened.",
+          "consequenceFa": "مدرک مستقل تقویت می‌شود.",
+          "signalKind": 8,
+          "strength": 0.75,
+          "entryLane": -1
+        },
+        {
+          "id": "02-01.direct",
+          "titleEn": "Force the line",
+          "titleFa": "عبور از خط",
+          "descriptionEn": "Take the observation post quickly before the shift changes.",
+          "descriptionFa": "پست دیدبانی را سریع تصرف کن و پیش از تغییر شیفت عبور کن.",
+          "consequenceEn": "Regional alert increases.",
+          "consequenceFa": "هشدار منطقه بالا می‌رود.",
+          "signalKind": 10,
+          "strength": 0.7,
+          "entryLane": 0
+        },
+        {
+          "id": "02-01.environment",
+          "titleEn": "Weather station",
+          "titleFa": "پناهگاه هواشناسی",
+          "descriptionEn": "Restore the station generator to recover weather data and the valley route.",
+          "descriptionFa": "ژنراتور ایستگاه را راه بینداز تا داده‌های هواشناسی و مسیر دره بازیابی شوند.",
+          "consequenceEn": "Regional power and information access improve.",
+          "consequenceFa": "برق منطقه و دسترسی اطلاعاتی بهتر می‌شود.",
+          "signalKind": 9,
+          "strength": 0.7,
+          "entryLane": 1
+        }
+      ]
+    },
+    {
+      "missionId": "02-02",
+      "chapterThemeFa": "مه و اطلاعات",
+      "chapterThemeEn": "Fog and information",
+      "options": [
+        {
+          "id": "02-02.stealth",
+          "titleEn": "Silent convoy",
+          "titleFa": "کاروان بی‌صدا",
+          "descriptionEn": "Separate the driver from the convoy and open the passenger compartment quietly.",
+          "descriptionFa": "راننده را از دور جدا کن و محفظه مسافر را بدون درگیری باز کن.",
+          "consequenceEn": "A survivor is rescued, at a supply cost.",
+          "consequenceFa": "بازمانده نجات می‌یابد، اما منابع مصرف می‌شود.",
+          "signalKind": 4,
+          "strength": 0.8,
+          "entryLane": -1
+        },
+        {
+          "id": "02-02.direct",
+          "titleEn": "Hard stop",
+          "titleFa": "توقف اجباری",
+          "descriptionEn": "Stop the lead vehicle and seize the cargo under fire.",
+          "descriptionFa": "خودرو پیشرو را متوقف کن و محموله را زیر آتش بردار.",
+          "consequenceEn": "Enemy alert and regional pressure increase.",
+          "consequenceFa": "هشدار دشمن و فشار منطقه افزایش می‌یابد.",
+          "signalKind": 10,
+          "strength": 0.85,
+          "entryLane": 0
+        },
+        {
+          "id": "02-02.environment",
+          "titleEn": "Road diversion",
+          "titleFa": "انحراف جاده",
+          "descriptionEn": "Change the road markers and divert the convoy away from the shelter.",
+          "descriptionFa": "علائم مسیر را تغییر بده تا کاروان وارد جاده فرعی و دور از پناهگاه شود.",
+          "consequenceEn": "Shelter supplies are better preserved.",
+          "consequenceFa": "ذخایر پناهگاه بهتر حفظ می‌شوند.",
+          "signalKind": 3,
+          "strength": 0.65,
+          "entryLane": 1
+        }
+      ]
+    },
+    {
+      "missionId": "02-03",
+      "chapterThemeFa": "مه و اطلاعات",
+      "chapterThemeEn": "Fog and information",
+      "options": [
+        {
+          "id": "02-03.stealth",
+          "titleEn": "Deep intercept",
+          "titleFa": "شنود طولانی",
+          "descriptionEn": "Stay longer and compare the raw packet with Shadow's certificate.",
+          "descriptionFa": "مدت بیشتری در ایستگاه بمان و بسته خام را با گواهی سایه تطبیق بده.",
+          "consequenceEn": "Evidence quality increases.",
+          "consequenceFa": "کیفیت شواهد بالا می‌رود.",
+          "signalKind": 8,
+          "strength": 0.85,
+          "entryLane": -1
+        },
+        {
+          "id": "02-03.direct",
+          "titleEn": "Relay assault",
+          "titleFa": "یورش به تکرارگر",
+          "descriptionEn": "Enter through the main door and seize the transmitter before it sends.",
+          "descriptionFa": "از در اصلی وارد شو و پیش از ارسال بسته، فرستنده را تصرف کن.",
+          "consequenceEn": "Enemy alert rises sharply.",
+          "consequenceFa": "هشدار دشمن شدیدتر می‌شود.",
+          "signalKind": 10,
+          "strength": 0.8,
+          "entryLane": 0
+        },
+        {
+          "id": "02-03.environment",
+          "titleEn": "Backup cutoff",
+          "titleFa": "قطع برق پشتیبان",
+          "descriptionEn": "Cut backup power and retrieve the local copy.",
+          "descriptionFa": "برق پشتیبان را قطع کن و نسخه محلی بسته را بردار.",
+          "consequenceEn": "Network power drops and the escape route becomes safer.",
+          "consequenceFa": "توان شبکه کاهش می‌یابد و مسیر فرار امن‌تر می‌شود.",
+          "signalKind": 6,
+          "strength": 0.7,
+          "entryLane": 1
+        }
+      ]
+    },
+    {
+      "missionId": "03-01",
+      "chapterThemeFa": "حافظه و حقیقت",
+      "chapterThemeEn": "Memory and truth",
+      "options": [
+        {
+          "id": "03-01.stealth",
+          "titleEn": "Service tunnel",
+          "titleFa": "تونل خدمات",
+          "descriptionEn": "Enter through the staff tunnel and preserve the shift register.",
+          "descriptionFa": "از مسیر کارکنان وارد شو و دفتر شیفت را دست‌نخورده نگه دار.",
+          "consequenceEn": "Lower alert and better-preserved evidence.",
+          "consequenceFa": "هشدار کمتر و مدرک سالم‌تر.",
+          "signalKind": 8,
+          "strength": 0.75,
+          "entryLane": -1
+        },
+        {
+          "id": "03-01.direct",
+          "titleEn": "Main gate",
+          "titleFa": "دروازه اصلی",
+          "descriptionEn": "Break the main gate and push back the outer security team.",
+          "descriptionFa": "با حمله مستقیم دروازه را بشکن و نیروهای بیرونی را عقب بران.",
+          "consequenceEn": "Base alert increases.",
+          "consequenceFa": "هشدار پایگاه بالا می‌رود.",
+          "signalKind": 10,
+          "strength": 0.9,
+          "entryLane": 0
+        },
+        {
+          "id": "03-01.environment",
+          "titleEn": "Security blackout",
+          "titleFa": "خاموشی امنیت",
+          "descriptionEn": "Disable the loading-bay power panel to release service locks.",
+          "descriptionFa": "تابلوی برق را از مسیر بارگیری خاموش کن تا قفل‌های خدماتی آزاد شوند.",
+          "consequenceEn": "Power integrity shifts and an alternate route opens.",
+          "consequenceFa": "یکپارچگی برق تغییر می‌کند و مسیر جایگزین باز می‌شود.",
+          "signalKind": 9,
+          "strength": 0.75,
+          "entryLane": 1
+        }
+      ]
+    },
+    {
+      "missionId": "03-02",
+      "chapterThemeFa": "حافظه و حقیقت",
+      "chapterThemeEn": "Memory and truth",
+      "options": [
+        {
+          "id": "03-02.stealth",
+          "titleEn": "Quiet archive",
+          "titleFa": "آرشیو خاموش",
+          "descriptionEn": "Inspect the archive offline and cross-check the paper records.",
+          "descriptionFa": "آرشیو را بدون روشن‌کردن شبکه بررسی و اسناد کاغذی را تطبیق بده.",
+          "consequenceEn": "Independent evidence quality increases.",
+          "consequenceFa": "کیفیت مدرک مستقل بالا می‌رود.",
+          "signalKind": 8,
+          "strength": 0.9,
+          "entryLane": -1
+        },
+        {
+          "id": "03-02.direct",
+          "titleEn": "Control room breach",
+          "titleFa": "تصرف اتاق کنترل",
+          "descriptionEn": "Take the control room and copy the encrypted files quickly.",
+          "descriptionFa": "اتاق کنترل را تصرف کن و فایل‌های رمزگذاری‌شده را سریع کپی کن.",
+          "consequenceEn": "Base alert rises, but access is fast.",
+          "consequenceFa": "هشدار پایگاه بالا می‌رود، اما دسترسی سریع است.",
+          "signalKind": 10,
+          "strength": 0.8,
+          "entryLane": 0
+        },
+        {
+          "id": "03-02.environment",
+          "titleEn": "Archive restoration",
+          "titleFa": "بازیابی برق آرشیو",
+          "descriptionEn": "Restore emergency power to recover the backup and digital twin map.",
+          "descriptionFa": "ژنراتور اضطراری را راه‌اندازی کن تا نسخه پشتیبان و نقشه دیجیتال بازیابی شوند.",
+          "consequenceEn": "Power and data access improve.",
+          "consequenceFa": "برق و دسترسی به داده‌ها بهتر می‌شود.",
+          "signalKind": 9,
+          "strength": 0.85,
+          "entryLane": 1
+        }
+      ]
+    },
+    {
+      "missionId": "03-03",
+      "chapterThemeFa": "حافظه و حقیقت",
+      "chapterThemeEn": "Memory and truth",
+      "options": [
+        {
+          "id": "03-03.stealth",
+          "titleEn": "Quiet extraction",
+          "titleFa": "خروج محرمانه",
+          "descriptionEn": "Move Eldraski through the rear lab route and conceal the witness identity.",
+          "descriptionFa": "الدراسکی را از مسیر آزمایشگاه پشتی منتقل کن و هویت شاهد را مخفی نگه دار.",
+          "consequenceEn": "Survivor morale is better protected.",
+          "consequenceFa": "روحیه بازماندگان بهتر حفظ می‌شود.",
+          "signalKind": 7,
+          "strength": 0.75,
+          "entryLane": -1
+        },
+        {
+          "id": "03-03.direct",
+          "titleEn": "Hold the lab",
+          "titleFa": "دفاع از شاهد",
+          "descriptionEn": "Hold the lab and repel Crow's recovery team.",
+          "descriptionFa": "در آزمایشگاه موضع بگیر و تیم بازیابی کرو را عقب بران.",
+          "consequenceEn": "Alert rises, but the witness remains secure.",
+          "consequenceFa": "هشدار بالا می‌رود اما شاهد در امان می‌ماند.",
+          "signalKind": 10,
+          "strength": 0.8,
+          "entryLane": 0
+        },
+        {
+          "id": "03-03.environment",
+          "titleEn": "Staff cooperation",
+          "titleFa": "توافق با کارکنان",
+          "descriptionEn": "Persuade the remaining staff to provide a safe route and shutdown key.",
+          "descriptionFa": "کارکنان باقی‌مانده را متقاعد کن تا مسیر امن و رمز توقف را تحویل دهند.",
+          "consequenceEn": "Survivor morale and support increase.",
+          "consequenceFa": "روحیه و پشتیبانی بازماندگان افزایش می‌یابد.",
+          "signalKind": 4,
+          "strength": 0.75,
+          "entryLane": 1
+        }
+      ]
+    },
+    {
+      "missionId": "04-01",
+      "chapterThemeFa": "فرمان و خیانت",
+      "chapterThemeEn": "Command and betrayal",
+      "options": [
+        {
+          "id": "04-01.stealth",
+          "titleEn": "Triple verification",
+          "titleFa": "تأیید سه‌گانه",
+          "descriptionEn": "Verify the order against its source, audit trail, and signing key.",
+          "descriptionFa": "فرمان را با منبع، سابقه ثبت و کلید امضا تطبیق بده.",
+          "consequenceEn": "Evidence becomes stronger.",
+          "consequenceFa": "شواهد قوی‌تر می‌شوند.",
+          "signalKind": 8,
+          "strength": 0.9,
+          "entryLane": -1
+        },
+        {
+          "id": "04-01.direct",
+          "titleEn": "Command breach",
+          "titleFa": "شورش فرماندهی",
+          "descriptionEn": "Seize command and temporarily cut the official channel.",
+          "descriptionFa": "اتاق فرمان را تصرف کن و کانال رسمی را موقتاً قطع کن.",
+          "consequenceEn": "Regional alert increases.",
+          "consequenceFa": "هشدار منطقه بالا می‌رود.",
+          "signalKind": 10,
+          "strength": 0.9,
+          "entryLane": 0
+        },
+        {
+          "id": "04-01.environment",
+          "titleEn": "Break the command chain",
+          "titleFa": "قطع زنجیره فرمان",
+          "descriptionEn": "Disable the backup relay so the forged order cannot reach field units.",
+          "descriptionFa": "رله پشتیبان را خاموش کن تا فرمان جعلی به نیروهای میدانی نرسد.",
+          "consequenceEn": "Enemy alert is reduced.",
+          "consequenceFa": "هشدار دشمن کاهش می‌یابد.",
+          "signalKind": 6,
+          "strength": 0.8,
+          "entryLane": 1
+        }
+      ]
+    },
+    {
+      "missionId": "04-02",
+      "chapterThemeFa": "فرمان و خیانت",
+      "chapterThemeEn": "Command and betrayal",
+      "options": [
+        {
+          "id": "04-02.stealth",
+          "titleEn": "Silent tracking",
+          "titleFa": "ردگیری بی‌صدا",
+          "descriptionEn": "Locate Shadow's transmitter from frequency traces and movement evidence.",
+          "descriptionFa": "فرستنده سایه را از رد فرکانس و آثار رفت‌وآمد پیدا کن.",
+          "consequenceEn": "Evidence quality increases.",
+          "consequenceFa": "کیفیت شواهد افزایش می‌یابد.",
+          "signalKind": 8,
+          "strength": 0.8,
+          "entryLane": -1
+        },
+        {
+          "id": "04-02.direct",
+          "titleEn": "Direct confrontation",
+          "titleFa": "مواجهه مستقیم",
+          "descriptionEn": "Surround the hideout and enter before Shadow escapes.",
+          "descriptionFa": "مخفیگاه را محاصره کن و پیش از فرار سایه وارد شو.",
+          "consequenceEn": "Enemy alert increases.",
+          "consequenceFa": "هشدار دشمن افزایش می‌یابد.",
+          "signalKind": 10,
+          "strength": 0.8,
+          "entryLane": 0
+        },
+        {
+          "id": "04-02.environment",
+          "titleEn": "Hostage evacuation",
+          "titleFa": "تخلیه گروگان‌ها",
+          "descriptionEn": "Evacuate the hostages through the service route before confronting Shadow.",
+          "descriptionFa": "اول گروگان‌ها را از مسیر خدماتی خارج کن و سپس سراغ سایه برو.",
+          "consequenceEn": "Survivor morale increases.",
+          "consequenceFa": "روحیه بازماندگان افزایش می‌یابد.",
+          "signalKind": 4,
+          "strength": 0.9,
+          "entryLane": 1
+        }
+      ]
+    },
+    {
+      "missionId": "04-03",
+      "chapterThemeFa": "فرمان و خیانت",
+      "chapterThemeEn": "Command and betrayal",
+      "options": [
+        {
+          "id": "04-03.stealth",
+          "titleEn": "Case against Crow",
+          "titleFa": "مدرک علیه کرو",
+          "descriptionEn": "Record the complete chain of orders and signatures so Crow cannot erase the record.",
+          "descriptionFa": "زنجیره امضاها و دستورها را کامل ثبت کن تا فرار کرو حقیقت را پاک نکند.",
+          "consequenceEn": "Regional evidence is strengthened.",
+          "consequenceFa": "مدرک منطقه‌ای تقویت می‌شود.",
+          "signalKind": 8,
+          "strength": 0.9,
+          "entryLane": -1
+        },
+        {
+          "id": "04-03.direct",
+          "titleEn": "Fortress assault",
+          "titleFa": "قطع دژ",
+          "descriptionEn": "Breach the coastal gate and take the core key by force.",
+          "descriptionFa": "دژ را از دروازه ساحلی بشکن و کلید هسته را به زور بگیر.",
+          "consequenceEn": "Enemy alert approaches its peak.",
+          "consequenceFa": "هشدار دشمن به اوج نزدیک می‌شود.",
+          "signalKind": 10,
+          "strength": 0.95,
+          "entryLane": 0
+        },
+        {
+          "id": "04-03.environment",
+          "titleEn": "Coastal shutdown",
+          "titleFa": "خاموش‌سازی ساحلی",
+          "descriptionEn": "Disable the coastal generator to take the fortress defenses offline.",
+          "descriptionFa": "ژنراتور ساحلی را از کار بینداز تا سامانه دفاعی دژ از مدار خارج شود.",
+          "consequenceEn": "Regional defensive power is reduced.",
+          "consequenceFa": "توان دفاعی منطقه کاهش می‌یابد.",
+          "signalKind": 6,
+          "strength": 0.85,
+          "entryLane": 1
+        }
+      ]
+    },
+    {
+      "missionId": "05-01",
+      "chapterThemeFa": "میراث و انتخاب",
+      "chapterThemeEn": "Legacy and choice",
+      "options": [
+        {
+          "id": "05-01.stealth",
+          "titleEn": "Measured descent",
+          "titleFa": "نزول محتاطانه",
+          "descriptionEn": "Cross-check the hatch route using Echo Trace and physical markings.",
+          "descriptionFa": "مسیر دریچه‌ها را از روی Echo Trace و نشانه‌های فیزیکی تطبیق بده.",
+          "consequenceEn": "Evidence and route safety improve.",
+          "consequenceFa": "شواهد و ایمنی مسیر بهتر می‌شوند.",
+          "signalKind": 8,
+          "strength": 0.85,
+          "entryLane": -1
+        },
+        {
+          "id": "05-01.direct",
+          "titleEn": "Core assault",
+          "titleFa": "نفوذ به هسته",
+          "descriptionEn": "Push directly to the alignment room and seize control before the next cycle.",
+          "descriptionFa": "مستقیم به اتاق هم‌ترازی برو و پیش از چرخه بعدی کنترل را بگیر.",
+          "consequenceEn": "Core alert increases.",
+          "consequenceFa": "هشدار هسته افزایش می‌یابد.",
+          "signalKind": 10,
+          "strength": 0.9,
+          "entryLane": 0
+        },
+        {
+          "id": "05-01.environment",
+          "titleEn": "System restoration",
+          "titleFa": "بازیابی سامانه",
+          "descriptionEn": "Stabilize emergency power so the hatches can open without demolition.",
+          "descriptionFa": "برق اضطراری را پایدار کن تا دریچه‌ها بدون تخریب باز شوند.",
+          "consequenceEn": "Power integrity improves.",
+          "consequenceFa": "یکپارچگی برق بهتر می‌شود.",
+          "signalKind": 9,
+          "strength": 0.9,
+          "entryLane": 1
+        }
+      ]
+    },
+    {
+      "missionId": "05-02",
+      "chapterThemeFa": "میراث و انتخاب",
+      "chapterThemeEn": "Legacy and choice",
+      "options": [
+        {
+          "id": "05-02.stealth",
+          "titleEn": "Verified transmission",
+          "titleFa": "ارسال مستند",
+          "descriptionEn": "Transmit only the package whose provenance and contradictions are documented.",
+          "descriptionFa": "فقط بسته‌ای را ارسال کن که منشأ و تناقض‌هایش ثبت شده‌اند.",
+          "consequenceEn": "Public evidence quality increases.",
+          "consequenceFa": "کیفیت شواهد عمومی بالا می‌رود.",
+          "signalKind": 8,
+          "strength": 0.95,
+          "entryLane": -1
+        },
+        {
+          "id": "05-02.direct",
+          "titleEn": "Forced upload",
+          "titleFa": "ارسال اجباری",
+          "descriptionEn": "Hold the channel at full power and send the incomplete package immediately.",
+          "descriptionFa": "کانال را با توان کامل باز نگه دار و بسته ناقص را فوراً بفرست.",
+          "consequenceEn": "Regional alert and pressure increase.",
+          "consequenceFa": "هشدار و فشار منطقه افزایش می‌یابد.",
+          "signalKind": 10,
+          "strength": 0.9,
+          "entryLane": 0
+        },
+        {
+          "id": "05-02.environment",
+          "titleEn": "Evacuation line",
+          "titleFa": "خط تخلیه",
+          "descriptionEn": "Reserve relay power for the rescue channel and prioritize survivors.",
+          "descriptionFa": "توان رله را برای کانال نجات حفظ کن و بازماندگان را اولویت بده.",
+          "consequenceEn": "Survivor morale increases.",
+          "consequenceFa": "روحیه بازماندگان افزایش می‌یابد.",
+          "signalKind": 4,
+          "strength": 0.95,
+          "entryLane": 1
+        }
+      ]
+    },
+    {
+      "missionId": "05-03",
+      "chapterThemeFa": "میراث و انتخاب",
+      "chapterThemeEn": "Legacy and choice",
+      "options": [
+        {
+          "id": "05-03.stealth",
+          "titleEn": "Truth protocol",
+          "titleFa": "پروتکل حقیقت",
+          "descriptionEn": "Complete the evidence chain and transmit independent copies together.",
+          "descriptionFa": "زنجیره شواهد را کامل کن و نسخه‌های مستقل را هم‌زمان ارسال کن.",
+          "consequenceEn": "Final evidence is strengthened.",
+          "consequenceFa": "مدرک نهایی تقویت می‌شود.",
+          "signalKind": 8,
+          "strength": 1,
+          "entryLane": -1
+        },
+        {
+          "id": "05-03.direct",
+          "titleEn": "Sacrifice protocol",
+          "titleFa": "پروتکل فداکاری",
+          "descriptionEn": "Stop the core even if the extraction window closes.",
+          "descriptionFa": "هسته را متوقف کن، حتی اگر پنجره خروج بسته شود.",
+          "consequenceEn": "System alert and pressure increase.",
+          "consequenceFa": "هشدار و فشار سیستم افزایش می‌یابد.",
+          "signalKind": 10,
+          "strength": 0.95,
+          "entryLane": 0
+        },
+        {
+          "id": "05-03.environment",
+          "titleEn": "Escape protocol",
+          "titleFa": "پروتکل فرار",
+          "descriptionEn": "Keep the exit route open and guide the remaining people to the coast.",
+          "descriptionFa": "مسیر خروج را باز نگه دار و افراد باقی‌مانده را به ساحل هدایت کن.",
+          "consequenceEn": "Survivors receive additional support.",
+          "consequenceFa": "بازماندگان حمایت بیشتری دریافت می‌کنند.",
+          "signalKind": 4,
+          "strength": 1,
+          "entryLane": 1
+        }
+      ]
+    }
+  ]
+}
