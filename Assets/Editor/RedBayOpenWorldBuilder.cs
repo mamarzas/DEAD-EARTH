@@ -1212,11 +1212,15 @@ namespace DeadEarth.EditorTools
                 instance.transform.localScale = Vector3.one;
 
                 float radians = placement.yaw * Mathf.Deg2Rad;
+                Vector3 entryOffset = placement.enterable
+                    ? Quaternion.Euler(0f, placement.yaw, 0f) * new Vector3(0f, 0f, -.9f)
+                    : Vector3.zero;
                 float halfX = Mathf.Abs(Mathf.Cos(radians)) * placement.width * .5f +
-                              Mathf.Abs(Mathf.Sin(radians)) * placement.depth * .5f + .25f;
-                float entryClearance = placement.enterable ? 1.0f : .25f;
+                              Mathf.Abs(Mathf.Sin(radians)) * placement.depth * .5f +
+                              .25f + Mathf.Abs(entryOffset.x);
                 float halfZ = Mathf.Abs(Mathf.Sin(radians)) * placement.width * .5f +
-                              Mathf.Abs(Mathf.Cos(radians)) * placement.depth * .5f + entryClearance;
+                              Mathf.Abs(Mathf.Cos(radians)) * placement.depth * .5f +
+                              .25f + Mathf.Abs(entryOffset.z);
                 terrainExclusions.Add(new Bounds(
                     new Vector3(placement.x, 0f, placement.z),
                     new Vector3(halfX * 2f, Height + 100f, halfZ * 2f)));
