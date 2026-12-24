@@ -60,7 +60,6 @@ namespace DeadEarth.EditorTools
                 baseMapResolution = 1024
             };
             data.SetHeights(0, 0, BuildHeights());
-            ApplyLegacyCorridorHoles(data);
             data.terrainLayers = BuildLayers();
             data.SetAlphamaps(0, 0, BuildSplatmap(data));
             data.SetDetailResolution(512, 16);
@@ -78,11 +77,12 @@ namespace DeadEarth.EditorTools
             terrain.drawInstanced = true;
             terrain.heightmapPixelError = 5f;
             terrain.basemapDistance = 1100f;
-            terrain.treeDistance = 560f;
-            terrain.treeBillboardDistance = 150f;
-            terrain.treeCrossFadeLength = 35f;
-            terrain.treeMaximumFullLODCount = 180;
-            terrain.detailObjectDistance = 0f;
+            terrain.treeDistance = 420f;
+            terrain.treeBillboardDistance = 120f;
+            terrain.treeCrossFadeLength = 24f;
+            terrain.treeMaximumFullLODCount = 140;
+            terrain.detailObjectDistance = 78f;
+            terrain.detailObjectDensity = .38f;
             terrain.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
             terrain.allowAutoConnect = false;
 
@@ -90,6 +90,7 @@ namespace DeadEarth.EditorTools
             collider.terrainData = data;
 
             AddTerrainTrees(data, terrain);
+            AddTerrainDetails(data);
             AddWaterAndRoutes(root.transform, data);
             AddLandmarks(root.transform, data);
             AddStormWeather(root.transform);
@@ -117,7 +118,7 @@ namespace DeadEarth.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Debug.Log("RED BAY assembled: 1,024 x 1,024 m Terrain, preserved Chapter 01 legacy corridor, 1,450 broadleaf tree instances, five terrain layers, five landmarks, animated Caspian/river water, storm rain and a coarse baked NavMesh. Inspect scene placement, collision and mobile performance before release.");
+            Debug.Log("RED BAY assembled: continuous 1,024 x 1,024 m Terrain (no legacy floor cut-out), multi-variant Hyrcanian canopy, instanced understory, five PBR terrain layers, five landmarks, Caspian/river water, storm weather and full-world baked NavMesh. Run the Red Bay production audit and device profiling before release.");
         }
 
         [MenuItem("DEAD-EARTH/World/Build + Install Red Bay into Chapter 01")]
@@ -134,7 +135,8 @@ namespace DeadEarth.EditorTools
             Build();
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
-            Debug.Log("Red Bay world generated and saved into Assets/Scenes/Chapter01.unity. Run Play Mode and the Android QA gates before treating the expansion as release-ready.");
+            RedBayOpenWorldAudit.Run();
+            Debug.Log("Red Bay world generated, installed and audited in Assets/Scenes/Chapter01.unity. Run Play Mode and Android device QA before release.");
         }
 
         static float[,] BuildHeights()
@@ -160,7 +162,7 @@ namespace DeadEarth.EditorTools
                     float coast = 1f - Mathf.SmoothStep(-430f, -300f, wx);
                     h = Mathf.Lerp(h, 2.2f + detail * 1.8f, coast * .92f);
 
-                    // Authored route network. The original Chapter 01 corridor remains level.
+                    // The primary coastal route is sculpted into this Terrain; no separate legacy floor is layered over it.
                     float route = Mathf.Max(
                         RouteInfluence(wx, wz, new Vector2(0f, -15f), new Vector2(0f, 288f), 19f),
                         RouteInfluence(wx, wz, new Vector2(0f, 250f), new Vector2(-155f, 355f), 15f));
@@ -168,8 +170,7 @@ namespace DeadEarth.EditorTools
                     route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(0f, 288f), new Vector2(115f, 465f), 16f));
                     route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(115f, 465f), new Vector2(290f, 670f), 13f));
                     route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 12f));
-                    // The old mission floor is preserved in a Terrain hole. Keep the terrain
-                    // shoulder at nearly the same elevation so the transition at z=288 is flush.
+                    // Keep the opening coastal route traversable while blending naturally into the inland rise.
                     float routeHeight = Mathf.Lerp(.45f, 30f, Mathf.InverseLerp(288f, 825f, wz));
                     h = Mathf.Lerp(h, routeHeight, route);
 
@@ -202,24 +203,6 @@ namespace DeadEarth.EditorTools
             return 118f + Mathf.Sin(z * .008f) * 55f + Mathf.Sin(z * .021f) * 13f;
         }
 
-        static void ApplyLegacyCorridorHoles(TerrainData data)
-        {
-            int resolution = data.holesResolution;
-            if (resolution < 1)
-                throw new InvalidOperationException("Unity returned an invalid Terrain holes resolution.");
-            var holes = new bool[resolution, resolution];
-            for (int z = 0; z < resolution; z++)
-            for (int x = 0; x < resolution; x++)
-            {
-                float worldX = OriginX + (x + .5f) * Width / resolution;
-                float worldZ = OriginZ + (z + .5f) * Length / resolution;
-                bool legacyMissionFloor = Mathf.Abs(worldX) <= 18.5f &&
-                                         worldZ >= -5.25f && worldZ <= 283.25f;
-                holes[z, x] = !legacyMissionFloor;
-            }
-            data.SetHoles(0, 0, holes);
-        }
-
         static TerrainLayer[] BuildLayers()
         {
             var result = new TerrainLayer[LayerNames.Length];
@@ -228,10 +211,22 @@ namespace DeadEarth.EditorTools
                 string texturePath = Layers + "/" + LayerNames[i] + ".png";
                 File.WriteAllBytes(texturePath, MakeTile(LayerColors[i], i).EncodeToPNG());
                 AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceUpdate);
-                var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+                ConfigureTextureImport(texturePath, false);
+                Texture2D diffuse = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+
+                string normalPath = Layers + "/" + LayerNames[i] + "_Normal.png";
+                File.WriteAllBytes(normalPath, MakeNormalTile(i).EncodeToPNG());
+                AssetDatabase.ImportAsset(normalPath, ImportAssetOptions.ForceUpdate);
+                ConfigureTextureImport(normalPath, true);
+                Texture2D normal = AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath);
+
                 var layer = new TerrainLayer
                 {
-                    diffuseTexture = texture,
+                    diffuseTexture = diffuse,
+                    normalMapTexture = normal,
+                    normalScale = i == 4 ? 1.05f : .78f,
+                    metallic = 0f,
+                    smoothness = i == 1 ? .22f : .08f,
                     tileSize = i < 2 ? new Vector2(14f, 14f) : new Vector2(24f, 24f),
                     tileOffset = Vector2.zero
                 };
@@ -243,21 +238,64 @@ namespace DeadEarth.EditorTools
             return result;
         }
 
+        static void ConfigureTextureImport(string path, bool normalMap, bool alphaIsTransparency = false)
+        {
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null) return;
+            importer.textureType = normalMap ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            importer.sRGBTexture = !normalMap;
+            importer.alphaIsTransparency = alphaIsTransparency;
+            importer.mipmapEnabled = true;
+            importer.wrapMode = normalMap || !alphaIsTransparency ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            importer.filterMode = FilterMode.Trilinear;
+            importer.anisoLevel = normalMap ? 4 : 2;
+            importer.maxTextureSize = normalMap || !alphaIsTransparency ? 512 : 128;
+            importer.textureCompression = TextureImporterCompression.Compressed;
+            importer.SaveAndReimport();
+        }
+
         static Texture2D MakeTile(Color baseColor, int seed)
         {
-            const int size = 256;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, true);
+            const int size = 512;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, false);
             var pixels = new Color[size * size];
             for (int y = 0; y < size; y++)
             for (int x = 0; x < size; x++)
             {
-                float n = Noise(x, y, .045f, seed * 31f);
-                float fine = Noise(x, y, .17f, seed * 13f);
-                float grain = .76f + n * .30f + fine * .12f;
+                float macro = Noise(x, y, .008f, seed * 31f);
+                float mid = Noise(x, y, .026f, seed * 13f);
+                float fine = Noise(x, y, .11f, seed * 7f);
+                float grain = .70f + macro * .22f + mid * .22f + fine * .12f;
                 pixels[y * size + x] = new Color(
                     Mathf.Clamp01(baseColor.r * grain),
                     Mathf.Clamp01(baseColor.g * grain),
                     Mathf.Clamp01(baseColor.b * grain), 1f);
+            }
+            texture.SetPixels(pixels);
+            texture.Apply(true, false);
+            return texture;
+        }
+
+        static Texture2D MakeNormalTile(int seed)
+        {
+            const int size = 512;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, true);
+            var pixels = new Color[size * size];
+            float HeightAt(int x, int y)
+            {
+                return Noise(x, y, .018f, seed * 19f) * .72f +
+                       Noise(x, y, .061f, seed * 11f) * .28f;
+            }
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = HeightAt(x + 1, y) - HeightAt(x - 1, y);
+                float dy = HeightAt(x, y + 1) - HeightAt(x, y - 1);
+                Vector3 normal = new Vector3(-dx * 34f, 1f, -dy * 34f).normalized;
+                pixels[y * size + x] = new Color(
+                    normal.x * .5f + .5f,
+                    normal.y * .5f + .5f,
+                    normal.z * .5f + .5f, 1f);
             }
             texture.SetPixels(pixels);
             texture.Apply(true, false);
@@ -296,12 +334,21 @@ namespace DeadEarth.EditorTools
 
         static void AddTerrainTrees(TerrainData data, Terrain terrain)
         {
-            GameObject treePrefab = CreateTreePrefab();
-            data.treePrototypes = new[] { new TreePrototype { prefab = treePrefab, bendFactor = .12f } };
+            GameObject[] prefabs =
+            {
+                CreateTreePrefab(0), // Persian ironwood: broad, irregular crown.
+                CreateTreePrefab(1), // Hornbeam: taller, tighter crown.
+                CreateTreePrefab(2)  // Alder: asymmetric wet-ground crown.
+            };
+            var prototypes = new TreePrototype[prefabs.Length];
+            for (int i = 0; i < prefabs.Length; i++)
+                prototypes[i] = new TreePrototype { prefab = prefabs[i], bendFactor = i == 2 ? .18f : .12f };
+            data.treePrototypes = prototypes;
+
             var trees = new List<TreeInstance>(TreeCount);
             var random = new System.Random(481516);
             int attempts = 0;
-            while (trees.Count < TreeCount && attempts < TreeCount * 8)
+            while (trees.Count < TreeCount && attempts < TreeCount * 10)
             {
                 attempts++;
                 float u = (float)random.NextDouble();
@@ -318,10 +365,10 @@ namespace DeadEarth.EditorTools
                 trees.Add(new TreeInstance
                 {
                     position = new Vector3(u, normalizedY, v),
-                    prototypeIndex = 0,
+                    prototypeIndex = random.Next(0, prototypes.Length),
                     widthScale = scale,
                     heightScale = scale * Mathf.Lerp(.86f, 1.24f, (float)random.NextDouble()),
-                    color = Color.white,
+                    color = Color.Lerp(new Color(.82f,.88f,.78f), Color.white, (float)random.NextDouble()),
                     lightmapColor = Color.white
                 });
             }
@@ -331,24 +378,158 @@ namespace DeadEarth.EditorTools
                 Debug.LogWarning("Red Bay vegetation placement reached " + trees.Count + "/" + TreeCount + " trees.");
         }
 
-        static GameObject CreateTreePrefab()
+        static GameObject CreateTreePrefab(int variant)
         {
-            string path = Vegetation + "/SM_Hyrcanian_Broadleaf_Tree.prefab";
+            string suffix = (variant + 1).ToString("00");
+            string path = Vegetation + "/SM_Hyrcanian_Broadleaf_Tree_" + suffix + ".prefab";
             AssetDatabase.DeleteAsset(path);
-            Material bark = CreateMaterial("Bark", new Color(.20f,.13f,.075f), .02f);
-            Material leaves = CreateMaterial("Broadleaf Canopy", new Color(.12f,.22f,.075f), .02f);
-            var root = new GameObject("SM_Hyrcanian_Broadleaf_Tree");
-            AddPrimitive(root.transform, PrimitiveType.Cylinder, "Trunk", new Vector3(0f, 2.1f, 0f),
-                new Vector3(.20f, 2.1f, .20f), bark);
-            AddPrimitive(root.transform, PrimitiveType.Sphere, "Main crown", new Vector3(0f, 4.4f, 0f),
-                new Vector3(3.0f, 2.25f, 2.7f), leaves);
-            AddPrimitive(root.transform, PrimitiveType.Sphere, "Crown lobe A", new Vector3(-1.0f, 4.0f, .7f),
-                new Vector3(1.9f, 1.65f, 1.9f), leaves);
-            AddPrimitive(root.transform, PrimitiveType.Sphere, "Crown lobe B", new Vector3(1.0f, 4.2f, -.6f),
-                new Vector3(2.0f, 1.7f, 1.8f), leaves);
+
+            Material bark = CreateMaterial("Hyrcanian Bark", new Color(.20f,.13f,.075f), .02f);
+            Color[] leafColors =
+            {
+                new Color(.12f,.22f,.075f),
+                new Color(.16f,.25f,.095f),
+                new Color(.10f,.19f,.075f)
+            };
+            Material leaves = CreateMaterial("Hyrcanian Leaves " + suffix, leafColors[variant], .02f);
+            var root = new GameObject("SM_Hyrcanian_Broadleaf_Tree_" + suffix);
+
+            if (variant == 0)
+            {
+                AddPrimitive(root.transform, PrimitiveType.Cylinder, "Ironwood trunk", new Vector3(0f,2.45f,0f), new Vector3(.24f,2.45f,.24f), bark);
+                AddPrimitive(root.transform, PrimitiveType.Sphere, "Main crown", new Vector3(0f,5.0f,0f), new Vector3(3.6f,2.45f,3.3f), leaves);
+                AddPrimitive(root.transform, PrimitiveType.Sphere, "Crown lobe west", new Vector3(-1.25f,4.55f,.45f), new Vector3(2.1f,1.7f,2.2f), leaves);
+                AddPrimitive(root.transform, PrimitiveType.Sphere, "Crown lobe east", new Vector3(1.15f,4.75f,-.55f), new Vector3(2.2f,1.8f,2.0f), leaves);
+                AddPrimitive(root.transform, PrimitiveType.Sphere, "Crown lobe north", new Vector3(.25f,5.45f,1.15f), new Vector3(1.7f,1.45f,1.8f), leaves);
+            }
+            else if (variant == 1)
+            {
+                AddPrimitive(root.transform, PrimitiveType.Cylinder, "Hornbeam trunk", new Vector3(0f,2.9f,0f), new Vector3(.19f,2.9f,.19f), bark);
+                AddPrimitive(root.transform, PrimitiveType.Sphere, "Tall crown", new Vector3(0f,5.65f,0f), new Vector3(2.55f,3.1f,2.45f), leaves);
+                AddPrimitive(root.transform, PrimitiveType.Sphere, "Upper crown", new Vector3(.35f,7.15f,-.25f), new Vector3(1.75f,1.9f,1.8f), leaves);
+                AddPrimitive(root.transform, PrimitiveType.Sphere, "Lower crown", new Vector3(-.45f,4.55f,.35f), new Vector3(1.9f,1.65f,1.9f), leaves);
+            }
+            else
+            {
+                AddPrimitive(root.transform, PrimitiveType.Cylinder, "Alder trunk", new Vector3(0f,2.2f,0f), new Vector3(.22f,2.2f,.22f), bark);
+                AddPrimitive(root.transform, PrimitiveType.Sphere, "Main crown", new Vector3(.45f,4.45f,.15f), new Vector3(3.25f,2.1f,3.0f), leaves);
+                AddPrimitive(root.transform, PrimitiveType.Sphere, "Low crown west", new Vector3(-1.2f,3.65f,.5f), new Vector3(2.2f,1.55f,2.1f), leaves);
+                AddPrimitive(root.transform, PrimitiveType.Sphere, "Low crown east", new Vector3(1.55f,4.05f,-.6f), new Vector3(2.0f,1.7f,1.9f), leaves);
+            }
+
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
             UnityEngine.Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        static void AddTerrainDetails(TerrainData data)
+        {
+            const int resolution = 512;
+            data.SetDetailResolution(resolution, 16);
+
+            string grassPath = Vegetation + "/DT_Caspian_Grass.png";
+            File.WriteAllBytes(grassPath, MakeDetailTexture(false).EncodeToPNG());
+            AssetDatabase.ImportAsset(grassPath, ImportAssetOptions.ForceUpdate);
+            ConfigureTextureImport(grassPath, false, true);
+            Texture2D grassTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(grassPath);
+
+            string fernPath = Vegetation + "/DT_Hyrcanian_Fern.png";
+            File.WriteAllBytes(fernPath, MakeDetailTexture(true).EncodeToPNG());
+            AssetDatabase.ImportAsset(fernPath, ImportAssetOptions.ForceUpdate);
+            ConfigureTextureImport(fernPath, false, true);
+            Texture2D fernTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(fernPath);
+
+            data.detailPrototypes = new[]
+            {
+                new DetailPrototype
+                {
+                    prototypeTexture = grassTexture,
+                    renderMode = DetailRenderMode.GrassBillboard,
+                    healthyColor = new Color(.38f,.48f,.24f),
+                    dryColor = new Color(.38f,.32f,.20f),
+                    minWidth = .45f, maxWidth = .95f,
+                    minHeight = .55f, maxHeight = 1.15f,
+                    noiseSpread = .18f,
+                    usePrototypeMesh = false,
+                    useInstancing = true
+                },
+                new DetailPrototype
+                {
+                    prototypeTexture = fernTexture,
+                    renderMode = DetailRenderMode.GrassBillboard,
+                    healthyColor = new Color(.20f,.34f,.12f),
+                    dryColor = new Color(.30f,.28f,.17f),
+                    minWidth = .75f, maxWidth = 1.45f,
+                    minHeight = .35f, maxHeight = .75f,
+                    noiseSpread = .28f,
+                    usePrototypeMesh = false,
+                    useInstancing = true
+                }
+            };
+
+            var grass = new int[resolution, resolution];
+            var ferns = new int[resolution, resolution];
+            for (int z = 0; z < resolution; z++)
+            for (int x = 0; x < resolution; x++)
+            {
+                float wx = OriginX + (x + .5f) * Width / resolution;
+                float wz = OriginZ + (z + .5f) * Length / resolution;
+                float slope = data.GetSteepness(x / (float)(resolution - 1), z / (float)(resolution - 1));
+                float forest = Mathf.SmoothStep(-55f, 35f, wx) * (1f - Mathf.SmoothStep(395f, 465f, wx));
+                float slopeMask = 1f - Mathf.SmoothStep(26f, 42f, slope);
+                float riverMask = 1f - Mathf.SmoothStep(8f, 22f, Mathf.Abs(wx - RiverCenterX(wz)));
+                float route = Mathf.Max(
+                    RouteInfluence(wx,wz,new Vector2(0f,-15f),new Vector2(0f,288f),17f),
+                    RouteInfluence(wx,wz,new Vector2(0f,288f),new Vector2(-155f,355f),14f));
+                route = Mathf.Max(route, RouteInfluence(wx,wz,new Vector2(115f,465f),new Vector2(290f,670f),12f));
+                float patch = .45f + Noise(wx,wz,.032f,47f) * .55f;
+                grass[z,x] = Mathf.RoundToInt(4f * forest * slopeMask * riverMask * (1f-route) * patch);
+                ferns[z,x] = Mathf.RoundToInt(3f * forest * slopeMask * riverMask * (1f-route) *
+                    Noise(wx,wz,.018f,121f));
+            }
+            data.SetDetailLayer(0, 0, 0, grass);
+            data.SetDetailLayer(0, 0, 1, ferns);
+        }
+
+        static Texture2D MakeDetailTexture(bool fern)
+        {
+            const int width = 64, height = 128;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, true, false);
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                float alpha = 0f;
+                float t = y / (float)(height - 1);
+                if (!fern)
+                {
+                    for (int blade = 0; blade < 7; blade++)
+                    {
+                        float start = 30f + blade * 5.1f;
+                        float bend = Mathf.Sin(t * (2.1f + blade * .13f) + blade) * (3f + blade * .45f);
+                        float center = start + bend - 17f * t;
+                        float halfWidth = Mathf.Lerp(2.2f, .35f, t) * (.72f + .28f * Mathf.Sin(blade + t * 4f));
+                        if (y > 5 && Mathf.Abs(x - center) <= halfWidth) alpha = Mathf.Max(alpha, 1f);
+                    }
+                }
+                else
+                {
+                    float stemX = 32f + Mathf.Sin(t * 2.5f) * 3f;
+                    if (y > 8 && y < 120 && Mathf.Abs(x - stemX) < 1.1f) alpha = 1f;
+                    for (int pair = 0; pair < 7; pair++)
+                    {
+                        float py = 18f + pair * 14f;
+                        float dx = (x - stemX) * (pair % 2 == 0 ? 1f : -1f);
+                        float dy = y - py;
+                        float leaf = 1f - (dx * dx / 115f + dy * dy / 44f);
+                        if (dx >= 0f && leaf > 0f) alpha = Mathf.Max(alpha, leaf);
+                    }
+                }
+                pixels[y * width + x] = new Color32(255,255,255,(byte)Mathf.RoundToInt(alpha * 255f));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(true, false);
+            return texture;
         }
 
         static void AddWaterAndRoutes(Transform root, TerrainData data)
@@ -359,8 +540,8 @@ namespace DeadEarth.EditorTools
             CreateRiver(root, data, water);
 
             Material road = CreateMaterial("Packed Forest Track", new Color(.25f,.22f,.16f), .01f);
-            // The original 0..288 m mission corridor belongs to LandingIsland. New trails
-            // begin at its northern edge rather than drawing a second road over that floor.
+            // All route segments are authored directly on the continuous Terrain. The old
+            // 36 x 288 m floor has been retired; this path continues north into the forest network.
             CreateTrail(root, data, road, new Vector2(0f, 288f), new Vector2(-155f, 355f), 5f);
             CreateTrail(root, data, road, new Vector2(-155f, 355f), new Vector2(-350f, 150f), 4.5f);
             CreateTrail(root, data, road, new Vector2(0f, 288f), new Vector2(115f, 465f), 5f);
@@ -711,10 +892,6 @@ namespace DeadEarth.EditorTools
                 float v = z * stride / (HeightResolution - 1f);
                 vertices[z * side + x] = new Vector3(u * Width, data.GetInterpolatedHeight(u, v), v * Length);
                 if (x == 0 || z == 0) continue;
-                float worldX = OriginX + (x - .5f) * stride * Width / (HeightResolution - 1f);
-                float worldZ = OriginZ + (z - .5f) * stride * Length / (HeightResolution - 1f);
-                if (Mathf.Abs(worldX) <= 18.5f && worldZ >= -5.25f && worldZ <= 283.25f)
-                    continue;
                 int i = z * side + x;
                 triangles.Add(i - side - 1); triangles.Add(i - 1); triangles.Add(i);
                 triangles.Add(i); triangles.Add(i - side); triangles.Add(i - side - 1);
