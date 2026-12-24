@@ -158,6 +158,69 @@ namespace DeadEarth.Tests
             }
             Assert.AreEqual("01-02",CampaignDirector.Instance.CurrentMission.id);
         }
+        [UnityTest]
+        public IEnumerator SavingThePhysicalMedkitAtTheRelayKeepsItForAjax()
+        {
+            yield return StartRun();
+
+            GameObject playerObject = GameObject.FindWithTag("Player");
+            FieldActor actor = playerObject.GetComponent<FieldActor>();
+            QuietLanding world = UnityEngine.Object.FindAnyObjectByType<QuietLanding>();
+            World.LandingData layout = JsonUtility.FromJson<World.LandingData>(
+                Resources.Load<TextAsset>("Landing").text);
+            CharacterController controller = actor.GetComponent<CharacterController>();
+
+            for (int i = 0; i < 4; i++)
+            {
+                controller.enabled = false;
+                actor.transform.position = layout.targets[i].Location + Vector3.up * .02f;
+                controller.enabled = true;
+                Physics.SyncTransforms();
+
+                if (i == 1)
+                {
+                    WorldLootPickup pickup = UnityEngine.Object.FindAnyObjectByType<WorldLootPickup>();
+                    Assert.IsNotNull(pickup);
+                    pickup.Interact(playerObject);
+                    Assert.AreEqual(1, actor.Inventory.Count("field-medkit"));
+                }
+
+                world.Interact(playerObject);
+                yield return null;
+
+                if (i == 3)
+                {
+                    for (int step = 0; step < 14; step++) Click("+");
+                    Click("RECONSTRUCT");
+                    Click("ARCHIVE");
+
+                    Button optionB = UnityEngine.Object.FindObjectsByType<Button>(
+                        FindObjectsSortMode.None).First(button =>
+                        button.name.StartsWith("B   /", StringComparison.Ordinal));
+                    optionB.onClick.Invoke();
+                    Click("CONFIRM");
+
+                    Assert.IsTrue(AdventureSaveSystem.Instance.Current.campaignChoiceIds
+                        .Contains("choice.medkit"));
+                    Assert.IsFalse(AdventureSaveSystem.Instance.Current.campaignOptionAIds
+                        .Contains("choice.medkit"));
+                    Assert.AreEqual(1, actor.Inventory.Count("field-medkit"),
+                        "Choosing to save the kit must keep the same physical inventory item.");
+                    Assert.IsTrue(AdventureSaveSystem.Instance.HasCompletedWorldAction(
+                        "mission.0101.medkit_choice_committed"));
+
+                    actor.Health.ApplyDamage(new DamageInfo(25f, actor.transform.position,
+                        Vector3.forward, null));
+                    float woundedHealth = actor.Health.CurrentHealth;
+                    actor.Heal();
+                    Assert.Greater(actor.Health.CurrentHealth, woundedHealth,
+                        "The saved field kit must remain usable by Ajax later in the mission.");
+                    Assert.AreEqual(0, actor.Inventory.Count("field-medkit"),
+                        "Using the retained kit must consume the physical inventory stack.");
+                }
+            }
+        }
+
         [UnityTest] public IEnumerator CrouchCannotStandUnderLowCeiling()
         {
             yield return StartRun();
