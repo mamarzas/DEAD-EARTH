@@ -196,6 +196,21 @@ namespace DeadEarth.Story
             return false;
         }
 
+        public string GetResolvedApproachId(string missionId)
+        {
+            AdventureSaveData data = AdventureSaveSystem.Instance != null ? AdventureSaveSystem.Instance.Current : null;
+            WorldMemorySaveData memory = data != null ? data.worldMemory : null;
+            if (memory == null || memory.events == null) return string.Empty;
+            for (int i = memory.events.Length - 1; i >= 0; i--)
+            {
+                WorldMemoryEventData item = memory.events[i];
+                if (item != null && item.eventType == "campaign.approach.resolved" &&
+                    item.sourceId == missionId)
+                    return item.detailCode ?? string.Empty;
+            }
+            return string.Empty;
+        }
+
         public bool ResolveApproach(string approachId)
         {
             CampaignMission mission = CurrentMission;
