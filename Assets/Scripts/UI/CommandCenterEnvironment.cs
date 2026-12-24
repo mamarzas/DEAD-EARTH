@@ -16,7 +16,9 @@ namespace DeadEarth.UI
         Material dark, metal, trim, screen, glass, ember;
         Texture2D mapTexture;
         Transform hologram;
+        Transform sceneRoot;
         Light keyLight;
+        Color previousAmbient;
         Camera menuCamera;
 
         void Awake()
@@ -37,6 +39,10 @@ namespace DeadEarth.UI
 
             transform.position = new Vector3(0f, 3.1f, -10.8f);
             transform.rotation = Quaternion.LookRotation(new Vector3(0f, 2.15f, 2.4f) - transform.position);
+            sceneRoot = new GameObject("Command center world").transform;
+            sceneRoot.SetParent(transform, false);
+            sceneRoot.position = Vector3.zero;
+            sceneRoot.rotation = Quaternion.identity;
 
             BuildRoom();
             BuildOperationsTable();
@@ -109,7 +115,7 @@ namespace DeadEarth.UI
                 4.55f, 2.98f, mapMaterial, Quaternion.Euler(90f, 0f, 0f));
 
             hologram = new GameObject("Holographic scan ring").transform;
-            hologram.SetParent(transform, false);
+            hologram.SetParent(sceneRoot, false);
             hologram.position = new Vector3(0f, 1.39f, 2.25f);
             Cylinder("Scan ring outer", hologram, new Vector3(0f, 0f, 0f),
                 new Vector3(2.15f, .012f, 2.15f), screen);
@@ -151,9 +157,10 @@ namespace DeadEarth.UI
 
         void BuildLighting()
         {
+            previousAmbient = RenderSettings.ambientLight;
             RenderSettings.ambientLight = new Color(.12f, .16f, .17f);
             GameObject lightObject = new GameObject("Command center key light");
-            lightObject.transform.SetParent(transform, false);
+            lightObject.transform.SetParent(sceneRoot, false);
             lightObject.transform.position = new Vector3(-2f, 6f, -1f);
             keyLight = lightObject.AddComponent<Light>();
             keyLight.type = LightType.Directional;
@@ -163,7 +170,7 @@ namespace DeadEarth.UI
             keyLight.transform.rotation = Quaternion.Euler(38f, -22f, 0f);
 
             GameObject beacon = new GameObject("Emergency beacon");
-            beacon.transform.SetParent(transform, false);
+            beacon.transform.SetParent(sceneRoot, false);
             beacon.transform.position = new Vector3(4.4f, 2.6f, 5.5f);
             Light point = beacon.AddComponent<Light>();
             point.type = LightType.Point;
@@ -210,7 +217,7 @@ namespace DeadEarth.UI
         {
             GameObject item = GameObject.CreatePrimitive(PrimitiveType.Cube);
             item.name = name;
-            item.transform.SetParent(transform, false);
+            item.transform.SetParent(sceneRoot, false);
             item.transform.position = position;
             item.transform.localScale = scale;
             item.GetComponent<Renderer>().sharedMaterial = material;
@@ -260,6 +267,7 @@ namespace DeadEarth.UI
             for (int i = 0; i < ownedMaterials.Count; i++)
                 if (ownedMaterials[i] != null) Destroy(ownedMaterials[i]);
             if (mapTexture != null) Destroy(mapTexture);
+            RenderSettings.ambientLight = previousAmbient;
         }
     }
 }
