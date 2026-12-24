@@ -858,9 +858,6 @@ namespace DeadEarth.EditorTools
             var village = new GameObject("POI 01 | Fisherman's Cove");
             village.transform.SetParent(root, false);
             village.transform.localPosition = cove;
-            BuildHut(village.transform, new Vector3(0,0,0), timber, rust);
-            BuildHut(village.transform, new Vector3(16,0,12), timber, rust);
-            BuildHut(village.transform, new Vector3(-19,0,18), timber, rust);
             AddBox(village.transform, "Jetty", new Vector3(-30,1.1f,5), new Vector3(42,1.2f,5), timber);
             AddBox(village.transform, "Net rack", new Vector3(10,2.1f,-8), new Vector3(8,3.8f,.3f), rust);
             AddBox(village.transform, "Beached skiff", new Vector3(-12,.8f,-12), new Vector3(8,1.0f,2.2f), warning);
@@ -908,19 +905,6 @@ namespace DeadEarth.EditorTools
             AddBox(ship.transform, "Raised bow", new Vector3(-12,3.2f,0), new Vector3(7,4f,8), concrete);
             AddBox(ship.transform, "Cargo container", new Vector3(7,2.1f,2), new Vector3(8,4.2f,5), warning);
             AddCylinder(ship.transform, "Mast", new Vector3(0,7,-2), new Vector3(.25f,5f,.25f), rust);
-        }
-
-        static void BuildHut(Transform parent, Vector3 position, Material timber, Material roof)
-        {
-            var hut = new GameObject("Stilt fishing hut");
-            hut.transform.SetParent(parent, false);
-            hut.transform.localPosition = position;
-            AddBox(hut.transform, "Raised floor", new Vector3(0,2.2f,0), new Vector3(9,.5f,7), timber);
-            AddBox(hut.transform, "Hut body", new Vector3(0,4.3f,0), new Vector3(8,4f,6), timber);
-            AddBox(hut.transform, "Roof", new Vector3(0,6.6f,0), new Vector3(9,.8f,7), roof);
-            for (int x=-1; x<=1; x+=2)
-            for (int z=-1; z<=1; z+=2)
-                AddBox(hut.transform, "Stilt", new Vector3(x*3.2f,1.1f,z*2.2f), new Vector3(.35f,2.2f,.35f), roof);
         }
 
         static Vector3 TerrainPoint(TerrainData data, float x, float z)
@@ -1079,8 +1063,9 @@ namespace DeadEarth.EditorTools
                     });
                 }
 
-                GameObjectUtility.SetStaticEditorFlags(instance,
-                    StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+                foreach (Transform child in instance.GetComponentsInChildren<Transform>(true))
+                    GameObjectUtility.SetStaticEditorFlags(child.gameObject,
+                        StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
             }
             return navSources;
         }
@@ -1110,6 +1095,8 @@ namespace DeadEarth.EditorTools
                 instance.transform.localPosition = ground + Vector3.up * .015f;
                 instance.transform.localRotation = Quaternion.Euler(0f, placement.yaw, 0f);
                 instance.transform.localScale = Vector3.one;
+                GameObjectUtility.SetStaticEditorFlags(instance,
+                    StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
 
                 if (placement.blocksNavigation)
                 {
@@ -1163,6 +1150,8 @@ namespace DeadEarth.EditorTools
 
                 GameObject piece = UnityEngine.Object.Instantiate(prefab, outpost.transform, false);
                 piece.name = placement.asset;
+                GameObjectUtility.SetStaticEditorFlags(piece,
+                    StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
                 piece.transform.localPosition = new Vector3(placement.x, placement.y, placement.z);
                 piece.transform.localRotation = Quaternion.Euler(0f, placement.yaw, 0f);
                 piece.transform.localScale = Vector3.one * Mathf.Max(.01f, placement.scale);
