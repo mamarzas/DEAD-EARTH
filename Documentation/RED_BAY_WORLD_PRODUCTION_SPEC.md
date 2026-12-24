@@ -72,6 +72,9 @@ The opening route starts near (0, -15) and continues north through the forest tr
 |---|---|---|
 | Hero | Helicopter wreck, fishing vessel, radar dish, relay compound, bridge, cave entrance | Unique silhouette, authored UVs, 2K PBR set, collision proxy, LOD0–2 |
 | Mid | Huts, sheds, generators, containers, watchtower modules, boats, barricades | Modular kit, 1K PBR, shared trim sheets, LOD0–1 |
+| World architecture | Eight named story buildings authored as reusable prefabs | 1K PBR surfaces, interior floor slab, authored openings, collision and NavMesh classification |
+| Environmental dressing | 500 sector-combined detail placements | Static combined meshes, 24 m sectors, no per-detail collider |
+| LOD prop pack | 12 reusable prop families; 28 world placements | LOD0/LOD1, root BoxCollider, obstacle contribution to NavMesh where required |
 | Small props | Nets, rope coils, crates, barrels, tools, signs, personal evidence | 512–1K texture, GPU-instancing where possible |
 | Foliage | Three tree families, broken trees, saplings, ferns, reeds, ground cover | Terrain tree prototypes, billboard/crossfade, density masks |
 | Decals | Mud, tire tracks, salt, moss, rust streaks, bloodless disturbance marks, warning paint | Atlas-based, distance/angle fade, controlled overdraw |
@@ -83,6 +86,8 @@ Do not treat primitive blockout meshes as final assets. Every hero asset needs a
 - Terrain: 1,024 × 1,024 m; heightmap 1,025 × 1,025.
 - Five biome layers: Caspian pebble, wet sand, forest soil, Hyrcanian grass and exposed limestone.
 - Each terrain layer uses a diffuse map, normal map and linear mask map (metallic / AO / height / smoothness channels); current generator targets 512 px tiling textures as a mobile-conscious baseline.
+- Story architecture uses seven shared URP/Lit PBR material families with 1K base-colour, normal and metallic/gloss maps.
+- The 500-point detail pass is combined into 24 m sector meshes; the 28 placed prop instances use LODGroup-based distance transitions.
 - Terrain must have no legacy corridor holes.
 - Terrain route relief should transition continuously into inland slopes.
 - Terrain trees use three distinct broadleaf prototypes.
