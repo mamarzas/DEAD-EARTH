@@ -923,7 +923,7 @@ namespace DeadEarth.Story
                 Target.id.StartsWith("escape.",StringComparison.Ordinal)?"Escape":
                 openingMission && (int)ActiveMission0101Phase >= (int)Mission0101Phase.NorthApproach
                     ? "Canopy" : pos.z<62?"Shore":"Canopy";
-            if(openingMission && underInvestigation)
+            if(openingMission && (underInvestigation || spotted))
                 RequestMissionRadioOnce("mission.0101.radio.first_contact","radio.first_contact");
             audioBus.Score(scoreState,
                 pos.z>209&&pos.z<239?"Cave":pos.z<60?"Coast":"Jungle");
