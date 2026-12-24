@@ -1,0 +1,238 @@
+{
+  "generated_on": "2026-12-23",
+  "project": "DEAD-EARTH",
+  "category": "environment_art_asset_family",
+  "authoring_project": {
+    "provider": "Higgsfield 3D Jutsu",
+    "project_id": "09fec87f-5a4f-402e-aa97-fb06b0737fba",
+    "project_url": "https://higgsfield.ai/3d-jutsu/09fec87f-5a4f-402e-aa97-fb06b0737fba",
+    "committed_revision": 4,
+    "blender_version": "5.2.5 LTS",
+    "glb_binary_in_repository": false,
+    "glb_export_size_bytes": 2117640,
+    "blend_size_bytes": 4575332
+  },
+  "unity_target": {
+    "editor": "6000.7.1f1",
+    "render_pipeline": "URP 17.7.0",
+    "gltfast": "6.21.0"
+  },
+  "delivery": {
+    "source_glb": "Assets/ArtSource/RedBay/CaspianFishingVesselAssetFamily.glb",
+    "builder": "Assets/Editor/CaspianVesselAssetPackBuilder.cs",
+    "hero_prefab": "Assets/Generated/CaspianVesselAssetFamily/Prefabs/Hero/DE_RB_CaspianFishingVesselWreck.prefab",
+    "prop_prefab_root": "Assets/Generated/CaspianVesselAssetFamily/Prefabs/Props",
+    "unity_editor_bake_completed": false,
+    "runtime_ready": false,
+    "lod_authoring_complete": false
+  },
+  "geometry_audit": {
+    "hero_mesh_objects": 194,
+    "standalone_root_count": 18,
+    "standalone_mesh_objects": 134,
+    "total_uv_unwrapped_mesh_objects": 328,
+    "missing_uv_meshes": 0,
+    "hero_nominal_hull_dimensions_m": [
+      9.2,
+      2.6,
+      1.8
+    ]
+  },
+  "texture_audit": {
+    "packed_image_count": 14,
+    "materials": [
+      {
+        "name": "MAT_Caspian_Hull_Deep_Teal",
+        "resolution": 1024,
+        "maps": [
+          "BaseColor",
+          "Normal"
+        ],
+        "metallic": 0.68,
+        "roughness": 0.62
+      },
+      {
+        "name": "MAT_Galvanized_Steel",
+        "resolution": 1024,
+        "maps": [
+          "BaseColor",
+          "Normal"
+        ],
+        "metallic": 0.82,
+        "roughness": 0.39
+      },
+      {
+        "name": "MAT_Heavy_Oxide",
+        "resolution": 1024,
+        "maps": [
+          "BaseColor",
+          "Normal"
+        ],
+        "metallic": 0.7,
+        "roughness": 0.86
+      },
+      {
+        "name": "MAT_Weathered_Wood",
+        "resolution": 1024,
+        "maps": [
+          "BaseColor",
+          "Normal"
+        ],
+        "metallic": 0.05,
+        "roughness": 0.84
+      },
+      {
+        "name": "MAT_Wet_Olive_Canvas",
+        "resolution": 512,
+        "maps": [
+          "BaseColor",
+          "Normal"
+        ],
+        "metallic": 0,
+        "roughness": 0.93
+      },
+      {
+        "name": "MAT_Hemp_Rope",
+        "resolution": 512,
+        "maps": [
+          "BaseColor",
+          "Normal"
+        ],
+        "metallic": 0,
+        "roughness": 0.96
+      },
+      {
+        "name": "MAT_Faded_Rescue_Red",
+        "resolution": 1024,
+        "maps": [
+          "BaseColor",
+          "Normal"
+        ],
+        "metallic": 0.12,
+        "roughness": 0.73
+      }
+    ],
+    "source": "procedural_tileable"
+  },
+  "hero_asset": {
+    "source_root": "ASSET_CaspianFishingVesselWreck",
+    "prefab_name": "DE_RB_CaspianFishingVesselWreck",
+    "collider": "static non-convex MeshCollider on hull mesh"
+  },
+  "props": [
+    {
+      "source_root": "ASSET_PROP_MarineDieselEngine",
+      "prefab": "DE_RB_MarineDieselEngine.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_DeckWinchAssembly",
+      "prefab": "DE_RB_DeckWinchAssembly.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_NetDrumFrame",
+      "prefab": "DE_RB_NetDrumFrame.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_CaspianFishCrate",
+      "prefab": "DE_RB_CaspianFishCrate.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_WeatheredMooringBuoy",
+      "prefab": "DE_RB_WeatheredMooringBuoy.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_HempRopeCoil",
+      "prefab": "DE_RB_HempRopeCoil.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_CaspianAnchorAndChain",
+      "prefab": "DE_RB_CaspianAnchorAndChain.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_OxideFuelDrum",
+      "prefab": "DE_RB_OxideFuelDrum.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_TornFishingNetSection",
+      "prefab": "DE_RB_TornFishingNetSection.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_DeckLadder",
+      "prefab": "DE_RB_DeckLadder.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_MooringCleat",
+      "prefab": "DE_RB_MooringCleat.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_DeckHatch",
+      "prefab": "DE_RB_DeckHatch.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_RubberHullFender",
+      "prefab": "DE_RB_RubberHullFender.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_MarineLantern",
+      "prefab": "DE_RB_MarineLantern.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_WovenFishBasket",
+      "prefab": "DE_RB_WovenFishBasket.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_WreckedHullPlateSet",
+      "prefab": "DE_RB_WreckedHullPlateSet.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_DeckSeat",
+      "prefab": "DE_RB_DeckSeat.prefab",
+      "collider": "calculated root BoxCollider"
+    },
+    {
+      "source_root": "ASSET_PROP_CaspianNetFloatBundle",
+      "prefab": "DE_RB_CaspianNetFloatBundle.prefab",
+      "collider": "calculated root BoxCollider"
+    }
+  ],
+  "unity_validation": {
+    "expected_prefabs": 19,
+    "checks": [
+      "all expected prefabs exist",
+      "all meshes have UV0",
+      "all renderers have materials",
+      "hero hull has MeshCollider",
+      "each standalone prop has root BoxCollider"
+    ],
+    "not_claimed": [
+      "visual AAA acceptance",
+      "LOD1 completeness",
+      "Unity runtime validation",
+      "Android/device performance",
+      "mission scene placement"
+    ]
+  },
+  "gameplay_scene_changes": false,
+  "paid_generation_credits_spent": 0,
+  "limitations": [
+    "GLB binary must be exported from the hosted authoring project and copied into the repository's ArtSource path.",
+    "Unity Editor import/bake and device QA remain pending.",
+    "Procedural authored geometry and textures are not photogrammetry or scan-derived assets."
+  ]
+}
