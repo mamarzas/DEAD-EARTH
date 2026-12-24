@@ -73,18 +73,22 @@ namespace DeadEarth.UI
             bool skipped = false;
             for (int i = 0; i < headings.Length; i++)
             {
+                audioBus.Fx(i == 0 ? "Radio" : i == 1 ? "Interference" : "Alert");
                 ui.Clear();
                 ui.Cover(keyArt);
                 ui.Fill(0, 0, ui.Width, ui.Height, new Color(.003f, .012f, .022f, .80f));
                 ui.Fill(0, 0, ui.Width, 5, Ember);
-                ui.Label("DEAD-EARTH  //  RESTRICTED CHANNEL",
-                    54, 38, ui.Width - 108, 34, 17, true);
-                ui.Label("INCIDENT FILE  /  00" + (i + 1),
-                    54, ui.Height * .29f, ui.Width - 108, 34, 16, true);
+                if (wordmark) ui.ImageAt(wordmark, 54, 28, 286, 58);
+                else ui.Label("DEAD-EARTH", 54, 38, 286, 34, 22);
+                ui.Label(L("RESTRICTED CHANNEL  /  INCIDENT FILE  00" + (i + 1),
+                    "کانال محرمانه  /  پرونده حادثه  ۰۰" + (i + 1)),
+                    54, 92, ui.Width - 108, 28, 15, true);
                 ui.Label(headings[i], 70, ui.Height * .37f,
                     ui.Width - 140, 72, 34, true);
                 ui.Label(reports[i], ui.Width * .15f, ui.Height * .49f,
                     ui.Width * .70f, 112, 24, true);
+                ui.Fill(54, ui.Height - 20, (ui.Width - 108) * (i + 1f) / headings.Length,
+                    2, Ember);
 
                 bool advance = false;
                 float buttonY = Mathf.Max(440f, ui.Height - 105f);
