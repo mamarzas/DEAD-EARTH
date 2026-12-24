@@ -991,9 +991,17 @@ namespace DeadEarth.Story
             string completedId=Target.id;
             string objectiveId=completedId;
             if (Director.IsObjectiveComplete(objectiveId))return;
+            if (completedId == "shore.medkit" &&
+                !Save.HasCollectedWorldLoot("chapter01.fieldkit.001"))
+            {
+                audioBus.Fx("Empty");
+                alert.text = Format(L("PICK UP THE FIELD KIT FIRST",
+                    "اول کیت درمان را از روی زمین بردار"));
+                return;
+            }
             player.Use();
-            // The medical case is a physical inventory pickup. Completing the map
-            // objective must not grant a free heal or silently consume the kit.
+            // The physical field kit is the sole medical resource. This objective
+            // confirms that Ajax has actually secured the pickup; it does not heal.
             if(completedId=="shore.cache")player.Collect();
             if(completedId=="forest.disruptor")player.Weapon.AddReserveAmmo(30);
             if(completedId=="escape.smoke"){smokeUntil=Time.time+15;audioBus.Fx("Smoke");}
@@ -1096,13 +1104,48 @@ namespace DeadEarth.Story
             ui.Label(L("DECISION","تصمیم"),92,82,1000,70,48);
             ui.Label(audioBus.Caption,92,171,1066,91,30);
             ui.Label(Format(c.prompt),92,267,1066,111,33);
+            bool medicalChoice = c.id == "choice.medkit";
+            bool hasPhysicalMedkit = player.Inventory != null &&
+                player.Inventory.Has("field-medkit", 1);
             bool? selected=null;
             var current=ui.Label("",775,391,402,72,27,true);
             void Pick(bool a){selected=a;current.text=Format(a?"A":"B");}
-            ui.Action("A   /   "+c.optionA,92,394,630,74,()=>Pick(true));
-            ui.Action("B   /   "+c.optionB,92,480,630,74,()=>Pick(false));
+            string optionA = c.optionA;
+            string optionB = c.optionB;
+            if (medicalChoice && !hasPhysicalMedkit)
+            {
+                optionA += L("  /  FIELD KIT REQUIRED", "  /  نیازمند کیت درمان");
+                optionB = L("Continue without treatment", "ادامه بدون درمان بازمانده");
+            }
+            Button optionAButton = ui.Action("A   /   "+optionA,92,394,630,74,()=>Pick(true));
+            if (medicalChoice && !hasPhysicalMedkit)
+                optionAButton.interactable = false;
+            ui.Action("B   /   "+optionB,92,480,630,74,()=>Pick(false));
             ui.Action(L("CONFIRM","تأیید"),781,479,390,76,()=>{
-                if(selected.HasValue&&Director.ResolveChoice(c.id,selected.Value))FinishTask();
+                if(!selected.HasValue)return;
+                bool consumedMedicalKit = medicalChoice && selected.Value;
+                if(consumedMedicalKit && !player.Inventory.Remove("field-medkit",1))
+                {
+                    audioBus.Fx("Empty");
+                    current.text=Format(L("FIELD KIT IS NO LONGER AVAILABLE",
+                        "کیت درمان دیگر در دسترس نیست"));
+                    return;
+                }
+                if (Director.ResolveChoice(c.id,selected.Value))
+                {
+                    if (medicalChoice)
+                    {
+                        Save.TryCompleteWorldAction("mission.0101.medkit_choice_committed");
+                        Save.Save();
+                    }
+                    FinishTask();
+                }
+                else if(consumedMedicalKit)
+                {
+                    // Choice resolution is the campaign transaction boundary. Restore
+                    // the item if the campaign rejected the choice for any reason.
+                    player.Inventory.Add("field-medkit",1);
+                }
             },true);
         }
         void Results()
