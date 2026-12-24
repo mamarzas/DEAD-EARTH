@@ -1,0 +1,41 @@
+{
+  "schema": "dead-earth.red-bay-r08-glb-delivery.v1",
+  "asset_id": "RED_BAY_CASPIAN_FISHING_VESSEL_R08",
+  "source": {
+    "provider": "Makemancer asset storage",
+    "model": "Blender 5.2 / 3D Jutsu Revision 8",
+    "source_project": "https://higgsfield.ai/3d-jutsu/e669b39b-83cb-4b7b-bca3-6ab0bcd53166",
+    "storage_asset_id": "b182abcf-c503-46d2-a4a0-9d3149cf7791",
+    "permanent_source_url": "https://media.makemancer.com/makemancer/assets/b182abcf-c503-46d2-a4a0-9d3149cf7791.glb",
+    "created_on": "2026-12-23"
+  },
+  "file": {
+    "path": "Assets/ArtSource/RedBay/HeroVessel/DE_RB_Caspian_Fishing_Vessel_Hero.glb",
+    "bytes": 19615076,
+    "sha256": "4a508f6bbd24777e372acf479afec5bd9586701f91277d39f2a65cb356861949",
+    "glb_version": 2
+  },
+  "structure": {
+    "scenes": 1,
+    "nodes": 144,
+    "assembly_roots": 38,
+    "lod_nodes": {
+      "LOD0": 19,
+      "LOD1": 19,
+      "LOD2": 19
+    },
+    "meshes": 64,
+    "materials": 12,
+    "images": 36,
+    "textures": 36,
+    "estimated_triangles_in_export": 299673
+  },
+  "unity": {
+    "editor_target": "6000.7.1f1",
+    "importer": "com.unity.cloud.gltfast 6.21.0",
+    "lodgroups_built": false,
+    "colliders_built": false,
+    "unity_import_verified": false
+  },
+  "status": "r08_glb_downloaded_and_binary_validated"
+}
