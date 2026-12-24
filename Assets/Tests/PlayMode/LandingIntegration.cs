@@ -380,6 +380,8 @@ namespace DeadEarth.Tests
                     layout.enemies[i].id, out minimumZ, out radius,
                     out requiresCache),
                     "Missing encounter gate for " + layout.enemies[i].id);
+                Assert.IsTrue(requiresCache,
+                    "Every optional patrol encounter must remain behind the weapon-cache preparation gate.");
                 Assert.Greater(radius, 0f, "Every gate needs a finite positive activation radius.");
                 Assert.GreaterOrEqual(minimumZ, 0f);
                 mapped++;
