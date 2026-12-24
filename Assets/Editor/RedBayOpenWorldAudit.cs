@@ -172,9 +172,6 @@ namespace DeadEarth.EditorTools
                     validArchitectureLods + "/8 story buildings have populated LOD0/LOD1 renderer sets.");
 
                 Transform propDressing = root.transform.Find("Red Bay | Production Prop Dressing");
-                LODGroup[] architectureLods = architecture ? architecture.GetComponentsInChildren<LODGroup>(true) : Array.Empty<LODGroup>();
-                Check("Architecture LODs", architectureLods.Length >= 8,
-                    architectureLods.Length + "/8 story buildings have authored LOD0/LOD1 groups.");
 
                 LODGroup[] propLods = propDressing ? propDressing.GetComponentsInChildren<LODGroup>(true) : Array.Empty<LODGroup>();
                 int validPropLods = 0;
