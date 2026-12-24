@@ -206,6 +206,48 @@ class CampaignApproachGeometryAuditTests(unittest.TestCase):
         self.assertGreater(distance(resolved[1], resolved[2]), 8.0)
         self.assertGreater(distance(resolved[0], resolved[2]), 8.0)
 
+    def test_all_45_mission_approach_lanes_have_safe_insertion_candidates(self):
+        resolved_count = 0
+        for mission in self.approaches:
+            mission_id = mission["missionId"]
+            profile = self.profiles[mission_id]
+            layout = self.opening if mission_id == "01-01" else self.layouts[mission_id]
+            width = profile["widthMeters"] if profile["applyRuntimeScale"] else 36.0
+            length = profile["lengthMeters"] if profile["applyRuntimeScale"] else 288.0
+            mission_positions = []
+
+            for option in mission["options"]:
+                lane = option["entryLane"]
+                preferred = map_point(profile, mission_id, lane * 10.5, 8.0)
+                if mission_id == "01-01":
+                    xs = (-16, -14, -12, -10, -8) if lane < 0 else (
+                        (8, 10, 12, 14, 16) if lane > 0 else (-4, -2, 0, 2, 4))
+                    candidates = [(x, z) for z in range(22, 57, 2) for x in xs]
+                else:
+                    candidates = [(preferred[0] + ox, preferred[1] + oz)
+                                  for ox, oz in INSERTION_OFFSETS]
+
+                safe = []
+                for candidate in candidates:
+                    if not within_bounds(candidate, width, length, 1.5):
+                        continue
+                    target_min, patrol_min, prop_min = clearance(layout, profile, candidate)
+                    if (target_min >= 5.5 and patrol_min >= 8.0
+                            and prop_min >= INSERTION_PROP_CLEARANCE):
+                        safe.append(candidate)
+
+                self.assertTrue(safe, mission_id + " lane " + str(lane) + " has no safe entry")
+                safe.sort(key=lambda point: distance(point, preferred))
+                mission_positions.append(safe[0])
+                resolved_count += 1
+
+            for index, first in enumerate(mission_positions):
+                for second in mission_positions[index + 1:]:
+                    self.assertGreater(distance(first, second), 8.0,
+                                       mission_id + " insertion lanes are not spatially distinct")
+
+        self.assertEqual(45, resolved_count)
+
     def test_generated_geometry_uses_world_metres_and_is_cleaned_up(self):
         self.assertIn("CoverWidthMeters = 3.5f", self.planner)
         self.assertIn("CoverHeightMeters = 1.24f", self.planner)
