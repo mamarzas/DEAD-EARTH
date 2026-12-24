@@ -1,0 +1,147 @@
+# DEAD-EARTH — Red Bay Open-World Production Specification
+
+**Status:** implementation pass in progress  
+**Target:** Unity 6 / URP / Android-first open-world chapter  
+**World footprint:** 1,024 × 1,024 metres  
+**World origin:** X = -512 m, Z = -60 m  
+**Design identity:** Caspian coastal settlement → quarantined Hyrcanian forest → flooded valley → military communications ridge
+
+---
+
+## 1. World-design intent
+
+Red Bay is not a generic forest arena. Its geography must communicate a place that was inhabited, evacuated, militarised and partially repurposed by a covert research operation. The environment should tell this history without relying on exposition.
+
+Four narrative layers must remain legible:
+
+1. **Civilian life:** fishing huts, nets, moorings, boats, food storage, repair areas, personal belongings and ordinary service paths.
+2. **Evacuation and quarantine:** blocked roads, warning signage, improvised barriers, abandoned transport, checkpoint evidence and contradictory evacuation notices.
+3. **Military occupation:** observation positions, generator compounds, communications infrastructure, patrol routes, cable runs, field repairs and controlled access.
+4. **Dead Earth research:** monitoring equipment, sealed containers, environmental sampling, erased records and evidence that conflicts with official radio traffic.
+
+Echo Trace is an evidence-reconstruction mechanic, not an omniscient truth detector. Environmental evidence must be incomplete and occasionally contradictory.
+
+## 2. Macro geography and traversal
+
+The Terrain is continuous. The retired 36 × 288 m legacy floor must not be recreated as a separate mesh, BoxCollider or Terrain hole.
+
+| Zone | Approximate world area / anchor | Gameplay and narrative purpose |
+|---|---|---|
+| Caspian shore | Western lowland, X ≈ -430 to -285 | Landing, wreckage, fishing settlement, exposed wet sand and pebble shelf |
+| Coastal approach | X ≈ -80 to +80, Z ≈ -15 to 288 | Opening mission route; shallow relief and readable cover |
+| Hyrcanian forest | X ≈ -20 to +390 | Dense broadleaf canopy, understory, hidden paths and patrol concealment |
+| Flooded river | Curving channel, Z ≈ 292 to 970 | Crossing decisions, marsh edges, water sound and broken infrastructure |
+| Ridge system | X ≈ 250 to 430, Z ≈ 600 to 900 | Long sightlines, watch positions and radar station approach |
+
+Primary landmarks are authored at these anchors:
+
+- Fisherman's Cove: (-350, 150)
+- Black Pine Radar Station: (365, 825)
+- Flooded River Crossing: (90, 455)
+- Ridge Watchtower: (285, 670)
+- The Salt Wreck: (-430, -15)
+
+The opening route starts near (0, -15) and continues north through the forest trail network. Side routes should provide tactical choice, not merely decorative detours.
+
+## 3. Biome and material language
+
+### Coast
+- Caspian pebble, wet sand, salt-stained timber, oxidised steel and dark shoreline rock.
+- Use a distinct wet/dry transition band and tide residue decals.
+- Avoid a uniform beach-colour strip; break it with drainage channels, driftwood, boat scars and local debris.
+
+### Hyrcanian forest
+- Temperate broadleaf canopy; do not turn the region into a conifer plantation.
+- Use three primary silhouette families: Persian ironwood, hornbeam and alder.
+- Layer canopy, midstory, fern/reed understory, leaf litter and exposed roots.
+- Tree clusters must create readable lanes and controlled sightline breaks.
+
+### River and ravine
+- Wet clay, rounded river stones, exposed limestone, silt shelves, root systems and water-worn concrete.
+- The river must have shallow margins, deeper channel sections and foam/shore transitions.
+- Crossing geometry must read clearly from both banks.
+
+### Military and research compounds
+- Weathered concrete, corroded steel, faded signal paint, cable bundles, field repairs and selective warning illumination.
+- Research equipment should feel more deliberate and maintained than the surrounding military structures.
+- Use decals and prop clusters to explain function; avoid relying on coloured cubes or text labels.
+
+## 4. Asset production tiers
+
+| Tier | Assets | Recommended authoring target |
+|---|---|---|
+| Hero | Helicopter wreck, fishing vessel, radar dish, relay compound, bridge, cave entrance | Unique silhouette, authored UVs, 2K PBR set, collision proxy, LOD0–2 |
+| Mid | Huts, sheds, generators, containers, watchtower modules, boats, barricades | Modular kit, 1K PBR, shared trim sheets, LOD0–1 |
+| Small props | Nets, rope coils, crates, barrels, tools, signs, personal evidence | 512–1K texture, GPU-instancing where possible |
+| Foliage | Three tree families, broken trees, saplings, ferns, reeds, ground cover | Terrain tree prototypes, billboard/crossfade, density masks |
+| Decals | Mud, tire tracks, salt, moss, rust streaks, bloodless disturbance marks, warning paint | Atlas-based, distance/angle fade, controlled overdraw |
+
+Do not treat primitive blockout meshes as final assets. Every hero asset needs a final material pass, collision proxy and distance strategy before integration.
+
+## 5. Terrain and rendering requirements
+
+- Terrain: 1,024 × 1,024 m; heightmap 1,025 × 1,025.
+- Five biome layers: Caspian pebble, wet sand, forest soil, Hyrcanian grass and exposed limestone.
+- Each terrain layer uses a diffuse map and a matching normal map; current generator targets 512 px tiling textures as a mobile-conscious baseline.
+- Terrain must have no legacy corridor holes.
+- Terrain route relief should transition continuously into inland slopes.
+- Terrain trees use three distinct broadleaf prototypes.
+- Understory is sparse and mask-driven; it must not cover the main trail, river channel or steep slopes.
+- Water and rain should not cast unnecessary real-time shadows.
+- Hero props need authored LODs and simplified collision meshes.
+- Use decals selectively; avoid stacked transparent surfaces and large full-screen particle emitters.
+
+## 6. Mobile performance guardrails
+
+These are provisional engineering budgets, not measured performance claims. Final values must be calibrated on the minimum supported Android device.
+
+| System | Initial guardrail |
+|---|---|
+| Frame target | 30 FPS minimum on minimum tier; 60 FPS target on high tier |
+| Main-thread frame budget | ≤ 25 ms at 30 FPS target |
+| GPU frame budget | ≤ 25 ms at 30 FPS target |
+| Visible terrain trees | Distance-cull and billboard; do not render every canopy at full detail |
+| Understory | ≤ 80 m draw distance, low density, instanced |
+| Hero props | LOD0 close, LOD1 mid, LOD2/impostor far |
+| Shadow casters | Restrict to nearby hero objects and selected trees |
+| Water/rain | No unnecessary shadow casting; quality-scaled particle counts |
+| Collision | Primitive/convex proxies for small props; non-convex MeshCollider only for static architectural surfaces |
+| Textures | Mipmaps, platform compression overrides, ASTC where supported |
+| Streaming | Sector-based prop activation; keep distant world visuals static and low-cost |
+
+A structurally passing Editor audit is not a substitute for Unity Profiler, Frame Debugger, Memory Profiler or device captures.
+
+## 7. Audio zones
+
+- **Shore:** close surf, wind exposure, rope tension, loose hull creaks and distant gulls; avoid a constant loud wave loop.
+- **Forest:** canopy wind, leaf movement, sparse birds/insects, wet footfall changes and occasional water trickle.
+- **Outpost:** generator low-frequency bed, transformer hum, relay clicks, intermittent radio noise and cable vibration.
+- **River:** broad water bed, near-bank detail, stone splashes, culvert resonance and cave reflections.
+- **Ridge:** stronger wind exposure, distant forest wash and occasional metal mast resonance.
+
+Each ambience layer needs an authored fade-in, steady-state level and fade-out. One-shot events should have spatial attenuation and cooldowns to prevent obvious repetition.
+
+## 8. Unity installation and acceptance
+
+Run:
+
+**DEAD-EARTH → World → Build + Install Red Bay into Chapter 01**
+
+The build performs Editor-time Terrain generation, material and foliage authoring, route/landmark assembly, baked NavMesh creation, Scene installation and a structural audit.
+
+Acceptance gates:
+
+1. No 36 × 288 m legacy floor mesh, floor BoxCollider or Terrain hole remains in 01-01.
+2. TerrainData is 1,024 × 1,024 m with 1,025 height samples per axis.
+3. All five terrain layers have diffuse and normal maps.
+4. Three tree prototypes and at least 1,400 tree instances are present.
+5. Two or more sparse understory detail prototypes are present.
+6. Full-world NavMesh asset is assigned and activated.
+7. Player movement, enemy pathing, interactions and objective locations are checked in Play Mode.
+8. Coast, forest, river and landmarks are reviewed in Game view at all quality tiers.
+9. CPU, GPU, memory, draw calls, overdraw and texture residency are profiled on Android.
+10. Screenshots and profiler captures are stored with the release candidate.
+
+## 9. Known scope boundary
+
+The repository changes author the world-generation pipeline and the removal of the old 01-01 floor. They do not fabricate a successful Unity Editor run. Generated TerrainData, prefabs, textures, NavMesh and Scene serialization are produced by the Unity Editor menu command and must be audited there. Final visual approval and Android performance approval remain explicit release gates.
