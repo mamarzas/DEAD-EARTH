@@ -171,15 +171,12 @@
     "source_model_obj_static_counts_verified": true
   },
   "acceptance_gates": [
-    "Review the source-model geometry and material assignments in Unity before prefab authoring or scene placement.",
-    "Open/refresh the Unity project so the three OBJ/MTL source models are imported; verify generated .meta GUIDs and imported bounds.",
-    "Run the Unity Editor builder and verify that all three prefabs, mesh assets, materials and textures are created.",
-    "Run the structural validator and record actual mesh, triangle, UV, normal, tangent, LOD and collider counts.",
-    "Inspect the cave aperture and walkable clearance from both sides; confirm the mesh collider does not obstruct the opening.",
-    "Inspect annex door/window openings, cage bars, wall thickness and roof drainage; confirm colliders do not block the door.",
-    "Inspect recorder dimensions, pivot, button/screen readability and pickup collider.",
-    "Place prefabs at the manifest coordinates only after visual and collision approval; then verify NavMesh and mission objective anchors.",
-    "Do not mark Production Ready until the above gates and visual review pass."
+    "Open the Unity 6000.7.1f1 project and run DEAD-EARTH/Production/Import + Build Chapter 01 Source Prefabs.",
+    "Run Validate Chapter 01 Source Prefabs and inspect Unity Console for structural PASS on all three prefabs.",
+    "Visually inspect all imported materials, model bounds, ground contact and prefab hierarchy.",
+    "Walk through the cave from both directions and verify the aperture remains collision-clear; inspect annex door/window openings and recorder pickup volume.",
+    "Confirm the three instances were saved under Red Bay/Chapter01_HeroAsset_Instances in Assets/Scenes/Chapter01.unity.",
+    "Only after those gates, author reduced-polygon LOD meshes and approve runtime/performance budgets."
   ],
   "source_models": {
     "root": "Assets/Art/RedBay/SourceModels",
@@ -244,5 +241,52 @@
       }
     ],
     "note": "OBJ/MTL source geometry is committed under Assets and will be imported by Unity's AssetDatabase when the project is opened/refreshed. Unity Editor was not available here; no prefab bake or scene placement is claimed."
+  },
+  "source_model_pipeline": {
+    "editor_script": "Assets/Editor/RedBayChapter01SourceModelPipeline.cs",
+    "unity_version": "6000.7.1f1",
+    "scene_target": "Assets/Scenes/Chapter01.unity",
+    "commands": [
+      "DEAD-EARTH/Production/Import + Build Chapter 01 Source Prefabs",
+      "DEAD-EARTH/Production/Build Chapter 01 Source Prefabs Only",
+      "DEAD-EARTH/Production/Install Chapter 01 Hero Prefabs In Scene",
+      "DEAD-EARTH/Production/Validate Chapter 01 Source Prefabs"
+    ],
+    "generated_output": "Assets/Generated/RedBayChapter01Source/",
+    "generated_prefabs": [
+      "Assets/Generated/RedBayChapter01Source/Prefabs/DE_RB_HoldingAnnex_PF.prefab",
+      "Assets/Generated/RedBayChapter01Source/Prefabs/DE_RB_RiverCaveMouth_PF.prefab",
+      "Assets/Generated/RedBayChapter01Source/Prefabs/DE_RB_EchoTraceRecorder_PF.prefab"
+    ],
+    "collision_policy": {
+      "holding_annex": "Non-convex MeshCollider on each imported mesh; imported material submeshes are consolidated into one collision mesh per source mesh.",
+      "river_cave_mouth": "Non-convex MeshCollider on each imported mesh; no envelope BoxCollider across the open aperture.",
+      "echo_trace_recorder": "Bounds-derived BoxCollider from imported renderer bounds."
+    },
+    "lod_policy": "LOD0 uses full source renderers; LOD1 is a far-distance renderer cull band. This is not represented as a reduced-polygon LOD mesh.",
+    "placement": {
+      "holding_annex": {
+        "x": 8,
+        "y": 0,
+        "z": 164
+      },
+      "river_cave_mouth": {
+        "x": 0,
+        "y": 0,
+        "z": 224
+      },
+      "echo_trace_recorder": {
+        "x": 2,
+        "y": 0,
+        "z": 176
+      }
+    },
+    "scene_install_is_idempotent": true,
+    "execution_status": "editor_pipeline_committed_not_executed",
+    "unity_editor_executed": false,
+    "prefab_assets_baked": false,
+    "scene_instances_saved": false,
+    "runtime_collision_tested": false,
+    "visual_review_passed": false
   }
 }
