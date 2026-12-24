@@ -1,6 +1,6 @@
 # Red Bay Chapter 01 — Source Models
 
-These are authored polygonal source meshes placed under `Assets/`, so Unity imports them as Model assets when the project is opened or refreshed.
+These are authored polygonal source meshes placed under `Assets/`, so Unity imports them as Model assets when the project is opened or refreshed. The project now also includes an Editor pipeline that creates materialized prefabs, collision components, distance-cull LOD groups, and scene instances.
 
 ## Import contract
 - Coordinate system: metres, Y-up, Z-forward; object origin is at the mission landmark centre except the Annex and Recorder which use ground/body origin.
@@ -21,4 +21,4 @@ These are authored polygonal source meshes placed under `Assets/`, so Unity impo
 - River Cave Mouth: (0, 0, 224)
 - Echo Trace Recorder: (2, 0, 176)
 
-These are source model assets, not approved scene instances. Prefab baking, material review, collider traversal, LOD authoring, visual sign-off and scene installation remain separate production gates. The existing Editor builder remains available for procedural prefabs; this source-model drop does not claim that Unity has been run in this environment.
+These are source model assets, not approved scene instances. Run `DEAD-EARTH/Production/Import + Build Chapter 01 Source Prefabs` from the Unity Editor to import the OBJ files, create prefabs/materials/colliders, and install the three instances into `Assets/Scenes/Chapter01.unity`. The `Build Chapter 01 Source Prefabs Only`, `Install Chapter 01 Hero Prefabs In Scene`, and `Validate Chapter 01 Source Prefabs` commands are also available separately. The source pipeline uses LOD0 source geometry plus an explicit far-distance cull band; it does not claim a reduced polygon LOD. The Unity Editor still must execute this pipeline and visual/collision review must pass before the assets can be called production-ready.
