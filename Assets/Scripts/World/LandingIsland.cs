@@ -31,6 +31,7 @@ namespace DeadEarth.World
         readonly CampaignMissionWorldProfile worldProfile;
         readonly bool scaledMission;
         readonly bool usesBakedOpenWorldNavigation;
+        RedBayNavMeshBootstrap openWorldNavigation;
         readonly float worldWidth;
         readonly float worldLength;
         readonly float scaleX;
@@ -45,8 +46,10 @@ namespace DeadEarth.World
         public int TotalPropCount { get; private set; }
         public int ActivePropCount { get; private set; }
         public int ActiveSectorCount => activePropsBySector.Count;
-        public bool NavigationReady => navigationBuild == null || navigationBuild.isDone;
-        public bool NavigationAvailable => usesBakedOpenWorldNavigation || active.valid;
+        public bool NavigationReady => usesBakedOpenWorldNavigation
+            ? openWorldNavigation && openWorldNavigation.HasNavMeshData
+            : navigationBuild == null || navigationBuild.isDone;
+        public bool NavigationAvailable => (openWorldNavigation && openWorldNavigation.IsActive) || active.valid;
         public bool OutpostLoaded { get; private set; }
         public bool OutpostFallbackUsed { get; private set; }
         public int OutpostPlacementCount { get; private set; }
@@ -70,8 +73,10 @@ namespace DeadEarth.World
 
             GameObject openWorldRoot = GameObject.Find("RED BAY | 1 km Open World");
             bool expandedRedBayWorld = !scaledMission && openWorldRoot != null;
-            usesBakedOpenWorldNavigation = expandedRedBayWorld &&
-                openWorldRoot.GetComponent<RedBayNavMeshBootstrap>() != null;
+            openWorldNavigation = expandedRedBayWorld
+                ? openWorldRoot.GetComponent<RedBayNavMeshBootstrap>()
+                : null;
+            usesBakedOpenWorldNavigation = openWorldNavigation && openWorldNavigation.HasNavMeshData;
 
             // 01-01 no longer creates the 36 x 288 m legacy floor or the low-poly vista.
             // The continuous 1 km Terrain owns ground, shoreline and traversal. Later
@@ -150,7 +155,11 @@ namespace DeadEarth.World
 
         public void ActivateNavigation()
         {
-            if (usesBakedOpenWorldNavigation) return;
+            if (usesBakedOpenWorldNavigation)
+            {
+                openWorldNavigation.Activate();
+                return;
+            }
             if (!NavigationReady)
             {
                 Debug.LogWarning("Red Bay navigation activation was requested before the build completed.");
