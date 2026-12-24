@@ -37,6 +37,8 @@ namespace DeadEarth.Story
         Button action;
         readonly List<FieldActor> hostiles=new List<FieldActor>();
         readonly List<string> hostileIds=new List<string>();
+        readonly List<Mission0101EvidenceClue> evidenceClues =
+            new List<Mission0101EvidenceClue>(4);
         readonly List<GameObject> objects=new List<GameObject>();
         readonly List<Text> warnings=new List<Text>();
         GameObject scientist;
@@ -104,6 +106,16 @@ namespace DeadEarth.Story
         public Mission0101Phase ActiveMission0101Phase { get; private set; } =
             Mission0101Phase.Awakening;
         public int PendingRadioCaptionCount => radioCaptions.Count;
+        public int DiscoveredEvidenceClueCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < evidenceClues.Count; i++)
+                    if (evidenceClues[i] && evidenceClues[i].IsDiscovered) count++;
+                return count;
+            }
+        }
         public int AlivePatrolCount
         {
             get
@@ -246,6 +258,7 @@ namespace DeadEarth.Story
 
             SpawnFieldMedkitPickup();
             SpawnAdaptiveFieldSupplies();
+            SpawnMission0101EvidenceClues();
 
             enemySquad = gameObject.AddComponent<EnemySquadCoordinator>();
             enemySquad.CalloutRaised += OnEnemyCalloutRaised;
@@ -361,6 +374,53 @@ namespace DeadEarth.Story
             FieldActor actor = template.AddComponent<FieldActor>();
             actor.ConfigureFallback(actorName, runtimeFallbackRifle, runtimeFallbackSidearm);
             return actor;
+        }
+
+        void SpawnMission0101EvidenceClues()
+        {
+            if (Director == null || Director.CurrentMission == null ||
+                Director.CurrentMission.id != "01-01")
+                return;
+
+            Mission0101EvidenceDefinition[] definitions = Mission0101EvidenceCatalog.All;
+            if (definitions == null) return;
+
+            for (int i = 0; i < definitions.Length; i++)
+            {
+                Mission0101EvidenceDefinition definition = definitions[i];
+                if (definition == null || string.IsNullOrWhiteSpace(definition.Id) ||
+                    string.IsNullOrWhiteSpace(definition.ActionId) ||
+                    Save.HasCompletedWorldAction(definition.ActionId))
+                    continue;
+
+                // Evidence props use existing bundled world models. Positioning remains
+                // in Landing.json's unscaled coastal coordinate system, then flows
+                // through LandingIsland.MapPosition just like mission objectives.
+                Vector3 position = ResolveGroundPosition(island.MapPosition(definition.Position));
+                GameObject visual = island.Models.Spawn(definition.Model, transform);
+                visual.transform.position = position;
+                visual.transform.rotation = Quaternion.Euler(0f, definition.Yaw, 0f);
+                visual.transform.localScale *= Mathf.Max(.1f, definition.Scale);
+
+                Mission0101EvidenceClue clue = visual.GetComponent<Mission0101EvidenceClue>();
+                if (!clue) clue = visual.AddComponent<Mission0101EvidenceClue>();
+                clue.Configure(definition);
+                clue.Discovered += OnMission0101EvidenceDiscovered;
+                evidenceClues.Add(clue);
+            }
+        }
+
+        void OnMission0101EvidenceDiscovered(Mission0101EvidenceDefinition definition)
+        {
+            if (definition == null || audioBus == null) return;
+            string title = L(definition.TitleEn, definition.TitleFa);
+            string detail = L(definition.DetailEn, definition.DetailFa);
+            audioBus.Fx("EvidenceSeal");
+            // No unrecorded VO is implied: Ajax's field note is presented as a
+            // caption over the existing seal cue and is fully localized.
+            string caption = title + ". " + detail;
+            audioBus.SayCaption(caption,
+                Mathf.Clamp(caption.Length / 16f, 4.2f, 8f), "AJAX");
         }
 
         void SpawnFieldMedkitPickup()
@@ -526,6 +586,10 @@ namespace DeadEarth.Story
                 Director.MissionReadyToAdvance-=OnComplete;
             }
             if(enemySquad)enemySquad.CalloutRaised-=OnEnemyCalloutRaised;
+            for (int i = 0; i < evidenceClues.Count; i++)
+                if (evidenceClues[i])
+                    evidenceClues[i].Discovered -= OnMission0101EvidenceDiscovered;
+            evidenceClues.Clear();
             audioBus?.Dispose();
             island?.Dispose();
             if (ownsCommunications && communications) Destroy(communications);
@@ -1339,15 +1403,49 @@ namespace DeadEarth.Story
             {
                 var t=Array.Find(level.targets,p=>p.id==id);
                 if(t==null)continue;
-                ui.Label((Director.IsObjectiveComplete(id)?"+   ":"-   ")+L(t.en,t.fa),84,164+56*i++,664,50,30);
+                ui.Label((Director.IsObjectiveComplete(id)?"+   ":"-   ")+L(t.en,t.fa),
+                    84,164+56*i++,664,50,30);
             }
-            ui.Label(player.HasKit?L("Trauma kit: 1","کیت درمان: ۱"):L("No available kit","کیت آزاد نیست"),849,153,334,66);
-            var text=ui.Label("",84,463,1010,102,28);
+
+            ui.Label(player.HasKit?L("Trauma kit: 1","کیت درمان: ۱"):
+                L("No available kit","کیت آزاد نیست"),849,153,334,54);
+            var note=ui.Label(L("Select a field note to inspect its details.",
+                "برای خواندن جزئیات، یکی از یادداشت‌ها را انتخاب کن."),
+                84,443,700,130,25);
+            ui.Label(L("RECOVERED FIELD EVIDENCE","مدارک میدانی بازیابی‌شده"),
+                849,218,337,34,18);
+            int evidenceIndex=0;
+            Mission0101EvidenceDefinition[] definitions=Mission0101EvidenceCatalog.All;
+            if(definitions!=null)
+            {
+                for(int e=0;e<definitions.Length;e++)
+                {
+                    Mission0101EvidenceDefinition definition=definitions[e];
+                    if(definition==null || Save.Current.campaignEvidenceIds==null ||
+                        Array.IndexOf(Save.Current.campaignEvidenceIds,definition.Id)<0)
+                        continue;
+                    float y=254+37*evidenceIndex++;
+                    ui.Action(L(definition.TitleEn,definition.TitleFa),849,y,337,33,()=>
+                    {
+                        note.text=Format(L(definition.DetailEn,definition.DetailFa));
+                    });
+                }
+            }
+            if(evidenceIndex==0)
+                ui.Label(L("No optional evidence recovered","هنوز مدرک اختیاری پیدا نشده است"),
+                    849,254,337,42,17);
+
+            ui.Label(L("ECHO TRACE ARCHIVE","آرشیو پژواک"),849,422,337,30,18);
             void Replay(EchoTraceDefinition item,float y)
             {
-                if (Save.HasDiscoveredTrace(item.TraceId))ui.Action(item.TraceId,850,y,337,64,()=>{audioBus.Say(item.TranscriptKey);text.text=Format(audioBus.Caption);});
+                if (Save.HasDiscoveredTrace(item.TraceId))
+                    ui.Action(item.TraceId,849,y,337,36,()=>
+                    {
+                        audioBus.Say(item.TranscriptKey);
+                        note.text=Format(audioBus.CaptionBody);
+                    });
             }
-            Replay(coastal,251);Replay(perimeter,341);
+            Replay(coastal,455);Replay(perimeter,496);
             ui.Action(L("BACK","بازگشت"),84,588,303,72,Play,true);
         }
     }
