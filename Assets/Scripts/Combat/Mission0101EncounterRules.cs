@@ -2,6 +2,16 @@ using System;
 
 namespace DeadEarth.Combat
 {
+    public enum Mission0101Phase
+    {
+        Awakening = 0,
+        Survival = 1,
+        Preparation = 2,
+        FirstContact = 3,
+        NorthApproach = 4,
+        Relay = 5
+    }
+
     /// <summary>
     /// Spatial encounter gates for the Red Bay opening mission.
     /// These rules keep the shoreline readable while making each patrol group
@@ -9,6 +19,28 @@ namespace DeadEarth.Combat
     /// </summary>
     public static class Mission0101EncounterRules
     {
+        public static Mission0101Phase ResolvePhase(
+            bool radioComplete,
+            bool medicalObjectiveComplete,
+            bool cacheComplete,
+            bool relayComplete,
+            float playerZ,
+            float distanceToRelay)
+        {
+            if (!radioComplete) return Mission0101Phase.Awakening;
+            if (!medicalObjectiveComplete) return Mission0101Phase.Survival;
+            if (!cacheComplete) return Mission0101Phase.Preparation;
+
+            if (relayComplete || distanceToRelay <= 8f)
+                return Mission0101Phase.Relay;
+            if (playerZ >= 56f)
+                return Mission0101Phase.NorthApproach;
+            if (playerZ >= 33f)
+                return Mission0101Phase.FirstContact;
+
+            return Mission0101Phase.Preparation;
+        }
+
         public static bool IsPatrolEligible(
             string patrolId,
             float playerZ,
