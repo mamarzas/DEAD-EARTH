@@ -142,7 +142,7 @@ namespace DeadEarth.Tests
             };
 
             Assert.AreEqual(EnemyTacticalAction.HoldAndFire,
-                EnemyTacticalUtility.Choose(context, EnemyTacticalAction.HoldAndFire, 0.1f));
+                EnemyTacticalUtility.Choose(context, EnemyTacticalAction.HoldAndFire, 0.2f));
             Assert.AreEqual(EnemyTacticalAction.MoveToCover,
                 EnemyTacticalUtility.Choose(context, EnemyTacticalAction.HoldAndFire, 0f));
         }
@@ -181,6 +181,31 @@ namespace DeadEarth.Tests
             };
 
             Assert.AreEqual(EnemyTacticalAction.HoldAndFire, EnemyTacticalUtility.Choose(context));
+        }
+
+
+        [Test]
+        public void RiskToleranceChangesFlankAndCoverPreferenceWithoutOverridingFeasibility()
+        {
+            var cautious = new EnemyTacticalContext
+            {
+                Role = EnemySquadRole.Flanker,
+                Health01 = 0.8f,
+                DistanceToThreat = 18f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.8f,
+                HasVisualContact = true,
+                HasCoverOption = true,
+                HasFlankOption = true,
+                RiskTolerance = 0.1f
+            };
+            var bold = cautious;
+            bold.RiskTolerance = 0.9f;
+
+            Assert.Greater(EnemyTacticalUtility.Score(EnemyTacticalAction.Flank, bold),
+                EnemyTacticalUtility.Score(EnemyTacticalAction.Flank, cautious));
+            Assert.Greater(EnemyTacticalUtility.Score(EnemyTacticalAction.MoveToCover, cautious),
+                EnemyTacticalUtility.Score(EnemyTacticalAction.MoveToCover, bold));
         }
 
         [Test]

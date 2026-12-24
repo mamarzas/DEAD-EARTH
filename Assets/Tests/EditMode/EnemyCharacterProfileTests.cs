@@ -1,5 +1,64 @@
-using DeadEarth.Characters;using NUnit.Framework;
-namespace DeadEarth.Tests{public sealed class EnemyCharacterProfileTests{
-[Test]public void ChapterOneCatalogHasTenUniqueBilingualProfiles(){var asset=UnityEngine.Resources.Load<UnityEngine.TextAsset>("EnemyProfiles/Chapter01");Assert.IsNotNull(asset);var b=EnemyCharacterProfileBook.Parse(asset.text);Assert.AreEqual(10,b.profiles.Length);var ids=new System.Collections.Generic.HashSet<string>();foreach(var p in b.profiles){Assert.IsTrue(ids.Add(p.id));Assert.IsNotEmpty(p.biographyEn);Assert.IsNotEmpty(p.biographyFa);Assert.IsNotEmpty(p.taskEn);Assert.IsNotEmpty(p.taskFa);Assert.IsNotEmpty(p.suspiciousEn);Assert.IsNotEmpty(p.suspiciousFa);}}
-[Test]public void ProfileLookupIsStable(){var b=EnemyCharacterProfileBook.Parse(@"{""profiles"":[{""id"":""river.c"",""callSign"":""KITE""}]}");Assert.AreEqual("KITE",b.Find("river.c").callSign);Assert.IsNull(b.Find("missing"));}
-}}
+using System.Collections.Generic;
+using DeadEarth.Characters;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace DeadEarth.Tests
+{
+    public sealed class EnemyCharacterProfileTests
+    {
+        [Test]
+        public void ChapterOneCatalogHasFiftyUniqueBilingualProfilesWithOperationalIdentity()
+        {
+            TextAsset asset = Resources.Load<TextAsset>("EnemyProfiles/Chapter01");
+            Assert.IsNotNull(asset);
+            EnemyCharacterProfileBook book = EnemyCharacterProfileBook.Parse(asset.text);
+            Assert.AreEqual(2, book.version);
+            Assert.AreEqual(50, book.profiles.Length);
+
+            var ids = new HashSet<string>();
+            foreach (EnemyCharacterProfile profile in book.profiles)
+            {
+                Assert.IsNotNull(profile);
+                Assert.IsTrue(ids.Add(profile.id), "Duplicate profile ID: " + profile.id);
+                Assert.IsNotEmpty(profile.callSign);
+                Assert.IsNotEmpty(profile.displayNameEn);
+                Assert.IsNotEmpty(profile.displayNameFa);
+                Assert.IsNotEmpty(profile.biographyEn);
+                Assert.IsNotEmpty(profile.biographyFa);
+                Assert.IsNotEmpty(profile.taskEn);
+                Assert.IsNotEmpty(profile.taskFa);
+                Assert.IsNotEmpty(profile.archetypeId);
+                Assert.IsNotEmpty(profile.squadId);
+                Assert.AreEqual("redbay-command", profile.commandGroupId);
+                Assert.IsNotEmpty(profile.knowledgeTier);
+                Assert.IsNotEmpty(profile.routineStyle);
+                Assert.GreaterOrEqual(profile.routinePauseMin, 0f);
+                Assert.GreaterOrEqual(profile.routinePauseMax, profile.routinePauseMin);
+                Assert.GreaterOrEqual(profile.riskTolerance, 0f);
+                Assert.LessOrEqual(profile.riskTolerance, 1f);
+                Assert.GreaterOrEqual(profile.teamTrust, 0f);
+                Assert.LessOrEqual(profile.teamTrust, 1f);
+                Assert.IsNotEmpty(profile.suspiciousEn);
+                Assert.IsNotEmpty(profile.suspiciousFa);
+                Assert.IsNotEmpty(profile.contactEn);
+                Assert.IsNotEmpty(profile.contactFa);
+                Assert.IsNotEmpty(profile.woundedEn);
+                Assert.IsNotEmpty(profile.woundedFa);
+                Assert.IsNotEmpty(profile.lostEn);
+                Assert.IsNotEmpty(profile.lostFa);
+                if (profile.isCommander)
+                    Assert.AreEqual("unit", profile.knowledgeTier);
+            }
+        }
+
+        [Test]
+        public void ProfileLookupIsStable()
+        {
+            EnemyCharacterProfileBook book = EnemyCharacterProfileBook.Parse(
+                @"{""profiles"":[{""id"":""river.c"",""callSign"":""KITE""}]}");
+            Assert.AreEqual("KITE", book.Find("river.c").callSign);
+            Assert.IsNull(book.Find("missing"));
+        }
+    }
+}

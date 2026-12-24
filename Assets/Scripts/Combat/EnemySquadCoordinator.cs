@@ -91,6 +91,20 @@ namespace DeadEarth.Combat
         public int MemberCount => members.Count;
         public int StoredIntelCount => messages.Count;
 
+        public int PendingIntelCountFor(EnemyCombatBrain recipient)
+        {
+            if (!recipient) return 0;
+            int recipientId = recipient.GetInstanceID();
+            int count = 0;
+            for (int i = 0; i < messages.Count; i++)
+            {
+                IntelMessage message = messages[i];
+                if (message.RecipientId == recipientId && !message.Delivered && Time.time < message.ExpiresAt)
+                    count++;
+            }
+            return count;
+        }
+
         public void RaiseCallout(EnemyCombatBrain source, EnemyCharacterProfile profile, EnemyCalloutKind kind)
         {
             if (!source || profile == null || Time.time < nextCalloutAt) return;
