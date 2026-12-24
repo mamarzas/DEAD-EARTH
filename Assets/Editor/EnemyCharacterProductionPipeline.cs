@@ -291,7 +291,7 @@ namespace DeadEarth.EditorTools
                 foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(modelPath))
                     if (asset is AnimationClip clip) clips.Add(clip.name);
 
-            if (profile.requiredAnimationClips != null)
+            if (stage != "source_imported" && profile.requiredAnimationClips != null)
                 foreach (string required in profile.requiredAnimationClips)
                     if (!ContainsClip(clips, required))
                         errors.Add("Required animation clip is missing: " + required);
