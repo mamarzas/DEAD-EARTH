@@ -82,7 +82,7 @@ Do not treat primitive blockout meshes as final assets. Every hero asset needs a
 
 - Terrain: 1,024 × 1,024 m; heightmap 1,025 × 1,025.
 - Five biome layers: Caspian pebble, wet sand, forest soil, Hyrcanian grass and exposed limestone.
-- Each terrain layer uses a diffuse map and a matching normal map; current generator targets 512 px tiling textures as a mobile-conscious baseline.
+- Each terrain layer uses a diffuse map, normal map and linear mask map (metallic / AO / height / smoothness channels); current generator targets 512 px tiling textures as a mobile-conscious baseline.
 - Terrain must have no legacy corridor holes.
 - Terrain route relief should transition continuously into inland slopes.
 - Terrain trees use three distinct broadleaf prototypes.
