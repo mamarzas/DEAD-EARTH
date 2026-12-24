@@ -24,6 +24,7 @@ namespace DeadEarth.EditorTools
         private const string OutputRoot = "Assets/Generated/RedBayChapter01Source";
         private const string MaterialRoot = OutputRoot + "/Materials";
         private const string PrefabRoot = OutputRoot + "/Prefabs";
+        private const string CollisionMeshRoot = OutputRoot + "/CollisionMeshes";
         private const string ScenePath = "Assets/Scenes/Chapter01.unity";
         private const string InstanceRootName = "Chapter01_HeroAsset_Instances";
 
@@ -273,17 +274,46 @@ namespace DeadEarth.EditorTools
 
             // Static, non-convex mesh collision preserves the modeled door/window/cave apertures.
             // Each imported mesh gets a collider on the exact mesh-bearing transform; no envelope collider.
+            int meshIndex = 0;
             foreach (MeshFilter filter in visual.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (filter.sharedMesh == null) continue;
+                Mesh collisionMesh = BuildSingleSubmeshCollisionAsset(spec.Id, meshIndex++, filter.sharedMesh);
                 MeshCollider collider = filter.gameObject.GetComponent<MeshCollider>();
                 if (collider == null) collider = filter.gameObject.AddComponent<MeshCollider>();
-                collider.sharedMesh = filter.sharedMesh;
+                collider.sharedMesh = null;
+                collider.sharedMesh = collisionMesh;
                 collider.convex = false;
                 collider.cookingOptions = MeshColliderCookingOptions.CookForFasterSimulation |
                                           MeshColliderCookingOptions.EnableMeshCleaning |
                                           MeshColliderCookingOptions.WeldColocatedVertices;
             }
+        }
+
+        private static Mesh BuildSingleSubmeshCollisionAsset(string assetId, int meshIndex, Mesh source)
+        {
+            string path = CollisionMeshRoot + "/" + assetId + "_Collision_" + meshIndex.ToString("D2") + ".asset";
+            Mesh collision = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (collision == null)
+            {
+                collision = new Mesh { name = assetId + "_Collision_" + meshIndex.ToString("D2") };
+                AssetDatabase.CreateAsset(collision, path);
+            }
+
+            collision.Clear();
+            collision.indexFormat = source.vertexCount > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+            collision.vertices = source.vertices;
+            var allTriangles = new List<int>();
+            for (int sub = 0; sub < source.subMeshCount; sub++)
+            {
+                if (source.GetTopology(sub) != MeshTopology.Triangles) continue;
+                allTriangles.AddRange(source.GetTriangles(sub));
+            }
+            collision.subMeshCount = 1;
+            collision.SetTriangles(allTriangles, 0, true);
+            collision.RecalculateBounds();
+            EditorUtility.SetDirty(collision);
+            return collision;
         }
 
         private static void AddDistanceLod(GameObject root, GameObject visual)
@@ -355,6 +385,7 @@ namespace DeadEarth.EditorTools
             EnsureFolder(OutputRoot);
             EnsureFolder(MaterialRoot);
             EnsureFolder(PrefabRoot);
+            EnsureFolder(CollisionMeshRoot);
         }
 
         private static void EnsureFolder(string path)
