@@ -415,10 +415,9 @@ namespace DeadEarth.Combat
                     now < message.DeliverAt || now >= message.ExpiresAt)
                     continue;
 
-                float lifetime = Mathf.Max(0.1f, message.ExpiresAt - message.DeliverAt);
-                float age = Mathf.Max(0f, now - message.DeliverAt);
-                float remaining = Mathf.Clamp01(1f - age / lifetime);
-                float value = message.Confidence * remaining * trustScale;
+                // Memory applies evidence-channel decay from the original observation time.
+                // The message queue only gates delivery/expiry; do not decay the same report twice.
+                float value = message.Confidence * trustScale;
 
                 if (value > bestConfidence)
                 {

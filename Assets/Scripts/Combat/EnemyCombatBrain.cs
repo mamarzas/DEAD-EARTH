@@ -85,6 +85,7 @@ namespace DeadEarth.Combat
         private bool routinePaused;
         private float routinePauseUntil;
         private readonly EnemyAgentMemory agentMemory = new EnemyAgentMemory();
+        private bool hasEvidenceMemory;
         private float configuredAgentSpeed = 1.72f;
         private float legInjuryUntil;
         private float armInjuryUntil;
@@ -349,6 +350,7 @@ namespace DeadEarth.Combat
                 agentMemory.Remember(EnemyEvidenceKind.Visual, observedPosition, 1f,
                     characterProfile != null ? characterProfile.id : string.Empty,
                     GetInstanceID(), Time.time, Time.time + memorySeconds);
+                hasEvidenceMemory = true;
                 if (lastDirectObservationAt >= 0f)
                 {
                     float sampleDelta = Time.time - lastDirectObservationAt;
@@ -589,6 +591,7 @@ namespace DeadEarth.Combat
             agentMemory.Remember(EnemyEvidenceKind.Audio, position, confidence,
                 sourceProfileId, source ? source.GetInstanceID() : 0,
                 Time.time, Time.time + memorySeconds);
+            hasEvidenceMemory = true;
 
             if (state != BrainState.Engage || !hasVisualContact)
                 SetInvestigatePoint(position, confidence);
@@ -630,6 +633,7 @@ namespace DeadEarth.Combat
             agentMemory.Remember(EnemyEvidenceKind.Damage, evidence, 0.78f,
                 info.Instigator ? "player" : "unknown", sourceRuntimeId,
                 Time.time, Time.time + memorySeconds);
+            hasEvidenceMemory = true;
 
             awareness = Mathf.Max(awareness, 0.45f);
             if (state != BrainState.Engage || !hasVisualContact)
@@ -688,6 +692,7 @@ namespace DeadEarth.Combat
             agentMemory.Remember(memoryKind, report.Kind, report.Position, report.Confidence,
                 report.SourceProfileId, report.OriginRuntimeId, report.ObservedAt,
                 report.ExpiresAt, report.IsCommandRelay);
+            hasEvidenceMemory = true;
 
             // A squad commander may relay one local report to command peers.
             // A command relay is terminal and cannot be forwarded again.
@@ -706,7 +711,7 @@ namespace DeadEarth.Combat
             float age = Mathf.Max(0f, Time.time - lastKnownAt);
             float legacyConfidence = Mathf.Clamp01(lastKnownConfidence *
                 (1f - age / Mathf.Max(0.5f, memorySeconds)));
-            if (agentMemory.Count == 0)
+            if (!hasEvidenceMemory)
                 return legacyConfidence;
 
             // Once evidence has provenance, an expired or spatially unrelated record
@@ -1387,12 +1392,20 @@ namespace DeadEarth.Combat
             EnemyCharacterProfile profile = null,
             int missionStage = 1)
         {
+            bool profileChanged = characterProfile != profile;
             SetTarget(player);
             patrolPoints = points;
             muzzle = barrel;
             isHeavy = heavy;
             squad = coordinator;
             characterProfile = profile;
+            if (profileChanged)
+            {
+                agentMemory.Clear();
+                hasEvidenceMemory = false;
+                suppressedUntil = 0f;
+                routinePaused = false;
+            }
             EnemyCampaignTuning campaign = EnemyCampaignScaling.ForStage(missionStage, profile != null && profile.isBoss);
 
             shotWindup = heavy ? 0.72f : 0.48f;
