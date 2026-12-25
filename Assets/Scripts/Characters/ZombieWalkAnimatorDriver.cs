@@ -1,0 +1,113 @@
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace DeadEarth.Characters
+{
+    /// <summary>
+    /// Drives the imported one-clip zombie walk cycle from a NavMeshAgent.
+    /// It deliberately does not pretend that a walk-only source contains idle,
+    /// attack, hit-reaction or death animation.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class ZombieWalkAnimatorDriver : MonoBehaviour
+    {
+        [SerializeField] private Animator animator;
+        [SerializeField] private NavMeshAgent agent;
+        [SerializeField, Min(0.1f)] private float authoredWalkMetersPerSecond = 1.35f;
+        [SerializeField, Min(0.1f)] private float previewSpeed = 1f;
+        [SerializeField] private bool previewWalkInPlace;
+        [SerializeField] private string walkStateName = "Walk";
+
+        private int walkStateHash;
+        private bool wasMoving;
+
+        private void Awake()
+        {
+            ResolveReferences();
+            walkStateHash = Animator.StringToHash(walkStateName);
+            if (animator && animator.runtimeAnimatorController &&
+                animator.HasState(0, walkStateHash))
+            {
+                animator.applyRootMotion = false;
+                animator.Play(walkStateHash, 0, 0f);
+                animator.speed = 0f;
+            }
+        }
+
+        private void OnValidate()
+        {
+            authoredWalkMetersPerSecond = Mathf.Max(0.1f, authoredWalkMetersPerSecond);
+            previewSpeed = Mathf.Clamp(previewSpeed, 0.1f, 2f);
+            if (string.IsNullOrWhiteSpace(walkStateName))
+                walkStateName = "Walk";
+        }
+
+        private void Update()
+        {
+            if (!animator || !animator.runtimeAnimatorController ||
+                !animator.HasState(0, walkStateHash))
+                return;
+
+            if (previewWalkInPlace)
+            {
+                AnimatorStateInfo previewState = animator.GetCurrentAnimatorStateInfo(0);
+                if (previewState.shortNameHash != walkStateHash)
+                    animator.Play(walkStateHash, 0, 0f);
+                animator.speed = Mathf.Clamp(previewSpeed, 0.1f, 2f);
+                wasMoving = true;
+                return;
+            }
+
+            float velocity = agent && agent.enabled && agent.isOnNavMesh
+                ? agent.velocity.magnitude
+                : 0f;
+            float playbackSpeed = CalculatePlaybackSpeed(
+                velocity, authoredWalkMetersPerSecond);
+
+            if (playbackSpeed <= 0f)
+            {
+                if (wasMoving)
+                    animator.Play(walkStateHash, 0, 0f);
+                animator.speed = 0f;
+                wasMoving = false;
+                return;
+            }
+
+            if (!wasMoving)
+                animator.Play(walkStateHash, 0, 0f);
+
+            animator.speed = playbackSpeed;
+            wasMoving = true;
+        }
+
+        public void Configure(Animator targetAnimator, NavMeshAgent targetAgent)
+        {
+            animator = targetAnimator;
+            agent = targetAgent;
+            walkStateHash = Animator.StringToHash(walkStateName);
+        }
+
+        public void SetPreviewWalkInPlace(bool enabled, float speed = 1f)
+        {
+            previewWalkInPlace = enabled;
+            previewSpeed = Mathf.Clamp(speed, 0.1f, 2f);
+        }
+
+        /// <summary>Maps world velocity to animation playback speed without NaN propagation.</summary>
+        public static float CalculatePlaybackSpeed(float velocity, float authoredSpeed)
+        {
+            if (float.IsNaN(velocity) || float.IsInfinity(velocity) ||
+                float.IsNaN(authoredSpeed) || float.IsInfinity(authoredSpeed) ||
+                velocity <= 0.05f || authoredSpeed < 0.1f)
+                return 0f;
+
+            return Mathf.Clamp(velocity / authoredSpeed, 0.45f, 1.65f);
+        }
+
+        private void ResolveReferences()
+        {
+            if (!animator) animator = GetComponentInChildren<Animator>(true);
+            if (!agent) agent = GetComponent<NavMeshAgent>();
+        }
+    }
+}
