@@ -36,6 +36,9 @@ namespace DeadEarth.Story
         Image subtitleBackdrop;
         Button action;
         readonly List<FieldActor> hostiles=new List<FieldActor>();
+        readonly List<string> hostileIds=new List<string>();
+        readonly List<Mission0101EvidenceClue> evidenceClues =
+            new List<Mission0101EvidenceClue>(4);
         readonly List<GameObject> objects=new List<GameObject>();
         readonly List<Text> warnings=new List<Text>();
         GameObject scientist;
@@ -43,6 +46,7 @@ namespace DeadEarth.Story
         bool embodiedCueValid;
         Transform embodiedFocusTarget;
         int index,frequency;
+        int relayTargetIndex = -1;
         float nextUi,smokeUntil;
         bool ready;
         bool ownsCommunications, ownsCoastalTrace, ownsPerimeterTrace;
@@ -59,7 +63,23 @@ namespace DeadEarth.Story
         Coroutine sequence;
         Action afterFilm;
         readonly Queue<string> calls=new Queue<string>();
+        readonly Queue<PendingRadioCaption> radioCaptions=new Queue<PendingRadioCaption>();
+        readonly HashSet<string> queuedRadioActionIds=new HashSet<string>();
         readonly Queue<EnemyCallout> enemyCalls=new Queue<EnemyCallout>();
+        string pendingRadioActionId = string.Empty;
+
+        readonly struct PendingRadioCaption
+        {
+            public readonly string Text;
+            public readonly string ActionId;
+            public readonly string Speaker;
+            public PendingRadioCaption(string text, string actionId, string speaker = "RADIO")
+            {
+                Text = text ?? string.Empty;
+                ActionId = actionId ?? string.Empty;
+                Speaker = string.IsNullOrWhiteSpace(speaker) ? "RADIO" : speaker;
+            }
+        }
         EnemySquadCoordinator enemySquad;
         EnemyCharacterProfileBook enemyProfiles;
         CampaignDirector Director => CampaignDirector.Instance;
@@ -84,6 +104,57 @@ namespace DeadEarth.Story
         public int ActiveWorldPropCount => island != null ? island.ActivePropCount : 0;
         public int TotalWorldPropCount => island != null ? island.TotalPropCount : 0;
         public int ActiveWorldSectorCount => island != null ? island.ActiveSectorCount : 0;
+        public bool PatrolNavigationAvailable => island != null && island.NavigationAvailable;
+        public Mission0101Phase ActiveMission0101Phase { get; private set; } =
+            Mission0101Phase.Awakening;
+        public int PendingRadioCaptionCount => radioCaptions.Count;
+        public int DiscoveredEvidenceClueCount
+        {
+            get
+            {
+                string[] ids = Save != null ? Save.Current.campaignEvidenceIds : null;
+                Mission0101EvidenceDefinition[] definitions = Mission0101EvidenceCatalog.All;
+                if (ids == null || definitions == null) return 0;
+                int count = 0;
+                for (int i = 0; i < definitions.Length; i++)
+                    if (definitions[i] != null &&
+                        Array.IndexOf(ids, definitions[i].Id) >= 0) count++;
+                return count;
+            }
+        }
+        public int AlivePatrolCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < hostiles.Count; i++)
+                    if (hostiles[i] && hostiles[i].Health && hostiles[i].Health.IsAlive) count++;
+                return count;
+            }
+        }
+        public int ActivePatrolRoutineCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < hostiles.Count; i++)
+                    if (hostiles[i] && hostiles[i].Health && hostiles[i].Health.IsAlive &&
+                        hostiles[i].Brain && hostiles[i].Brain.isActiveAndEnabled) count++;
+                return count;
+            }
+        }
+        public int PerceptivePatrolCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < hostiles.Count; i++)
+                    if (hostiles[i] && hostiles[i].Health && hostiles[i].Health.IsAlive &&
+                        hostiles[i].Brain && hostiles[i].Brain.isActiveAndEnabled &&
+                        hostiles[i].Brain.PerceptionEnabled) count++;
+                return count;
+            }
+        }
 
         void Awake()
         {
@@ -154,6 +225,8 @@ namespace DeadEarth.Story
             }
             if (level.props == null) level.props = Array.Empty<LandingData.Site>();
             if (level.enemies == null) level.enemies = Array.Empty<LandingData.Patrol>();
+            relayTargetIndex = Array.FindIndex(level.targets, target =>
+                target != null && target.id == "shore.reach_relay");
 
             EnsureRuntimeFallbackAssets();
             TextAsset profilesAsset=Resources.Load<TextAsset>("EnemyProfiles/Chapter01");
@@ -191,6 +264,7 @@ namespace DeadEarth.Story
 
             SpawnFieldMedkitPickup();
             SpawnAdaptiveFieldSupplies();
+            SpawnMission0101EvidenceClues();
 
             enemySquad = gameObject.AddComponent<EnemySquadCoordinator>();
             enemySquad.CalloutRaised += OnEnemyCalloutRaised;
@@ -214,11 +288,16 @@ namespace DeadEarth.Story
                     Debug.LogError("Missing BLACKTIDE profile for patrol ID " + a.id +
                         " in mission " + Director.CurrentMission.id + ".");
                 npc.Enemy(island.Models,audioBus,player.transform,mappedPatrol,enemySquad,profile,EnemyCampaignScaling.StageForMission(Director.CurrentMission != null ? Director.CurrentMission.id : "01-01"));
-                if (!island.NavigationAvailable && npc.Brain) npc.Brain.enabled = false;
+                if (!island.NavigationAvailable && npc.Brain)
+                    npc.Brain.enabled = false;
+                else if (Director.CurrentMission.id == "01-01" && npc.Brain)
+                    npc.Brain.SetPerceptionEnabled(false);
                 hostiles.Add(npc);
+                hostileIds.Add(a.id);
             }
             Director.ChoiceRequested+=OnChoice;
             Director.DialogueRequested+=OnDialogue;
+            Director.RadioRequested+=OnRadioRequested;
             Director.ObjectiveCompleted+=OnObjectiveCompleted;
             Director.MissionReadyToAdvance+=OnComplete;
             if (Director.CurrentMission.chapter > 1)
@@ -303,6 +382,50 @@ namespace DeadEarth.Story
             return actor;
         }
 
+        void SpawnMission0101EvidenceClues()
+        {
+            if (Director == null || Director.CurrentMission == null ||
+                Director.CurrentMission.id != "01-01")
+                return;
+
+            Mission0101EvidenceDefinition[] definitions = Mission0101EvidenceCatalog.All;
+            if (definitions == null) return;
+
+            for (int i = 0; i < definitions.Length; i++)
+            {
+                Mission0101EvidenceDefinition definition = definitions[i];
+                if (definition == null || string.IsNullOrWhiteSpace(definition.Id) ||
+                    string.IsNullOrWhiteSpace(definition.ActionId) ||
+                    Save.HasCompletedWorldAction(definition.ActionId))
+                    continue;
+
+                // Evidence props use existing bundled world models. Positioning remains
+                // in Landing.json's unscaled coastal coordinate system, then flows
+                // through LandingIsland.MapPosition just like mission objectives.
+                Vector3 position = ResolveGroundPosition(island.MapPosition(definition.Position));
+                GameObject visual = island.Models.Spawn(definition.Model, transform);
+                visual.transform.position = position;
+                visual.transform.rotation = Quaternion.Euler(0f, definition.Yaw, 0f);
+                visual.transform.localScale *= Mathf.Max(.1f, definition.Scale);
+
+                Mission0101EvidenceClue clue = visual.GetComponent<Mission0101EvidenceClue>();
+                if (!clue) clue = visual.AddComponent<Mission0101EvidenceClue>();
+                clue.Configure(definition);
+                clue.Discovered += OnMission0101EvidenceDiscovered;
+                evidenceClues.Add(clue);
+            }
+        }
+
+        void OnMission0101EvidenceDiscovered(Mission0101EvidenceDefinition definition)
+        {
+            if (definition == null || audioBus == null) return;
+            string title = L(definition.TitleEn, definition.TitleFa);
+            audioBus.Fx("EvidenceSeal");
+            // Queue behind current dialogue so an evidence response never overlaps
+            // an active recorded line. The full forensic observation lives in Journal.
+            radioCaptions.Enqueue(new PendingRadioCaption(title, string.Empty, "Ajax"));
+        }
+
         void SpawnFieldMedkitPickup()
         {
             int targetIndex = Array.FindIndex(level.targets,
@@ -379,6 +502,34 @@ namespace DeadEarth.Story
                 objects[i].SetActive(i>=index || level.targets[i].id=="shore.reach_relay" || level.targets[i].id=="forest.free_eldraski");
         }
         void OnDialogue(CampaignDialogueBeat beat) => calls.Enqueue(beat.id);
+        void OnRadioRequested(string localizedRadioText)
+        {
+            if (string.IsNullOrWhiteSpace(localizedRadioText)) return;
+            radioCaptions.Enqueue(new PendingRadioCaption(
+                localizedRadioText, pendingRadioActionId, "RADIO"));
+            if (!string.IsNullOrWhiteSpace(pendingRadioActionId))
+                queuedRadioActionIds.Add(pendingRadioActionId);
+        }
+        void RequestMissionRadioOnce(string actionId, string radioId)
+        {
+            if (string.IsNullOrWhiteSpace(actionId) || string.IsNullOrWhiteSpace(radioId) ||
+                Save.HasCompletedWorldAction(actionId + ".played") ||
+                queuedRadioActionIds.Contains(actionId))
+                return;
+
+            // Two-phase persistence prevents both duplicate playback and lost radio
+            // cues. The pending marker survives process exit; the played marker is
+            // committed only when the caption actually enters the audio/subtitle bus.
+            if (!Save.HasCompletedWorldAction(actionId + ".pending"))
+            {
+                if (!Save.TryCompleteWorldAction(actionId + ".pending")) return;
+                Save.Save();
+            }
+
+            pendingRadioActionId = actionId;
+            Director.RequestRadio(radioId);
+            pendingRadioActionId = string.Empty;
+        }
         void RemoveQueuedCall(string dialogueId)
         {
             int queued = calls.Count;
@@ -433,10 +584,15 @@ namespace DeadEarth.Story
             {
                 Director.ChoiceRequested-=OnChoice;
                 Director.DialogueRequested-=OnDialogue;
+                Director.RadioRequested-=OnRadioRequested;
                 Director.ObjectiveCompleted-=OnObjectiveCompleted;
                 Director.MissionReadyToAdvance-=OnComplete;
             }
             if(enemySquad)enemySquad.CalloutRaised-=OnEnemyCalloutRaised;
+            for (int i = 0; i < evidenceClues.Count; i++)
+                if (evidenceClues[i])
+                    evidenceClues[i].Discovered -= OnMission0101EvidenceDiscovered;
+            evidenceClues.Clear();
             audioBus?.Dispose();
             island?.Dispose();
             if (ownsCommunications && communications) Destroy(communications);
@@ -660,12 +816,33 @@ namespace DeadEarth.Story
             player.Probe.Nearby=Range<=3.25f?this:null;
             Vector3 pos=player.transform.position;
             island.Show(pos.z);
+            bool openingMission=Director.CurrentMission.id=="01-01";
+            if(openingMission)
+            {
+                float distanceToRelay=relayTargetIndex>=0
+                    ? Vector3.Distance(pos,island.MapPosition(level.targets[relayTargetIndex].Location))
+                    : float.PositiveInfinity;
+                ActiveMission0101Phase=Mission0101EncounterRules.ResolvePhase(
+                    Director.IsObjectiveComplete("shore.radio"),
+                    Director.IsObjectiveComplete("shore.medkit"),
+                    Director.IsObjectiveComplete("shore.cache"),
+                    Director.IsObjectiveComplete("shore.reach_relay"),
+                    pos.z,distanceToRelay);
+
+                const string firstContactRadio = "mission.0101.radio.first_contact";
+                if (Save.HasCompletedWorldAction(firstContactRadio + ".pending") &&
+                    !Save.HasCompletedWorldAction(firstContactRadio + ".played"))
+                    RequestMissionRadioOnce(firstContactRadio,"radio.first_contact");
+            }
 
             // Story pressure and companion confidence are a persistent undertone, not
             // a replacement for movement or one-shot interaction gestures.
             float teamTrust01 = Mathf.InverseLerp(-5f, 10f, Save.Current.campaignSquadTrust);
             float narrativePressure = Target.id.StartsWith("escape.", StringComparison.Ordinal)
                 ? 0.78f : Target.id.StartsWith("forest.", StringComparison.Ordinal) ? 0.58f : 0.36f;
+            if(openingMission)
+                narrativePressure=Mathf.Lerp(0.22f,0.68f,
+                    (int)ActiveMission0101Phase/5f);
             int evidenceCount = Save.Current.campaignEvidenceIds != null
                 ? Save.Current.campaignEvidenceIds.Length : 0;
             narrativePressure = Mathf.Clamp01(narrativePressure + Mathf.Min(3, evidenceCount) * 0.04f);
@@ -701,22 +878,81 @@ namespace DeadEarth.Story
             if(Time.unscaledTime<nextUi)return;
             nextUi=Time.unscaledTime+.072f;
             bool spotted=false;
+            bool underInvestigation=false;
             for(int i=0;i<hostiles.Count;i++)
             {
                 var actor=hostiles[i];bool alive=actor.Health.IsAlive;
-                bool combatUnlocked=Target.id=="shore.reach_relay" || Target.id.StartsWith("forest.",StringComparison.Ordinal) || Target.id.StartsWith("escape.",StringComparison.Ordinal);
-                bool enabledNow=Time.time>=smokeUntil && combatUnlocked && (pos-actor.transform.position).sqrMagnitude<2500;
-                if(alive&&actor.Brain.enabled!=enabledNow)actor.Brain.enabled=enabledNow;
-                bool visible=alive&&enabledNow&&(actor.Brain.Alerted||actor.Brain.Suspicious||actor.Brain.Searching||actor.Brain.Investigating);spotted|=alive&&enabledNow&&actor.Brain.Alerted;
+                bool enabledNow;
+                float distanceSquared=(pos-actor.transform.position).sqrMagnitude;
+                if(openingMission)
+                {
+                    // Every patrol keeps its NavMesh routine alive in 01-01. Only
+                    // perception, noise response and squad-intel consumption are
+                    // sector-gated, so enemies move with purpose without acquiring
+                    // the player outside the active encounter space.
+                    enabledNow=Time.time>=smokeUntil && island.NavigationAvailable &&
+                        Mission0101EncounterRules.IsPatrolEligible(
+                            hostileIds[i],pos.z,distanceSquared,
+                            Director.IsObjectiveComplete("shore.cache"),
+                            actor.Brain.PerceptionEnabled);
+                    if(alive && island.NavigationAvailable && !actor.Brain.enabled)
+                    {
+                        actor.Brain.enabled=true;
+                        actor.Brain.SetPerceptionEnabled(false);
+                    }
+                    if(alive && actor.Brain.enabled)
+                        actor.Brain.SetPerceptionEnabled(enabledNow);
+                }
+                else
+                {
+                    bool combatUnlocked=Target.id=="shore.reach_relay" ||
+                        Target.id.StartsWith("forest.",StringComparison.Ordinal) ||
+                        Target.id.StartsWith("escape.",StringComparison.Ordinal);
+                    enabledNow=Time.time>=smokeUntil && combatUnlocked &&
+                        distanceSquared<2500f;
+                    if(alive&&actor.Brain.enabled!=enabledNow)actor.Brain.enabled=enabledNow;
+                }
+                bool visible=alive&&enabledNow&&actor.Brain.enabled&&
+                    (actor.Brain.Alerted||actor.Brain.Suspicious||
+                     actor.Brain.Searching||actor.Brain.Investigating);
+                spotted|=alive&&enabledNow&&actor.Brain.enabled&&actor.Brain.Alerted;
+                underInvestigation|=alive&&actor.Brain.enabled&&
+                    (actor.Brain.Suspicious||actor.Brain.Searching||actor.Brain.Investigating);
                 warnings[i].enabled=visible;
                 warnings[i].text=actor.Brain.Alerted?"!":"?";
                 warnings[i].color=actor.Brain.Alerted?Ember:new Color(1f,.72f,.22f);
                 if(visible)PlaceLabel(warnings[i],actor.transform.position+Vector3.up*2.12f);
             }
-            audioBus.Score(spotted?"Combat":Controls.Crouch?"Stealth":Target.id.StartsWith("escape.",StringComparison.Ordinal)?"Escape":pos.z<62?"Shore":"Canopy",
+            string scoreState=spotted?"Combat":
+                Controls.Crouch?"Stealth":
+                Target.id.StartsWith("escape.",StringComparison.Ordinal)?"Escape":
+                openingMission && underInvestigation?"Stealth":
+                openingMission && (int)ActiveMission0101Phase >= (int)Mission0101Phase.NorthApproach
+                    ? "Canopy" : pos.z<62?"Shore":"Canopy";
+            if(openingMission && (underInvestigation || spotted))
+                RequestMissionRadioOnce("mission.0101.radio.first_contact","radio.first_contact");
+            audioBus.Score(scoreState,
                 pos.z>209&&pos.z<239?"Cave":pos.z<60?"Coast":"Jungle");
             alert.text=spotted?Format(L("CONTACT","شناسایی شدید")):"";
-            if(Time.unscaledTime>=audioBus.VoiceEnd&&calls.Count>0){audioBus.Fx("Radio");audioBus.Say(calls.Dequeue());}
+            if(Time.unscaledTime>=audioBus.VoiceEnd&&calls.Count>0)
+            {
+                audioBus.Fx("Radio");
+                audioBus.Say(calls.Dequeue());
+            }
+            else if(Time.unscaledTime>=audioBus.VoiceEnd&&radioCaptions.Count>0)
+            {
+                PendingRadioCaption announcement=radioCaptions.Dequeue();
+                audioBus.Fx("Radio");
+                audioBus.SayCaption(announcement.Text,
+                    Mathf.Clamp(announcement.Text.Length/15f,2.6f,7f),
+                    announcement.Speaker);
+                if(!string.IsNullOrWhiteSpace(announcement.ActionId))
+                {
+                    Save.TryCompleteWorldAction(announcement.ActionId + ".played");
+                    Save.Save();
+                    queuedRadioActionIds.Remove(announcement.ActionId);
+                }
+            }
             else if(Time.unscaledTime>=audioBus.VoiceEnd&&enemyCalls.Count>0)
             {
                 EnemyCallout callout=enemyCalls.Dequeue();
@@ -784,10 +1020,16 @@ namespace DeadEarth.Story
 
             action.gameObject.SetActive(
                 Range <= 3.25f || !string.IsNullOrEmpty(player.Probe.CurrentPrompt));
-            if(Target.id=="shore.reach_relay" && pos.z>39)
+            if(Target.id=="shore.reach_relay" && pos.z>39 &&
+                !Save.HasCompletedWorldAction("mission.0101.relay_approach"))
             {
+                // CampaignDirector persists each dialogue beat idempotently. Request
+                // both before sealing the enclosing milestone, so interruption
+                // between the two calls cannot permanently discard the second beat.
                 Director.RequestDialogueBeat("dlg.contact.02");
                 Director.RequestDialogueBeat("dlg.ajax.memory.01");
+                if(Save.TryCompleteWorldAction("mission.0101.relay_approach"))
+                    Save.Save();
             }
         }
 
@@ -868,8 +1110,17 @@ namespace DeadEarth.Story
             string completedId=Target.id;
             string objectiveId=completedId;
             if (Director.IsObjectiveComplete(objectiveId))return;
+            if (completedId == "shore.medkit" &&
+                !Save.HasCollectedWorldLoot("chapter01.fieldkit.001"))
+            {
+                audioBus.Fx("Empty");
+                alert.text = Format(L("PICK UP THE FIELD KIT FIRST",
+                    "اول کیت درمان را از روی زمین بردار"));
+                return;
+            }
             player.Use();
-            if(completedId=="shore.medkit")player.Health.RestoreFull();
+            // The physical field kit is the sole medical resource. This objective
+            // confirms that Ajax has actually secured the pickup; it does not heal.
             if(completedId=="shore.cache")player.Collect();
             if(completedId=="forest.disruptor")player.Weapon.AddReserveAmmo(30);
             if(completedId=="escape.smoke"){smokeUntil=Time.time+15;audioBus.Fx("Smoke");}
@@ -972,13 +1223,54 @@ namespace DeadEarth.Story
             ui.Label(L("DECISION","تصمیم"),92,82,1000,70,48);
             ui.Label(audioBus.Caption,92,171,1066,91,30);
             ui.Label(Format(c.prompt),92,267,1066,111,33);
+            bool medicalChoice = c.id == "choice.medkit";
+            bool hasPhysicalMedkit = player.Inventory != null &&
+                player.Inventory.Has("field-medkit", 1);
             bool? selected=null;
             var current=ui.Label("",775,391,402,72,27,true);
             void Pick(bool a){selected=a;current.text=Format(a?"A":"B");}
-            ui.Action("A   /   "+c.optionA,92,394,630,74,()=>Pick(true));
-            ui.Action("B   /   "+c.optionB,92,480,630,74,()=>Pick(false));
+            string optionA = c.optionA;
+            string optionB = c.optionB;
+            if (medicalChoice && !hasPhysicalMedkit)
+            {
+                optionA += L("  /  FIELD KIT REQUIRED", "  /  نیازمند کیت درمان");
+                optionB = L("Continue without treatment", "ادامه بدون درمان بازمانده");
+            }
+            Button optionAButton = ui.Action("A   /   "+optionA,92,394,630,74,()=>Pick(true));
+            if (medicalChoice && !hasPhysicalMedkit)
+                optionAButton.interactable = false;
+            ui.Action("B   /   "+optionB,92,480,630,74,()=>Pick(false));
             ui.Action(L("CONFIRM","تأیید"),781,479,390,76,()=>{
-                if(selected.HasValue&&Director.ResolveChoice(c.id,selected.Value))FinishTask();
+                if(!selected.HasValue)return;
+                bool consumedMedicalKit = medicalChoice && selected.Value;
+                if(consumedMedicalKit && !player.Inventory.RemoveSilently("field-medkit",1))
+                {
+                    audioBus.Fx("Empty");
+                    current.text=Format(L("FIELD KIT IS NO LONGER AVAILABLE",
+                        "کیت درمان دیگر در دسترس نیست"));
+                    return;
+                }
+                if (Director.ResolveChoice(c.id,selected.Value))
+                {
+                    // CampaignDirector first commits the choice with the pre-removal
+                    // inventory snapshot. Publishing the silent removal afterwards
+                    // makes a crash between those writes recoverable by the legacy
+                    // medkit migration instead of losing the item without its choice.
+                    if(consumedMedicalKit)
+                        player.Inventory.NotifyChanged();
+                    if (medicalChoice)
+                    {
+                        Save.TryCompleteWorldAction("mission.0101.medkit_choice_committed");
+                        Save.Save();
+                    }
+                    FinishTask();
+                }
+                else if(consumedMedicalKit)
+                {
+                    // Choice resolution is the campaign transaction boundary. Restore
+                    // the item if the campaign rejected the choice for any reason.
+                    player.Inventory.Add("field-medkit",1);
+                }
             },true);
         }
         void Results()
@@ -1116,15 +1408,49 @@ namespace DeadEarth.Story
             {
                 var t=Array.Find(level.targets,p=>p.id==id);
                 if(t==null)continue;
-                ui.Label((Director.IsObjectiveComplete(id)?"+   ":"-   ")+L(t.en,t.fa),84,164+56*i++,664,50,30);
+                ui.Label((Director.IsObjectiveComplete(id)?"+   ":"-   ")+L(t.en,t.fa),
+                    84,164+56*i++,664,50,30);
             }
-            ui.Label(player.HasKit?L("Trauma kit: 1","کیت درمان: ۱"):L("No available kit","کیت آزاد نیست"),849,153,334,66);
-            var text=ui.Label("",84,463,1010,102,28);
+
+            ui.Label(player.HasKit?L("Trauma kit: 1","کیت درمان: ۱"):
+                L("No available kit","کیت آزاد نیست"),849,153,334,54);
+            var note=ui.Label(L("Select a field note to inspect its details.",
+                "برای خواندن جزئیات، یکی از یادداشت‌ها را انتخاب کن."),
+                84,443,700,130,25);
+            ui.Label(L("RECOVERED FIELD EVIDENCE","مدارک میدانی بازیابی‌شده"),
+                849,218,337,34,18);
+            int evidenceIndex=0;
+            Mission0101EvidenceDefinition[] definitions=Mission0101EvidenceCatalog.All;
+            if(definitions!=null)
+            {
+                for(int e=0;e<definitions.Length;e++)
+                {
+                    Mission0101EvidenceDefinition definition=definitions[e];
+                    if(definition==null || Save.Current.campaignEvidenceIds==null ||
+                        Array.IndexOf(Save.Current.campaignEvidenceIds,definition.Id)<0)
+                        continue;
+                    float y=254+37*evidenceIndex++;
+                    ui.Action(L(definition.TitleEn,definition.TitleFa),849,y,337,33,()=>
+                    {
+                        note.text=Format(L(definition.DetailEn,definition.DetailFa));
+                    });
+                }
+            }
+            if(evidenceIndex==0)
+                ui.Label(L("No optional evidence recovered","هنوز مدرک اختیاری پیدا نشده است"),
+                    849,254,337,42,17);
+
+            ui.Label(L("ECHO TRACE ARCHIVE","آرشیو پژواک"),849,422,337,30,18);
             void Replay(EchoTraceDefinition item,float y)
             {
-                if (Save.HasDiscoveredTrace(item.TraceId))ui.Action(item.TraceId,850,y,337,64,()=>{audioBus.Say(item.TranscriptKey);text.text=Format(audioBus.Caption);});
+                if (Save.HasDiscoveredTrace(item.TraceId))
+                    ui.Action(item.TraceId,849,y,337,36,()=>
+                    {
+                        audioBus.Say(item.TranscriptKey);
+                        note.text=Format(audioBus.CaptionBody);
+                    });
             }
-            Replay(coastal,251);Replay(perimeter,341);
+            Replay(coastal,455);Replay(perimeter,496);
             ui.Action(L("BACK","بازگشت"),84,588,303,72,Play,true);
         }
     }

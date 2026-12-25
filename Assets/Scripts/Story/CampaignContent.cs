@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using DeadEarth.Settings;
 
 namespace DeadEarth.Story
 {
@@ -151,17 +152,36 @@ namespace DeadEarth.Story
 
         public static string RadioLine(string id)
         {
+            bool persian = GameSettings.Current.language == "fa";
             switch (id)
             {
-                case "radio.parachute": return "آژاکس، باد داره می‌پیچتت. نور نزن؛ اول یک جای امن پیدا کن.";
-                case "radio.shore": return "تا وقتی موقعیتت روشن نشده جلو نرو. رد لاشه را بگیر و تجهیزات را جمع کن.";
-                case "radio.first_contact": return "دو نگهبان در مسیر رله‌اند. عجله نکن؛ پوشش داری، مسیر کناری هم باز است.";
-                case "radio.trace": return "این پیام توی گزارش من نیست... آژاکس، فایل رو پاک نکن. دوباره گوشش کن.";
-                case "radio.forest": return "گشت‌ها جابه‌جا شدند. دستگاه مختل‌ساز نزدیک کلبه است؛ الدراسکی را زنده می‌خواهم.";
-                case "radio.escape": return "پاکسازی شروع شده. رودخانه تنها مسیر بازه؛ از دود استفاده کن و حرکت کن!";
-                case "radio.shadow": return "سایه، موقعیتت را تأیید کن... آژاکس، جوابش با سیگنال ثبت‌شده نمی‌خونه.";
-                case "radio.command": return "این دستور از کانال رسمی آمده. اما کلید امضا متعلق به کسی است که مرده اعلام شده.";
-                case "radio.final": return "آژاکس، این بار دستور نمی‌دم. انتخاب با توئه؛ فقط مطمئن شو می‌دونی چه چیزی رو نجات می‌دی.";
+                case "radio.parachute": return persian
+                    ? "آژاکس، باد داره می‌پیچتت. نور نزن؛ اول یک جای امن پیدا کن."
+                    : "Ajax, the wind is turning you. Keep the light off; find cover first.";
+                case "radio.shore": return persian
+                    ? "تا وقتی موقعیتت روشن نشده جلو نرو. رد لاشه را بگیر و تجهیزات را جمع کن."
+                    : "Do not move until your position is clear. Follow the wreck markers and recover your equipment.";
+                case "radio.first_contact": return persian
+                    ? "دو نگهبان در مسیر رله‌اند. عجله نکن؛ پوشش داری، مسیر کناری هم باز است."
+                    : "Two guards are on the relay approach. Do not rush. You have cover, and a side route is open.";
+                case "radio.trace": return persian
+                    ? "این پیام توی گزارش من نیست... آژاکس، فایل رو پاک نکن. دوباره گوشش کن."
+                    : "That message is not in my report... Ajax, do not erase the file. Listen again.";
+                case "radio.forest": return persian
+                    ? "گشت‌ها جابه‌جا شدند. دستگاه مختل‌ساز نزدیک کلبه است؛ الدراسکی را زنده می‌خواهم."
+                    : "The patrols have shifted. The jammer is near the shack. I want Eldraski alive.";
+                case "radio.escape": return persian
+                    ? "پاکسازی شروع شده. رودخانه تنها مسیر بازه؛ از دود استفاده کن و حرکت کن!"
+                    : "The purge is moving. The river is your only open route. Use the smoke and move!";
+                case "radio.shadow": return persian
+                    ? "سایه، موقعیتت را تأیید کن... آژاکس، جوابش با سیگنال ثبت‌شده نمی‌خونه."
+                    : "Shadow, confirm your position... Ajax, his response does not match the recorded signal.";
+                case "radio.command": return persian
+                    ? "این دستور از کانال رسمی آمده. اما کلید امضا متعلق به کسی است که مرده اعلام شده."
+                    : "This order came through the official channel. But the signature key belongs to someone declared dead.";
+                case "radio.final": return persian
+                    ? "آژاکس، این بار دستور نمی‌دم. انتخاب با توئه؛ فقط مطمئن شو می‌دونی چه چیزی رو نجات می‌دی."
+                    : "Ajax, I will not give you an order this time. It is your choice. Make sure you know what you are saving.";
                 default: return string.Empty;
             }
         }
