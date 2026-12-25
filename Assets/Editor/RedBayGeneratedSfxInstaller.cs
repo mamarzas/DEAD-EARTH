@@ -237,6 +237,11 @@ namespace DeadEarth.EditorTools
                     plan.Payloads.Add(spec, bytes);
 
                     string destination = DestinationPath(spec);
+                    string oggVariant = Path.ChangeExtension(destination, ".ogg");
+                    if (File.Exists(oggVariant))
+                        throw new IOException("An OGG clip already occupies the same Resources key: " +
+                            oggVariant + ". Refusing to create an ambiguous WAV/OGG duplicate.");
+
                     if (!File.Exists(destination))
                     {
                         plan.Missing.Add(spec);
