@@ -66,11 +66,11 @@ The supplied master package is described as WAV PCM16, stereo, 48 kHz, approxima
 
 ## Player physiology
 
-The existing installer has 16 checksum-pinned assets and an expected 48 kHz mono PCM24 source profile. Heartbeat loop targets are 75, 105, 135 and 165 BPM, with clip lengths mathematically matched to four bars:
+The existing installer has 16 checksum-pinned assets and an expected 48 kHz mono PCM24 source profile. Heartbeat loop targets are 75, 105, 135 and 165 BPM. The pinned clip durations in the installer correspond to **12 beats (three bars in 4/4)**:
 
-`duration = beatsPerLoop × 60 / BPM`
+`duration = 12 × 60 / BPM`
 
-For a four-bar loop in 4/4, `beatsPerLoop = 16`; e.g. at 75 BPM the duration is `16 × 60 / 75 = 12.8 s`. The current installer’s explicit clip-duration specifications remain authoritative; do not rewrite them from this illustrative relation without inspecting the packed manifest.
+Examples: `12 × 60 / 75 = 9.6 s`; `12 × 60 / 105 ≈ 6.857143 s`; `12 × 60 / 135 ≈ 5.333333 s`; `12 × 60 / 165 ≈ 4.363636 s`. The installer's checksum-pinned durations and embedded manifest remain authoritative.
 
 ## Generated Chapter 01 music candidates
 
