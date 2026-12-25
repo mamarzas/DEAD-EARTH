@@ -267,7 +267,16 @@ namespace DeadEarth.EditorTools
                 throw new InvalidOperationException(
                     "glTFast did not expose a GameObject for the satellite panel. Check the GLB importer in Unity.");
 
-            Bounds sourceBounds = AggregateRenderBounds(source);
+            GameObject measuredSource = UnityEngine.Object.Instantiate(source);
+            Bounds sourceBounds;
+            try
+            {
+                sourceBounds = AggregateRenderBounds(measuredSource);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(measuredSource);
+            }
             Vector3 sourceSize = sourceBounds.size;
             if (sourceSize.x <= 0.001f || sourceSize.y <= 0.001f || sourceSize.z <= 0.001f)
                 throw new InvalidOperationException("Satellite panel has degenerate imported bounds: " + sourceSize);
