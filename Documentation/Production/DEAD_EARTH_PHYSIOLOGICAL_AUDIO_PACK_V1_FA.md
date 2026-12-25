@@ -51,7 +51,7 @@ Run these Unity Editor menu commands:
 
 The installer only opens the sixteen whitelisted WAV entries. It validates the embedded pack manifest, all SHA-256 values, RIFF/WAVE structure, PCM24, mono, 48 kHz and duration/BPM invariants before writing. Files are installed to their exact Resources paths. Unknown existing files are preserved; mismatched WAV files or same-key OGG files stop installation instead of being overwritten. The AudioImporter is configured for Preserve Sample Rate, mono-preserving import, Vorbis and Compressed In Memory.
 
-The runtime script sets the breathing and heartbeat AudioSources to looping behavior itself; loop semantics are not inferred from the file extension. No NeuroBodyAudio.cs modification is required.
+The runtime script sets the breathing and heartbeat AudioSources to looping behavior itself; loop semantics are not inferred from the file extension. No NeuroBodyAudio.cs modification is required. This PR also adds a stable Unity .meta file to the existing RedBayModularPropKitImporter.cs after the canonical structure audit identified that core Editor asset as missing metadata.
 
 ## Validation boundary
 
