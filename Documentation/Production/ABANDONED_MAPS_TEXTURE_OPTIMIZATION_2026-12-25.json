@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "project": "DEAD-EARTH",
+  "generatedAt": "2026-12-25",
+  "pipeline": {
+    "tool": "Tools/AssetPipeline/optimize_glb_basecolor.py",
+    "jpegQuality": 92,
+    "maxBaseColorDimension": 2048,
+    "policy": "Only opaque RGB images used exclusively as baseColorTexture are recompressed. Alpha and non-color data maps are preserved."
+  },
+  "validation": {
+    "structuralLoader": "Trimesh",
+    "structuralLoading": "passed",
+    "geometryAndBoundsInvariance": "passed",
+    "khronosGltfValidator": "not_run",
+    "unityGltfastImport": "not_run",
+    "androidPerformance": "not_run"
+  },
+  "assets": [
+    {
+      "id": "DE-MAP-ABANDONED-OFFICE-001",
+      "title": "Office is old abandoned FREE",
+      "creator": "dasy444",
+      "source": "https://sketchfab.com/3d-models/office-is-old-abandoned-free-3977a108b2304b85a698f3dda1777015",
+      "license": "CC-BY-4.0",
+      "attribution": "Office is old abandoned FREE by dasy444 — licensed under CC BY 4.0.",
+      "sourceFile": "office_is_old_abandoned_free.glb",
+      "sourceBytes": 42396824,
+      "sourceSha256": "7cebb17eef8764a7473f7888173cf43fa3438160e5a67e7c6751bd0bfaa23faf",
+      "optimizedFile": "office_is_old_abandoned_optimized.glb",
+      "optimizedBytes": 11395376,
+      "optimizedSha256": "53b887428552e49132f63b7e4fe8a22e6e207dc976d481b57d800981d71a69c1",
+      "reductionPercent": 73.12,
+      "nodes": 100,
+      "meshes": 47,
+      "materials": 18,
+      "images": 23,
+      "triangles": 59782,
+      "boundsMin": [-4.1052893726, -0.0974121828, -4.2253484716],
+      "boundsMax": [3.1298041264, 3.5295010842, 4.2962547741],
+      "redistribution": "allowed_with_CC_BY_attribution",
+      "unityStatus": "source reviewed; not imported; not instantiated"
+    },
+    {
+      "id": "DE-MAP-ABANDONED-CITY-STREET-001",
+      "title": "abandoned city street for games",
+      "creator": "dasy444",
+      "source": "https://sketchfab.com/3d-models/abandoned-city-street-for-games-0232bce6a27d477c947b6ef4e985fff2",
+      "license": "Sketchfab Standard",
+      "sourceFile": "abandoned_city_street_for_games.glb",
+      "sourceBytes": 37951716,
+      "sourceSha256": "a609fd1335561a5a497c90df52d0d702bbd2f91feaa8be93c11320ecebb967f2",
+      "optimizedFile": "abandoned_city_street_optimized_private.glb",
+      "optimizedBytes": 31262648,
+      "optimizedSha256": "e8bd2abe91a04f28f0cb4e3dc61565b897cbde7220ab0fbfb3a08b92bf9d1238",
+      "reductionPercent": 17.63,
+      "nodes": 181,
+      "meshes": 92,
+      "materials": 6,
+      "images": 8,
+      "triangles": 15767,
+      "boundsMin": [-13.5750482823, -0.9580816708, -17.7867026835],
+      "boundsMax": [9.1817509386, 4.5560685426, 10.2126060384],
+      "redistribution": "private_only_do_not_publish_without_explicit_redistribution_rights",
+      "unityStatus": "selected candidate; HOLD FOR LEVEL DESIGN; not imported; not instantiated"
+    }
+  ],
+  "invariants": [
+    "Original source binaries are immutable.",
+    "No mesh, accessor, UV, material assignment, node transform, scene, mission, save identifier, patrol or build setting was edited.",
+    "Geometry counts and source-space bounds match between each source and optimized derivative.",
+    "No LOD, collider, NavMesh, prefab, scene placement or Android performance validation is claimed."
+  ]
+}
