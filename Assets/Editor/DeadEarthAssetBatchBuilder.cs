@@ -66,7 +66,7 @@ namespace DeadEarth.EditorTools
 
             Debug.Log(
                 "DEAD-EARTH asset batch created: 20 inventory/evidence icons, " +
-                "16 modular Red Bay prop prefabs, 2 loopable music beds and 6 one-shot SFX. " +
+                "16 modular Red Bay prop prefabs, 2 scheduled non-looping score cues and 6 one-shot SFX. " +
                 "No scenes, missions, saves or Ajax assets were modified.");
         }
 
