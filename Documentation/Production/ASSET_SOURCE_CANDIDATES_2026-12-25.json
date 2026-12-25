@@ -80,8 +80,36 @@
         "Local bounds are unusually large; real-world unit scale and pivot must be measured.",
         "Animation '01' intent and loop/end behavior not inspected.",
         "Material/texture channels, collision, LODs and mobile GPU cost not reviewed.",
-        "No scene location chosen until the model is visually inspected."
-      ]
+        "No scene location chosen until the model is visually inspected.",
+        "Placement plan and guarded Editor pipeline are authored, but the prefab and scene instance are not created until Unity 6000.7.1f1 runs the candidate import/build and Red Bay rebuild commands."
+      ],
+      "placement_plan": {
+        "scene": "Assets/Scenes/Chapter01.unity",
+        "map_root": "RED BAY | 1 km Open World",
+        "parent": "Red Bay - Abandoned Communications Outpost",
+        "local_position_m": [
+          8,
+          1.45,
+          -3.9
+        ],
+        "local_rotation_euler_deg": [
+          0,
+          0,
+          0
+        ],
+        "normalized_target_bounds_m": [
+          0.8,
+          0.437,
+          0.087
+        ],
+        "pivot": "bottom-centre",
+        "assumed_front_axis": "+Z, facing into room",
+        "wall_anchor": "SM_Wall_Straight_4m at outpost-local x=8,z=-4",
+        "gameplay_contract": "visual-only; no collider, no interaction, no NavMesh obstacle",
+        "runtime_prefab_path": "Assets/Generated/RedBaySatellitePanelCandidate/Prefabs/DE_RB_SatellitePanelComputer_Candidate.prefab",
+        "placement_is_editor_gated": true,
+        "requires_visual_axis_and_wall_fit_review": true
+      }
     },
     {
       "id": "WPN-CAND-ROCKETS-GUN-001",
