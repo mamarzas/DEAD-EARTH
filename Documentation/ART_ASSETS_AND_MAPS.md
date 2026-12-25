@@ -102,3 +102,16 @@ The repository has not been opened in a local Unity Editor in this integration s
 5. Build and profile on a representative Android device before enabling the environment kit in a shipped scene.
 
 No existing weapon stats, Chapter 01 placements, enemy behavior, or mission progression are changed by this art-import change.
+
+## Selected future map candidate — Abandoned City Street
+
+The project owner selected **abandoned city street for games** by dasy444 as a future urban-map source candidate. This is a hold-for-level-design entry, not an installed or playable map. The source is a compact approximately 22.76 × 28-unit street segment, not a complete open-world city. Its chapter/mission assignment remains undecided; the existing Chapter 02 — Quarantine Docks blockout and Chapter 01 / Red Bay are not replaced.
+
+- Source: https://sketchfab.com/3d-models/abandoned-city-street-for-games-0232bce6a27d477c947b6ef4e985fff2
+- License shown by Sketchfab: **Free Standard**; the embedded GLB metadata says **SKETCHFAB Standard**. This is not a CC0/CC BY asset. Preserve the applicable Standard license terms and provenance.
+- Local source inspection: 15,767 triangles, 92 meshes, 181 nodes, 6 materials, 8 embedded images (six 2K and two 1K), 37,951,716 bytes.
+- Expected source path: Assets/ArtSource/Maps/AbandonedCityStreet/abandoned_city_street_for_games.glb.
+- **Binary status:** supplied and inspected in the review conversation, but not committed to this repository yet. The available GitHub connector in this session supports text-file writes only; do not mistake the expected path for a committed file.
+- **Unity status:** not imported, not instantiated, no Prefab/Scene created, and no collision, LOD, NavMesh, Android or runtime validation claimed.
+
+See [ABANDONED_CITY_STREET_MAP_INTAKE.md](Production/ABANDONED_CITY_STREET_MAP_INTAKE.md) and [MAP_ASSET_CANDIDATES.json](Production/MAP_ASSET_CANDIDATES.json) for the full technical intake and pending acceptance gates.
