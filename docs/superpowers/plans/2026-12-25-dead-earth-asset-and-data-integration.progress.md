@@ -13,3 +13,7 @@
 - Character priority: purpose-built BLACKTIDE Scout model ID 3ceebz4plbPjduTH5IrB is ready in Creations3D (17,914 triangles, 1.82 m) but its binary could not be materialized into the repository through available connector actions.
 - Runtime boundary: no new asset is runtime-connected.
 - Remaining hard gate: run Unity 6000.7.1f1 to generate .meta, package lock and ProjectSettings files, import/inspect candidate GLBs, build prefabs, place approved assets and run EditMode/PlayMode/Android validation.
+
+
+- Follow-up task (2026-12-25): added a guarded Editor-only satellite panel candidate importer/prefab builder and deterministic placement hook in `Assets/Editor/RedBayOpenWorldBuilder.cs`. It checks imported axis proportions, <=45k triangles, UVs/normals/materials, normalizes to 0.80 m width and bottom-centre pivot, disables the unreviewed animation, and conditionally adds a visual-only instance to the Red Bay communications outpost at local (8.00, 1.45, -3.90). Detailed plan: `Documentation/Production/REDBAY_SATELLITE_PANEL_PLACEMENT_2026-12-25.md`.
+- Execution boundary: Unity Editor is not connected in this session. The candidate prefab and modified `Chapter01.unity` scene have not been generated; the pipeline is committed but not Unity-compiled or visually accepted. The new code must pass the pinned Unity 6000.7.1f1 Editor run before the map is considered updated.
