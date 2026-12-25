@@ -85,18 +85,40 @@ The model's actual instruments differ somewhat from the prompt intention, and th
 
 Recommended import targets remain the exact manifest resource paths. Before enabling loops, create and audition a real loop edit or verify crossfade boundaries in the final WAV/OGG; the prompt's loop instruction alone is not proof of a seamless loop. Use 48 kHz PCM for the mastering source and Unity Vorbis for compressed runtime delivery, with preserved sample rate and mono-compatible low end.
 
-## Definitive ending revisions (2026-12-25)
+## Corrective music pass: distinct modes, gradual envelopes and runtime timing
 
-The original two score beds had an unresolved sustained chord and an ambient fade, with no decisive cadence. Both were extended from their original source and joined into full-length revisions. Two endings per cue were generated; the selected variants were listened to, and the complete joined tracks were checked again.
+The earlier Suno extensions are **superseded**. They improved the fade at the end, but retained an abrupt-feeling opening and the same tonal/tempo family. They are not the current production candidates.
 
-| Cue | Final joined clip | Duration | Measured tempo / key | Ending QA |
-|---|---|---:|---|---|
-| Three Impulses | `74705be5-1be5-4f34-857b-f8af91687f5a` | 67.24 s | 73.7 BPM, 4/4, A♭ minor | 9/10; decisive resolved finish, smooth decay to silence; no vocal, clipping or sudden transient reported. |
-| Blacktide Pressure | `b39a7481-538a-452f-b27f-947e2e328155` | 59.96 s | 75 BPM, 4/4, A♭ minor | 9/10; decisive resolved finish, graceful decay; no vocal, clipping or sudden transient reported. |
+Two replacement cues were authored note-by-note, rendered as sample-based orchestral/electronic arrangements, mastered to 48 kHz stereo PCM24, and encoded as 48 kHz stereo OGG Vorbis q7. Each has a long encoded intro envelope and a separate final fade; neither clip loops.
 
-The accepted Three Impulses ending is extension take `5f378318-9074-4447-8800-ddb547d4724f`; the accepted Blacktide ending is `0177971e-1d83-4026-870e-8cff8edec055`. The rejected Three Impulses take `24ae3994-53ba-4e16-84e5-19fba355a5c9` retained unresolved harmony (6/10). The alternate Blacktide take `571c19d5-5f99-451d-8d93-912f5a0690f1` also passed ending QA but was not selected.
+| Cue | Musical identity | Runtime duration | Encoded fade-in | Encoded fade-out | Role |
+|---|---|---:|---:|---:|---|
+| Three Impulses | D Dorian, 68 BPM, 5/4 | 88.235 s | 15.5 s | 14.0 s | Title/menu investigation and analogue evidence motif |
+| Blacktide Pressure | F-sharp Phrygian, 96 BPM, 7/8 grouped 4+3 | 87.500 s | 13.5 s | 14.0 s | Quiet but oppressive Blacktide threat in Echo Trace |
 
-These are now complete one-shot / scene-ending music cues, **not seamless gameplay loops**. Their final endings were independently listened to; the analysis model reports the timings and key above. This is not a substitute for a mastered PCM/WAV export, LUFS/true-peak metering, spectral review, or Unity/device playback. The joined audio is in the Suno library and has not yet been downloaded or imported into the repository.
+The musical identity is deliberately separated on multiple axes: tonic/mode, tempo, meter, groove, register, orchestration and motif. D Dorian uses restrained piano/cello/strings and a sparse three-impact vibraphone signal. F-sharp Phrygian uses low contrabass/cello, a semitone Phrygian tension figure, synth strings and sparse industrial/percussive punctuation. They do not share a reference audio or generation seed.
+
+### Fixed game playback schedule
+
+The manifest now controls loop, startDelaySeconds and transitionSeconds for these cue IDs. DeadEarthAudioDirector reads those fields, uses AudioSource.PlayScheduled against AudioSettings.dspTime, and crossfades with an equal-power envelope. A FieldAudio session token makes repeated Score() calls idempotent so a completed one-shot cannot unexpectedly restart every frame.
+
+| Cue ID | Trigger | DSP start delay | Runtime transition | Loop |
+|---|---|---:|---:|---|
+| mus_three_impulses | TitleConsole.Draw opens title/menu score | 0.85 s | 9.0 s | No |
+| mus_blacktide_pressure | QuietLanding.Trace() opens after scanner/evidence cue | 0.85 s | 9.0 s | No |
+
+The source assets already contain their 13.5–15.5 s fades, so the runtime crossfade is a separate scene-transition envelope, not a substitute for the authored opening. When a subsequent cue is requested, the outgoing cue is crossfaded by the new request; the one-shot also reaches its own encoded fade-to-silence if no transition occurs. Neither music asset is loopable and the manifest now explicitly prevents looping.
+
+### Binary asset delivery and verification
+
+The two ready-to-import OGG files and lossless WAV masters are in the attached DEAD_EARTH_Chapter01_Music_Rework.zip delivery package. Copy the two OGG files into:
+
+- Assets/Resources/Audio/DEAD-EARTH_AUDIO/Music/Three_Impulses.ogg
+- Assets/Resources/Audio/DEAD-EARTH_AUDIO/Music/Blacktide_Pressure.ogg
+
+The package also contains the authored cue schedule, SHA-256 checksums, measured OGG container metadata, source rendering script and Persian production notes. The documented sample peak ceiling is -4.15 dBFS; the first and last 0.5-second RMS windows are close to digital silence, with a gradual monotonic envelope across the intro/outro. The exact values and file hashes are in production_report.json.
+
+**Production limitation:** these are original note-level compositions rendered through the installed TimGM6mb SoundFont using FluidSynth. They are controlled, distinct sample-based score cues—not a claim of bespoke live orchestral recording or final AAA mastering. They still require target-project audition, Android device listening and final mix sign-off.
 
 ## Required Unity-side QA gate
 
