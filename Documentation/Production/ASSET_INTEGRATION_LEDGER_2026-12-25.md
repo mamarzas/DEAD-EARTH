@@ -79,3 +79,20 @@ GitHub Actions run 51812102352 for commit dfeff49e1da0360dc8cb3f40dfdaa31106abd6
 ## Remaining acceptance work
 
 Unity 6000.7.1f1 must generate missing metadata and project files. Then import the Scout and prop candidates, inspect rig/scale/materials/animations, build native prefabs, place approved assets in their authored mission contexts, and run EditMode/PlayMode plus Android/device QA. This environment has no connected Unity Editor bridge, so those steps are not claimed as complete.
+
+
+## Red Bay communications-outpost placement plan — 2026-12-25
+
+The only incoming candidate with a plausible static environment role is the CC-BY 4.0 Satellite Panel Computer. Its Editor-gated pipeline is now defined in `Assets/Editor/RedBayOpenWorldBuilder.cs` and is intentionally additive:
+
+- Source: `Assets/ArtSource/RedBay/Props/SatellitePanelComputer/gun_satellite_panel_computer.glb`.
+- Import gate: glTFast GameObject, X/Y/Z aspect-ratio check against the inspected source bounds, <=45,000 triangles, valid UVs/normals, and textured materials.
+- Normalization: target width 0.80 m; height/depth are computed from the imported bounds (expected approximately 0.437 m / 0.087 m). The wrapper pivot is normalized to bottom-centre. The source GLB remains immutable.
+- Intended scene: `Assets/Scenes/Chapter01.unity`, inside `RED BAY | 1 km Open World / Red Bay - Abandoned Communications Outpost`.
+- Outpost-local placement: **(8.00, 1.45, -3.90) m**, rotation **(0, 0, 0)**, unit wrapper scale. This anchors the panel to the existing `SM_Wall_Straight_4m` module at (8, 0, -4), with the assumed +Z front facing the room.
+- Gameplay boundary: visual-only. No collider, interaction, save key, mission objective or NavMesh obstacle is added. The existing outpost LOD builder includes the panel in its distant silhouette.
+- The imported animation clip `01` is preserved but disabled; its intent and timing have not been reviewed.
+
+**Execution status:** the Editor build/placement automation and coordinates are committed, but this environment has no connected Unity Editor session. Therefore the candidate prefab and scene instance have **not** been generated here. The map will include it after running `DEAD-EARTH > World > Build Satellite Panel Candidate Prefab`, then `DEAD-EARTH > World > Build + Install Red Bay into Chapter 01` in Unity **6000.7.1f1**, followed by the visual axis/wall-fit review and production audit.
+
+The other two staged GLBs remain intentionally unplaced: Army Character 1 has no skin or animation and cannot serve as a humanoid enemy; Rockets Gun is ~133,486 triangles with unverified axes/scale and no grip/muzzle/weapon contract. The external BLACKTIDE Scout binary is still not staged. These are not silently inserted into the map.
