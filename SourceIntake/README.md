@@ -5,24 +5,33 @@ This directory is a **non-runtime quarantine/staging area** for uploaded source 
 ## Canonical project boundary
 
 The only active Unity project is the repository root: `Assets/`, `Packages/`, and `ProjectSettings/`.
-Nothing in `SourceIntake/` is a Unity asset, approved production asset, scene dependency, or runtime dependency. Do not move files into `Assets/` merely to make them appear in the Project window.
+Nothing in `SourceIntake/` is a runtime dependency or a scene placement.
 
-## Intake layout
+## Current intake layout
 
-- `2026-12-25/Archives/` — original ZIP archives and split archive parts, kept byte-for-byte.
-- `2026-12-25/Models/` — loose GLB candidates, kept byte-for-byte.
-- `2026-12-25/Textures/` — loose PNG candidates, kept byte-for-byte.
-- `2026-12-25/INTAKE_MANIFEST.json` — original/staged paths, byte sizes, Git blob hashes, and explicit review states.
+- `2026-12-25/Archives/` — 20 original ZIP/split-archive files, kept byte-for-byte.
+- `2026-12-25/Models/` — 2 unlicensed/unverified GLB candidates remain quarantined.
+- `2026-12-25/Textures/` — 15 loose PNGs remain quarantined; 11 are associated by material/image names with `laser headphones.glb`, and 4 with `blacktail.glb`.
+- `2026-12-25/INTAKE_MANIFEST.json` — all 40 original uploads, original/staged paths, sizes, Git blob hashes, source metadata, and review states.
 
-## Required gates before promotion
+Three GLBs with embedded Sketchfab CC-BY 4.0 attribution metadata have been promoted out of quarantine into domain-specific `Assets/ArtSource/` folders:
+- Army Character 1 → `Assets/ArtSource/Characters/EnemyCandidates/ArmyCharacter1/`
+- Satellite panel computer → `Assets/ArtSource/RedBay/Props/SatellitePanelComputer/`
+- Rockets Gun → `Assets/ArtSource/Weapons/Candidates/RocketsGun/`
 
-1. Record creator, source URL, acquisition date, licence, attribution and redistribution permissions.
-2. Preserve the original package; inspect archive entries before extraction. Reject path traversal, symlinks/special files, case-colliding paths, oversized entries, excessive compression ratios and duplicate normalized paths.
-3. Extract only into a fresh isolated staging directory; record SHA-256 for every extracted file and preserve archive-to-file provenance.
-4. Inspect model topology, transforms, scale, normals, UVs, skeleton/rig, material slots and texture references; inspect texture channel semantics and color space.
-5. Validate target platform budgets and the project's pinned Unity/URP import behavior.
-6. Let Unity generate missing `.meta` files and GUIDs. Never fabricate importer metadata.
-7. Promote only approved assets to a documented `Assets/ArtSource/` source location, then build generated materials/prefabs/LODs/colliders through the project's approved pipeline.
-8. Keep runtime connection, visual approval and Android performance/device verification as separate acceptance states.
+**Promotion means source staging only.** None has been Unity-imported, prefab-baked, placed in a scene, connected to runtime, or approved for Android. The GLBs intentionally have no hand-authored `.meta` files; Unity must generate stable GUIDs when the pinned Editor imports them.
 
-All entries in this intake are currently `QUARANTINED_UNREVIEWED`; no licence, provenance, extraction safety, model quality, or runtime compatibility is implied.
+## Intake and promotion gates
+
+1. Record creator, exact source URL, licence/version, attribution, acquisition path and redistribution rights.
+2. Inspect archive central directories before extraction; reject path traversal, symlinks/special files, case-colliding paths, encrypted entries, oversized entries, excessive compression ratios and duplicate normalized paths.
+3. Run CRC/integrity validation and inspect nested archives in isolation. This repository pass indexed top-level archive metadata only; CRC validation, nested extraction and malware scanning remain pending.
+4. Preserve immutable originals and record Git blob SHA, byte size and SHA-256 for extracted files.
+5. Inspect model topology, transforms, scale, normals, UVs, skeleton/rig, material slots, texture channel semantics and animation timing.
+6. Validate target Android budgets, colliders and real geometry LODs.
+7. Let Unity 6000.7.1f1 generate missing `.meta` files and GUIDs. Never fabricate importer metadata.
+8. Promote approved sources to `Assets/ArtSource/`, then generate native prefabs/materials/LODs through the approved Editor pipeline.
+9. Scene placement and runtime mapping are separate acceptance states; no filename alone implies a gameplay role.
+10. For audio, require exact manifest resolution, 48 kHz source checks, audible start/end, click-free fades, verified loop seams, bus/spatial metadata and human listening.
+
+Unlicensed, copyright-unclear, technically unsuitable, or role-unclear assets remain quarantined or blocked. No archive is wholesale-merged over the canonical Unity project.

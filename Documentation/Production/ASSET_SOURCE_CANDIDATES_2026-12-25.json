@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "project": "DEAD-EARTH",
+  "unity_editor": "6000.7.1f1",
+  "target": "Android / URP / offline single-player",
+  "promotion_semantics": "SOURCE_ONLY_NOT_RUNTIME",
+  "assets": [
+    {
+      "id": "ENM-CAND-ARMY-CHARACTER-001",
+      "source_file": "Assets/ArtSource/Characters/EnemyCandidates/ArmyCharacter1/army_character_1.glb",
+      "original_file": "army_character_1.glb",
+      "git_blob_sha": "9e625679b8663b63d42121f71fa23b5afc92189d",
+      "bytes": 2435692,
+      "category": "enemy-character-candidate",
+      "title": "Army Character 1",
+      "author": "Muhamad Mirza Arrafi (nazidefenseforceofficial)",
+      "source_url": "https://sketchfab.com/3d-models/army-character-1-88220551ef284e69a96327a11c29502c",
+      "license": "CC-BY-4.0",
+      "attribution": "Army Character 1 by Muhamad Mirza Arrafi (nazidefenseforceofficial), licensed under CC BY 4.0.",
+      "geometry": {
+        "meshes": 7,
+        "nodes": 9,
+        "vertices": 9878,
+        "triangles_approx": 9761,
+        "materials": 7,
+        "embedded_images": 7,
+        "skins": 0,
+        "animations": 0,
+        "local_bounds_extent_units": [
+          0.862,
+          1.294,
+          2.5
+        ]
+      },
+      "status": "SOURCE_STAGED_NEEDS_RIG_AND_AXIS_REVIEW",
+      "runtime_prefab": null,
+      "scene_placement": null,
+      "blockers": [
+        "No skin or skeleton; cannot be a runtime humanoid yet.",
+        "No animation clips.",
+        "Forward/up axis and real-world scale not verified.",
+        "UV, tangent, material channel semantics, deformation and Android memory not inspected.",
+        "Not a replacement or derivative of Ajax."
+      ]
+    },
+    {
+      "id": "RB-PRP-CAND-SATELLITE-PANEL-001",
+      "source_file": "Assets/ArtSource/RedBay/Props/SatellitePanelComputer/gun_satellite_panel_computer.glb",
+      "original_file": "gun_satellite_panel_computer.glb",
+      "git_blob_sha": "a67acf21bf76036c1e225c3050b3218b8c2e66fc",
+      "bytes": 8713856,
+      "category": "Red Bay interactive-prop candidate",
+      "title": "gun satellite panel Computer",
+      "author": "adventurer (ahmagh2e)",
+      "source_url": "https://sketchfab.com/3d-models/gun-satellite-panel-computer-cc3ca5adf3704c198800dd8dc7fafbbf",
+      "license": "CC-BY-4.0",
+      "attribution": "gun satellite panel Computer by adventurer (ahmagh2e), licensed under CC BY 4.0.",
+      "geometry": {
+        "meshes": 3,
+        "nodes": 10,
+        "vertices": 32198,
+        "triangles_approx": 38209,
+        "materials": 2,
+        "embedded_images": 8,
+        "skins": 0,
+        "animations": [
+          "01"
+        ],
+        "local_bounds_extent_units": [
+          62.892,
+          34.37,
+          6.832
+        ]
+      },
+      "status": "SOURCE_STAGED_NEEDS_SCALE_AND_VISUAL_REVIEW",
+      "runtime_prefab": null,
+      "scene_placement": null,
+      "blockers": [
+        "Local bounds are unusually large; real-world unit scale and pivot must be measured.",
+        "Animation '01' intent and loop/end behavior not inspected.",
+        "Material/texture channels, collision, LODs and mobile GPU cost not reviewed.",
+        "No scene location chosen until the model is visually inspected."
+      ]
+    },
+    {
+      "id": "WPN-CAND-ROCKETS-GUN-001",
+      "source_file": "Assets/ArtSource/Weapons/Candidates/RocketsGun/rockets_gun.glb",
+      "original_file": "rockets_gun.glb",
+      "git_blob_sha": "2ca8e58639003f4892846c5f68f7b94543fa0345",
+      "bytes": 8910816,
+      "category": "weapon candidate source",
+      "title": "Rockets Gun",
+      "author": "Likeness3d (jbrancik)",
+      "source_url": "https://sketchfab.com/3d-models/rockets-gun-fc788bd6da37478ba84a1209bb15cf0a",
+      "license": "CC-BY-4.0",
+      "attribution": "Rockets Gun by Likeness3d (jbrancik), licensed under CC BY 4.0.",
+      "geometry": {
+        "meshes": 9,
+        "nodes": 11,
+        "vertices": 76960,
+        "triangles_approx": 133486,
+        "materials": 5,
+        "embedded_images": 6,
+        "skins": 0,
+        "animations": 0,
+        "local_bounds_extent_units": [
+          75.57,
+          851.385,
+          257.513
+        ]
+      },
+      "status": "SOURCE_STAGED_NEEDS_SCALE_AND_MOBILE_OPTIMIZATION",
+      "runtime_prefab": null,
+      "scene_placement": null,
+      "blockers": [
+        "Approximately 133,486 triangles is too expensive to accept without an explicit Android budget and LOD/decimation review.",
+        "Local bounds are unusually large; scale and orientation are not verified.",
+        "No weapon grip, mount, reload, muzzle, collision or animation contract is present.",
+        "No runtime weapon definition or gameplay behavior is inferred from the filename."
+      ]
+    }
+  ],
+  "acceptance_pipeline": [
+    "SOURCE_STAGED",
+    "UNITY_IMPORTED",
+    "MODEL_AUDITED",
+    "PREFAB_VALIDATED",
+    "SCENE_PLACED",
+    "RUNTIME_CONNECTED",
+    "ANDROID_VERIFIED"
+  ],
+  "rules": [
+    "Never create .meta GUIDs by hand; let Unity 6000.7.1f1 generate and commit them.",
+    "Never place an unrigged character in the enemy runtime loader.",
+    "Never put an unreviewed high-poly prop or weapon in Resources/Imported runtime paths.",
+    "Never alter Ajax, stable mission IDs, save IDs, or existing model payloads during candidate intake.",
+    "Only promote to runtime after source rights, scale, axes, geometry, UVs, materials, colliders, LODs, visual review, and Android budgets pass."
+  ]
+}
