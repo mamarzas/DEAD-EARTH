@@ -29,6 +29,8 @@ namespace DeadEarth.Audio
         public float minDistance = 1f;
         public float maxDistance = 40f;
         public bool spatialWorld;
+        public float startDelaySeconds = 0.85f;
+        public float transitionSeconds = 9f;
     }
 
     [Serializable]
@@ -120,6 +122,7 @@ namespace DeadEarth.Audio
         private AudioSource activeAmbience, secondaryAmbience;
         private AudioBusId activeAmbienceBus = AudioBusId.WEATHER;
         private Coroutine musicFade, ambienceFade;
+        private string activeMusicRequestKey;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Bootstrap()
@@ -1086,26 +1089,55 @@ namespace DeadEarth.Audio
             footstepStates[index] = state;
         }
 
-        public void CrossFadeMusic(AudioSource primary, string clipName, float seconds = 4.5f)
+        public void CrossFadeMusic(AudioSource primary, string clipName, float seconds = 9f)
+        {
+            CrossFadeMusic(primary, clipName, seconds, null);
+        }
+
+        public void CrossFadeMusic(
+            AudioSource primary,
+            string clipName,
+            float seconds,
+            string requestSessionToken)
         {
             if (!primary || string.IsNullOrWhiteSpace(clipName)) return;
 
             // Music decks belong to the persistent director, not a scene-owned FieldAudio root.
-            // Otherwise a scene transition destroys the active deck halfway through its tail.
             if (primary.transform.parent != transform)
                 primary.transform.SetParent(transform, false);
             primary.playOnAwake = false;
             primary.spatialBlend = 0f;
-            primary.loop = true;
 
-            if (!activeMusic) activeMusic = primary;
             string token = clipName.Trim().ToLowerInvariant()
                 .Replace(" ", "_").Replace("-", "_");
             if (!token.StartsWith("mus_")) token = "mus_" + token;
             AudioClip next = LoadById(token);
             if (!next) next = Resources.Load<AudioClip>("Audio/Music/" + clipName);
             if (!next) return;
-            if (activeMusic.clip == next && activeMusic.isPlaying) return;
+
+            // FieldAudio supplies one token per scene/session. Repeated Score() calls for
+            // the same cue cannot restart a one-shot after it has naturally finished.
+            string requestKey = string.IsNullOrEmpty(requestSessionToken)
+                ? token + ":legacy"
+                : requestSessionToken + ":" + token;
+            if (requestKey == activeMusicRequestKey) return;
+
+            bool shouldLoop = true;
+            float startDelay = 0.85f;
+            float transition = Mathf.Max(0.1f, seconds);
+            if (entries.TryGetValue(token, out AudioManifestItem cue))
+            {
+                shouldLoop = cue.loop;
+                if (cue.startDelaySeconds > 0f) startDelay = cue.startDelaySeconds;
+                if (cue.transitionSeconds > 0f) transition = cue.transitionSeconds;
+            }
+
+            if (!activeMusic) activeMusic = primary;
+            if (activeMusic && activeMusic.clip == next && activeMusic.isPlaying)
+            {
+                activeMusicRequestKey = requestKey;
+                return;
+            }
 
             if (activeMusic == primary && !secondaryMusic)
             {
@@ -1114,7 +1146,6 @@ namespace DeadEarth.Audio
                 secondaryMusic = musicNode.AddComponent<AudioSource>();
                 secondaryMusic.playOnAwake = false;
                 secondaryMusic.spatialBlend = 0f;
-                secondaryMusic.loop = true;
             }
 
             AudioSource incoming = activeMusic == primary ? secondaryMusic : primary;
@@ -1123,11 +1154,12 @@ namespace DeadEarth.Audio
             EnsureLowPass(activeMusic);
             EnsureLowPass(incoming);
             if (musicFade != null) StopCoroutine(musicFade);
+
             AudioSource outgoing = activeMusic;
+            activeMusicRequestKey = requestKey;
             musicFade = StartCoroutine(
-                FadeMusic(outgoing, incoming, next, Mathf.Max(0.1f, seconds)));
-            // Publish the in-flight deck immediately. FieldAudio.Score can be called every frame;
-            // without this assignment it restarts the same fade until the coroutine finishes.
+                FadeMusic(outgoing, incoming, next, transition, shouldLoop, startDelay));
+            // Publish the new deck before yielding so repeated per-frame Score calls are idempotent.
             activeMusic = incoming;
         }
 
@@ -1143,23 +1175,31 @@ namespace DeadEarth.Audio
             AudioSource outgoing,
             AudioSource incoming,
             AudioClip next,
-            float seconds)
+            float seconds,
+            bool loop,
+            float startDelaySeconds)
         {
             incoming.Stop();
             incoming.clip = next;
-            incoming.loop = true;
+            incoming.loop = loop;
             incoming.volume = 0f;
             AudioLowPassFilter incomingFilter = EnsureLowPass(incoming);
             AudioLowPassFilter outgoingFilter = EnsureLowPass(outgoing);
             if (incomingFilter) incomingFilter.cutoffFrequency = 3600f;
-            incoming.Play();
+
+            // DSP scheduling prevents frame-order jitter at cue entry. The audio file
+            // itself also contains its authored slow intro/outro envelope.
+            double scheduledStart = AudioSettings.dspTime + Mathf.Max(0f, startDelaySeconds);
+            incoming.PlayScheduled(scheduledStart);
+            while (AudioSettings.dspTime < scheduledStart)
+                yield return null;
 
             float startOut = outgoing && outgoing.isPlaying ? outgoing.volume : 0f;
-            float t = 0f;
-            while (t < seconds)
+            double fadeStartedAt = AudioSettings.dspTime;
+            while (AudioSettings.dspTime - fadeStartedAt < seconds)
             {
-                t += Time.unscaledDeltaTime;
-                float k = Mathf.Clamp01(t / seconds);
+                float t = (float)(AudioSettings.dspTime - fadeStartedAt);
+                float k = Mathf.Clamp01(t / Mathf.Max(0.001f, seconds));
                 float eased = Mathf.SmoothStep(0f, 1f, k);
                 // Equal-power curves avoid the audible dip of two linear fades.
                 float outGain = Mathf.Cos(eased * Mathf.PI * 0.5f);
