@@ -85,6 +85,19 @@ The model's actual instruments differ somewhat from the prompt intention, and th
 
 Recommended import targets remain the exact manifest resource paths. Before enabling loops, create and audition a real loop edit or verify crossfade boundaries in the final WAV/OGG; the prompt's loop instruction alone is not proof of a seamless loop. Use 48 kHz PCM for the mastering source and Unity Vorbis for compressed runtime delivery, with preserved sample rate and mono-compatible low end.
 
+## Definitive ending revisions (2026-12-25)
+
+The original two score beds had an unresolved sustained chord and an ambient fade, with no decisive cadence. Both were extended from their original source and joined into full-length revisions. Two endings per cue were generated; the selected variants were listened to, and the complete joined tracks were checked again.
+
+| Cue | Final joined clip | Duration | Measured tempo / key | Ending QA |
+|---|---|---:|---|---|
+| Three Impulses | `74705be5-1be5-4f34-857b-f8af91687f5a` | 67.24 s | 73.7 BPM, 4/4, A♭ minor | 9/10; decisive resolved finish, smooth decay to silence; no vocal, clipping or sudden transient reported. |
+| Blacktide Pressure | `b39a7481-538a-452f-b27f-947e2e328155` | 59.96 s | 75 BPM, 4/4, A♭ minor | 9/10; decisive resolved finish, graceful decay; no vocal, clipping or sudden transient reported. |
+
+The accepted Three Impulses ending is extension take `5f378318-9074-4447-8800-ddb547d4724f`; the accepted Blacktide ending is `0177971e-1d83-4026-870e-8cff8edec055`. The rejected Three Impulses take `24ae3994-53ba-4e16-84e5-19fba355a5c9` retained unresolved harmony (6/10). The alternate Blacktide take `571c19d5-5f99-451d-8d93-912f5a0690f1` also passed ending QA but was not selected.
+
+These are now complete one-shot / scene-ending music cues, **not seamless gameplay loops**. Their final endings were independently listened to; the analysis model reports the timings and key above. This is not a substitute for a mastered PCM/WAV export, LUFS/true-peak metering, spectral review, or Unity/device playback. The joined audio is in the Suno library and has not yet been downloaded or imported into the repository.
+
 ## Required Unity-side QA gate
 
 This source change supplies a menu wrapper only. To complete the asset import locally:
