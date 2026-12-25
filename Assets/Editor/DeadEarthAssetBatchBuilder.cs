@@ -652,7 +652,26 @@ namespace DeadEarth.EditorTools
             foreach(string name in new[]{
                 "DE_ThreeImpulse_Signal","DE_EchoTrace_Pulse","DE_Relay_PowerOn",
                 "DE_Evidence_Seal","DE_Quarantine_Gate","DE_Radio_CarrierLost"})
-                ConfigureImporter(ExistingAudioPath(SfxRoot,name),false);
+                ConfigureGeneratedSfxImporter(ExistingAudioPath(SfxRoot,name));
+        }
+
+        // The six authored Red Bay generated clips are stereo, not mono.
+        // Keep their authored stereo image when the general asset batch is rerun.
+        private static void ConfigureGeneratedSfxImporter(string path)
+        {
+            AudioImporter importer=AssetImporter.GetAtPath(path) as AudioImporter;
+            if(!importer)return;
+            AudioImporterSampleSettings settings=importer.defaultSampleSettings;
+            settings.loadType=AudioClipLoadType.CompressedInMemory;
+            settings.compressionFormat=AudioCompressionFormat.Vorbis;
+            settings.sampleRateSetting=AudioSampleRateSetting.PreserveSampleRate;
+            settings.preloadAudioData=true;
+            settings.quality=.82f;
+            importer.defaultSampleSettings=settings;
+            importer.forceToMono=false;
+            importer.loadInBackground=false;
+            importer.preloadAudioData=true;
+            importer.SaveAndReimport();
         }
 
         private static void ConfigureImporter(string path,bool music)
