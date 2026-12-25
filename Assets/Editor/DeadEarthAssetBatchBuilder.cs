@@ -498,9 +498,10 @@ namespace DeadEarth.EditorTools
             using(BinaryWriter writer=new BinaryWriter(stream))
             {
                 WriteWavHeader(writer,frames,2,SampleRate);
+                // Distinct emergency fallbacks: Blacktide = F# Phrygian; Three Impulses = D Dorian.
                 float[] frequencies=pressure
-                    ? new[]{30.87f,46.25f,61.74f,92.5f,116.54f,138.59f}
-                    : new[]{36.71f,55f,73.42f,110f,146.83f,164.81f};
+                    ? new[]{46.25f,92.5f,98f,110f,138.59f,164.81f}
+                    : new[]{36.71f,55f,73.42f,82.41f,110f,146.83f};
                 float[] gains=pressure
                     ? new[]{.21f,.13f,.11f,.075f,.045f,.035f}
                     : new[]{.19f,.11f,.09f,.07f,.045f,.035f};
@@ -522,7 +523,7 @@ namespace DeadEarth.EditorTools
                     }
                     float shimmer=Mathf.Sin(2*Mathf.PI*4f*t/duration);
                     sample+=(pressure ? .03f : .045f)*shimmer*shimmer*
-                        Mathf.Sin(2*Mathf.PI*QuantizeFrequency(pressure?311.13f:329.63f,duration)*t);
+                        Mathf.Sin(2*Mathf.PI*QuantizeFrequency(pressure?369.99f:329.63f,duration)*t);
                     float wind=.35f*Mathf.Sin(2*Mathf.PI*17f*t/duration)+
                         .22f*Mathf.Sin(2*Mathf.PI*23f*t/duration+1.3f)+
                         .12f*Mathf.Sin(2*Mathf.PI*31f*t/duration+2.1f);
@@ -541,6 +542,11 @@ namespace DeadEarth.EditorTools
                     }
                     float trem=.9f+.1f*Mathf.Sin(2*Mathf.PI*3f*t/duration);
                     sample*=trem;
+                    // Procedural emergency fallback must never start or stop at full level.
+                    // Match the authored one-shot policy with a 10 s intro and 9 s outro.
+                    float fadeIn=Mathf.SmoothStep(0f,1f,Mathf.Clamp01(t/10f));
+                    float fadeOut=Mathf.SmoothStep(0f,1f,Mathf.Clamp01((duration-t)/9f));
+                    sample*=fadeIn*(1f-fadeOut);
                     float side=.018f*Mathf.Sin(2*Mathf.PI*5f*t/duration+1.1f);
                     float left=Mathf.Clamp((sample+side)*.72f,-.95f,.95f);
                     float right=Mathf.Clamp((sample-side)*.72f,-.95f,.95f);
