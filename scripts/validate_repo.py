@@ -130,8 +130,11 @@ def main():
     require("ResolveLegacyFootstepClipName" in audio_director and
             'Resources.Load<AudioClip>("Audio/SFX/" + legacyVariant)' in audio_director,
             "Material-specific footstep variants must be used when the AudioForge manifest is absent.")
-    require('director.CrossFadeMusic(music, name, 4.5f)' in field_audio,
-            "Music must use the long equal-power crossfade while preserving resource fallback names.")
+    require('director.CrossFadeMusic(music, name, 9f, musicSessionToken)' in field_audio and
+            'incoming.PlayScheduled(scheduledStart)' in audio_director and
+            'activeMusicRequestKey' in audio_director and
+            'cue.startDelaySeconds' in audio_director,
+            "Chapter 01 score cues must use session-idempotent DSP scheduling and manifest-controlled timing.")
     require("Mathf.Cos(eased * Mathf.PI * 0.5f)" in audio_director and
             "Mathf.Sin(eased * Mathf.PI * 0.5f)" in audio_director and
             "primary.transform.SetParent(transform, false)" in audio_director and
