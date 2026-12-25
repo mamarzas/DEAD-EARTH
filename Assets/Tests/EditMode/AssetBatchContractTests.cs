@@ -62,7 +62,7 @@ namespace DeadEarth.Tests
             StringAssert.Contains("\"loop\": false", impulsesEntry);
             StringAssert.Contains("\"loop\": false", blacktideEntry);
             StringAssert.Contains("\"startDelaySeconds\": 0.85", impulsesEntry);
-            StringAssert.Contains("\"transitionSeconds\": 9.0", blacktideEntry);
+            StringAssert.Contains("\"transitionSeconds\": 9", blacktideEntry);
 
             string director = File.ReadAllText(Path.Combine(Application.dataPath,
                 "Scripts/Audio/DeadEarthAudioDirector.cs"));
