@@ -32,6 +32,18 @@ namespace DeadEarth.EditorTools
         const float TerrainY = -0.3f;
         const int TreeCount = 2800;
 
+        // Single, source-reviewed visual candidate for the communications outpost.
+        // The source remains outside Resources; this prefab is editor-generated and
+        // is included only when the explicit candidate build step has passed.
+        const string SatellitePanelSourcePath =
+            "Assets/ArtSource/RedBay/Props/SatellitePanelComputer/gun_satellite_panel_computer.glb";
+        const string SatellitePanelPrefabFolder =
+            "Assets/Generated/RedBaySatellitePanelCandidate/Prefabs";
+        const string SatellitePanelPrefabPath =
+            SatellitePanelPrefabFolder + "/DE_RB_SatellitePanelComputer_Candidate.prefab";
+        const float SatellitePanelTargetWidthMeters = 0.80f;
+        static readonly Vector3 SatellitePanelLocalPosition = new Vector3(8f, 1.45f, -3.90f);
+
         static readonly string[] LayerNames =
             { "Caspian_Pebble", "Wet_Sand", "Forest_Soil", "Hyrcanian_Grass", "Exposed_Limestone" };
         static readonly Color[] LayerColors =
@@ -233,6 +245,190 @@ namespace DeadEarth.EditorTools
             AssetDatabase.SaveAssets();
             RedBayOpenWorldAudit.Run();
             Debug.Log("Red Bay world generated, installed and audited in Assets/Scenes/Chapter01.unity. Run Play Mode and Android device QA before release.");
+        }
+
+        [MenuItem("DEAD-EARTH/World/Build Satellite Panel Candidate Prefab")]
+        public static void BuildSatellitePanelCandidatePrefab()
+        {
+            if (!File.Exists(SatellitePanelSourcePath))
+                throw new FileNotFoundException("Satellite panel source GLB is missing.", SatellitePanelSourcePath);
+
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(SatellitePanelPrefabPath) != null)
+            {
+                Debug.LogWarning("[Red Bay Satellite Panel] Existing candidate prefab was preserved: " +
+                    SatellitePanelPrefabPath + ". Remove it deliberately before rebuilding.");
+                return;
+            }
+
+            AssetDatabase.ImportAsset(SatellitePanelSourcePath, ImportAssetOptions.ForceSynchronousImport);
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(SatellitePanelSourcePath);
+            if (!source)
+                throw new InvalidOperationException(
+                    "glTFast did not expose a GameObject for the satellite panel. Check the GLB importer in Unity.");
+
+            Bounds sourceBounds = AggregateRenderBounds(source);
+            Vector3 sourceSize = sourceBounds.size;
+            if (sourceSize.x <= 0.001f || sourceSize.y <= 0.001f || sourceSize.z <= 0.001f)
+                throw new InvalidOperationException("Satellite panel has degenerate imported bounds: " + sourceSize);
+
+            // The source audit recorded X=62.892, Y=34.370, Z=6.832 (relative
+            // proportions). Refuse silent axis swaps or malformed importer output.
+            float expectedHeightRatio = 34.370f / 62.892f;
+            float expectedDepthRatio = 6.832f / 62.892f;
+            if (sourceSize.x <= sourceSize.y || sourceSize.y <= sourceSize.z ||
+                Mathf.Abs(sourceSize.y / sourceSize.x - expectedHeightRatio) > 0.025f ||
+                Mathf.Abs(sourceSize.z / sourceSize.x - expectedDepthRatio) > 0.015f)
+                throw new InvalidOperationException(
+                    "Satellite panel axis/aspect audit failed. Imported bounds=" + sourceSize.ToString("F3") +
+                    "; expected X-width/Y-height/Z-depth proportions. Do not auto-rotate an unreviewed model.");
+
+            var uniqueMeshes = new HashSet<Mesh>();
+            long triangles = 0;
+            int missingUv = 0;
+            int missingNormals = 0;
+            foreach (MeshFilter filter in source.GetComponentsInChildren<MeshFilter>(true))
+                AccumulateSatelliteMesh(filter.sharedMesh, uniqueMeshes, ref triangles, ref missingUv, ref missingNormals);
+            foreach (SkinnedMeshRenderer skinned in source.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                AccumulateSatelliteMesh(skinned.sharedMesh, uniqueMeshes, ref triangles, ref missingUv, ref missingNormals);
+
+            Renderer[] sourceRenderers = source.GetComponentsInChildren<Renderer>(true);
+            int materialSlots = 0;
+            int texturedSlots = 0;
+            foreach (Renderer renderer in sourceRenderers)
+            {
+                foreach (Material material in renderer.sharedMaterials)
+                {
+                    if (!material) continue;
+                    materialSlots++;
+                    if (material.GetTexturePropertyNames().Length > 0) texturedSlots++;
+                }
+            }
+
+            if (uniqueMeshes.Count == 0 || triangles == 0 || triangles > 45000 ||
+                sourceRenderers.Length == 0 || materialSlots == 0 || texturedSlots == 0 ||
+                missingUv != 0 || missingNormals != 0)
+                throw new InvalidOperationException(
+                    "Satellite panel structural gate failed: meshes=" + uniqueMeshes.Count +
+                    ", triangles=" + triangles + ", renderers=" + sourceRenderers.Length +
+                    ", materialSlots=" + materialSlots + ", texturedSlots=" + texturedSlots +
+                    ", missingUV=" + missingUv + ", missingNormals=" + missingNormals +
+                    ". No prefab was created.");
+
+            EnsureFolder("Assets/Generated");
+            EnsureFolder("Assets/Generated/RedBaySatellitePanelCandidate");
+            EnsureFolder(SatellitePanelPrefabFolder);
+
+            float uniformScale = SatellitePanelTargetWidthMeters / sourceSize.x;
+            GameObject wrapper = new GameObject("DE_RB_SatellitePanelComputer_Candidate");
+            try
+            {
+                GameObject visual = UnityEngine.Object.Instantiate(source);
+                visual.name = "SOURCE | Satellite Panel Computer";
+                visual.transform.SetParent(wrapper.transform, false);
+                visual.transform.localPosition = Vector3.zero;
+                visual.transform.localRotation = Quaternion.identity;
+                visual.transform.localScale = Vector3.one * uniformScale;
+
+                // Normalize the prefab pivot to bottom-centre so the authored
+                // wall mount is measured from the wall/floor datum, not GLB origin.
+                Bounds scaledBounds = AggregateRenderBounds(visual);
+                visual.transform.localPosition += new Vector3(
+                    -scaledBounds.center.x, -scaledBounds.min.y, -scaledBounds.center.z);
+
+                // The source contains an animation clip ("01"). Preserve the clip,
+                // but never autoplay an unreviewed mechanical motion in the map.
+                foreach (Animator animator in visual.GetComponentsInChildren<Animator>(true))
+                    animator.enabled = false;
+                foreach (Animation animation in visual.GetComponentsInChildren<Animation>(true))
+                    animation.enabled = false;
+
+                foreach (Renderer renderer in visual.GetComponentsInChildren<Renderer>(true))
+                {
+                    renderer.shadowCastingMode = ShadowCastingMode.On;
+                    renderer.receiveShadows = true;
+                    renderer.lightProbeUsage = LightProbeUsage.BlendProbes;
+                    renderer.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
+                }
+
+                GameObject saved = PrefabUtility.SaveAsPrefabAsset(wrapper, SatellitePanelPrefabPath);
+                if (!saved)
+                    throw new InvalidOperationException("Unity did not save the satellite panel candidate prefab.");
+
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+                float scaledHeight = sourceSize.y * uniformScale;
+                float scaledDepth = sourceSize.z * uniformScale;
+                Debug.Log("[Red Bay Satellite Panel] CANDIDATE PREFAB CREATED | " +
+                    "triangles=" + triangles + " | scale=" + uniformScale.ToString("F6") +
+                    " | target bounds=" + SatellitePanelTargetWidthMeters.ToString("F3") + " x " +
+                    scaledHeight.ToString("F3") + " x " + scaledDepth.ToString("F3") +
+                    " m | path=" + SatellitePanelPrefabPath +
+                    ". Visual front axis, wall fit, animation intent, LOD, collider and Android texture memory remain review gates.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(wrapper);
+            }
+        }
+
+        static void AccumulateSatelliteMesh(
+            Mesh mesh, HashSet<Mesh> uniqueMeshes, ref long triangles,
+            ref int missingUv, ref int missingNormals)
+        {
+            if (!mesh || !uniqueMeshes.Add(mesh)) return;
+            for (int subMesh = 0; subMesh < mesh.subMeshCount; subMesh++)
+                triangles += (long)mesh.GetIndexCount(subMesh) / 3L;
+            if (mesh.uv == null || mesh.uv.Length != mesh.vertexCount) missingUv++;
+            if (mesh.normals == null || mesh.normals.Length != mesh.vertexCount) missingNormals++;
+        }
+
+        static Bounds AggregateRenderBounds(GameObject root)
+        {
+            Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length == 0)
+                throw new InvalidOperationException("Satellite panel hierarchy has no renderers.");
+            Bounds bounds = renderers[0].bounds;
+            for (int i = 1; i < renderers.Length; i++)
+                bounds.Encapsulate(renderers[i].bounds);
+            return bounds;
+        }
+
+        static void InstallSatellitePanelCandidate(Transform outpost)
+        {
+            if (!outpost) throw new ArgumentNullException(nameof(outpost));
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SatellitePanelPrefabPath);
+            if (!prefab)
+            {
+                Debug.LogWarning("[Red Bay Satellite Panel] Candidate prefab not built; outpost remains unchanged. " +
+                    "Run DEAD-EARTH > World > Build Satellite Panel Candidate Prefab, then rebuild Red Bay.");
+                return;
+            }
+
+            const string instanceName = "ART | Satellite Panel Computer | Visual Candidate";
+            if (outpost.Find(instanceName)) return;
+
+            GameObject instance = PrefabUtility.InstantiatePrefab(prefab, outpost.gameObject.scene) as GameObject;
+            if (!instance)
+                throw new InvalidOperationException("Could not instantiate the satellite panel candidate prefab.");
+
+            instance.name = instanceName;
+            instance.transform.SetParent(outpost, false);
+            instance.transform.localPosition = SatellitePanelLocalPosition;
+            instance.transform.localRotation = Quaternion.identity;
+            instance.transform.localScale = Vector3.one;
+
+            foreach (Transform child in instance.GetComponentsInChildren<Transform>(true))
+                GameObjectUtility.SetStaticEditorFlags(child.gameObject,
+                    StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+
+            // Visual-only: deliberately no collider, interaction component or NavMesh
+            // obstacle is introduced by this candidate placement.
+            Debug.Log("[Red Bay Satellite Panel] Placed at outpost-local " +
+                SatellitePanelLocalPosition.ToString("F2") +
+                " m on the straight north wall (module centre x=8, z=-4). " +
+                "Assumed +Z front faces into the room; verify the model front in Scene view.");
         }
 
         static float[,] BuildHeights()
@@ -1505,6 +1701,7 @@ namespace DeadEarth.EditorTools
             if (builtMeshes == 0)
                 throw new InvalidOperationException("Red Bay communications outpost produced no navigation/render meshes.");
 
+            InstallSatellitePanelCandidate(outpost.transform);
             BuildOutpostLOD1(outpost);
             return navSources;
         }
