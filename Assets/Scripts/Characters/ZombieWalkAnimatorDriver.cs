@@ -19,14 +19,14 @@ namespace DeadEarth.Characters
         [SerializeField] private string walkStateName = "Walk";
 
         private int walkStateHash;
+        private int walkShortHash;
         private bool wasMoving;
 
         private void Awake()
         {
             ResolveReferences();
-            walkStateHash = Animator.StringToHash(walkStateName);
-            if (animator && animator.runtimeAnimatorController &&
-                animator.HasState(0, walkStateHash))
+            ResolveWalkStateHash();
+            if (animator && animator.runtimeAnimatorController && walkStateHash != 0)
             {
                 animator.applyRootMotion = false;
                 animator.Play(walkStateHash, 0, 0f);
@@ -44,14 +44,16 @@ namespace DeadEarth.Characters
 
         private void Update()
         {
-            if (!animator || !animator.runtimeAnimatorController ||
-                !animator.HasState(0, walkStateHash))
+            if (!animator || !animator.runtimeAnimatorController)
                 return;
+            if (walkStateHash == 0) ResolveWalkStateHash();
+            if (walkStateHash == 0) return;
 
             if (previewWalkInPlace)
             {
                 AnimatorStateInfo previewState = animator.GetCurrentAnimatorStateInfo(0);
-                if (previewState.shortNameHash != walkStateHash)
+                if (previewState.shortNameHash != walkShortHash &&
+                    previewState.fullPathHash != walkStateHash)
                     animator.Play(walkStateHash, 0, 0f);
                 animator.speed = Mathf.Clamp(previewSpeed, 0.1f, 2f);
                 wasMoving = true;
@@ -84,7 +86,7 @@ namespace DeadEarth.Characters
         {
             animator = targetAnimator;
             agent = targetAgent;
-            walkStateHash = Animator.StringToHash(walkStateName);
+            ResolveWalkStateHash();
         }
 
         public void SetPreviewWalkInPlace(bool enabled, float speed = 1f)
@@ -102,6 +104,16 @@ namespace DeadEarth.Characters
                 return 0f;
 
             return Mathf.Clamp(velocity / authoredSpeed, 0.45f, 1.65f);
+        }
+
+        private void ResolveWalkStateHash()
+        {
+            walkShortHash = Animator.StringToHash(walkStateName);
+            int fullPathHash = Animator.StringToHash("Base Layer." + walkStateName);
+            walkStateHash = 0;
+            if (!animator || !animator.runtimeAnimatorController) return;
+            if (animator.HasState(0, fullPathHash)) walkStateHash = fullPathHash;
+            else if (animator.HasState(0, walkShortHash)) walkStateHash = walkShortHash;
         }
 
         private void ResolveReferences()
