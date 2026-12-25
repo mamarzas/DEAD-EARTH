@@ -189,7 +189,8 @@ namespace DeadEarth.World
                     music.clip = Load("Music/" + name);
                     if (music.clip)
                     {
-                        music.loop = true;
+                        music.loop = name != "Three_Impulses" &&
+                            name != "Blacktide_Pressure";
                         music.volume = GameSettings.Current.musicVolume;
                         music.PlayScheduled(AudioSettings.dspTime + 0.85d);
                     }
