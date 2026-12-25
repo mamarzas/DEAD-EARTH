@@ -61,7 +61,7 @@ Validate JSON syntax, stable mission/objective/evidence IDs, mission-to-scene ma
 
 ## Current phase decision
 
-Three incoming GLBs with embedded Sketchfab CC-BY 4.0 attribution metadata are source-staged in domain-specific `Assets/ArtSource/` locations. They remain `SOURCE_STAGED`; none has been imported, prefab-baked, placed or connected to runtime. All other unlicensed or role-unclear uploads remain quarantined or blocked. The repository audit records current unresolved dependencies and the Unity Editor work still required.
+Three incoming GLBs with embedded Sketchfab CC-BY 4.0 attribution metadata are source-staged in domain-specific `Assets/ArtSource/` locations. They remain `SOURCE_STAGED`; none has been imported, prefab-baked, placed or connected to runtime. The purpose-built BLACKTIDE Scout model is ready in the connected Creations3D workspace, but its binary is not staged in the repository. All other unlicensed or role-unclear uploads remain quarantined or blocked. The repository audit records current unresolved dependencies and the Unity Editor work still required.
 
 ## Definition of done
 

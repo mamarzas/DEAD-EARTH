@@ -293,15 +293,15 @@
     },
     {
       "original_path": "army_character_1.glb",
-      "staged_path": "Assets/ArtSource/Characters/EnemyCandidates/ArmyCharacter1/army_character_1.glb",
+      "staged_path": "Assets/ArtSource/Characters/ExternalUnreviewed/ArmyCharacter1/army_character_1.glb",
       "category": "Models",
       "bytes": 2435692,
       "git_blob_sha": "9e625679b8663b63d42121f71fa23b5afc92189d",
-      "status": "SOURCE_STAGED_NEEDS_RIG_AND_AXIS_REVIEW",
+      "status": "SOURCE_STAGED_NEEDS_RIG_AXIS_AND_VISUAL_REVIEW",
       "unity_meta_generated": false,
       "provenance": "Sketchfab GLB asset.extras metadata",
       "licence": "CC-BY-4.0",
-      "technical_validation": "GLB v2 container and JSON parsed; 7 meshes; 9 nodes; 9,878 vertices; approximately 9,761 triangles; 7 materials; 7 embedded images; no skin; no animations; local bounds extent 0.862 x 1.294 x 2.500 units; axis/scale/UV/deformation not verified.",
+      "technical_validation": "GLB v2 container and JSON parsed; 7 meshes; 9 nodes; 9,878 vertices; approximately 9,761 triangles; 7 materials; 7 embedded images; no skin; no animations; local bounds extent 0.862 x 1.294 x 2.500 units; axis/scale/UV/deformation and art-direction fit not verified.",
       "runtime_integration": "NOT_CONNECTED",
       "source_metadata": {
         "title": "Army Character 1",

@@ -15,11 +15,13 @@ Nothing in `SourceIntake/` is a runtime dependency or a scene placement.
 - `2026-12-25/INTAKE_MANIFEST.json` — all 40 original uploads, original/staged paths, sizes, Git blob hashes, source metadata, and review states.
 
 Three GLBs with embedded Sketchfab CC-BY 4.0 attribution metadata have been promoted out of quarantine into domain-specific `Assets/ArtSource/` folders:
-- Army Character 1 → `Assets/ArtSource/Characters/EnemyCandidates/ArmyCharacter1/`
+- Army Character 1 → `Assets/ArtSource/Characters/ExternalUnreviewed/ArmyCharacter1/`
 - Satellite panel computer → `Assets/ArtSource/RedBay/Props/SatellitePanelComputer/`
 - Rockets Gun → `Assets/ArtSource/Weapons/Candidates/RocketsGun/`
 
-**Promotion means source staging only.** None has been Unity-imported, prefab-baked, placed in a scene, connected to runtime, or approved for Android. The GLBs intentionally have no hand-authored `.meta` files; Unity must generate stable GUIDs when the pinned Editor imports them.
+**The purpose-built BLACKTIDE Scout model also exists in the connected Creations3D workspace (model ID 3ceebz4plbPjduTH5IrB, 17,914 triangles, 1.82 m); its export metadata is available, but its binary is not staged in this repository. It is the primary character candidate to review before generic character uploads.
+
+Promotion means source staging only.** None has been Unity-imported, prefab-baked, placed in a scene, connected to runtime, or approved for Android. The GLBs intentionally have no hand-authored `.meta` files; Unity must generate stable GUIDs when the pinned Editor imports them.
 
 ## Intake and promotion gates
 

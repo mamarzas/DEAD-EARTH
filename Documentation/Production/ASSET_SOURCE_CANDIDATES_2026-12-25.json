@@ -7,11 +7,11 @@
   "assets": [
     {
       "id": "ENM-CAND-ARMY-CHARACTER-001",
-      "source_file": "Assets/ArtSource/Characters/EnemyCandidates/ArmyCharacter1/army_character_1.glb",
+      "source_file": "Assets/ArtSource/Characters/ExternalUnreviewed/ArmyCharacter1/army_character_1.glb",
       "original_file": "army_character_1.glb",
       "git_blob_sha": "9e625679b8663b63d42121f71fa23b5afc92189d",
       "bytes": 2435692,
-      "category": "enemy-character-candidate",
+      "category": "unreviewed-character-source",
       "title": "Army Character 1",
       "author": "Muhamad Mirza Arrafi (nazidefenseforceofficial)",
       "source_url": "https://sketchfab.com/3d-models/army-character-1-88220551ef284e69a96327a11c29502c",
@@ -40,7 +40,8 @@
         "No animation clips.",
         "Forward/up axis and real-world scale not verified.",
         "UV, tangent, material channel semantics, deformation and Android memory not inspected.",
-        "Not a replacement or derivative of Ajax."
+        "Not a replacement or derivative of Ajax.",
+        "Not approved as a BLACKTIDE model; use the purpose-built BLACKTIDE Scout candidate as the primary character review target."
       ]
     },
     {
@@ -117,6 +118,35 @@
         "Local bounds are unusually large; scale and orientation are not verified.",
         "No weapon grip, mount, reload, muzzle, collision or animation contract is present.",
         "No runtime weapon definition or gameplay behavior is inferred from the filename."
+      ]
+    },
+    {
+      "id": "BT-01-SCOUT-CREATION3D-001",
+      "source_file": null,
+      "external_model_id": "3ceebz4plbPjduTH5IrB",
+      "model_page_url": "https://creations3d.com/models/3ceebz4plbPjduTH5IrB",
+      "bytes": 364588,
+      "category": "BLACKTIDE Scout humanoid candidate",
+      "title": "Single Full-Body Grounded Semi-Realistic Coastal",
+      "provenance": "Generated in the connected Creations3D workspace on 2026-12-23; model status returned as ready; no third-party source URL declared.",
+      "license": "USER_GENERATED_NO_THIRD_PARTY_SOURCE_DECLARED; REDISTRIBUTION_TERMS_NOT_INDEPENDENTLY_VERIFIED",
+      "geometry": {
+        "format": "GLB",
+        "triangles": 17914,
+        "dimensions_m": [
+          0.4536288342,
+          1.82,
+          1.5377235544
+        ]
+      },
+      "status": "EXTERNAL_READY_BINARY_NOT_STAGED",
+      "intended_destination_after_validation": "Assets/_Project/Art/Characters/Enemies/BlacktideScout/",
+      "runtime_prefab": null,
+      "scene_placement": null,
+      "blockers": [
+        "The connected Creations3D action returned model metadata and a temporary signed export URL, but no binary file was materialized into this repository session.",
+        "Rig, skin weights, Humanoid mapping, UV/PBR textures, deformation, clips, weapon sockets, LODs and Android budgets remain unverified.",
+        "Do not mark as imported or runtime-ready until the actual GLB is present and inspected in Unity 6000.7.1f1."
       ]
     }
   ],

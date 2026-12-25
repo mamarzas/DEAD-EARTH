@@ -44,3 +44,12 @@
 - Source promotion and documentation update: pending commit verification.
 - Static repository CI: pending fresh PR run.
 - Unity Editor import/compile, prefab bake, scene placement, PlayMode, Android build, visual review and device profiling: not run in this environment.
+
+
+## Purpose-built BLACKTIDE Scout candidate
+
+The connected Creations3D workspace reports model 3ceebz4plbPjduTH5IrB as ready: GLB, 17,914 triangles, 364,588 bytes, dimensions approximately 0.454 × 1.820 × 1.538 m. This is the art-directed BLACKTIDE Scout candidate and takes priority over the generic Army Character 1 upload. The model binary could not be materialized into the repository through the available connector actions. Rig, skin weights, Humanoid mapping, UV/PBR, deformation, clips, weapon sockets, LOD and Android profile remain unverified. Planned source destination after binary retrieval and review: Assets/_Project/Art/Characters/Enemies/BlacktideScout/.
+
+## Fresh static CI result
+
+Run 51812102352 (commit dfeff49e1da0360dc8cb3f40dfdaa31106abd67f): campaign, enemy roster, audio/loot, cinematic, mission-scene and world-scale validators passed. Unity structure audit failed on one missing core .meta for Assets/Editor/RedBayModularPropKitImporter.cs; it also reported 52 imported payloads without .meta (including the three new GLBs), 469 unique GUIDs, zero duplicates and zero unresolved script GUID references. Unity Editor tests were gated/skipped. See Documentation/Production/REPOSITORY_DATA_DEPENDENCY_AUDIT_2026-12-25.md.

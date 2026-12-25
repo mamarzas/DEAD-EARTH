@@ -34,7 +34,7 @@
 **Files:**
 - Modify: `SourceIntake/2026-12-25/INTAKE_MANIFEST.json`
 - Modify: `SourceIntake/README.md`
-- Create: `Assets/ArtSource/Characters/EnemyCandidates/ArmyCharacter1/army_character_1.glb`
+- Create: `Assets/ArtSource/Characters/ExternalUnreviewed/ArmyCharacter1/army_character_1.glb`
 - Create: `Assets/ArtSource/RedBay/Props/SatellitePanelComputer/gun_satellite_panel_computer.glb`
 - Create: `Assets/ArtSource/Weapons/Candidates/RocketsGun/rockets_gun.glb`
 - Create: `Documentation/Production/ASSET_SOURCE_CANDIDATES_2026-12-25.json`
@@ -43,12 +43,12 @@
 - Consumes: original GLB Git blob SHAs and sizes from the intake manifest.
 - Produces: source-only candidate paths, CC-BY attribution, static geometry facts and explicit blockers.
 
-- [ ] Verify each source GLB Git blob SHA and byte size against the original intake entry.
-- [ ] Move only the three files with embedded CC-BY 4.0 metadata into the exact domain folders above; keep bytes unchanged.
-- [ ] Record creator, source URL, licence, required attribution, mesh/vertex/triangle/material/image/skin/animation counts and unresolved scale/rig blockers.
-- [ ] Keep Blacktail and Laser Headphones in quarantine; do not stage them into runtime folders.
-- [ ] Confirm no new `.meta` file is fabricated and no runtime/scene/mission file is changed.
-- [ ] Parse both JSON manifests and compare the three promoted Git blob SHAs with the original values.
+- [x] Verify each source GLB Git blob SHA and byte size against the original intake entry.
+- [x] Move only the three files with embedded CC-BY 4.0 metadata into the exact domain folders above; keep bytes unchanged.
+- [x] Record creator, source URL, licence, required attribution, mesh/vertex/triangle/material/image/skin/animation counts and unresolved scale/rig blockers.
+- [x] Keep Blacktail and Laser Headphones in quarantine; do not stage them into runtime folders.
+- [x] Confirm no new `.meta` file is fabricated and no runtime/scene/mission file is changed.
+- [x] Parse both JSON manifests and compare the three promoted Git blob SHAs with the original values.
 - [ ] Commit as `chore: stage attributed asset candidates by domain`.
 
 ### Task 2: Audit archives and record disposition
@@ -62,11 +62,11 @@
 - Consumes: Task 1 candidate manifest and the original 20 archive Git blobs.
 - Produces: per-package status, safe/quarantine/block decisions and a non-destructive archive audit record.
 
-- [ ] Index every top-level ZIP/split archive without extracting or executing payloads.
-- [ ] Record full-project backups separately from reusable asset packages; never merge either backup over the canonical root.
-- [ ] Record nested archives as unreviewed until each nested package receives its own path, CRC, licence and payload inspection.
-- [ ] Record archive checks as metadata-only unless CRC/decompression and malware scans were actually run.
-- [ ] Keep all unlicensed, IP-unclear and role-unclear assets quarantined.
+- [x] Index every top-level ZIP/split archive without extracting or executing payloads.
+- [x] Record full-project backups separately from reusable asset packages; never merge either backup over the canonical root.
+- [x] Record nested archives as unreviewed until each nested package receives its own path, CRC, licence and payload inspection.
+- [x] Record archive checks as metadata-only unless CRC/decompression and malware scans were actually run.
+- [x] Keep all unlicensed, IP-unclear and role-unclear assets quarantined.
 - [ ] Commit as `docs: record incoming asset disposition and archive findings`.
 
 ### Task 3: Audit campaign, model, audio and Unity references
@@ -84,12 +84,12 @@
 - Consumes: canonical `Landing.json`, model payload inventory, audio manifest, Unity scene tree and existing validator commands.
 - Produces: measured dependency counts and explicit unresolved references without changing gameplay data.
 
-- [ ] Compare every `Landing.json` prop/target/enemy model key with the canonical model payload and imported weapon inventory.
-- [ ] Compare every audio manifest resource path with tracked files under `Assets/Resources/Audio/`.
-- [ ] Record unique Unity GUID, missing core `.meta`, build-scene GUID and script-reference audit findings.
-- [ ] Record mission-scene count separately from the missions currently connected to playable campaign flow.
-- [ ] Trigger/inspect the fresh PR Unity CI repository-audit job; report the exact exit status and failures.
-- [ ] Do not claim EditMode/PlayMode, Android, visual or audio QA unless those jobs actually run.
+- [x] Compare every `Landing.json` prop/target/enemy model key with the canonical model payload and imported weapon inventory.
+- [x] Compare every audio manifest resource path with tracked files under `Assets/Resources/Audio/`.
+- [x] Record unique Unity GUID, missing core `.meta`, build-scene GUID and script-reference audit findings.
+- [x] Record mission-scene count separately from the missions currently connected to playable campaign flow.
+- [x] Trigger/inspect the fresh PR Unity CI repository-audit job; report the exact exit status and failures.
+- [x] Do not claim EditMode/PlayMode, Android, visual or audio QA unless those jobs actually run.
 - [ ] Commit as `docs: record campaign and asset dependency audit`.
 
 ### Task 4: Final review and acceptance boundary

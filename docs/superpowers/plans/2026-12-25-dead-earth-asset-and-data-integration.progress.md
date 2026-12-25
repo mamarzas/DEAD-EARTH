@@ -1,9 +1,13 @@
 # SDD ledger — plan: docs/superpowers/plans/2026-12-25-dead-earth-asset-and-data-integration.md
 
-- Execution mode: inline/native, requested by the project owner.
-- Base commit: 0cc3a279e9f3fa4fa3eb99cabae48db0bf7edbd2
-- Workspace limitation: GitHub repository connector available; no local Unity Editor bridge or local repository worktree exposed in this session.
-- Pre-flight: source staging, archive review and static dependency audit share the intake manifest; Unity scene placement is deliberately downstream of source staging and model acceptance.
-- Task 1: source metadata parsed; promotion is being applied as byte-preserving Git tree moves. Runtime remains untouched.
-- Task 2: all 20 top-level archive indexes inspected; nested extraction/CRC/malware checks explicitly pending.
-- Task 3: Landing/model/audio/Unity structure inventory measured; fresh PR CI result pending.
+- Execution mode: inline/native, explicitly requested by the project owner.
+- Base commit: 0cc3a279e9f3fa4fa3eb99cabae48db0bf7edbd2.
+- First implementation commit: dfeff49e1da0360dc8cb3f40dfdaa31106abd67f.
+- Workspace limitation: GitHub repository connector is available; no local Unity Editor bridge or local repository worktree is exposed in this session.
+- Task 1: complete. Three CC-BY 4.0 GLBs moved byte-for-byte to domain-specific source folders; attribution and geometry facts recorded. Army Character 1 is explicitly ExternalUnreviewed, not a BLACKTIDE replacement.
+- Task 2: complete at metadata-index level. All 20 top-level ZIP/split archive indexes inspected; two full project snapshots identified; nested extraction, CRC/decompression and malware scans remain pending.
+- Task 3: static data audit complete; fresh CI run 51812102352 passed campaign, enemy roster, audio/loot, cinematic, mission-scene and world-scale validators. Unity structure audit failed on missing Assets/Editor/RedBayModularPropKitImporter.cs.meta; 52 payload metadata warnings; zero duplicate GUIDs; zero unresolved script GUIDs.
+- Audio: 137 manifest IDs; 129 file-backed; 8 Editor-generated assets pending; 113 unique OGG files in canonical Resources tree.
+- Character priority: purpose-built BLACKTIDE Scout model ID 3ceebz4plbPjduTH5IrB is ready in Creations3D (17,914 triangles, 1.82 m) but its binary could not be materialized into the repository through available connector actions.
+- Runtime boundary: no scenes, prefabs, gameplay code, mission/save IDs, audio files or existing model payloads changed. No new asset is runtime-connected.
+- Remaining hard gate: run Unity 6000.7.1f1 locally to generate .meta, package lock and ProjectSettings files, import/inspect candidate GLBs, build prefabs and run EditMode/PlayMode/Android validation.
