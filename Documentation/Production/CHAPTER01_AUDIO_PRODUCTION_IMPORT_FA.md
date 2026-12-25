@@ -116,7 +116,7 @@ The two ready-to-import OGG files and lossless WAV masters are in the attached D
 - Assets/Resources/Audio/DEAD-EARTH_AUDIO/Music/Three_Impulses.ogg
 - Assets/Resources/Audio/DEAD-EARTH_AUDIO/Music/Blacktide_Pressure.ogg
 
-The package also contains the authored cue schedule, SHA-256 checksums, measured OGG container metadata, source rendering script and Persian production notes. The documented sample peak ceiling is -4.15 dBFS; the first and last 0.5-second RMS windows are close to digital silence, with a gradual monotonic envelope across the intro/outro. The exact values and file hashes are in production_report.json.
+The package also contains the authored cue schedule, SHA-256 checksums, measured OGG container metadata, source rendering script and Persian production notes. Integrated loudness is calibrated to approximately -20.0 LUFS per cue. Measured true peak is -7.91 dBTP for Three Impulses and -7.64 dBTP for Blacktide Pressure; sample peaks are approximately -8.03 and -7.67 dBFS respectively. The first and last 0.5-second RMS windows are close to digital silence, with a gradual monotonic envelope across the intro/outro. The exact values and file hashes are in production_report.json.
 
 **Production limitation:** these are original note-level compositions rendered through the installed TimGM6mb SoundFont using FluidSynth. They are controlled, distinct sample-based score cues—not a claim of bespoke live orchestral recording or final AAA mastering. They still require target-project audition, Android device listening and final mix sign-off.
 
