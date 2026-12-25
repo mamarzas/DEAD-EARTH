@@ -1,0 +1,7 @@
+# TSM 2.1 Bottom
+
+Drop the original package files for this candidate in this folder.
+
+GLB model and its related textures.
+
+Keep original filenames and folder relationships. Do not move these files into runtime/gameplay folders until licence, provenance, Unity import, and quality checks are complete.
