@@ -450,9 +450,11 @@ namespace DeadEarth.EditorTools
 
         private static void WriteReport(bool passed, InstallPlan plan, List<string> failures)
         {
-            EnsureFolder("Documentation");
-            EnsureFolder("Documentation/Production");
-            EnsureFolder("Documentation/Production/Reports");
+            string reportFullPath = Path.GetFullPath(
+                Path.Combine(Directory.GetCurrentDirectory(), ReportPath));
+            string reportDirectory = Path.GetDirectoryName(reportFullPath);
+            if (!string.IsNullOrEmpty(reportDirectory))
+                Directory.CreateDirectory(reportDirectory);
             StringBuilder json = new StringBuilder();
             json.AppendLine("{");
             json.AppendLine("  \"pack\": \"Red Bay Generated SFX Pack v1\",");
@@ -469,8 +471,8 @@ namespace DeadEarth.EditorTools
                     (i + 1 == failures.Count ? "" : ","));
             json.AppendLine("  ]");
             json.AppendLine("}");
-            File.WriteAllText(ReportPath, json.ToString(), Encoding.UTF8);
-            AssetDatabase.ImportAsset(ReportPath, ImportAssetOptions.ForceSynchronousImport);
+            File.WriteAllText(reportFullPath, json.ToString(), Encoding.UTF8);
+            AssetDatabase.Refresh(ImportAssetOptions.Default);
         }
 
         private static string EscapeJson(string value) =>
