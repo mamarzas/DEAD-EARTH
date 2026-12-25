@@ -1,0 +1,29 @@
+{
+  "pack": "Red Bay Generated SFX Pack v1",
+  "project": "DEAD-EARTH",
+  "chapter": "01-RED-BAY",
+  "createdAtUtc": "2026-12-25",
+  "sampleRateHz": 48000,
+  "channels": 2,
+  "bitsPerSample": 16,
+  "durationSeconds": 4.000229,
+  "runtimeRoot": "Assets/Resources/Audio/SFX/Generated",
+  "archiveUrl": "https://media.makemancer.com/makemancer/assets/e3dc0ef0-a745-4af8-8f73-2639a9c9648c.zip",
+  "events": [
+    {"id":"et_echo_trace_pulse","file":"DE_EchoTrace_Pulse.wav","resourcesPath":"SFX/Generated/DE_EchoTrace_Pulse","bus":"ECHO_TRACE","sha256":"3dddd41bed84fcb4e95c12f5262723cd8bbb3e2fb710323a379e15365db2c0b8","integratedLufs":-21.7,"truePeakDbfs":-2.0},
+    {"id":"et_three_impulse","file":"DE_ThreeImpulse_Signal.wav","resourcesPath":"SFX/Generated/DE_ThreeImpulse_Signal","bus":"ECHO_TRACE","sha256":"fdb376ae2fd8a0d214a40c1292763e24e2ce7d5b80720ac95ee1dc44b03c10d8","integratedLufs":-18.1,"truePeakDbfs":-4.7},
+    {"id":"et_radio_carrier_lost","file":"DE_Radio_CarrierLost.wav","resourcesPath":"SFX/Generated/DE_Radio_CarrierLost","bus":"ECHO_TRACE","sha256":"2a4171d7a27a5db2564eba614961be0b5f4152e8a9c396605b831a46548c464e","integratedLufs":-17.9,"truePeakDbfs":-7.1},
+    {"id":"int_evidence_seal","file":"DE_Evidence_Seal.wav","resourcesPath":"SFX/Generated/DE_Evidence_Seal","bus":"INTERACTION","sha256":"55173751700994aab29d2d3a94ef82b38e1f9f59e84f3a7423f2b0f924ba4d3c","integratedLufs":-21.7,"truePeakDbfs":-2.0},
+    {"id":"m_quarantine_gate","file":"DE_Quarantine_Gate.wav","resourcesPath":"SFX/Generated/DE_Quarantine_Gate","bus":"MACHINERY","sha256":"e2ce659f92e1f23460f918145b5876032536dcdcca396605d36d48eced6dcb","integratedLufs":-16.5,"truePeakDbfs":-2.2},
+    {"id":"m_relay_power_on","file":"DE_Relay_PowerOn.wav","resourcesPath":"SFX/Generated/DE_Relay_PowerOn","bus":"MACHINERY","sha256":"e36baf1b36a20a111bd68bf9041cb85cf16da0ac77259bdc8201be84f26ec958","integratedLufs":-21.2,"truePeakDbfs":-2.0}
+  ],
+  "validation": {
+    "wavContainer": "RIFF/WAVE",
+    "codec": "pcm_s16le",
+    "stereo": true,
+    "manifestIdsPredeclared": true,
+    "unityEditorImportExecuted": false,
+    "playModeVerified": false,
+    "androidProfilingExecuted": false
+  }
+}
