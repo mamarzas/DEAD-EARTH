@@ -49,7 +49,7 @@
 - [x] Keep Blacktail and Laser Headphones in quarantine; do not stage them into runtime folders.
 - [x] Confirm no new `.meta` file is fabricated and no runtime/scene/mission file is changed.
 - [x] Parse both JSON manifests and compare the three promoted Git blob SHAs with the original values.
-- [ ] Commit as `chore: stage attributed asset candidates by domain`.
+- [x] Commit as `chore: stage attributed asset candidates by domain`.
 
 ### Task 2: Audit archives and record disposition
 
@@ -67,7 +67,7 @@
 - [x] Record nested archives as unreviewed until each nested package receives its own path, CRC, licence and payload inspection.
 - [x] Record archive checks as metadata-only unless CRC/decompression and malware scans were actually run.
 - [x] Keep all unlicensed, IP-unclear and role-unclear assets quarantined.
-- [ ] Commit as `docs: record incoming asset disposition and archive findings`.
+- [x] Commit as `docs: record incoming asset disposition and archive findings`.
 
 ### Task 3: Audit campaign, model, audio and Unity references
 
@@ -90,17 +90,17 @@
 - [x] Record mission-scene count separately from the missions currently connected to playable campaign flow.
 - [x] Trigger/inspect the fresh PR Unity CI repository-audit job; report the exact exit status and failures.
 - [x] Do not claim EditMode/PlayMode, Android, visual or audio QA unless those jobs actually run.
-- [ ] Commit as `docs: record campaign and asset dependency audit`.
+- [x] Commit as `docs: record campaign and asset dependency audit`.
 
 ### Task 4: Final review and acceptance boundary
 
 **Files:**
 - Modify: `docs/superpowers/plans/2026-12-25-dead-earth-asset-and-data-integration.progress.md`
 
-- [ ] Review the full branch diff against the spec.
-- [ ] Confirm no gameplay data, save IDs, existing model payloads, scenes or prefabs were changed.
-- [ ] Record all static CI results and all unresolved Unity Editor/device gates.
-- [ ] Leave the PR draft until project-owner review and Unity acceptance.
+- [x] Review the full branch diff against the spec.
+- [x] Confirm no gameplay data, save IDs, existing model payloads, scenes or prefabs were changed.
+- [x] Record all static CI results and all unresolved Unity Editor/device gates.
+- [x] Leave the PR draft until project-owner review and Unity acceptance.
 
 ## Expected acceptance boundary
 

@@ -1,55 +1,81 @@
 # DEAD-EARTH Asset Integration Ledger — 2026-12-25
 
-## Incoming asset decisions
+## Intake summary
 
-| Input | Inventory finding | Destination / disposition | Current state |
+- Original root uploads preserved: 40 files / 305,218,668 bytes.
+- 20 ZIP/split archives remain in SourceIntake.
+- 2 unlicensed/unclear GLBs and 15 PNGs remain quarantined.
+- 3 GLBs with embedded Sketchfab CC-BY 4.0 metadata are source-staged under domain folders in Assets/ArtSource.
+- No incoming asset has been prefab-baked, placed in a scene, or connected to runtime.
+- Three promoted files are byte-preserving Git renames; original Git blob SHAs are retained in the intake manifest.
+
+## Individual asset decisions
+
+| Input | Technical finding | Correct source destination / disposition | Current state |
 |---|---|---|---|
-| Army Character 1 GLB | CC-BY 4.0 metadata; ~9,761 triangles; no skin or animation | `Assets/ArtSource/Characters/EnemyCandidates/ArmyCharacter1/` | SOURCE_STAGED; rig/axis/scale review required |
-| Satellite panel computer GLB | CC-BY 4.0 metadata; ~38,209 triangles; one animation; very large local bounds | `Assets/ArtSource/RedBay/Props/SatellitePanelComputer/` | SOURCE_STAGED; scale/pivot/visual/collider/LOD review required |
-| Rockets Gun GLB | CC-BY 4.0 metadata; ~133,486 triangles; very large local bounds | `Assets/ArtSource/Weapons/Candidates/RocketsGun/` | SOURCE_STAGED; scale and Android optimization required |
-| Blacktail GLB + 4 maps | GLB internal paths identify `RE4MAKE/BLACKTAIL_AC`; no licence metadata | `SourceIntake/2026-12-25/Models` + `Textures` | BLOCKED pending rights |
-| Laser Headphones GLB + 11 maps | No creator/source/licence metadata; 3-joint skin; role not established | `SourceIntake/2026-12-25/Models` + `Textures` | QUARANTINED |
-| Ajax_new.zip | AjaxMedium GLB plus React/Vite viewer; model facts already recorded in `USER_SUPPLIED_ASSET_IMPORT_STATUS_FA.md` | `SourceIntake/2026-12-25/Archives` | QUARANTINED; extract only the GLB after rights and hash gates; never import viewer app |
-| Seven-package test ZIP | Seven nested model packages; licence and nested archive validation pending | `SourceIntake/2026-12-25/Archives` | QUARANTINED |
-| Full project ZIP and optimized split ZIP | Historical root project snapshots plus separate FieldPlayer/public payload and duplicate GLB/audio files | `SourceIntake/2026-12-25/Archives` | RETAIN AS RECOVERY MATERIAL; NEVER WHOLESALE-MERGE |
-| Other prop/model ZIPs | Mixed GLB/OBJ/texture packages, many with no embedded source/licence | `SourceIntake/2026-12-25/Archives` | QUARANTINED pending per-package provenance and import review |
+| Army Character 1 | ~9,761 triangles; 7 meshes; 7 materials; no skin, no animations; axis/scale and visual fit unverified | Assets/ArtSource/Characters/ExternalUnreviewed/ArmyCharacter1/ | SOURCE_STAGED only; not a BLACKTIDE replacement |
+| Satellite panel computer | ~38,209 triangles; 3 meshes; one animation named 01; local bounds 62.892 × 34.370 × 6.832 units | Assets/ArtSource/RedBay/Props/SatellitePanelComputer/ | SOURCE_STAGED; scale/pivot, animation, visual, collider, LOD and Android review required |
+| Rockets Gun | ~133,486 triangles; 9 meshes; no animation; local bounds 75.570 × 851.385 × 257.513 units | Assets/ArtSource/Weapons/Candidates/RocketsGun/ | SOURCE_STAGED; scale/orientation and mobile optimization required |
+| Blacktail GLB + 4 maps | Internal names include RE4MAKE/BLACKTAIL_AC; no creator/source/licence metadata; 8-joint skin | SourceIntake/2026-12-25/Models and Textures | BLOCKED pending rights evidence |
+| Laser Headphones GLB + 11 maps | No creator/source/licence metadata; 3-joint skin; role not established | SourceIntake/2026-12-25/Models and Textures | QUARANTINED |
+| Ajax_new.zip | AjaxMedium GLB plus React/Vite preview; 16 archive entries | SourceIntake/2026-12-25/Archives | QUARANTINED; extract only the exact GLB after source-rights and hash gates; never import viewer app |
+| Seven-package test ZIP | Seven nested model packages; source licences and nested archive validation pending | SourceIntake/2026-12-25/Archives | QUARANTINED |
+| Full project ZIP and optimized split ZIP | Historical project snapshots with FieldPlayer/public payloads and mirrored models/audio | SourceIntake/2026-12-25/Archives | RETAIN AS RECOVERY MATERIAL; NEVER WHOLESALE-MERGE |
+| Other prop/model ZIPs | Mixed GLB/OBJ/texture packages; several have no creator/licence metadata | SourceIntake/2026-12-25/Archives | QUARANTINED pending per-package review |
+
+## Priority character source
+
+The purpose-built BLACKTIDE Scout candidate exists in the connected Creations3D workspace:
+
+- Model ID: 3ceebz4plbPjduTH5IrB
+- Page: https://creations3d.com/models/3ceebz4plbPjduTH5IrB
+- Export metadata: GLB, 364,588 bytes, 17,914 triangles, approximately 0.454 × 1.820 × 1.538 m.
+- Provenance: generated in the connected Creations3D workspace; no third-party source URL declared.
+- State: EXTERNAL_READY_BINARY_NOT_STAGED.
+
+This art-directed Scout is the primary character candidate and takes priority over the generic Army Character 1 upload. The export action returned only a temporary signed URL; the binary could not be materialized into the repository through the available connector actions. Rig, skin weights, Humanoid mapping, UV/PBR channels, deformation, clips, weapon sockets, LODs and Android performance remain unverified. Do not mark it imported or runtime-ready.
+
+The current FieldModels loader reads a narrow custom GLB-derived .bytes payload. FieldActor uses a legacy Animation contract and expects specific clip names and weapon-mount hierarchy. A general rigged GLB cannot be copied into Resources/Models and assumed compatible.
 
 ## Archive evidence boundary
 
-- All 20 top-level archive indexes were inspected.
-- The optimized four-part archive concatenates to 72,878,395 bytes and exposes 1,607 central-directory entries.
-- The separate project ZIP exposes 887 entries.
-- Top-level path/symlink/encryption metadata did not reveal unsafe flags in the indexed entries.
-- CRC/decompression, nested archive contents and malware scanning were not run; do not mark archives safe or complete.
+- All 20 top-level ZIP/split archive indexes were inspected without extraction.
+- The optimized four-part archive reconstructs to 72,878,395 bytes and exposes 1,607 entries, including 108 GLBs, 339 OGGs, 163 PNGs and 231 JPGs, plus historical Unity and FieldPlayer/public trees.
+- The separate project ZIP exposes 887 entries, including a nested DEAD-EARTH project and web/FieldPlayer payload.
+- Top-level central-directory metadata showed no absolute/traversal paths, symlink flags or encrypted-entry flags in indexed entries.
+- CRC/decompression, nested archive extraction and malware scanning were not run. Do not mark the archives safe or complete.
 
-## Runtime dependency audit
+## Runtime/data audit
 
-- Chapter 01 `Landing.json`: 1,703 props / 18 kinds; 13 targets; 17 enemy spawn entries.
-- All referenced prop/target/enemy model keys resolve to current model inventory.
-- The 17 enemy spawns use only Sentry and Warden model families.
-- Audio manifest: 137 entries; 8 paths currently do not resolve to tracked OGG/WAV/MP3 files.
-- Unity structure: one missing core script `.meta` is present; Unity-generated lock/settings files are absent.
-- No scene placement or runtime model mapping changed in this intake pass.
+- Landing.json: 1,703 props / 18 kinds, 13 targets, 17 enemy entries in mission 01-01; every model key resolves.
+- Across missions 01-01 / 01-02 / 01-03: 50 enemy appearances and 50 complete profiles, but only two runtime model families (Sentry and Warden); target is five.
+- The 34-entry character expansion catalog is design/profile data, not 34 meshes or prefabs.
+- Audio manifest: 137 unique IDs; 129 file-backed; 8 Editor-generated outputs pending; 113 unique OGG files in canonical Resources.
+- Campaign director, mission scenes, world scale, audio/loot, enemy roster and cinematic manifest validators passed.
+- Unity structure: 469 unique GUIDs; 0 duplicate GUIDs; 0 unresolved script GUID references; 16 build scenes.
+- One blocking core metadata file is missing: Assets/Editor/RedBayModularPropKitImporter.cs.meta.
+- 52 imported payloads lack .meta (49 pre-existing plus the three newly staged GLBs).
+- Packages/packages-lock.json and ProjectSettings/ProjectSettings.asset are absent and must be generated by Unity 6000.7.1f1.
 
-## Rulings
+## Fresh CI result
 
-- **Ruling:** Keep source-only candidates in `Assets/ArtSource/`, not `Assets/Resources/`, until Unity and quality gates pass — this prevents automatic runtime availability of unreviewed geometry; cost if wrong is that a useful asset remains non-runtime for one extra review cycle.
-- **Ruling:** Block Blacktail and franchise-named Half-Life/Silent Hill packages until rights are documented — source names strongly indicate third-party game-derived content; cost if wrong is delayed use of an asset that may later prove licensed.
-- **Ruling:** Do not merge full project archives — they contain historical Unity and FieldPlayer trees plus duplicate model payloads; cost if wrong is that a useful historical file remains in recovery storage until individually diffed.
-- **Ruling:** Do not fabricate Unity `.meta`, `packages-lock.json` or `ProjectSettings.asset` — only Unity 6000.7.1f1 can generate authoritative importer/project state; cost if wrong is that repository static validation remains blocked until Editor access.
+GitHub Actions run 51812102352 for commit dfeff49e1da0360dc8cb3f40dfdaa31106abd67f:
+- Passed: Python tests, campaign director, enemy roster, character expansion, audio/loot, cinematic manifest, mission scenes and world scale.
+- Failed: Unity structure audit, due to the single missing core .meta.
+- Warnings: 52 payloads without .meta; missing package lock and ProjectSettings.
+- Unity Editor import/compile and EditMode/PlayMode checks were gated/skipped.
+- No Android build, visual review, audio listening or device profiling ran.
 
-## Execution status
+## Decisions
 
-- Source candidate classification: completed by GLB container/JSON metadata inspection.
-- Source promotion and documentation update: pending commit verification.
-- Static repository CI: pending fresh PR run.
-- Unity Editor import/compile, prefab bake, scene placement, PlayMode, Android build, visual review and device profiling: not run in this environment.
+1. Keep source-only candidates outside Resources until Unity import and model acceptance pass.
+2. Do not route Army Character 1 into BLACKTIDE; it has no rig and is not the art-directed Scout.
+3. Prioritize the purpose-built BLACKTIDE Scout binary once it can be exported and staged.
+4. Block Blacktail and Half-Life/Silent Hill franchise-derived packages until rights are documented.
+5. Never merge full project archives over the canonical root.
+6. Never fabricate Unity .meta GUIDs, packages-lock.json or ProjectSettings.asset.
+7. Do not change mission IDs, save data, scenes, prefabs or runtime model mapping until asset review and Editor validation pass.
 
+## Remaining acceptance work
 
-## Purpose-built BLACKTIDE Scout candidate
-
-The connected Creations3D workspace reports model 3ceebz4plbPjduTH5IrB as ready: GLB, 17,914 triangles, 364,588 bytes, dimensions approximately 0.454 × 1.820 × 1.538 m. This is the art-directed BLACKTIDE Scout candidate and takes priority over the generic Army Character 1 upload. The model binary could not be materialized into the repository through the available connector actions. Rig, skin weights, Humanoid mapping, UV/PBR, deformation, clips, weapon sockets, LOD and Android profile remain unverified. Planned source destination after binary retrieval and review: Assets/_Project/Art/Characters/Enemies/BlacktideScout/.
-
-## Fresh static CI result
-
-Run 51812102352 (commit dfeff49e1da0360dc8cb3f40dfdaa31106abd67f): campaign, enemy roster, audio/loot, cinematic, mission-scene and world-scale validators passed. Unity structure audit failed on one missing core .meta for Assets/Editor/RedBayModularPropKitImporter.cs; it also reported 52 imported payloads without .meta (including the three new GLBs), 469 unique GUIDs, zero duplicates and zero unresolved script GUID references. Unity Editor tests were gated/skipped. See Documentation/Production/REPOSITORY_DATA_DEPENDENCY_AUDIT_2026-12-25.md.
+Unity 6000.7.1f1 must generate missing metadata and project files. Then import the Scout and prop candidates, inspect rig/scale/materials/animations, build native prefabs, place approved assets in their authored mission contexts, and run EditMode/PlayMode plus Android/device QA. This environment has no connected Unity Editor bridge, so those steps are not claimed as complete.
