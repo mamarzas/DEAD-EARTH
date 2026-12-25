@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "project": "DEAD-EARTH",
+  "chapter": "01-RED-BAY",
+  "character": {
+    "id": "bt-01-scout",
+    "libraryKey": "bt_01_scout",
+    "displayNameEn": "Tarin Vale",
+    "displayNameFa": "تارین ویل",
+    "faction": "BLACKTIDE",
+    "role": "Scout",
+    "alignment": "hostile",
+    "gender": "male",
+    "targetHeightMeters": 1.78
+  },
+  "assetState": {
+    "referenceArtReady": true,
+    "turnaroundReviewed": true,
+    "leftOrthographicViewAvailable": false,
+    "threeDimensionalMeshGenerated": false,
+    "glb": null,
+    "fbx": null,
+    "humanoidRigGenerated": false,
+    "animationClipsGenerated": false,
+    "unityPrefabGenerated": false,
+    "runtimeIntegrated": false,
+    "skinEnhancerOnMeshApplied": false,
+    "status": "reference_ready_model_generation_blocked_by_current_plan"
+  },
+  "referencePackUrl": "https://media.makemancer.com/makemancer/assets/486fe6f7-f555-469c-a0db-1691e2050299.zip",
+  "magnificCharacterLibraryUrl": "https://www.magnific.com/app/library/characters/2618301",
+  "references": {
+    "frontTPose": "https://media.makemancer.com/makemancer/assets/efb716cf-fc5b-4def-9b93-5fbc09458992.jpg",
+    "turnaroundGrid": "https://media.makemancer.com/makemancer/assets/72eeccd4-c204-4715-8ec8-9d715a6af04a.jpg",
+    "frontTile": "https://media.makemancer.com/makemancer/assets/314f30dc-b2fe-4619-a8f8-6af7711af118.jpg",
+    "rightProfileTile": "https://media.makemancer.com/makemancer/assets/fa72cde8-23b9-4aea-a4a6-e1228662a5f5.jpg",
+    "backTile": "https://media.makemancer.com/makemancer/assets/a3dc14dc-2323-4659-ad71-0d91278486dd.jpg",
+    "leftRearThreeQuarterTile": "https://media.makemancer.com/makemancer/assets/17f8a6a7-02e5-4ab9-baf9-0c8424b9a366.jpg"
+  },
+  "visualContinuity": {
+    "face": "same uncovered adult male identity across views, short dark hair, restrained stubble",
+    "wardrobe": [
+      "faded olive waterproof field jacket with charcoal reinforcements",
+      "compact chest rig with utility pouches and radio pouch",
+      "utility belt",
+      "weathered cargo trousers",
+      "dark knee pads",
+      "worn black-brown waterproof field boots"
+    ],
+    "surfaceDetail": [
+      "natural skin pores",
+      "subtle vellus hair",
+      "mild localized redness",
+      "tiny healed blemishes",
+      "natural facial asymmetry",
+      "damp weathered woven fabric"
+    ],
+    "poseNote": "front arms remain slightly below a mathematically perfect horizontal T-pose and must be leveled during 3D rig authoring",
+    "turnaroundNote": "fourth tile is rear-left three-quarter, not a true left orthographic side view"
+  },
+  "unityTargetProfile": {
+    "rig": "Humanoid",
+    "maxBones": 90,
+    "maxSkinInfluences": 4,
+    "lodTriangles": {
+      "LOD0": 40000,
+      "LOD1": 18000,
+      "LOD2": 7000,
+      "LOD3": 2000
+    },
+    "maxMaterialSlots": 4,
+    "maxTextureResolution": 2048,
+    "pbrMaps": [
+      "BaseColor",
+      "Normal",
+      "MetallicRoughness",
+      "Occlusion"
+    ],
+    "requiredAnimationClips": [
+      "Idle",
+      "Walk",
+      "Run",
+      "Look",
+      "Listen",
+      "Investigate",
+      "HitReact",
+      "Death",
+      "Aim",
+      "Fire",
+      "Reload",
+      "RadioCall",
+      "Crouch"
+    ]
+  },
+  "canonicalUnityPaths": {
+    "source": "Assets/_Project/Art/Characters/Expansion20/bt-01-scout/Source/bt-01-scout.glb",
+    "prefab": "Assets/_Project/Art/Characters/Expansion20/bt-01-scout/bt-01-scout.prefab"
+  },
+  "validation": {
+    "visualReferenceInspected": true,
+    "sourceGlbSha256": null,
+    "unityImportReport": null,
+    "humanoidAvatarReport": null,
+    "skinWeightsReport": null,
+    "pbrTextureReport": null,
+    "lodTriangleReport": null,
+    "animationClipReport": null,
+    "prefabAuditReport": null,
+    "chapter01PlaymodeReport": null,
+    "androidDeviceProfile": null
+  }
+}
