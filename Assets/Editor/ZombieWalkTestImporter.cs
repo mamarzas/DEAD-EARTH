@@ -61,6 +61,7 @@ namespace DeadEarth.Editor
             try
             {
                 ImportArchive(inputPath);
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
                 ConfigureModelImporter();
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
                 CreateMaterialAndPrefab();
