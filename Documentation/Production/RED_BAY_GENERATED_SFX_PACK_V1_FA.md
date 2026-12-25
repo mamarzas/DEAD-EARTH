@@ -22,6 +22,17 @@
 
 تمامی فایل‌ها non-looping و مطابق bus / فاصله‌های تعریف‌شده در Manifest هستند.
 
+### پیش‌شنوی فایل‌های Master
+
+- [Echo Trace Pulse](https://media.makemancer.com/makemancer/assets/8260263a-d9ac-4d97-a998-9ec2e12b0d5b.mp3)
+- [Three Impulse Signal](https://media.makemancer.com/makemancer/assets/bb7fa0e1-c6ba-4f66-8699-e9d4022ec6e5.mp3)
+- [Radio Carrier Lost](https://media.makemancer.com/makemancer/assets/e3978e54-ea08-4151-a86b-34131435792e.mp3)
+- [Evidence Pouch Seal](https://media.makemancer.com/makemancer/assets/eff2da6f-16be-471a-bc76-f4e7e5c45a1b.mp3)
+- [Quarantine Gate](https://media.makemancer.com/makemancer/assets/4f83dbe9-77c7-4acf-8dad-2b583a64df99.mp3)
+- [Relay Power On](https://media.makemancer.com/makemancer/assets/535e3a73-0191-437b-a663-fe413fed5bac.mp3)
+
+این MP3ها صرفاً preview هستند؛ منبع runtime همان WAVهای PCM16 داخل ZIP است.
+
 ## طراحی زمانی و فرکانسی
 
 **Echo Trace Pulse:** صدای کلیک مکانیکی کوتاه، حامل باریک‌باند با مرکز طراحی 1.1 kHz، هارمونیک حدود 2.2 kHz و tail نویز رادیویی کوتاه.
@@ -77,7 +88,7 @@ Installer شش SHA-256 را بررسی می‌کند، فقط شش فایل whit
 
 ## حفاظت از فایل‌های موجود
 
-در `DeadEarthAssetBatchBuilder` شش WAV قدیمی procedural fallback با فرمت mono و مدت‌های کوتاه ساخته می‌شوند. Installer فقط وقتی این signatureهای دقیق را تشخیص دهد، یک پنجره تأیید جایگزینی نشان می‌دهد. فایل‌های ناشناخته، دستی یا artist-adjusted overwrite نمی‌شوند؛ در صورت collision نامشخص نصب متوقف می‌شود و فایل قبلی باقی می‌ماند.
+در `DeadEarthAssetBatchBuilder` شش WAV قدیمی procedural fallback با فرمت mono و مدت‌های کوتاه ساخته می‌شوند. Installer فقط وقتی این signatureهای دقیق را تشخیص دهد، یک پنجره تأیید جایگزینی نشان می‌دهد. فایل‌های ناشناخته، دستی یا artist-adjusted overwrite نمی‌شوند؛ در صورت collision نامشخص نصب متوقف می‌شود و فایل قبلی باقی می‌ماند. اگر OGG با همان Resource key وجود داشته باشد نیز نصب متوقف می‌شود تا Unity بین دو asset هم‌نام ابهام نداشته باشد.
 
 هیچ صحنه، Objective، Mission، Save ID، Actor ID یا مدل Ajax تغییر نمی‌کند. این بسته تا زمان اجرای منوها در Unity و بررسی خروجی‌ها، آمادهٔ نصب است اما نصب‌شده یا runtime-tested محسوب نمی‌شود.
 
