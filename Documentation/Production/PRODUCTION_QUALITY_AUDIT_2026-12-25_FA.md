@@ -1,10 +1,10 @@
 # DEAD-EARTH — ممیزی کیفیت تولید (Production Quality Audit)
 
 **تاریخ مبنا:** 2026-12-25  
-**مخزن:** \`mamarzas/DEAD-EARTH\`  
-**شاخه مبنا:** \`main\`  
-**Commit مبنا:** \`2256388bcea2be97db8485880ece72ff723577e1\`  
-**نسخه Unity اعلام‌شده:** \`6000.7.1f1\`  
+**مخزن:** `mamarzas/DEAD-EARTH`  
+**شاخه مبنا:** `main`  
+**Commit مبنا:** `2256388bcea2be97db8485880ece72ff723577e1`  
+**نسخه Unity اعلام‌شده:** `6000.7.1f1`  
 **هدف محصول:** بازی آفلاین، تک‌نفره، سوم‌شخص و بقا برای Android  
 **نوع ممیزی:** بررسی ساختار Git، فایل‌های canonical، مستندات، قراردادهای داده، کد قابل‌مشاهده و نتایج واقعی GitHub Actions
 
@@ -23,7 +23,7 @@ DEAD-EARTH در حال حاضر یک پایه فنی قابل‌توجه دار�
 | اولویت | حوزه | یافته قابل اثبات | اثر |
 |---|---|---|---|
 | P0 | Unity / Repository | CI شاخه main در commit مبنا در ممیزی ساختاری شکست خورده است؛ یک فایل C# اصلی metadata پایدار ندارد. | وضعیت main در CI قرمز است و بازتولیدپذیری پروژه آسیب می‌بیند. |
-| P0 | Project reproducibility | \`Packages/packages-lock.json\` و \`ProjectSettings/ProjectSettings.asset\` در ریشه canonical وجود ندارند. | import تمیز Unity هنوز اثبات نشده است. |
+| P0 | Project reproducibility | `Packages/packages-lock.json` و `ProjectSettings/ProjectSettings.asset` در ریشه canonical وجود ندارند. | import تمیز Unity هنوز اثبات نشده است. |
 | P0 | Runtime verification | اجرای Unity EditMode/PlayMode و Android build در CI اخیر اجرا نشده‌اند. | کامپایل واقعی، رفتار runtime و APK/AAB اثبات نشده‌اند. |
 | P0 | Campaign | از ۱۵ مأموریت catalog، فقط ۳ مأموریت Chapter 01 به مسیر gameplay فعال متصل‌اند؛ فصل‌های ۰۲ تا ۰۵ هنوز محتوای کامل قابل‌بازی نیستند. | محصول هنوز یک campaign کامل ۵ فصلی نیست. |
 | P0 | Mobile performance | داده اندازه‌گیری‌شده CPU/GPU، حافظه، دما و frame pacing روی دستگاه واقعی در شواهد بررسی‌شده وجود ندارد. | هیچ ادعای performance target قابل تأیید نیست. |
@@ -51,10 +51,10 @@ DEAD-EARTH در حال حاضر یک پایه فنی قابل‌توجه دار�
 ### محدوده و موجودی بررسی‌شده
 
 - Git tree شاخه main شامل ۲٬۹۳۶ entry، از جمله ۲٬۶۸۸ فایل و ۲۴۸ پوشه است.
-- پوشه canonical یعنی \`Assets/\` شامل ۹۳۵ فایل tracked و حدود ۴۶٫۷ میلیون بایت داده است.
-- در \`Assets/\` تعداد ۱۴۸ فایل C#، تعداد ۱۶ صحنه Unity، سه prefab، ۴۳ payload مدل \`.bytes\`، تعداد ۲۴ فایل GLB، تعداد ۱۷ فایل FBX، سه shader و ۱۱۳ فایل OGG قابل‌شمارش است.
-- نسخه Editor در \`ProjectSettings/ProjectVersion.txt\` برابر Unity \`6000.7.1f1\` ثبت شده است.
-- در \`Packages/manifest.json\`، URP با نسخه \`17.7.0\`، Test Framework با نسخه \`1.8.0\`، UGUI با نسخه \`2.7.0\` و glTFast با نسخه \`6.21.0\` اعلام شده‌اند.
+- پوشه canonical یعنی `Assets/` شامل ۹۳۵ فایل tracked و حدود ۴۶٫۷ میلیون بایت داده است.
+- در `Assets/` تعداد ۱۴۸ فایل C#، تعداد ۱۶ صحنه Unity، سه prefab، ۴۳ payload مدل `.bytes`، تعداد ۲۴ فایل GLB، تعداد ۱۷ فایل FBX، سه shader و ۱۱۳ فایل OGG قابل‌شمارش است.
+- نسخه Editor در `ProjectSettings/ProjectVersion.txt` برابر Unity `6000.7.1f1` ثبت شده است.
+- در `Packages/manifest.json`، URP با نسخه `17.7.0`، Test Framework با نسخه `1.8.0`، UGUI با نسخه `2.7.0` و glTFast با نسخه `6.21.0` اعلام شده‌اند.
 
 این آمار شمارش Git tree است؛ تعداد فایل به‌تنهایی معیار کیفیت مدل، متریال، rig، عملکرد یا آمادگی تولید نیست.
 
@@ -66,16 +66,16 @@ DEAD-EARTH در حال حاضر یک پایه فنی قابل‌توجه دار�
 
 ریشه canonical بازی همان پروژه Unity در ریشه repository است:
 
-- \`Assets/\`
-- \`Packages/\`
-- \`ProjectSettings/\`
+- `Assets/`
+- `Packages/`
+- `ProjectSettings/`
 
 دو درخت زیر فقط مرجع تاریخی/import هستند و نباید با ریشه اصلی ادغام کامل شوند:
 
-- \`DEAD-EARTH/\`
-- \`IMPORT_EXTRACTED/DEAD-EARTH/\`
+- `DEAD-EARTH/`
+- `IMPORT_EXTRACTED/DEAD-EARTH/`
 
-این مرزبندی در README و \`AGENTS.md\` صریح است. هر اسکریپت build، import یا CI باید از ریشه repository اجرا شود و نباید به پوشه‌های تاریخی به‌عنوان پروژه فعال وابسته باشد.
+این مرزبندی در README و `AGENTS.md` صریح است. هر اسکریپت build، import یا CI باید از ریشه repository اجرا شود و نباید به پوشه‌های تاریخی به‌عنوان پروژه فعال وابسته باشد.
 
 ### 3.2 موارد ساختاری با اولویت P0
 
@@ -83,28 +83,28 @@ DEAD-EARTH در حال حاضر یک پایه فنی قابل‌توجه دار�
 
 در ریشه canonical این دو فایل وجود ندارند:
 
-- \`Packages/packages-lock.json\`
-- \`ProjectSettings/ProjectSettings.asset\`
+- `Packages/packages-lock.json`
+- `ProjectSettings/ProjectSettings.asset`
 
 این فایل‌ها نباید با دست و بر اساس حدس ساخته شوند. راه صحیح: باز کردن ریشه repository در Unity نسخه pinned، اجازه دادن به Package Manager برای resolution واقعی، بررسی تنظیمات تولیدشده و سپس commit کردن خروجی Editor است.
 
 **ب) metadata دارایی‌ها ناقص است**
 
-مقایسه فایل‌های importable با companion \`.meta\` نشان داد:
+مقایسه فایل‌های importable با companion `.meta` نشان داد:
 
-- یک فایل اصلی C# فاقد metadata است: \`Assets/Editor/RedBayModularPropKitImporter.cs\`.
+- یک فایل اصلی C# فاقد metadata است: `Assets/Editor/RedBayModularPropKitImporter.cs`.
 - ۴۹ payload قابل‌import دیگر نیز در snapshot مبنا فاقد companion metadata هستند؛ عمدتاً GLB/FBX/OBJ و بعضی JSONهای importشونده.
 
 برای فایل C#، این نقص مستقیماً در validator ساختار Unity به خطا تبدیل شده است. برای payloadهای واردشونده، شناسه GUID نباید توسط اسکریپت حدس زده یا دستی جعل شود؛ Unity Editor باید metadata را تولید کند و تغییرات پس از import بازبینی شوند.
 
-**رفع موجود اما هنوز ادغام‌نشده:** Pull Request شماره ۱۱۲ فایل \`Assets/Editor/RedBayModularPropKitImporter.cs.meta\` را اضافه کرده است. این PR در زمان ممیزی Draft و باز است؛ بنابراین رفع آن در main انجام‌شده محسوب نمی‌شود.
+**رفع موجود اما هنوز ادغام‌نشده:** Pull Request شماره ۱۱۲ فایل `Assets/Editor/RedBayModularPropKitImporter.cs.meta` را اضافه کرده است. این PR در زمان ممیزی Draft و باز است؛ بنابراین رفع آن در main انجام‌شده محسوب نمی‌شود.
 
 ### 3.3 حجم آرشیو و کپی‌های تاریخی
 
 در ریشه repository شش فایل آرشیوی/چندبخشی با مجموع حدود ۱۰۱٫۲ میلیون بایت وجود دارد. علاوه بر آن:
 
-- درخت تاریخی \`DEAD-EARTH/\`: حدود ۸۰۲ فایل و ۲۴٫۶ میلیون بایت.
-- درخت تاریخی \`IMPORT_EXTRACTED/\`: حدود ۷۶۶ فایل و ۲۲٫۲ میلیون بایت.
+- درخت تاریخی `DEAD-EARTH/`: حدود ۸۰۲ فایل و ۲۴٫۶ میلیون بایت.
+- درخت تاریخی `IMPORT_EXTRACTED/`: حدود ۷۶۶ فایل و ۲۲٫۲ میلیون بایت.
 
 این موارد لزوماً باید فوراً حذف شوند؛ ممکن است نقش recovery/provenance داشته باشند. اما باید سیاست نگهداری مشخص شود: مالک هر archive، منبع، checksum، استفاده‌کننده، تاریخ انقضا و شرط حذف. تا وقتی این بررسی انجام نشده، نه ادغام‌شان امن است و نه حذف خودکارشان.
 
@@ -122,7 +122,7 @@ DEAD-EARTH در حال حاضر یک پایه فنی قابل‌توجه دار�
 
 ### 4.1 main در commit مبنا
 
-GitHub Actions run شماره \`51709117180\`، Unity CI run #953، روی commit مبنای main در 2026-12-25 شکست خورده است.
+GitHub Actions run شماره `51709117180`، Unity CI run #953، روی commit مبنای main در 2026-12-25 شکست خورده است.
 
 مراحل زیر موفق بودند:
 
@@ -137,13 +137,13 @@ GitHub Actions run شماره \`51709117180\`، Unity CI run #953، روی commi
 - validator پانزده scene و layout مأموریت
 - validator مقیاس جهان و mapping مختصات
 
-مرحله **Audit ساختار پروژه Unity و یکپارچگی GUID** شکست خورد. علت قابل ردیابی، metadata غایب فایل \`RedBayModularPropKitImporter.cs\` است. در نتیجه مرحله readiness بعدی skip شد.
+مرحله **Audit ساختار پروژه Unity و یکپارچگی GUID** شکست خورد. علت قابل ردیابی، metadata غایب فایل `RedBayModularPropKitImporter.cs` است. در نتیجه مرحله readiness بعدی skip شد.
 
 ### 4.2 شاخه PR #112
 
 روی head شاخه PR #112، اجرای Unity CI شماره #957 در تاریخ 2026-12-25، validatorهای static و audit ساختار را با موفقیت گذرانده است. این شاهد مفیدی است که اصلاح metadata و validator افزوده‌شده در آن شاخه با قرارداد static فعلی سازگارند.
 
-اما این اجرای CI نیز **Unity Editor tests و Android build را اجرا نکرده است**؛ job مربوطه skipped شده است. همچنین خود PR #112 هنوز Draft است و payloadهای WAV فیزیولوژیک را به‌صورت فایل‌های نصب‌شده داخل \`Assets/\` تحویل نمی‌دهد؛ installer و قرارداد نصب را فراهم می‌کند.
+اما این اجرای CI نیز **Unity Editor tests و Android build را اجرا نکرده است**؛ job مربوطه skipped شده است. همچنین خود PR #112 هنوز Draft است و payloadهای WAV فیزیولوژیک را به‌صورت فایل‌های نصب‌شده داخل `Assets/` تحویل نمی‌دهد؛ installer و قرارداد نصب را فراهم می‌کند.
 
 ### 4.3 معنی «CI سبز»
 
@@ -168,10 +168,10 @@ CI سبز فعلی در این مسیر به معنی پاس‌شدن validator�
 **شواهد موجود**
 
 - catalog داستانی: پنج فصل و پانزده مأموریت.
-- پانزده صحنه مأموریت به‌علاوه صحنه منو در \`Assets/Scenes/\`.
+- پانزده صحنه مأموریت به‌علاوه صحنه منو در `Assets/Scenes/`.
 - مسیر gameplay فعال فعلی: مأموریت‌های 01-01، 01-02 و 01-03.
 - فصل‌های ۰۲ تا ۰۵ دارای داده/طرح و صحنه‌های mission-specific هستند، اما مطابق README هنوز محیط‌های blockout/greybox هستند؛ محتوای کامل و تأییدشده playable محسوب نمی‌شوند.
-- \`CampaignDirector\` مالک اصلی progression است و باید تنها مرجع تغییر وضعیت campaign باقی بماند.
+- `CampaignDirector` مالک اصلی progression است و باید تنها مرجع تغییر وضعیت campaign باقی بماند.
 
 **نقص اصلی**
 
@@ -189,12 +189,12 @@ CI سبز فعلی در این مسیر به معنی پاس‌شدن validator�
 
 **فایل‌ها و زیرسیستم‌های اصلی**
 
-- \`Assets/Scripts/Combat/EnemyCombatBrain.cs\`
-- \`Assets/Scripts/Combat/EnemyAgentMemory.cs\`
-- \`Assets/Scripts/Combat/EnemySquadCoordinator.cs\`
-- \`Assets/Scripts/Combat/EnemyTacticalUtility.cs\`
-- \`Assets/Scripts/Characters/PerceptionNoiseBus.cs\`
-- \`Assets/Scripts/Combat/CombatNoiseBus.cs\`
+- `Assets/Scripts/Combat/EnemyCombatBrain.cs`
+- `Assets/Scripts/Combat/EnemyAgentMemory.cs`
+- `Assets/Scripts/Combat/EnemySquadCoordinator.cs`
+- `Assets/Scripts/Combat/EnemyTacticalUtility.cs`
+- `Assets/Scripts/Characters/PerceptionNoiseBus.cs`
+- `Assets/Scripts/Combat/CombatNoiseBus.cs`
 
 **آنچه در سورس دیده می‌شود**
 
@@ -211,7 +211,7 @@ CI سبز فعلی در این مسیر به معنی پاس‌شدن validator�
 
 **نکته roster**
 
-در \`Landing.json\` ده ورودی spawn وجود دارد، اما فقط دو model key مستقل runtime یعنی \`Sentry\` و \`Warden\` دیده می‌شود. فایل‌های متعدد \`.bytes\` را نباید به‌عنوان تعداد شخصیت‌های دشمن شمرد؛ بعضی payloadها variant موبایل یا مدل محیط هستند.
+در `Landing.json` ده ورودی spawn وجود دارد، اما فقط دو model key مستقل runtime یعنی `Sentry` و `Warden` دیده می‌شود. فایل‌های متعدد `.bytes` را نباید به‌عنوان تعداد شخصیت‌های دشمن شمرد؛ بعضی payloadها variant موبایل یا مدل محیط هستند.
 
 **معیار پذیرش**
 
@@ -221,7 +221,7 @@ CI سبز فعلی در این مسیر به معنی پاس‌شدن validator�
 
 **پایه موجود**
 
-\`WeaponController.cs\`، \`WeaponDefinition.cs\`، damage، ammo/reload، recoil/spread و مسیرهای hit در سورس وجود دارند. دو تعریف سلاح AR4 و K9 در audit داده/گیم‌پلی ثبت شده‌اند. مدل‌های دیگر سلاح نیز در مسیر \`Assets/Resources/Models/Imported/Weapons/\` دیده می‌شوند.
+`WeaponController.cs`، `WeaponDefinition.cs`، damage، ammo/reload، recoil/spread و مسیرهای hit در سورس وجود دارند. دو تعریف سلاح AR4 و K9 در audit داده/گیم‌پلی ثبت شده‌اند. مدل‌های دیگر سلاح نیز در مسیر `Assets/Resources/Models/Imported/Weapons/` دیده می‌شوند.
 
 **شکاف**
 
@@ -243,18 +243,18 @@ CI سبز فعلی در این مسیر به معنی پاس‌شدن validator�
 
 **پایه موجود**
 
-- \`ActorEmbodiment.cs\`
-- \`ActorAnatomyRig.cs\`
-- \`ActorPhysiologyModel.cs\`
-- \`ActorEnvironmentProbe.cs\`
-- ابزارهای Editor بررسی compatibility و ساخت prefab در \`Assets/Editor/\`
+- `ActorEmbodiment.cs`
+- `ActorAnatomyRig.cs`
+- `ActorPhysiologyModel.cs`
+- `ActorEnvironmentProbe.cs`
+- ابزارهای Editor بررسی compatibility و ساخت prefab در `Assets/Editor/`
 
 Ajax دارایی محوری بازی است و هویت بصری تأییدشده او باید حفظ شود: چهره، خالکوبی‌ها، نشان قلب سیاه، لباس، تجهیزات، تناسبات، هندسه و بافت‌ها نباید برای ساده‌سازی سیستم‌ها حذف یا جایگزین شوند.
 
 **شکاف و ریسک**
 
 - procedural pose و physiology foundation معادل animation coverage نهایی نیست.
-- در snapshot canonical، فایل مستقل \`.anim\` و \`.controller\` وجود ندارد. این موضوع ثابت نمی‌کند procedural animation وجود ندارد؛ اما نشان می‌دهد پوشش clip/controller قابل‌ردیابی برای sign-off از repository قابل اثبات نیست.
+- در snapshot canonical، فایل مستقل `.anim` و `.controller` وجود ندارد. این موضوع ثابت نمی‌کند procedural animation وجود ندارد؛ اما نشان می‌دهد پوشش clip/controller قابل‌ردیابی برای sign-off از repository قابل اثبات نیست.
 - contact-aware hand/foot IK، grip alignment، foot planting، slope handling، facial micro-expression و deformation review نیازمند acceptance واقعی rig هستند.
 - pipeline شخصیت باید stageهای source → import → skeleton/weights → material → rig → animation → LOD → prefab → scene → device QA را جداگانه ثبت کند.
 
@@ -270,10 +270,10 @@ QA ثابت برای idle، walk/run، turn، crouch، aim، reload، pickup، i
 
 **پایه موجود**
 
-- \`InventoryService.cs\` و \`ItemDefinition.cs\`
-- \`SurvivalSystem.cs\`
-- \`AdaptiveLootDirector.cs\`
-- \`FieldInventoryPanel.cs\`
+- `InventoryService.cs` و `ItemDefinition.cs`
+- `SurvivalSystem.cs`
+- `AdaptiveLootDirector.cs`
+- `FieldInventoryPanel.cs`
 - save DTO و مسیر restore
 - medkit و برخی item registrationها
 
@@ -299,20 +299,20 @@ QA ثابت برای idle، walk/run، turn، crouch، aim، reload، pickup، i
 
 **شواهد موجود**
 
-- \`RedBayOpenWorldBuilder.cs\`
-- \`RedBayTerrainBuilder.cs\`
-- \`RedBayRealismAssetBuilder.cs\`
-- \`RedBayPropPackBuilder.cs\`
-- \`RedBayHeroAssetPipeline.cs\`
-- \`RedBayOpenWorldAudit.cs\`
-- \`RedBayNavMeshBootstrap.cs\`
-- \`RedBayWeatherController.cs\`
+- `RedBayOpenWorldBuilder.cs`
+- `RedBayTerrainBuilder.cs`
+- `RedBayRealismAssetBuilder.cs`
+- `RedBayPropPackBuilder.cs`
+- `RedBayHeroAssetPipeline.cs`
+- `RedBayOpenWorldAudit.cs`
+- `RedBayNavMeshBootstrap.cs`
+- `RedBayWeatherController.cs`
 
 مستند Red Bay، Terrain حدود ۱٬۰۲۴ × ۱٬۰۲۴ متر، heightmap، terrain layers، foliage، route، outpost، prop packs و NavMesh را به‌عنوان خروجی مورد انتظار Builder توصیف می‌کند.
 
 **مرز مهم**
 
-این‌ها دستورالعمل و ابزار authoring هستند؛ نباید بدون اجرای Unity menu، تولید scene data، NavMesh bake، بازبینی بصری و آزمون Android، ادعا شود جهان نهایی ساخته و تأیید شده است. سند \`RED_BAY_OPEN_WORLD.md\` همین مرز را اعلام کرده است.
+این‌ها دستورالعمل و ابزار authoring هستند؛ نباید بدون اجرای Unity menu، تولید scene data، NavMesh bake، بازبینی بصری و آزمون Android، ادعا شود جهان نهایی ساخته و تأیید شده است. سند `RED_BAY_OPEN_WORLD.md` همین مرز را اعلام کرده است.
 
 **شکاف**
 
@@ -327,13 +327,13 @@ QA ثابت برای idle، walk/run، turn، crouch، aim، reload، pickup، i
 
 ### 5.7 Rendering، Shader و Materials — اولویت P1
 
-در canonical \`Assets/\` سه shader tracked وجود دارد:
+در canonical `Assets/` سه shader tracked وجود دارد:
 
-- \`Assets/Resources/Field.shader\`
-- \`Assets/Resources/Shaders/RedBayWater.shader\`
-- \`Assets/Shaders/RealityImperfectionLit.shader\`
+- `Assets/Resources/Field.shader`
+- `Assets/Resources/Shaders/RedBayWater.shader`
+- `Assets/Shaders/RealityImperfectionLit.shader`
 
-در snapshot فعلی فایل tracked از نوع \`.mat\` و \`.terrainlayer\` وجود ندارد. ممکن است بعضی materialها در runtime یا در مرحله Editor ساخته شوند؛ بنابراین نتیجه درست این نیست که «سیستم متریال وجود ندارد»، بلکه این است که **خروجی material/terrain-layer نهایی و بازبینی‌شده در فایل‌های tracked فعلی قابل اثبات نیست**.
+در snapshot فعلی فایل tracked از نوع `.mat` و `.terrainlayer` وجود ندارد. ممکن است بعضی materialها در runtime یا در مرحله Editor ساخته شوند؛ بنابراین نتیجه درست این نیست که «سیستم متریال وجود ندارد»، بلکه این است که **خروجی material/terrain-layer نهایی و بازبینی‌شده در فایل‌های tracked فعلی قابل اثبات نیست**.
 
 **محورهای بررسی لازم**
 
@@ -356,33 +356,33 @@ Unity Editor screenshots و frame captures با شرایط ثابت، shader com
 
 **وضعیت موجود در main**
 
-- ۱۱۳ فایل OGG در \`Assets/Resources/Audio/\`.
-- manifest صوتی با ۱۳۷ entry در \`Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json\`.
+- ۱۱۳ فایل OGG در `Assets/Resources/Audio/`.
+- manifest صوتی با ۱۳۷ entry در `Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json`.
 - ۴۱ فایل گفتار با تطابق شناسه طبق ممیزی صوتی قبلی؛ سه beat عمداً caption-only هستند.
-- \`DeadEarthAudioDirector.cs\`، \`AudioAcousticPropagation.cs\`، \`AudioAcousticSurface.cs\` و \`NeuroBodyAudio.cs\` وجود دارند.
+- `DeadEarthAudioDirector.cs`، `AudioAcousticPropagation.cs`، `AudioAcousticSurface.cs` و `NeuroBodyAudio.cs` وجود دارند.
 
 بررسی مسیرهای resource manifest نشان می‌دهد ۸ entry به فایل موجود در مسیر اعلام‌شده resolve نمی‌شوند:
 
-- \`et_echo_trace_pulse\`
-- \`et_radio_carrier_lost\`
-- \`et_three_impulse\`
-- \`int_evidence_seal\`
-- \`m_quarantine_gate\`
-- \`m_relay_power_on\`
-- \`mus_blacktide_pressure\`
-- \`mus_three_impulses\`
+- `et_echo_trace_pulse`
+- `et_radio_carrier_lost`
+- `et_three_impulse`
+- `int_evidence_seal`
+- `m_quarantine_gate`
+- `m_relay_power_on`
+- `mus_blacktide_pressure`
+- `mus_three_impulses`
 
 این بررسی فقط وجود فایل در مسیر مورد انتظار را می‌سنجد؛ وجود فایل نیز به‌تنهایی کیفیت، import صحیح یا playback را ثابت نمی‌کند.
 
 **فیزیولوژی صدا**
 
-\`NeuroBodyAudio.cs\` به ۱۶ clip فیزیولوژیک نیاز دارد: ۱۲ مورد breathing و چهار مورد heartbeat. در main مبنا WAVهای مورد انتظار نصب نشده‌اند. PR #111 installer را اضافه کرده است؛ PR #112 قرارداد، manifest، validator و metadata تکمیلی را به‌صورت Draft پیشنهاد می‌کند. این pipeline تا زمانی که installer داخل Unity اجرا و ۱۶ فایل با hash معتبر وارد Resources نشده‌اند، complete نیست.
+`NeuroBodyAudio.cs` به ۱۶ clip فیزیولوژیک نیاز دارد: ۱۲ مورد breathing و چهار مورد heartbeat. در main مبنا WAVهای مورد انتظار نصب نشده‌اند. PR #111 installer را اضافه کرده است؛ PR #112 قرارداد، manifest، validator و metadata تکمیلی را به‌صورت Draft پیشنهاد می‌کند. این pipeline تا زمانی که installer داخل Unity اجرا و ۱۶ فایل با hash معتبر وارد Resources نشده‌اند، complete نیست.
 
 **شکاف‌های تولید صوت**
 
 - companion library بزرگ‌تر AudioForge در ریشه canonical به‌صورت کامل وارد نشده است.
 - voice callout اختصاصی دشمن‌ها به‌صورت actor VO تحویل نشده است.
-- audit قبلی وجود نداشتن نمونه‌های دستی \`AudioAcousticSurface\` در scene/prefabهای canonical را ثبت کرده است.
+- audit قبلی وجود نداشتن نمونه‌های دستی `AudioAcousticSurface` در scene/prefabهای canonical را ثبت کرده است.
 - شنود کامل، A/B، mix review، loudness/true-peak روی خروجی runtime و Android speaker/headphone QA انجام‌شده محسوب نمی‌شوند.
 
 **معیار پذیرش**
@@ -391,7 +391,7 @@ Unity Editor screenshots و frame captures با شرایط ثابت، shader com
 
 ### 5.9 Save / Checkpoint / Persistence — اولویت P0
 
-\`AdventureSaveSystem.cs\`، \`PlayerCheckpointController.cs\` و \`CampaignDirector.cs\` پایه‌های persistence را فراهم می‌کنند. README نیز migration save schema v4 از نسخه‌های قبلی را برای بخش World Memory ثبت کرده است.
+`AdventureSaveSystem.cs`، `PlayerCheckpointController.cs` و `CampaignDirector.cs` پایه‌های persistence را فراهم می‌کنند. README نیز migration save schema v4 از نسخه‌های قبلی را برای بخش World Memory ثبت کرده است.
 
 **ریسک اصلی** صرف وجود migration نیست؛ باید consistency میان objective، choice، evidence، inventory، weapon state، checkpoint و world consequence در cold restart و interrupted write ثابت شود.
 
@@ -499,18 +499,18 @@ R = S \times L \times E
 
 | ID | حوزه | اولویت | محل/شاهد | علت | اثر بازیکن/تولید | اقدام اصلاحی | معیار خروج |
 |---|---|---|---|---|---|---|---|
-| DE-P0-01 | Unity structure | P0 | \`Assets/Editor/RedBayModularPropKitImporter.cs\` | فایل C# فاقد \`.meta\` در main | CI ساختاری main fail می‌شود. | اصلاح metadata را به hotfix کوچک و مستقل تبدیل یا PR #112 را پس از بازبینی dependencyها تفکیک کنید. | structure audit روی main جدید pass شود. |
-| DE-P0-02 | Project reproducibility | P0 | \`Packages/\`, \`ProjectSettings/\` | lock/settings تولیدشده توسط Editor موجود نیستند. | clean import در محیط دیگر تضمین نشده است. | Unity 6000.7.1f1 را روی ریشه canonical باز کنید؛ فایل‌ها را از Editor تولید و بازبینی کنید. | import تمیز بدون package/config error و commit فایل‌های generated. |
-| DE-P0-03 | Unity validation | P0 | \`.github/workflows/unity-ci.yml\` | Unity test/build gated است و مجوز Unity در runهای بررسی‌شده موجود نیست. | compile، EditMode، PlayMode و Android build اثبات نشده‌اند. | تنظیم licensed runner و اجرای workflow validation صریح. | test results و Android development artifact ذخیره‌شده. |
-| DE-P0-04 | Campaign slice | P0 | \`CampaignDirector.cs\`, \`Assets/Scenes/\`, campaign docs | ۱۲ مأموریت فصل‌های بعدی هنوز محتوای کامل playable نیستند؛ حتی Chapter 01 نیز نیاز به end-to-end QA دارد. | وعده campaign با تجربه اجراشده هم‌سطح نیست. | بستن 01-01→01-02→01-03 قبل از content breadth. | تکمیل مکرر مسیر و حفظ state در restart. |
+| DE-P0-01 | Unity structure | P0 | `Assets/Editor/RedBayModularPropKitImporter.cs` | فایل C# فاقد `.meta` در main | CI ساختاری main fail می‌شود. | اصلاح metadata را به hotfix کوچک و مستقل تبدیل یا PR #112 را پس از بازبینی dependencyها تفکیک کنید. | structure audit روی main جدید pass شود. |
+| DE-P0-02 | Project reproducibility | P0 | `Packages/`, `ProjectSettings/` | lock/settings تولیدشده توسط Editor موجود نیستند. | clean import در محیط دیگر تضمین نشده است. | Unity 6000.7.1f1 را روی ریشه canonical باز کنید؛ فایل‌ها را از Editor تولید و بازبینی کنید. | import تمیز بدون package/config error و commit فایل‌های generated. |
+| DE-P0-03 | Unity validation | P0 | `.github/workflows/unity-ci.yml` | Unity test/build gated است و مجوز Unity در runهای بررسی‌شده موجود نیست. | compile، EditMode، PlayMode و Android build اثبات نشده‌اند. | تنظیم licensed runner و اجرای workflow validation صریح. | test results و Android development artifact ذخیره‌شده. |
+| DE-P0-04 | Campaign slice | P0 | `CampaignDirector.cs`, `Assets/Scenes/`, campaign docs | ۱۲ مأموریت فصل‌های بعدی هنوز محتوای کامل playable نیستند؛ حتی Chapter 01 نیز نیاز به end-to-end QA دارد. | وعده campaign با تجربه اجراشده هم‌سطح نیست. | بستن 01-01→01-02→01-03 قبل از content breadth. | تکمیل مکرر مسیر و حفظ state در restart. |
 | DE-P0-05 | Mobile performance | P0 | runtime builders, streaming, input, render stack | benchmark دستگاه واقعی وجود ندارد. | خطر stutter، thermal throttling، crash یا memory pressure. | تعریف device matrix و instrumentation برای frame-time، memory، GC، GPU و thermal. | گزارش P50/P95/P99 و soak test روی دستگاه هدف. |
-| DE-P1-01 | Asset metadata | P1 | canonical \`Assets/\` | ۴۹ payload فاقد \`.meta\` هستند. | importer/GUID stability و مصرف بعضی assetها مبهم است. | Editor import، generate metadata، review GUID و commit. | zero missing metadata برای payloadهای پذیرفته‌شده. |
-| DE-P1-02 | Enemy roster | P1 | \`Landing.json\`, \`Sentry\`, \`Warden\`, enemy pipeline | ۱۰ spawn به دو family ختم می‌شوند. | تکرار بصری/رفتاری در encounterها. | تکمیل stage-by-stage roster و پذیرش rig/animation/LOD/prefab/device. | هر archetype با source/license/runtime evidence. |
-| DE-P1-03 | Audio resolution | P1 | \`audio_manifest.json\` | ۸ resource target فایل ندارند. | cueهای مربوطه ممکن است به fallback یا سکوت برسند. | تکمیل payload یا حذف/اصلاح آگاهانه manifest reference و افزودن test هر مسیر. | ۱۰۰٪ manifest entryهای الزامی resolve و playback QA شوند. |
-| DE-P1-04 | Physiology audio | P1 | \`NeuroBodyAudio.cs\`, PR #111/#112 | ۱۶ WAV در main نصب نشده‌اند. | breathing/heartbeat واقعی هنوز قابل تأیید نیست. | اجرای installer با checksum، validate و audition transitionها. | ۱۶/۱۶ hash و import pass؛ سپس Unity/Android listening pass. |
+| DE-P1-01 | Asset metadata | P1 | canonical `Assets/` | ۴۹ payload فاقد `.meta` هستند. | importer/GUID stability و مصرف بعضی assetها مبهم است. | Editor import، generate metadata، review GUID و commit. | zero missing metadata برای payloadهای پذیرفته‌شده. |
+| DE-P1-02 | Enemy roster | P1 | `Landing.json`, `Sentry`, `Warden`, enemy pipeline | ۱۰ spawn به دو family ختم می‌شوند. | تکرار بصری/رفتاری در encounterها. | تکمیل stage-by-stage roster و پذیرش rig/animation/LOD/prefab/device. | هر archetype با source/license/runtime evidence. |
+| DE-P1-03 | Audio resolution | P1 | `audio_manifest.json` | ۸ resource target فایل ندارند. | cueهای مربوطه ممکن است به fallback یا سکوت برسند. | تکمیل payload یا حذف/اصلاح آگاهانه manifest reference و افزودن test هر مسیر. | ۱۰۰٪ manifest entryهای الزامی resolve و playback QA شوند. |
+| DE-P1-04 | Physiology audio | P1 | `NeuroBodyAudio.cs`, PR #111/#112 | ۱۶ WAV در main نصب نشده‌اند. | breathing/heartbeat واقعی هنوز قابل تأیید نیست. | اجرای installer با checksum، validate و audition transitionها. | ۱۶/۱۶ hash و import pass؛ سپس Unity/Android listening pass. |
 | DE-P1-05 | Materialized world | P1 | Red Bay builders/docs | Builder وجود دارد، اما output Editor و device pass اثبات نشده است. | خطر فاصله concept، blockout و gameplay واقعی. | Build + Install در Unity و audit terrain/NavMesh/collision/LOD. | scene generated و traversal/visual/performance gate pass. |
-| DE-P1-06 | Character animation | P1 | \`ActorEmbodiment.cs\`, \`ActorAnatomyRig.cs\`, Editor tools | coverage نهایی rig/clip/IK/face با فایل و QA evidence کامل نیست. | حرکت/تماس/تغییرشکل ممکن است در gameplay ناپیوسته باشد. | animation coverage matrix و review در هر quality tier. | همه actionهای Chapter 01 با rig و تجهیز واقعی پاس شوند. |
-| DE-P1-07 | Persistence | P1 | \`AdventureSaveSystem.cs\`, \`CampaignDirector.cs\`, \`InventoryService.cs\` | invariant cross-service و interrupted writes به‌صورت end-to-end اثبات نشده است. | احتمال state loss، duplication یا checkpoint break. | تست save lifecycle و migration fixture در Unity. | cold restart/interrupted save/recovery pass. |
+| DE-P1-06 | Character animation | P1 | `ActorEmbodiment.cs`, `ActorAnatomyRig.cs`, Editor tools | coverage نهایی rig/clip/IK/face با فایل و QA evidence کامل نیست. | حرکت/تماس/تغییرشکل ممکن است در gameplay ناپیوسته باشد. | animation coverage matrix و review در هر quality tier. | همه actionهای Chapter 01 با rig و تجهیز واقعی پاس شوند. |
+| DE-P1-07 | Persistence | P1 | `AdventureSaveSystem.cs`, `CampaignDirector.cs`, `InventoryService.cs` | invariant cross-service و interrupted writes به‌صورت end-to-end اثبات نشده است. | احتمال state loss، duplication یا checkpoint break. | تست save lifecycle و migration fixture در Unity. | cold restart/interrupted save/recovery pass. |
 | DE-P1-08 | PR integration | P1 | ۱۲ PR باز | تغییرات موازی در فایل‌ها و subsystemهای مشترک. | conflict و regression در main. | ادغام ترتیبی، rebase و CI پس از هر merge. | main پایدار؛ PRهای obsolete تفکیک یا بسته شوند. |
 | DE-P2-01 | Campaign breadth | P2 | Chapters 02–05 | authored data و greybox کافی نیستند. | محتوای کامل پنج فصل هنوز موجود نیست. | پس از release-quality Chapter 01، فصل‌به‌فصل تولید کنید. | هر فصل playable، saved، tested و reviewed باشد. |
 | DE-P2-02 | Advanced simulation | P2 | Causal World Memory docs/runtime v1 | زیرساخت event/observation اولیه است؛ full causal world simulation طراحی/مرجع باقی مانده. | خطر توسعه پیچیدگی قبل از اثبات اثر بازیکن. | یک incident قابل‌مشاهده با evidence و persistence کامل بسازید. | consequence قابل‌فهم و قابل‌تکرار، با actor knowledge معتبر. |
@@ -523,15 +523,15 @@ R = S \times L \times E
 
 ### Gate 0 — سبز کردن main بدون پوشاندن خطا
 
-1. اصلاح \`.meta\` فایل \`RedBayModularPropKitImporter.cs\` را از تغییرات بزرگ PR #112 جدا کنید تا CI اصلی با یک hotfix کوچک unblock شود.
+1. اصلاح `.meta` فایل `RedBayModularPropKitImporter.cs` را از تغییرات بزرگ PR #112 جدا کنید تا CI اصلی با یک hotfix کوچک unblock شود.
 2. run ساختاری جدید را روی commit جدید main اجرا کنید.
 3. validator را ضعیف نکنید و missing metadata را به warning تبدیل نکنید.
 
 ### Gate 1 — بازتولیدپذیری واقعی Unity
 
-1. فقط ریشه canonical repository را در Unity \`6000.7.1f1\` باز کنید.
-2. Package Manager را resolve کنید و \`packages-lock.json\` را از Editor بگیرید.
-3. \`ProjectSettings.asset\` را از Editor تولید/بازبینی کنید.
+1. فقط ریشه canonical repository را در Unity `6000.7.1f1` باز کنید.
+2. Package Manager را resolve کنید و `packages-lock.json` را از Editor بگیرید.
+3. `ProjectSettings.asset` را از Editor تولید/بازبینی کنید.
 4. payloadهای ۴۹گانه را import و metadata را بررسی کنید؛ GUID دستی نسازید.
 5. console/compiler log کامل ذخیره و unresolved assets را رفع کنید.
 
@@ -634,7 +634,7 @@ R = S \times L \times E
 
 دستورهای static که در مسیر CI فعلی استفاده شده‌اند، شامل این خانواده‌اند:
 
-\`\`\`bash
+```bash
 python Tools/CausalWorldMemory/cwm_reference.py Documentation/DesignData/red_bay_medical_incident.json
 python -m unittest discover -s Tools/CausalWorldMemory -p "test_*.py" -v
 python -m unittest discover -s scripts/tests -p "test_*.py" -v
@@ -647,7 +647,7 @@ python scripts/validate_campaign_mission_scenes.py
 python scripts/validate_campaign_world_scale.py
 python scripts/audit_unity_structure.py
 python scripts/validate_repo.py
-\`\`\`
+```
 
 این دستورها static/source validation هستند؛ اجرای آن‌ها جایگزین Unity import، C# compilation، PlayMode، Android build یا device profiling نیست.
 
@@ -657,23 +657,23 @@ python scripts/validate_repo.py
 
 این ممیزی بر مبنای commit مشخص انجام شده و برای بررسی عمیق‌تر باید این منابع در کنار هم خوانده شوند:
 
-- \`AGENTS.md\` — مرزهای پروژه و پروتکل تغییر
-- \`Documentation/AAA_GAME_VISION_AND_QUALITY_BAR.md\` — معیار محصول و تعریف AAA
-- \`Documentation/AAA_SYSTEMS_GAP_AUDIT_2026-12-22.md\` — شکاف سیستم‌ها و tactical AI
-- \`Documentation/GAMEPLAY_ASSET_GAP_AUDIT_2026-12-23.md\` — inventory/weapon/loot
-- \`Documentation/REPOSITORY_STRUCTURE_AUDIT_2026-12-22.md\` — ساختار پروژه و ownership
-- \`Documentation/MAIN_BRANCH_AUDIT_2026-12-20.md\` — baseline قبلی و verification boundary
-- \`Documentation/ENEMY_MODEL_AUDIT.md\` — شمارش واقعی enemy model family
-- \`Documentation/RED_BAY_OPEN_WORLD.md\` — Red Bay Editor build و acceptance
-- \`Documentation/Production/AUDIO_ASSET_AUDIT_FA.md\` — وضعیت کتابخانه صوتی
-- \`Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json\` — قرارداد resource keyهای audio
+- `AGENTS.md` — مرزهای پروژه و پروتکل تغییر
+- `Documentation/AAA_GAME_VISION_AND_QUALITY_BAR.md` — معیار محصول و تعریف AAA
+- `Documentation/AAA_SYSTEMS_GAP_AUDIT_2026-12-22.md` — شکاف سیستم‌ها و tactical AI
+- `Documentation/GAMEPLAY_ASSET_GAP_AUDIT_2026-12-23.md` — inventory/weapon/loot
+- `Documentation/REPOSITORY_STRUCTURE_AUDIT_2026-12-22.md` — ساختار پروژه و ownership
+- `Documentation/MAIN_BRANCH_AUDIT_2026-12-20.md` — baseline قبلی و verification boundary
+- `Documentation/ENEMY_MODEL_AUDIT.md` — شمارش واقعی enemy model family
+- `Documentation/RED_BAY_OPEN_WORLD.md` — Red Bay Editor build و acceptance
+- `Documentation/Production/AUDIO_ASSET_AUDIT_FA.md` — وضعیت کتابخانه صوتی
+- `Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json` — قرارداد resource keyهای audio
 
 ### GitHub CI / Pull Request evidence
 
-- Main Unity CI run #953: \`51709117180\` — failure در structural audit.
-- PR #112 Unity CI run #957: \`51709428487\` — static repository validation passed؛ Unity test/build همچنان skipped.
-- PR #112: \`https://github.com/mamarzas/DEAD-EARTH/pull/112\` — Draft؛ metadata fix و physiological audio validation contract را شامل می‌شود.
-- مبنای ممیزی: \`2256388bcea2be97db8485880ece72ff723577e1\`.
+- Main Unity CI run #953: `51709117180` — failure در structural audit.
+- PR #112 Unity CI run #957: `51709428487` — static repository validation passed؛ Unity test/build همچنان skipped.
+- PR #112: `https://github.com/mamarzas/DEAD-EARTH/pull/112` — Draft؛ metadata fix و physiological audio validation contract را شامل می‌شود.
+- مبنای ممیزی: `2256388bcea2be97db8485880ece72ff723577e1`.
 
 ---
 
