@@ -180,8 +180,15 @@ def main():
                 f"Invalid or truncated OGG asset: {path.relative_to(ROOT)}")
     if not exists("Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json"):
         warnings.append("AudioForge manifest and 293 design assets are not imported; runtime uses legacy fallbacks.")
-    if not exists("Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/BREATHING/BR_Calm_Nasal_Loop.ogg"):
-        warnings.append("NeuroBodyAudio breathing/heartbeat library is absent; the physiological sound layer is silent.")
+    physiological_root = audio_root / "DEAD-EARTH_AUDIO" / "PLAYER"
+    physiological_files = list((physiological_root / "BREATHING").glob("*.wav"))
+    physiological_files += list((physiological_root / "HEARTBEAT").glob("*.wav"))
+    physiological_names = {p.stem for p in physiological_files}
+    if len(physiological_names) != 16:
+        warnings.append(
+            f"NeuroBodyAudio physiological audio is not fully imported ({len(physiological_names)}/16 WAV assets); "
+            "run the checksum-verified Physiological Audio Pack v1 Unity installer before Play Mode listening QA."
+        )
     warnings.append("Enemy profile voice-callout assets are intentionally unassigned until actor VO is recorded.")
 
     quiet_landing = read_text("Assets/Scripts/Story/QuietLanding.cs")
@@ -535,6 +542,7 @@ def main():
 
     print("DEAD-EARTH repository validation PASSED (static checks only).")
     print(f"Audio inventory: {len(audio_files)} OGG files; {len(voice_files)} spoken VO clips; {len(caption_only_voice_ids)} intentional caption-only beats.")
+    print(f"Physiological audio payload: {len(physiological_names)}/16 WAV assets present.")
     for warning in warnings:
         print(f"AUDIO WARNING: {warning}")
     print(f"Unity tests ready: {'yes' if unity_tests_ready else 'no'}")
