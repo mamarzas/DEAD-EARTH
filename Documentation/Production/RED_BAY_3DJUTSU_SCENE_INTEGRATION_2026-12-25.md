@@ -1,16 +1,30 @@
 # Red Bay 3D Jutsu + Repository Asset Integration — 2026-12-25
 
-## Scene target
+## Current status
 
-- Project: DEAD-EARTH / Red Bay Chapter 01
-- 3D Jutsu project: https://higgsfield.ai/3d-jutsu/94a3ee55-0eb8-4e21-bf5c-3daa83dce2c4
-- Verified scene revision: **9**
-- Scene scale: **1024 × 1024 m**
-- Main story corridor: existing authored route preserved
-- Latest structural audit: **834 scene objects**, **941,782 mesh faces**
-- Unity is intentionally deferred to the final integration stage.
+The initial Revision 9 record below is retained as historical context. The current authoritative scene status is Revision 17 and is documented in:
 
-## Repository asset review
+- [RED_BAY_WORLD_RECONCILIATION_2026-12-25.md](RED_BAY_WORLD_RECONCILIATION_2026-12-25.md)
+
+**Current 3D Jutsu project:** https://higgsfield.ai/3d-jutsu/94a3ee55-0eb8-4e21-bf5c-3daa83dce2c4
+
+- Current scene revision: **17**
+- Current scene objects: **2,877**
+- Terrain: **257 × 257 vertices / 65,536 quads**
+- Mission objective markers: **13/13**
+- Enemy patrol IDs: **17/17**, represented by 34 endpoint markers
+- Main story route: **15 authored waypoints / 302.84 m measured 3D polyline**
+- Vegetation instances: **1,055 trees, 380 ferns, 181 shrubs**
+- River: main channel + cave tributary
+- Hero blockout replacements: **10**
+- Collision/NavMesh handoff anchors: **13**
+- Unity import/build/test: **not performed**; Unity Editor bridge remains unavailable.
+
+Revision 17 is a substantially expanded Blender/GLB authoring scene. It is not yet a Unity-imported or device-validated game map. Do not interpret the 3D Jutsu project revision as a Unity scene commit.
+
+---
+
+## Historical record — Revision 9
 
 Source inventory reviewed from PR #119 and its asset integration ledger.
 
@@ -38,23 +52,22 @@ To avoid claiming a false binary import, Revision 9 contains a **procedural, dim
 - Mounting height above floor: 1.45 m
 - Orientation: front normal +Y into the operator room
 
-The 92-object proxy collection includes the weathered enamel chassis, anti-glare display, low-luminance telemetry, tactile key field, rotary encoders, indicator lamps, service vents, fasteners, industrial stencils, cable glands, conduits, support pedestal and a reinforced concrete control-bay partition. It is visually representative only and must be replaced with the exact repository GLB when a target import route supporting arbitrary binary files is available.
+The proxy is visually representative only and must be replaced with the exact repository GLB when a target import route supporting arbitrary binary files is available.
 
-## Rejected catalog candidate
+### Rejected catalog candidate
 
 The curated catalog's Bunker Facility Breaker Panel was imported temporarily for technical review. Inspection found a 392-face mesh with a `lowpoly` material. It was removed and is **not** part of Revision 9.
 
-## Other repository candidates deliberately not placed
+### Other repository candidates deliberately not placed
 
 - Army Character 1: no skin/skeleton and no animation; not valid for the humanoid runtime roster. It is not silently used as a BLACKTIDE enemy.
 - Rockets Gun: approximately 133,486 triangles; scale, axis, grip, weapon contract and Android cost remain unverified. Not placed.
 - Blacktail, Laser Headphones and unclear archive contents remain quarantined pending provenance, license and technical validation.
 - No unreviewed catalog low-poly assets were retained in the photoreal Red Bay scene.
 
-## Acceptance boundary
+### Revision 9 acceptance boundary
 
-- Revision 9 is structurally verified; this does not establish final visual approval from every camera angle.
-- The original satellite panel GLB remains immutable in repository source staging.
-- The proxy is not a Unity prefab, not an interactive object, and has no gameplay/save/NavMesh contract.
-- No Unity Editor import, compile, EditMode/PlayMode test, Android build or device profiling is claimed.
-- Unity 6000.7.1f1 integration, exact source GLB replacement, material/texture validation, LOD/collision decisions and final in-engine fit review remain pending.
+- Revision 9 was structurally verified; this did not establish final visual approval from every camera angle.
+- The original satellite panel GLB remained immutable in repository source staging.
+- The proxy was not a Unity prefab, not an interactive object, and had no gameplay/save/NavMesh contract.
+- No Unity Editor import, compile, EditMode/PlayMode test, Android build or device profiling was claimed.
