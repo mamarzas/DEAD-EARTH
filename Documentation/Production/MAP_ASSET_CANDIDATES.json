@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "project": "DEAD-EARTH",
+  "candidates": [
+    {
+      "id": "map-abandoned-city-street-dasy444",
+      "title": "abandoned city street for games",
+      "creator": "dasy444",
+      "source": "https://sketchfab.com/3d-models/abandoned-city-street-for-games-0232bce6a27d477c947b6ef4e985fff2",
+      "sketchfabUid": "0232bce6a27d477c947b6ef4e985fff2",
+      "license": {
+        "sourcePageLabel": "Free Standard",
+        "embeddedGlbMetadata": "SKETCHFAB Standard",
+        "classification": "Sketchfab Standard License",
+        "creativeCommons": false,
+        "preserveTermsAndProvenance": true
+      },
+      "intendedUse": "Future urban map source candidate; chapter and mission assignment pending level design",
+      "status": "SELECTED_BY_OWNER_SOURCE_REVIEWED_BINARY_NOT_COMMITTED_NOT_IMPORTED",
+      "expectedSourcePath": "Assets/ArtSource/Maps/AbandonedCityStreet/abandoned_city_street_for_games.glb",
+      "binaryCommitted": false,
+      "binarySha256": "a609fd1335561a5a497c90df52d0d702bbd2f91feaa8be93c11320ecebb967f2",
+      "sourceInspection": {
+        "format": "glTF 2.0 GLB",
+        "fileBytes": 37951716,
+        "nodes": 181,
+        "meshes": 92,
+        "primitives": 92,
+        "triangles": 15767,
+        "materials": 6,
+        "embeddedImages": 8,
+        "textureDimensions": [
+          "2048x2048 x6",
+          "1024x1024 x2"
+        ],
+        "primitivesWithNormals": "92/92",
+        "primitivesWithUv0": "92/92",
+        "primitivesWithTangents": "78/92",
+        "boundsSourceUnits": [
+          22.7568,
+          5.5142,
+          27.9993
+        ]
+      },
+      "pending": [
+        "Commit original binary and verify SHA-256",
+        "Verify license terms at acquisition",
+        "Khronos glTF validation",
+        "Unity glTFast import and scale/orientation QA",
+        "URP material and Android texture-memory optimization",
+        "LOD, collision, occlusion, sector streaming and NavMesh authoring",
+        "Level-design chapter/mission assignment and Play Mode/device validation"
+      ]
+    }
+  ]
+}
