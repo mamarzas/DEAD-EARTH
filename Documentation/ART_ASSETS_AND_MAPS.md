@@ -12,9 +12,9 @@ License reference: https://creativecommons.org/publicdomain/zero/1.0/
 
 Do not add ripped maps, extracted models, logos, or textures from commercial games. Use these licensed modular assets to build original environments.
 
-## Added weapons
+## Weapon candidates — quarantined pending visual approval
 
-Eight low-poly weapon models are included under `Assets/Resources/Models/Imported/Weapons`:
+Eight low-poly weapon models from the CC0 shooter pack have been moved out of `Assets/Resources` into `ArtSource/Quarantine/LowPolyWeaponCandidates`. They are not approved for the live loadout. Their binary files are preserved unchanged for possible later review. The previous weapon inventory is retained below as provenance only:
 
 | Model key | Intended role |
 | --- | --- |
@@ -27,7 +27,7 @@ Eight low-poly weapon models are included under `Assets/Resources/Models/Importe
 | `q-guns50-revolver-1` | Heavy sidearm |
 | `q-guns50-shotgun-sawedoff` | Compact shotgun |
 
-The GLBs are imported as native Unity GameObject assets by glTFast. `FieldModels.Spawn(modelKey)` now checks this imported-prefab folder before using the existing custom `.bytes` pipeline. Existing AR4/K9 behavior and procedural fallbacks remain unchanged. WeaponDefinition now exposes optional visual-model, local-position, local-rotation, local-scale, and muzzle-offset fields. The new weapon visuals are **not assigned to the live loadout yet**: their hand pose, forward axis, scale, and muzzle position still need to be checked in the Unity Editor before replacing the current calibrated models. Empty visual-model fields retain the existing AR4/K9 visuals.
+The original import route in `FieldModels.Spawn(modelKey)` was disabled for these candidates by moving them outside Unity's `Assets/Resources` tree. Existing AR4/K9 behavior and procedural fallbacks remain unchanged. WeaponDefinition still exposes optional visual-model, local-position, local-rotation, local-scale, and muzzle-offset fields for a future approved replacement. Empty visual-model fields retain the existing calibrated AR4/K9 visuals.
 
 ## Added environment kit
 
@@ -45,7 +45,7 @@ The chosen kit is deliberately modular and comparatively light. A much larger Do
 - Unity Editor: `6000.7.1f1` (the version recorded by the project).
 - Render pipeline: URP `17.7.0`.
 - Importer: `com.unity.cloud.gltfast` pinned to `6.21.0`.
-- Weapon resources resolve through `Resources.Load<GameObject>("Models/Imported/Weapons/" + modelKey)`.
+- No weapon candidates are currently approved under `Assets/Resources`; the eight low-poly candidates are preserved outside `Assets/` in quarantine.
 - Environment models remain normal project assets under `Assets/GameArt/CC0ShooterLibrary/Environment`; they are not loaded through `Resources`.
 
 glTFast uses Unity's Editor ScriptedImporter to turn `.glb`/ `.gltf` files into native Unity assets. The package is pinned in `Packages/manifest.json`; Unity will generate/update `Packages/packages-lock.json` when the project is opened. Do not hand-author that lock file.
