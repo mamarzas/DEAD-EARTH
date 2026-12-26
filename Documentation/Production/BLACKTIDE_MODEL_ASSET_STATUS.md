@@ -69,3 +69,10 @@ A candidate becomes READY only after all of these are satisfied:
 10. Unity Editor, Play Mode and Android/device QA pass in the final validation phase.
 
 Until then the state is NEEDS WORK or BLOCKED. Do not change an archetype to READY based on a generation prompt, preview image, task status or rig-check alone.
+
+
+## Creations3D metadata refresh — 2026-12-25
+
+The connected Creations3D workspace confirms model 3ceebz4plbPjduTH5IrB is ready and exports as GLB: 364,588 bytes, 17,914 triangles, dimensions 0.4536 × 1.8200 × 1.5377 m. This is the purpose-built BLACKTIDE Scout candidate and is a stronger art-direction match than the generic Army Character 1 upload.
+
+The export action returned a temporary signed download URL, but the current connector/runtime did not provide a materialized binary that could be committed. The model therefore remains external and is **not** counted as repository-imported. Rig/skin weights, Humanoid mapping, UV/PBR channels, deformation, animation clips, weapon sockets, LODs and Android performance still require inspection of the actual GLB in Unity/Blender. Preserve the existing Ajax identity and do not mark the candidate READY based on account status or metadata alone.
