@@ -1,0 +1,721 @@
+{
+  "schemaVersion": 1,
+  "project": "DEAD-EARTH",
+  "createdAt": "2026-12-27",
+  "canonicalUnityProjectRoot": "repository root",
+  "unityEditor": "6000.7.1f1",
+  "target": "Android / URP / offline single-player",
+  "sourceRepository": "https://github.com/mamarzas/DEAD-EARTH-ASSET-STAGING",
+  "sourceBranch": "audit/asset-forensics-2026-12-27",
+  "sourceCommit": "2958a5a747be41755dedd2c2e22ec9c81097ba53",
+  "sourcePath": "SourceAssets/",
+  "transferStatus": "SOURCE_PACKAGES_REMAIN_IN_PRIVATE_STAGING_REPOSITORY; NOT COPIED INTO THIS PROJECT BRANCH",
+  "sourcePreservation": "All source package binaries retained unchanged in SourceAssets; SHA-256 verified against SHA256SUMS.txt; extraction to temporary audit workspace only.",
+  "summary": {
+    "topLevelPackages": 29,
+    "totalSourceBytes": 1642106429,
+    "zipContainers": 23,
+    "zipExtractionErrors": 0,
+    "extractedFiles": 382,
+    "modelFilesStaticallyParsed": 15,
+    "parsedModelFormats": {
+      "GLB": 14,
+      "USDZ": 1
+    },
+    "exactDuplicateTextureHashGroups": 8,
+    "checksumPass": 29,
+    "checksumFail": 0,
+    "checksumMissing": 0,
+    "oneNestedRar": "sig-sauer-mpx.zip!mpx_Sketchfab.rar (requires extraction verification)",
+    "previewPipelineStatus": "legacy first run rendered 0/28 due Blender 5 operator incompatibility; repair branch is under QA"
+  },
+  "acceptanceStates": [
+    "SOURCE_INTAKE",
+    "PROVENANCE_REVIEW",
+    "FORMAT_PARSE",
+    "DCC_VISUAL_REVIEW",
+    "UNITY_IMPORTED",
+    "ASSET_AUDITED",
+    "RUNTIME_READY",
+    "ANDROID_VERIFIED"
+  ],
+  "globalRules": [
+    "Do not replace, rewrite, optimize in place or delete any of the 29 source packages.",
+    "Create every derived mesh/texture/material/LOD/collider as a separate versioned output and keep source hashes stable.",
+    "No texture resolution may be reduced without measured screen-space texel density, memory profiling and approval of the derivative.",
+    "No character is playable until a valid skeleton, skin weights, Humanoid mapping, retargeted clips and deformation/weapon-grip tests pass.",
+    "No .meta GUID may be fabricated; Unity 6000.7.1f1 must generate .meta files in the actual project and those files must be committed.",
+    "No production promotion until exact source UID, creator, license, attribution and underlying third-party IP rights are reviewed.",
+    "Unity Editor import/compilation, prefab building, EditMode/PlayMode and Android device profiling are not performed by this manifest."
+  ],
+  "assets": [
+    {
+      "file": "72-roof.zip",
+      "bytes": 9900007,
+      "sha256": "b965fd121997779f2d97e792d844287024509b7ffaccfe742cb2a3419c6c3a14",
+      "category": "architecture / roof module",
+      "role": "Red Bay building roof candidate",
+      "technical": {
+        "format": "GLB nested in ZIP",
+        "meshes": 1,
+        "vertices": 6644,
+        "triangles": 3384,
+        "materials": 8,
+        "images": 10,
+        "skins": 0,
+        "animations": 0,
+        "uv": "UV0 present; 8 primitives; tangent streams absent"
+      },
+      "license": {
+        "sourceUrl": "https://sketchfab.com/3d-models/72-roof-780f316e37244632a43597248d4c1d72",
+        "creator": "photon (that one larry)",
+        "displayedLicense": "CC BY",
+        "status": "HOLD_UPSTREAM_RIGHTS",
+        "match": "probable title match; source describes an SFM port and points to Steam Workshop; uploader rights in underlying source not established"
+      },
+      "production": "Candidate only. Verify source model identity and original Workshop rights before use; correct pivot/scale, combine materials only where visually lossless, regenerate tangents/normals, collider and LOD after fit."
+    },
+    {
+      "file": "Stormtrooper_Imperial_Helmet_Oscar_creativo.usdz",
+      "bytes": 27145943,
+      "sha256": "7b8dc1fc930c65c3a88fe61125dfcc391d3807f2abcfe67267ddca4ccdc25cbf",
+      "category": "franchise helmet / static character prop",
+      "role": "Not a DEAD-EARTH production asset",
+      "technical": {
+        "format": "USDZ",
+        "meshes": 8,
+        "points": 445305,
+        "triangles": 793344,
+        "uv": "USD st primvar not found on 8/8 meshes"
+      },
+      "license": {
+        "status": "HOLD_THIRD_PARTY_IP",
+        "match": "filename and creator profile suggest Star Wars Stormtrooper; specific model UID/license not pinned"
+      },
+      "production": "Quarantine. No production import, derivative edit or credit substitution until IP permission is established. Geometry is far beyond mobile prop budget and reported UV primvar is absent."
+    },
+    {
+      "file": "a-map-for-a-shooter-a-city-with-streets.zip",
+      "bytes": 175229409,
+      "sha256": "b413d8ce3eb38ce7683421b4933d19471b69eb9db7653e7db8b7cc6e355b799b",
+      "category": "urban environment / city level",
+      "role": "Future urban zone candidate, not Red Bay by default",
+      "technical": {
+        "format": "FBX in ZIP plus 86 texture images",
+        "fbxBytesApprox": 100100000,
+        "geometry": "not parsed by prior static GLB/USDZ parser"
+      },
+      "license": {
+        "status": "SOURCE_PAGE_UNRESOLVED",
+        "match": "exact title appears in Sketchfab tags, but no matching canonical model page/UID/creator/license established"
+      },
+      "production": "Hold as source-only. Parse FBX and all texture links, inspect hierarchy/UV/materials/collision and modularity; decide campaign chapter before placement."
+    },
+    {
+      "file": "a_pile_of_clay.glb",
+      "bytes": 70081416,
+      "sha256": "b51b4cb2d30f607bcd1027cc868e1d06cec8629b5bee3ab88d46222b49fecae7",
+      "category": "geology / organic environment prop",
+      "role": "Wet clay/mud pile set dressing or terrain cluster",
+      "technical": {
+        "format": "GLB",
+        "meshes": 1,
+        "vertices": 13278,
+        "triangles": 24497,
+        "materials": 1,
+        "images": 3,
+        "textures": "3 x 4096x4096",
+        "alpha": "BLEND"
+      },
+      "license": {
+        "status": "CREATOR_FOUND_LICENSE_MATCH_PENDING",
+        "creator": "3dhdscan",
+        "sourceUrl": null,
+        "match": "creator profile found; exact asset UID/license not captured"
+      },
+      "production": "Preserve source maps. Evaluate cutout/alpha use and silhouette LOD; use a simplified collision hull, avoid a concave high-poly collider."
+    },
+    {
+      "file": "aaa-crate-finished.zip",
+      "bytes": 18143294,
+      "sha256": "f75da20d67208df327c0a8716d98b2982c64d7ffafc10b2fd3c3d8c38a020c73",
+      "category": "crate / gameplay prop",
+      "role": "Field supply or storage crate candidate",
+      "technical": {
+        "format": "FBX in ZIP",
+        "maps": [
+          "BaseColor",
+          "Normal",
+          "Metallic",
+          "Roughness"
+        ],
+        "textureResolution": "2048x2048"
+      },
+      "license": {
+        "status": "SOURCE_PAGE_UNRESOLVED"
+      },
+      "production": "Potential Chapter 01 field prop. Parse pivots and dimensions; verify PBR channel semantics and URP material; build simple box collision and LOD only if distance/performance justify."
+    },
+    {
+      "file": "abandoned_city_street_for_games.glb",
+      "bytes": 37951716,
+      "sha256": "a609fd1335561a5a497c90df52d0d702bbd2f91feaa8be93c11320ecebb967f2",
+      "category": "urban environment / street segment",
+      "role": "Potential later urban chapter kitbash",
+      "technical": {
+        "format": "GLB",
+        "meshes": 92,
+        "vertices": 26505,
+        "triangles": 15767,
+        "materials": 6,
+        "images": 8,
+        "uv": "one mesh UV range flag",
+        "normalMaterials": "3/6",
+        "metalRoughMaterials": "1/6",
+        "aoMaterials": "0/6"
+      },
+      "license": {
+        "sourceUrl": "https://sketchfab.com/3d-models/abandoned-city-street-for-games-0232bce6a27d477c947b6ef4e985fff2",
+        "creator": "dasy444",
+        "displayedLicense": "Free Standard",
+        "status": "REVIEW_STANDARD_LICENSE_AND_UPLOADER_RIGHTS",
+        "match": "exact title page match"
+      },
+      "production": "Not a Chapter 01 Red Bay drop-in. Standard License allows broad licensed use but prohibits standalone redistribution and use violating third-party IP; obtain a clean page/ownership review. Inspect mesh hierarchy, normals, lightmap UV and colliders."
+    },
+    {
+      "file": "bell-boeing-v-22-osprey-military-helicopter.zip",
+      "bytes": 2312779,
+      "sha256": "8c4eb5839d33635c0025de5d732db27db0801990e7bb5d2dbe2802a95dbb946b",
+      "category": "military transport aircraft / vehicle",
+      "role": "Potential distant static set-piece or wreck silhouette",
+      "technical": {
+        "format": "OBJ in nested ZIP",
+        "textures": 3,
+        "geometry": "not yet parsed"
+      },
+      "license": {
+        "status": "LIKELY_CC_BY_MATCH_NEEDS_DIRECT_PAGE_CHECK",
+        "creator": "Muhamad Mirza Arrafi",
+        "sourceUrl": "https://sketchfab.com/3d-models/bell-boeing-v-22-osprey-military-helicopter-cf00a682505f479a903e9600cce051f7"
+      },
+      "production": "Only one of Osprey/Chinook aircraft candidates should be selected unless both have distinct authored mission roles. Verify model silhouette, scale, OBJ/MTL references, license and aircraft-brand rights."
+    },
+    {
+      "file": "bird-footprint-soft-mud-raby-wirral-2.zip",
+      "bytes": 52199941,
+      "sha256": "df078c0f2992b52a0282643776c6fb2865cebfbf1584a54e0f5e1305687ecbd6",
+      "category": "photogrammetry / footprint evidence decal",
+      "role": "Mud footprint decal or stamp, not a high-poly prop",
+      "technical": {
+        "format": "PLY nested in ZIP",
+        "plyBytesApprox": 62650000,
+        "textures": 2,
+        "textureResolution": "4096x4096",
+        "geometry": "not parsed"
+      },
+      "license": {
+        "status": "CREATOR_FOUND_LICENSE_UNVERIFIED",
+        "creator": "Peter Falkingham",
+        "sourceUrl": null,
+        "creatorProfile": "https://sketchfab.com/pfalkingham1",
+        "sourceTitle": "Bird footprint soft mud, Raby, Wirral (2)"
+      },
+      "production": "Prefer project the footprint into a decal/height-stamp workflow; retain original scan and textures; check scale, direction, erosion and terrain blending. Not an animal asset."
+    },
+    {
+      "file": "blacktail.zip",
+      "bytes": 25660968,
+      "sha256": "417463ffd9b38ef4abda876fabe01b9aec7942b4b91d9c738e6c230b2bcf5bf5",
+      "category": "fictional firearm / third-party franchise port",
+      "role": "Not a production weapon",
+      "technical": {
+        "format": "GLB in ZIP",
+        "meshes": 4,
+        "vertices": 18923,
+        "triangles": 24503,
+        "materials": 1,
+        "images": 3,
+        "skins": 1,
+        "joints": 8,
+        "animations": 0
+      },
+      "license": {
+        "sourceUrl": "https://sketchfab.com/3d-models/blacktail-471d33746a374262ae775269ae3997c6",
+        "creator": "photon",
+        "displayedLicense": "CC BY",
+        "status": "HOLD_THIRD_PARTY_IP",
+        "match": "probable; description identifies SFM port and Capcom model"
+      },
+      "production": "Do not ship or retopologize as a production weapon until Capcom/source-model rights are cleared. If later cleared, test skeleton and weapon animation; no clips included."
+    },
+    {
+      "file": "blue-archive-kaiser-pmc-military-robots.zip",
+      "bytes": 7632030,
+      "sha256": "9d0410cc84b174ea344c01761bf1ed35edc7b8c8c9a35237f613d6f542e4980a",
+      "category": "game franchise mech / military robot",
+      "role": "Not a DEAD-EARTH character without rights and art approval",
+      "technical": {
+        "format": "OBJ in nested ZIP",
+        "textures": 1,
+        "textureResolution": "2048x2048",
+        "geometry": "not parsed"
+      },
+      "license": {
+        "sourceUrl": "https://sketchfab.com/models/0e4d8553a9314787a5207b3da2e79b98/embed",
+        "creator": "Muhamad Mirza Arrafi",
+        "displayedLicense": "CC BY suspected; verify page",
+        "status": "HOLD_THIRD_PARTY_IP"
+      },
+      "production": "Quarantine. Blue Archive derivative and stylization mismatch; do not make a playable enemy from this asset."
+    },
+    {
+      "file": "boeing_ch-47_chinook_military_transport_aircraft.glb",
+      "bytes": 9554044,
+      "sha256": "c3af22b9671eaa752872b296189e6e82a82e04fe8063a7a57eb538c6bbed2268",
+      "category": "military transport helicopter / vehicle",
+      "role": "Possible distant helicopter/landing wreck set-piece",
+      "technical": {
+        "format": "GLB",
+        "meshes": 8,
+        "vertices": 19403,
+        "triangles": 15386,
+        "materials": 8,
+        "images": 4,
+        "baseColor": "present",
+        "normal": "absent",
+        "metalRough": "absent",
+        "ao": "absent",
+        "uv": "6 UV range flags"
+      },
+      "license": {
+        "status": "LIKELY_CC_BY_MATCH_NEEDS_OFFICIAL_PAGE_CONFIRMATION",
+        "creator": "Muhamad Mirza Arrafi",
+        "sourceUrl": "https://sketchfab.com/3d-models/boeing-ch-47-chinook-military-transport-aircraft-cdac73e931f6482e86960a326fef73bf"
+      },
+      "production": "No runtime aircraft behavior implied. If used as a static prop, check axes/scale, add justified normal/roughness maps only via controlled material authoring, build collision proxy and LODs."
+    },
+    {
+      "file": "clone-vulcanic-shock-trooper-phase-ii.zip",
+      "bytes": 97751193,
+      "sha256": "994313b19dea55d6720b47aec70bd43bd20c41b825493415e6ff25dd9f9f8c11",
+      "category": "Star Wars clone trooper character derivative",
+      "role": "Not a production hostile character",
+      "technical": {
+        "format": "FBX plus 21 texture images",
+        "textureResolution": "many 4096x4096",
+        "geometry": "FBX not yet parsed"
+      },
+      "license": {
+        "status": "HOLD_THIRD_PARTY_IP",
+        "sourceUrl": null,
+        "creator": "Thomas / InterGalacticSupplyYard (probable source profile)"
+      },
+      "production": "Third-party franchise derivative. Hold; do not retarget, retexture or include in commercial build without underlying IP permission."
+    },
+    {
+      "file": "clover_spring.glb",
+      "bytes": 100419708,
+      "sha256": "3ce9c6897a6dac829646a4a4691d1b0ea79bcff33d7afe209ed1bb7e2747e9de",
+      "category": "vegetation / ground cover cluster",
+      "role": "Hyrcanian clover and ground-cover candidate",
+      "technical": {
+        "format": "GLB",
+        "meshes": 14,
+        "vertices": 395689,
+        "triangles": 635320,
+        "materials": 4,
+        "images": 8,
+        "highResImages": "six 4K",
+        "issue": "BaseColor textures not bound in parsed material slots; 4 UV range flags"
+      },
+      "license": {
+        "sourceUrl": "https://sketchfab.com/3d-models/clover-spring-ff99cb2d6b97453eb2220f5de0aed60c",
+        "creator": "3dhdscan",
+        "displayedLicense": "CC BY",
+        "status": "CC_BY_ATTRIBUTION_REQUIRED_SOURCE_ID_MATCH_CHECK"
+      },
+      "production": "Major vegetation optimization. First repair texture/material bindings, inspect texel density, create clumps/LODs/impostors and GPU-instancing plan. Preserve scan source untouched."
+    },
+    {
+      "file": "combine_hazmat.glb",
+      "bytes": 99290076,
+      "sha256": "7e5054e8cd9596588fe78cdeca7791850b6429b8c7e35614c8fb5a36c19da496",
+      "category": "fictional game character / sci-fi hazmat suit",
+      "role": "Not production-ready hostile character",
+      "technical": {
+        "format": "GLB",
+        "meshes": 17,
+        "vertices": 46105,
+        "triangles": 64961,
+        "materials": 17,
+        "images": 35,
+        "skins": 1,
+        "joints": 117,
+        "animations": 0,
+        "uv": "15 UV range flags"
+      },
+      "license": {
+        "status": "HOLD_THIRD_PARTY_IP_AND_ART_DIRECTION",
+        "match": "Combine/Half-Life derivative styling suspected; origin/license page not verified"
+      },
+      "production": "17 materials and 117 joints exceed this game's initial mobile character targets. Keep out of runtime. No skeleton action clips; no automated rig repair."
+    },
+    {
+      "file": "crash-of-a-b-17.zip",
+      "bytes": 43271471,
+      "sha256": "0b87739ac152e01b60b72cf3155cd8fbbd8adebeed1b0b02bcf482385c13d5a9",
+      "category": "WWII aircraft crash / historical scene",
+      "role": "Historical reference only unless narrative adds era",
+      "technical": {
+        "format": "FBX plus 6 textures",
+        "textureResolution": "4K",
+        "geometry": "not parsed"
+      },
+      "license": {
+        "sourceUrl": "https://sketchfab.com/3d-models/crash-of-a-b-17-2693bbf7485c4f038a31b6e3e47c62c5",
+        "creator": "Pedro B. Goulart",
+        "displayedLicense": "CC BY",
+        "status": "PROBABLE_TITLE_MATCH_VERIFY_SOURCE_FILE"
+      },
+      "production": "The source is explicitly WWII-era and current Chapter 01 is a contemporary coastal survival story. Keep source-only unless a designed historical flashback/mission needs it. Verify model identity, map channels and scale."
+    },
+    {
+      "file": "dry-mud-pbr-material.zip",
+      "bytes": 45479327,
+      "sha256": "2c2096cbaa5c6a1c0a91b1f36fbde85da316f1e2e3d950dc6a8f2c88b9d8e807",
+      "category": "ground surface PBR material",
+      "role": "Dry compacted mud material candidate",
+      "technical": {
+        "format": "FBX preview sphere plus maps",
+        "maps": [
+          "BaseColor",
+          "Roughness",
+          "Height",
+          "Metallic",
+          "AO",
+          "Normal"
+        ],
+        "textureResolution": "2048x2048"
+      },
+      "license": {
+        "status": "CREATOR_FOUND_LICENSE_UNVERIFIED",
+        "creator": "kiksart",
+        "creatorProfile": "https://sketchfab.com/kiksart",
+        "sourceTitle": "Dry Mud (PBR Material)",
+        "sourceUrl": null
+      },
+      "production": "Strong candidate for dry shore/track transition. Run 3x3 and 4x zoom seam checks, verify normal orientation, channel semantics and roughness response in project's URP shader."
+    },
+    {
+      "file": "girl-cartoon-cyber-by-oscar-creativo.zip",
+      "bytes": 105316773,
+      "sha256": "477ba97b013d27fe040e806fda8b1b891a5e55a1ac156e6adbbf96c4b93c81d8",
+      "category": "stylized cyberpunk humanoid character",
+      "role": "Not compatible with grounded DEAD-EARTH art direction",
+      "technical": {
+        "format": "FBX plus 140 JPG images",
+        "textures": "98 x 2048²; 36 x 1024²; duplicate hashes present",
+        "geometry": "FBX not parsed"
+      },
+      "license": {
+        "sourceUrl": "https://sketchfab.com/3d-models/girl-cartoon-cyber-by-oscar-creativo-5092e20e84754029ab1c49848a007639",
+        "creator": "Oscar Creativo",
+        "displayedLicense": "CC BY",
+        "status": "CONFLICTING_CREATOR_TERMS_HOLD",
+        "match": "exact title match; creator text says all rights reserved/personal use only"
+      },
+      "production": "No import, retexture, rigging or derivatives while license language conflicts. Style also conflicts with naturalistic grounded art direction."
+    },
+    {
+      "file": "gravel-rally-tree-pack-27-trees-3-seasons.zip",
+      "bytes": 43574989,
+      "sha256": "7bf8cd174348fec752539a573ef614950f0b7b23e5a2cced8c3a1978a4dd51b9",
+      "category": "tree vegetation pack",
+      "role": "Potential Hyrcanian beech/willow/birch source selection",
+      "technical": {
+        "format": "GLB in ZIP",
+        "meshes": 81,
+        "vertices": 499583,
+        "triangles": 412254,
+        "materials": 17,
+        "images": 25,
+        "baseColorMaterials": "17/17",
+        "normalMaterials": "8/17",
+        "metalRoughMaterials": "0/17",
+        "aoMaterials": "0/17"
+      },
+      "license": {
+        "sourceUrl": "https://sketchfab.com/3d-models/gravel-rally-tree-pack-27-trees-3-seasons-65da19fc1a4449a988f8dbaf2513ae59",
+        "creator": "Deni S.",
+        "displayedLicense": "CC BY 4.0",
+        "status": "CC_BY_ATTRIBUTION_REQUIRED",
+        "attribution": "Deni S., Gravel Rally tree pack, Sketchfab"
+      },
+      "production": "Strong foliage source if species are selected to match Hyrcanian ecology. Decompose 27-tree pack into species/season subsets, fix missing map channels only where justified, create hierarchical LODs/impostors, GPU instancing and distance culling."
+    },
+    {
+      "file": "gray-big-rock.zip",
+      "bytes": 76327847,
+      "sha256": "2876be69e022371691068b65c8e56ac54a751c4290142d734a11611d9f54f541",
+      "category": "photogrammetry rock / terrain prop",
+      "role": "Wet shoreline/forest rocks and rock clusters",
+      "technical": {
+        "format": "FBX nested ZIP plus six 4096² maps",
+        "geometry": "not parsed"
+      },
+      "license": {
+        "sourceUrl": "https://sketchfab.com/3d-models/gray-big-rock-70b586d54a1e46ab9398f25369a39df3",
+        "creator": "3dhdscan",
+        "displayedLicense": "CC BY",
+        "status": "CC_BY_ATTRIBUTION_REQUIRED"
+      },
+      "production": "Promising coastal/Hyrcanian geology. Inspect triangle count, normals, scale, pivot, UV density and maps; use collision convex decomposition/primitive proxies and camera-distance LOD."
+    },
+    {
+      "file": "grundig-radio-fr-250-free-am-fm-sw.zip",
+      "bytes": 13784562,
+      "sha256": "b1ef31c0a87439ebd77ff5d27e0c6cef3fc9c577917e2e7320429acf6543095c",
+      "category": "portable shortwave field radio prop",
+      "role": "Potential Echo Trace/communications-outpost narrative prop",
+      "technical": {
+        "format": "FBX",
+        "maps": [
+          "BaseColor",
+          "Normal",
+          "Roughness",
+          "Metallic",
+          "AO",
+          "Emission",
+          "Opacity"
+        ],
+        "textureResolutions": "512–2048"
+      },
+      "license": {
+        "status": "LIKELY_CC_BY_MATCH_NEEDS_OFFICIAL_PAGE_CONFIRMATION",
+        "creator": "Gherson",
+        "sourceUrl": "https://sketchfab.com/3d-models/grundig-radio-fr-250-free-am-fm-sw-a8d7fe770fcf40ba8e257f5c73d2d55b",
+        "externalAttributionEvidence": "CC BY 4.0 credit found; verify official asset page"
+      },
+      "production": "Potentially excellent story prop. Compare carefully against existing Radio.bytes and authored Radio designs; never overwrite. Verify dimensions, labels/brand, button/antenna pivots, collision, emissive use and interaction states."
+    },
+    {
+      "file": "laser-headphones.zip",
+      "bytes": 35685585,
+      "sha256": "c599ade709ae1c862f4cd3ad81de17518ac5296186765d0047288408d37ee444",
+      "category": "stylized electronics / wearable prop",
+      "role": "No clear grounded Red Bay use",
+      "technical": {
+        "format": "GLB in ZIP",
+        "meshes": 3,
+        "vertices": 11555,
+        "triangles": 10956,
+        "materials": 6,
+        "images": 11,
+        "skins": 1,
+        "joints": 3,
+        "animations": 0
+      },
+      "license": {
+        "status": "SOURCE_PAGE_UNRESOLVED"
+      },
+      "production": "Potential use only as junk/consumer electronics after visual review; current neon/cyber language conflicts with art bible. No production need identified."
+    },
+    {
+      "file": "med-kit.glb",
+      "bytes": 31821376,
+      "sha256": "848c19187f78969552b1141fc3070276b7bc4f680a01ce23df60d8c01e2f6a62",
+      "category": "medical kit / inventory prop",
+      "role": "Potential field medical case/pickup",
+      "technical": {
+        "format": "GLB",
+        "meshes": 3,
+        "vertices": 1955,
+        "triangles": 1762,
+        "materials": 1,
+        "images": 4,
+        "textureResolution": "four 4096x4096 maps (BaseColor/Normal/MetalRough/AO)"
+      },
+      "license": {
+        "status": "SOURCE_PAGE_AMBIGUOUS",
+        "candidatePages": [
+          "https://sketchfab.com/3d-models/medkit-772ab98ab9f54b30abb17f244f6ce76b",
+          "https://sketchfab.com/3d-models/med-kit-db58d9be728b4784af5be94198fca868"
+        ],
+        "note": "Two similarly named CC BY models found; exact model identity not matched"
+      },
+      "production": "Good technical candidate. Preserve high-resolution maps until object size/UV texel density is checked. Align markings with fictional DEAD-EARTH medical language; generate simple collision and inventory LOD."
+    },
+    {
+      "file": "mud-material.zip",
+      "bytes": 17318303,
+      "sha256": "10ab25f83becc6688ce7f31fbdbb5e3a9a3fe35841b321a0b37a6e741e4544470d",
+      "category": "ground surface PBR material",
+      "role": "Wet coastal mud / track surface material candidate",
+      "technical": {
+        "format": "FBX preview sphere plus maps",
+        "maps": [
+          "BaseColor",
+          "Normal",
+          "AO",
+          "Roughness"
+        ],
+        "textureResolution": "2048x2048"
+      },
+      "license": {
+        "status": "SOURCE_PAGE_UNRESOLVED"
+      },
+      "production": "Strong surface candidate. Check if overlap/redundancy with dry mud and existing native material library; run 3x3 seam/roughness/normal QA before creating runtime URP material."
+    },
+    {
+      "file": "office_is_old_abandoned_free.glb",
+      "bytes": 42396824,
+      "sha256": "7cebb17eef8764a7473f7888173cf43fa3438160e5a67e7c6751bd0bfaa23faf",
+      "category": "abandoned office / interior environment",
+      "role": "Possible later chapter interior, not automatic Chapter 01 placement",
+      "technical": {
+        "format": "GLB",
+        "meshes": 47,
+        "vertices": 120216,
+        "triangles": 59782,
+        "materials": 18,
+        "images": 23,
+        "normals": "4/18 materials",
+        "metalRough": "1/18",
+        "ao": "0/18",
+        "uv": "9 UV range flags"
+      },
+      "license": {
+        "sourceUrl": "https://sketchfab.com/3d-models/office-is-old-abandoned-free-3977a108b2304b85a698f3dda1777015",
+        "creator": "dasy444",
+        "displayedLicense": "CC BY",
+        "status": "CC_BY_ATTRIBUTION_REQUIRED_SOURCE_ID_MATCH_CHECK"
+      },
+      "production": "Environment rework required: modularize large meshes, clean UV/lightmap channels, consolidate redundant materials without changing appearance, create colliders/occlusion and camera-distance LODs."
+    },
+    {
+      "file": "old-tin-barrel.zip",
+      "bytes": 85879751,
+      "sha256": "bbc654787a5010b795e1249bc479d022b2d3588b483af6ce1f37e2397217914a",
+      "category": "weathered metal barrel prop",
+      "role": "Coastal industrial clutter / firewood or waste prop",
+      "technical": {
+        "format": "FBX nested ZIP",
+        "maps": [
+          "Albedo",
+          "AO",
+          "Concavity",
+          "Normal",
+          "Shadow",
+          "Roughness",
+          "Glossiness"
+        ],
+        "multipleSets": true,
+        "textureResolution": "some 4096²; duplicate/near-duplicate map sets"
+      },
+      "license": {
+        "sourceUrl": "https://sketchfab.com/3d-models/old-tin-barrel-20f1ebee339a4b46b9e547782e2aaba9",
+        "creator": "3dhdscan",
+        "displayedLicense": "CC BY",
+        "status": "CC_BY_ATTRIBUTION_REQUIRED"
+      },
+      "production": "Choose authoritative map set by visual and channel evidence; do not erase originals. Review duplicate maps, PBR conversion, scale/pivot, mesh normals and collision proxy."
+    },
+    {
+      "file": "overwatch_-_sentinel_gun_sombra.glb",
+      "bytes": 56389176,
+      "sha256": "23f747d5372a756141737ec1682aea4f6937c5a41bbbc64bbcb9a3b9cd382f5a",
+      "category": "Overwatch franchise weapon",
+      "role": "Not production weapon",
+      "technical": {
+        "format": "GLB",
+        "meshes": 62,
+        "vertices": 64704,
+        "triangles": 86818,
+        "materials": 3,
+        "images": 13,
+        "highResImages": "9 x 4096x4096"
+      },
+      "license": {
+        "status": "HOLD_THIRD_PARTY_IP",
+        "match": "Overwatch/Sombra derivative based on filename; canonical UID and rights not established"
+      },
+      "production": "Do not use as DEAD-EARTH weapon. Third-party IP and over-budget geometry for Android shoulder camera."
+    },
+    {
+      "file": "sig-sauer-mpx.zip",
+      "bytes": 137595489,
+      "sha256": "6156772700c45f4b2feb3ee759115bb57b1a55c0c098948a066a52c673276798",
+      "category": "real-world branded firearm model",
+      "role": "Potential prop candidate only after explicit creator permission and legal review",
+      "technical": {
+        "format": "RAR nested in ZIP",
+        "rarBytesApprox": 70570000,
+        "images": 10,
+        "textureResolution": "4096x4096",
+        "geometry": "not parsed until RAR extraction"
+      },
+      "license": {
+        "sourceUrl": "https://sketchfab.com/3d-models/sig-sauer-mpx-257776c9a95d44bc87565d9eec4fc5bb",
+        "creator": "Max",
+        "displayedLicense": "CC BY label observed; description says notify creator of usage",
+        "status": "HOLD_CREATOR_PERMISSION_AND_TRADEMARK_REVIEW"
+      },
+      "production": "Do not import into game pending written creator response and brand/art-direction review. Need extract RAR and inspect MTL/mesh/scale/weapon contracts; no runtime behavior should be implied."
+    },
+    {
+      "file": "simple_grass_chunks.glb",
+      "bytes": 144625908,
+      "sha256": "142c62555225247dd840c43ced818a6fd214b75a21a9a3f3e9214cfb2f9c8aa0",
+      "category": "grass / ground cover foliage",
+      "role": "Potential Hyrcanian ground-cover component",
+      "technical": {
+        "format": "GLB",
+        "meshes": 8,
+        "vertices": 79557,
+        "triangles": 77966,
+        "materials": 4,
+        "images": 11,
+        "highResImages": "9 x 4096x4096",
+        "baseColorBinding": "missing in parsed material slots",
+        "normal": "4/4",
+        "ao": "3/4",
+        "uv": "8 UV range flags"
+      },
+      "license": {
+        "sourceUrl": "https://sketchfab.com/3d-models/simple-grass-chunks-eb4f6dc9d4e3455ea3435385faf58b60",
+        "creator": "3dhdscan (profile-level match)",
+        "displayedLicense": "not captured",
+        "status": "VERIFY_EXACT_PAGE_LICENSE"
+      },
+      "production": "Good ecosystem candidate only after material binding repair and species/context validation. Build foliage LODs/impostors, alpha-clip and culling; profile overdraw and draw calls."
+    },
+    {
+      "file": "soldier_character.glb",
+      "bytes": 29366524,
+      "sha256": "311cfea5fffce2982f30e1ac8a236a6e7fd339317765b66d7e3b5f45ac52ac68",
+      "category": "unrigged military humanoid mesh",
+      "role": "No playable character; possible static corpse only after review",
+      "technical": {
+        "format": "GLB",
+        "meshes": 5,
+        "vertices": 16165,
+        "triangles": 22793,
+        "materials": 5,
+        "images": 9,
+        "skins": 0,
+        "animations": 0,
+        "uv": "UV extents near 0..2; may be intentional tiling",
+        "metalRough": "absent",
+        "ao": "absent"
+      },
+      "license": {
+        "sourceUrl": "https://sketchfab.com/3d-models/soldier-character-dc88bfc47861426e8132b7b8d5174b48",
+        "creator": "Muhamad Mirza Arrafi",
+        "displayedLicense": "CC BY",
+        "status": "CC_BY_SOURCE_MATCH_PROBABLE"
+      },
+      "production": "Not suitable as a player/enemy yet. No rig, no skin, no clips. Do not call automatic rigging a production-quality rig; requires clean deformation topology, hand/foot weighting, joint roll, weapon sockets, animation and face/material review."
+    }
+  ]
+}
