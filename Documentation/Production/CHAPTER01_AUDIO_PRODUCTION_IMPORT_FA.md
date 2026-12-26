@@ -109,12 +109,14 @@ The manifest now controls loop, startDelaySeconds and transitionSeconds for thes
 
 The source assets already contain their 13.5–15.5 s fades, so the runtime crossfade is a separate scene-transition envelope, not a substitute for the authored opening. When a subsequent cue is requested, the outgoing cue is crossfaded by the new request; the one-shot also reaches its own encoded fade-to-silence if no transition occurs. Neither music asset is loopable and the manifest now explicitly prevents looping.
 
+Until the production OGG files are imported, the manifest routes these two events to the existing `mus_menu` and `mus_suspense` resources. These are temporary compatibility fallbacks only; they preserve audible playback but are not substitutes for the approved final score assets.
+
 ### Binary asset delivery and verification
 
-The two ready-to-import OGG files and lossless WAV masters are in the attached DEAD_EARTH_Chapter01_Music_Rework.zip delivery package. Copy the two OGG files into:
+The two ready-to-import OGG files and lossless WAV masters are in the separately delivered DEAD_EARTH_Chapter01_Music_Rework.zip package. The manifest resolves paths relative to `Assets/Resources/Audio/`; therefore copy the two OGG files into:
 
-- Assets/Resources/Audio/DEAD-EARTH_AUDIO/Music/Three_Impulses.ogg
-- Assets/Resources/Audio/DEAD-EARTH_AUDIO/Music/Blacktide_Pressure.ogg
+- Assets/Resources/Audio/Music/Three_Impulses.ogg
+- Assets/Resources/Audio/Music/Blacktide_Pressure.ogg
 
 The package also contains the authored cue schedule, SHA-256 checksums, measured OGG container metadata, source rendering script and Persian production notes. Integrated loudness is calibrated to approximately -20.0 LUFS per cue. Measured true peak is -7.91 dBTP for Three Impulses and -7.64 dBTP for Blacktide Pressure; sample peaks are approximately -8.03 and -7.67 dBFS respectively. The first and last 0.5-second RMS windows are close to digital silence, with a gradual monotonic envelope across the intro/outro. The exact values and file hashes are in production_report.json.
 

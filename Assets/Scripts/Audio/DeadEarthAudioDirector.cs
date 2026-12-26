@@ -24,6 +24,8 @@ namespace DeadEarth.Audio
     {
         public string id;
         public string resourcesPath;
+        // Optional one-hop fallback used only while a production asset is not installed.
+        public string fallbackId;
         public string bus;
         public bool loop;
         public float minDistance = 1f;
@@ -92,6 +94,8 @@ namespace DeadEarth.Audio
         private readonly Dictionary<string, AudioManifestItem> entries =
             new Dictionary<string, AudioManifestItem>(StringComparer.Ordinal);
         private readonly HashSet<string> missingVoiceWarnings =
+            new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<string> missingClipWarnings =
             new HashSet<string>(StringComparer.Ordinal);
         // Legacy caption-only IDs remain supported; the active Comms catalog adds
         // new caption-only lines through RegisterCaptionOnlyVoiceId at runtime.
@@ -324,9 +328,40 @@ namespace DeadEarth.Audio
 
         private AudioClip LoadById(string id)
         {
-            if (!entries.TryGetValue(id, out var item)) return null;
-            if (clips.TryGetValue(item.resourcesPath, out var cached) && cached) return cached;
+            if (!entries.TryGetValue(id, out AudioManifestItem item)) return null;
+            if (clips.TryGetValue(item.resourcesPath, out AudioClip cached) && cached)
+                return cached;
+
             AudioClip clip = Resources.Load<AudioClip>("Audio/" + item.resourcesPath);
+            if (!clip && !string.IsNullOrWhiteSpace(item.fallbackId) &&
+                entries.TryGetValue(item.fallbackId, out AudioManifestItem fallback))
+            {
+                if (!clips.TryGetValue(fallback.resourcesPath, out clip) || !clip)
+                {
+                    clip = Resources.Load<AudioClip>("Audio/" + fallback.resourcesPath);
+                    if (clip) clips[fallback.resourcesPath] = clip;
+                }
+
+                if (clip && missingClipWarnings.Add(id))
+                {
+                    Debug.LogWarning(
+                        "[DEAD-EARTH Audio] Production resource '" + item.resourcesPath +
+                        "' for '" + id + "' is not installed. Using explicit temporary fallback '" +
+                        item.fallbackId + "'. Install and validate the Chapter 01 audio pack before audio sign-off.",
+                        this);
+                }
+            }
+
+            if (!clip && missingClipWarnings.Add(id))
+            {
+                Debug.LogWarning(
+                    "[DEAD-EARTH Audio] Resource '" + item.resourcesPath +
+                    "' for '" + id + "' is missing and no valid fallback could be loaded.",
+                    this);
+            }
+
+            // Cache the resolved fallback under the requested key as well. This prevents
+            // repeated Resources.Load calls when a one-shot event is queried more than once.
             if (clip) clips[item.resourcesPath] = clip;
             return clip;
         }

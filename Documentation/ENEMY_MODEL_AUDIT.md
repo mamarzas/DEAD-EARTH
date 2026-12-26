@@ -1,6 +1,6 @@
 # DEAD-EARTH — Enemy Model and License Audit
 
-**Audit date:** 2026-12-20  
+**Audit date:** 2026-12-26 (roster reconciled after the 2026-12-26 Chapter 01 encounter expansion)  
 **Unity version:** 6000.7.1f1  
 **Scope:** the canonical Unity project at the repository root. `FieldPlayer/`, `IMPORT_EXTRACTED/`, nested historical project copies and archive files are not counted as active Unity runtime content.
 
@@ -17,7 +17,7 @@
 
 | Measure | Verified count | Meaning |
 |---|---:|---|
-| Runtime enemy spawn entries | 10 | Entries in `Assets/Resources/Landing.json` |
+| Runtime enemy spawn entries | 17 | Authored patrol-presence entries in `Assets/Resources/Landing.json`; not unique enemy characters |
 | Unique model keys used by those entries | 2 | `Sentry` and `Warden` |
 | Enemy prefabs | 2 | `Sentry.prefab` and `Warden.prefab` |
 | Enemy model payload files | 4 | `Sentry`, `SentryMobile`, `Warden` and `WardenMobile` `.bytes` payloads |
@@ -25,7 +25,7 @@
 | Missing model payloads referenced by Chapter 01 | 0 | Both runtime model keys resolve to existing payloads |
 | Target gap against 20 unique models | **18** | The current runtime roster does not meet the requested target |
 
-The repository also contains 43 custom `.bytes` model payloads in `Assets/Resources/Models/`. These are not 43 enemy characters. The additional standard model files in the canonical Unity `Assets/` tree are environment-oriented assets; they must not be added to the enemy-character count.
+The 17 patrol-presence entries still use only two model keys, `Sentry` and `Warden`; the expansion added encounter placements and gating, not seven new enemy character families. The repository also contains 43 custom `.bytes` model payloads in `Assets/Resources/Models/`. These are not 43 enemy characters. The additional standard model files in the canonical Unity `Assets/` tree are environment-oriented assets; they must not be added to the enemy-character count.
 
 ### Existing 20-model intake is not a completed import
 
