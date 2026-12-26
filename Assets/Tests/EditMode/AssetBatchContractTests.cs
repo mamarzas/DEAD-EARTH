@@ -105,6 +105,7 @@ namespace DeadEarth.Tests
                 "Scripts/Audio/DeadEarthAudioDirector.cs"));
             StringAssert.Contains("incoming.PlayScheduled(scheduledStart)", director);
             StringAssert.Contains("activeMusicRequestKey", director);
+            StringAssert.Contains("activeMusic.loop == shouldLoop", director);
         }
 
         [Test]

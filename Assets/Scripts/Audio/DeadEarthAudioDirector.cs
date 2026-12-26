@@ -1168,7 +1168,8 @@ namespace DeadEarth.Audio
             }
 
             if (!activeMusic) activeMusic = primary;
-            if (activeMusic && activeMusic.clip == next && activeMusic.isPlaying)
+            if (activeMusic && activeMusic.clip == next && activeMusic.isPlaying &&
+                activeMusic.loop == shouldLoop)
             {
                 activeMusicRequestKey = requestKey;
                 return;

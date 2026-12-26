@@ -133,6 +133,7 @@ def main():
     require('director.CrossFadeMusic(music, name, 9f, musicSessionToken)' in field_audio and
             'incoming.PlayScheduled(scheduledStart)' in audio_director and
             'activeMusicRequestKey' in audio_director and
+            'activeMusic.loop == shouldLoop' in audio_director and
             'cue.startDelaySeconds' in audio_director,
             "Chapter 01 score cues must use session-idempotent DSP scheduling and manifest-controlled timing.")
     require("Mathf.Cos(eased * Mathf.PI * 0.5f)" in audio_director and
@@ -202,8 +203,10 @@ def main():
     def audio_resource_exists(resources_path):
         if not isinstance(resources_path, str) or not resources_path:
             return False
-        resource_base = audio_root / resources_path
-        return resource_base.with_suffix(".ogg").is_file() or resource_base.with_suffix(".wav").is_file()
+        resource_base = str(audio_root / resources_path)
+        # Append, rather than replace, the suffix: IDs such as dlg.archive.01
+        # intentionally contain dots in the stem.
+        return Path(resource_base + ".ogg").is_file() or Path(resource_base + ".wav").is_file()
 
     # Every manifest key must resolve to its own payload or an explicit, installed
     # one-hop fallback. This catches silent score/SFX entries before a Unity build.
