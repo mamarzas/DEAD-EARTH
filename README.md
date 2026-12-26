@@ -32,7 +32,7 @@ remain required before making performance or visual-quality claims.
 
 ## Enemy model inventory
 
-See [Documentation/ENEMY_MODEL_AUDIT.md](Documentation/ENEMY_MODEL_AUDIT.md) for the repository license review, verified character counts, source-intake status and import gates. Chapter 01 currently has 10 enemy spawn entries but only 2 distinct runtime enemy model families (`Sentry` and `Warden`). Source candidates are not counted until they are actually imported and validated.
+See [Documentation/ENEMY_MODEL_AUDIT.md](Documentation/ENEMY_MODEL_AUDIT.md) for the repository license review, verified character counts, source-intake status and import gates. Chapter 01 currently has 17 authored patrol-presence entries but only 2 distinct runtime enemy model families (`Sentry` and `Warden`). Patrol count is not a count of unique enemy characters. Source candidates are not counted until they are actually imported and validated.
 
 ## Import workflow safety
 
@@ -44,7 +44,7 @@ The authored campaign catalog contains 5 chapters and 15 missions, 6 meaningful 
 
 The Red Bay chapter now has a 1 km open-world authoring pipeline with a 1,025 x 1,025 heightmap, five terrain layers, 1,450 broadleaf tree instances, a Caspian coast, five landmark zones, a trail network and a pre-baked terrain NavMesh. Run **DEAD-EARTH > World > Assemble Red Bay Open World (1 km)** in Unity 6000.7.1f1. See [Documentation/RED_BAY_OPEN_WORLD.md](Documentation/RED_BAY_OPEN_WORLD.md) and [Documentation/RED_BAY_VISTA.md](Documentation/RED_BAY_VISTA.md). The world builder remains an Editor-time step; Unity PlayMode and Android performance validation are still required.
 
-Chapter 01 runtime data is generated from `Assets/Resources/Landing.json` and currently describes 1,703 props, 13 objective targets, 10 enemies and 15 world sectors.
+Chapter 01 runtime data is generated from `Assets/Resources/Landing.json` and currently describes 1,703 props, 13 objective targets, 17 patrol presences and 15 world sectors.
 
 ## Field console UI
 
@@ -52,10 +52,10 @@ The title/menu, settings and field inventory are being refined as a story-authen
 
 ## Current main-branch audit
 
-The current main baseline and prioritized remaining work are tracked in
-[Documentation/MAIN_BRANCH_AUDIT_2026-12-20.md](Documentation/MAIN_BRANCH_AUDIT_2026-12-20.md).
-That audit distinguishes source-level implementation from Unity Editor, Android and
-physical-device verification.
+The current integration-fit baseline and prioritized remaining work are tracked in
+[Documentation/Production/INTEGRATION_FIT_AUDIT_2026-12-26.md](Documentation/Production/INTEGRATION_FIT_AUDIT_2026-12-26.md).
+The [2026-12-20 main-branch audit](Documentation/MAIN_BRANCH_AUDIT_2026-12-20.md) remains a historical snapshot.
+The current audit distinguishes source-level implementation, static CI evidence, Unity Editor validation and physical-device verification.
 
 ## World simulation direction
 
@@ -65,10 +65,10 @@ The unified event-history, evidence-inference and adaptive-world architecture is
 
 The Red Bay medical incident fixture is defined by [Documentation/DesignData/red_bay_medical_incident.json](Documentation/DesignData/red_bay_medical_incident.json) and [its JSON Schema](Documentation/Schemas/causal-world-memory-incident.schema.json). The fixture defines a causal event graph, seven traces, six player-observation gates, three competing hypotheses, material exposure profiles, bounded actor-memory cases and acceptance tests. A standalone Python reference model and 11 invariant tests live in [Tools/CausalWorldMemory](Tools/CausalWorldMemory/README.md); repository CI runs the fixture validator and reference-model suite independently of the Unity build.
 
-## Verification boundary — 2026-12-20
+## Verification boundary — 2026-12-26
 
-- GitHub Actions repository invariant/readiness validation passes on the repair branch.
-- Unity EditMode/PlayMode tests and Android packaging were skipped because the GitHub runner has no `UNITY_LICENSE` secret. The static readiness audit also reports that `Packages/packages-lock.json` and Unity-generated `ProjectSettings/ProjectSettings.asset` are absent. When a valid Unity license is configured, CI will attempt to open/import the project and run tests/build even if those generated files are not yet checked in; their generation/import outcome must then be reviewed.
+- The latest main-branch GitHub Actions run on 2026-12-26 passed repository invariants and static readiness checks.
+- Unity EditMode/PlayMode tests and Android packaging were skipped because the GitHub runner has no `UNITY_LICENSE` secret. `Packages/packages-lock.json` and Unity-generated `ProjectSettings/ProjectSettings.asset` are still absent.
 - Unity Editor compilation/import, PlayMode execution, Android IL2CPP build, physical-device behavior, visual QA and performance profiling are **not verified**.
 
 Do not describe the game as bug-free, fully playable, Android-ready or 10/10 until those gates and the remaining campaign/content work are completed.

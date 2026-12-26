@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using DeadEarth.Audio;
 using DeadEarth.UI;
 using UnityEngine;
 
@@ -46,6 +47,40 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void ManifestAudioResourcesResolveDirectlyOrUseAnInstalledFallback()
+        {
+            Assert.That(File.Exists(ManifestPath), Is.True);
+            AudioManifestBook book = JsonUtility.FromJson<AudioManifestBook>(
+                File.ReadAllText(ManifestPath));
+            Assert.That(book, Is.Not.Null);
+            Assert.That(book.entries, Is.Not.Null);
+            Dictionary<string, AudioManifestItem> byId = book.entries
+                .Where(entry => entry != null && !string.IsNullOrWhiteSpace(entry.id))
+                .ToDictionary(entry => entry.id, entry => entry);
+
+            foreach (AudioManifestItem entry in book.entries)
+            {
+                Assert.That(entry, Is.Not.Null);
+                Assert.That(entry.resourcesPath, Is.Not.Empty,
+                    "Manifest entry must have a Resources path: " + entry.id);
+                AudioClip direct = Resources.Load<AudioClip>("Audio/" + entry.resourcesPath);
+                if (direct) continue;
+
+                Assert.That(entry.fallbackId, Is.Not.Null.And.Not.Empty,
+                    "Missing manifest resource must declare an explicit fallback: " + entry.id);
+                Assert.That(byId.ContainsKey(entry.fallbackId), Is.True,
+                    "Fallback ID must exist in the same manifest: " + entry.id);
+                AudioManifestItem fallback = byId[entry.fallbackId];
+                Assert.That(fallback.fallbackId, Is.Null.Or.Empty,
+                    "Fallbacks are intentionally one-hop to prevent cycles: " + entry.id);
+                AudioClip fallbackClip = Resources.Load<AudioClip>("Audio/" + fallback.resourcesPath);
+                Assert.That(fallbackClip, Is.Not.Null,
+                    "Fallback resource must be imported and resolvable: " + entry.id +
+                    " -> " + entry.fallbackId);
+            }
+        }
+
+        [Test]
         public void Chapter01ScoreCuesUseDistinctOneShotSchedules()
         {
             Assert.That(File.Exists(ManifestPath), Is.True);
@@ -61,6 +96,8 @@ namespace DeadEarth.Tests
                 manifest.IndexOf("}", blacktide) - blacktide + 1);
             StringAssert.Contains("\"loop\": false", impulsesEntry);
             StringAssert.Contains("\"loop\": false", blacktideEntry);
+            StringAssert.Contains("\"fallbackId\": \"mus_menu\"", impulsesEntry);
+            StringAssert.Contains("\"fallbackId\": \"mus_suspense\"", blacktideEntry);
             StringAssert.Contains("\"startDelaySeconds\": 0.85", impulsesEntry);
             StringAssert.Contains("\"transitionSeconds\": 9", blacktideEntry);
 
@@ -68,6 +105,7 @@ namespace DeadEarth.Tests
                 "Scripts/Audio/DeadEarthAudioDirector.cs"));
             StringAssert.Contains("incoming.PlayScheduled(scheduledStart)", director);
             StringAssert.Contains("activeMusicRequestKey", director);
+            StringAssert.Contains("activeMusic.loop == shouldLoop", director);
         }
 
         [Test]

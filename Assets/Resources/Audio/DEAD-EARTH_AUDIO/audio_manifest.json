@@ -297,7 +297,8 @@
       "loop": false,
       "minDistance": 0.5,
       "maxDistance": 24,
-      "spatialWorld": false
+      "spatialWorld": false,
+      "fallbackId": "et_search"
     },
     {
       "id": "et_interf",
@@ -315,7 +316,8 @@
       "loop": false,
       "minDistance": 0.5,
       "maxDistance": 28,
-      "spatialWorld": false
+      "spatialWorld": false,
+      "fallbackId": "et_interf"
     },
     {
       "id": "et_search",
@@ -333,7 +335,8 @@
       "loop": false,
       "minDistance": 0.5,
       "maxDistance": 24,
-      "spatialWorld": false
+      "spatialWorld": false,
+      "fallbackId": "sfx_radio"
     },
     {
       "id": "evac",
@@ -396,7 +399,8 @@
       "loop": false,
       "minDistance": 0.5,
       "maxDistance": 20,
-      "spatialWorld": false
+      "spatialWorld": false,
+      "fallbackId": "ui_evidence"
     },
     {
       "id": "int_wep_pick",
@@ -450,7 +454,8 @@
       "loop": false,
       "minDistance": 0.5,
       "maxDistance": 38,
-      "spatialWorld": false
+      "spatialWorld": false,
+      "fallbackId": "sfx_crash"
     },
     {
       "id": "m_relay_power_on",
@@ -459,7 +464,8 @@
       "loop": false,
       "minDistance": 0.5,
       "maxDistance": 30,
-      "spatialWorld": false
+      "spatialWorld": false,
+      "fallbackId": "et_search"
     },
     {
       "id": "mayday",
@@ -479,7 +485,8 @@
       "maxDistance": 1,
       "spatialWorld": false,
       "startDelaySeconds": 0.85,
-      "transitionSeconds": 9
+      "transitionSeconds": 9,
+      "fallbackId": "mus_suspense"
     },
     {
       "id": "mus_canopy",
@@ -598,7 +605,8 @@
       "maxDistance": 1,
       "spatialWorld": false,
       "startDelaySeconds": 0.85,
-      "transitionSeconds": 9
+      "transitionSeconds": 9,
+      "fallbackId": "mus_menu"
     },
     {
       "id": "mus_transition",

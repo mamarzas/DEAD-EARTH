@@ -133,6 +133,7 @@ def main():
     require('director.CrossFadeMusic(music, name, 9f, musicSessionToken)' in field_audio and
             'incoming.PlayScheduled(scheduledStart)' in audio_director and
             'activeMusicRequestKey' in audio_director and
+            'activeMusic.loop == shouldLoop' in audio_director and
             'cue.startDelaySeconds' in audio_director,
             "Chapter 01 score cues must use session-idempotent DSP scheduling and manifest-controlled timing.")
     require("Mathf.Cos(eased * Mathf.PI * 0.5f)" in audio_director and
@@ -144,7 +145,28 @@ def main():
             "Music and ambience must survive scene changes and fade with equal-power envelopes.")
     asset_builder = read_text("Assets/Editor/DeadEarthAssetBatchBuilder.cs")
     asset_manifest = json.loads(read_text("Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json"))
-    asset_ids = {entry.get("id") for entry in asset_manifest.get("entries", [])}
+    asset_entries = asset_manifest.get("entries", [])
+    asset_ids = {entry.get("id") for entry in asset_entries}
+    asset_entries_by_id = {
+        entry.get("id"): entry for entry in asset_entries
+        if isinstance(entry, dict) and entry.get("id")
+    }
+    require(len(asset_entries_by_id) == len(asset_entries),
+            "Audio manifest IDs must be unique and each entry must be an object.")
+    expected_audio_fallbacks = {
+        "mus_three_impulses": "mus_menu",
+        "mus_blacktide_pressure": "mus_suspense",
+        "et_echo_trace_pulse": "et_search",
+        "et_radio_carrier_lost": "et_interf",
+        "et_three_impulse": "sfx_radio",
+        "int_evidence_seal": "ui_evidence",
+        "m_quarantine_gate": "sfx_crash",
+        "m_relay_power_on": "et_search",
+    }
+    for audio_id, fallback_id in expected_audio_fallbacks.items():
+        entry = asset_entries_by_id.get(audio_id)
+        require(entry is not None and entry.get("fallbackId") == fallback_id,
+                f"Generated audio event must retain its approved temporary fallback: {audio_id} -> {fallback_id}")
     generated_ids = {
         "mus_three_impulses", "mus_blacktide_pressure", "et_three_impulse",
         "et_echo_trace_pulse", "m_relay_power_on", "int_evidence_seal",
@@ -177,6 +199,32 @@ def main():
             "Radio filtering must be metadata-driven and caption-only lines must not log false missing-voice warnings.")
 
     audio_root = ROOT / "Assets/Resources/Audio"
+
+    def audio_resource_exists(resources_path):
+        if not isinstance(resources_path, str) or not resources_path:
+            return False
+        resource_base = str(audio_root / resources_path)
+        # Append, rather than replace, the suffix: IDs such as dlg.archive.01
+        # intentionally contain dots in the stem.
+        return Path(resource_base + ".ogg").is_file() or Path(resource_base + ".wav").is_file()
+
+    # Every manifest key must resolve to its own payload or an explicit, installed
+    # one-hop fallback. This catches silent score/SFX entries before a Unity build.
+    for entry in asset_entries:
+        if not isinstance(entry, dict):
+            require(False, "Audio manifest contains a non-object entry.")
+            continue
+        if audio_resource_exists(entry.get("resourcesPath")):
+            continue
+        fallback_id = entry.get("fallbackId")
+        fallback = asset_entries_by_id.get(fallback_id)
+        require(
+            fallback is not None and not fallback.get("fallbackId") and
+            audio_resource_exists(fallback.get("resourcesPath")),
+            "Audio manifest resource has no installed direct payload or valid one-hop fallback: " +
+            str(entry.get("id", "<missing-id>"))
+        )
+
     audio_files = list(audio_root.rglob("*.ogg"))
     for path in audio_files:
         require(path.stat().st_size > 1000 and path.read_bytes()[:4] == b"OggS",
