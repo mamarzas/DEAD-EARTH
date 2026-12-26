@@ -1,0 +1,48 @@
+import pathlib
+import re
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+
+class RepositoryCleanupContractTests(unittest.TestCase):
+    def test_duplicate_and_bulk_intake_roots_are_absent(self):
+        for relative in ("DEAD-EARTH", "IMPORT_EXTRACTED", "SourceIntake"):
+            with self.subTest(path=relative):
+                self.assertFalse((ROOT / relative).exists())
+
+    def test_retired_low_poly_quarantine_is_absent(self):
+        self.assertFalse((ROOT / "ArtSource" / "Quarantine" / "LowPolyWeaponCandidates").exists())
+
+    def test_legacy_red_bay_builder_is_absent_and_current_builder_exists(self):
+        self.assertFalse((ROOT / "Assets" / "Editor" / "RedBayTerrainBuilder.cs").exists())
+        self.assertTrue((ROOT / "Assets" / "Editor" / "RedBayOpenWorldBuilder.cs").is_file())
+
+    def test_all_campaign_weapon_visual_references_resolve_to_glb_payloads(self):
+        expected = {
+            "ViperSMG": "q-guns50-submachinegun-1",
+            "Breach12": "q-guns50-shotgun-1",
+            "SentinelAR": "q-guns50-assaultrifle2-1",
+            "Longwatch": "q-guns50-sniperrifle-1",
+        }
+        weapons = ROOT / "Assets" / "Resources" / "Weapons"
+        models = ROOT / "Assets" / "Resources" / "Models" / "Imported" / "Weapons"
+        for weapon_id, model_key in expected.items():
+            with self.subTest(weapon=weapon_id):
+                text = (weapons / f"{weapon_id}.asset").read_text(encoding="utf-8")
+                self.assertRegex(
+                    text,
+                    r"(?m)^\s*visualModelName:\s*" + re.escape(model_key) + r"\s*$",
+                    msg=f"{weapon_id} lost its assigned visual model key",
+                )
+                payload = models / f"{model_key}.glb"
+                self.assertTrue(payload.is_file(), f"Missing runtime model: {payload}")
+                self.assertEqual(payload.read_bytes()[:4], b"glTF")
+
+    def test_runtime_loader_uses_the_imported_weapon_resource_path(self):
+        source = (ROOT / "Assets" / "Scripts" / "World" / "FieldModels.cs").read_text(encoding="utf-8")
+        self.assertIn('Resources.Load<GameObject>("Models/Imported/Weapons/" + name)', source)
+
+
+if __name__ == "__main__":
+    unittest.main()

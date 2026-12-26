@@ -1,38 +1,62 @@
-# DEAD-EARTH — Asset Quality Gate Audit
+# DEAD-EARTH — Asset Quality Gate and Repository Cleanup Audit
 
 **Date:** 2026-12-26  
 **Canonical Unity root:** repository root  
-**Target:** grounded semi-realistic cinematic survival realism; URP 17.7.0; Unity 6000.7.1f1.
+**Target:** grounded semi-realistic cinematic survival realism; URP 17.7.0; Unity 6000.7.1f1.  
+**Baseline:** `e87999aaf89637ef73358119994c0174cdda7ab0`
 
-## Evidence-based findings
+## Corrected weapon dependency audit
 
-### Quarantined from runtime Resources
+The previous quarantine pass incorrectly described all eight Q-Guns50 GLBs as unassigned. Source inspection of the serialized weapon definitions found four real campaign references:
 
-Eight third-party weapon GLBs from the Kenney/Quaternius CC0 shooter pack were explicitly documented as **low-poly**, were not assigned to the live weapon loadout, and had not passed the Unity shoulder-camera grip/orientation/muzzle acceptance check. Keeping them under `Assets/Resources` made them eligible for runtime resource inclusion despite their unapproved status.
+| Weapon | Visual key | Runtime owner |
+|---|---|---|
+| ViperSMG | `q-guns50-submachinegun-1` | `WeaponDefinition` → `FieldModels.Spawn` |
+| Breach12 | `q-guns50-shotgun-1` | `WeaponDefinition` → `FieldModels.Spawn` |
+| SentinelAR | `q-guns50-assaultrifle2-1` | `WeaponDefinition` → `FieldModels.Spawn` |
+| Longwatch | `q-guns50-sniperrifle-1` | `WeaponDefinition` → `FieldModels.Spawn` |
 
-They have been moved, without modifying their binary contents, to `ArtSource/Quarantine/LowPolyWeaponCandidates/`. This is a reversible quarantine, not a claim that every low-poly asset is inherently unusable. They are no longer in a Resources lookup path and must not be wired into gameplay until they pass visual, material, scale, silhouette, animation/grip and mobile performance review.
+Those four models are restored to `Assets/Resources/Models/Imported/Weapons/`, the exact resource path used by `FieldModels`. This repairs the broken link introduced when the earlier quarantine moved every GLB outside `Resources`. The four models retain four different weapon silhouettes and preserve the existing weapon IDs, unlock missions, save data and balance profiles.
 
-| Asset family | Count | Decision | Evidence |
-|---|---:|---|---|
-| Q-Guns50 weapon GLBs | 8 | Quarantine outside Assets/Resources | Explicit low-poly description; unassigned to live loadout; no Editor/device approval recorded |
+The other four weapon GLBs had no `WeaponDefinition`, progression or runtime reference; they were deleted from the current tree. The duplicate quarantine folder itself is gone.
 
-### Not deleted
+**Important quality boundary:** the four retained GLBs are known low-poly assets. They are preserved only because they are current connected weapon variants and there is no verified replacement asset available in the repository. They are not certified AAA visuals. A replacement must pass PBR, geometry, shoulder-camera silhouette, scale, grip, muzzle, animation, LOD and Android device gates before the existing resources are removed. A missing imported model must never silently degrade to a generic cube/primitive.
 
-- The 43 custom `.bytes` models, including Ajax, Sentry and Warden families, were retained. File size and names alone do not establish visual quality, and these models participate in the current runtime model path.
-- The three Red Bay OBJ source meshes were retained. Their source documentation provides measurable geometry and scale, but they still require Unity import and visual review.
-- The ten Red Bay concept sheets were retained outside `Resources`. They are explicitly reference-only images, not game-ready meshes or facade textures.
-- The CC0 modular environment kit was not mass-deleted. The current repository documentation says its scene use, material response, collision, LOD and Android performance have not yet been verified.
-- The 34-character expansion entries with `design_ready_model_not_generated` or `candidate_external_unreviewed` states are design records, not imported production characters. They must not be counted as shipped character assets.
-- The incoming package named `Sunglasses Skibidi` is catalogued only and its binary is not in the repository. It is an unverified intake candidate, not an installed game asset.
+The repository validator now asserts the four model-key mappings and verifies the GLB payloads. The Unity EditMode weapon test additionally resolves each model via `Resources.Load<GameObject>` using the production path.
 
-## Quality gate required before any asset is called production-ready
+## Removed from the current GitHub tree
 
-1. **Visual realism:** no toy proportions, low-poly faceting, cartoon shading, plastic skin, painted-on detail, baked fake highlights or inconsistent art direction.
-2. **Geometry:** correct scale and pivots; watertight where required; clean normals/tangents; no broken UVs; LOD0 silhouette and detail budget justified by camera distance.
-3. **PBR:** Base Color, tangent-space Normal, packed Metallic/Roughness/AO channels with correct color spaces; plausible roughness response; no missing or duplicated materials.
-4. **Characters:** Humanoid rig validation, skin-weight integrity, deformation tests, natural proportions, facial microdetail, practical wardrobe and equipment, animation coverage, LODs.
-5. **Environment:** modular fit, texel-density consistency, collision coverage, lightmap UVs, occlusion and NavMesh review.
-6. **Runtime:** explicit prefab/scene references, no unapproved assets under Resources, memory/texture budgets, shader variant coverage and Android device profiling.
+- The nested historical Unity copy `DEAD-EARTH/` and extracted duplicate tree `IMPORT_EXTRACTED/`; repository-root `Assets/`, `Packages/` and `ProjectSettings/` remain the only project.
+- The complete `SourceIntake/` bulk staging tree: 20 unreviewed ZIP/split archives, two unlicensed/rights-unclear GLBs, 15 loose associated PNGs, and their staging manifest/readme. These items had no runtime dependency and had not passed source-rights or technical acceptance. Their earlier Git objects remain in repository history; no history rewrite is claimed.
+- The obsolete 360 × 420 m `RedBayTerrainBuilder.cs` and its Unity metadata. The 1,024 × 1,024 m `RedBayOpenWorldBuilder` is the canonical Red Bay authoring path.
+- The retired `RED_BAY_VISTA.md` note and stale `ARCHIVE_INTEGRATION_REVIEW.md` instructions for the old FieldPlayer/exporter mirror.
+- Archive extraction and whole-project import workflows that depended on the removed ZIP staging or could recreate duplicate project trees.
+
+Three licensed CC-BY source candidates remain in their domain-specific `Assets/ArtSource/` locations with attribution records. They are not silently promoted to production prefabs. The satellite-panel candidate is referenced by an Editor-time candidate-prefab builder but is not claimed as live gameplay content.
+
+## Retained assets and diversity
+
+- The 43 canonical custom `.bytes` model payloads and their existing Unity metadata remain untouched.
+- The four connected campaign weapon variants remain available through the runtime resource path.
+- The CC0 modular environment kit, Red Bay OBJ source meshes and reference concept sheets remain because they serve distinct environment-source/reference roles and have not been proven defective or unused.
+- Character design records and externally licensed source candidates remain records/candidates, not shipped model counts.
+- No Ajax model, approved character identity, save ID, mission/objective ID, scene, audio payload or gameplay balance field was deleted in this cleanup.
+
+## Verification and limits
+
+- Repository-level checks now reject the retired duplicate/staging roots, reject the old low-poly quarantine directory, and validate the four campaign weapon model references.
+- The Unity EditMode regression test now checks that all four referenced GLBs resolve as imported `GameObject` resources.
+- GitHub Actions must provide the actual Python/static CI result for this branch. Unity Editor import/compilation, EditMode/PlayMode execution and Android device profiling still require a licensed Unity runner; none is claimed by this document.
+- No Unity renders or Android screenshots were available for direct visual QA. The retained four weapons are explicitly marked as temporary quality debt rather than falsely described as upgraded.
+
+## Release-quality gates
+
+1. **Visual realism:** no toy proportions, low-poly faceting, cartoon shading, plastic skin, painted-on detail or baked fake highlights.
+2. **Geometry:** correct scale/pivots; clean normals/tangents; sound UVs; LOD budgets justified by shoulder-camera distance.
+3. **PBR:** Base Color, tangent-space Normal, packed Metallic/Roughness/AO channels with correct color spaces and plausible roughness response.
+4. **Characters:** Humanoid rig, skin-weight integrity, deformation, natural proportions, facial microdetail, wardrobe/equipment, animation and LODs.
+5. **Environment:** modular fit, texel-density consistency, collision, lightmap UVs, occlusion and NavMesh review.
+6. **Runtime:** explicit prefab/scene references, no unapproved bulk imports, bounded memory/texture budgets, shader variants and Android profiling.
 7. **Provenance:** source URL, creator, license, checksum and redistribution permission.
 
-A repository tree, extension, byte count or catalogue label cannot prove photorealistic appearance. Final visual rejection requires Unity renders or source-image inspection at representative gameplay camera distances. No such Unity render/device session was available for this audit, so no unviewed model has been labelled cartoonish or deleted on guesswork.
+A repository tree, extension or byte count cannot prove visual quality. Final approval requires representative Unity renders, material/animation inspection and target-device evidence.

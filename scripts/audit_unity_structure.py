@@ -153,12 +153,17 @@ def audit_project(root: Path) -> dict[str, Any]:
         if ":" in child.name or "\n" in child.name or "\r" in child.name:
             errors.append(f"Suspicious root entry name (likely misplaced workflow/content): {child.name!r}")
 
-    for historical in ("DEAD-EARTH/Assets", "IMPORT_EXTRACTED/DEAD-EARTH/Assets"):
-        if (root / historical).is_dir():
-            warnings.append(
-                f"Historical duplicate project retained at {historical}; "
-                "do not treat it as a build root or merge it over repository-root Assets/."
+    for retired in ("DEAD-EARTH", "IMPORT_EXTRACTED", "SourceIntake"):
+        if (root / retired).exists():
+            errors.append(
+                f"Retired duplicate-project or bulk-intake tree must not be tracked: {retired}/"
             )
+    retired_weapon_quarantine = root / "ArtSource" / "Quarantine" / "LowPolyWeaponCandidates"
+    if retired_weapon_quarantine.exists():
+        errors.append(
+            "Retired low-poly weapon quarantine must not be tracked: "
+            "ArtSource/Quarantine/LowPolyWeaponCandidates/"
+        )
 
     if not (root / "Packages" / "packages-lock.json").is_file():
         warnings.append(

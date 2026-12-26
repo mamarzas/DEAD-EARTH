@@ -300,7 +300,6 @@ QA ثابت برای idle، walk/run، turn، crouch، aim، reload، pickup، i
 **شواهد موجود**
 
 - `RedBayOpenWorldBuilder.cs`
-- `RedBayTerrainBuilder.cs`
 - `RedBayRealismAssetBuilder.cs`
 - `RedBayPropPackBuilder.cs`
 - `RedBayHeroAssetPipeline.cs`
@@ -308,7 +307,7 @@ QA ثابت برای idle، walk/run، turn، crouch، aim، reload، pickup، i
 - `RedBayNavMeshBootstrap.cs`
 - `RedBayWeatherController.cs`
 
-مستند Red Bay، Terrain حدود ۱٬۰۲۴ × ۱٬۰۲۴ متر، heightmap، terrain layers، foliage، route، outpost، prop packs و NavMesh را به‌عنوان خروجی مورد انتظار Builder توصیف می‌کند.
+ابزار فعال `RedBayOpenWorldBuilder.cs`، Terrain حدود ۱٬۰۲۴ × ۱٬۰۲۴ متر، heightmap، terrain layers، foliage، route، outpost، prop packs و NavMesh را به‌عنوان خروجی مورد انتظار تعریف می‌کند. Builder قدیمی ۳۶۰ × ۴۲۰ متری از درخت فعلی حذف شده است.
 
 **مرز مهم**
 

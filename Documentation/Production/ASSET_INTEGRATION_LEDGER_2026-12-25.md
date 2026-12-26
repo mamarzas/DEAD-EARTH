@@ -1,13 +1,12 @@
-# DEAD-EARTH Asset Integration Ledger — 2026-12-25
+# DEAD-EARTH Asset Integration Ledger — updated 2026-12-26
 
-## Intake summary
+## Intake summary — disposition updated 2026-12-26
 
-- Original root uploads preserved: 40 files / 305,218,668 bytes.
-- 20 ZIP/split archives remain in SourceIntake.
-- 2 unlicensed/unclear GLBs and 15 PNGs remain quarantined.
-- 3 GLBs with embedded Sketchfab CC-BY 4.0 metadata are source-staged under domain folders in Assets/ArtSource.
-- No incoming asset has been prefab-baked, placed in a scene, or connected to runtime.
-- Three promoted files are byte-preserving Git renames; original Git blob SHAs are retained in the intake manifest.
+- The original upload contained 40 files / 305,218,668 bytes.
+- Three GLBs with embedded Sketchfab CC-BY 4.0 metadata remain source-staged under domain folders in `Assets/ArtSource`, with attribution and source checksums recorded in the license and candidate manifests.
+- The other 37 unreviewed uploads (20 archives/split parts, two rights-unclear GLBs and 15 associated PNGs) were removed from the current branch because they had no runtime dependency and had not passed source-rights or technical acceptance.
+- The former `SourceIntake/` staging directory is no longer part of the current repository tree. The prior Git history is not rewritten.
+- The satellite-panel source is referenced by an Editor-time candidate-prefab builder; none of the three licensed candidates is claimed as a live gameplay prefab.
 
 ## Individual asset decisions
 
@@ -16,9 +15,9 @@
 | Army Character 1 | ~9,761 triangles; 7 meshes; 7 materials; no skin, no animations; axis/scale and visual fit unverified | Assets/ArtSource/Characters/ExternalUnreviewed/ArmyCharacter1/ | SOURCE_STAGED only; not a BLACKTIDE replacement |
 | Satellite panel computer | ~38,209 triangles; 3 meshes; one animation named 01; local bounds 62.892 × 34.370 × 6.832 units | Assets/ArtSource/RedBay/Props/SatellitePanelComputer/ | SOURCE_STAGED; scale/pivot, animation, visual, collider, LOD and Android review required |
 | Rockets Gun | ~133,486 triangles; 9 meshes; no animation; local bounds 75.570 × 851.385 × 257.513 units | Assets/ArtSource/Weapons/Candidates/RocketsGun/ | SOURCE_STAGED; scale/orientation and mobile optimization required |
-| Blacktail GLB + 4 maps | Internal names include RE4MAKE/BLACKTAIL_AC; no creator/source/licence metadata; 8-joint skin | SourceIntake/2026-12-25/Models and Textures | BLOCKED pending rights evidence |
+| Blacktail GLB + 4 maps | Internal names include RE4MAKE/BLACKTAIL_AC; no creator/source/licence metadata; 8-joint skin | Removed from current branch (rights/runtime role not established) | BLOCKED pending rights evidence |
 | Laser Headphones GLB + 11 maps | No creator/source/licence metadata; 3-joint skin; role not established | SourceIntake/2026-12-25/Models and Textures | QUARANTINED |
-| Ajax_new.zip | AjaxMedium GLB plus React/Vite preview; 16 archive entries | SourceIntake/2026-12-25/Archives | QUARANTINED; extract only the exact GLB after source-rights and hash gates; never import viewer app |
+| Ajax_new.zip | AjaxMedium GLB plus React/Vite preview; 16 archive entries | Removed from current branch (unreviewed archive) | QUARANTINED; extract only the exact GLB after source-rights and hash gates; never import viewer app |
 | Seven-package test ZIP | Seven nested model packages; source licences and nested archive validation pending | SourceIntake/2026-12-25/Archives | QUARANTINED |
 | Full project ZIP and optimized split ZIP | Historical project snapshots with FieldPlayer/public payloads and mirrored models/audio | SourceIntake/2026-12-25/Archives | RETAIN AS RECOVERY MATERIAL; NEVER WHOLESALE-MERGE |
 | Other prop/model ZIPs | Mixed GLB/OBJ/texture packages; several have no creator/licence metadata | SourceIntake/2026-12-25/Archives | QUARANTINED pending per-package review |

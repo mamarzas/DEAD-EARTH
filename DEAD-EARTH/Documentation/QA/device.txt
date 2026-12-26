@@ -1,3 +1,0 @@
-PASS armed web fixture: 3 touch pointers, ADS pan, move, fire, releases, reload and switch; shots 12
-Browser instrumentation only: rendered frames 71 peak GL draw invocations between animation callbacks 106 decoded buffers 22 started sources 48 decode errors 0
-PASS five mix gains, four camera controls, left-handed mode, pause, inventory equip, cold reload, no repeated intro

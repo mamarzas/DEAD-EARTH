@@ -12,22 +12,22 @@ License reference: https://creativecommons.org/publicdomain/zero/1.0/
 
 Do not add ripped maps, extracted models, logos, or textures from commercial games. Use these licensed modular assets to build original environments.
 
-## Weapon candidates — quarantined pending visual approval
+## Weapon variants — runtime-linked
 
-Eight low-poly weapon models from the CC0 shooter pack have been moved out of `Assets/Resources` into `ArtSource/Quarantine/LowPolyWeaponCandidates`. They are not approved for the live loadout. Their binary files are preserved unchanged for possible later review. The previous weapon inventory is retained below as provenance only:
+The weapon source set was reconciled against the actual `WeaponDefinition` assets. Four distinct GLB silhouettes are still required by the campaign armory and therefore remain connected:
 
-| Model key | Intended role |
-| --- | --- |
-| `q-guns50-assaultrifle-1` | Main assault rifle |
-| `q-guns50-assaultrifle2-1` | Alternate assault rifle |
-| `q-guns50-submachinegun-1` | Close-range automatic weapon |
-| `q-guns50-shotgun-1` | Shotgun |
-| `q-guns50-sniperrifle-1` | Precision rifle |
-| `q-guns50-pistol-1` | Sidearm |
-| `q-guns50-revolver-1` | Heavy sidearm |
-| `q-guns50-shotgun-sawedoff` | Compact shotgun |
+| WeaponDefinition | Visual model key | Role |
+| --- | --- | --- |
+| `ViperSMG` | `q-guns50-submachinegun-1` | Close-range automatic weapon |
+| `Breach12` | `q-guns50-shotgun-1` | Shotgun |
+| `SentinelAR` | `q-guns50-assaultrifle2-1` | Alternate assault rifle |
+| `Longwatch` | `q-guns50-sniperrifle-1` | Precision rifle |
 
-The original import route in `FieldModels.Spawn(modelKey)` was disabled for these candidates by moving them outside Unity's `Assets/Resources` tree. Existing AR4/K9 behavior and procedural fallbacks remain unchanged. WeaponDefinition still exposes optional visual-model, local-position, local-rotation, local-scale, and muzzle-offset fields for a future approved replacement. Empty visual-model fields retain the existing calibrated AR4/K9 visuals.
+These four GLBs are stored at `Assets/Resources/Models/Imported/Weapons/`. `FieldModels.Spawn` resolves that path through glTFast's Unity ScriptedImporter, and each matching `WeaponDefinition` keeps its existing stable ID, progression gate and independent balance profile. The Unity EditMode weapon-catalogue test and repository validator now check that each configured visual resource exists.
+
+The remaining four weapon candidates had no active `WeaponDefinition` or progression reference and were removed from the tracked tree. This preserves the four required weapon roles without retaining unused duplicate silhouettes.
+
+**Quality status:** the four retained source models are still low-poly CC0 pack assets. They are transitional visual dependencies for distinct weapon silhouettes, not a final AAA art approval. A replacement must pass PBR/material, silhouette, scale, hand-grip, muzzle-origin, animation, LOD and Android profiling gates before the old visual is retired. Do not blank their `visualModelName` fields or allow the runtime to silently fall back to generic primitives.
 
 ## Added environment kit
 
@@ -45,7 +45,7 @@ The chosen kit is deliberately modular and comparatively light. A much larger Do
 - Unity Editor: `6000.7.1f1` (the version recorded by the project).
 - Render pipeline: URP `17.7.0`.
 - Importer: `com.unity.cloud.gltfast` pinned to `6.21.0`.
-- No weapon candidates are currently approved under `Assets/Resources`; the eight low-poly candidates are preserved outside `Assets/` in quarantine.
+- Four campaign weapon GLBs are connected under `Assets/Resources/Models/Imported/Weapons`; their visual-quality replacement remains an explicit production gate.
 - Environment models remain normal project assets under `Assets/GameArt/CC0ShooterLibrary/Environment`; they are not loaded through `Resources`.
 
 glTFast uses Unity's Editor ScriptedImporter to turn `.glb`/ `.gltf` files into native Unity assets. The package is pinned in `Packages/manifest.json`; Unity will generate/update `Packages/packages-lock.json` when the project is opened. Do not hand-author that lock file.

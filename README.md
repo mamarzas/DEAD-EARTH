@@ -8,7 +8,7 @@ The canonical game project is the Unity project at the repository root:
 - `Packages/`
 - `ProjectSettings/`
 
-The nested `DEAD-EARTH/` and `IMPORT_EXTRACTED/DEAD-EARTH/` directories are historical/import copies, not alternate roots to merge wholesale. The standalone FieldPlayer prototype and its exporter mirror have been retired. The root `Assets/Resources/Models/*.bytes` files are the canonical model payloads consumed by the Unity runtime.
+The current branch contains one canonical Unity project at the repository root. Historical duplicate project trees, extracted archive copies, and unreviewed bulk-intake staging have been removed from the current tree; do not recreate or merge them. The root `Assets/Resources/Models/*.bytes` files are canonical runtime model payloads consumed by the Unity runtime.
 
 ## Recent repair baseline
 
@@ -32,17 +32,17 @@ remain required before making performance or visual-quality claims.
 
 ## Enemy model inventory
 
-See [Documentation/ENEMY_MODEL_AUDIT.md](Documentation/ENEMY_MODEL_AUDIT.md) for the repository license review, verified character counts, source-intake status and import gates. Chapter 01 currently has 17 authored patrol-presence entries but only 2 distinct runtime enemy model families (`Sentry` and `Warden`). Patrol count is not a count of unique enemy characters. Source candidates are not counted until they are actually imported and validated.
+See [Documentation/ENEMY_MODEL_AUDIT.md](Documentation/ENEMY_MODEL_AUDIT.md) for the repository license review, verified character counts, approved source candidates and import gates. Chapter 01 currently has 17 authored patrol-presence entries but only 2 distinct runtime enemy model families (`Sentry` and `Warden`). Patrol count is not a count of unique enemy characters. Source candidates are not counted until they are actually imported and validated.
 
 ## Import workflow safety
 
-Archive and third-party asset import workflows are manual-only. See [Documentation/WORKFLOW_SECURITY.md](Documentation/WORKFLOW_SECURITY.md) for the execution policy and remaining archive-hardening requirements.
+Only the curated CC0 enemy-source intake workflow remains manual-only. Archive extraction and wholesale project-import workflows have been retired. See [Documentation/WORKFLOW_SECURITY.md](Documentation/WORKFLOW_SECURITY.md) for the current policy.
 
 ## Campaign scope
 
 The authored campaign catalog contains 5 chapters and 15 missions, 6 meaningful choices, and 69 dialogue/caption beats (24 with existing voice clips and 45 caption-only lines). Each mission now has its own Build Settings scene: the established Chapter 01 opening plus 14 separately addressable mission scenes. The later fourteen scenes load a mission-specific route layout with ordered objective markers, landmark props, patrol paths and a distinct atmosphere profile; the opening mission retains its established Landing.json data and PlayMode contract. The scenes share the Red Bay runtime world foundation and are authored greybox/blockout levels, not fifteen finished bespoke art environments. A new [Campaign Director's Bible v2](Documentation/CAMPAIGN_DIRECTORS_BIBLE_V2_FA.md) expands all fifteen missions through the final endings. [The runtime execution map](Documentation/CAMPAIGN_RUNTIME_EXECUTION_V2_FA.md) explains the scene and data connections. The director scripts live in Assets/Resources/Campaign/DirectorScripts.json and the fourteen later layouts in Assets/Resources/Campaign/MissionLayouts.json. Final environment art, bespoke cinematics, character animation/voice production, Unity PlayMode review and Android device QA remain production gates. See [Documentation/ART_ASSET_INTEGRATION.md](Documentation/ART_ASSET_INTEGRATION.md) and the provenance record at [Documentation/Production/CAMPAIGN_ART_MANIFEST.json](Documentation/Production/CAMPAIGN_ART_MANIFEST.json); redistribution rights still need owner confirmation before release.
 
-The Red Bay chapter now has a 1 km open-world authoring pipeline with a 1,025 x 1,025 heightmap, five terrain layers, 1,450 broadleaf tree instances, a Caspian coast, five landmark zones, a trail network and a pre-baked terrain NavMesh. Run **DEAD-EARTH > World > Assemble Red Bay Open World (1 km)** in Unity 6000.7.1f1. See [Documentation/RED_BAY_OPEN_WORLD.md](Documentation/RED_BAY_OPEN_WORLD.md) and [Documentation/RED_BAY_VISTA.md](Documentation/RED_BAY_VISTA.md). The world builder remains an Editor-time step; Unity PlayMode and Android performance validation are still required.
+The Red Bay chapter now has a 1 km open-world authoring pipeline with a 1,025 x 1,025 heightmap, five terrain layers, 1,450 broadleaf tree instances, a Caspian coast, five landmark zones, a trail network and a pre-baked terrain NavMesh. Run **DEAD-EARTH > World > Assemble Red Bay Open World (1 km)** in Unity 6000.7.1f1. See [Documentation/RED_BAY_OPEN_WORLD.md](Documentation/RED_BAY_OPEN_WORLD.md) and [Documentation/RED_BAY_WORLD_PRODUCTION_SPEC.md](Documentation/RED_BAY_WORLD_PRODUCTION_SPEC.md). The world builder remains an Editor-time step; Unity PlayMode and Android performance validation are still required.
 
 Chapter 01 runtime data is generated from `Assets/Resources/Landing.json` and currently describes 1,703 props, 13 objective targets, 17 patrol presences and 15 world sectors.
 

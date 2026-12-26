@@ -1,5 +1,0 @@
-FFmpeg: all 113 Vorbis clips fully decoded to 24 kHz mono PCM for validation.
-Distinct, finite, non-silent waveforms: 113
-Total decoded time (s) 642.932
-Counts {'Ambience': 5, 'Music': 14, 'SFX': 53, 'Voice': 41}
-Waveform check only, not a mastering or speaker review.

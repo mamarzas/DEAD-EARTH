@@ -1,6 +1,0 @@
-{
-  "name": "DeadEarth.PlayTests",
-  "references": ["DeadEarth.Runtime", "UnityEngine.UI"],
-  "optionalUnityReferences": ["TestAssemblies"],
-  "autoReferenced": false
-}

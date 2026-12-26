@@ -4,10 +4,11 @@ Read `Documentation/AAA_GAME_VISION_AND_QUALITY_BAR.md` before proposing or impl
 
 ## Repository boundaries
 - Work from the repository root and the current `main` baseline unless explicitly told to use another branch.
-- Do not merge or copy nested `DEAD-EARTH/` or `IMPORT_EXTRACTED/DEAD-EARTH/` trees wholesale.
-- The repository-root Unity project is the only active game project. Treat nested `DEAD-EARTH/` and `IMPORT_EXTRACTED/` trees as historical reference only; never use them as active build or exporter dependencies.
+- The repository-root Unity project is the only active game project. Do not recreate or commit nested `DEAD-EARTH/`, `IMPORT_EXTRACTED/`, or `SourceIntake/` snapshots/staging trees.
+- The retired standalone FieldPlayer/exporter mirror is not a build dependency. The root `Assets/Resources/Models/*.bytes` payloads are self-contained canonical runtime content.
 - Preserve all existing stable GUIDs, asset metadata, save identifiers, mission/objective IDs and user-approved asset payloads.
-- Root `Assets/Resources/Models/*.bytes` payloads and their Unity `.meta` GUIDs are canonical runtime content. Validate them in place; do not depend on removed prototype projects or duplicate archive trees.
+- Root `Assets/Resources/Models/*.bytes` payloads and their Unity `.meta` GUIDs are canonical runtime content. Validate them in place.
+- Weapon models referenced by `WeaponDefinition` are runtime dependencies. Do not remove a weapon visual without updating its definition, preserving the intended armory variety, and adding a resource-resolution regression test.
 - Ajax identity and approved visual details are immutable constraints. Never replace, simplify, downgrade or delete the approved Ajax model, tattoos, black heart mark, clothing, equipment, textures, geometry or proportions as a shortcut.
 
 ## Required workflow
