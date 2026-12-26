@@ -1,0 +1,202 @@
+{
+  "pack": "DEAD-EARTH Physiological Audio Pack",
+  "version": 1,
+  "targetUnity": "6000.7.1f1",
+  "sourceArchiveUrl": "https://d2ol7oe51mr4n9.cloudfront.net/user_3JtD94FKMKgTaCZUmE6EppR4DAv/b6d7be1d-68b9-4d70-add4-724f1f508152.zip",
+  "sampleRateHz": 48000,
+  "channels": 1,
+  "encoding": "PCM signed 24-bit little-endian WAV",
+  "counts": {
+    "breathing": 12,
+    "heartbeat": 4,
+    "loopBeds": 11,
+    "oneShots": 5
+  },
+  "runtimeRoot": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER",
+  "assets": [
+    {
+      "name": "BR_Calm_Nasal_Loop",
+      "fileName": "BR_Calm_Nasal_Loop.wav",
+      "category": "breathing",
+      "loop": true,
+      "durationSeconds": 8,
+      "sha256": "7da23c3eeaca489c888ac7d75d1a0b33678615b093533c45ae0e7f47253be93c",
+      "integratedLufs": -29.5,
+      "truePeakDbtp": -14.32,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/BREATHING/BR_Calm_Nasal_Loop.wav"
+    },
+    {
+      "name": "BR_PostRun_Loop",
+      "fileName": "BR_PostRun_Loop.wav",
+      "category": "breathing",
+      "loop": true,
+      "durationSeconds": 6,
+      "sha256": "07aba5a890ef9608958630098dcbc7a49672a5a4531361ec8eb3845c191b8d01",
+      "integratedLufs": -27.5,
+      "truePeakDbtp": -12.49,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/BREATHING/BR_PostRun_Loop.wav"
+    },
+    {
+      "name": "BR_Aiming_Loop",
+      "fileName": "BR_Aiming_Loop.wav",
+      "category": "breathing",
+      "loop": true,
+      "durationSeconds": 10,
+      "sha256": "8ed384049a9bec81091c68c53a3457b730f6d94f9382deb61644c06ca3fa1c1b",
+      "integratedLufs": -31,
+      "truePeakDbtp": -14.95,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/BREATHING/BR_Aiming_Loop.wav"
+    },
+    {
+      "name": "BR_Stealth_Loop",
+      "fileName": "BR_Stealth_Loop.wav",
+      "category": "breathing",
+      "loop": true,
+      "durationSeconds": 15,
+      "sha256": "abbf0a1ce292556e5bc0ae557c5bbf2f906169afba8af1726fefebc3808d7c49",
+      "integratedLufs": -34,
+      "truePeakDbtp": -17.71,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/BREATHING/BR_Stealth_Loop.wav"
+    },
+    {
+      "name": "BR_Combat_Panting_Loop",
+      "fileName": "BR_Combat_Panting_Loop.wav",
+      "category": "breathing",
+      "loop": true,
+      "durationSeconds": 6,
+      "sha256": "a1788a8705cfed76da99f6c804d8996ea7edaf9675ca26ff4afc1288e44a32ff",
+      "integratedLufs": -26.49,
+      "truePeakDbtp": -10.76,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/BREATHING/BR_Combat_Panting_Loop.wav"
+    },
+    {
+      "name": "BR_ChestWound_Loop",
+      "fileName": "BR_ChestWound_Loop.wav",
+      "category": "breathing",
+      "loop": true,
+      "durationSeconds": 8,
+      "sha256": "8037c1ec6668860a08f323dcb53bdc5de0b25579b1812612ba621b519430dc5c",
+      "integratedLufs": -28.99,
+      "truePeakDbtp": -12.49,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/BREATHING/BR_ChestWound_Loop.wav"
+    },
+    {
+      "name": "BR_EnvPressure_Loop",
+      "fileName": "BR_EnvPressure_Loop.wav",
+      "category": "breathing",
+      "loop": true,
+      "durationSeconds": 10,
+      "sha256": "fcbdcc5fa9d342e5e59297030cdf45fce4e15971394f5695b524f7be8da6bc4f",
+      "integratedLufs": -32,
+      "truePeakDbtp": -15.81,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/BREATHING/BR_EnvPressure_Loop.wav"
+    },
+    {
+      "name": "BR_DeepBreath",
+      "fileName": "BR_DeepBreath.wav",
+      "category": "breathing",
+      "loop": false,
+      "durationSeconds": 4.35,
+      "sha256": "288e2670ab617c6e51511c3e3f6c497394459c635ed260a19a728a3ed82f0431",
+      "integratedLufs": -26.99,
+      "truePeakDbtp": -10.63,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/BREATHING/BR_DeepBreath.wav"
+    },
+    {
+      "name": "BR_SuddenGasp",
+      "fileName": "BR_SuddenGasp.wav",
+      "category": "breathing",
+      "loop": false,
+      "durationSeconds": 1.05,
+      "sha256": "3f3f953557d48a3de3f7dc434979a53f0c16e45bd65f08107598f0d83a63255d",
+      "integratedLufs": -24.5,
+      "truePeakDbtp": -10.45,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/BREATHING/BR_SuddenGasp.wav"
+    },
+    {
+      "name": "BR_WaterExit_Gasp",
+      "fileName": "BR_WaterExit_Gasp.wav",
+      "category": "breathing",
+      "loop": false,
+      "durationSeconds": 2.05,
+      "sha256": "bbb28e18464eadabf51d9d5251e83e6c041dda8091460b477ebabea7d819041c",
+      "integratedLufs": -24.49,
+      "truePeakDbtp": -7.25,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/BREATHING/BR_WaterExit_Gasp.wav"
+    },
+    {
+      "name": "BR_Cough_Short",
+      "fileName": "BR_Cough_Short.wav",
+      "category": "breathing",
+      "loop": false,
+      "durationSeconds": 0.92,
+      "sha256": "5921690023d2a783b69775ce282d879329693d45114c3674dc26a6ed8946e1f3",
+      "integratedLufs": -24.01,
+      "truePeakDbtp": -7.25,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/BREATHING/BR_Cough_Short.wav"
+    },
+    {
+      "name": "BR_LiftHeavy_Exhale",
+      "fileName": "BR_LiftHeavy_Exhale.wav",
+      "category": "breathing",
+      "loop": false,
+      "durationSeconds": 1.55,
+      "sha256": "6a9fabe27ed5b49bd3d21dbab4aabf88a9b89b59df882db2e1b5c8f6575b1331",
+      "integratedLufs": -26,
+      "truePeakDbtp": -10.68,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/BREATHING/BR_LiftHeavy_Exhale.wav"
+    },
+    {
+      "name": "HB_Resting_60_90BPM_Loop",
+      "fileName": "HB_Resting_60_90BPM_Loop.wav",
+      "category": "heartbeat",
+      "loop": true,
+      "durationSeconds": 9.6,
+      "targetBpm": 75,
+      "beatsPerLoop": 12,
+      "sha256": "d349e52c83513ebd2f92224316081512e7d3b49e6cf5217fb251794266982505",
+      "integratedLufs": -31.49,
+      "truePeakDbtp": -8.25,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/HEARTBEAT/HB_Resting_60_90BPM_Loop.wav"
+    },
+    {
+      "name": "HB_Active_90_120BPM_Loop",
+      "fileName": "HB_Active_90_120BPM_Loop.wav",
+      "category": "heartbeat",
+      "loop": true,
+      "durationSeconds": 6.857146,
+      "targetBpm": 105,
+      "beatsPerLoop": 12,
+      "sha256": "e7a408c6dcdb954a300b416b3a412fc0ea2266d597a1cb648fe0b9df77da5016",
+      "integratedLufs": -29.4,
+      "truePeakDbtp": -8.25,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/HEARTBEAT/HB_Active_90_120BPM_Loop.wav"
+    },
+    {
+      "name": "HB_HighStress_120_150BPM_Loop",
+      "fileName": "HB_HighStress_120_150BPM_Loop.wav",
+      "category": "heartbeat",
+      "loop": true,
+      "durationSeconds": 5.333333,
+      "targetBpm": 135,
+      "beatsPerLoop": 12,
+      "sha256": "e9c243e9c9e7fb07ec6f2647d5abd940ac6cd572c539849b465f13e66a06e9cd",
+      "integratedLufs": -29.94,
+      "truePeakDbtp": -8.25,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/HEARTBEAT/HB_HighStress_120_150BPM_Loop.wav"
+    },
+    {
+      "name": "HB_Critical_150_180BPM_Loop",
+      "fileName": "HB_Critical_150_180BPM_Loop.wav",
+      "category": "heartbeat",
+      "loop": true,
+      "durationSeconds": 4.363646,
+      "targetBpm": 165,
+      "beatsPerLoop": 12,
+      "sha256": "df52555bdcd8a46143d7bf3406cc0c0d6cd5144209a044ecb3eaa8c486da5eca",
+      "integratedLufs": -28.99,
+      "truePeakDbtp": -9.6,
+      "resourcePath": "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER/HEARTBEAT/HB_Critical_150_180BPM_Loop.wav"
+    }
+  ]
+}

@@ -49,6 +49,8 @@ jobs:
         run: python scripts/validate_campaign_director_scripts.py
       - name: Validate audio manifest and field-loot production catalogue
         run: python scripts/validate_audio_loot_design.py
+      - name: Validate physiological breathing and heartbeat audio contract
+        run: python scripts/validate_physiological_audio_pack.py
       - name: Validate cinematic Red Bay asset manifest
         run: python scripts/validate_cinematic_asset_manifest.py
       - name: Validate all fifteen playable mission scenes and layouts
