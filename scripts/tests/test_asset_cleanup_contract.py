@@ -32,7 +32,7 @@ class RepositoryCleanupContractTests(unittest.TestCase):
                 text = (weapons / f"{weapon_id}.asset").read_text(encoding="utf-8")
                 self.assertRegex(
                     text,
-                    r"^\s*visualModelName:\s*" + re.escape(model_key) + r"\s*$",
+                    r"(?m)^\s*visualModelName:\s*" + re.escape(model_key) + r"\s*$",
                     msg=f"{weapon_id} lost its assigned visual model key",
                 )
                 payload = models / f"{model_key}.glb"
