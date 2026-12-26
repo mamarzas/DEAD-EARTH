@@ -16,9 +16,11 @@
 - ۱۵ مدل مستقیماً با parser استاتیک GLB/USDZ شناسایی شدند: ۱۴ GLB و یک USDZ.
 - ۸ گروه hash تکراری در اعضای تصویری یافت شد.
 - خطای CRC/استخراج ZIP ثبت نشد.
-- یک RAR داخل بسته MPX برای استخراج و بازرسی کامل باقی مانده بود؛ اجرای جدید pipeline برای حل همین نقص در شاخه forensic مستقل در حال QA است.
+- RAR داخل بسته MPX در اجرای اصلاح‌شده با موفقیت استخراج شد و فایل `mpx_low.fbx` پیدا شد؛ parser/preview آن حدود 63,670 vertices و 30,606 triangles گزارش کرد. ابعاد غیرعادی و scale همچنان نیازمند بررسی DCC است.
+- Pipeline اصلاح‌شده ۲۹ مدل قابل رندر را شناسایی کرد: ۲۸ preview تولید شد و فقط USDZ کلاه Stormtrooper به‌دلیل نبودن Blender USD Import operator رندر نشد. هیچ خطای استخراج ZIP/RAR ثبت نشد. نتیجه run `52012191789`؛ artifact `17937456770`.
+- FBX/OBJ/PLY findings مهم: city map ≈285,302 tris، crate ≈4,694، Osprey ≈11,311، bird footprint scan ≈1,423,808، Blue Archive mech ≈55,509، Clone Trooper ≈39,180، B-17 ≈104,205، Gray Rock ≈34,969، Grundig radio ≈15,226، old barrel ≈11,390. این اعداد شمارش import geometry از Assimp/Blender هستند و هنوز با hierarchy/transform/vertex splitting نهایی در Unity تأیید نشده‌اند.
 
-**نکته مهم:** شمارش‌های Mesh/Vertex/Triangle در جدول‌ها از parser استاتیک GLB/USDZ است؛ این داده‌ها معادل DCC visual inspection یا Unity import نیستند. FBX/OBJ/PLY هنوز در همه موارد parse و ارزیابی کامل نشده‌اند.
+**نکته مهم:** شمارش‌های Mesh/Vertex/Triangle بخشی از parser استاتیک GLB/USDZ و بخشی از import تشخیصی Assimp/Blender برای FBX/OBJ/PLY هستند. این اعداد معادل Unity import/visual approval نیستند. Contact sheet فقط نمایش هندسه و جهت کلی است؛ بسیاری از مدل‌ها به‌علت تبدیل/مسیر texture در preview رنگ magenta/white نشان داده‌اند، بنابراین ظاهر متریال و PBR از آن تأیید نشده. USDZ تنها مدل بدون preview است.
 
 ## ماتریس تصمیم اولیه
 
@@ -26,31 +28,31 @@
 |---:|---|---|---|
 | 1 | `72-roof.zip` | قطعه سقف معماری برای ساختمان‌های Red Bay | توقف تا روشن‌شدن مالکیت منبع SFM |
 | 2 | `Stormtrooper_Imperial_Helmet_Oscar_creativo.usdz` | کلاه Stormtrooper / مدل IP ثالث | قرنطینه حقوقی؛ خارج از تولید |
-| 3 | `a-map-for-a-shooter-a-city-with-streets.zip` | محیط شهر/خیابان برای فصل شهری آینده | صفحه منبع و مجوز هنوز تطبیق قطعی نشده |
+| 3 | `a-map-for-a-shooter-a-city-with-streets.zip` | محیط شهر/خیابان؛ FBX حدود 285k tris و ابعاد بسیار بزرگ در importer | صفحه منبع و مجوز هنوز تطبیق قطعی نشده؛ axis/scale unresolved |
 | 4 | `a_pile_of_clay.glb` | توده گل/رس برای ساحل و مسیر جنگلی | نامزد مشروط؛ حفظ نقشه‌های 4K تا پروفایل |
-| 5 | `aaa-crate-finished.zip` | جعبه تدارکات/ذخیره‌سازی | نامزد مشروط؛ صفحه مجوز پیدا نشده |
+| 5 | `aaa-crate-finished.zip` | جعبه تدارکات؛ FBX حدود 4,694 tris | نامزد مشروط؛ صفحه مجوز و مقیاس پیدا نشده |
 | 6 | `abandoned_city_street_for_games.glb` | قطعه خیابان شهر متروکه | مجوز Free Standard و حقوق منبع باید ثبت/بازبینی شود |
-| 7 | `bell-boeing-v-22-osprey-military-helicopter.zip` | سیلوئت یا لاشه V-22 در فاصله دور | نامزد مشروط؛ تطبیق مستقیم صفحه/مقیاس لازم |
-| 8 | `bird-footprint-soft-mud-raby-wirral-2.zip` | ردپای پرنده در گل؛ بهتر است به decal/height stamp تبدیل شود | مجوز سازنده و هندسه PLY هنوز بررسی نشده |
+| 7 | `bell-boeing-v-22-osprey-military-helicopter.zip` | V-22 OBJ حدود 11,311 tris | نامزد مشروط؛ ابعاد importer حدود 964×772×284 واحد است و scale واقعی باید calibrate شود |
+| 8 | `bird-footprint-soft-mud-raby-wirral-2.zip` | اسکن ردپا در گل؛ PLY حدود 1.424M tris | بهتر است به decal/height stamp تبدیل شود؛ برای runtime mesh بسیار سنگین است؛ مجوز سازنده باید نهایی شود |
 | 9 | `blacktail.zip` | مدل سلاح Blacktail مشتق از Resident Evil | قرنطینه IP ثالث |
-| 10 | `blue-archive-kaiser-pmc-military-robots.zip` | ربات/مک مکانیکی Blue Archive | قرنطینه IP و عدم تطابق هنری |
+| 10 | `blue-archive-kaiser-pmc-military-robots.zip` | ربات Blue Archive؛ OBJ حدود 55.5k tris | قرنطینه IP و عدم تطابق هنری |
 | 11 | `boeing_ch-47_chinook_military_transport_aircraft.glb` | هلیکوپتر/لاشه ثابت در صحنه | نامزد مشروط؛ ۸ متریال و کمبود نقشه‌های PBR بررسی شود |
-| 12 | `clone-vulcanic-shock-trooper-phase-ii.zip` | شخصیت Clone Trooper از Star Wars | قرنطینه IP ثالث |
+| 12 | `clone-vulcanic-shock-trooper-phase-ii.zip` | Clone Trooper؛ FBX حدود 39.2k tris / 117.5k importer vertices | قرنطینه IP ثالث |
 | 13 | `clover_spring.glb` | پوشش گیاهی کلوور/کف زمین | نامزد محیطی؛ هندسه بسیار سنگین و binding تکسچر باید اصلاح شود |
 | 14 | `combine_hazmat.glb` | شخصیت Hazmat با استایل Combine | قرنطینه IP/استایل؛ ۱۱۷ استخوان و ۱۷ متریال از سقف اولیه بالاتر |
-| 15 | `crash-of-a-b-17.zip` | صحنه سقوط بمب‌افکن جنگ جهانی دوم | فقط مرجع تاریخی؛ با روایت معاصر Chapter 01 تطابق مستقیم ندارد |
+| 15 | `crash-of-a-b-17.zip` | B-17؛ FBX حدود 104.2k tris | فقط مرجع تاریخی؛ با روایت معاصر Chapter 01 تطابق مستقیم ندارد |
 | 16 | `dry-mud-pbr-material.zip` | متریال PBR گل خشک | نامزد قوی متریال؛ آزمون seam/channel در URP لازم |
-| 17 | `girl-cartoon-cyber-by-oscar-creativo.zip` | کاراکتر کارتونی/سایبر | توقف حقوقی به دلیل تعارض CC-BY با عبارت personal-use/all-rights-reserved |
+| 17 | `girl-cartoon-cyber-by-oscar-creativo.zip` | کاراکتر سایبر؛ FBX حدود 574k tris و 1.15M importer vertices | توقف حقوقی به دلیل تعارض CC-BY با عبارت personal-use/all-rights-reserved؛ هندسه برای بازی موبایل نیز بسیار سنگین است |
 | 18 | `gravel-rally-tree-pack-27-trees-3-seasons.zip` | مجموعه درخت؛ انتخاب گونه‌های سازگار با جنگل هیرکانی | نامزد قوی با Attribution؛ نیازمند LOD/impostor و جداسازی گونه‌ها |
-| 19 | `gray-big-rock.zip` | سنگ فوتوگرامتری برای ساحل/جنگل | نامزد محیطی؛ parse هندسه و collision لازم |
-| 20 | `grundig-radio-fr-250-free-am-fm-sw.zip` | رادیوی موج کوتاه برای روایت/ارتباطات/Echo Trace | نامزد Prop؛ مقایسه با Radio فعلی و برند/مجوز لازم |
+| 19 | `gray-big-rock.zip` | سنگ فوتوگرامتری؛ FBX حدود 35k tris | نامزد محیطی؛ scale/LOD و collision لازم |
+| 20 | `grundig-radio-fr-250-free-am-fm-sw.zip` | رادیوی موج کوتاه؛ FBX حدود 15.2k tris | نامزد Prop؛ مقایسه با Radio فعلی و برند/مجوز لازم |
 | 21 | `laser-headphones.zip` | هدفون با طراحی نئونی/سایبر | خارج از مسیر تولید فعلی؛ عدم تطابق سبک |
 | 22 | `med-kit.glb` | جعبه کمک‌های اولیه/آیتم inventory | نامزد فنی قوی؛ تطبیق دقیق صفحه Sketchfab هنوز مبهم |
 | 23 | `mud-material.zip` | متریال PBR گل مرطوب | نامزد قوی؛ مقایسه با Dry Mud و کتابخانه فعلی |
 | 24 | `office_is_old_abandoned_free.glb` | محیط داخلی دفتر/اتاق کنترل متروکه | نامزد فصل بعد؛ نیازمند شکستن مش و اصلاح UV/متریال |
-| 25 | `old-tin-barrel.zip` | بشکه فلزی کهنه برای clutter صنعتی ساحلی | نامزد Prop با Attribution |
+| 25 | `old-tin-barrel.zip` | بشکه فلزی کهنه؛ FBX حدود 11.4k tris | نامزد Prop با Attribution؛ انتخاب authoritative map set لازم |
 | 26 | `overwatch_-_sentinel_gun_sombra.glb` | سلاح مشتق از Overwatch | قرنطینه IP ثالث و بودجه هندسی |
-| 27 | `sig-sauer-mpx.zip` | مدل سلاح واقعی SIG Sauer MPX | توقف تا تأیید کتبی سازنده و بازبینی برند؛ RAR هنوز نیازمند QA استخراج |
+| 27 | `sig-sauer-mpx.zip` | SIG Sauer MPX؛ RAR استخراج شد و FBX حدود 30.6k tris است | توقف تا تأیید کتبی سازنده و بازبینی برند؛ importer bounds غیرعادی و scale unresolved |
 | 28 | `simple_grass_chunks.glb` | قطعات چمن/پوشش زمین | نامزد محیطی؛ BaseColor binding و UV/LOD باید اصلاح شود |
 | 29 | `soldier_character.glb` | مش سرباز بدون Rig | playable نیست؛ Rig/weights/animation از صفر نیاز دارد، پس از حقوق و طراحی |
 
@@ -86,12 +88,16 @@ Retopology و Rigging خودکار بدون بررسی deformation loops، bind 
 
 هر دارایی با franchise/brand مشخص یا متن متعارض در صفحه سازنده تا بررسی حقوقی در quarantine باقی می‌ماند؛ برچسب CC روی یک صفحه لزوماً ثابت نمی‌کند uploader مالک IP underlying است.
 
+## نتیجه DCC preview و وضعیت مدل ۲۹م
+
+۲۸ تصویر preview از GLB/FBX/OBJ/PLY تولید شده‌اند. USDZ به‌دلیل نبودن `bpy.ops.wm.usd_import` در Blender runner فعلی preview نشده است. در contact sheet هندسه دیده می‌شود اما تبدیل بعضی متریال‌ها magenta/white است؛ بنابراین از این previewها هیچ نتیجه‌ای درباره کیفیت ظاهری، صحت PBR یا وفاداری تکسچر گرفته نمی‌شود. گزارش عددی و فایل‌ها در artifact اجرای GitHub Actions نگهداری شده‌اند.
+
 ## وضعیت تحویل / کارهای انجام‌نشده
 
 این شاخه مقصد فعلاً فقط پرونده ممیزی و manifest را نگه می‌دارد. اتصال فعلی GitHub در این محیط فایل‌های باینری 1.64GB را از مخزن خصوصی staging به مقصد انتقال نمی‌دهد، و Unity Editor 6000.7.1f1 در این نشست قابل اجرا/کنترل نیست. بنابراین موارد زیر صادقانه **انجام‌نشده** هستند:
 - انتقال واقعی باینری‌های ۲۹ بسته به مخزن مقصد؛
-- اجرای استخراج RAR نهایی و تأیید فایل‌های داخلی آن در گزارش موفق جدید؛
-- DCC preview نهایی برای همه فرمت‌ها در run اصلاح‌شده؛
+- رندر USDZ از طریق USD-aware importer؛
+- تأیید نهایی hierarchy/transform/material/texture/UV در DCC و Unity برای همه ۲۹ مدل؛
 - ساخت derived retopology/LOD/normal/material/collider؛
 - اجرای Unity importer و تولید `.meta` توسط خود Unity؛
 - ساخت Prefab و اتصال به Scene/Addressables/Resources؛
