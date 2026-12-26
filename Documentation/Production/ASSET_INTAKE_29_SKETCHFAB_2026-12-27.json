@@ -27,7 +27,18 @@
     "checksumFail": 0,
     "checksumMissing": 0,
     "oneNestedRar": "sig-sauer-mpx.zip!mpx_Sketchfab.rar (requires extraction verification)",
-    "previewPipelineStatus": "legacy first run rendered 0/28 due Blender 5 operator incompatibility; repair branch is under QA"
+    "previewPipelineStatus": "28/29 model previews rendered; USDZ Stormtrooper helmet remains unrendered because Blender runner lacks USD import operator. No extraction errors. Render previews are geometry/layout diagnostics only, not material or production acceptance.",
+    "nestedRar": "Extracted successfully in run 52012191789; mpx_low.fbx discovered and rendered.",
+    "modelFilesDiscoveredByPreviewPipeline": 29,
+    "previewRun": {
+      "runId": 52012191789,
+      "jobId": 160816918445,
+      "artifactId": 17937456770,
+      "rendered": 28,
+      "failedOrUnsupported": 1,
+      "failedFile": "Stormtrooper_Imperial_Helmet_Oscar_creativo.usdz",
+      "failedReason": "Blender USD import operator unavailable"
+    }
   },
   "acceptanceStates": [
     "SOURCE_INTAKE",
@@ -103,7 +114,18 @@
       "technical": {
         "format": "FBX in ZIP plus 86 texture images",
         "fbxBytesApprox": 100100000,
-        "geometry": "not parsed by prior static GLB/USDZ parser"
+        "geometry": "not parsed by prior static GLB/USDZ parser",
+        "previewImport": {
+          "meshes": 1,
+          "vertices": 594320,
+          "triangles": 285302,
+          "dimensionsImporterUnits": [
+            35598.977,
+            27775.115,
+            2604.615
+          ],
+          "note": "Assimp FBX preview import; dimensions in source/importer units, not meters."
+        }
       },
       "license": {
         "status": "SOURCE_PAGE_UNRESOLVED",
@@ -149,7 +171,18 @@
           "Metallic",
           "Roughness"
         ],
-        "textureResolution": "2048x2048"
+        "textureResolution": "2048x2048",
+        "previewImport": {
+          "meshes": 1,
+          "vertices": 9380,
+          "triangles": 4694,
+          "dimensionsImporterUnits": [
+            4.574,
+            11.588,
+            3.174
+          ],
+          "note": "Assimp FBX preview import."
+        }
       },
       "license": {
         "status": "SOURCE_PAGE_UNRESOLVED"
@@ -192,7 +225,18 @@
       "technical": {
         "format": "OBJ in nested ZIP",
         "textures": 3,
-        "geometry": "not yet parsed"
+        "geometry": "not yet parsed",
+        "previewImport": {
+          "meshes": 5,
+          "vertices": 7751,
+          "triangles": 11311,
+          "dimensionsImporterUnits": [
+            963.72,
+            771.951,
+            284.302
+          ],
+          "note": "OBJ + MTL import; source units not yet calibrated."
+        }
       },
       "license": {
         "status": "LIKELY_CC_BY_MATCH_NEEDS_DIRECT_PAGE_CHECK",
@@ -212,7 +256,18 @@
         "plyBytesApprox": 62650000,
         "textures": 2,
         "textureResolution": "4096x4096",
-        "geometry": "not parsed"
+        "geometry": "not parsed",
+        "previewImport": {
+          "meshes": 1,
+          "vertices": 712378,
+          "triangles": 1423808,
+          "dimensionsImporterUnits": [
+            268.8,
+            299.624,
+            59.086
+          ],
+          "note": "PLY visual import; high density scan. Treat as decal/height stamp candidate, not runtime triangle mesh."
+        }
       },
       "license": {
         "status": "CREATOR_FOUND_LICENSE_UNVERIFIED",
@@ -259,7 +314,13 @@
         "format": "OBJ in nested ZIP",
         "textures": 1,
         "textureResolution": "2048x2048",
-        "geometry": "not parsed"
+        "geometry": "not parsed",
+        "previewImport": {
+          "meshes": 1,
+          "vertices": 30345,
+          "triangles": 55509,
+          "note": "OBJ/MTL visual import; source scale and materials still need validation."
+        }
       },
       "license": {
         "sourceUrl": "https://sketchfab.com/models/0e4d8553a9314787a5207b3da2e79b98/embed",
@@ -304,7 +365,18 @@
       "technical": {
         "format": "FBX plus 21 texture images",
         "textureResolution": "many 4096x4096",
-        "geometry": "FBX not yet parsed"
+        "geometry": "FBX not yet parsed",
+        "previewImport": {
+          "meshes": 1,
+          "vertices": 117540,
+          "triangles": 39180,
+          "dimensionsImporterUnits": [
+            84.664,
+            56.4,
+            137.835
+          ],
+          "note": "Assimp FBX preview import. Counts include importer split vertices."
+        }
       },
       "license": {
         "status": "HOLD_THIRD_PARTY_IP",
@@ -370,7 +442,18 @@
       "technical": {
         "format": "FBX plus 6 textures",
         "textureResolution": "4K",
-        "geometry": "not parsed"
+        "geometry": "not parsed",
+        "previewImport": {
+          "meshes": 1,
+          "vertices": 269545,
+          "triangles": 104205,
+          "dimensionsImporterUnits": [
+            3087.793,
+            6277.351,
+            2806.734
+          ],
+          "note": "Assimp FBX preview import; source units not calibrated."
+        }
       },
       "license": {
         "sourceUrl": "https://sketchfab.com/3d-models/crash-of-a-b-17-2693bbf7485c4f038a31b6e3e47c62c5",
@@ -396,7 +479,13 @@
           "AO",
           "Normal"
         ],
-        "textureResolution": "2048x2048"
+        "textureResolution": "2048x2048",
+        "previewImport": {
+          "meshes": 1,
+          "vertices": 737280,
+          "triangles": 368640,
+          "note": "FBX preview object only; this geometry is a material-preview mesh, not production environment geometry."
+        }
       },
       "license": {
         "status": "CREATOR_FOUND_LICENSE_UNVERIFIED",
@@ -416,7 +505,18 @@
       "technical": {
         "format": "FBX plus 140 JPG images",
         "textures": "98 x 2048²; 36 x 1024²; duplicate hashes present",
-        "geometry": "FBX not parsed"
+        "geometry": "FBX not parsed",
+        "previewImport": {
+          "meshes": 1,
+          "vertices": 1148886,
+          "triangles": 574360,
+          "dimensionsImporterUnits": [
+            400,
+            400,
+            186.062
+          ],
+          "note": "Assimp FBX preview import; very dense and not a production character."
+        }
       },
       "license": {
         "sourceUrl": "https://sketchfab.com/3d-models/girl-cartoon-cyber-by-oscar-creativo-5092e20e84754029ab1c49848a007639",
@@ -462,7 +562,18 @@
       "role": "Wet shoreline/forest rocks and rock clusters",
       "technical": {
         "format": "FBX nested ZIP plus six 4096² maps",
-        "geometry": "not parsed"
+        "geometry": "not parsed",
+        "previewImport": {
+          "meshes": 1,
+          "vertices": 104907,
+          "triangles": 34969,
+          "dimensionsImporterUnits": [
+            17.727,
+            21.931,
+            9.309
+          ],
+          "note": "Assimp FBX preview import; units/scan decimation pending."
+        }
       },
       "license": {
         "sourceUrl": "https://sketchfab.com/3d-models/gray-big-rock-70b586d54a1e46ab9398f25369a39df3",
@@ -489,7 +600,18 @@
           "Emission",
           "Opacity"
         ],
-        "textureResolutions": "512–2048"
+        "textureResolutions": "512–2048",
+        "previewImport": {
+          "meshes": 1,
+          "vertices": 35974,
+          "triangles": 15226,
+          "dimensionsImporterUnits": [
+            22.022,
+            8.078,
+            32.189
+          ],
+          "note": "Assimp FBX preview import; physical dimensions must be calibrated."
+        }
       },
       "license": {
         "status": "LIKELY_CC_BY_MATCH_NEEDS_OFFICIAL_PAGE_CONFIRMATION",
@@ -560,7 +682,13 @@
           "AO",
           "Roughness"
         ],
-        "textureResolution": "2048x2048"
+        "textureResolution": "2048x2048",
+        "previewImport": {
+          "meshes": 1,
+          "vertices": 4,
+          "triangles": 2,
+          "note": "FBX preview plane only; not a production ground mesh. The useful content is the PBR texture set."
+        }
       },
       "license": {
         "status": "SOURCE_PAGE_UNRESOLVED"
@@ -611,7 +739,18 @@
           "Glossiness"
         ],
         "multipleSets": true,
-        "textureResolution": "some 4096²; duplicate/near-duplicate map sets"
+        "textureResolution": "some 4096²; duplicate/near-duplicate map sets",
+        "previewImport": {
+          "meshes": 1,
+          "vertices": 34170,
+          "triangles": 11390,
+          "dimensionsImporterUnits": [
+            2.412,
+            2.412,
+            0.342
+          ],
+          "note": "Assimp FBX preview import; source units not calibrated."
+        }
       },
       "license": {
         "sourceUrl": "https://sketchfab.com/3d-models/old-tin-barrel-20f1ebee339a4b46b9e547782e2aaba9",
@@ -653,7 +792,19 @@
         "rarBytesApprox": 70570000,
         "images": 10,
         "textureResolution": "4096x4096",
-        "geometry": "not parsed until RAR extraction"
+        "geometry": "not parsed until RAR extraction",
+        "previewImport": {
+          "meshes": 1,
+          "vertices": 63670,
+          "triangles": 30606,
+          "dimensionsImporterUnits": [
+            32.231,
+            403.515,
+            185.597
+          ],
+          "note": "Nested RAR extraction succeeded in repaired audit run; source contains mpx_low.fbx. Units and unusual bounds need validation."
+        },
+        "rarExtraction": "SUCCESS in forensic run 52012191789; mpx_low.fbx found and previewed"
       },
       "license": {
         "sourceUrl": "https://sketchfab.com/3d-models/sig-sauer-mpx-257776c9a95d44bc87565d9eec4fc5bb",
