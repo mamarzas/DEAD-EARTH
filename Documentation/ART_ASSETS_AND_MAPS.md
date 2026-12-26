@@ -12,9 +12,9 @@ License reference: https://creativecommons.org/publicdomain/zero/1.0/
 
 Do not add ripped maps, extracted models, logos, or textures from commercial games. Use these licensed modular assets to build original environments.
 
-## Added weapons
+## Weapon candidates — quarantined pending visual approval
 
-Eight low-poly weapon models are included under `Assets/Resources/Models/Imported/Weapons`:
+Eight low-poly weapon models from the CC0 shooter pack have been moved out of `Assets/Resources` into `ArtSource/Quarantine/LowPolyWeaponCandidates`. They are not approved for the live loadout. Their binary files are preserved unchanged for possible later review. The previous weapon inventory is retained below as provenance only:
 
 | Model key | Intended role |
 | --- | --- |
