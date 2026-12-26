@@ -40,13 +40,7 @@ namespace DeadEarth.Characters
                 embodiment.TriggerAction(action, duration);
         }
 
-        bool HasStoryMedicalKit => save.campaignChoiceIds != null &&
-            Array.IndexOf(save.campaignChoiceIds, "choice.medkit") >= 0 &&
-            Array.IndexOf(save.campaignOptionAIds, "choice.medkit") < 0 &&
-            !save.medicalUsed;
-
-        public bool HasKit => HasStoryMedicalKit ||
-            (Inventory != null && Inventory.Has("field-medkit", 1));
+        public bool HasKit => Inventory != null && Inventory.Has("field-medkit", 1);
         Animation rig;
         Animator animatorRig;
         Transform skeletonRoot;
@@ -212,6 +206,7 @@ namespace DeadEarth.Characters
             Inventory.RegisterDefinition("energy-bar", 8, 0.09f);
             Inventory.Restore(save.inventoryItemIds, save.inventoryQuantities);
             Inventory.Changed += PersistInventory;
+            MigrateLegacyMedicalChoiceToPhysicalInventory();
             Survival = gameObject.AddComponent<SurvivalSystem>();
             Survival.Bind(this, Inventory, Health, embodiment);
             InventoryPanel = gameObject.AddComponent<FieldInventoryPanel>();
@@ -351,6 +346,44 @@ namespace DeadEarth.Characters
             RefreshNeuroBodyInputs();
         }
 
+        void MigrateLegacyMedicalChoiceToPhysicalInventory()
+        {
+            AdventureSaveSystem saveSystem = AdventureSaveSystem.Instance;
+            if (!saveSystem ||
+                saveSystem.HasCompletedWorldAction("mission.0101.medkit_choice_committed") ||
+                save.campaignChoiceIds == null ||
+                Array.IndexOf(save.campaignChoiceIds, "choice.medkit") < 0)
+                return;
+
+            // Older builds represented option B as a hidden, second medical charge.
+            // Migrate that legacy state into the same physical inventory item. Older
+            // option A saves also consume the world pickup if it remained unspent.
+            bool choseTreatment = save.campaignOptionAIds != null &&
+                Array.IndexOf(save.campaignOptionAIds, "choice.medkit") >= 0;
+            bool worldPickupCollected =
+                saveSystem.HasCollectedWorldLoot("chapter01.fieldkit.001");
+
+            if (choseTreatment && worldPickupCollected &&
+                Inventory.Has("field-medkit", 1))
+            {
+                Inventory.Remove("field-medkit", 1);
+            }
+            else if (!choseTreatment && !save.medicalUsed && !worldPickupCollected)
+            {
+                // Convert the legacy hidden B-choice charge into the one physical
+                // inventory item, then mark the old world pickup as the same charge.
+                // If inventory capacity prevents migration, leave the pickup available
+                // so the player can still secure the resource later.
+                bool hasMigratedItem = Inventory.Has("field-medkit", 1) ||
+                    Inventory.Add("field-medkit", 1);
+                if (hasMigratedItem)
+                    saveSystem.TryCollectWorldLoot("chapter01.fieldkit.001");
+            }
+
+            saveSystem.TryCompleteWorldAction("mission.0101.medkit_choice_committed");
+            saveSystem.Save();
+        }
+
         void PersistInventory()
         {
             if (Inventory == null) return;
@@ -387,21 +420,15 @@ namespace DeadEarth.Characters
             if (!HasKit || !Health.IsAlive || !needsTreatment)
                 return;
 
-            if (HasStoryMedicalKit)
-            {
-                save.medicalUsed = true;
-                Health.RestoreFull();
-                if (embodiment) embodiment.RecoverInjuries(1f);
-            }
-            else if (Survival != null)
+            if (Survival != null)
             {
                 if (!Survival.Use("field-medkit")) return;
             }
             else
             {
                 if (Inventory == null || !Inventory.Remove("field-medkit", 1)) return;
-                Health.RestoreFull();
-                if (embodiment) embodiment.RecoverInjuries(1f);
+                Health.Heal(55f);
+                if (embodiment) embodiment.RecoverInjuries(0.62f);
             }
             Use();
             Snapshot();

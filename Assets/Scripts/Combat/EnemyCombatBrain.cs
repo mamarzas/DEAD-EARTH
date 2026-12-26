@@ -84,6 +84,8 @@ namespace DeadEarth.Combat
         private float suppressedUntil;
         private bool routinePaused;
         private float routinePauseUntil;
+        [SerializeField] private bool perceptionEnabled = true;
+        private float nextRoutineLodUpdateAt;
         private readonly EnemyAgentMemory agentMemory = new EnemyAgentMemory();
         private bool hasEvidenceMemory;
         private float configuredAgentSpeed = 1.72f;
@@ -139,6 +141,7 @@ namespace DeadEarth.Combat
         public EnemyCharacterProfile CharacterProfile => characterProfile;
         public int MemoryRecordCount => agentMemory.Count;
         public bool RoutinePaused => routinePaused && state == BrainState.Patrol;
+        public bool PerceptionEnabled => perceptionEnabled;
         public bool Suppressed => Time.time < suppressedUntil;
         public bool Wounded => health && health.Normalized < 0.65f;
         public string RoutineAnimation
@@ -282,6 +285,43 @@ namespace DeadEarth.Combat
                 health.SetMaximumHealth(baseHealthMaximum * Mathf.Max(1f, healthMultiplier), false);
         }
 
+        /// <summary>
+        /// Toggles player perception without stopping the patrol simulation.
+        /// Locked or distant patrols continue their authored routines, but cannot
+        /// acquire the player, react to player noise, or consume squad intel until
+        /// their encounter sector is activated.
+        /// </summary>
+        public void SetPerceptionEnabled(bool value)
+        {
+            if (perceptionEnabled == value) return;
+
+            perceptionEnabled = value;
+            nextRoutineLodUpdateAt = Time.time;
+            lastPerceptionAt = Time.time;
+            nextPerceptionCheck = Time.time + 0.11f;
+            nextIntelCheck = Time.time + 0.22f;
+
+            if (!value)
+            {
+                hasVisualContact = false;
+                hadVisualContact = false;
+                lastDirectObservationAt = -1f;
+                estimatedTargetVelocity = Vector3.zero;
+
+                // Leaving a perception sector must not erase evidence already
+                // acquired. A suspicious or engaged guard transitions into a
+                // memory-driven investigation; Search/Investigate finish naturally.
+                if (state == BrainState.Suspicious || state == BrainState.Engage)
+                {
+                    if (hasEvidenceMemory || lastKnownConfidence > 0.05f)
+                        SetInvestigatePoint(lastKnownPosition,
+                            Mathf.Max(0.25f, CurrentMemoryConfidence()));
+                    else
+                        ReturnToPatrol();
+                }
+            }
+        }
+
         private void Update()
         {
             if (state == BrainState.Dead || !agent || !agent.enabled || !agent.isOnNavMesh)
@@ -297,7 +337,7 @@ namespace DeadEarth.Combat
             if (tracer && tracer.enabled && Time.time >= tracerHideAt)
                 tracer.enabled = false;
 
-            if (Time.time >= nextPerceptionCheck)
+            if (perceptionEnabled && Time.time >= nextPerceptionCheck)
             {
                 float elapsed = Mathf.Max(0.01f, Time.time - lastPerceptionAt);
                 lastPerceptionAt = Time.time;
@@ -305,10 +345,19 @@ namespace DeadEarth.Combat
                 UpdatePerception(elapsed);
             }
 
-            if (Time.time >= nextIntelCheck)
+            if (perceptionEnabled && Time.time >= nextIntelCheck)
             {
                 nextIntelCheck = Time.time + 0.22f;
                 ConsumeSquadIntel();
+            }
+
+            // Distant 01-01 patrols retain real NavMesh movement, but their
+            // low-level waypoint/pause bookkeeping runs at 5 Hz until they
+            // become perceptive. NavigationAgent integration remains continuous.
+            if (!perceptionEnabled && state == BrainState.Patrol)
+            {
+                if (Time.time < nextRoutineLodUpdateAt) return;
+                nextRoutineLodUpdateAt = Time.time + 0.2f;
             }
 
             switch (state)
@@ -519,11 +568,13 @@ namespace DeadEarth.Combat
 
         private void OnNoiseHeard(PerceptionNoiseBus.Stimulus stimulus)
         {
+            if (!perceptionEnabled) return;
             InvestigateNoise(stimulus.Position, stimulus.Radius, stimulus.Source, stimulus.Kind);
         }
 
         private void OnCombatNoiseHeard(CombatNoiseBus.Stimulus stimulus)
         {
+            if (!perceptionEnabled) return;
             InvestigateNoise(
                 stimulus.Position,
                 stimulus.Radius,
@@ -1569,7 +1620,8 @@ namespace DeadEarth.Combat
             CancelWindup();
             routinePaused = false;
 
-            // QuietLanding suspends distant/locked patrol brains; stop their agents as well.
+            // Missions using component-level patrol LOD must stop the NavMesh agent
+            // as well; 01-01 keeps patrol brains enabled and gates perception instead.
             if (state != BrainState.Dead && agent && agent.enabled && agent.isOnNavMesh)
             {
                 agent.isStopped = true;

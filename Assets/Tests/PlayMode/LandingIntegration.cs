@@ -11,6 +11,7 @@ using DeadEarth.App;
 using DeadEarth.Characters;
 using DeadEarth.Combat;
 using DeadEarth.Story;
+using DeadEarth.Settings;
 using DeadEarth.Input;
 using DeadEarth.UI;
 
@@ -130,6 +131,13 @@ namespace DeadEarth.Tests
             {
                 var cc=player.GetComponent<CharacterController>(); cc.enabled=false;
                 player.transform.position=def.targets[i].Location+Vector3.up*.02f;cc.enabled=true;
+                if(i==1)
+                {
+                    WorldLootPickup medicalPickup = UnityEngine.Object.FindAnyObjectByType<WorldLootPickup>();
+                    Assert.IsNotNull(medicalPickup);
+                    medicalPickup.Interact(player);
+                    Assert.AreEqual(1,player.GetComponent<FieldActor>().Inventory.Count("field-medkit"));
+                }
                 run.Interact(player);
                 if(i==3)
                 {
@@ -137,6 +145,10 @@ namespace DeadEarth.Tests
                     Click("RECONSTRUCT");Click("ARCHIVE");Click("A   /   TREAT THE PILOT");Click("CONFIRM");
                     Assert.IsTrue(AdventureSaveSystem.Instance.HasDiscoveredTrace("trace.coastal"));
                     Assert.AreEqual(1,AdventureSaveSystem.Instance.Current.campaignSurvivorsSaved);
+                    Assert.AreEqual(0,player.GetComponent<FieldActor>().Inventory.Count("field-medkit"),
+                        "Treating the wounded airman must consume the same physical field kit that was collected on the beach.");
+                    Assert.IsTrue(AdventureSaveSystem.Instance.HasCompletedWorldAction(
+                        "mission.0101.medkit_choice_committed"));
                     Assert.IsFalse(CampaignDirector.Instance.ResolveChoice("choice.medkit",false));
                     Click("NEXT MISSION");
                 }
@@ -146,6 +158,69 @@ namespace DeadEarth.Tests
             }
             Assert.AreEqual("01-02",CampaignDirector.Instance.CurrentMission.id);
         }
+        [UnityTest]
+        public IEnumerator SavingThePhysicalMedkitAtTheRelayKeepsItForAjax()
+        {
+            yield return StartRun();
+
+            GameObject playerObject = GameObject.FindWithTag("Player");
+            FieldActor actor = playerObject.GetComponent<FieldActor>();
+            QuietLanding world = UnityEngine.Object.FindAnyObjectByType<QuietLanding>();
+            World.LandingData layout = JsonUtility.FromJson<World.LandingData>(
+                Resources.Load<TextAsset>("Landing").text);
+            CharacterController controller = actor.GetComponent<CharacterController>();
+
+            for (int i = 0; i < 4; i++)
+            {
+                controller.enabled = false;
+                actor.transform.position = layout.targets[i].Location + Vector3.up * .02f;
+                controller.enabled = true;
+                Physics.SyncTransforms();
+
+                if (i == 1)
+                {
+                    WorldLootPickup pickup = UnityEngine.Object.FindAnyObjectByType<WorldLootPickup>();
+                    Assert.IsNotNull(pickup);
+                    pickup.Interact(playerObject);
+                    Assert.AreEqual(1, actor.Inventory.Count("field-medkit"));
+                }
+
+                world.Interact(playerObject);
+                yield return null;
+
+                if (i == 3)
+                {
+                    for (int step = 0; step < 14; step++) Click("+");
+                    Click("RECONSTRUCT");
+                    Click("ARCHIVE");
+
+                    Button optionB = UnityEngine.Object.FindObjectsByType<Button>(
+                        FindObjectsSortMode.None).First(button =>
+                        button.name.StartsWith("B   /", StringComparison.Ordinal));
+                    optionB.onClick.Invoke();
+                    Click("CONFIRM");
+
+                    Assert.IsTrue(AdventureSaveSystem.Instance.Current.campaignChoiceIds
+                        .Contains("choice.medkit"));
+                    Assert.IsFalse(AdventureSaveSystem.Instance.Current.campaignOptionAIds
+                        .Contains("choice.medkit"));
+                    Assert.AreEqual(1, actor.Inventory.Count("field-medkit"),
+                        "Choosing to save the kit must keep the same physical inventory item.");
+                    Assert.IsTrue(AdventureSaveSystem.Instance.HasCompletedWorldAction(
+                        "mission.0101.medkit_choice_committed"));
+
+                    actor.Health.ApplyDamage(new DamageInfo(25f, actor.transform.position,
+                        Vector3.forward, null));
+                    float woundedHealth = actor.Health.CurrentHealth;
+                    actor.Heal();
+                    Assert.Greater(actor.Health.CurrentHealth, woundedHealth,
+                        "The saved field kit must remain usable by Ajax later in the mission.");
+                    Assert.AreEqual(0, actor.Inventory.Count("field-medkit"),
+                        "Using the retained kit must consume the physical inventory stack.");
+                }
+            }
+        }
+
         [UnityTest] public IEnumerator CrouchCannotStandUnderLowCeiling()
         {
             yield return StartRun();
@@ -230,6 +305,321 @@ namespace DeadEarth.Tests
 
             Assert.Less(meter.rectTransform.sizeDelta.x, fullWidth,
                 "The HUD health fill must shrink when HealthComponent takes damage.");
+        }
+
+        [Test]
+        public void CampaignRadioRequestsResolveLocalizedReadableText()
+        {
+            string previousLanguage = GameSettings.Current.language;
+            string[] ids =
+            {
+                "radio.parachute", "radio.shore", "radio.first_contact",
+                "radio.trace", "radio.forest", "radio.escape",
+                "radio.shadow", "radio.command", "radio.final"
+            };
+            try
+            {
+                GameSettings.Current.language = "fa";
+                StringAssert.Contains("رد لاشه", CampaignContent.RadioLine("radio.shore"));
+                for (int i = 0; i < ids.Length; i++)
+                    Assert.IsNotEmpty(CampaignContent.RadioLine(ids[i]),
+                        "Missing Persian campaign radio line: " + ids[i]);
+
+                GameSettings.Current.language = "en";
+                StringAssert.Contains("wreck markers", CampaignContent.RadioLine("radio.shore"));
+                for (int i = 0; i < ids.Length; i++)
+                    Assert.IsNotEmpty(CampaignContent.RadioLine(ids[i]),
+                        "Missing English campaign radio line: " + ids[i]);
+
+                Assert.IsEmpty(CampaignContent.RadioLine("radio.unknown"),
+                    "Unknown campaign radio IDs must fail closed instead of displaying an identifier.");
+            }
+            finally
+            {
+                GameSettings.Current.language = previousLanguage;
+            }
+        }
+
+        [Test]
+        public void Mission0101EvidenceCatalogUsesBundledModelsAndUniqueStableIds()
+        {
+            Mission0101EvidenceDefinition[] definitions = Mission0101EvidenceCatalog.All;
+            Assert.AreEqual(4, definitions.Length);
+            for (int i = 0; i < definitions.Length; i++)
+            {
+                Mission0101EvidenceDefinition item = definitions[i];
+                Assert.IsNotNull(item);
+                Assert.IsNotEmpty(item.Id);
+                Assert.IsNotEmpty(item.ActionId);
+                Assert.LessOrEqual(item.ActionId.Length, 80,
+                    "World-action IDs must remain within AdventureSaveSystem's stable ID limit.");
+                Assert.IsNotNull(Resources.Load<TextAsset>("Models/" + item.Model),
+                    "Evidence clue must use a bundled world model: " + item.Model);
+                Assert.Greater(item.ColliderSize.x, 0f);
+                Assert.Greater(item.ColliderSize.y, 0f);
+                Assert.Greater(item.ColliderSize.z, 0f);
+
+                for (int j = i + 1; j < definitions.Length; j++)
+                {
+                    Assert.AreNotEqual(item.Id, definitions[j].Id,
+                        "Evidence IDs are persisted campaign contracts and must be unique.");
+                    Assert.AreNotEqual(item.ActionId, definitions[j].ActionId,
+                        "World-action IDs must not collide between clues.");
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator OptionalShoreEvidenceArchivesWithoutAdvancingMissionObjectives()
+        {
+            yield return StartRun();
+
+            QuietLanding world = UnityEngine.Object.FindAnyObjectByType<QuietLanding>();
+            FieldActor actor = GameObject.FindWithTag("Player").GetComponent<FieldActor>();
+            Mission0101EvidenceClue[] clues = UnityEngine.Object.FindObjectsByType<Mission0101EvidenceClue>(
+                FindObjectsSortMode.None);
+
+            Assert.AreEqual(4, clues.Length,
+                "Mission 01-01 should expose four optional environmental clues.");
+            Assert.AreEqual(0, world.ActiveIndex);
+            int evidenceScoreBefore = AdventureSaveSystem.Instance.Current.campaignEvidenceScore;
+            int pendingCaptionCount = world.PendingRadioCaptionCount;
+            string evidenceId = clues[0].EvidenceId;
+
+            clues[0].Interact(actor.gameObject);
+
+            Assert.AreEqual(pendingCaptionCount + 1, world.PendingRadioCaptionCount,
+                "Evidence discovery must enqueue one short Ajax caption on the shared audio queue.");
+            CollectionAssert.Contains(
+                AdventureSaveSystem.Instance.Current.campaignEvidenceIds, evidenceId);
+            Assert.IsTrue(AdventureSaveSystem.Instance.HasCompletedWorldAction(
+                "mission.0101.evidence." + evidenceId.Substring("evidence.0101.".Length)));
+            Assert.AreEqual(evidenceScoreBefore + 1,
+                AdventureSaveSystem.Instance.Current.campaignEvidenceScore);
+            Assert.AreEqual(1, world.DiscoveredEvidenceClueCount);
+            Assert.AreEqual(0, world.ActiveIndex,
+                "Optional evidence must not advance or replace the canonical radio objective.");
+
+            clues[0].Interact(actor.gameObject);
+            Assert.AreEqual(evidenceScoreBefore + 1,
+                AdventureSaveSystem.Instance.Current.campaignEvidenceScore,
+                "Re-examining the same clue must be idempotent.");
+            Assert.AreEqual(pendingCaptionCount + 1, world.PendingRadioCaptionCount,
+                "An archived clue must not enqueue a duplicate discovery caption.");
+            Assert.AreEqual(1, world.DiscoveredEvidenceClueCount);
+        }
+
+        [UnityTest]
+        public IEnumerator CampaignDirectorRadioRequestsReachTheFieldCaptionQueue()
+        {
+            yield return StartRun();
+
+            QuietLanding world = UnityEngine.Object.FindAnyObjectByType<QuietLanding>();
+            Assert.IsNotNull(world);
+            int pendingBefore = world.PendingRadioCaptionCount;
+
+            CampaignDirector.Instance.RequestRadio("radio.first_contact");
+
+            Assert.AreEqual(pendingBefore + 1, world.PendingRadioCaptionCount,
+                "The campaign radio event must route through QuietLanding into the one shared FieldAudio caption queue.");
+        }
+
+        [Test]
+        public void Mission0101FlowResolvesTheSixAuthoredPhasesInOrder()
+        {
+            Assert.AreEqual(Mission0101Phase.Awakening,
+                Mission0101EncounterRules.ResolvePhase(false, false, false, false, 0f, 73f));
+            Assert.AreEqual(Mission0101Phase.Survival,
+                Mission0101EncounterRules.ResolvePhase(true, false, false, false, 20f, 53f));
+            Assert.AreEqual(Mission0101Phase.Preparation,
+                Mission0101EncounterRules.ResolvePhase(true, true, false, false, 30f, 43f));
+            Assert.AreEqual(Mission0101Phase.Preparation,
+                Mission0101EncounterRules.ResolvePhase(true, true, true, false, 32.99f, 40.01f));
+            Assert.AreEqual(Mission0101Phase.FirstContact,
+                Mission0101EncounterRules.ResolvePhase(true, true, true, false, 33f, 40f));
+            Assert.AreEqual(Mission0101Phase.NorthApproach,
+                Mission0101EncounterRules.ResolvePhase(true, true, true, false, 56f, 17f));
+            Assert.AreEqual(Mission0101Phase.Relay,
+                Mission0101EncounterRules.ResolvePhase(true, true, true, false, 65f, 8f));
+            Assert.AreEqual(Mission0101Phase.Relay,
+                Mission0101EncounterRules.ResolvePhase(true, true, true, true, 20f, 53f),
+                "Once the relay objective is complete, the phase remains the mission's relay conclusion even if the player moves away.");
+        }
+
+        [Test]
+        public void Mission0101EncounterTableCoversEveryAuthoredLandingPatrolExactlyOnce()
+        {
+            TextAsset asset = Resources.Load<TextAsset>("Landing");
+            Assert.IsNotNull(asset);
+            World.LandingData layout = JsonUtility.FromJson<World.LandingData>(asset.text);
+            Assert.AreEqual(17, layout.enemies.Length,
+                "The opening route's authored encounter budget is 17 patrol presences.");
+
+            int mapped = 0;
+            for (int i = 0; i < layout.enemies.Length; i++)
+            {
+                float minimumZ, radius;
+                bool requiresCache;
+                Assert.IsTrue(Mission0101EncounterRules.TryGetGate(
+                    layout.enemies[i].id, out minimumZ, out radius,
+                    out requiresCache),
+                    "Missing encounter gate for " + layout.enemies[i].id);
+                Assert.IsTrue(requiresCache,
+                    "Every optional patrol encounter must remain behind the weapon-cache preparation gate.");
+                Assert.Greater(radius, 0f, "Every gate needs a finite positive activation radius.");
+                Assert.GreaterOrEqual(minimumZ, 0f);
+                mapped++;
+                for (int j = i + 1; j < layout.enemies.Length; j++)
+                    Assert.AreNotEqual(layout.enemies[i].id, layout.enemies[j].id,
+                        "Patrol IDs must remain unique in Landing.json.");
+            }
+            Assert.AreEqual(layout.enemies.Length, mapped);
+        }
+
+        [Test]
+        public void Mission0101PatrolActivationIsSpatialAndObjectiveGated()
+        {
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.c", 34f, 4f, false, false),
+                "Shoreline sentries must not perceive the player before the cache objective.");
+            Assert.IsTrue(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.c", 34f, 4f, true, false),
+                "The close shoreline pair should wake after the cache is secured and the player enters its sector.");
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.c", 34f, 30f * 30f, true, false),
+                "A patrol must not activate outside its acquisition radius.");
+            Assert.IsTrue(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.c", 34f, 30f * 30f, true, true),
+                "A patrol already tracking the player receives a wider release radius to prevent boundary flicker.");
+            Assert.IsTrue(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.c", 29f, 4f, true, true),
+                "An active patrol should tolerate small backward movement across its Z threshold.");
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.c", 28.9f, 4f, true, true),
+                "The release hysteresis must remain bounded.");
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.a", 41.9f, 4f, true, false),
+                "The wreck-line observer has a later spatial gate.");
+            Assert.IsTrue(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.a", 42f, 4f, true, false));
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.b", 53f, 35f * 35f, true, false),
+                "The observer's activation radius is bounded.");
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "forest.a", 110f, 4f, false),
+                "Inland patrols remain gated until Ajax secures the cache, even when he reaches their sector.");
+            Assert.IsTrue(Mission0101EncounterRules.IsPatrolEligible(
+                "forest.a", 110f, 4f, true),
+                "Inland patrols are available for optional exploration after the cache; they must not wait for an objective that ends the mission.");
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "river.b", 220f, 4f, true),
+                "Downstream teams must not wake before their own sector.");
+            Assert.IsTrue(Mission0101EncounterRules.IsPatrolEligible(
+                "river.b", 224f, 4f, true));
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "unknown.patrol", 300f, 1f, true));
+            Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
+                "beach.a", float.NaN, 1f, true));
+        }
+
+        [UnityTest]
+        public IEnumerator OpeningPatrolsKeepTheirRoutinesButPerceiveOnlyInsideTheirSector()
+        {
+            yield return StartRun();
+
+            QuietLanding world = UnityEngine.Object.FindAnyObjectByType<QuietLanding>();
+            FieldActor actor = GameObject.FindWithTag("Player").GetComponent<FieldActor>();
+            CharacterController controller = actor.GetComponent<CharacterController>();
+
+            Assert.AreEqual(0, world.PerceptivePatrolCount,
+                "No BLACKTIDE patrol should acquire the player inside the opening recovery pocket.");
+            if (world.PatrolNavigationAvailable)
+            {
+                Assert.AreEqual(world.AlivePatrolCount, world.ActivePatrolRoutineCount,
+                    "All surviving patrol brains should keep their authored NavMesh routines running.");
+            }
+
+            var layout = JsonUtility.FromJson<World.LandingData>(
+                Resources.Load<TextAsset>("Landing").text);
+            for (int i = 0; i < 3; i++)
+            {
+                controller.enabled = false;
+                actor.transform.position = layout.targets[i].Location + Vector3.up * .02f;
+                controller.enabled = true;
+                Physics.SyncTransforms();
+                if (i == 1)
+                {
+                    WorldLootPickup medicalPickup = UnityEngine.Object.FindAnyObjectByType<WorldLootPickup>();
+                    Assert.IsNotNull(medicalPickup);
+                    medicalPickup.Interact(actor.gameObject);
+                }
+                world.Interact(actor.gameObject);
+                Assert.AreEqual(i + 1, world.ActiveIndex,
+                    "Canonical opening objective order must remain intact.");
+                yield return null;
+            }
+
+            controller.enabled = false;
+            actor.transform.position = new Vector3(-17f, .02f, 34f);
+            controller.enabled = true;
+            Physics.SyncTransforms();
+            yield return new WaitForSeconds(.22f);
+
+            Assert.AreEqual(1, world.PerceptivePatrolCount,
+                "Only beach.c should enter perception at this position; other patrol groups remain staged.");
+            Assert.AreEqual(world.AlivePatrolCount, world.ActivePatrolRoutineCount,
+                "Enabling one encounter sector must not suspend the other patrol routines.");
+        }
+
+        [UnityTest]
+        public IEnumerator CompletingMedkitObjectiveDoesNotGrantFreeHealing()
+        {
+            yield return StartRun();
+
+            FieldActor actor = GameObject.FindWithTag("Player").GetComponent<FieldActor>();
+            QuietLanding world = UnityEngine.Object.FindAnyObjectByType<QuietLanding>();
+            var layout = JsonUtility.FromJson<World.LandingData>(
+                Resources.Load<TextAsset>("Landing").text);
+            CharacterController controller = actor.GetComponent<CharacterController>();
+
+            controller.enabled = false;
+            actor.transform.position = layout.targets[0].Location + Vector3.up * .02f;
+            controller.enabled = true;
+            world.Interact(actor.gameObject);
+            Assert.AreEqual(1, world.ActiveIndex,
+                "The radio objective must advance before testing medical recovery.");
+
+            actor.Health.ApplyDamage(new DamageInfo(25f, actor.transform.position,
+                Vector3.forward, null));
+            float woundedHealth = actor.Health.CurrentHealth;
+            Assert.Less(woundedHealth, actor.Health.MaximumHealth);
+
+            controller.enabled = false;
+            actor.transform.position = layout.targets[1].Location + Vector3.up * .02f;
+            controller.enabled = true;
+            world.Interact(actor.gameObject);
+
+            Assert.AreEqual(1, world.ActiveIndex,
+                "The find-medkit objective must not complete until the physical kit has been secured.");
+            Assert.AreEqual(woundedHealth, actor.Health.CurrentHealth, .01f,
+                "Approaching the medical cache must not automatically heal the player.");
+            Assert.AreEqual(0, actor.Inventory.Count("field-medkit"));
+
+            WorldLootPickup[] pickups = UnityEngine.Object.FindObjectsByType<WorldLootPickup>(
+                FindObjectsSortMode.None);
+            Assert.AreEqual(1, pickups.Length);
+            Assert.IsTrue(pickups[0].gameObject.activeSelf,
+                "The physical field kit must remain available when the objective is approached.");
+
+            pickups[0].Interact(actor.gameObject);
+            Assert.AreEqual(1, actor.Inventory.Count("field-medkit"));
+            Assert.IsFalse(pickups[0].gameObject.activeSelf);
+
+            world.Interact(actor.gameObject);
+            Assert.AreEqual(2, world.ActiveIndex,
+                "Securing the physical field kit completes the medical objective.");
+            Assert.AreEqual(woundedHealth, actor.Health.CurrentHealth, .01f,
+                "Collecting the kit does not consume it or heal automatically.");
         }
 
         [UnityTest] public IEnumerator HealthAndDeathRespawnAtCheckpoint()

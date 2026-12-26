@@ -42,7 +42,7 @@ namespace DeadEarth.World
         readonly string musicSessionToken = Guid.NewGuid().ToString("N");
         readonly AudioSource[] movement=new AudioSource[4];
         readonly Dictionary<string,AudioClip> cache=new Dictionary<string,AudioClip>();
-        int footVoice;
+        int footVoice, captionSerial;
         readonly RadioBook book;
         public string Caption { get; private set; }
         public string CaptionBody { get; private set; }
@@ -242,6 +242,21 @@ namespace DeadEarth.World
                 else { calls.clip=Load("Voice/"+key); if (calls.clip) calls.Play(); }
             }
         }
+        /// <summary>
+        /// Presents a localized campaign announcement that is authored as text rather
+        /// than as a recorded voice key. It uses the existing subtitle/caller lifetime
+        /// so the HUD never creates a second dialogue presentation system.
+        /// </summary>
+        public void SayCaption(string text, float seconds = 4f, string speaker = "RADIO")
+        {
+            if (string.IsNullOrWhiteSpace(text)) return;
+            speakerOverride = string.IsNullOrWhiteSpace(speaker) ? "RADIO" : speaker;
+            portraitOverride = null;
+            Cue = "caption.radio." + captionSerial++;
+            Caption = CaptionBody = text;
+            VoiceEnd = Time.unscaledTime + Mathf.Clamp(seconds, 2.2f, 8f);
+        }
+
         public void SayCallout(EnemyCallout callout)
         {
             bool persian = GameSettings.Current.language == "fa";
