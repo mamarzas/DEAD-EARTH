@@ -78,7 +78,7 @@
     {
       "file": "Stormtrooper_Imperial_Helmet_Oscar_creativo.usdz",
       "bytes": 27145943,
-      "sha256": "7b8dc1fc930c65c3a88fe61125dfcc391d3807f2abcfe67267ddca4ccdc25cbf",
+      "sha256": "7b8dc1c2fc930c65c3a88fe61125dfcc391d3807f2abc62067ddca4ccdc25cbf",
       "category": "franchise helmet / static character prop",
       "role": "Not a DEAD-EARTH production asset",
       "technical": {
@@ -549,7 +549,7 @@
     {
       "file": "mud-material.zip",
       "bytes": 17318303,
-      "sha256": "10ab25f83becc6688ce7f31fbdbb5e3a9a3fe35841b321a0b37a6e741e4544470d",
+      "sha256": "10ab25f83becc6688ce7f31d99c3a36a3fe35841b321a0b37a6e741e4544470d",
       "category": "ground surface PBR material",
       "role": "Wet coastal mud / track surface material candidate",
       "technical": {
