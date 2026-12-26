@@ -46,6 +46,31 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void Chapter01ScoreCuesUseDistinctOneShotSchedules()
+        {
+            Assert.That(File.Exists(ManifestPath), Is.True);
+            string manifest = File.ReadAllText(ManifestPath);
+            int impulses = manifest.IndexOf("\"id\": \"mus_three_impulses\"");
+            int blacktide = manifest.IndexOf("\"id\": \"mus_blacktide_pressure\"");
+            Assert.That(impulses, Is.GreaterThanOrEqualTo(0));
+            Assert.That(blacktide, Is.GreaterThanOrEqualTo(0));
+
+            string impulsesEntry = manifest.Substring(impulses,
+                manifest.IndexOf("}", impulses) - impulses + 1);
+            string blacktideEntry = manifest.Substring(blacktide,
+                manifest.IndexOf("}", blacktide) - blacktide + 1);
+            StringAssert.Contains("\"loop\": false", impulsesEntry);
+            StringAssert.Contains("\"loop\": false", blacktideEntry);
+            StringAssert.Contains("\"startDelaySeconds\": 0.85", impulsesEntry);
+            StringAssert.Contains("\"transitionSeconds\": 9", blacktideEntry);
+
+            string director = File.ReadAllText(Path.Combine(Application.dataPath,
+                "Scripts/Audio/DeadEarthAudioDirector.cs"));
+            StringAssert.Contains("incoming.PlayScheduled(scheduledStart)", director);
+            StringAssert.Contains("activeMusicRequestKey", director);
+        }
+
+        [Test]
         public void GeneratedAudioCuePathsRemainInResources()
         {
             string builderPath = Path.Combine(Application.dataPath, "Editor/DeadEarthAssetBatchBuilder.cs");

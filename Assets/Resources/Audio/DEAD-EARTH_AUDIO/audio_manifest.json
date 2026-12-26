@@ -474,10 +474,12 @@
       "id": "mus_blacktide_pressure",
       "resourcesPath": "Music/Blacktide_Pressure",
       "bus": "MUSIC",
-      "loop": true,
+      "loop": false,
       "minDistance": 1,
       "maxDistance": 1,
-      "spatialWorld": false
+      "spatialWorld": false,
+      "startDelaySeconds": 0.85,
+      "transitionSeconds": 9
     },
     {
       "id": "mus_canopy",
@@ -591,10 +593,12 @@
       "id": "mus_three_impulses",
       "resourcesPath": "Music/Three_Impulses",
       "bus": "MUSIC",
-      "loop": true,
+      "loop": false,
       "minDistance": 1,
       "maxDistance": 1,
-      "spatialWorld": false
+      "spatialWorld": false,
+      "startDelaySeconds": 0.85,
+      "transitionSeconds": 9
     },
     {
       "id": "mus_transition",

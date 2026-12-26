@@ -39,6 +39,7 @@ namespace DeadEarth.World
     public sealed class FieldAudio : IDisposable
     {
         readonly AudioSource music,weather,calls,effects;
+        readonly string musicSessionToken = Guid.NewGuid().ToString("N");
         readonly AudioSource[] movement=new AudioSource[4];
         readonly Dictionary<string,AudioClip> cache=new Dictionary<string,AudioClip>();
         int footVoice;
@@ -179,12 +180,21 @@ namespace DeadEarth.World
         {
             if (!music.clip || music.clip.name != name)
             {
-                var director = DeadEarthAudioDirector.Instance;
-                // Pass the real legacy resource name. The AudioForge manifest is an
-                // optional enhancement; when it is absent, Menu.ogg and Canopy.ogg
-                // must still resolve instead of being remapped to nonexistent files.
-                if (director) director.CrossFadeMusic(music, name, 4.5f);
-                else { music.clip=Load("Music/"+name); if (music.clip) music.Play(); }
+                var director = DeadEarthAudioDirector.EnsureInstance();
+                // The manifest owns loop policy, DSP start delay and transition time.
+                // Session token makes repeated Score() calls idempotent after a one-shot ends.
+                if (director) director.CrossFadeMusic(music, name, 9f, musicSessionToken);
+                else
+                {
+                    music.clip = Load("Music/" + name);
+                    if (music.clip)
+                    {
+                        music.loop = name != "Three_Impulses" &&
+                            name != "Blacktide_Pressure";
+                        music.volume = GameSettings.Current.musicVolume;
+                        music.PlayScheduled(AudioSettings.dspTime + 0.85d);
+                    }
+                }
             }
             if (!weather.clip || weather.clip.name != ambience)
             {
