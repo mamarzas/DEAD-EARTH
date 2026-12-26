@@ -1,2 +1,0 @@
-PASS Embedded HTML via file:// in Chromium offline game start, focus pause, resume
-PASS Extracted APK assets via intercepted secure origin in Chromium offline game start, focus pause, resume

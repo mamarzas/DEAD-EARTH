@@ -334,6 +334,13 @@ def main():
     for relative in required_paths:
         require(exists(relative), f"Missing canonical Unity project file: {relative}")
 
+    retired_roots = ("DEAD-EARTH", "IMPORT_EXTRACTED", "SourceIntake")
+    restored_retired = [name for name in retired_roots if (ROOT / name).exists()]
+    require(not restored_retired,
+            "Retired duplicate/archive-intake trees are present: " + ", ".join(restored_retired))
+    require(not (ROOT / "ArtSource/Quarantine/LowPolyWeaponCandidates").exists(),
+            "Obsolete low-poly weapon quarantine must not return to the tracked tree.")
+
     missing_meta = []
     for source in (ROOT / "Assets").rglob("*.cs"):
         if not Path(str(source) + ".meta").is_file():
@@ -373,6 +380,26 @@ def main():
         require(not absent, "Landing.json model references lack payload/meta: " + ", ".join(absent))
     except (json.JSONDecodeError, KeyError, TypeError) as exc:
         errors.append(f"Invalid Landing.json model manifest: {exc}")
+
+    expected_weapon_visuals = {
+        "ViperSMG": "q-guns50-submachinegun-1",
+        "Breach12": "q-guns50-shotgun-1",
+        "SentinelAR": "q-guns50-assaultrifle2-1",
+        "Longwatch": "q-guns50-sniperrifle-1",
+    }
+    weapon_visual_root = ROOT / "Assets/Resources/Models/Imported/Weapons"
+    field_models = read_text("Assets/Scripts/World/FieldModels.cs")
+    require('Resources.Load<GameObject>("Models/Imported/Weapons/" + name)' in field_models,
+            "FieldModels must resolve approved imported weapon GLBs through Resources.")
+    for weapon_id, model_key in expected_weapon_visuals.items():
+        weapon_text = read_text(f"Assets/Resources/Weapons/{weapon_id}.asset")
+        require(re.search(r"^\s*visualModelName:\s*" + re.escape(model_key) + r"\s*$",
+                          weapon_text, re.MULTILINE) is not None,
+                f"{weapon_id} must retain its authored visual-model mapping to {model_key}.")
+        model_path = weapon_visual_root / f"{model_key}.glb"
+        valid_glb = model_path.is_file() and model_path.read_bytes()[:4] == b"glTF"
+        require(valid_glb,
+                f"{weapon_id} visual resource is missing or is not a GLB 2.0 payload: {model_path.relative_to(ROOT)}")
 
     campaign_art_names = (
         "AjaxField", "CoastToForest", "Blacksite", "CypherRadio", "DispersalCore",

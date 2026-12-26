@@ -1,6 +1,0 @@
-{
-  "name": "DeadEarth.Runtime",
-  "rootNamespace": "DeadEarth",
-  "references": ["UnityEngine.UI"],
-  "autoReferenced": true
-}

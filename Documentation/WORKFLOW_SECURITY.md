@@ -1,31 +1,37 @@
-# Import workflow safety policy
+# Repository intake and workflow security
 
-The workflows below can copy large archives or third-party assets into repository branches and create pull requests. They are intentionally manual-only:
+## Current project boundary
+
+The repository-root Unity project is the only active game project. Duplicate project snapshots, extracted archive trees and unreviewed upload staging were removed from the current branch. Do not reintroduce `DEAD-EARTH/`, `IMPORT_EXTRACTED/` or `SourceIntake/`.
+
+## Remaining intake workflow
+
+The only remaining third-party acquisition workflow is:
 
 - `.github/workflows/acquire-enemy-assets.yml`
-- `.github/workflows/import-optimized-archive.yml`
-- `.github/workflows/import-season-one-assets.yml`
-- `.github/workflows/extract-uploaded-zip.yml`
-- `.github/workflows/archive-audit-report.yml`
 
-The standalone FieldPlayer prototype and its dedicated organization workflow have been retired. The remaining import workflows are manual-only. A change to a workflow definition is not authorization to run its import operation. These workflows therefore use `workflow_dispatch` rather than triggering when their own YAML file is pushed to `main`.
+It is manual-only (`workflow_dispatch`) and stages selected CC0 GLB sources under `Assets/ThirdParty/EnemyLibrary/Source`. Source staging is not Unity import, runtime integration, visual approval or Android acceptance. Each asset still requires provenance, topology, rig/animation, material, silhouette, LOD and device review before promotion.
 
-## Operational rules
+## Retired workflows
 
-1. Inspect the archive/source and its expected destination before dispatch.
-2. Keep imports on a review branch. Do not merge an archive over the canonical Unity root.
-3. Preserve the root Unity project as the only canonical game project. Treat nested project copies and `IMPORT_EXTRACTED/` as historical material.
-4. Keep write permissions limited to workflows that genuinely create branches or pull requests.
-5. Use `--force-with-lease` rather than unconditional force-push when a branch update is unavoidable.
+The following archive/import workflows were removed because their source archives are no longer in the current repository and their extraction routes could re-create duplicate project trees or write into retired staging directories:
 
-## Remaining hardening work
+- `extract-uploaded-zip.yml`
+- `import-optimized-archive.yml`
+- `import-season-one-assets.yml`
+- `archive-audit-report.yml`
 
-Manual-only dispatch prevents accidental execution, but it does not make an archive trustworthy. Before accepting untrusted archives, extraction should additionally enforce:
+There is no active workflow that extracts arbitrary uploaded ZIPs or overlays a historical Unity project onto the canonical root.
 
-- rejection of symbolic links and special filesystem entries;
-- maximum entry count, individual uncompressed file size, total uncompressed size and compression ratio;
-- duplicate/case-colliding normalized paths;
-- extraction into a fresh staging directory followed by a reviewed merge;
-- provenance and checksum records for every imported binary.
+## Rules for future intake
 
-The existing path traversal checks are useful but are not a complete archive security boundary. Do not treat this policy note as proof that all import scripts already implement every control above.
+1. Keep all acquisition workflows manual-only and open a review branch/PR.
+2. Inspect source, author, license/version, redistribution rights and checksums before adding binaries.
+3. Reject path traversal, symlinks/special files, case-colliding paths, encrypted entries, oversized files, excessive compression ratios and duplicate normalized paths.
+4. Extract any future archive into a fresh temporary directory outside the repository. Never run archive contents or project scripts during inspection.
+5. Set maximum entry count, per-file uncompressed size, total uncompressed size and compression ratio; validate CRC and inspect nested archives in isolation.
+6. Copy only individually approved source files into domain-specific locations. Never wholesale-merge a Unity snapshot.
+7. Preserve attribution and record Git blob SHA-256, byte size, runtime/Editor references, review state and Unity acceptance evidence.
+8. Add automated checks proving that each runtime asset reference resolves and that unreferenced bulk content is not retained.
+
+A workflow being manual-only is not a complete security boundary. Future import code must implement the controls above before use.
