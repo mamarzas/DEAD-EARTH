@@ -134,7 +134,7 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
         end = source.index("private IEnumerator RespawnRoutine()", start)
         death = source[start:end]
         self.assertIn("CaptureVitalsAndLoadout(data)", death)
-        self.assertIn("save.Current.vitality = health.MaximumHealth", death)
+        self.assertIn("data.vitality = health.MaximumHealth", death)
         self.assertIn("data.checkpointPosition", death)
         self.assertIn("data.lastScene = data.checkpointScene", death)
         self.assertIn("data.hasPlayerPosition = false", death)
