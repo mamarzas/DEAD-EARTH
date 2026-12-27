@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace DeadEarth.World
 {
@@ -36,6 +38,7 @@ namespace DeadEarth.World
         private Matrix4x4 reflectionMatrix;
         private int lastRenderFrame = -1;
         private bool resourcesReleased;
+        private bool warnedUnsupportedRenderRequest;
 
         private void LateUpdate()
         {
@@ -145,6 +148,13 @@ namespace DeadEarth.World
             reflectionCamera.allowMSAA = false;
             reflectionCamera.allowHDR = source.allowHDR && renderHdr;
             reflectionCamera.depthTextureMode = DepthTextureMode.None;
+            UniversalAdditionalCameraData reflectionCameraData =
+                reflectionCamera.GetComponent<UniversalAdditionalCameraData>();
+            if (!reflectionCameraData)
+                reflectionCameraData = reflectionCamera.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            reflectionCameraData.renderPostProcessing = false;
+            reflectionCameraData.requiresColorOption = CameraOverrideOption.Off;
+            reflectionCameraData.requiresDepthOption = CameraOverrideOption.Off;
 
             Vector3 reflectedPosition = source.transform.position;
             reflectedPosition.y = -source.transform.position.y + 2f * seaPlaneHeight;
@@ -168,11 +178,30 @@ namespace DeadEarth.World
             reflectionCamera.projectionMatrix =
                 reflectionCamera.CalculateObliqueMatrix(cameraSpacePlane);
 
+            var request = new UniversalRenderPipeline.SingleCameraRequest
+            {
+                destination = reflectionTexture
+            };
+            if (!RenderPipeline.SupportsRenderRequest(reflectionCamera, request))
+            {
+                Shader.SetGlobalFloat(ReflectionStrengthId, 0f);
+                if (!warnedUnsupportedRenderRequest)
+                {
+                    Debug.LogWarning(
+                        "The active render pipeline does not support URP SingleCameraRequest; Red Bay planar reflections are disabled.",
+                        this);
+                    warnedUnsupportedRenderRequest = true;
+                }
+                return;
+            }
+
+            // URP camera renders must be submitted as render requests. Camera.Render()
+            // is not a supported Scriptable Render Pipeline entry point.
             bool previousInvertCulling = GL.invertCulling;
             try
             {
                 GL.invertCulling = true;
-                reflectionCamera.Render();
+                RenderPipeline.SubmitRenderRequest(reflectionCamera, request);
             }
             finally
             {
