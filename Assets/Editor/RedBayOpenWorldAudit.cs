@@ -226,13 +226,15 @@ namespace DeadEarth.EditorTools
                     var traceSerialized = new SerializedObject(traceInteractable);
                     SerializedProperty traceObjective = traceSerialized.FindProperty("objectiveId");
                     SerializedProperty traceDefinition = traceSerialized.FindProperty("definition");
+                    SerializedProperty traceMission = traceSerialized.FindProperty("requiredMissionId");
                     traceObjectiveBound = traceObjective != null &&
                         traceObjective.stringValue == "forest.trace" &&
-                        traceDefinition != null && traceDefinition.objectReferenceValue != null;
+                        traceDefinition != null && traceDefinition.objectReferenceValue != null &&
+                        traceMission != null && traceMission.stringValue == "01-02";
                 }
                 Check("Persistent Echo Trace objective binding",
                     traceInteractable && traceObjectiveBound,
-                    traceObjectiveBound ? "Evidence definition and stable forest.trace objective are assigned." :
+                    traceObjectiveBound ? "Evidence definition, forest.trace objective and 01-02 mission gate are assigned." :
                     "Recorder must save its evidence and bind to forest.trace.");
 
                 Check("Echo Trace field workbench",
