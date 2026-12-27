@@ -25,25 +25,22 @@ namespace DeadEarth.Characters
 
         public static event Action<Stimulus> Emitted;
 
-        private const float MaximumAudibleRadius = 150f;
-
+        /// <summary>
+        /// Compatibility entry point for callers that historically published character
+        /// perception noise. The canonical acoustic bus validates, clamps and publishes
+        /// the event once; this event remains available to older listeners.
+        /// </summary>
         public static void Emit(
             Vector3 position,
             float radius,
             Transform source,
             AcousticStimulusKind kind = AcousticStimulusKind.Generic)
         {
-            if (!IsFinite(position.x) || !IsFinite(position.y) || !IsFinite(position.z) ||
-                !IsFinite(radius) || radius <= 0f)
+            if (!AcousticStimulusBus.TryEmit(position, radius, source, kind, out var stimulus))
                 return;
 
-            // Bound every local stimulus to the same maximum hearing budget used by
-            // CombatNoiseBus so malformed gameplay data cannot create global hearing.
-            float safeRadius = Mathf.Clamp(radius, 0f, MaximumAudibleRadius);
-            Emitted?.Invoke(new Stimulus(position, safeRadius, source, kind));
+            Emitted?.Invoke(new Stimulus(
+                stimulus.Position, stimulus.Radius, stimulus.Source, stimulus.Kind));
         }
-
-        private static bool IsFinite(float value) =>
-            !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }
