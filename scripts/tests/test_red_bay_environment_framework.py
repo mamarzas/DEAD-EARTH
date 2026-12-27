@@ -147,7 +147,7 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         self.assertIn("GetAmbientTemperatureC(transform.position)", self.actor_probe)
         self.assertIn("environmentalDirector.SurfaceWetness", self.actor_probe)
         self.assertIn("skinBinder.Bind(environmentProbe)", self.field_actor)
-        self.assertIn("SetEnvironment(", self.field_actor)
+        self.assertIn("embodiment.SetEnvironment(", self.actor_probe)
 
     def test_editor_audit_reports_the_new_environmental_systems(self):
         self.assertIn("Offline environmental utility AI", self.audit)
