@@ -25,5 +25,14 @@ class CampaignMissionSceneTests(unittest.TestCase):
         self.assertEqual("Mission0503", validator.scene_name("05-03"))
 
 
+    def test_android_builder_preserves_and_validates_the_authored_build_scene_list(self):
+        source = (ROOT / "Assets" / "Editor" / "FieldBuild.cs").read_text(encoding="utf-8")
+        self.assertIn("GetValidatedBuildScenes()", source)
+        self.assertIn("CampaignContent.Missions", source)
+        self.assertIn("EditorBuildSettings.scenes", source)
+        self.assertNotIn("EditorBuildSettings.scenes=new[]", source)
+        self.assertNotIn("static readonly string[] Scenes", source)
+
+
 if __name__ == "__main__":
     unittest.main()
