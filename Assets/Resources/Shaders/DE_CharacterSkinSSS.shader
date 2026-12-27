@@ -15,6 +15,9 @@ Shader "DeadEarth/Character/SkinSSS"
         _SkinMicroNormalMap ("Pore Micro Normal", 2D) = "bump" {}
         _SkinMicroNormalStrength ("Pore Normal Strength", Range(0,1)) = 0.16
         _SkinRoughnessMap ("Skin Micro Roughness", 2D) = "gray" {}
+        _SkinDetailMaskMap ("Tone / Redness / Blemish Detail", 2D) = "white" {}
+        _SkinToneVariationStrength ("Natural Tone Variation", Range(0,0.5)) = 0.18
+        _SkinBlemishStrength ("Small Blemish Contrast", Range(0,0.5)) = 0.12
         _SkinRoughnessStrength ("Roughness Variation", Range(0,1)) = 0.22
         _ThicknessMap ("Painted Thickness", 2D) = "white" {}
         _ThicknessStrength ("Thickness Mask Strength", Range(0,1)) = 0.55
@@ -65,6 +68,8 @@ Shader "DeadEarth/Character/SkinSSS"
                 half _OcclusionStrength;
                 half _SkinMicroNormalStrength;
                 half _SkinRoughnessStrength;
+                half _SkinToneVariationStrength;
+                half _SkinBlemishStrength;
                 half _ThicknessStrength;
                 half _ScatterStrength;
                 half _ScatterPower;
@@ -81,6 +86,7 @@ Shader "DeadEarth/Character/SkinSSS"
             TEXTURE2D(_OcclusionMap); SAMPLER(sampler_OcclusionMap);
             TEXTURE2D(_SkinMicroNormalMap); SAMPLER(sampler_SkinMicroNormalMap);
             TEXTURE2D(_SkinRoughnessMap); SAMPLER(sampler_SkinRoughnessMap);
+            TEXTURE2D(_SkinDetailMaskMap); SAMPLER(sampler_SkinDetailMaskMap);
             TEXTURE2D(_ThicknessMap); SAMPLER(sampler_ThicknessMap);
 
             float _DE_EnvironmentWetness;
