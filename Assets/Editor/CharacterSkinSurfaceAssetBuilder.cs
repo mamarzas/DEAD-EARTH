@@ -100,6 +100,124 @@ namespace DeadEarth.EditorTools
             return Selection.GetFiltered<Material>(SelectionMode.Assets).Length > 0;
         }
 
+        [MenuItem("DEAD-EARTH/Characters/Apply Skin SSS To Existing Character Prefabs")]
+        private static void ApplySkinSssToExistingPrefabs()
+        {
+            CharacterArchetypeCatalogData catalog = CharacterArchetypeCatalog.Load();
+            var validationErrors = CharacterArchetypeCatalog.Validate(catalog);
+            if (validationErrors.Count > 0)
+            {
+                foreach (string error in validationErrors)
+                    Debug.LogError("[Skin SSS Catalog] " + error);
+                return;
+            }
+
+            var prefabPaths = new System.Collections.Generic.List<string>();
+            foreach (CharacterArchetypeDefinition entry in catalog.entries)
+            {
+                if (entry == null || string.IsNullOrWhiteSpace(entry.prefabPath))
+                    continue;
+
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(entry.prefabPath);
+                if (!prefab)
+                    continue;
+
+                SkinnedMeshRenderer[] renderers =
+                    prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                bool hasExplicitSkinSlot = false;
+                for (int r = 0; r < renderers.Length && !hasExplicitSkinSlot; r++)
+                {
+                    if (!renderers[r]) continue;
+                    Material[] materials = renderers[r].sharedMaterials;
+                    if (materials == null) continue;
+                    for (int m = 0; m < materials.Length; m++)
+                    {
+                        if (IsExplicitSkinMaterial(materials[m]) &&
+                            materials[m].shader.name != "DeadEarth/Character/SkinSSS")
+                        {
+                            hasExplicitSkinSlot = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (hasExplicitSkinSlot)
+                    prefabPaths.Add(entry.prefabPath);
+            }
+
+            if (prefabPaths.Count == 0)
+            {
+                Debug.Log("[Skin SSS] No existing character prefab contains a non-SSS material explicitly named skin/flesh/epidermis. No prefab was changed. Import source models or select known skin materials manually.");
+                return;
+            }
+
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Update only existing character prefab renderer slots whose source material names explicitly identify skin/flesh/epidermis. Derived materials are created separately; original imported materials and source meshes are preserved.",
+                prefabPaths.ToArray()))
+                return;
+
+            Shader skinShader = Shader.Find("DeadEarth/Character/SkinSSS");
+            if (!skinShader)
+            {
+                Debug.LogError("[Skin SSS] Shader DeadEarth/Character/SkinSSS was not found.");
+                return;
+            }
+
+            EnsureSharedTextures();
+            int updatedPrefabs = 0;
+            int convertedSlots = 0;
+            int failedPrefabs = 0;
+
+            foreach (string prefabPath in prefabPaths)
+            {
+                GameObject root = null;
+                try
+                {
+                    root = PrefabUtility.LoadPrefabContents(prefabPath);
+                    if (!root)
+                    {
+                        failedPrefabs++;
+                        Debug.LogError("[Skin SSS] Could not load prefab contents: " + prefabPath);
+                        continue;
+                    }
+
+                    int converted = ApplyRecognizedSkinMaterials(root);
+                    if (converted <= 0)
+                        continue;
+
+                    GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+                    if (!saved)
+                        throw new InvalidOperationException("Unity did not save the updated prefab.");
+
+                    updatedPrefabs++;
+                    convertedSlots += converted;
+                }
+                catch (Exception exception)
+                {
+                    failedPrefabs++;
+                    Debug.LogError("[Skin SSS] Failed prefab " + prefabPath + ": " + exception);
+                }
+                finally
+                {
+                    if (root)
+                        PrefabUtility.UnloadPrefabContents(root);
+                }
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[Skin SSS] Updated " + updatedPrefabs + " prefab(s), converted " +
+                convertedSlots + " explicit skin material slot(s), failures " + failedPrefabs +
+                ". Unknown materials and source GLB assets were left untouched.");
+        }
+
+        [MenuItem("DEAD-EARTH/Characters/Apply Skin SSS To Existing Character Prefabs", true)]
+        private static bool ValidateApplySkinSssToExistingPrefabs()
+        {
+            return AssetDatabase.LoadAssetAtPath<TextAsset>(
+                "Assets/Resources/CharacterArchetypes/ProductionManifestV1.json") != null;
+        }
+
         /// <summary>
         /// Applies variants only to clearly named skin materials on an imported character
         /// instance. It preserves every renderer slot and the four-slot character budget.
