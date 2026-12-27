@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 
@@ -78,6 +79,23 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("SettingsChangesPersistWhileTheGameIsPaused", tests)
         self.assertIn("WaitForSecondsRealtime(0.55f)", tests)
         self.assertIn("dead-earth-settings.json", tests)
+
+    def test_save_schema_golden_fixtures_are_real_versioned_files_with_incremental_fields(self):
+        for version in range(1, 7):
+            relative = "Assets/Tests/Fixtures/SaveSchema/v" + str(version) + ".json"
+            with self.subTest(version=version):
+                path = ROOT / relative
+                self.assertTrue(path.is_file(), "Missing committed fixture: " + relative)
+                data = json.loads(path.read_text(encoding="utf-8"))
+                self.assertEqual(version, data["schemaVersion"])
+                self.assertEqual(["forest.map"], data["campaignObjectiveIds"])
+                self.assertEqual(["patrol.alpha"], data["clearedPatrolIds"])
+                self.assertEqual(["medkit"], data["inventoryItemIds"])
+                self.assertEqual([2], data["inventoryQuantities"])
+                self.assertEqual(version >= 3, "unlockedWeaponIds" in data)
+                self.assertEqual(version >= 4, "worldMemory" in data)
+                self.assertEqual(version >= 5, "worldConsequences" in data)
+                self.assertEqual(version >= 6, "hasSurvivalState" in data)
 
     def test_acoustic_and_save_migration_editmode_regressions_are_registered(self):
         tests = source("Assets/Tests/EditMode/RuntimeReliabilityRegressionTests.cs")
