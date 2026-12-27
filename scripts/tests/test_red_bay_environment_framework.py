@@ -1,0 +1,116 @@
+import pathlib
+import unittest
+
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+
+class RedBayEnvironmentFrameworkTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        def read(relative):
+            return (ROOT / relative).read_text(encoding="utf-8")
+
+        cls.world_builder = read("Assets/Editor/RedBayOpenWorldBuilder.cs")
+        cls.framework_builder = read("Assets/Editor/RedBayEnvironmentalFrameworkBuilder.cs")
+        cls.director = read("Assets/Scripts/World/RedBayEnvironmentalDirector.cs")
+        cls.policy = read("Assets/Scripts/World/RedBayEnvironmentalPolicy.cs")
+        cls.particles = read("Assets/Scripts/World/RedBayEnvironmentalParticles.cs")
+        cls.reflection = read("Assets/Scripts/World/RedBayPlanarReflection.cs")
+        cls.weather = read("Assets/Scripts/World/RedBayWeatherController.cs")
+        cls.water_shader = read("Assets/Resources/Shaders/RedBayWater.shader")
+        cls.foliage_shader = read("Assets/Resources/Shaders/RedBayFoliageTransmission.shader")
+        cls.shaft_shader = read("Assets/Resources/Shaders/RedBayVolumetricShaft.shader")
+        cls.audit = read("Assets/Editor/RedBayOpenWorldAudit.cs")
+
+    def test_environment_framework_is_part_of_the_canonical_world_build(self):
+        self.assertIn(
+            "RedBayEnvironmentalFrameworkBuilder.Install(root.transform, terrainObject.GetComponent<Terrain>())",
+            self.world_builder,
+        )
+        self.assertIn("BuildHdrEnvironmentCubemap()", self.framework_builder)
+        self.assertIn("InstallEnvironmentalAi(worldRoot, skybox)", self.framework_builder)
+        self.assertIn("InstallLightShafts(worldRoot, terrain, shaftMaterial)", self.framework_builder)
+        self.assertIn("InstallReflection(worldRoot)", self.framework_builder)
+
+    def test_offline_utility_ai_uses_real_player_and_campaign_signals(self):
+        self.assertIn("RedBayEnvironmentalPolicy.SelectBest(", self.director)
+        self.assertIn("AcousticStimulusBus.Emitted +=", self.director)
+        self.assertIn("CampaignDirector.Instance", self.director)
+        self.assertIn("MissionChanged +=", self.director)
+        self.assertIn("ObjectiveCompleted +=", self.director)
+        self.assertIn("ChoiceResolved +=", self.director)
+        self.assertIn("EndingResolved +=", self.director)
+        self.assertIn("UnbindCampaignDirector()", self.director)
+        self.assertNotIn("UnityWebRequest", self.director)
+        self.assertNotIn("HttpClient", self.director)
+
+    def test_environmental_ai_is_deterministic_bounded_and_finite_safe(self):
+        self.assertIn("Hash((uint)deterministicSeed", self.policy)
+        self.assertIn("float.IsNaN", self.policy)
+        self.assertIn("float.IsInfinity", self.policy)
+        self.assertIn("PatternCount = 5", self.policy)
+        self.assertIn("StimulusCapacity = 16", self.director)
+        self.assertIn("StimulusMemorySeconds = 34f", self.director)
+
+    def test_environmental_outputs_reach_existing_runtime_systems(self):
+        self.assertIn("weatherController.SetAdaptiveState", self.director)
+        self.assertIn("surfaceController.SetWeather", self.director)
+        self.assertIn("environmentParticles.SetEnvironmentalState", self.director)
+        self.assertIn("_DE_EnvironmentWetness", self.director)
+        self.assertIn("_DE_EnvironmentWindDirection", self.director)
+        self.assertIn("SetAdaptiveState(", self.weather)
+
+    def test_hdr_sky_is_true_half_float_cubemap_not_a_flat_sky_color(self):
+        self.assertIn("TextureFormat.RGBAHalf", self.framework_builder)
+        self.assertIn("CubemapFace.PositiveX", self.framework_builder)
+        self.assertIn('Shader.Find("Skybox/Cubemap")', self.framework_builder)
+        self.assertIn('material.SetTexture("_Tex", cubemap)', self.framework_builder)
+
+    def test_urp_post_processing_contains_grading_tonemapping_and_situational_blur(self):
+        self.assertIn("GetOrAdd<ColorAdjustments>", self.framework_builder)
+        self.assertIn("GetOrAdd<WhiteBalance>", self.framework_builder)
+        self.assertIn("TonemappingMode.ACES", self.framework_builder)
+        self.assertIn("MotionBlurMode.CameraOnly", self.framework_builder)
+        self.assertIn("GetOrAdd<Vignette>", self.framework_builder)
+        self.assertIn("motionBlur.intensity.value = intensity", self.director)
+
+    def test_planar_reflection_is_near_field_throttled_and_excludes_water(self):
+        self.assertIn("framesBetweenRenders", self.reflection)
+        self.assertIn("maximumDistance", self.reflection)
+        self.assertIn("~(1 << Mathf.Clamp(waterLayer, 0, 31))", self.reflection)
+        self.assertIn("GL.invertCulling = true", self.reflection)
+        self.assertIn("_DE_RedBayReflectionTexture", self.water_shader)
+        self.assertIn("_DE_RedBayReflectionVP", self.water_shader)
+        self.assertIn("_ReflectionFactor", self.water_shader)
+
+    def test_foliage_has_wind_motion_and_backlight_transmission(self):
+        self.assertIn("_DE_EnvironmentWind", self.foliage_shader)
+        self.assertIn("_TranslucencyStrength", self.foliage_shader)
+        self.assertIn("backTransmission", self.foliage_shader)
+        self.assertIn("ShadowCaster", self.foliage_shader)
+        self.assertIn('Shader.Find("DeadEarth/RedBay/FoliageTransmission")', self.world_builder)
+
+    def test_volumetric_shafts_are_local_and_weather_gated(self):
+        self.assertIn("_DE_EnvironmentFog", self.shaft_shader)
+        self.assertIn("_DE_EnvironmentDaylight", self.shaft_shader)
+        self.assertIn("Local Volumetric Light Shafts", self.framework_builder)
+        self.assertIn("maximumParticles", self.framework_builder)
+
+    def test_particles_are_biome_local_and_hard_capped(self):
+        self.assertIn("SetEnvironmentalState(", self.particles)
+        self.assertIn("Mathf.Clamp(rate", self.particles)
+        self.assertIn("main.maxParticles = Mathf.Clamp(maximumParticles, 1, 180)", self.framework_builder)
+        self.assertIn("StopEmittingAndClear", self.particles)
+
+    def test_editor_audit_reports_the_new_environmental_systems(self):
+        self.assertIn("Offline environmental utility AI", self.audit)
+        self.assertIn("Near-field planar water reflection", self.audit)
+        self.assertIn("Procedural HDR environment sky", self.audit)
+        self.assertIn("URP color grading and motion profile", self.audit)
+        self.assertIn("Local volumetric light shafts", self.audit)
+        self.assertIn("Biome-local particle system", self.audit)
+
+
+if __name__ == "__main__":
+    unittest.main()
