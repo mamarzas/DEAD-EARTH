@@ -213,6 +213,7 @@ namespace DeadEarth.EditorTools
             AddWaterAndRoutes(root.transform, data);
             AddLandmarks(root.transform, data);
             AddStormWeather(root.transform);
+            RedBayEnvironmentalFrameworkBuilder.Install(root.transform, terrainObject.GetComponent<Terrain>());
             ShoreLandingArtPassBuilder.Build(root.transform);
 
             var terrainNavExclusions = new List<Bounds>();
