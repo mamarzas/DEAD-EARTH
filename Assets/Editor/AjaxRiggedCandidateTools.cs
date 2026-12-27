@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.Linq;
 using DeadEarth.Characters;
+using DeadEarth.EditorTools;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -26,6 +27,11 @@ namespace DeadEarth.Editor
                 Debug.LogError("Select the imported Ajax rigged model asset in the Project window first.");
                 return;
             }
+
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Build a separate Ajax rig candidate. The selected model import settings, the AjaxRigged source prefab, the candidate prefab and its generated Animator Controller may be updated. The active Ajax prefab is read-only.",
+                modelPath, SourcePrefabPath, CandidatePrefabPath, ControllerPath))
+                return;
 
             ModelImporter importer = AssetImporter.GetAtPath(modelPath) as ModelImporter;
             if (importer != null && importer.animationType != ModelImporterAnimationType.Human)
