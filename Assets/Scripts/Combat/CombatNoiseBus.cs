@@ -34,14 +34,14 @@ public static class CombatNoiseBus
         GameObject source,
         AcousticStimulusKind kind = AcousticStimulusKind.Generic)
     {
-        if (!IsFinite(position.x) || !IsFinite(position.y) || !IsFinite(position.z) ||
-            !IsFinite(audibleRadius) || audibleRadius <= 0f)
+        if (!AcousticStimulusBus.TryEmit(
+            position, audibleRadius, source ? source.transform : null, kind, out var stimulus))
             return;
 
-        float radius = Mathf.Clamp(audibleRadius, 0f, 150f);
-        NoiseEmitted?.Invoke(position, radius, source);
-        AcousticEmitted?.Invoke(new Stimulus(position, radius, source, kind));
+        // Preserve the established combat API for any remaining integrations. New gameplay
+        // listeners subscribe to AcousticStimulusBus and therefore receive exactly one event.
+        NoiseEmitted?.Invoke(stimulus.Position, stimulus.Radius, source);
+        AcousticEmitted?.Invoke(new Stimulus(
+            stimulus.Position, stimulus.Radius, source, stimulus.Kind));
     }
-
-    private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 }
