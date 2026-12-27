@@ -40,22 +40,20 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         tests = source("Assets/Tests/EditMode/RuntimeReliabilityRegressionTests.cs")
         self.assertIn("LegacyPerceptionAndCombatAdaptersPublishExactlyOneCanonicalStimulus", tests)
 
-    def test_perception_bus_rejects_non_finite_data_and_clamps_hearing_radius(self):
+    def test_perception_compatibility_bus_is_only_a_canonical_adapter(self):
         bus = source("Assets/Scripts/Characters/PerceptionNoiseBus.cs")
-        self.assertIn("IsFinite(position.x)", bus)
-        self.assertIn("IsFinite(position.y)", bus)
-        self.assertIn("IsFinite(position.z)", bus)
-        self.assertIn("IsFinite(radius)", bus)
-        self.assertIn("MaximumAudibleRadius = 150f", bus)
-        self.assertIn("Mathf.Clamp(radius, 0f, MaximumAudibleRadius)", bus)
+        self.assertIn("AcousticStimulusBus.TryEmit(", bus)
+        self.assertIn("Emitted?.Invoke(new Stimulus(", bus)
+        self.assertNotIn("Mathf.Clamp(radius", bus)
+        self.assertNotIn("IsFinite(", bus)
 
-    def test_combat_bus_applies_the_same_finite_radius_budget(self):
+    def test_combat_compatibility_bus_is_only_a_canonical_adapter(self):
         bus = source("Assets/Scripts/Combat/CombatNoiseBus.cs")
-        self.assertIn("IsFinite(position.x)", bus)
-        self.assertIn("IsFinite(position.y)", bus)
-        self.assertIn("IsFinite(position.z)", bus)
-        self.assertIn("IsFinite(audibleRadius)", bus)
-        self.assertIn("Mathf.Clamp(audibleRadius, 0f, 150f)", bus)
+        self.assertIn("AcousticStimulusBus.TryEmit(", bus)
+        self.assertIn("NoiseEmitted?.Invoke", bus)
+        self.assertIn("AcousticEmitted?.Invoke", bus)
+        self.assertNotIn("Mathf.Clamp(audibleRadius", bus)
+        self.assertNotIn("IsFinite(", bus)
 
     def test_settings_debounce_uses_realtime_and_flushes_on_destroy(self):
         settings = source("Assets/Scripts/Settings/GameSettingsService.cs")
