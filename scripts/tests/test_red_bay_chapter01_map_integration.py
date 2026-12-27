@@ -28,6 +28,8 @@ class RedBayChapter01MapIntegrationTests(unittest.TestCase):
         self.assertIn('Id = "DE_RB_HoldingAnnex",\n                X = 8f, Z = 164f', self.integration)
         self.assertIn('Id = "DE_RB_RiverCaveMouth",\n                X = 0f, Z = 224f', self.integration)
         self.assertIn("sampleTerrain(terrainData, 2f, 176f)", self.integration)
+        self.assertIn("new TerrainPad(10.25f,164.45f,23f,14f)", self.world)
+        self.assertIn("new TerrainPad(0f,224f,24f,18f)", self.world)
 
     def test_only_annex_footprint_is_removed_from_terrain_navmesh(self):
         self.assertIn("ExcludeTerrain = true", self.integration)
