@@ -272,8 +272,17 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     void FlushPendingSave()
     {
         CancelPendingSaveRoutine();
+
+        // If the latest revision is already on disk/in flight, wait for that exact
+        // snapshot instead of enqueuing a second identical write during OnDisable.
+        if (saveDirty && hasPendingSaveWrite &&
+            latestQueuedSaveRevision == saveRevision &&
+            pendingSaveWrite != null && pendingSaveWrite.IsCompleted)
+            WaitForPendingSaveWrite();
+
         if (saveDirty)
             QueueSaveSnapshot();
+
         WaitForPendingSaveWrite();
     }
 
