@@ -6,6 +6,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Security.Cryptography;
 using DeadEarth.Characters;
+using DeadEarth.EditorTools;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
@@ -57,6 +58,14 @@ namespace DeadEarth.Editor
                     "OK");
                 return;
             }
+
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Import the isolated Zombie Walk test package, update its model/material/controller/prefab assets, and replace its preview scene. No campaign enemy spawn is modified.",
+                AssetRoot, ModelPath, DiffusePath, NormalPath, SpecularPath, GlossPath,
+                SpecGlossPath, MaterialPath, ControllerPath, PrefabPath, ScenePath))
+                return;
 
             try
             {
