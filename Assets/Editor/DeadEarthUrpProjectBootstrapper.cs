@@ -104,6 +104,7 @@ namespace DeadEarth.EditorTools
             ConfigureRequiredFeatures(urp);
             if (GraphicsSettings.defaultRenderPipeline == null)
                 GraphicsSettings.defaultRenderPipeline = urp;
+            EnsureScreenSpaceAmbientOcclusionRendererFeature(urp);
             EditorUtility.SetDirty(urp);
             AssetDatabase.SaveAssets();
 
@@ -134,6 +135,93 @@ namespace DeadEarth.EditorTools
             }
 
             return true;
+        }
+
+        private static bool EnsureScreenSpaceAmbientOcclusionRendererFeature(
+            UniversalRenderPipelineAsset pipeline)
+        {
+            if (!pipeline)
+                return false;
+
+            var pipelineObject = new SerializedObject(pipeline);
+            SerializedProperty defaultRendererIndexProperty =
+                pipelineObject.FindProperty("m_DefaultRendererIndex");
+            int defaultRendererIndex = defaultRendererIndexProperty != null
+                ? defaultRendererIndexProperty.intValue
+                : 0;
+
+            var rendererDataList = pipeline.rendererDataList;
+            if (rendererDataList.Length == 0)
+            {
+                Debug.LogError("[DEAD-EARTH URP] The active pipeline has no renderer data.");
+                return false;
+            }
+
+            if (defaultRendererIndex < 0 || defaultRendererIndex >= rendererDataList.Length)
+                defaultRendererIndex = 0;
+
+            UniversalRendererData rendererData =
+                rendererDataList[defaultRendererIndex] as UniversalRendererData;
+            if (!rendererData)
+            {
+                Debug.LogError(
+                    "[DEAD-EARTH URP] The active default renderer is not a UniversalRendererData asset. " +
+                    "A Universal Renderer is required for SSAO and the Red Bay rendering path.");
+                return false;
+            }
+
+            string rendererAssetPath = AssetDatabase.GetAssetPath(rendererData);
+            if (string.IsNullOrEmpty(rendererAssetPath))
+            {
+                Debug.LogError(
+                    "[DEAD-EARTH URP] The default UniversalRendererData is not a persistent asset. " +
+                    "Save it as an asset before installing screen-space ambient occlusion.");
+                return false;
+            }
+
+            if (rendererData.TryGetRendererFeature<ScreenSpaceAmbientOcclusion>(
+                    out ScreenSpaceAmbientOcclusion existingFeature))
+            {
+                if (!existingFeature.isActive)
+                    existingFeature.SetActive(true);
+
+                existingFeature.hideFlags |= HideFlags.HideInHierarchy;
+                EditorUtility.SetDirty(existingFeature);
+                rendererData.SetDirty();
+                EditorUtility.SetDirty(rendererData);
+                return true;
+            }
+
+            var feature = ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>();
+            feature.name = "DEAD-EARTH | Screen Space Ambient Occlusion";
+            feature.SetActive(true);
+            feature.hideFlags |= HideFlags.HideInHierarchy;
+
+            try
+            {
+                AssetDatabase.AddObjectToAsset(feature, rendererData);
+                rendererData.rendererFeatures.Add(feature);
+                rendererData.SetDirty();
+                EditorUtility.SetDirty(feature);
+                EditorUtility.SetDirty(rendererData);
+                AssetDatabase.SaveAssets();
+                AssetDatabase.ImportAsset(rendererAssetPath);
+                Debug.Log(
+                    "[DEAD-EARTH URP] Added Screen Space Ambient Occlusion Renderer Feature to " +
+                    rendererData.name + ". Runtime quality and strength are controlled by the Red Bay Volume Profile.");
+                return true;
+            }
+            catch (Exception exception)
+            {
+                rendererData.rendererFeatures.Remove(feature);
+                if (AssetDatabase.Contains(feature))
+                    AssetDatabase.RemoveObjectFromAsset(feature);
+                UnityEngine.Object.DestroyImmediate(feature);
+                rendererData.SetDirty();
+                EditorUtility.SetDirty(rendererData);
+                Debug.LogException(exception);
+                return false;
+            }
         }
 
         private static UniversalRenderPipelineAsset LoadOrCreatePipelineAsset()
