@@ -12,7 +12,7 @@ class AndroidBuildScenePreservationTests(unittest.TestCase):
         self.campaign = (ROOT / "Assets" / "Scripts" / "Story" / "CampaignContent.cs").read_text(encoding="utf-8")
 
     def test_android_prepare_validates_without_replacing_editor_build_settings(self):
-        self.assertIn("GetValidatedBuildScenes()", self.builder)
+        self.assertIn("internal static string[] GetValidatedBuildScenes()", self.builder)
         self.assertIn("EditorBuildSettings.scenes", self.builder)
         self.assertIn("CampaignContent.Missions", self.builder)
         self.assertNotIn("EditorBuildSettings.scenes=new[]", self.builder)
