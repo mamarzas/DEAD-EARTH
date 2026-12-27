@@ -13,8 +13,6 @@ public sealed class EchoTraceInteractable : MonoBehaviour, IInteractable, IActor
 {
     [SerializeField] private EchoTraceDefinition definition;
     [SerializeField] private AudioSource playbackSource;
-    [SerializeField] private string objectiveId;
-    [SerializeField] private string requiredMissionId;
     private bool revealedThisInteraction;
 
     public event Action<EchoTraceDefinition, bool> Revealed;
@@ -25,25 +23,17 @@ public sealed class EchoTraceInteractable : MonoBehaviour, IInteractable, IActor
 
     public string GetPrompt()
     {
-        if (!definition || !IsAvailableForCurrentMission()) return string.Empty;
+        if (!definition) return string.Empty;
         AdventureSaveSystem save = AdventureSaveSystem.Instance;
         return save != null && save.HasDiscoveredTrace(definition.TraceId)
             ? definition.ReplayPromptKey
             : definition.DiscoverPromptKey;
     }
 
-    private bool IsAvailableForCurrentMission()
-    {
-        if (string.IsNullOrWhiteSpace(requiredMissionId)) return true;
-        CampaignDirector director = CampaignDirector.Instance;
-        return director != null && director.CurrentMission != null &&
-            string.Equals(director.CurrentMission.id, requiredMissionId, StringComparison.Ordinal);
-    }
-
     public void Interact(GameObject actor)
     {
         revealedThisInteraction = false;
-        if (!definition || !IsAvailableForCurrentMission()) return;
+        if (!definition) return;
         revealedThisInteraction = true;
 
         AdventureSaveSystem save = AdventureSaveSystem.Instance;
@@ -54,11 +44,6 @@ public sealed class EchoTraceInteractable : MonoBehaviour, IInteractable, IActor
         if (isNewDiscovery) save.Save();
         if (isNewDiscovery && CampaignDirector.Instance != null)
             CampaignDirector.Instance.DiscoverEvidence(definition.TraceId, 1);
-
-        // Optional world-object binding: a recorder can complete its authored mission
-        // objective as well as persist the evidence. Empty by default for legacy traces.
-        if (!string.IsNullOrWhiteSpace(objectiveId) && CampaignDirector.Instance != null)
-            CampaignDirector.Instance.CompleteObjective(objectiveId);
 
         if (playbackSource && definition.AudioFragment)
         {
