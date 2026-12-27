@@ -49,7 +49,7 @@ If the command `python` is not available on PATH, edit the local project MCP ent
 
 ### Manual setup in ChatGPT Desktop
 
-The official desktop setup path is Settings → MCP servers → Add server. Choose **STDIO**, set the command to `python`, and the argument to the absolute path `<absolute-repository-path>/tools/unity_bridge_mcp.py`. Add environment variable `DEAD_EARTH_UNITY_BRIDGE_TOKEN` with the current token shown by the Unity Editor window, save, then restart the app. Use the same computer for Unity and the MCP host.
+The official desktop setup path is Settings → MCP servers → Add server. Choose **STDIO**, set the command to `python`, and the argument to the absolute path `<absolute-repository-path>/scripts/bridge/unity_bridge_mcp.py`. Add environment variable `DEAD_EARTH_UNITY_BRIDGE_TOKEN` with the current token shown by the Unity Editor window, save, then restart the app. Use the same computer for Unity and the MCP host.
 
 ### Codex CLI alternative
 
