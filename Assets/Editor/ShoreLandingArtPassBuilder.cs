@@ -36,6 +36,12 @@ namespace DeadEarth.EditorTools
             const string scenePath = "Assets/Scenes/Chapter01.unity";
             if (!System.IO.File.Exists(scenePath))
                 throw new System.IO.FileNotFoundException("Chapter 01 scene is missing.", scenePath);
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Replace the generated 01-01 shore-landing art pass and update the Chapter 01 world prefab.",
+                scenePath, AssetRoot, "Assets/Resources/World/RedBay/RedBay_OpenWorld.prefab"))
+                return;
 
             var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
             if (!scene.IsValid())
@@ -285,6 +291,13 @@ namespace DeadEarth.EditorTools
             const string scenePath = "Assets/Scenes/Chapter01.unity";
             if (!System.IO.File.Exists(scenePath))
                 throw new System.IO.FileNotFoundException("Chapter 01 scene is missing.", scenePath);
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Install or refresh the authored shore-landing GLB instance in Chapter 01 and update the world prefab.",
+                scenePath, AssetRoot, GlbSourcePath,
+                "Assets/Resources/World/RedBay/RedBay_OpenWorld.prefab"))
+                return;
 
             var scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
             if (!scene.IsValid())
