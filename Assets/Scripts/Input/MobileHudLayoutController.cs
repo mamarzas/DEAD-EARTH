@@ -118,8 +118,10 @@ public sealed class MobileHudLayoutController : MonoBehaviour
                     if (entry == null || !string.Equals(entry.id, item.ElementId,
                         StringComparison.Ordinal)) continue;
 
-                    item.ApplyLayout(entry.x, entry.y, entry.scale, entry.opacity);
-                    applied++;
+                    if (item.ApplyLayout(entry.x, entry.y, entry.scale, entry.opacity))
+                        applied++;
+                    else
+                        Debug.LogWarning("Ignored invalid HUD layout values for '" + entry.id + "'.", this);
                     break;
                 }
             }
