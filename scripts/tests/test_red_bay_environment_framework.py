@@ -150,6 +150,8 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         self.assertIn("DE_FOG_STEPS 8", self.local_fog_shader)
         self.assertIn("Local Raymarched Volumetric Fog", self.framework_builder)
         self.assertIn("requiresDepthOption", self.director)
+        self.assertIn("SystemInfo.graphicsShaderLevel >= 30", self.director)
+        self.assertIn("SystemInfo.systemMemorySize >= 6144", self.director)
         self.assertIn("localFogRenderers", self.director)
 
     def test_actor_physiology_receives_environmental_temperature_and_wetness(self):
