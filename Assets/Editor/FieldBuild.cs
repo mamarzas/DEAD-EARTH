@@ -1,4 +1,6 @@
 using System.IO;
+using System.Collections.Generic;
+using DeadEarth.Story;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -11,14 +13,58 @@ namespace DeadEarth.Editor
     public static class FieldBuild
     {
         const string Dir="Assets/Settings/RedBay";
-        static readonly string[] Scenes={"Assets/Scenes/MainMenu.unity","Assets/Scenes/Chapter01.unity"};
+        private static string[] GetValidatedBuildScenes()
+        {
+            EditorBuildSettingsScene[] configured = EditorBuildSettings.scenes ?? new EditorBuildSettingsScene[0];
+            var enabledPaths = new List<string>(configured.Length);
+            var enabledSet = new HashSet<string>(System.StringComparer.Ordinal);
+
+            foreach (EditorBuildSettingsScene scene in configured)
+            {
+                if (scene == null || !scene.enabled) continue;
+                if (string.IsNullOrWhiteSpace(scene.path))
+                    throw new BuildFailedException("An enabled Build Settings entry has an empty scene path.");
+                if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(scene.path))
+                    throw new BuildFailedException("An enabled Build Settings scene is missing: " + scene.path);
+                if (!enabledSet.Add(scene.path))
+                    throw new BuildFailedException("A scene appears more than once in Build Settings: " + scene.path);
+                enabledPaths.Add(scene.path);
+            }
+
+            var requiredPaths = new HashSet<string>(System.StringComparer.Ordinal)
+            {
+                "Assets/Scenes/MainMenu.unity",
+                "Assets/Scenes/Chapter01.unity"
+            };
+
+            if (CampaignContent.Missions == null || CampaignContent.Missions.Length == 0)
+                throw new BuildFailedException("The canonical campaign mission catalog is empty.");
+
+            foreach (CampaignMission mission in CampaignContent.Missions)
+            {
+                string sceneName = CampaignMissionSceneCatalog.SceneNameFor(mission);
+                if (string.IsNullOrWhiteSpace(sceneName))
+                    throw new BuildFailedException("A campaign mission has no valid scene mapping.");
+                requiredPaths.Add("Assets/Scenes/" + sceneName + ".unity");
+            }
+
+            foreach (string requiredPath in requiredPaths)
+            {
+                if (!enabledSet.Contains(requiredPath))
+                    throw new BuildFailedException(
+                        "Required campaign scene is missing or disabled in Editor Build Settings: " + requiredPath);
+            }
+
+            return enabledPaths.ToArray();
+        }
 
         [MenuItem("DEAD-EARTH/Prepare Android project")]
         public static void Prepare()
         {
             if (Application.unityVersion!="6000.7.1f1") throw new BuildFailedException("Expected 6000.7.1f1");
-            foreach(string path in Scenes) if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(path)) throw new BuildFailedException(path);
-            EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(Scenes[0],true),new EditorBuildSettingsScene(Scenes[1],true)};
+            // Validate the existing authored Build Settings list. Do not rewrite it:
+            // doing so would silently remove later campaign scenes from the Android player.
+            GetValidatedBuildScenes();
             if(!AssetDatabase.IsValidFolder("Assets/Settings"))AssetDatabase.CreateFolder("Assets","Settings");
             if(!AssetDatabase.IsValidFolder(Dir))AssetDatabase.CreateFolder("Assets/Settings","RedBay");
             var data=AssetDatabase.LoadAssetAtPath<UniversalRendererData>(Dir+"/Forward.asset");
@@ -84,7 +130,7 @@ namespace DeadEarth.Editor
             Directory.CreateDirectory("build/Android");
             EditorUserBuildSettings.buildAppBundle=release;
             var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
-                scenes=Scenes,locationPathName="build/Android/DEAD-EARTH"+(release?".aab":".apk"),
+                scenes=GetValidatedBuildScenes(),locationPathName="build/Android/DEAD-EARTH"+(release?".aab":".apk"),
                 target=BuildTarget.Android,options=release?BuildOptions.None:BuildOptions.Development
             });
             if(result.summary.result!=BuildResult.Succeeded)throw new BuildFailedException(result.summary.result.ToString());
