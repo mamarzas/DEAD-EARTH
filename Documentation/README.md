@@ -16,7 +16,7 @@ campaign, world, audio, gameplay and release documentation for DEAD-EARTH.
 | Document | Primary responsibility | Document role |
 |---|---|---|
 | [AAA_GAME_VISION_AND_QUALITY_BAR.md](AAA_GAME_VISION_AND_QUALITY_BAR.md) | Project owner / engineering leads | Normative product and engineering contract |
-| [PRODUCT_DIRECTION.md](PRODUCT_DIRECTION.md) | Product owner | Product direction |
+| [PRODUCT_DIRECTION_2026.md](PRODUCT_DIRECTION_2026.md) | Product owner | Product direction |
 | [PRODUCT_DIRECTION_LOCK.md](PRODUCT_DIRECTION_LOCK.md) | Product owner | Locked product constraints |
 | [PRODUCT_EXPERIENCE.md](PRODUCT_EXPERIENCE.md) | Product / UX | Experience definition |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Engineering | Architecture reference |
@@ -26,6 +26,7 @@ campaign, world, audio, gameplay and release documentation for DEAD-EARTH.
 | [PRODUCTION_TECHNOLOGY_2026.md](PRODUCTION_TECHNOLOGY_2026.md) | Engineering | Technology reference |
 | [PRODUCTION_READINESS_GATES.md](PRODUCTION_READINESS_GATES.md) | Engineering / QA | Release acceptance gates |
 | [INTEGRATION_READINESS_2026-12.md](INTEGRATION_READINESS_2026-12.md) | Engineering / QA | Dated integration-readiness snapshot |
+| [MAIN_BRANCH_AUDIT_2026-12-20.md](MAIN_BRANCH_AUDIT_2026-12-20.md) | Engineering / QA | Historical main-branch audit |
 | [MODERNIZATION_CHANGELOG.md](MODERNIZATION_CHANGELOG.md) | Engineering | Change history |
 | [SCREEN_FLOW.md](SCREEN_FLOW.md) | UX / UI | Screen-flow reference |
 | [ANDROID.md](ANDROID.md) | Build / release | Android setup guide |
@@ -36,7 +37,8 @@ campaign, world, audio, gameplay and release documentation for DEAD-EARTH.
 | Document | Primary responsibility | Document role |
 |---|---|---|
 | [CAMPAIGN_STORY_BIBLE.md](CAMPAIGN_STORY_BIBLE.md) | Narrative | Campaign canon |
-| [CAMPAIGN_MASTER_NARRATIVE.md](CAMPAIGN_MASTER_NARRATIVE.md) | Narrative | Narrative master reference |
+| [CAMPAIGN_MASTER_NARRATIVE_FA.md](CAMPAIGN_MASTER_NARRATIVE_FA.md) | Narrative | Master narrative (Persian) |
+| [CAMPAIGN_MASTER_NARRATIVE_FA.md](CAMPAIGN_MASTER_NARRATIVE_FA.md) | Narrative | Narrative master reference |
 | [CAMPAIGN_NARRATIVE_BLUEPRINT.md](CAMPAIGN_NARRATIVE_BLUEPRINT.md) | Narrative | Narrative blueprint |
 | [CAMPAIGN_DIRECTORS_BIBLE_V2_FA.md](CAMPAIGN_DIRECTORS_BIBLE_V2_FA.md) | Narrative / direction | Campaign direction bible |
 | [CAMPAIGN_DIRECTORS_CUT_FA.md](CAMPAIGN_DIRECTORS_CUT_FA.md) | Narrative / direction | Director's cut (Persian) |
@@ -47,6 +49,7 @@ campaign, world, audio, gameplay and release documentation for DEAD-EARTH.
 | [CAMPAIGN_WORLD_SCALE_AND_SPATIAL_DESIGN_FA.md](CAMPAIGN_WORLD_SCALE_AND_SPATIAL_DESIGN_FA.md) | World design / tools | Spatial design |
 | [AXIS_01_DYNAMIC_WORLD_EXECUTION_PLAN_FA.md](AXIS_01_DYNAMIC_WORLD_EXECUTION_PLAN_FA.md) | World systems / engineering | Execution plan |
 | [AXIS_01_PHASE_1A_DATA_AUDIT_FA.md](AXIS_01_PHASE_1A_DATA_AUDIT_FA.md) | World systems / QA | Data-audit record |
+| [SEVEN_PILLAR_DEVELOPMENT_ROADMAP_FA.md](SEVEN_PILLAR_DEVELOPMENT_ROADMAP_FA.md) | Product / engineering | Seven-pillar development roadmap |
 | [ADR_001_ROUTE_GRAPH_CONTRACT_FA.md](ADR_001_ROUTE_GRAPH_CONTRACT_FA.md) | World systems / architecture | Architecture decision record |
 
 ## Gameplay, AI, characters and world simulation
