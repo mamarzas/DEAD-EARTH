@@ -175,7 +175,8 @@ namespace DeadEarth.Survival
         public bool ConsumeBattery(int amount)
         {
             if (!inventory || amount <= 0 || !inventory.Remove("battery-cell", amount)) return false;
-            Save(true);
+            // Inventory.Remove raises Changed; FieldActor.PersistInventory captures the
+            // stack and commits it with the current survival/weapon snapshot exactly once.
             return true;
         }
 
