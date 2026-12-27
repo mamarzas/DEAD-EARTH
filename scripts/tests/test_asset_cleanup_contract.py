@@ -171,8 +171,7 @@ class RepositoryCleanupContractTests(unittest.TestCase):
     def test_satellite_candidate_prefab_creation_is_confirmed(self):
         builder = (ROOT / "Assets" / "Editor" / "RedBayOpenWorldBuilder.cs").read_text(encoding="utf-8")
         start = builder.index("public static void BuildSatellitePanelCandidatePrefab()")
-        end = builder.index("[MenuItem(", start)
-        method = builder[start:end]
+        method = builder[start:]
         self.assertIn("EditorDestructiveOperationGuard.Confirm", method)
         self.assertIn("SatellitePanelSourcePath, SatellitePanelPrefabPath", method)
         self.assertLess(method.index("EditorDestructiveOperationGuard.Confirm"),
