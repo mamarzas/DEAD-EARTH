@@ -174,6 +174,12 @@ namespace DeadEarth.Tests
             save.Load();
             Assert.AreEqual(9, save.Current.campaignSquadTrust);
 
+            save.Current.campaignSquadTrust = 12;
+            save.SaveImmediate();
+            Assert.IsTrue(AdventureSaveSystem.TryDecode(File.ReadAllText(path), out AdventureSaveData durable));
+            Assert.AreEqual(12, durable.campaignSquadTrust,
+                "Critical campaign commits must be durable before SaveImmediate returns.");
+
             Time.timeScale = 1f;
         }
 
