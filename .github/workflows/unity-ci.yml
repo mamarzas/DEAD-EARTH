@@ -41,6 +41,8 @@ jobs:
         run: git diff --check
       - name: Test enemy asset audit
         run: python -m unittest discover -s scripts/tests -p "test_*.py" -v
+      - name: Test route graph contracts
+        run: python -m unittest discover -s Tools/tests -p "test_*.py" -v
       - name: Audit 50 Chapter 01 enemy appearances and shared model inventory
         run: python scripts/audit_enemy_assets.py --target 5 --archetype-target 20
       - name: Audit 34-character expansion design catalogue
@@ -62,6 +64,19 @@ jobs:
       - name: Validate repository and publish readiness gates
         id: gates
         run: python scripts/validate_repo.py --github-output "$GITHUB_OUTPUT"
+
+  csharp-syntax:
+    name: C# syntax validation (Roslyn)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Parse Unity and tooling C# sources
+        run: dotnet run --configuration Release --project Tools/CSharpSyntaxGate/CSharpSyntaxGate.csproj -- .
 
   unity-validation:
     name: Gated Unity tests and Android build
