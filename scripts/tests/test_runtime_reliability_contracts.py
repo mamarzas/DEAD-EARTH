@@ -90,6 +90,8 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
             "Assets/Scripts/Interaction/WorldLootPickup.cs",
             "Assets/Scripts/Save/CheckpointInteractable.cs",
             "Assets/Scripts/Survival/AdaptiveSupplyCache.cs",
+            "Assets/Scripts/Survival/SurvivalSystem.cs",
+            "Assets/Scripts/Progression/WeaponProgression.cs",
         ):
             with self.subTest(path=relative):
                 content = source(relative)
