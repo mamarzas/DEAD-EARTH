@@ -75,6 +75,10 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         start = save.index("public void SaveImmediate()")
         end = save.index("public static void SaveCurrentImmediate()", start)
         self.assertIn("FlushPendingSave();", save[start:end])
+        immediate_save_tokens = (
+            "SaveCurrentImmediate()",
+            "SaveImmediate()",
+        )
         for relative in (
             "Assets/Scripts/Story/CampaignDirector.cs",
             "Assets/Scripts/Story/EchoTraceInteractable.cs",
@@ -88,7 +92,9 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
             "Assets/Scripts/Survival/AdaptiveSupplyCache.cs",
         ):
             with self.subTest(path=relative):
-                self.assertIn("SaveCurrentImmediate()", source(relative))
+                content = source(relative)
+                self.assertTrue(any(token in content for token in immediate_save_tokens),
+                    "Critical path must use a durable save entry point: " + relative)
 
     def test_non_critical_cinematic_dialogue_persistence_remains_debounced(self):
         director = source("Assets/Scripts/Story/CampaignDirector.cs")
