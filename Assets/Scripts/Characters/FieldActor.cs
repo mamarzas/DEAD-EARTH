@@ -63,7 +63,85 @@ namespace DeadEarth.Characters
         ActorEmbodiment embodiment;
         ActorEnvironmentProbe environmentProbe;
         float tracerOff;
+        bool actorInitialized;
+        bool actorEventsSubscribed;
+        bool isEnemyActor;
+        Collider enemyHitCollider;
+        string enemyPatrolId = string.Empty;
         AdventureSaveData save => AdventureSaveSystem.Instance.Current;
+
+        private void OnEnable()
+        {
+            SubscribeRuntimeEvents();
+        }
+
+        private void OnDisable()
+        {
+            UnsubscribeRuntimeEvents();
+        }
+
+        private void OnDestroy()
+        {
+            UnsubscribeRuntimeEvents();
+        }
+
+        private void SubscribeRuntimeEvents()
+        {
+            if (!actorInitialized || actorEventsSubscribed)
+                return;
+
+            if (Health)
+            {
+                Health.Damaged += OnHealthDamaged;
+                if (isEnemyActor) Health.Died += OnEnemyDied;
+            }
+            if (Inventory) Inventory.Changed += PersistInventory;
+            if (movement)
+            {
+                movement.Stepped += OnMovementStepped;
+                movement.Jumped += OnMovementJumped;
+                movement.Landed += OnMovementLanded;
+            }
+            if (Probe) Probe.Interacted += OnProbeInteracted;
+            if (Weapon)
+            {
+                Weapon.Fired += OnWeaponFired;
+                Weapon.ReloadStarted += OnWeaponReloadStarted;
+                Weapon.ReloadFinished += Snapshot;
+            }
+            if (Brain) Brain.Shot += OnBrainShot;
+
+            actorEventsSubscribed = true;
+        }
+
+        private void UnsubscribeRuntimeEvents()
+        {
+            if (!actorEventsSubscribed)
+                return;
+
+            if (Health)
+            {
+                Health.Damaged -= OnHealthDamaged;
+                if (isEnemyActor) Health.Died -= OnEnemyDied;
+            }
+            if (Inventory) Inventory.Changed -= PersistInventory;
+            if (movement)
+            {
+                movement.Stepped -= OnMovementStepped;
+                movement.Jumped -= OnMovementJumped;
+                movement.Landed -= OnMovementLanded;
+            }
+            if (Probe) Probe.Interacted -= OnProbeInteracted;
+            if (Weapon)
+            {
+                Weapon.Fired -= OnWeaponFired;
+                Weapon.ReloadStarted -= OnWeaponReloadStarted;
+                Weapon.ReloadFinished -= Snapshot;
+            }
+            if (Brain) Brain.Shot -= OnBrainShot;
+
+            actorEventsSubscribed = false;
+        }
 
         void Rig(FieldModels models, FieldAudio sound, WeaponDefinition playerPrimary = null)
         {
@@ -99,15 +177,6 @@ namespace DeadEarth.Characters
             environmentProbe = GetComponent<ActorEnvironmentProbe>();
             if (!environmentProbe) environmentProbe = gameObject.AddComponent<ActorEnvironmentProbe>();
             environmentProbe.Bind(embodiment);
-            Health.Damaged+=(current,maximum,damage)=>{
-                float duration = enemyHitZone ? enemyHitZone.LastHitRegion switch {
-                    EnemyHitRegion.Head => .38f, EnemyHitRegion.Leg => .31f, EnemyHitRegion.Arm => .27f, _ => .22f
-                } : .22f;
-                hitUntil=Time.time+duration;
-                Vector3 impactPosition = damage.Point.sqrMagnitude > 0.001f
-                    ? damage.Point : transform.position + Vector3.up * 1.1f;
-                bus.FxAt(body?"Hurt":"Impact",impactPosition,48f,transform);
-            };
             tracer=gameObject.AddComponent<LineRenderer>();
             tracer.sharedMaterial=models.Surface;tracer.positionCount=2;tracer.useWorldSpace=true;
             tracer.startColor=tracer.endColor=new Color(1,.45f,.08f);tracer.widthMultiplier=.018f;tracer.enabled=false;
@@ -205,7 +274,6 @@ namespace DeadEarth.Characters
             Inventory.RegisterDefinition("painkillers", 6, 0.08f);
             Inventory.RegisterDefinition("energy-bar", 8, 0.09f);
             Inventory.Restore(save.inventoryItemIds, save.inventoryQuantities);
-            Inventory.Changed += PersistInventory;
             MigrateLegacyMedicalChoiceToPhysicalInventory();
             Survival = gameObject.AddComponent<SurvivalSystem>();
             Survival.Bind(this, Inventory, Health, embodiment);
@@ -221,33 +289,9 @@ namespace DeadEarth.Characters
             embodiment.SetLookTarget(view.transform);
             if (string.Equals(modelName, "Ajax", StringComparison.OrdinalIgnoreCase))
                 embodiment.SetNarrativeTone(0.16f, 0.82f);
-            movement.Stepped+=()=>{
-                footstepPan=-footstepPan;
-                MobileInputService input=MobileInputService.Instance;
-                bus.Footfall(transform.position,movement.GroundSpeed,input&&input.Crouch,footstepPan,false,transform);
-            };
-            movement.Jumped+=()=>bus.FxAt("Jump",transform.position,24f,transform);
-            movement.Landed+=()=>{landUntil=Time.time+.24f;bus.FxAt("Land",transform.position,24f,transform);};
             Probe=gameObject.AddComponent<InteractionProbe>();Probe.SetView(view);
-            Probe.Interacted += target => {
-                IActorEmbodimentCue cue = target as IActorEmbodimentCue;
-                if(cue != null && !cue.EmbodiedCueValid) return;
-
-                ActorAction bodyAction = cue != null ? cue.EmbodiedAction :
-                    target is WorldLootPickup ? ActorAction.Pickup : ActorAction.Interact;
-                float duration = cue != null ? cue.EmbodiedDuration :
-                    bodyAction == ActorAction.Pickup ? .52f : .38f;
-
-                interactionIsPickup = bodyAction == ActorAction.Pickup;
-                interactionUntil = Time.time + duration;
-                Transform focusTarget = cue != null ? cue.EmbodiedFocusTarget : null;
-                embodiment.TriggerAction(bodyAction, duration, focusTarget);
-            };
             Weapon=gameObject.AddComponent<WeaponController>();
             RefreshNeuroBodyInputs();
-            Weapon.Fired+=()=>{if(!Weapon.LastShotAudioHandled)bus.FxAt(save.rifleEquipped?"Rifle":"Pistol",Weapon.AudioOriginPosition,60f,transform);fireUntil=Time.time+.16f;Snapshot();};
-            Weapon.ReloadStarted+=()=>{if(!Weapon.LastReloadAudioHandled)bus.FxAt("Reload",transform.position,20f,transform);};
-            Weapon.ReloadFinished+=Snapshot;
             gameObject.AddComponent<PlayerCheckpointController>();
             if(save.hasLoadout)
             {
@@ -255,6 +299,8 @@ namespace DeadEarth.Characters
                 if(save.vitality>0 && save.vitality<Health.MaximumHealth)
                     Health.ApplyDamage(new DamageInfo(Health.MaximumHealth-save.vitality,Vector3.zero,Vector3.zero,null));
             }
+            actorInitialized = true;
+            SubscribeRuntimeEvents();
         }
 
         public void Collect()
@@ -459,8 +505,14 @@ namespace DeadEarth.Characters
         public void Enemy(FieldModels models,FieldAudio sound,Transform target,LandingData.Patrol setup,EnemySquadCoordinator squad = null,EnemyCharacterProfile profile = null,int missionStage = 1)
         {
             Rig(models,sound);
-            var hit=gameObject.AddComponent<CapsuleCollider>();hit.height=1.86f;hit.radius=.38f;hit.center=Vector3.up*.93f;
-            enemyHitZone=gameObject.AddComponent<EnemyHitZone>();enemyHitZone.Configure(Health,hit);
+            isEnemyActor = true;
+            enemyPatrolId = setup != null ? setup.id : string.Empty;
+            enemyHitCollider = gameObject.AddComponent<CapsuleCollider>();
+            enemyHitCollider.height = 1.86f;
+            enemyHitCollider.radius = .38f;
+            enemyHitCollider.center = Vector3.up * .93f;
+            enemyHitZone = gameObject.AddComponent<EnemyHitZone>();
+            enemyHitZone.Configure(Health, enemyHitCollider);
             Transform Point(Vector3 pos)
             {
                 var p=new GameObject(setup.id+" post").transform;
@@ -475,18 +527,103 @@ namespace DeadEarth.Characters
             Brain=gameObject.AddComponent<EnemyCombatBrain>();
             var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
             Brain.Configure(target,posts,barrel,modelName=="Warden",squad,setup.id,profile,missionStage);
-            Brain.Shot+=p=>{Line(p);fireUntil=Time.time+.16f;};
-            Health.Died+=()=>{
-                hit.enabled=false; agent.enabled=false;
-                var ids=save.clearedPatrolIds ?? Array.Empty<string>();
-                if (!string.IsNullOrWhiteSpace(setup.id) && Array.IndexOf(ids, setup.id) < 0)
-                {
-                    Array.Resize(ref ids, ids.Length + 1);
-                    ids[ids.Length - 1] = setup.id;
-                    save.clearedPatrolIds = ids;
-                    AdventureSaveSystem.SaveCurrentImmediate();
-                }
-            };
+            actorInitialized = true;
+            SubscribeRuntimeEvents();
+                    }
+
+        void OnHealthDamaged(float current, float maximum, DamageInfo damage)
+        {
+            float duration = enemyHitZone ? enemyHitZone.LastHitRegion switch
+            {
+                EnemyHitRegion.Head => .38f,
+                EnemyHitRegion.Leg => .31f,
+                EnemyHitRegion.Arm => .27f,
+                _ => .22f
+            } : .22f;
+            hitUntil = Time.time + duration;
+
+            Vector3 impactPosition = damage.Point.sqrMagnitude > 0.001f
+                ? damage.Point : transform.position + Vector3.up * 1.1f;
+            if (bus != null)
+                bus.FxAt(body ? "Hurt" : "Impact", impactPosition, 48f, transform);
+        }
+
+        void OnMovementStepped()
+        {
+            if (!movement || bus == null) return;
+            footstepPan = -footstepPan;
+            MobileInputService input = MobileInputService.Instance;
+            bus.Footfall(transform.position, movement.GroundSpeed,
+                input && input.Crouch, footstepPan, false, transform);
+        }
+
+        void OnMovementJumped()
+        {
+            if (bus != null) bus.FxAt("Jump", transform.position, 24f, transform);
+        }
+
+        void OnMovementLanded()
+        {
+            landUntil = Time.time + .24f;
+            if (bus != null) bus.FxAt("Land", transform.position, 24f, transform);
+        }
+
+        void OnProbeInteracted(IInteractable target)
+        {
+            if (target == null) return;
+            IActorEmbodimentCue cue = target as IActorEmbodimentCue;
+            if (cue != null && !cue.EmbodiedCueValid) return;
+
+            ActorAction bodyAction = cue != null ? cue.EmbodiedAction :
+                target is WorldLootPickup ? ActorAction.Pickup : ActorAction.Interact;
+            float duration = cue != null ? cue.EmbodiedDuration :
+                bodyAction == ActorAction.Pickup ? .52f : .38f;
+
+            interactionIsPickup = bodyAction == ActorAction.Pickup;
+            interactionUntil = Time.time + duration;
+            Transform focusTarget = cue != null ? cue.EmbodiedFocusTarget : null;
+            if (embodiment) embodiment.TriggerAction(bodyAction, duration, focusTarget);
+        }
+
+        void OnWeaponFired()
+        {
+            if (!Weapon) return;
+            if (!Weapon.LastShotAudioHandled && bus != null)
+                bus.FxAt(save.rifleEquipped ? "Rifle" : "Pistol",
+                    Weapon.AudioOriginPosition, 60f, transform);
+            fireUntil = Time.time + .16f;
+            Snapshot();
+        }
+
+        void OnWeaponReloadStarted()
+        {
+            if (Weapon && !Weapon.LastReloadAudioHandled && bus != null)
+                bus.FxAt("Reload", transform.position, 20f, transform);
+        }
+
+        void OnBrainShot(Vector3 position)
+        {
+            Line(position);
+            fireUntil = Time.time + .16f;
+        }
+
+        void OnEnemyDied()
+        {
+            if (enemyHitCollider) enemyHitCollider.enabled = false;
+            if (agent) agent.enabled = false;
+
+            AdventureSaveSystem saveSystem = AdventureSaveSystem.Instance;
+            if (!saveSystem || string.IsNullOrWhiteSpace(enemyPatrolId))
+                return;
+
+            string[] ids = saveSystem.Current.clearedPatrolIds ?? Array.Empty<string>();
+            if (Array.IndexOf(ids, enemyPatrolId) >= 0)
+                return;
+
+            Array.Resize(ref ids, ids.Length + 1);
+            ids[ids.Length - 1] = enemyPatrolId;
+            saveSystem.Current.clearedPatrolIds = ids;
+            AdventureSaveSystem.SaveCurrentImmediate();
         }
 
         void Update()
