@@ -113,6 +113,33 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("actor.Inventory.AddBatch(", cache)
         self.assertIn("Inventory.Changed", cache)
 
+    def test_new_campaign_resets_all_campaign_scoped_ids_inventory_and_world_revision(self):
+        director = source("Assets/Scripts/Story/CampaignDirector.cs")
+        start = director.index("public void StartCampaign()")
+        end = director.index("public void BeginMission", start)
+        reset = director[start:end]
+        for field in (
+            "clearedPatrolIds",
+            "discoveredTraceIds",
+            "completedQuestIds",
+            "collectedWorldLootIds",
+            "completedWorldActionIds",
+            "inventoryItemIds",
+            "inventoryQuantities",
+            "campaignObjectiveIds",
+            "campaignChoiceIds",
+            "campaignOptionAIds",
+            "campaignRadioBeatIds",
+            "campaignDialogueBeatIds",
+            "campaignEvidenceIds",
+        ):
+            with self.subTest(field=field):
+                self.assertIn(field + " = ", reset)
+        self.assertIn("WeaponProgression.ResetForNewCampaign(d)", reset)
+        self.assertIn("d.campaignWorldScaleRevision = 0", reset)
+        self.assertIn("d.hasCheckpoint = false", reset)
+        self.assertIn("d.hasPlayerPosition = false", reset)
+
     def test_world_consequence_immediate_and_deferred_save_semantics_are_consistent(self):
         runtime = source("Assets/Scripts/World/WorldConsequenceRuntime.cs")
         start = runtime.index("public static bool ReportSignalOnce(")
