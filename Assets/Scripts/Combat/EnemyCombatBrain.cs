@@ -428,7 +428,7 @@ namespace DeadEarth.Combat
                 awareness = Mathf.Min(1f,
                     awareness + elapsed * distanceFactor / Mathf.Max(0.25f, detectionBuildSeconds));
 
-                if (awareness >= 0.995f)
+                if (EnemyCombatDecisionRules.HasConfirmedVisualContact(awareness))
                 {
                     bool newlyAcquired = state != BrainState.Engage;
                     state = BrainState.Engage;
@@ -454,7 +454,8 @@ namespace DeadEarth.Combat
                         lastReportedPosition = lastKnownPosition;
                     }
                 }
-                else if (state == BrainState.Patrol)
+                else if (EnemyCombatDecisionRules.ShouldEnterSuspicious(
+                    state == BrainState.Patrol, hasVisualContact, awareness))
                 {
                     state = BrainState.Suspicious;
                     RaiseCallout(EnemyCalloutKind.Suspicion);
@@ -498,7 +499,8 @@ namespace DeadEarth.Combat
                     if (squad) squad.ReleaseCover(this);
                 }
             }
-            else if (state == BrainState.Suspicious && awareness <= 0.02f)
+            else if (EnemyCombatDecisionRules.ShouldReturnToPatrolFromSuspicion(
+                state == BrainState.Suspicious, awareness))
             {
                 ReturnToPatrol();
             }
@@ -507,7 +509,8 @@ namespace DeadEarth.Combat
         private void UpdateSuspicious()
         {
             if (hasVisualContact) FaceTarget();
-            else if (awareness <= 0.02f) ReturnToPatrol();
+            else if (EnemyCombatDecisionRules.ShouldReturnToPatrolFromSuspicion(true, awareness))
+                ReturnToPatrol();
         }
 
         private bool CanSeeTarget(out float distance)
@@ -741,8 +744,9 @@ namespace DeadEarth.Combat
         {
             // Direct visual contact is stronger than delayed radio knowledge. Do not let
             // an out-of-date squad report cancel a committed attack windup or cover action.
-            if (!squad || state == BrainState.Dead ||
-                (state == BrainState.Engage && hasVisualContact) ||
+            if (!squad ||
+                !EnemyCombatDecisionRules.ShouldConsumeSquadIntel(
+                    state == BrainState.Dead, state == BrainState.Engage, hasVisualContact) ||
                 !squad.TryConsumeIntel(this, out EnemyIntelReport report))
                 return;
 
@@ -782,7 +786,8 @@ namespace DeadEarth.Combat
 
         private void UpdateInvestigation()
         {
-            if (Time.time - lastKnownAt >= memorySeconds || CurrentMemoryConfidence() <= 0.05f)
+            if (EnemyCombatDecisionRules.ShouldBeginSearch(
+                Time.time - lastKnownAt >= memorySeconds, CurrentMemoryConfidence()))
             {
                 BeginSearch();
                 return;
@@ -806,8 +811,8 @@ namespace DeadEarth.Combat
 
         private void UpdateSearch()
         {
-            if (Time.time - searchStartedAt >= searchDuration ||
-                CurrentMemoryConfidence() <= 0.035f)
+            if (EnemyCombatDecisionRules.ShouldFinishSearch(
+                Time.time - searchStartedAt >= searchDuration, CurrentMemoryConfidence()))
             {
                 ReturnToPatrol();
                 return;
@@ -1349,10 +1354,9 @@ namespace DeadEarth.Combat
 
             bool foundHit = TryGetFirstNonSelfHit(
                 origin, direction / distance, distance, out RaycastHit hit, out bool bufferSaturated);
-            if (bufferSaturated) return false;
-            if (!foundHit) return true;
-
-            return IsTargetCollider(hit.transform);
+            bool hitBelongsToTarget = foundHit && IsTargetCollider(hit.transform);
+            return EnemyCombatDecisionRules.IsLineOfSightClear(
+                bufferSaturated, foundHit, hitBelongsToTarget);
         }
 
         private void FaceThreat()
