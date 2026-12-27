@@ -290,8 +290,14 @@ namespace DeadEarth.World
                     throw new System.InvalidOperationException("Model payload buffer view exceeds the binary payload boundary.");
             }
 
+            // Decode each unique float buffer once. Validation and object creation both
+            // consume these immutable arrays, avoiding duplicate large allocations/GC spikes.
+            var decodedBuffers = new Dictionary<int, float[]>();
             float[] Buffer(int index)
             {
+                if (decodedBuffers.TryGetValue(index, out float[] cached))
+                    return cached;
+
                 ValidateBufferView(index);
                 View view = doc.bufferViews[index];
                 var values = new float[view.byteLength / sizeof(float)];
@@ -300,6 +306,8 @@ namespace DeadEarth.World
                 for (int i = 0; i < values.Length; i++)
                     if (float.IsNaN(values[i]) || float.IsInfinity(values[i]))
                         throw new System.InvalidOperationException("Model payload contains a non-finite numeric value.");
+
+                decodedBuffers.Add(index, values);
                 return values;
             }
 
