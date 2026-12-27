@@ -16,6 +16,9 @@ The work is **source implemented** and has passed repository/Python contracts pl
 - Continue resolves the canonical scene from the persisted mission ID. It migrates the known legacy `Chapter01` stamp only for non-opening missions and only when their canonical scene is available.
 - Checkpoint restart uses the checkpoint's scene when valid; otherwise it prefers the currently loaded campaign scene and refuses to transfer coordinates into an unrelated fallback scene.
 - If an authored next scene is unavailable, the fallback is derived from the new campaign mission mapping rather than forcing the campaign back to mission 01-01.
+- At player spawn, the resume transform and checkpoint transform are validated independently; a valid local resume can no longer leave a stale foreign checkpoint armed for the next death.
+- A death commits the actual respawn destination before the death delay. When the checkpoint is valid, the save records its scene/position and full-health recovery state; cross-scene respawn waits for the destination scene to finish loading before the old player controller can write another snapshot.
+- Cross-scene respawn and application pause/quit snapshots include current health and magazine/reserve ammunition.
 
 ### Persistence policy
 
@@ -32,6 +35,8 @@ The work is **source implemented** and has passed repository/Python contracts pl
 - Both local perception and combat-noise emitters reject non-finite positions/radii and clamp their hearing budget to 150 metres. Existing perception/combat event routes remain distinct because AI, actor stress and world-consequence consumers have different subscriptions and semantics.
 - HUD position, scale and opacity restoration rejects NaN/Infinity. Profile application skips invalid entries rather than poisoning a RectTransform. The HUD editor reports whether a profile entry was actually accepted.
 - Death/patrol persistence deduplicates stable patrol IDs instead of appending the same ID repeatedly.
+- Enemy LOS queries now distinguish a saturated non-alloc raycast buffer from a clear ray; tactical cover/peek decisions fail closed on ambiguous visibility, and delayed squad intel cannot override an active direct visual engagement.
+- Difficulty-driven maximum-health changes preserve the actor's current normalized health fraction.
 
 ### Legacy model payload reader
 
@@ -44,14 +49,16 @@ The loader still does not become a general skinned-mesh glTF pipeline; it does n
 - Android preparation no longer overwrites `EditorBuildSettings.scenes` with a two-scene hard-coded subset. The build path validates and forwards the complete enabled scene list, and fails if any of the 15 canonical campaign scenes is absent or disabled.
 - A shared Editor confirmation guard protects destructive Red Bay world/realism/hero/shore rebuild and install actions. The environment switch `DEAD_EARTH_DISABLE_DESTRUCTIVE_EDITOR_OPERATIONS=1` makes guarded operations fail closed in automation.
 - Scene-mutating Red Bay installers first offer to save currently modified scenes.
+- The campaign scene builder preserves existing scene contents and unrelated Build Settings entries; it only creates missing canonical scenes and enables/registers the fifteen mission scenes after a confirmation listing affected paths.
+- Central confirmation also covers Android project/player setting mutation, the Chapter 02 blockout, selected-mesh realism baking, Ajax rig candidate import, Zombie Walk package import, and the Chapter 01 source-model prefab/scene pipeline.
 
 ## Automated regression coverage
 
-The latest successful run on main was `5486ed16940d0c4a5930841a96ea8e62e9c6a9fa`:
+The latest successful run on main was commit `21cfd93468a8740e1486f407a654b276d7b32c0b` (GitHub Actions run 52044352857):
 
 | Gate | Result |
 |---|---:|
-| `scripts/tests` | 153 passed |
+| `scripts/tests` | 176 passed |
 | `Tools/tests` route-graph suite | 6 passed |
 | `Tools/CausalWorldMemory` reference suite | 13 passed |
 | Roslyn syntax gate | 157 C# files parsed |
