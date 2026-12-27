@@ -358,7 +358,11 @@ namespace DeadEarth.Tests
         [TestCase(6)]
         public void GoldenSchemaFixturesMigrateToCurrentVersionWithoutLosingExistingProgress(int version)
         {
-            string json = BuildFixture(version);
+            string fixturePath = System.IO.Path.Combine(
+                Application.dataPath, "Tests", "Fixtures", "SaveSchema", "v" + version + ".json");
+            Assert.IsTrue(System.IO.File.Exists(fixturePath),
+                "Committed golden fixture is missing: " + fixturePath);
+            string json = System.IO.File.ReadAllText(fixturePath);
 
             Assert.IsTrue(AdventureSaveSystem.TryDecode(json, out AdventureSaveData loaded),
                 "Schema v" + version + " must decode.");
@@ -417,35 +421,6 @@ namespace DeadEarth.Tests
                 Assert.AreEqual(14f, loaded.survivalFatigue);
                 Assert.AreEqual(8f, loaded.survivalStress);
             }
-        }
-
-        private static string BuildFixture(int version)
-        {
-            string json =
-                "{\"schemaVersion\":" + version +
-                ",\"lastScene\":\"Island\",\"storyChapter\":1,\"campaignChapter\":1" +
-                ",\"campaignMissionId\":\"01-02\",\"campaignObjectiveIds\":[\"forest.map\"]" +
-                ",\"clearedPatrolIds\":[\"patrol.alpha\"]" +
-                ",\"inventoryItemIds\":[\"medkit\"],\"inventoryQuantities\":[2]";
-
-            if (version >= 3)
-                json += ",\"unlockedWeaponIds\":[\"K9\"],\"selectedPrimaryWeaponId\":\"K9\"";
-
-            if (version >= 4)
-                json += ",\"worldMemory\":{\"schemaVersion\":1,\"nextTick\":2,\"events\":[],\"playerObservations\":[]}";
-
-            if (version >= 5)
-                json += ",\"worldConsequences\":{\"schemaVersion\":1,\"regions\":[{" +
-                    "\"schemaVersion\":1,\"regionId\":\"redbay\",\"simulationTick\":9," +
-                    "\"infectionPressure\":0.4,\"enemyAlert\":0.3,\"powerIntegrity\":0.8," +
-                    "\"supplyLevel\":0.7,\"survivorMorale\":0.6,\"evidenceQuality\":0.5," +
-                    "\"processedSignalIds\":[\"signal.alpha\"]}]}";
-
-            if (version >= 6)
-                json += ",\"hasSurvivalState\":true,\"survivalHydration\":72," +
-                    "\"survivalNutrition\":64,\"survivalFatigue\":14,\"survivalStress\":8";
-
-            return json + "}";
         }
 
         [Test]
