@@ -322,7 +322,12 @@ namespace DeadEarth.World
                 if (node.mesh < -1)
                     throw new System.InvalidOperationException("Model node contains an invalid mesh index.");
 
-                if (node.mesh >= 0)
+                // Preserve the established helper-node convention: Mount/Arms and
+                // a transform root with children are hierarchy-only nodes, even when
+                // JsonUtility supplies a default mesh index for an omitted field.
+                bool hierarchyOnlyNode = node.name == "Mount" || node.name == "Arms" ||
+                    node.mesh < 0 || (i == 0 && node.children != null && node.children.Length > 0);
+                if (node.mesh >= 0 && !hierarchyOnlyNode)
                 {
                     if (doc.meshes == null || node.mesh >= doc.meshes.Length)
                         throw new System.InvalidOperationException("Model node references an unknown mesh.");
