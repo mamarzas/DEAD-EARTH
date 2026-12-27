@@ -106,9 +106,9 @@ namespace DeadEarth.Story
             ObjectiveCompleted?.Invoke(objectiveId);
             RecordCampaignMemoryEvent("campaign.objective.completed", objectiveId, "objective.completed");
             if (objectiveId.IndexOf("safehouse", StringComparison.OrdinalIgnoreCase) >= 0)
-                WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.SafehouseSecured, objectiveId);
+                WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.SafehouseSecured, objectiveId, 1f, false);
             else if (objectiveId.IndexOf("nest", StringComparison.OrdinalIgnoreCase) >= 0)
-                WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.InfectionNestDestroyed, objectiveId);
+                WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.InfectionNestDestroyed, objectiveId, 1f, false);
             AdventureSaveSystem.SaveCurrentImmediate();
             if (AreObjectivesComplete(CurrentMission)) MissionReadyToAdvance?.Invoke(CurrentMission);
             return true;
@@ -177,9 +177,9 @@ namespace DeadEarth.Story
             RecordCampaignMemoryEvent("campaign.choice.resolved", choiceId, chooseA ? "choice.a" : "choice.b");
             int survivorsSaved = chooseA ? c.survivorA : c.survivorB;
             if (survivorsSaved > 0)
-                WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.SurvivorRescued, choiceId, Mathf.Clamp01(survivorsSaved / 3f));
+                WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.SurvivorRescued, choiceId, Mathf.Clamp01(survivorsSaved / 3f), false);
             if (choiceId == "choice.medkit" && chooseA)
-                WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.SuppliesRecovered, choiceId, 0.5f);
+                WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.SuppliesRecovered, choiceId, 0.5f, false);
             AdventureSaveSystem.SaveCurrentImmediate(); ChoiceResolved?.Invoke(choiceId,chooseA); return true;
         }
 
@@ -215,7 +215,7 @@ namespace DeadEarth.Story
             d.campaignEvidenceScore=Mathf.Clamp(d.campaignEvidenceScore+Mathf.Max(0,score),0,20);
             RecordCampaignMemoryEvent("campaign.evidence.discovered", evidenceId, "evidence.discovered");
             WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.EvidenceDocumented, evidenceId,
-                Mathf.Clamp01(Mathf.Max(1, score) / 3f));
+                Mathf.Clamp01(Mathf.Max(1, score) / 3f), false);
             AdventureSaveSystem.SaveCurrentImmediate(); return true;
         }
 
