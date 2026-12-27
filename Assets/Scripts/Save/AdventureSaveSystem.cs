@@ -575,6 +575,21 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         if (Instance != null) Instance.Save();
     }
 
+    /// <summary>
+    /// Persists an authoritative progression or inventory mutation before control returns.
+    /// The immutable payload is still written by the background worker; this waits only at
+    /// critical, infrequent commit points such as objectives, choices and item transfers.
+    /// </summary>
+    public void SaveImmediate()
+    {
+        FlushPendingSave();
+    }
+
+    public static void SaveCurrentImmediate()
+    {
+        if (Instance != null) Instance.SaveImmediate();
+    }
+
     public static bool DeleteSave()
     {
         if (Instance == null || Instance.NewerSavePresent) return false;
