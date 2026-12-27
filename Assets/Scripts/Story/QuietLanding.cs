@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using DeadEarth.App;
 using DeadEarth.Characters;
 using DeadEarth.Combat;
@@ -565,8 +566,17 @@ namespace DeadEarth.Story
         }
         void Capture()
         {
-            if(!ready||!player.Health.IsAlive)return;
-            player.Snapshot();Save.CapturePlayer(player.transform,"Chapter01");Save.Save();
+            if (!ready || !player || !player.Health || !player.Health.IsAlive || Save == null)
+                return;
+
+            string activeScene = SceneManager.GetActiveScene().name;
+            if (!CampaignMissionSceneCatalog.IsCampaignScene(activeScene))
+                activeScene = CampaignMissionSceneCatalog.SceneNameFor(Director.CurrentMission);
+            if (string.IsNullOrWhiteSpace(activeScene)) return;
+
+            player.Snapshot();
+            Save.CapturePlayer(player.transform, activeScene);
+            Save.Save();
         }
         void OnApplicationPause(bool pause) { if (pause&&ready){Capture();if(page==Page.Play)Pause();} }
         void OnApplicationQuit()=>Capture();
@@ -1124,7 +1134,8 @@ namespace DeadEarth.Story
             if(completedId=="shore.cache")player.Collect();
             if(completedId=="forest.disruptor")player.Weapon.AddReserveAmmo(30);
             if(completedId=="escape.smoke"){smokeUntil=Time.time+15;audioBus.Fx("Smoke");}
-            player.Snapshot();Save.SetCheckpoint(player.transform,"Chapter01",objectiveId);
+            player.Snapshot();
+            Save.SetCheckpoint(player.transform, SceneManager.GetActiveScene().name, objectiveId);
             if(!Director.CompleteObjective(objectiveId))return;
             if (completedId == "escape.smoke")
             {
@@ -1332,7 +1343,13 @@ namespace DeadEarth.Story
                     L(unlocked.DisplayName,unlocked.DisplayNameFa);
                 weaponUnlockUntil=Time.unscaledTime+6f;
             }
-            Flow.LoadChapter("Chapter01");
+
+            // AdvanceMission normally starts this scene through CampaignDirector. If the
+            // campaign state and active scene ever drift apart, recover to the canonical
+            // scene for the new mission instead of forcing the campaign back to Chapter01.
+            string nextScene = CampaignMissionSceneCatalog.SceneNameFor(Director.CurrentMission);
+            if (!string.IsNullOrWhiteSpace(nextScene))
+                Flow.LoadChapter(nextScene);
         }
         void Pause()
         {
@@ -1342,12 +1359,62 @@ namespace DeadEarth.Story
             ui.Action(L("RESUME","ادامه"),93,183,441,66,Play,true);
             ui.Action(L("JOURNAL AND INVENTORY","دفتر و تجهیزات"),93,264,441,66,Journal);
             ui.Action(L("SETTINGS","تنظیمات"),93,345,441,66,SettingsPage);
-            ui.Action(L("RESTART CHECKPOINT","بازگشت به نقطه ذخیره"),93,426,441,66,()=>{
-                if(Save.Current.hasCheckpoint) {Save.Current.playerPosition=(float[])Save.Current.checkpointPosition.Clone();Save.Current.hasPlayerPosition=true;}
-                Save.Current.vitality=100;Save.Save();Flow.LoadChapter("Chapter01");
-            });
+            ui.Action(L("RESTART CHECKPOINT","بازگشت به نقطه ذخیره"),93,426,441,66,
+                RestartAtCheckpoint);
             ui.Action(L("SAVE AND EXIT","ذخیره و خروج"),93,507,441,66,Flow.ReturnToMenu);
         }
+        void RestartAtCheckpoint()
+        {
+            if (Save == null || Flow == null) return;
+
+            AdventureSaveData data = Save.Current;
+            string activeScene = SceneManager.GetActiveScene().name;
+            string checkpointScene = data.hasCheckpoint ? data.checkpointScene : string.Empty;
+            string destinationScene = GameFlowController.ResolveCheckpointScene(
+                checkpointScene,
+                data.lastScene,
+                activeScene,
+                "Chapter01",
+                sceneName => Application.CanStreamedLevelBeLoaded(sceneName));
+
+            if (string.IsNullOrWhiteSpace(destinationScene))
+            {
+                Debug.LogError("Checkpoint restart was cancelled because no playable campaign scene is available.");
+                return;
+            }
+
+            bool checkpointPositionValid = data.hasCheckpoint &&
+                !string.IsNullOrWhiteSpace(data.checkpointScene) &&
+                data.checkpointPosition != null && data.checkpointPosition.Length == 3 &&
+                IsFinite(data.checkpointPosition[0]) &&
+                IsFinite(data.checkpointPosition[1]) &&
+                IsFinite(data.checkpointPosition[2]);
+
+            bool restoreCheckpoint = checkpointPositionValid &&
+                string.Equals(destinationScene, data.checkpointScene, StringComparison.Ordinal);
+
+            if (restoreCheckpoint)
+            {
+                data.playerPosition = (float[])data.checkpointPosition.Clone();
+                data.hasPlayerPosition = true;
+            }
+            else if (!string.Equals(destinationScene, activeScene, StringComparison.Ordinal))
+            {
+                // A position authored for a different mission scene must never be applied
+                // to the fallback scene. Let that scene use its own spawn point instead.
+                data.playerPosition = new float[3];
+                data.hasPlayerPosition = false;
+            }
+
+            data.lastScene = destinationScene;
+            data.vitality = 100f;
+            Save.Save();
+            Flow.LoadChapter(destinationScene);
+        }
+
+        static bool IsFinite(float value) =>
+            !float.IsNaN(value) && !float.IsInfinity(value);
+
         void ShowEndingCard(string endingId)
         {
             pendingEndingId = endingId ?? string.Empty;
