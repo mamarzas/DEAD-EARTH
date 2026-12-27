@@ -102,6 +102,8 @@ namespace DeadEarth.EditorTools
             }
 
             ConfigureRequiredFeatures(urp);
+            if (GraphicsSettings.defaultRenderPipeline == null)
+                GraphicsSettings.defaultRenderPipeline = urp;
             EditorUtility.SetDirty(urp);
             AssetDatabase.SaveAssets();
 
