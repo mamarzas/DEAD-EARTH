@@ -635,11 +635,13 @@ namespace DeadEarth.EditorTools
             Vector3 size,
             float densityScale)
         {
-            float u = Mathf.InverseLerp(-512f, 512f, mapPosition.x);
-            float v = Mathf.InverseLerp(-60f, 964f, mapPosition.y);
+            float terrainLocalX = mapPosition.x + 512f;
+            float terrainLocalZ = mapPosition.y + 60f;
+            float u = Mathf.Clamp01(terrainLocalX / terrain.terrainData.size.x);
+            float v = Mathf.Clamp01(terrainLocalZ / terrain.terrainData.size.z);
             float sampledHeight = terrain.terrainData.GetInterpolatedHeight(u, v);
             Vector3 worldPosition = terrain.transform.TransformPoint(
-                new Vector3(mapPosition.x, sampledHeight, mapPosition.y));
+                new Vector3(terrainLocalX, sampledHeight, terrainLocalZ));
 
             GameObject volume = GameObject.CreatePrimitive(PrimitiveType.Cube);
             volume.name = objectName;
