@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Threading.Tasks;
 using System.IO;
 using UnityEngine;
 using DeadEarth.World;
@@ -69,6 +70,11 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     bool usingBackup;
     bool applicationPaused;
     Coroutine pendingSaveRoutine;
+    Task pendingSaveWrite = Task.CompletedTask;
+    bool hasPendingSaveWrite;
+    volatile bool lastSaveFileWriteSucceeded;
+    readonly object saveWriteErrorGate = new object();
+    string pendingSaveWriteError;
 
     void Awake()
     {
@@ -258,6 +264,48 @@ public sealed class AdventureSaveSystem : MonoBehaviour
             pendingSaveRoutine = null;
         }
         WriteSaveNow();
+        WaitForPendingSaveWrite();
+    }
+
+    void WaitForPendingSaveWrite()
+    {
+        if (!hasPendingSaveWrite) return;
+        try
+        {
+            pendingSaveWrite.GetAwaiter().GetResult();
+        }
+        catch (Exception exception)
+        {
+            // The worker normally captures errors itself; retain a final lifecycle guard.
+            lock (saveWriteErrorGate) pendingSaveWriteError = exception.ToString();
+            lastSaveFileWriteSucceeded = false;
+        }
+
+        hasPendingSaveWrite = false;
+        if (lastSaveFileWriteSucceeded) usingBackup = false;
+        ReportPendingSaveWriteError();
+    }
+
+    void ReportPendingSaveWriteError()
+    {
+        string error;
+        lock (saveWriteErrorGate)
+        {
+            error = pendingSaveWriteError;
+            pendingSaveWriteError = null;
+        }
+        if (!string.IsNullOrEmpty(error))
+            Debug.LogError("Background save write failed; the prior save or backup was preserved where possible. " + error);
+    }
+
+    void Update()
+    {
+        if (!hasPendingSaveWrite || pendingSaveWrite == null || !pendingSaveWrite.IsCompleted)
+            return;
+
+        hasPendingSaveWrite = false;
+        if (lastSaveFileWriteSucceeded) usingBackup = false;
+        ReportPendingSaveWriteError();
     }
 
     void CancelPendingSave()
@@ -271,52 +319,91 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
     void WriteSaveNow()
     {
-    
-            if (NewerSavePresent) return;
-            string temp = SavePath + ".tmp";
-            string backup = SavePath + BackupSuffix;
-            try
+        if (NewerSavePresent) return;
+
+        try
+        {
+            Current.worldMemory = WorldMemoryLedger.Sanitize(Current.worldMemory);
+            if (Current.worldConsequences == null)
+                Current.worldConsequences = new WorldConsequenceSaveData();
+            if (Current.worldConsequences.regions == null)
+                Current.worldConsequences.regions = Array.Empty<WorldConsequenceState>();
+            for (int i = 0; i < Current.worldConsequences.regions.Length; i++)
+                WorldConsequenceModel.Sanitize(Current.worldConsequences.regions[i]);
+
+            Current.schemaVersion = CurrentSchemaVersion;
+            Current.savedAtUtcTicks = DateTime.UtcNow.Ticks;
+
+            // Unity JSON serialization stays on the main thread. Only raw file I/O is
+            // moved to a worker because JsonUtility and live Unity objects are not thread-safe.
+            byte[] payload = System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(Current, false));
+            string savePath = SavePath;
+            bool recoverFromBackup = usingBackup;
+            Task previousWrite = pendingSaveWrite;
+
+            hasPendingSaveWrite = true;
+            pendingSaveWrite = Task.Run(() =>
             {
-                Current.worldMemory = WorldMemoryLedger.Sanitize(Current.worldMemory);
-                if (Current.worldConsequences == null)
-                    Current.worldConsequences = new WorldConsequenceSaveData();
-                if (Current.worldConsequences.regions == null)
-                    Current.worldConsequences.regions = Array.Empty<WorldConsequenceState>();
-                for (int i = 0; i < Current.worldConsequences.regions.Length; i++)
-                    WorldConsequenceModel.Sanitize(Current.worldConsequences.regions[i]);
-                Current.schemaVersion = CurrentSchemaVersion;
-                Current.savedAtUtcTicks = DateTime.UtcNow.Ticks;
-                using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
+                if (previousWrite != null)
                 {
-                    var bytes = System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(Current, false));
-                    file.Write(bytes, 0, bytes.Length);
-                    file.Flush(true);
+                    try { previousWrite.GetAwaiter().GetResult(); }
+                    catch { /* Each prior worker records its own write error. */ }
                 }
-    
-                // Never rotate a known corrupt primary over the only good backup.
-                if (usingBackup && File.Exists(SavePath)) File.Delete(SavePath);
-    
-                if (!File.Exists(SavePath))
-                {
-                    File.Move(temp, SavePath);
-                    usingBackup = false;
-                    return;
-                }
-    
+
                 try
                 {
-                    if (File.Exists(backup)) File.Delete(backup);
-                    File.Replace(temp, SavePath, backup);
+                    WriteSavePayload(payload, savePath, recoverFromBackup);
+                    lastSaveFileWriteSucceeded = true;
                 }
-                catch (PlatformNotSupportedException) { ReplaceWithRollback(temp, backup); }
-                catch (NotSupportedException) { ReplaceWithRollback(temp, backup); }
-            }
-            catch (Exception e)
+                catch (Exception exception)
+                {
+                    lastSaveFileWriteSucceeded = false;
+                    lock (saveWriteErrorGate)
+                        pendingSaveWriteError = exception.ToString();
+                }
+            });
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("Save snapshot could not be serialized; previous save data was retained. " + exception);
+        }
+    }
+
+    void WriteSavePayload(byte[] payload, string savePath, bool recoverFromBackup)
+    {
+        string temp = savePath + ".tmp";
+        string backup = savePath + BackupSuffix;
+        try
+        {
+            using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                Debug.LogError("Save failed; previous save was preserved where possible. " + e.Message);
-                try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+                file.Write(payload, 0, payload.Length);
+                file.Flush(true);
             }
-    
+
+            // Never rotate a known corrupt primary over the only good backup.
+            if (recoverFromBackup && File.Exists(savePath))
+                File.Delete(savePath);
+
+            if (!File.Exists(savePath))
+            {
+                File.Move(temp, savePath);
+                return;
+            }
+
+            try
+            {
+                if (File.Exists(backup)) File.Delete(backup);
+                File.Replace(temp, savePath, backup);
+            }
+            catch (PlatformNotSupportedException) { ReplaceWithRollback(temp, backup); }
+            catch (NotSupportedException) { ReplaceWithRollback(temp, backup); }
+        }
+        catch
+        {
+            try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+            throw;
+        }
     }
 
     void ReplaceWithRollback(string temp, string backup)
@@ -334,7 +421,10 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
     public void Load()
     {
-        if (pendingSaveRoutine != null) FlushPendingSave();
+        if (pendingSaveRoutine != null)
+            FlushPendingSave();
+        else
+            WaitForPendingSaveWrite();
         NewerSavePresent = false;
         usingBackup = false;
         if (TryLoadFile(SavePath)) return;
