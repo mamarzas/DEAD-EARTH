@@ -79,6 +79,11 @@ namespace DeadEarth.EditorTools
                 return;
             }
 
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Create the first generated prefab wrapper around the reviewed Caspian skiff GLB. The source GLB remains immutable; only this missing prefab path and its parent folders are created.",
+                activeSourcePath, PrefabFolder, PrefabPath))
+                return;
+
             AssetDatabase.ImportAsset(activeSourcePath, ImportAssetOptions.ForceSynchronousImport);
             GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(activeSourcePath);
             if (source == null)
