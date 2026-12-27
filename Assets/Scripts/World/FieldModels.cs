@@ -239,47 +239,176 @@ namespace DeadEarth.World
             if (bytes == null || bytes.Length < 20)
                 throw new System.InvalidOperationException("Model payload is empty or truncated.");
 
-            int size = BitConverter.ToInt32(bytes, 12);
-            if (size <= 0 || size > bytes.Length - 20)
+            int jsonLength = BitConverter.ToInt32(bytes, 12);
+            if (jsonLength <= 0 || jsonLength > bytes.Length - 20)
                 throw new System.InvalidOperationException("Model payload contains an invalid JSON block length.");
 
-            var doc = JsonUtility.FromJson<FileData>(System.Text.Encoding.UTF8.GetString(bytes, 20, size));
+            int binaryStart = checked(jsonLength + 28);
+            if (binaryStart > bytes.Length)
+                throw new System.InvalidOperationException("Model payload is missing its binary buffer block.");
+
+            var doc = JsonUtility.FromJson<FileData>(
+                System.Text.Encoding.UTF8.GetString(bytes, 20, jsonLength));
             if (doc == null || doc.nodes == null || doc.nodes.Length == 0)
                 throw new System.InvalidOperationException("Model payload has no node hierarchy.");
+            if (doc.bufferViews == null || doc.bufferViews.Length == 0)
+                throw new System.InvalidOperationException("Model payload has no buffer-view table.");
 
-            var nodes = new Transform[doc.nodes.Length];
-            float[] Buffer(int i)
+            void ValidateBufferView(int index)
             {
-                View view = doc.bufferViews[i];
+                if (index < 0 || index >= doc.bufferViews.Length)
+                    throw new System.InvalidOperationException("Model payload references an unknown buffer view.");
+
+                View view = doc.bufferViews[index];
+                if (view == null || view.byteOffset < 0 || view.byteLength <= 0 ||
+                    view.byteLength % sizeof(float) != 0)
+                    throw new System.InvalidOperationException("Model payload contains an invalid float buffer view.");
+
+                long offset = (long)binaryStart + view.byteOffset;
+                long end = offset + view.byteLength;
+                if (offset < binaryStart || end < offset || end > bytes.Length)
+                    throw new System.InvalidOperationException("Model payload buffer view exceeds the binary payload boundary.");
+            }
+
+            float[] Buffer(int index)
+            {
+                ValidateBufferView(index);
+                View view = doc.bufferViews[index];
                 var values = new float[view.byteLength / sizeof(float)];
-                System.Buffer.BlockCopy(bytes, size + 28 + view.byteOffset, values, 0, view.byteLength);
+                int offset = checked(binaryStart + view.byteOffset);
+                System.Buffer.BlockCopy(bytes, offset, values, 0, view.byteLength);
+                for (int i = 0; i < values.Length; i++)
+                    if (float.IsNaN(values[i]) || float.IsInfinity(values[i]))
+                        throw new System.InvalidOperationException("Model payload contains a non-finite numeric value.");
                 return values;
             }
 
+            var parentIndices = new int[doc.nodes.Length];
+            for (int i = 0; i < parentIndices.Length; i++) parentIndices[i] = -1;
+
+            // Validate nodes, mesh data and hierarchy before allocating Unity objects.
+            for (int i = 0; i < doc.nodes.Length; i++)
+            {
+                Node node = doc.nodes[i];
+                if (node == null)
+                    throw new System.InvalidOperationException("Model payload contains a null node.");
+                if (node.translation != null)
+                {
+                    if (node.translation.Length < 3)
+                        throw new System.InvalidOperationException("Model node translation has fewer than three components.");
+                    for (int axis = 0; axis < 3; axis++)
+                        if (float.IsNaN(node.translation[axis]) || float.IsInfinity(node.translation[axis]))
+                            throw new System.InvalidOperationException("Model node translation is not finite.");
+                }
+                if (node.mesh < -1)
+                    throw new System.InvalidOperationException("Model node contains an invalid mesh index.");
+
+                if (node.mesh >= 0)
+                {
+                    if (doc.meshes == null || node.mesh >= doc.meshes.Length)
+                        throw new System.InvalidOperationException("Model node references an unknown mesh.");
+                    MeshData mesh = doc.meshes[node.mesh];
+                    if (mesh == null || mesh.primitives == null || mesh.primitives.Length == 0 ||
+                        mesh.primitives[0] == null || mesh.primitives[0].attributes == null)
+                        throw new System.InvalidOperationException("Model mesh has no supported primitive attributes.");
+                    Attributes attributes = mesh.primitives[0].attributes;
+                    float[] positions = Buffer(attributes.POSITION);
+                    float[] colors = Buffer(attributes.COLOR_0);
+                    if (positions.Length == 0 || positions.Length % 9 != 0 || colors.Length != positions.Length)
+                        throw new System.InvalidOperationException("Unindexed triangle position/color buffers have inconsistent lengths.");
+                }
+
+                if (node.children == null) continue;
+                foreach (int child in node.children)
+                {
+                    if (child < 0 || child >= doc.nodes.Length || child == i)
+                        throw new System.InvalidOperationException("Model node contains an invalid child index.");
+                    if (parentIndices[child] >= 0)
+                        throw new System.InvalidOperationException("Model node hierarchy assigns a child to multiple parents.");
+                    parentIndices[child] = i;
+                }
+            }
+
+            if (parentIndices[0] >= 0)
+                throw new System.InvalidOperationException("Model node zero must be the single hierarchy root.");
+            for (int i = 1; i < parentIndices.Length; i++)
+                if (parentIndices[i] < 0)
+                    throw new System.InvalidOperationException("Model hierarchy contains a disconnected node.");
+            for (int i = 1; i < parentIndices.Length; i++)
+            {
+                int cursor = i;
+                for (int steps = 0; parentIndices[cursor] >= 0; steps++)
+                {
+                    if (steps >= parentIndices.Length)
+                        throw new System.InvalidOperationException("Model node hierarchy contains a cycle.");
+                    cursor = parentIndices[cursor];
+                }
+                if (cursor != 0)
+                    throw new System.InvalidOperationException("Model node hierarchy does not terminate at node zero.");
+            }
+
+            // Animation references share the same untrusted node and buffer indices.
+            if (doc.animations != null)
+            {
+                foreach (Clip stream in doc.animations)
+                {
+                    if (stream == null || stream.channels == null || stream.samplers == null)
+                        throw new System.InvalidOperationException("Model animation is incomplete.");
+                    foreach (Channel channel in stream.channels)
+                    {
+                        if (channel == null || channel.target == null ||
+                            channel.target.node < 0 || channel.target.node >= doc.nodes.Length ||
+                            channel.sampler < 0 || channel.sampler >= stream.samplers.Length)
+                            throw new System.InvalidOperationException("Model animation contains an invalid channel reference.");
+                        Sampler sampler = stream.samplers[channel.sampler];
+                        if (sampler == null)
+                            throw new System.InvalidOperationException("Model animation contains a null sampler.");
+
+                        bool position = channel.target.path == "translation";
+                        bool rotation = channel.target.path == "rotation";
+                        bool scale = channel.target.path == "scale";
+                        if (!position && !rotation && !scale)
+                            throw new System.InvalidOperationException("Model animation uses an unsupported target path.");
+                        float[] times = Buffer(sampler.input);
+                        float[] values = Buffer(sampler.output);
+                        int axes = rotation ? 4 : 3;
+                        if (times.Length == 0 || values.Length != times.Length * axes)
+                            throw new System.InvalidOperationException("Model animation key buffers have incompatible lengths.");
+                        for (int key = 1; key < times.Length; key++)
+                            if (times[key] < times[key - 1])
+                                throw new System.InvalidOperationException("Model animation key times are not ordered.");
+                    }
+                }
+            }
+
+            var nodes = new Transform[doc.nodes.Length];
             for (int i = 0; i < nodes.Length; i++)
             {
-                Node n = doc.nodes[i];
-                var go = new GameObject(n.name);
+                Node node = doc.nodes[i];
+                var go = new GameObject(node.name);
                 nodes[i] = go.transform;
-                var t = n.translation;
-                if (t == null || t.Length < 3) t = new float[3];
-                go.transform.localPosition = new Vector3(-t[0], t[1], t[2]);
-                // A missing integer can deserialize as zero in JsonUtility.
-                if (n.name == "Mount" || n.name == "Arms" || n.mesh < 0 ||
-                    (i == 0 && n.children != null && n.children.Length > 0)) continue;
-                Attributes a = doc.meshes[n.mesh].primitives[0].attributes;
-                float[] xyz = Buffer(a.POSITION), rgb = Buffer(a.COLOR_0);
+                float[] translation = node.translation;
+                if (translation == null) translation = new float[3];
+                go.transform.localPosition = new Vector3(-translation[0], translation[1], translation[2]);
+
+                bool rootWithChildren = i == 0 && node.children != null && node.children.Length > 0;
+                if (node.name == "Mount" || node.name == "Arms" || node.mesh < 0 || rootWithChildren)
+                    continue;
+
+                Attributes attributes = doc.meshes[node.mesh].primitives[0].attributes;
+                float[] xyz = Buffer(attributes.POSITION);
+                float[] rgb = Buffer(attributes.COLOR_0);
                 var vertices = new Vector3[xyz.Length / 3];
                 var colors = new Color[vertices.Length];
                 var indices = new int[vertices.Length];
-                for (int v = 0; v < vertices.Length; v++)
+                for (int vertex = 0; vertex < vertices.Length; vertex++)
                 {
-                    int j = v * 3;
-                    vertices[v] = new Vector3(-xyz[j], xyz[j+1], xyz[j+2]);
-                    colors[v] = new Color(rgb[j], rgb[j+1], rgb[j+2]);
-                    indices[v] = vertices.Length - v - 1;
+                    int component = vertex * 3;
+                    vertices[vertex] = new Vector3(-xyz[component], xyz[component + 1], xyz[component + 2]);
+                    colors[vertex] = new Color(rgb[component], rgb[component + 1], rgb[component + 2]);
+                    indices[vertex] = vertices.Length - vertex - 1;
                 }
-                Mesh mesh = new Mesh { name = n.name, vertices = vertices, colors = colors, triangles = indices };
+                Mesh mesh = new Mesh { name = node.name, vertices = vertices, colors = colors, triangles = indices };
                 mesh.RecalculateNormals();
                 mesh.RecalculateBounds();
                 mesh.UploadMeshData(true);
@@ -287,12 +416,16 @@ namespace DeadEarth.World
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 go.AddComponent<MeshRenderer>().sharedMaterial = Surface;
             }
+
             for (int i = 0; i < nodes.Length; i++)
                 if (doc.nodes[i].children != null)
-                    foreach (var child in doc.nodes[i].children) nodes[child].SetParent(nodes[i], false);
+                    foreach (int child in doc.nodes[i].children)
+                        nodes[child].SetParent(nodes[i], false);
+
             var root = nodes[0].gameObject;
             root.transform.SetParent(library.transform, false);
             if (doc.animations == null || doc.animations.Length == 0) return root;
+
             var anim = root.AddComponent<Animation>();
             anim.playAutomatically = false;
             foreach (Clip stream in doc.animations)
@@ -303,17 +436,20 @@ namespace DeadEarth.World
                 {
                     Sampler sampler = stream.samplers[channel.sampler];
                     float[] times = Buffer(sampler.input), values = Buffer(sampler.output);
-                    string path = "";
+                    string path = string.Empty;
                     for (var bone = nodes[channel.target.node]; bone != nodes[0]; bone = bone.parent)
-                        path = bone.name + (path.Length > 0 ? "/" + path : "");
-                    bool pos = channel.target.path == "translation";
-                    int axes = pos ? 3 : 4;
-                    for (int k = 0; k < axes; k++)
+                        path = bone.name + (path.Length > 0 ? "/" + path : string.Empty);
+                    bool position = channel.target.path == "translation";
+                    bool rotation = channel.target.path == "rotation";
+                    int axes = rotation ? 4 : 3;
+                    string property = position ? "localPosition." : rotation ? "localRotation." : "localScale.";
+                    for (int axis = 0; axis < axes; axis++)
                     {
                         var keys = new Keyframe[times.Length];
-                        float sign = (pos ? k == 0 : k == 1 || k == 2) ? -1 : 1;
-                        for (int f = 0; f < times.Length; f++) keys[f] = new Keyframe(times[f], values[f*axes+k]*sign);
-                        clip.SetCurve(path, typeof(Transform), (pos ? "localPosition." : "localRotation.") + "xyzw"[k], new AnimationCurve(keys));
+                        float sign = position && axis == 0 || rotation && (axis == 1 || axis == 2) ? -1f : 1f;
+                        for (int frame = 0; frame < times.Length; frame++)
+                            keys[frame] = new Keyframe(times[frame], values[frame * axes + axis] * sign);
+                        clip.SetCurve(path, typeof(Transform), property + "xyzw"[axis], new AnimationCurve(keys));
                     }
                 }
                 clip.EnsureQuaternionContinuity();
@@ -322,7 +458,6 @@ namespace DeadEarth.World
             }
             return root;
         }
-
         public void Dispose()
         {
             Object.Destroy(library);
