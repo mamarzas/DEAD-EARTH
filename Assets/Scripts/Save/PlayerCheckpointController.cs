@@ -161,6 +161,11 @@ public sealed class PlayerCheckpointController : MonoBehaviour
                 flow != null && flow.State != GameFlowState.Loading;
             if (canEnterDestination)
             {
+                // A cross-scene respawn destroys this actor. Persist its restored health
+                // and exact live magazine/reserve values before the destination scene
+                // rebuilds the player from the save payload.
+                if (health != null) health.RestoreFull();
+                CaptureRespawnVitalsAndLoadout(save.Current);
                 save.Current.playerPosition = new[] { destination.x, destination.y, destination.z };
                 save.Current.hasPlayerPosition = true;
                 save.Current.lastScene = destinationScene;
@@ -189,8 +194,31 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         RestoreControlAfterRecoveryFailure();
         if (save != null)
         {
+            CaptureRespawnVitalsAndLoadout(save.Current);
             save.CapturePlayer(transform, SceneManager.GetActiveScene().name);
             save.SaveImmediate();
+        }
+    }
+
+    private void CaptureRespawnVitalsAndLoadout(AdventureSaveData data)
+    {
+        if (data == null) return;
+
+        if (health != null)
+            data.vitality = health.CurrentHealth;
+
+        if (!data.hasLoadout || weapon == null || weapon.CurrentWeapon == null)
+            return;
+
+        if (data.rifleEquipped)
+        {
+            data.rifleClip = weapon.MagazineAmmo;
+            data.rifleReserve = weapon.ReserveAmmo;
+        }
+        else
+        {
+            data.pistolClip = weapon.MagazineAmmo;
+            data.pistolReserve = weapon.ReserveAmmo;
         }
     }
 
