@@ -183,8 +183,16 @@ namespace DeadEarth.EditorTools
         public static void InstallDetailPassIntoChapter01()
         {
             const string scenePath = "Assets/Scenes/Chapter01.unity";
+            const string worldPrefabPath = "Assets/Resources/World/RedBay/RedBay_OpenWorld.prefab";
             if (!File.Exists(scenePath))
                 throw new FileNotFoundException("Chapter 01 scene is missing.", scenePath);
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Install the reviewed 500-point visual detail prefab into Chapter 01 and update the generated Red Bay world prefab. Existing objectives, collisions, patrols and NavMesh are preserved.",
+                scenePath, DressingPrefabPath, worldPrefabPath,
+                "Assets/Resources/World/RedBay/" + DressingRootName))
+                return;
 
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(DressingPrefabPath);
             if (!prefab)
@@ -211,7 +219,6 @@ namespace DeadEarth.EditorTools
             instance.transform.localRotation = Quaternion.identity;
             instance.transform.localScale = Vector3.one;
 
-            const string worldPrefabPath = "Assets/Resources/World/RedBay/RedBay_OpenWorld.prefab";
             PrefabUtility.SaveAsPrefabAsset(world, worldPrefabPath);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
