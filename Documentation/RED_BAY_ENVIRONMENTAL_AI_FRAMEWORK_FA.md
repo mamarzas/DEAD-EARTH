@@ -263,6 +263,7 @@ Shader اختصاصی `DeadEarth/Character/SkinSSS` برای متریال پوس
 `CharacterSkinSurfaceAssetBuilder` دو Texture مشترک 512×512، tileable و deterministic می‌سازد:
 1. Pore Micro Normal با حفره‌های کم‌عمق و مشتق Height Field.
 2. Tone/Roughness/Blemish Mask با تغییرات محدود و بدون الگوی رنگی اغراق‌شده.
+3. Thin-Tissue Fallback یک Texture خطی 1×1 با مقدار خنثی 0.35 است؛ این فقط برای جلوگیری از پراکندگی بیش‌ازحد در نبود نقشه هنری است. برای Scatter صحیح گوش، بینی و سایر نواحی نازک باید Thickness/Transmission mask مخصوص UV همان مدل توسط هنرمند ایجاد و جایگزین شود.
 
 این Textureها جای Base Color، اسکن پوست یا Normal واقعی را نمی‌گیرند. وظیفه‌شان افزودن جزئیات ثانویه به نقشه‌های واقعی منبع است. منافذ نباید به نقطه‌های سیاه، الگوی تکراری یا پوست پلاستیکی تبدیل شوند.
 
