@@ -1353,15 +1353,11 @@ namespace DeadEarth.Story
         }
         void Pause()
         {
-            Begin(Page.Pause);Capture();audioBus.Score("Suspense","Coast");
-            ui.Fill(0,0,ui.Width,ui.Height,Night);
-            ui.Label(L("PAUSED","مکث"),93,76,662,86,61);
-            ui.Action(L("RESUME","ادامه"),93,183,441,66,Play,true);
-            ui.Action(L("JOURNAL AND INVENTORY","دفتر و تجهیزات"),93,264,441,66,Journal);
-            ui.Action(L("SETTINGS","تنظیمات"),93,345,441,66,SettingsPage);
-            ui.Action(L("RESTART CHECKPOINT","بازگشت به نقطه ذخیره"),93,426,441,66,
-                RestartAtCheckpoint);
-            ui.Action(L("SAVE AND EXIT","ذخیره و خروج"),93,507,441,66,Flow.ReturnToMenu);
+            Begin(Page.Pause);
+            Capture();
+            audioBus.Score("Suspense", "Coast");
+            QuietLandingPauseView.Render(
+                ui, Play, Journal, SettingsPage, RestartAtCheckpoint, Flow.ReturnToMenu);
         }
         void RestartAtCheckpoint()
         {
@@ -1421,13 +1417,8 @@ namespace DeadEarth.Story
         {
             pendingEndingId = endingId ?? string.Empty;
             Begin(Page.Debrief);
-            ui.Cover(Resources.Load<Texture2D>("Art/Egress"));
-            ui.Fill(0,0,ui.Width,ui.Height,Night);
-            ui.Label(Format(CampaignStoryScriptLibrary.GetEndingTitle(
-                endingId, GameSettings.Current.language == "fa")),83,108,1069,92,52,true);
-            ui.Label(Format(CampaignStoryScriptLibrary.GetEndingEpilogue(
-                endingId, GameSettings.Current.language == "fa")),83,247,1069,164,29);
-            ui.Action(L("RETURN TO MENU","بازگشت به منو"),83,492,406,76,Flow.ReturnToMenu,true);
+            QuietLandingDebriefView.Render(
+                ui, pendingEndingId, GameSettings.Current.language == "fa", Flow.ReturnToMenu);
         }
 
         void SettingsPage(){Begin(Page.Settings);ui.Settings(SettingsPage,Pause,BeginHudEdit);}
