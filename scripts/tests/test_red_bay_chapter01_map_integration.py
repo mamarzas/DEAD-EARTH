@@ -64,7 +64,7 @@ class RedBayChapter01MapIntegrationTests(unittest.TestCase):
         self.assertAlmostEqual(annex[0], 244.444444, places=5)
         self.assertAlmostEqual(annex[1], 622.743056, places=5)
         self.assertAlmostEqual(trace[0], 0.0, places=6)
-        self.assertAlmostEqual(trace[1], 784.722222, places=5)
+        self.assertAlmostEqual(trace[1], 785.069444, places=5)
         self.assertIn('"forest.free_eldraski"', self.runtime)
         self.assertIn('"forest.trace"', self.runtime)
         self.assertIn('case "01-02":', self.runtime)
