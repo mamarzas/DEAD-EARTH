@@ -113,6 +113,27 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
         self.assertIn("if (discardedForeignPosition)", restore)
         self.assertIn("save.SaveImmediate();", restore)
 
+    def test_respawn_commits_restored_health_and_live_ammo_before_scene_rebuild(self):
+        source = read("Assets/Scripts/Save/PlayerCheckpointController.cs")
+        start = source.index("private IEnumerator RespawnRoutine()")
+        end = source.index("private void CaptureRespawnVitalsAndLoadout", start)
+        respawn = source[start:end]
+        cross_scene = respawn[respawn.index("if (canEnterDestination)"):
+                               respawn.index("flow.LoadChapter(destinationScene)")]
+        self.assertIn("health.RestoreFull()", cross_scene)
+        self.assertIn("CaptureRespawnVitalsAndLoadout(save.Current)", cross_scene)
+        self.assertIn("save.Current.lastScene = destinationScene", cross_scene)
+        self.assertIn("save.SaveImmediate()", cross_scene)
+
+        helper_start = source.index("private void CaptureRespawnVitalsAndLoadout")
+        helper_end = source.index("private static void ClearForeignSceneLocalState", helper_start)
+        helper = source[helper_start:helper_end]
+        self.assertIn("data.vitality = health.CurrentHealth", helper)
+        self.assertIn("weapon.MagazineAmmo", helper)
+        self.assertIn("weapon.ReserveAmmo", helper)
+        self.assertIn("data.rifleEquipped", helper)
+        self.assertIn("data.hasLoadout", helper)
+
     def test_respawn_does_not_retry_an_unavailable_foreign_checkpoint(self):
         source = read("Assets/Scripts/Save/PlayerCheckpointController.cs")
         start = source.index("private IEnumerator RespawnRoutine()")
