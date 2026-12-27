@@ -490,18 +490,22 @@ namespace DeadEarth.Characters
 
             if (Survival != null)
             {
+                // Survival.Use heals and updates needs before its single Inventory.Changed
+                // notification, which commits the complete player snapshot.
                 if (!Survival.Use("field-medkit")) return;
             }
             else
             {
-                if (Inventory == null || !Inventory.Remove("field-medkit", 1)) return;
+                if (Inventory == null || !Inventory.RemoveSilently("field-medkit", 1)) return;
                 Health.Heal(55f);
                 if (embodiment) embodiment.RecoverInjuries(0.62f);
+                // Notify only after health/injury state has been updated so the shared
+                // inventory owner performs one atomic save rather than two disk writes.
+                Inventory.NotifyChanged();
             }
+
             Use();
-            Snapshot();
-            bus.Fx("Health");
-            AdventureSaveSystem.SaveCurrentImmediate();
+            if (bus != null) bus.Fx("Health");
         }
         public void Use()=>useUntil=Time.time+.86f;
 
