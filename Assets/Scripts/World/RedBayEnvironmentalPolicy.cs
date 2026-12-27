@@ -59,7 +59,7 @@ namespace DeadEarth.World
             float pressure = Safe01(narrativePressure);
             float wetness = Safe01(surfaceWetness);
 
-            float score = zoneAffinity[pattern, safeZone];
+            float score = ZoneAffinity[pattern, safeZone];
 
             // Coastal mist is strongest around dawn and late evening. Deep valley fog
             // also gains utility at low solar elevation; the score remains continuous.
