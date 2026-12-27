@@ -1470,57 +1470,15 @@ namespace DeadEarth.Story
         }
         void Journal()
         {
-            Begin(Page.Journal);ui.Fill(0,0,ui.Width,ui.Height,Night);
-            ui.Label(L("FIELD JOURNAL","دفتر مأموریت"),84,52,800,83,52);
-            int i=0;
-            foreach(var id in Director.CurrentMission.objectiveIds)
-            {
-                var t=Array.Find(level.targets,p=>p.id==id);
-                if(t==null)continue;
-                ui.Label((Director.IsObjectiveComplete(id)?"+   ":"-   ")+L(t.en,t.fa),
-                    84,164+56*i++,664,50,30);
-            }
-
-            ui.Label(player.HasKit?L("Trauma kit: 1","کیت درمان: ۱"):
-                L("No available kit","کیت آزاد نیست"),849,153,334,54);
-            var note=ui.Label(L("Select a field note to inspect its details.",
-                "برای خواندن جزئیات، یکی از یادداشت‌ها را انتخاب کن."),
-                84,443,700,130,25);
-            ui.Label(L("RECOVERED FIELD EVIDENCE","مدارک میدانی بازیابی‌شده"),
-                849,218,337,34,18);
-            int evidenceIndex=0;
-            Mission0101EvidenceDefinition[] definitions=Mission0101EvidenceCatalog.All;
-            if(definitions!=null)
-            {
-                for(int e=0;e<definitions.Length;e++)
+            Begin(Page.Journal);
+            QuietLandingJournalView.Render(
+                ui, Director, level, player, Save, coastal, perimeter, Play,
+                (trace, note) =>
                 {
-                    Mission0101EvidenceDefinition definition=definitions[e];
-                    if(definition==null || Save.Current.campaignEvidenceIds==null ||
-                        Array.IndexOf(Save.Current.campaignEvidenceIds,definition.Id)<0)
-                        continue;
-                    float y=254+37*evidenceIndex++;
-                    ui.Action(L(definition.TitleEn,definition.TitleFa),849,y,337,33,()=>
-                    {
-                        note.text=Format(L(definition.DetailEn,definition.DetailFa));
-                    });
-                }
-            }
-            if(evidenceIndex==0)
-                ui.Label(L("No optional evidence recovered","هنوز مدرک اختیاری پیدا نشده است"),
-                    849,254,337,42,17);
-
-            ui.Label(L("ECHO TRACE ARCHIVE","آرشیو پژواک"),849,422,337,30,18);
-            void Replay(EchoTraceDefinition item,float y)
-            {
-                if (Save.HasDiscoveredTrace(item.TraceId))
-                    ui.Action(item.TraceId,849,y,337,36,()=>
-                    {
-                        audioBus.Say(item.TranscriptKey);
-                        note.text=Format(audioBus.CaptionBody);
-                    });
-            }
-            Replay(coastal,455);Replay(perimeter,496);
-            ui.Action(L("BACK","بازگشت"),84,588,303,72,Play,true);
+                    if (audioBus == null || trace == null || note == null) return;
+                    audioBus.Say(trace.TranscriptKey);
+                    note.text = Format(audioBus.CaptionBody);
+                });
         }
     }
 }
