@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using DeadEarth.Story;
+using DeadEarth.EditorTools;
 
 namespace DeadEarth.Editor
 {
@@ -70,6 +71,19 @@ namespace DeadEarth.Editor
         [MenuItem("DEAD-EARTH/Prepare Android project")]
         public static void Prepare()
         {
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Apply the canonical Android player, graphics, quality and input settings. Existing publisher/build settings in these paths will be updated.",
+                "Assets/Settings/RedBay",
+                "ProjectSettings/ProjectSettings.asset",
+                "ProjectSettings/QualitySettings.asset",
+                "ProjectSettings/GraphicsSettings.asset"))
+                return;
+
+            PrepareAndroidSettings();
+        }
+
+        private static void PrepareAndroidSettings()
+        {
             if (Application.unityVersion!="6000.7.1f1") throw new BuildFailedException("Expected 6000.7.1f1");
             // Validate, but never overwrite, the authored scene list. The 15 campaign
             // scenes must remain available to both mission transitions and Android builds.
@@ -132,17 +146,47 @@ namespace DeadEarth.Editor
         public static void Development() => Build(false);
         [MenuItem("DEAD-EARTH/Build signed release bundle")]
         public static void Release() => Build(true);
-        static void Build(bool release)
+
+        private static void Build(bool release)
         {
-            if (release && !PlayerSettings.Android.useCustomKeystore)throw new BuildFailedException("Release signing must be configured by the publisher.");
-            Prepare();
+            if (release && !PlayerSettings.Android.useCustomKeystore)
+                throw new BuildFailedException("Release signing must be configured by the publisher.");
+
+            string output = "build/Android/DEAD-EARTH" + (release ? ".aab" : ".apk");
+            if (!EditorDestructiveOperationGuard.Confirm(
+                release
+                    ? "Apply canonical Android settings and replace the existing release App Bundle."
+                    : "Apply canonical Android settings and replace the existing development APK.",
+                "Assets/Settings/RedBay",
+                "ProjectSettings/ProjectSettings.asset",
+                "ProjectSettings/QualitySettings.asset",
+                "ProjectSettings/GraphicsSettings.asset",
+                "ProjectSettings/EditorBuildSettings.asset",
+                output))
+                return;
+
+            PrepareAndroidSettings();
             Directory.CreateDirectory("build/Android");
-            EditorUserBuildSettings.buildAppBundle=release;
-            var result=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
-                scenes=GetValidatedBuildScenes(),locationPathName="build/Android/DEAD-EARTH"+(release?".aab":".apk"),
-                target=BuildTarget.Android,options=release?BuildOptions.None:BuildOptions.Development
-            });
-            if(result.summary.result!=BuildResult.Succeeded)throw new BuildFailedException(result.summary.result.ToString());
+
+            bool previousBuildAppBundle = EditorUserBuildSettings.buildAppBundle;
+            try
+            {
+                EditorUserBuildSettings.buildAppBundle = release;
+                BuildReport result = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = GetValidatedBuildScenes(),
+                    locationPathName = output,
+                    target = BuildTarget.Android,
+                    options = release ? BuildOptions.None : BuildOptions.Development
+                });
+
+                if (result.summary.result != BuildResult.Succeeded)
+                    throw new BuildFailedException(result.summary.result.ToString());
+            }
+            finally
+            {
+                EditorUserBuildSettings.buildAppBundle = previousBuildAppBundle;
+            }
         }
     }
 }
