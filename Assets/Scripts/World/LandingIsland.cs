@@ -20,6 +20,7 @@ namespace DeadEarth.World
         readonly List<Material> outpostMaterials = new List<Material>();
         GameObject industrialOutpost;
         bool ownsIndustrialOutpost;
+        bool disposed;
         const string OutpostResourcePath = "Environment/RedBay";
         static readonly Vector3 OutpostOrigin = new Vector3(-10f, .02f, 130f);
         [Serializable] sealed class OutpostLayout { public OutpostPiece[] placements; }
@@ -47,10 +48,11 @@ namespace DeadEarth.World
         public int TotalPropCount { get; private set; }
         public int ActivePropCount { get; private set; }
         public int ActiveSectorCount => activePropsBySector.Count;
-        public bool NavigationReady => usesBakedOpenWorldNavigation
+        public bool NavigationReady => !disposed && (usesBakedOpenWorldNavigation
             ? openWorldNavigation && openWorldNavigation.HasNavMeshData
-            : navigationBuild == null || navigationBuild.isDone;
-        public bool NavigationAvailable => (openWorldNavigation && openWorldNavigation.IsActive) || active.valid;
+            : navigationBuild == null || navigationBuild.isDone);
+        public bool NavigationAvailable => !disposed &&
+            ((openWorldNavigation && openWorldNavigation.IsActive) || active.valid);
         public bool OutpostLoaded { get; private set; }
         public bool OutpostFallbackUsed { get; private set; }
         public int OutpostPlacementCount { get; private set; }
@@ -185,6 +187,7 @@ namespace DeadEarth.World
 
         public void ActivateNavigation()
         {
+            if (disposed) return;
             if (usesBakedOpenWorldNavigation)
             {
                 openWorldNavigation.Activate();
@@ -229,6 +232,8 @@ namespace DeadEarth.World
 
         public void Show(float z)
         {
+            if (disposed || !root) return;
+
             // The outpost is a single static landmark. Keep it inactive outside its
             // approach window so low-memory Android devices do not pay for its renderers
             // and MeshColliders throughout the whole island.
@@ -251,7 +256,7 @@ namespace DeadEarth.World
 
         private void LoadSector(int sectorIndex, List<LandingData.Site> props)
         {
-            if (activePropsBySector.ContainsKey(sectorIndex)) return;
+            if (disposed || !root || activePropsBySector.ContainsKey(sectorIndex)) return;
 
             var instances = new List<GameObject>(props.Count);
             Transform parent = Sector(sectorIndex);
@@ -567,15 +572,73 @@ namespace DeadEarth.World
             go.AddComponent<MeshRenderer>().sharedMaterial = Models.Surface;
         }
 
+        private static void DestroyOwned(Object instance)
+        {
+            if (!instance) return;
+            if (Application.isPlaying) Object.Destroy(instance);
+            else Object.DestroyImmediate(instance);
+        }
+
         public void Dispose()
         {
+            if (disposed) return;
+            disposed = true;
+
+            // Return every live prop to its model pool before disposing that pool.
             var loadedSectors = new List<int>(activePropsBySector.Keys);
-            foreach (int sectorIndex in loadedSectors) UnloadSector(sectorIndex);
-            if(active.valid)active.Remove();
-            if(navigation)Object.Destroy(navigation);
-            if(industrialOutpost && ownsIndustrialOutpost)Object.Destroy(industrialOutpost);
-            foreach(var material in outpostMaterials) if(material) Object.Destroy(material);
-            foreach(var mesh in surfaces) Object.Destroy(mesh);
+            foreach (int sectorIndex in loadedSectors)
+                UnloadSector(sectorIndex);
+
+            if (active.valid)
+                active.Remove();
+
+            // NavMeshBuilder is asynchronous and cannot be cancelled. Keep its NavMeshData
+            // alive until the operation completes, then release it exactly once.
+            NavMeshData navMeshToDestroy = navigation;
+            navigation = null;
+            AsyncOperation buildToObserve = navigationBuild;
+            navigationBuild = null;
+            if (navMeshToDestroy)
+            {
+                if (buildToObserve != null && !buildToObserve.isDone)
+                    buildToObserve.completed += _ => DestroyOwned(navMeshToDestroy);
+                else
+                    DestroyOwned(navMeshToDestroy);
+            }
+
+            if (industrialOutpost)
+            {
+                if (ownsIndustrialOutpost)
+                    DestroyOwned(industrialOutpost);
+                else
+                    industrialOutpost.SetActive(true);
+            }
+            industrialOutpost = null;
+            ownsIndustrialOutpost = false;
+
+            foreach (Material material in outpostMaterials)
+                DestroyOwned(material);
+            outpostMaterials.Clear();
+
+            foreach (Mesh mesh in surfaces)
+                DestroyOwned(mesh);
+            surfaces.Clear();
+
+            foreach (Transform sector in sectors.Values)
+                if (sector) DestroyOwned(sector.gameObject);
+            sectors.Clear();
+            propsBySector.Clear();
+            activePropsBySector.Clear();
+            sources.Clear();
+
+            ActivePropCount = 0;
+            TotalPropCount = 0;
+            OutpostLoaded = false;
+            OutpostPlacementCount = 0;
+            OutpostMeshCount = 0;
+            OutpostColliderCount = 0;
+            current = -100;
+
             Models.Dispose();
         }
     }
