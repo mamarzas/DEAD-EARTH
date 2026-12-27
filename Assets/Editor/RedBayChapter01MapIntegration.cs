@@ -4,22 +4,21 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
-using DeadEarth.Story;
 
 namespace DeadEarth.EditorTools
 {
     /// <summary>
-    /// Installs the authored Chapter 01 story landmarks into the canonical 1 km Red Bay world.
-    /// Source geometry, PBR materials, prefab LODs and collision are built in Editor time only.
+    /// Builds the Chapter 01 landmark prefab set, exports those prefabs for offline runtime
+    /// loading in the scaled mission scenes, and installs the authored 1 km-map instances.
+    /// The mission-specific interactive flow remains owned by QuietLanding/CampaignDirector.
     /// </summary>
     public static class RedBayChapter01MapIntegration
     {
         private const string PrefabRoot = "Assets/Generated/RedBayChapter01Hero/Prefabs";
-        private const string DefinitionRoot = "Assets/Generated/RedBayChapter01Hero/Definitions";
-        private const string DefinitionPath = DefinitionRoot + "/EchoTrace_RedBay_SignalAnomaly.asset";
+        private const string RuntimePrefabRoot = "Assets/Resources/Environment/RedBay/HeroPrefabs";
         private const string GroupName = "RED BAY | Chapter 01 Hero Assets";
         private const string EchoTracePrefabName = "DE_RB_EchoTraceRecorder_PF";
-        private const string EchoTraceDefinitionId = "echo.redbay.signal-anomaly";
+        private const string WorkbenchPrefabName = "DE_RB_EchoTraceWorkbench_PF";
 
         private sealed class Placement
         {
@@ -48,10 +47,18 @@ namespace DeadEarth.EditorTools
             }
         };
 
+        private static readonly string[] RuntimePrefabNames =
+        {
+            "DE_RB_HoldingAnnex_PF",
+            "DE_RB_RiverCaveMouth_PF",
+            EchoTracePrefabName,
+            WorkbenchPrefabName
+        };
+
         /// <summary>
-        /// Builds story prefabs and installs them once under the world root.
-        /// The terrain sampler is supplied by RedBayOpenWorldBuilder so every placement
-        /// uses the exact same height function as the surrounding terrain.
+        /// Builds all assets and installs the chapter-spine landmarks into the canonical
+        /// 1,024 m Red Bay map. The same prefabs are copied into Resources for 01-02/01-03;
+        /// those runtime instances are positioned from each mission's objective layout.
         /// </summary>
         public static List<NavMeshBuildSource> BuildAndInstall(
             Transform worldRoot,
@@ -65,8 +72,9 @@ namespace DeadEarth.EditorTools
             if (terrainExclusions == null) throw new ArgumentNullException(nameof(terrainExclusions));
 
             RedBayChapter01HeroAssetBuilder.BuildAll();
-            EchoTraceDefinition definition = EnsureEchoTraceDefinition();
-            ConfigureEchoTracePrefab(definition);
+            BuildEchoTraceWorkbenchPrefab();
+            ConfigureEchoTraceRecorderPrefab();
+            ExportRuntimePrefabs();
 
             Transform oldGroup = worldRoot.Find(GroupName);
             if (oldGroup) UnityEngine.Object.DestroyImmediate(oldGroup.gameObject);
@@ -89,8 +97,7 @@ namespace DeadEarth.EditorTools
 
                 instance.name = "HERO | " + placement.Id + "_PF";
                 instance.transform.SetParent(group, false);
-                Vector3 ground = sampleTerrain(terrainData, placement.X, placement.Z);
-                instance.transform.localPosition = ground;
+                instance.transform.localPosition = sampleTerrain(terrainData, placement.X, placement.Z);
                 instance.transform.localRotation = Quaternion.Euler(0f, placement.Yaw, 0f);
                 instance.transform.localScale = Vector3.one;
 
@@ -107,22 +114,25 @@ namespace DeadEarth.EditorTools
                 }
             }
 
-            // The recorder is a small handheld object; placing it directly on the ground
-            // would make it visually disappear in the 1 km landscape. The weathered field
-            // bench gives the evidence a believable forensic recovery context.
+            // The master-map version remains a readable story landmark. In the actual 01-02
+            // runtime scene, QuietLanding owns the tune/reconstruct/archive interaction.
             Vector3 recorderGround = sampleTerrain(terrainData, 2f, 176f);
-            GameObject benchObject = new GameObject("STORY | Echo Trace Field Workbench");
-            benchObject.transform.SetParent(group, false);
-            benchObject.transform.localPosition = recorderGround;
-            BuildEchoTraceWorkbench(benchObject.transform);
-            CollectMeshNavigationSources(benchObject.transform, navSources, "EchoTraceWorkbench");
+            GameObject workbenchPrefab = LoadGeneratedPrefab(WorkbenchPrefabName);
+            GameObject workbench = PrefabUtility.InstantiatePrefab(
+                workbenchPrefab, worldRoot.gameObject.scene) as GameObject;
+            if (!workbench)
+                throw new InvalidOperationException("Could not instantiate the Echo Trace workbench prefab.");
+            workbench.name = "STORY | Echo Trace Field Workbench";
+            workbench.transform.SetParent(group, false);
+            workbench.transform.localPosition = recorderGround;
+            workbench.transform.localRotation = Quaternion.identity;
+            workbench.transform.localScale = Vector3.one;
+            MarkStatic(workbench.transform);
+            CollectMeshNavigationSources(workbench.transform, navSources, "EchoTraceWorkbench");
 
-            string recorderPath = PrefabRoot + "/" + EchoTracePrefabName + ".prefab";
-            GameObject recorderPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(recorderPath);
-            if (!recorderPrefab)
-                throw new InvalidOperationException("Echo Trace recorder prefab is missing: " + recorderPath);
-
-            GameObject recorder = PrefabUtility.InstantiatePrefab(recorderPrefab, worldRoot.gameObject.scene) as GameObject;
+            GameObject recorderPrefab = LoadGeneratedPrefab(EchoTracePrefabName);
+            GameObject recorder = PrefabUtility.InstantiatePrefab(
+                recorderPrefab, worldRoot.gameObject.scene) as GameObject;
             if (!recorder)
                 throw new InvalidOperationException("Could not instantiate the Echo Trace recorder prefab.");
 
@@ -134,40 +144,29 @@ namespace DeadEarth.EditorTools
             MarkStatic(recorder.transform);
 
             AssetDatabase.SaveAssets();
-            Debug.Log("[Red Bay Chapter 01 Integration] Installed Holding Annex, walk-through river cave, and persistent Echo Trace recorder/workbench. Hero mesh sources were registered before the full-world NavMesh bake.");
+            Debug.Log("[Red Bay Chapter 01 Integration] Installed the Holding Annex, open river-cave arch, and physical Echo Trace recorder/workbench on the 1 km map. Four offline Resources prefabs were exported for mission 01-02/01-03. Mission interaction remains owned by QuietLanding.");
             return navSources;
         }
 
-        private static EchoTraceDefinition EnsureEchoTraceDefinition()
+        private static void BuildEchoTraceWorkbenchPrefab()
         {
-            EnsureFolder("Assets/Generated");
-            EnsureFolder("Assets/Generated/RedBayChapter01Hero");
-            EnsureFolder(DefinitionRoot);
+            string path = PrefabRoot + "/" + WorkbenchPrefabName + ".prefab";
+            GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (existing) return;
 
-            EchoTraceDefinition definition = AssetDatabase.LoadAssetAtPath<EchoTraceDefinition>(DefinitionPath);
-            if (!definition)
+            var root = new GameObject(WorkbenchPrefabName);
+            try
             {
-                definition = ScriptableObject.CreateInstance<EchoTraceDefinition>();
-                definition.name = "EchoTrace_RedBay_SignalAnomaly";
-                definition.ConfigureRuntimeFallback(
-                    EchoTraceDefinitionId,
-                    "Red Bay Signal Anomaly",
-                    "dlg.archive.01");
-                AssetDatabase.CreateAsset(definition, DefinitionPath);
+                BuildEchoTraceWorkbench(root.transform);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
             }
-            else
+            finally
             {
-                definition.ConfigureRuntimeFallback(
-                    EchoTraceDefinitionId,
-                    "Red Bay Signal Anomaly",
-                    "dlg.archive.01");
-                EditorUtility.SetDirty(definition);
+                UnityEngine.Object.DestroyImmediate(root);
             }
-
-            return definition;
         }
 
-        private static void ConfigureEchoTracePrefab(EchoTraceDefinition definition)
+        private static void ConfigureEchoTraceRecorderPrefab()
         {
             string path = PrefabRoot + "/" + EchoTracePrefabName + ".prefab";
             GameObject contents = PrefabUtility.LoadPrefabContents(path);
@@ -178,25 +177,17 @@ namespace DeadEarth.EditorTools
             {
                 BoxCollider collider = contents.GetComponent<BoxCollider>();
                 if (!collider) collider = contents.AddComponent<BoxCollider>();
-                // The authored antenna raises the total object height to 235 mm.
-                // Keep the pickup collider centred on the physical chassis/antenna envelope.
+                // Cover the complete authored 235 mm device, including the antenna.
                 collider.center = new Vector3(0f, .1175f, 0f);
                 collider.size = new Vector3(.12f, .235f, .05f);
 
-                EchoTraceInteractable interactable = contents.GetComponent<EchoTraceInteractable>();
-                if (!interactable) interactable = contents.AddComponent<EchoTraceInteractable>();
+                // Do not attach a second interaction/progression owner. The active 01-02
+                // QuietLanding target already opens the established signal-tuning UI.
+                EchoTraceInteractable obsoleteInteraction =
+                    contents.GetComponent<EchoTraceInteractable>();
+                if (obsoleteInteraction)
+                    UnityEngine.Object.DestroyImmediate(obsoleteInteraction, true);
 
-                var serialized = new SerializedObject(interactable);
-                SerializedProperty definitionProperty = serialized.FindProperty("definition");
-                SerializedProperty objectiveProperty = serialized.FindProperty("objectiveId");
-                SerializedProperty missionProperty = serialized.FindProperty("requiredMissionId");
-                if (definitionProperty == null || objectiveProperty == null || missionProperty == null)
-                    throw new InvalidOperationException("EchoTraceInteractable is missing its definition/objective binding fields.");
-
-                definitionProperty.objectReferenceValue = definition;
-                objectiveProperty.stringValue = "forest.trace";
-                missionProperty.stringValue = "01-02";
-                serialized.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(contents);
                 PrefabUtility.SaveAsPrefabAsset(contents, path);
             }
@@ -204,6 +195,39 @@ namespace DeadEarth.EditorTools
             {
                 PrefabUtility.UnloadPrefabContents(contents);
             }
+        }
+
+        private static void ExportRuntimePrefabs()
+        {
+            EnsureFolder("Assets/Resources");
+            EnsureFolder("Assets/Resources/Environment");
+            EnsureFolder("Assets/Resources/Environment/RedBay");
+            EnsureFolder(RuntimePrefabRoot);
+
+            foreach (string prefabName in RuntimePrefabNames)
+            {
+                string source = PrefabRoot + "/" + prefabName + ".prefab";
+                string destination = RuntimePrefabRoot + "/" + prefabName + ".prefab";
+                if (!AssetDatabase.LoadAssetAtPath<GameObject>(source))
+                    throw new InvalidOperationException("Runtime source prefab is missing: " + source);
+
+                // This folder is exclusively owned by this builder and contains only the
+                // four named runtime prefabs. Delete only the matching managed copy.
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(destination))
+                    AssetDatabase.DeleteAsset(destination);
+                if (!AssetDatabase.CopyAsset(source, destination))
+                    throw new IOException("Could not export runtime prefab: " + destination);
+            }
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        }
+
+        private static GameObject LoadGeneratedPrefab(string prefabName)
+        {
+            string path = PrefabRoot + "/" + prefabName + ".prefab";
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (!prefab)
+                throw new InvalidOperationException("Generated prefab is missing: " + path);
+            return prefab;
         }
 
         private static void BuildEchoTraceWorkbench(Transform parent)
