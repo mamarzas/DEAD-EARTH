@@ -13,6 +13,7 @@ public sealed class EchoTraceInteractable : MonoBehaviour, IInteractable, IActor
 {
     [SerializeField] private EchoTraceDefinition definition;
     [SerializeField] private AudioSource playbackSource;
+    [SerializeField] private string objectiveId;
     private bool revealedThisInteraction;
 
     public event Action<EchoTraceDefinition, bool> Revealed;
@@ -44,6 +45,11 @@ public sealed class EchoTraceInteractable : MonoBehaviour, IInteractable, IActor
         if (isNewDiscovery) save.Save();
         if (isNewDiscovery && CampaignDirector.Instance != null)
             CampaignDirector.Instance.DiscoverEvidence(definition.TraceId, 1);
+
+        // Optional world-object binding: a recorder can complete its authored mission
+        // objective as well as persist the evidence. Empty by default for legacy traces.
+        if (!string.IsNullOrWhiteSpace(objectiveId) && CampaignDirector.Instance != null)
+            CampaignDirector.Instance.CompleteObjective(objectiveId);
 
         if (playbackSource && definition.AudioFragment)
         {
