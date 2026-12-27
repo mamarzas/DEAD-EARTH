@@ -202,7 +202,7 @@ namespace DeadEarth.Survival
             data.survivalNutrition = nutrition;
             data.survivalFatigue = fatigue;
             data.survivalStress = stress;
-            if (immediate) AdventureSaveSystem.SaveCurrent();
+            if (immediate) AdventureSaveSystem.SaveCurrentImmediate();
         }
 
         void OnDisable() { if (initialized) Save(true); }
