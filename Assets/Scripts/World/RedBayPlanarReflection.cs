@@ -20,6 +20,7 @@ namespace DeadEarth.World
             Shader.PropertyToID("_DE_RedBayReflectionYFlip");
 
         [SerializeField] private Camera sourceCamera;
+        [SerializeField] private Renderer[] reflectionZones;
         [SerializeField] private float seaPlaneHeight = 1.75f;
         [SerializeField, Min(.01f)] private float clipPlaneOffset = .12f;
         [SerializeField, Min(8f)] private float maximumDistance = 95f;
@@ -46,9 +47,7 @@ namespace DeadEarth.World
                 return;
 
             Vector3 sourcePosition = cameraToReflect.transform.position;
-            float horizontalDistance = Vector2.Distance(
-                new Vector2(sourcePosition.x, sourcePosition.z),
-                new Vector2(transform.position.x, transform.position.z));
+            float horizontalDistance = DistanceToNearestWater(sourcePosition);
 
             if (horizontalDistance > maximumDistance ||
                 (framesBetweenRenders > 1 && Time.frameCount % framesBetweenRenders != 0))
@@ -62,6 +61,25 @@ namespace DeadEarth.World
                 return;
 
             RenderReflection(cameraToReflect);
+        }
+
+        private float DistanceToNearestWater(Vector3 position)
+        {
+            float nearest = Vector2.Distance(
+                new Vector2(position.x, position.z),
+                new Vector2(transform.position.x, transform.position.z));
+            if (reflectionZones == null) return nearest;
+            for (int i = 0; i < reflectionZones.Length; i++)
+            {
+                Renderer zone = reflectionZones[i];
+                if (!zone) continue;
+                Vector3 closest = zone.bounds.ClosestPoint(position);
+                float distance = Vector2.Distance(
+                    new Vector2(position.x, position.z),
+                    new Vector2(closest.x, closest.z));
+                if (distance < nearest) nearest = distance;
+            }
+            return nearest;
         }
 
         private void EnsureResources()
@@ -166,9 +184,7 @@ namespace DeadEarth.World
                 SystemInfo.graphicsUVStartsAtTop ? 1f : 0f);
 
             float distanceFade = 1f - Mathf.Clamp01(
-                Vector2.Distance(
-                    new Vector2(source.transform.position.x, source.transform.position.z),
-                    new Vector2(transform.position.x, transform.position.z)) /
+                DistanceToNearestWater(source.transform.position) /
                 Mathf.Max(1f, maximumDistance));
             Shader.SetGlobalFloat(ReflectionStrengthId,
                 reflectionStrength * Mathf.SmoothStep(0f, 1f, distanceFade));
