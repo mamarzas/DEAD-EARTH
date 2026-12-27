@@ -200,6 +200,29 @@ namespace DeadEarth.Tests
             AdventureSaveSystem.Instance.Load();Assert.IsTrue(AdventureSaveSystem.Instance.Current.hasPlayerPosition);
         }
         [UnityTest]
+        public IEnumerator CampaignSaveOwnerDisableFlushesTheLatestDirtySnapshot()
+        {
+            AdventureSaveSystem save = AdventureSaveSystem.Instance;
+            Assert.IsNotNull(save);
+            string path = Path.Combine(Application.persistentDataPath, "adventure-save.json");
+
+            save.Current.campaignSquadTrust = 21;
+            save.Save();
+
+            bool wasEnabled = save.enabled;
+            save.enabled = false;
+
+            Assert.IsTrue(File.Exists(path),
+                "Disabling the campaign save owner must flush the pending realtime debounce.");
+            Assert.IsTrue(AdventureSaveSystem.TryDecode(File.ReadAllText(path),
+                out AdventureSaveData persisted));
+            Assert.AreEqual(21, persisted.campaignSquadTrust);
+
+            save.enabled = wasEnabled;
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator SettingsChangesPersistWhileTheGameIsPaused()
         {
             GameSettingsService service = GameSettingsService.Instance;
