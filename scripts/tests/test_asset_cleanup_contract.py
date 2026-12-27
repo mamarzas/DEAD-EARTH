@@ -43,6 +43,31 @@ class RepositoryCleanupContractTests(unittest.TestCase):
         source = (ROOT / "Assets" / "Scripts" / "World" / "FieldModels.cs").read_text(encoding="utf-8")
         self.assertIn('Resources.Load<GameObject>("Models/Imported/Weapons/" + name)', source)
 
+    def test_destructive_red_bay_builders_use_the_fail_closed_editor_guard(self):
+        guard = ROOT / "Assets" / "Editor" / "EditorDestructiveOperationGuard.cs"
+        self.assertTrue(guard.is_file())
+        guard_source = guard.read_text(encoding="utf-8")
+        self.assertIn("DEAD_EARTH_DISABLE_DESTRUCTIVE_EDITOR_OPERATIONS", guard_source)
+        for relative in (
+            "Assets/Editor/RedBayOpenWorldBuilder.cs",
+            "Assets/Editor/RedBayRealismAssetBuilder.cs",
+            "Assets/Editor/RedBayChapter01HeroAssetBuilder.cs",
+            "Assets/Editor/ShoreLandingArtPassBuilder.cs",
+        ):
+            with self.subTest(path=relative):
+                builder = (ROOT / relative).read_text(encoding="utf-8")
+                self.assertIn("EditorDestructiveOperationGuard.Confirm", builder)
+
+    def test_scene_installers_offer_to_save_modified_scenes_before_opening_chapter01(self):
+        for relative in (
+            "Assets/Editor/RedBayOpenWorldBuilder.cs",
+            "Assets/Editor/ShoreLandingArtPassBuilder.cs",
+        ):
+            with self.subTest(path=relative):
+                builder = (ROOT / relative).read_text(encoding="utf-8")
+                self.assertIn("EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()", builder)
+
+
 
 if __name__ == "__main__":
     unittest.main()
