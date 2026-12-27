@@ -106,6 +106,10 @@ namespace DeadEarth.EditorTools
         public static void RunFromMenu()
         {
             EnemyCharacterProductionAuditReport report = RunAudit();
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Write the current enemy production audit snapshot. This replaces the generated JSON report only; model sources, prefabs, manifest entries and approvals are not modified.",
+                ReportPath))
+                return;
             WriteReport(report);
             Debug.Log("DEAD-EARTH enemy production audit: " +
                       report.definitions + " definitions, " + report.sourcesImported +
