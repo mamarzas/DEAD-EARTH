@@ -137,7 +137,7 @@ namespace DeadEarth.Progression
                 return false;
 
             save.selectedPrimaryWeaponId = weapon.Id;
-            AdventureSaveSystem.SaveCurrent();
+            AdventureSaveSystem.SaveCurrentImmediate();
             return true;
         }
 
