@@ -1,0 +1,62 @@
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def read(relative):
+    return (ROOT / relative).read_text(encoding="utf-8")
+
+
+class CampaignSceneSaveRoutingTests(unittest.TestCase):
+    def test_pause_resume_capture_records_the_actual_loaded_campaign_scene(self):
+        source = read("Assets/Scripts/Story/QuietLanding.cs")
+        start = source.index("void Capture()")
+        end = source.index("void OnApplicationPause", start)
+        capture = source[start:end]
+        self.assertIn("SceneManager.GetActiveScene().name", capture)
+        self.assertIn("Save.CapturePlayer(player.transform, activeScene)", capture)
+        self.assertNotIn('"Chapter01"', capture)
+
+    def test_objective_checkpoints_are_tagged_with_the_active_scene(self):
+        source = read("Assets/Scripts/Story/QuietLanding.cs")
+        start = source.index("void FinishTask()")
+        end = source.index("void Trace()", start)
+        finish = source[start:end]
+        self.assertIn("Save.SetCheckpoint(player.transform, SceneManager.GetActiveScene().name, objectiveId)", finish)
+        self.assertNotIn('SetCheckpoint(player.transform,"Chapter01"', finish)
+
+    def test_checkpoint_restart_uses_checkpoint_scene_and_rejects_cross_scene_positions(self):
+        source = read("Assets/Scripts/Story/QuietLanding.cs")
+        start = source.index("void RestartAtCheckpoint()")
+        end = source.index("void ShowEndingCard", start)
+        restart = source[start:end]
+        self.assertIn("ResolveCheckpointScene(", restart)
+        self.assertIn("data.checkpointScene", restart)
+        self.assertIn("data.lastScene = destinationScene", restart)
+        self.assertIn("Flow.LoadChapter(destinationScene)", restart)
+        self.assertIn("data.hasPlayerPosition = false", restart)
+
+    def test_continue_game_prefers_canonical_scene_for_saved_campaign_mission(self):
+        source = read("Assets/Scripts/App/GameFlowController.cs")
+        start = source.index("public void ContinueGame()")
+        end = source.index("public static string ResolveSceneOrFallback", start)
+        continue_game = source[start:end]
+        self.assertIn("CampaignMissionSceneCatalog.SceneNameForId", continue_game)
+        self.assertIn("save.Current.campaignMissionId", continue_game)
+
+    def test_mission_transition_compares_against_the_real_active_scene(self):
+        source = read("Assets/Scripts/Story/CampaignDirector.cs")
+        self.assertIn("string activeScene = SceneManager.GetActiveScene().name;", source)
+        self.assertIn("string.Equals(activeScene, nextScene", source)
+
+    def test_checkpoint_component_already_uses_scene_local_coordinates(self):
+        source = read("Assets/Scripts/Save/PlayerCheckpointController.cs")
+        self.assertIn("save.Current.lastScene == scene", source)
+        self.assertIn("save.Current.checkpointScene == scene", source)
+        self.assertIn("save.Current.checkpointScene", source)
+        self.assertIn("flow.LoadChapter(destinationScene)", source)
+
+
+if __name__ == "__main__":
+    unittest.main()
