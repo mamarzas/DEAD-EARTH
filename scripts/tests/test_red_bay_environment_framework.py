@@ -88,6 +88,7 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         self.assertIn("maximumDistance", self.reflection)
         self.assertIn("~(1 << Mathf.Clamp(waterLayer, 0, 31))", self.reflection)
         self.assertIn("GL.invertCulling = true", self.reflection)
+        self.assertIn("Keep the last valid reflection between update frames", self.reflection)
         self.assertIn("_DE_RedBayReflectionTexture", self.water_shader)
         self.assertIn("_DE_RedBayReflectionVP", self.water_shader)
         self.assertIn("_ReflectionFactor", self.water_shader)
