@@ -102,6 +102,8 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         self.assertIn("_DE_RedBayReflectionTexture", self.water_shader)
         self.assertIn("_DE_RedBayReflectionVP", self.water_shader)
         self.assertIn("_ReflectionFactor", self.water_shader)
+        self.assertIn("riverMaterial.SetFloat(\"_ReflectionFactor\", 0f)", self.framework_builder)
+        self.assertIn("terrain-conforming surface with a changing Y height", self.framework_builder)
 
     def test_foliage_has_wind_motion_and_backlight_transmission(self):
         self.assertIn("_DE_EnvironmentWind", self.foliage_shader)
