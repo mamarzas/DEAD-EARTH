@@ -483,6 +483,16 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("activePropsBySector.Clear()", dispose)
         self.assertIn("Models.Dispose();", dispose)
 
+    def test_sector_streaming_has_a_playmode_residency_and_disposal_stress_case(self):
+        tests = source("Assets/Tests/PlayMode/LandingIntegration.cs")
+        self.assertIn("LandingIslandStreamsSectorsWithinBudgetAndDisposesIdempotently", tests)
+        self.assertIn("CampaignMissionWorldProfileLibrary.Find(\"01-02\")", tests)
+        self.assertIn("island.Show(island.MapPosition(props[i].Location).z)", tests)
+        self.assertIn("Assert.LessOrEqual(island.ActiveSectorCount, 7", tests)
+        self.assertIn("island.Dispose();\n                island.Dispose();", tests)
+        self.assertIn("Assert.AreEqual(0, island.ActivePropCount)", tests)
+        self.assertIn("Assert.IsFalse(island.NavigationAvailable)", tests)
+
     def test_landing_island_does_not_destroy_authored_outpost_when_disposed(self):
         island = source("Assets/Scripts/World/LandingIsland.cs")
         start = island.index("public void Dispose()")
