@@ -184,13 +184,11 @@ public sealed class PlayerCheckpointController : MonoBehaviour
     {
         if (save == null || save.Current == null) return;
 
-        bool changed = false;
         if (save.Current.hasPlayerPosition &&
             !string.Equals(save.Current.lastScene, activeScene, System.StringComparison.Ordinal))
         {
             save.Current.hasPlayerPosition = false;
             save.Current.playerPosition = new float[3];
-            changed = true;
         }
 
         if (save.Current.hasCheckpoint &&
@@ -200,10 +198,10 @@ public sealed class PlayerCheckpointController : MonoBehaviour
             save.Current.checkpointId = string.Empty;
             save.Current.checkpointScene = string.Empty;
             save.Current.checkpointPosition = new float[3];
-            changed = true;
         }
 
-        if (changed) save.SaveImmediate();
+        // RespawnRoutine persists the corrected local spawn and cleared foreign
+        // transforms together after the player controller has been restored.
     }
 
     private void RestoreControlAfterRecoveryFailure()
