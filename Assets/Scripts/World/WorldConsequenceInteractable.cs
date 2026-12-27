@@ -87,7 +87,7 @@ namespace DeadEarth.World
                 save.Current.worldMemory, worldEvent, out committed, out eventAdded, out memoryError))
                 Debug.LogWarning("World action was saved, but its memory event was not appended: " + memoryError);
 
-            save.Save();
+            save.SaveImmediate();
             if (hideAfterComplete)
             {
                 Collider[] colliders = GetComponentsInChildren<Collider>(true);
