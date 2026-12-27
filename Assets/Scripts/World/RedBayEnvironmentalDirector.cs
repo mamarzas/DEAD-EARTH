@@ -46,6 +46,7 @@ namespace DeadEarth.World
         [SerializeField] private Transform player;
         [SerializeField] private RedBayWeatherController weatherController;
         [SerializeField] private RealityImperfectionController surfaceController;
+        [SerializeField] private RedBayEnvironmentalParticles environmentParticles;
         [SerializeField] private DayNightCycle dayNightCycle;
         [SerializeField] private Volume postProcessVolume;
         [SerializeField] private Material hdrSkyboxMaterial;
@@ -222,6 +223,8 @@ namespace DeadEarth.World
                 weatherController = GetComponent<RedBayWeatherController>();
             if (!surfaceController)
                 surfaceController = GetComponent<RealityImperfectionController>();
+            if (!environmentParticles)
+                environmentParticles = GetComponent<RedBayEnvironmentalParticles>();
             if (!dayNightCycle)
                 dayNightCycle = FindObjectOfType<DayNightCycle>();
             if (!postProcessVolume)
@@ -559,6 +562,9 @@ namespace DeadEarth.World
             if (surfaceController)
                 surfaceController.SetWeather(currentRain, surfaceWetness, currentWind,
                     new Vector3(currentWindDirection.x, 0f, currentWindDirection.y));
+            if (environmentParticles)
+                environmentParticles.SetEnvironmentalState(CurrentZone, currentRain,
+                    currentWind, currentHumidity, BirdActivity);
 
             Shader.SetGlobalFloat(EnvironmentRainId, currentRain);
             Shader.SetGlobalFloat(EnvironmentWetnessId, surfaceWetness);
