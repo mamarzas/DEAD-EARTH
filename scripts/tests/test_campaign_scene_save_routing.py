@@ -161,6 +161,10 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
         self.assertIn("CaptureVitalsAndLoadout(save.Current)", cross_scene)
         self.assertIn("save.Current.lastScene = destinationScene", cross_scene)
         self.assertIn("save.SaveImmediate()", cross_scene)
+        self.assertIn("while (SceneManager.GetActiveScene().name == activeScene", respawn)
+        self.assertIn("GameFlowController.Instance.State == GameFlowState.Loading", respawn)
+        self.assertNotIn("elapsed < 8f", respawn,
+            "The old player must not overwrite the destination snapshot if a large scene takes more than eight seconds to load.")
 
         helper_start = source.index("private void CaptureVitalsAndLoadout")
         helper_end = source.index("private static void ClearForeignSceneLocalState", helper_start)
