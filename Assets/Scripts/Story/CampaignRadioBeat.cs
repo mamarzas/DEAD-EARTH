@@ -23,7 +23,7 @@ namespace DeadEarth.Story
                 if(d.campaignRadioBeatIds!=null && System.Array.IndexOf(d.campaignRadioBeatIds,persistentBeatId)>=0) { fired=true; return; }
                 string[] old=d.campaignRadioBeatIds??System.Array.Empty<string>();
                 string[] next=new string[old.Length+1]; System.Array.Copy(old,next,old.Length); next[next.Length-1]=persistentBeatId;
-                d.campaignRadioBeatIds=next; AdventureSaveSystem.SaveCurrentImmediate();
+                d.campaignRadioBeatIds=next; AdventureSaveSystem.SaveCurrent();
             }
             fired=true; if(CampaignDirector.Instance!=null) CampaignDirector.Instance.RequestRadio(radioId);
         }
