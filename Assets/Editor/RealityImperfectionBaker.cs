@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.IO;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -25,6 +26,24 @@ namespace DeadEarth.EditorTools
                 Debug.LogWarning("Select one or more objects with readable MeshFilter meshes before baking.");
                 return;
             }
+
+            var affectedPaths = new List<string> { OutputRoot };
+            foreach (MeshFilter filter in filters)
+            {
+                if (!filter) continue;
+                string assetPath = filter.sharedMesh
+                    ? AssetDatabase.GetAssetPath(filter.sharedMesh)
+                    : string.Empty;
+                affectedPaths.Add(!string.IsNullOrWhiteSpace(assetPath)
+                    ? assetPath
+                    : "Scene object: " + filter.gameObject.name);
+            }
+
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Create derived vertex-mask meshes and assign them to the selected MeshFilters. " +
+                "Source meshes remain unchanged, but selected scene/prefab references will be updated.",
+                affectedPaths.ToArray()))
+                return;
 
             EnsureFolder("Assets/Generated");
             EnsureFolder("Assets/Generated/RealityImperfection");
