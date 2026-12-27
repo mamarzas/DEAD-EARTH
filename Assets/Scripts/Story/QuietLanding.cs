@@ -1398,10 +1398,12 @@ namespace DeadEarth.Story
                 data.playerPosition = (float[])data.checkpointPosition.Clone();
                 data.hasPlayerPosition = true;
             }
-            else if (!string.Equals(destinationScene, activeScene, StringComparison.Ordinal))
+            else if (!data.hasPlayerPosition ||
+                !string.Equals(data.lastScene, destinationScene, StringComparison.Ordinal))
             {
-                // A position authored for a different mission scene must never be applied
-                // to the fallback scene. Let that scene use its own spawn point instead.
+                // A resume transform is valid only for the scene that authored it. The
+                // fact that the fallback happens to be the currently loaded scene does not
+                // make coordinates tagged for another mission safe to reuse.
                 data.playerPosition = new float[3];
                 data.hasPlayerPosition = false;
             }
