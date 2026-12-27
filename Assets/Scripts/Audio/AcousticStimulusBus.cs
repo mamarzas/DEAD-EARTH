@@ -8,6 +8,12 @@ namespace DeadEarth.Audio
     /// compatibility buses below only adapt their historical APIs and never create a second
     /// independent perception channel.
     /// </summary>
+    public enum AcousticStimulusOrigin
+    {
+        CharacterPerception = 0,
+        Combat = 1
+    }
+
     public static class AcousticStimulusBus
     {
         public const float MaximumAudibleRadiusMeters = 150f;
@@ -18,13 +24,20 @@ namespace DeadEarth.Audio
             public readonly float Radius;
             public readonly Transform Source;
             public readonly AcousticStimulusKind Kind;
+            public readonly AcousticStimulusOrigin Origin;
 
-            public Stimulus(Vector3 position, float radius, Transform source, AcousticStimulusKind kind)
+            public Stimulus(
+                Vector3 position,
+                float radius,
+                Transform source,
+                AcousticStimulusKind kind,
+                AcousticStimulusOrigin origin)
             {
                 Position = position;
                 Radius = radius;
                 Source = source;
                 Kind = kind;
+                Origin = origin;
             }
         }
 
@@ -35,6 +48,7 @@ namespace DeadEarth.Audio
             float radius,
             Transform source,
             AcousticStimulusKind kind,
+            AcousticStimulusOrigin origin,
             out Stimulus stimulus)
         {
             stimulus = default;
@@ -43,7 +57,7 @@ namespace DeadEarth.Audio
                 return false;
 
             float safeRadius = Mathf.Clamp(radius, 0f, MaximumAudibleRadiusMeters);
-            stimulus = new Stimulus(position, safeRadius, source, kind);
+            stimulus = new Stimulus(position, safeRadius, source, kind, origin);
             Emitted?.Invoke(stimulus);
             return true;
         }
