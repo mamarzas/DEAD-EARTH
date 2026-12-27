@@ -236,16 +236,35 @@ namespace DeadEarth.World
 
         GameObject Read(byte[] bytes)
         {
-            if (bytes == null || bytes.Length < 20)
+            if (bytes == null || bytes.Length < 28)
                 throw new System.InvalidOperationException("Model payload is empty or truncated.");
+            if (bytes[0] != (byte)'g' || bytes[1] != (byte)'l' ||
+                bytes[2] != (byte)'T' || bytes[3] != (byte)'F')
+                throw new System.InvalidOperationException("Model payload does not contain a GLB magic header.");
+            if (BitConverter.ToInt32(bytes, 4) != 2)
+                throw new System.InvalidOperationException("Only GLB version 2 model payloads are supported.");
+
+            int declaredLength = BitConverter.ToInt32(bytes, 8);
+            if (declaredLength < 28 || declaredLength > bytes.Length)
+                throw new System.InvalidOperationException("GLB header declares an invalid total payload length.");
 
             int jsonLength = BitConverter.ToInt32(bytes, 12);
-            if (jsonLength <= 0 || jsonLength > bytes.Length - 20)
-                throw new System.InvalidOperationException("Model payload contains an invalid JSON block length.");
+            if (jsonLength <= 0 || jsonLength > declaredLength - 28 ||
+                BitConverter.ToInt32(bytes, 16) != unchecked((int)0x4E4F534A))
+                throw new System.InvalidOperationException("Model payload contains an invalid JSON chunk.");
 
-            int binaryStart = checked(jsonLength + 28);
-            if (binaryStart > bytes.Length)
-                throw new System.InvalidOperationException("Model payload is missing its binary buffer block.");
+            int binaryHeader = checked(20 + jsonLength);
+            if (binaryHeader > declaredLength - 8)
+                throw new System.InvalidOperationException("Model payload is missing its binary chunk header.");
+            int binaryLength = BitConverter.ToInt32(bytes, binaryHeader);
+            if (binaryLength < 0 ||
+                BitConverter.ToInt32(bytes, binaryHeader + 4) != unchecked((int)0x004E4942))
+                throw new System.InvalidOperationException("Model payload contains an invalid binary chunk.");
+
+            int binaryStart = checked(binaryHeader + 8);
+            long binaryEnd = (long)binaryStart + binaryLength;
+            if (binaryEnd < binaryStart || binaryEnd > declaredLength)
+                throw new System.InvalidOperationException("Model binary chunk exceeds the declared GLB boundary.");
 
             var doc = JsonUtility.FromJson<FileData>(
                 System.Text.Encoding.UTF8.GetString(bytes, 20, jsonLength));
@@ -266,7 +285,7 @@ namespace DeadEarth.World
 
                 long offset = (long)binaryStart + view.byteOffset;
                 long end = offset + view.byteLength;
-                if (offset < binaryStart || end < offset || end > bytes.Length)
+                if (offset < binaryStart || end < offset || end > binaryEnd)
                     throw new System.InvalidOperationException("Model payload buffer view exceeds the binary payload boundary.");
             }
 
