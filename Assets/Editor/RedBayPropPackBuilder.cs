@@ -52,6 +52,20 @@ namespace DeadEarth.EditorTools
         [MenuItem("DEAD-EARTH/Production/Build Red Bay Prop Pack")]
         public static void BuildAll()
         {
+            bool hasMissingOutput = false;
+            foreach (PropSpec spec in Specs)
+            {
+                string candidate = PrefabRoot + "/DE_RB_" + spec.Id + ".prefab";
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(candidate) == null)
+                    hasMissingOutput = true;
+            }
+
+            if (hasMissingOutput &&
+                !EditorDestructiveOperationGuard.Confirm(
+                    "Generate the missing additive Red Bay prop prefabs and shared materials. Existing prop prefabs are preserved; generated mesh/material outputs in the listed folders may be created or refreshed.",
+                    Root, PrefabRoot, MeshRoot, MaterialRoot))
+                return;
+
             EnsureFolder("Assets/Generated");
             EnsureFolder(Root);
             EnsureFolder(PrefabRoot);
