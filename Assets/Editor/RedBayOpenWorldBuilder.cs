@@ -137,6 +137,18 @@ namespace DeadEarth.EditorTools
         [MenuItem("DEAD-EARTH/World/Assemble Red Bay Open World (1 km)")]
         public static void Build()
         {
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Rebuild the 1 km Red Bay world. Existing generated terrain, biome layers, NavMesh assets and the same-named world GameObject will be replaced.",
+                Root,
+                "Assets/Scenes/(currently open scene — generated world root)",
+                "Assets/Resources/World/RedBay/RedBay_OpenWorld.prefab"))
+                return;
+
+            BuildInternal();
+        }
+
+        private static void BuildInternal()
+        {
             GameObject previousWorld = GameObject.Find("RED BAY | 1 km Open World");
             if (previousWorld) UnityEngine.Object.DestroyImmediate(previousWorld);
 
@@ -235,12 +247,20 @@ namespace DeadEarth.EditorTools
             const string chapterScenePath = "Assets/Scenes/Chapter01.unity";
             if (!File.Exists(chapterScenePath))
                 throw new FileNotFoundException("Chapter 01 scene is missing.", chapterScenePath);
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Rebuild generated Red Bay world assets and install the new world into the authored Chapter 01 scene.",
+                Root,
+                chapterScenePath,
+                "Assets/Resources/World/RedBay/RedBay_OpenWorld.prefab"))
+                return;
 
             var scene = EditorSceneManager.OpenScene(chapterScenePath, OpenSceneMode.Single);
             if (!scene.IsValid())
                 throw new InvalidOperationException("Unity could not open the Chapter 01 scene.");
 
-            Build();
+            BuildInternal();
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             RedBayOpenWorldAudit.Run();
