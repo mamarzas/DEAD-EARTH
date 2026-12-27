@@ -218,28 +218,39 @@ namespace DeadEarth.EditorTools
                     caveArch && caveArch.sharedMesh && caveArch.sharedMesh.bounds.size.x >= 20f,
                     caveColliders.Length + " mesh colliders; the 22 m open arch must remain mesh-backed, not envelope-blocked.");
 
-                EchoTraceInteractable traceInteractable = echoRecorder
-                    ? echoRecorder.GetComponent<EchoTraceInteractable>() : null;
-                bool traceObjectiveBound = false;
-                if (traceInteractable)
-                {
-                    var traceSerialized = new SerializedObject(traceInteractable);
-                    SerializedProperty traceObjective = traceSerialized.FindProperty("objectiveId");
-                    SerializedProperty traceDefinition = traceSerialized.FindProperty("definition");
-                    SerializedProperty traceMission = traceSerialized.FindProperty("requiredMissionId");
-                    traceObjectiveBound = traceObjective != null &&
-                        traceObjective.stringValue == "forest.trace" &&
-                        traceDefinition != null && traceDefinition.objectReferenceValue != null &&
-                        traceMission != null && traceMission.stringValue == "01-02";
-                }
-                Check("Persistent Echo Trace objective binding",
-                    traceInteractable && traceObjectiveBound,
-                    traceObjectiveBound ? "Evidence definition, forest.trace objective and 01-02 mission gate are assigned." :
-                    "Recorder must save its evidence and bind to forest.trace.");
+                BoxCollider recorderCollider = echoRecorder
+                    ? echoRecorder.GetComponent<BoxCollider>() : null;
+                bool recorderBoundsValid = recorderCollider &&
+                    Vector3.Distance(recorderCollider.size, new Vector3(.12f,.235f,.05f)) < .002f &&
+                    Mathf.Abs(recorderCollider.center.y - .1175f) < .002f;
+                bool recorderHasNoParallelInteraction = echoRecorder &&
+                    echoRecorder.GetComponent<EchoTraceInteractable>() == null;
+                Check("Echo Trace recorder physical bounds",
+                    recorderBoundsValid && recorderHasNoParallelInteraction,
+                    recorderBoundsValid && recorderHasNoParallelInteraction
+                        ? "120 x 235 x 50 mm collider covers the chassis and antenna; interaction remains owned by QuietLanding."
+                        : "Recorder collider must include the 235 mm antenna envelope and must not add a competing interaction/progression owner.");
 
                 Check("Echo Trace field workbench",
                     echoWorkbench && echoWorkbench.GetComponentsInChildren<Collider>(true).Length >= 7,
                     "Weathered timber/oxide-steel workstation supports the recorder at a readable interaction height.");
+
+                const string runtimePrefabRoot = "Assets/Resources/Environment/RedBay/HeroPrefabs";
+                string[] requiredRuntimePrefabs =
+                {
+                    "DE_RB_HoldingAnnex_PF",
+                    "DE_RB_RiverCaveMouth_PF",
+                    "DE_RB_EchoTraceRecorder_PF",
+                    "DE_RB_EchoTraceWorkbench_PF"
+                };
+                int runtimePrefabCount = 0;
+                foreach (string prefabName in requiredRuntimePrefabs)
+                    if (AssetDatabase.LoadAssetAtPath<GameObject>(
+                        runtimePrefabRoot + "/" + prefabName + ".prefab"))
+                        runtimePrefabCount++;
+                Check("Mission runtime hero prefab export",
+                    runtimePrefabCount == requiredRuntimePrefabs.Length,
+                    runtimePrefabCount + "/4 Resources prefabs are available to the offline 01-02/01-03 mission scenes.");
                 Transform riverCrossing = root.transform.Find("POI 03 | Flooded River Crossing");
                 Transform bridgeDeck = riverCrossing ? riverCrossing.Find("Bridge deck") : null;
                 Transform bridgeRampA = riverCrossing ? riverCrossing.Find("Bridge approach ramp A") : null;
