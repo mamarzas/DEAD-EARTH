@@ -78,6 +78,11 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
     def test_settings_owner_flushes_dirty_values_when_component_is_disabled(self):
         settings = source("Assets/Scripts/Settings/GameSettingsService.cs")
         self.assertIn("private bool settingsDirty;", settings)
+        schedule_start = settings.index("private void ScheduleSave()")
+        schedule_end = settings.index("public void SaveAndApply()", schedule_start)
+        schedule = settings[schedule_start:schedule_end]
+        self.assertIn("if (!Application.isPlaying || !isActiveAndEnabled)", schedule)
+        self.assertIn("Save();", schedule)
         start = settings.index("private void OnDisable()")
         end = settings.index("private void OnDestroy()", start)
         disable = settings[start:end]
