@@ -158,6 +158,8 @@ Shader "DeadEarth/Character/SkinSSS"
                     _OcclusionMap, sampler_OcclusionMap, input.uv).g;
                 half poreRoughness = SAMPLE_TEXTURE2D(
                     _SkinRoughnessMap, sampler_SkinRoughnessMap, input.uv).r;
+                half3 naturalDetail = SAMPLE_TEXTURE2D(
+                    _SkinDetailMaskMap, sampler_SkinDetailMaskMap, input.uv).rgb;
                 half thickness = SAMPLE_TEXTURE2D(
                     _ThicknessMap, sampler_ThicknessMap, input.uv).r;
 
@@ -169,6 +171,10 @@ Shader "DeadEarth/Character/SkinSSS"
                 half3 warmthTint = lerp(half3(0.96h,0.975h,0.99h),
                                         half3(1.015h,0.995h,0.985h), warmth);
                 half3 albedo = albedoSample.rgb * warmthTint;
+                half redness = saturate(naturalDetail.g) * _SkinToneVariationStrength;
+                half blemish = saturate(naturalDetail.b) * _SkinBlemishStrength;
+                albedo *= lerp(half3(1,1,1), half3(1.025h,0.986h,0.979h), redness);
+                albedo = lerp(albedo, albedo * half3(0.91h,0.925h,0.935h), blemish);
                 albedo *= lerp(1.0h, 0.965h, wetness);
 
                 SurfaceData surfaceData = (SurfaceData)0;
@@ -177,7 +183,8 @@ Shader "DeadEarth/Character/SkinSSS"
                 surfaceData.specular = half3(0.04h,0.04h,0.04h);
 
                 half smoothness = lerp(_Smoothness, metallicGloss.a, _UseMetallicMap);
-                half roughnessDelta = (0.5h - poreRoughness) * _SkinRoughnessStrength;
+                half combinedRoughness = saturate(poreRoughness * 0.72h + naturalDetail.r * 0.28h);
+                half roughnessDelta = (0.5h - combinedRoughness) * _SkinRoughnessStrength;
                 surfaceData.smoothness = saturate(
                     smoothness + roughnessDelta + wetness * _WetSmoothnessBoost);
 
@@ -212,7 +219,10 @@ Shader "DeadEarth/Character/SkinSSS"
                     dot(-viewDirection, lightDirection) +
                     _ScatterDistortion * (1.0h - saturate(ndotl)));
                 half backscatter = pow(backFacing, max(0.5h, _ScatterPower));
-                half thicknessWeight = lerp(1.0h, thickness, _ThicknessStrength);
+                // The authored map is interpreted as a thin-tissue transmission mask:
+                // 1 = thin/high transmission (ear rim, nostril edge), 0 = dense tissue.
+                // A neutral fallback map is supplied when no character-specific mask exists.
+                half thicknessWeight = lerp(1.0h, lerp(0.32h, 1.0h, thickness), _ThicknessStrength);
 
                 half shadowAndRange = mainLight.shadowAttenuation * mainLight.distanceAttenuation;
                 half3 scatterDirect = _ScatterColor.rgb * mainLight.color *
