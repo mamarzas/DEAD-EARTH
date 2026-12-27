@@ -87,9 +87,7 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
             "Assets/Scripts/Story/QuietLanding.cs",
             "Assets/Scripts/Save/PlayerCheckpointController.cs",
             "Assets/Scripts/Characters/FieldActor.cs",
-            "Assets/Scripts/Interaction/WorldLootPickup.cs",
             "Assets/Scripts/Save/CheckpointInteractable.cs",
-            "Assets/Scripts/Survival/AdaptiveSupplyCache.cs",
             "Assets/Scripts/Survival/SurvivalSystem.cs",
             "Assets/Scripts/Progression/WeaponProgression.cs",
         ):
@@ -97,6 +95,18 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
                 content = source(relative)
                 self.assertTrue(any(token in content for token in immediate_save_tokens),
                     "Critical path must use a durable save entry point: " + relative)
+
+        # These two transfers deliberately persist through the single Changed event,
+        # after their stable world-action IDs and inventory/weapon state have all changed.
+        loot = source("Assets/Scripts/Interaction/WorldLootPickup.cs")
+        self.assertLess(loot.index("save.TryCollectWorldLoot(pickupId)"),
+                        loot.index("owner.Inventory.Add(itemId, Quantity)"))
+        actor = source("Assets/Scripts/Characters/FieldActor.cs")
+        self.assertIn("Inventory.Changed += PersistInventory", actor)
+        self.assertIn("AdventureSaveSystem.SaveCurrentImmediate();", actor)
+        cache = source("Assets/Scripts/Survival/AdaptiveSupplyCache.cs")
+        self.assertIn("actor.Inventory.AddBatch(", cache)
+        self.assertIn("Inventory.Changed", cache)
 
     def test_non_critical_cinematic_dialogue_persistence_remains_debounced(self):
         director = source("Assets/Scripts/Story/CampaignDirector.cs")
