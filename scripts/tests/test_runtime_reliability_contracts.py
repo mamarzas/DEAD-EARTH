@@ -59,6 +59,11 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("JsonUtility.ToJson(Current, false)", save)
         self.assertIn("file.Flush(true)", save)
         self.assertIn("void WriteSavePayload(byte[] payload", save)
+        writer_start = save.index("static void WriteSavePayload(byte[] payload")
+        writer_end = save.index("static void ReplaceWithRollback", writer_start)
+        writer = save[writer_start:writer_end]
+        self.assertNotIn("SavePath", writer)
+        self.assertIn("string savePath", writer)
         load_start = save.index("public void Load()")
         load_end = save.index("bool TryLoadFile", load_start)
         load = save[load_start:load_end]
