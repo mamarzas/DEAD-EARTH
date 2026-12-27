@@ -37,6 +37,12 @@ namespace DeadEarth.EditorTools
         [MenuItem("DEAD-EARTH/Production/Build Chapter 01 Hero Assets")]
         public static void BuildAll()
         {
+            if (AssetDatabase.IsValidFolder(Root) &&
+                !EditorDestructiveOperationGuard.Confirm(
+                    "Rebuild generated Chapter 01 hero source assets. Existing textures, meshes, materials and prefabs may be replaced.",
+                    Root, MeshRoot, MaterialRoot, TextureRoot, PrefabRoot))
+                return;
+
             EnsureFolders();
             meshSerial = 0;
             Materials.Clear();
