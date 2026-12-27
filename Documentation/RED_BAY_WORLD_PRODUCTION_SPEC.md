@@ -111,8 +111,11 @@ The implementation contract and runtime boundaries are specified in [RED_BAY_ENV
 - speed- and event-gated CameraOnly motion blur;
 - throttled near-field Planar Reflection for the Caspian shelves;
 - four local light-shaft volumes and wind/transmission foliage shader response.
+- three local 8-step scene-depth-clipped raymarched fog volumes, disabled on the lowest graphics-memory tier;
+- opt-in URP character SkinSSS with painted thickness-map input, single-scattering back-light, shared tileable pore/roughness/redness/blemish maps and explicitly named material conversion;
+- actor temperature/wetness propagation from the biome weather authority into NeuroBody/physiology and per-material skin property blocks.
 
-This is an offline **utility-based environmental game AI**, not a cloud LLM or a trained deep-learning model. It does not mutate campaign/save state, spawn encounters, reveal hidden player/objective state or bypass line-of-sight rules. Procedural HDR sky and local light shafts are authored approximations; they must receive visual validation before final art sign-off.
+This is an offline **utility-based environmental game AI**, not a cloud LLM or a trained deep-learning model. It does not mutate campaign/save state, spawn encounters, reveal hidden player/objective state or bypass line-of-sight rules. The procedural HDR sky is a generated RGBAHalf cubemap rather than a photographed location HDRI. Light shafts remain a geometric approximation; the additional local fog volumes use an eight-step depth-clipped ray integration and still require visual and device validation. SkinSSS is a mobile single-scattering approximation, not a multi-layer diffusion profile.
 
 ## 6. Mobile performance guardrails
 
