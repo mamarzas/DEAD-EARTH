@@ -36,7 +36,6 @@ namespace DeadEarth.World
         private Camera reflectionCamera;
         private RenderTexture reflectionTexture;
         private Matrix4x4 reflectionMatrix;
-        private int lastRenderFrame = -1;
         private bool resourcesReleased;
         private bool warnedUnsupportedRenderRequest;
 
@@ -141,7 +140,7 @@ namespace DeadEarth.World
 
             reflectionCamera.CopyFrom(source);
             reflectionCamera.enabled = false;
-            reflectionCamera.targetTexture = reflectionTexture;
+            reflectionCamera.targetTexture = null;
             reflectionCamera.cullingMask = source.cullingMask & reflectedLayers.value &
                 ~(1 << Mathf.Clamp(waterLayer, 0, 31));
             reflectionCamera.useOcclusionCulling = false;
@@ -222,7 +221,6 @@ namespace DeadEarth.World
                 Mathf.Max(1f, maximumDistance));
             Shader.SetGlobalFloat(ReflectionStrengthId,
                 reflectionStrength * Mathf.SmoothStep(0f, 1f, distanceFade));
-            lastRenderFrame = Time.frameCount;
         }
 
         private void ReleaseTexture()
