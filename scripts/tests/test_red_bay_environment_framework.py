@@ -166,7 +166,8 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         self.assertIn("UniversalFragmentPBR", self.skin_shader)
         self.assertIn("ApplyRecognizedSkinMaterials", self.skin_builder)
         self.assertIn("Apply Skin SSS To Existing Character Prefabs", self.skin_builder)
-        self.assertIn('"_ThicknessMap", "_ThicknessMap", "_Thickness", "_ThicknessTexture", "_SubsurfaceMask"', self.skin_builder)
+        self.assertIn('CopyTexture(source, variant, "_ThicknessMap",', self.skin_builder)
+        self.assertIn('"_ThicknessMap", "_Thickness", "_ThicknessTexture", "_SubsurfaceMask"', self.skin_builder)
         self.assertIn("IsExplicitSkinMaterial", self.skin_builder)
         self.assertIn("SkinSSS", self.skin_binder)
 
