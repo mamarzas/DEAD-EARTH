@@ -73,6 +73,12 @@ class RepositoryCleanupContractTests(unittest.TestCase):
         self.assertIn("affectedPaths.ToArray()", builder)
         self.assertIn("Source meshes remain unchanged", builder)
 
+    def test_chapter02_blockout_confirms_scene_and_material_replacement(self):
+        builder = (ROOT / "Assets" / "Editor" / "QuarantineDocksBlockoutBuilder.cs").read_text(encoding="utf-8")
+        self.assertIn("EditorDestructiveOperationGuard.Confirm", builder)
+        self.assertIn("OutputScene, MaterialFolder", builder)
+        self.assertIn("SaveCurrentModifiedScenesIfUserWantsTo()", builder)
+
 
 if __name__ == "__main__":
     unittest.main()
