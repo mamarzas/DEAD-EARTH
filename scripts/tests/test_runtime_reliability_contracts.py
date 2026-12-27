@@ -237,8 +237,10 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         brain = source("Assets/Scripts/Combat/EnemyCombatBrain.cs")
         self.assertIn("out bool bufferSaturated", brain)
         self.assertIn("bufferSaturated = true;", brain)
-        self.assertIn("if (bufferSaturated) return false;", brain)
         self.assertIn("out RaycastHit hit, out bool bufferSaturated", brain)
+        self.assertIn("EnemyCombatDecisionRules.IsLineOfSightClear(", brain)
+        rules = source("Assets/Scripts/Combat/EnemyCombatDecisionRules.cs")
+        self.assertIn("!raycastBufferSaturated && (!hitFound || hitBelongsToTarget)", rules)
 
     def test_enemy_health_scaling_preserves_current_health_fraction(self):
         health = source("Assets/Scripts/Combat/HealthComponent.cs")
@@ -253,9 +255,11 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         start = brain.index("private void ConsumeSquadIntel()")
         end = brain.index("private float CurrentMemoryConfidence()", start)
         consume = brain[start:end]
-        self.assertIn("(state == BrainState.Engage && hasVisualContact)", consume)
-        self.assertLess(consume.index("(state == BrainState.Engage && hasVisualContact)"),
+        self.assertIn("EnemyCombatDecisionRules.ShouldConsumeSquadIntel(", consume)
+        self.assertLess(consume.index("ShouldConsumeSquadIntel("),
                         consume.index("squad.TryConsumeIntel"))
+        rules = source("Assets/Scripts/Combat/EnemyCombatDecisionRules.cs")
+        self.assertIn("!isDead && !(isEngaged && hasVisualContact)", rules)
 
     def test_quiet_landing_campaign_events_are_owned_across_enable_disable_cycles(self):
         controller = source("Assets/Scripts/Story/QuietLanding.cs")
