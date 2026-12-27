@@ -86,6 +86,20 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
         self.assertIn("save.Current.checkpointScene", source)
         self.assertIn("flow.LoadChapter(destinationScene)", source)
 
+    def test_foreign_scene_positions_and_checkpoints_are_discarded_before_spawn_capture(self):
+        source = read("Assets/Scripts/Save/PlayerCheckpointController.cs")
+        start = source.index("private IEnumerator Start()")
+        end = source.index("private static void MigrateLegacyWorldPositions", start)
+        restore = source[start:end]
+        self.assertIn("save.Current.hasPlayerPosition = false", restore)
+        self.assertIn("save.Current.playerPosition = new float[3]", restore)
+        self.assertIn("save.Current.hasCheckpoint = false", restore)
+        self.assertIn("save.Current.checkpointScene = string.Empty", restore)
+        self.assertLess(restore.index("save.Current.hasCheckpoint = false"),
+                        restore.index("save.CapturePlayer(transform, scene)"))
+        self.assertIn("save.SaveImmediate();", restore)
+
+
     def test_same_scene_mission_transition_fallback_uses_new_mission_mapping(self):
         source = read("Assets/Scripts/Story/QuietLanding.cs")
         self.assertIn("string nextScene = CampaignMissionSceneCatalog.SceneNameFor(Director.CurrentMission)", source)
