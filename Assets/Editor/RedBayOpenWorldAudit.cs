@@ -44,6 +44,27 @@ namespace DeadEarth.EditorTools
             }
 
             GameObject root = GameObject.Find(RootName);
+            UniversalRenderPipelineAsset activeUrp =
+                GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            Check("Active URP project pipeline",
+                activeUrp != null,
+                activeUrp ? activeUrp.name + " is active." :
+                    "No active URP Asset. Run DEAD-EARTH > Rendering > Create + Assign URP Project Pipeline.");
+
+            Check("URP HDR, depth and soft-shadow support",
+                activeUrp && activeUrp.supportsHDR &&
+                activeUrp.supportsCameraDepthTexture &&
+                activeUrp.supportsMainLightShadows &&
+                activeUrp.supportsSoftShadows &&
+                activeUrp.useSRPBatcher,
+                activeUrp
+                    ? "HDR=" + activeUrp.supportsHDR +
+                      ", depth=" + activeUrp.supportsCameraDepthTexture +
+                      ", main shadows=" + activeUrp.supportsMainLightShadows +
+                      ", soft shadows=" + activeUrp.supportsSoftShadows +
+                      ", SRP Batcher=" + activeUrp.useSRPBatcher + "."
+                    : "URP pipeline is not active.");
+
             Check("Open-world root", root != null,
                 root ? "Found in active scene." : "Missing. Run Build + Install Red Bay into Chapter 01.");
 
