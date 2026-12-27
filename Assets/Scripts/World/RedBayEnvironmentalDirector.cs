@@ -273,7 +273,7 @@ namespace DeadEarth.World
             cameraData.volumeTrigger = mainCamera.transform;
             bool supportsLocalFog = SystemInfo.graphicsMemorySize >= 3000 &&
                 SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
-            cameraData.requiresDepthTexture = supportsLocalFog
+            cameraData.requiresDepthOption = supportsLocalFog
                 ? CameraOverrideOption.On : CameraOverrideOption.Off;
             if (localFogRenderers != null)
             {
