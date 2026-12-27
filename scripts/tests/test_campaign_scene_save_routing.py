@@ -171,6 +171,17 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
         self.assertIn("data.rifleEquipped", helper)
         self.assertIn("data.hasLoadout", helper)
 
+    def test_restart_checkpoint_discards_resume_coords_not_owned_by_resolved_scene(self):
+        source = read("Assets/Scripts/Story/QuietLanding.cs")
+        start = source.index("void RestartAtCheckpoint()")
+        end = source.index("void ShowEndingCard", start)
+        restart = source[start:end]
+        self.assertIn("!string.Equals(data.lastScene, destinationScene, StringComparison.Ordinal)", restart)
+        self.assertIn("data.playerPosition = new float[3]", restart)
+        self.assertIn("data.hasPlayerPosition = false", restart)
+        self.assertLess(restart.index("data.hasPlayerPosition = false"),
+                        restart.index("data.lastScene = destinationScene"))
+
     def test_respawn_does_not_retry_an_unavailable_foreign_checkpoint(self):
         source = read("Assets/Scripts/Save/PlayerCheckpointController.cs")
         start = source.index("private IEnumerator RespawnRoutine()")
