@@ -2,7 +2,8 @@
   "name": "DeadEarth.Editor",
   "rootNamespace": "DeadEarth.Editor",
   "references": [
-    "DeadEarth.Runtime"
+    "DeadEarth.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
   ],
   "includePlatforms": [
     "Editor"
