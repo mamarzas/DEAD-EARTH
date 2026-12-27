@@ -87,7 +87,12 @@ namespace DeadEarth.EditorTools
             new TerrainPad(90f,455f,30f,14f),
             new TerrainPad(285f,670f,14f,14f),
             new TerrainPad(-430f,-15f,36f,14f),
-            new TerrainPad(-10f,130f,32f,26f)
+            new TerrainPad(-10f,130f,32f,26f),
+            // Mission 01-02/01-03 hero landmarks receive gently graded, deterministic pads.
+            // These prevent large architectural shells and the cave threshold from floating
+            // or clipping into the procedural coastal terrain while preserving a soft blend.
+            new TerrainPad(10.25f,164.45f,23f,14f), // Holding Annex + attached detention cage
+            new TerrainPad(0f,224f,24f,18f)        // River Cave Mouth approach and threshold
         };
 
         static readonly ArchitecturePlacement[] ArchitecturePlacements =
@@ -219,6 +224,8 @@ namespace DeadEarth.EditorTools
             additionalNavSources.AddRange(AddPropPackDressing(root.transform, data));
             additionalNavSources.AddRange(AddCommunicationsOutpost(root.transform, data));
             additionalNavSources.AddRange(AddLandmarkNavigationSources(root.transform, terrainNavExclusions));
+            additionalNavSources.AddRange(RedBayChapter01MapIntegration.BuildAndInstall(
+                root.transform, data, TerrainPoint, terrainNavExclusions));
 
             Mesh navMeshSource = BuildNavigationSource(data, terrainNavExclusions);
             string navMeshSourcePath = Root + "/RedBay_NavMeshSource.asset";

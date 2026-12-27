@@ -154,7 +154,15 @@ namespace DeadEarth.World
                     BuildIndustrialOutpost();
             }
             else
+            {
                 CampaignMissionWorldBlockout.Build(root, Models.Surface, level.missionId, worldProfile);
+
+                // 01-02/01-03 are separate scaled scenes. Their physical hero assets must
+                // be installed here at the active mission objectives, not only in the
+                // Chapter01 1 km scene, or the real gameplay targets would have no geometry.
+                if (scaledMission)
+                    RedBayChapter01MissionHeroAssets.Install(root, level, worldProfile, sources);
+            }
 
             if (usesBakedOpenWorldNavigation)
                 return; // RedBayNavMeshBootstrap already activated the full-world baked NavMesh.
@@ -530,6 +538,13 @@ namespace DeadEarth.World
                     dark = new Color(.10f,.11f,.13f); light = new Color(.25f,.26f,.27f); break;
                 case "mountain_relay": dark = new Color(.10f,.12f,.12f); light = new Color(.26f,.28f,.25f); break;
             }
+            Vector3 annexPad = FindObjectivePosition(map, "forest.free_eldraski");
+            Vector3 tracePad = FindObjectivePosition(map, "forest.trace");
+            Vector3 cavePad = FindObjectivePosition(map, "escape.cave");
+            bool hasAnnexPad = map.missionId == "01-02" && annexPad.x > float.MinValue;
+            bool hasTracePad = map.missionId == "01-02" && tracePad.x > float.MinValue;
+            bool hasCavePad = map.missionId == "01-03" && cavePad.x > float.MinValue;
+
             int at = 0;
             for (int r = 0; r < rows; r++)
             for (int c = 0; c < cols; c++)
@@ -538,7 +553,15 @@ namespace DeadEarth.World
                 float z = r * worldLength / (rows - 1);
                 float x = -worldWidth * .5f + c * worldWidth / (cols - 1);
                 float noise = Mathf.PerlinNoise((x + 271f) * .018f, (z + 613f) * .018f);
-                points[i] = new Vector3(x, (noise - .5f) * 1.4f, z);
+                float padBlend = 0f;
+                if (hasAnnexPad)
+                    padBlend = Mathf.Max(padBlend, MissionPadBlend(x, z, annexPad, 16f, 12f, 10f));
+                if (hasTracePad)
+                    padBlend = Mathf.Max(padBlend, MissionPadBlend(x, z, tracePad, 5.5f, 4.5f, 5f));
+                if (hasCavePad)
+                    padBlend = Mathf.Max(padBlend, MissionPadBlend(x, z, cavePad, 22f, 18f, 12f));
+                float terrainHeight = Mathf.Lerp((noise - .5f) * 1.4f, 0f, padBlend);
+                points[i] = new Vector3(x, terrainHeight, z);
                 float trailX = 0f;
                 if (map.targets != null && map.targets.Length > 0)
                 {
@@ -554,7 +577,15 @@ namespace DeadEarth.World
                 }
                 float pathBlend = 1f - Mathf.Clamp01(Mathf.Abs(x - trailX) / 42f);
                 Color ground = Color.Lerp(dark, light, noise * .72f + .12f);
-                colors[i] = Color.Lerp(ground, Color.Lerp(light, new Color(.36f,.33f,.27f), noise), pathBlend * .38f);
+                Color trail = Color.Lerp(light, new Color(.36f,.33f,.27f), noise);
+                Color surface = Color.Lerp(ground, trail, pathBlend * .38f);
+                if (hasAnnexPad)
+                    surface = Color.Lerp(surface, new Color(.28f,.29f,.27f), MissionPadBlend(x, z, annexPad, 16f, 12f, 10f) * .72f);
+                if (hasTracePad)
+                    surface = Color.Lerp(surface, new Color(.30f,.29f,.26f), MissionPadBlend(x, z, tracePad, 5.5f, 4.5f, 5f) * .55f);
+                if (hasCavePad)
+                    surface = Color.Lerp(surface, new Color(.31f,.32f,.30f), MissionPadBlend(x, z, cavePad, 22f, 18f, 12f) * .68f);
+                colors[i] = surface;
                 if (c == 0 || r == 0) continue;
                 faces[at++] = i - cols - 1; faces[at++] = i - 1; faces[at++] = i;
                 faces[at++] = i; faces[at++] = i - cols; faces[at++] = i - cols - 1;
@@ -565,6 +596,33 @@ namespace DeadEarth.World
             var go = new GameObject(mesh.name); go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = Models.Surface;
+        }
+
+        static Vector3 FindObjectivePosition(LandingData map, string objectiveId)
+        {
+            if (map != null && map.targets != null)
+            {
+                for (int i = 0; i < map.targets.Length; i++)
+                {
+                    LandingData.Task target = map.targets[i];
+                    if (target != null && target.id == objectiveId)
+                        return map.missionId == "01-01"
+                            ? target.Location
+                            : CampaignMissionWorldProfileLibrary.MapPosition(map.missionId, target.Location);
+                }
+            }
+            return Vector3.one * float.MinValue;
+        }
+
+        static float MissionPadBlend(
+            float x, float z, Vector3 center,
+            float halfWidth, float halfDepth, float featherMeters)
+        {
+            float normalizedX = Mathf.Abs(x - center.x) / Mathf.Max(.01f, halfWidth);
+            float normalizedZ = Mathf.Abs(z - center.z) / Mathf.Max(.01f, halfDepth);
+            float edge = Mathf.Max(normalizedX, normalizedZ);
+            float feather = featherMeters / Mathf.Max(halfWidth, halfDepth);
+            return 1f - Mathf.SmoothStep(1f, 1f + feather, edge);
         }
 
         public void Dispose()

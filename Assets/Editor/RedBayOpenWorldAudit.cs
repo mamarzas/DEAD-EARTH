@@ -186,6 +186,71 @@ namespace DeadEarth.EditorTools
                     ? outpostLodFilter.sharedMesh.triangles.Length / 3 : 0;
                 Check("Outpost LOD triangle budget", outpostLodTriangles > 0 && outpostLodTriangles <= 3000,
                     outpostLodTriangles + " silhouette triangles; budget is <= 3,000.");
+
+                Transform heroAssets = root.transform.Find("RED BAY | Chapter 01 Hero Assets");
+                Transform holdingAnnex = heroAssets ? heroAssets.Find("HERO | DE_RB_HoldingAnnex_PF") : null;
+                Transform riverCave = heroAssets ? heroAssets.Find("HERO | DE_RB_RiverCaveMouth_PF") : null;
+                Transform echoRecorder = heroAssets ? heroAssets.Find("HERO | DE_RB_EchoTraceRecorder_PF") : null;
+                Transform echoWorkbench = heroAssets ? heroAssets.Find("STORY | Echo Trace Field Workbench") : null;
+                Check("Chapter 01 hero landmark group",
+                    heroAssets && heroAssets.childCount == 4 &&
+                    holdingAnnex && riverCave && echoRecorder && echoWorkbench,
+                    heroAssets ? heroAssets.childCount + "/4 story integration objects are installed." :
+                    "Holding Annex, river cave, recorder and evidence workbench group is missing.");
+
+                LODGroup annexLod = holdingAnnex ? holdingAnnex.GetComponent<LODGroup>() : null;
+                Collider[] annexColliders = holdingAnnex ? holdingAnnex.GetComponentsInChildren<Collider>(true) : Array.Empty<Collider>();
+                Check("Holding Annex authored geometry",
+                    annexLod && annexLod.GetLODs().Length >= 2 && annexColliders.Length >= 10,
+                    annexColliders.Length + " colliders; LOD0/LOD1 and detailed structural collision are required.");
+
+                MeshCollider[] caveColliders = riverCave ? riverCave.GetComponentsInChildren<MeshCollider>(true) : Array.Empty<MeshCollider>();
+                MeshFilter caveArch = null;
+                if (riverCave)
+                {
+                    MeshFilter[] caveFilters = riverCave.GetComponentsInChildren<MeshFilter>(true);
+                    foreach (MeshFilter filter in caveFilters)
+                        if (filter && filter.gameObject.name == "WalkThroughLimestoneArch")
+                            caveArch = filter;
+                }
+                Check("Walk-through cave arch",
+                    riverCave && riverCave.GetComponent<LODGroup>() && caveColliders.Length >= 1 &&
+                    caveArch && caveArch.sharedMesh && caveArch.sharedMesh.bounds.size.x >= 20f,
+                    caveColliders.Length + " mesh colliders; the 22 m open arch must remain mesh-backed, not envelope-blocked.");
+
+                BoxCollider recorderCollider = echoRecorder
+                    ? echoRecorder.GetComponent<BoxCollider>() : null;
+                bool recorderBoundsValid = recorderCollider &&
+                    Vector3.Distance(recorderCollider.size, new Vector3(.12f,.235f,.05f)) < .002f &&
+                    Mathf.Abs(recorderCollider.center.y - .1175f) < .002f;
+                bool recorderHasNoParallelInteraction = echoRecorder &&
+                    echoRecorder.GetComponent<EchoTraceInteractable>() == null;
+                Check("Echo Trace recorder physical bounds",
+                    recorderBoundsValid && recorderHasNoParallelInteraction,
+                    recorderBoundsValid && recorderHasNoParallelInteraction
+                        ? "120 x 235 x 50 mm collider covers the chassis and antenna; interaction remains owned by QuietLanding."
+                        : "Recorder collider must include the 235 mm antenna envelope and must not add a competing interaction/progression owner.");
+
+                Check("Echo Trace field workbench",
+                    echoWorkbench && echoWorkbench.GetComponentsInChildren<Collider>(true).Length >= 7,
+                    "Weathered timber/oxide-steel workstation supports the recorder at a readable interaction height.");
+
+                const string runtimePrefabRoot = "Assets/Resources/Environment/RedBay/HeroPrefabs";
+                string[] requiredRuntimePrefabs =
+                {
+                    "DE_RB_HoldingAnnex_PF",
+                    "DE_RB_RiverCaveMouth_PF",
+                    "DE_RB_EchoTraceRecorder_PF",
+                    "DE_RB_EchoTraceWorkbench_PF"
+                };
+                int runtimePrefabCount = 0;
+                foreach (string prefabName in requiredRuntimePrefabs)
+                    if (AssetDatabase.LoadAssetAtPath<GameObject>(
+                        runtimePrefabRoot + "/" + prefabName + ".prefab"))
+                        runtimePrefabCount++;
+                Check("Mission runtime hero prefab export",
+                    runtimePrefabCount == requiredRuntimePrefabs.Length,
+                    runtimePrefabCount + "/4 Resources prefabs are available to the offline 01-02/01-03 mission scenes.");
                 Transform riverCrossing = root.transform.Find("POI 03 | Flooded River Crossing");
                 Transform bridgeDeck = riverCrossing ? riverCrossing.Find("Bridge deck") : null;
                 Transform bridgeRampA = riverCrossing ? riverCrossing.Find("Bridge approach ramp A") : null;
