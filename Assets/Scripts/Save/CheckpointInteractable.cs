@@ -30,7 +30,7 @@ public sealed class CheckpointInteractable : MonoBehaviour, IInteractable
         if (save == null) return;
 
         save.SetCheckpoint(actor.transform, SceneManager.GetActiveScene().name, checkpointId);
-        save.Save();
+        save.SaveImmediate();
         Activated?.Invoke(checkpointId);
     }
 }
