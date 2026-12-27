@@ -128,6 +128,16 @@ namespace DeadEarth.EditorTools
         [MenuItem("DEAD-EARTH/Audio/Install Physiological Audio Pack v1")]
         public static void Install()
         {
+            var affectedPaths = new List<string> { ReportPath };
+            foreach (ClipSpec spec in Specs)
+                affectedPaths.Add(spec.ResourcePath);
+
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Download, checksum and install the sixteen physiological WAV masters into Resources. " +
+                "Only the whitelisted physiological clip paths and their import metadata are touched; unrelated audio is preserved.",
+                affectedPaths.ToArray()))
+                return;
+
             string tempRoot = Path.Combine(Path.GetTempPath(),
                 "DEAD_EARTH_Physiological_Audio_" + Guid.NewGuid().ToString("N"));
             List<string> newlyWritten = new List<string>();
