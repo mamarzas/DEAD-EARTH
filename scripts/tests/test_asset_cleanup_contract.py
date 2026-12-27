@@ -73,6 +73,13 @@ class RepositoryCleanupContractTests(unittest.TestCase):
         delete_body = source[delete_start:source.index("static bool IsFinite", delete_start)]
         self.assertLess(delete_body.index("WaitForPendingSaveWrite();"), delete_body.index("File.Delete(paths[i])"))
 
+    def test_game_flow_is_the_single_time_scale_owner_and_reasserts_state_on_focus(self):
+        source = (ROOT / "Assets" / "Scripts" / "App" / "GameFlowController.cs").read_text(encoding="utf-8")
+        self.assertIn("private void ApplyTimeScaleForState()", source)
+        self.assertIn("Time.timeScale = IsFrozenState(State) ? 0f : 1f;", source)
+        self.assertIn("private void OnApplicationFocus(bool hasFocus)", source)
+        self.assertIn("else ApplyTimeScaleForState();", source)
+
     def test_unity_bridge_avoids_case_conflicting_root_tools_directory(self):
         self.assertFalse((ROOT / "tools").exists())
         self.assertTrue((ROOT / "scripts" / "bridge" / "unity_bridge_mcp.py").is_file())
