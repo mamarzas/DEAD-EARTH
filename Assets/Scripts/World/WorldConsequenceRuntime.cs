@@ -148,7 +148,9 @@ namespace DeadEarth.World
             if (runtime == null)
                 runtime = AdventureSaveSystem.Instance.gameObject.AddComponent<WorldConsequenceRuntime>();
             string stableId = "action-" + SanitizeSource(stableSignalId, 80);
-            return runtime.ApplySignal(kind, stableSignalId, strength, true, stableId);
+            // The interactable appends its provenance/memory event before its one durable
+            // commit. Persisting here would split one action into two disk writes.
+            return runtime.ApplySignal(kind, stableSignalId, strength, false, stableId);
         }
 
         bool ApplySignal(WorldConsequenceSignalKind kind, string sourceId, float strength, bool saveImmediately, string explicitSignalId)
@@ -191,7 +193,7 @@ namespace DeadEarth.World
                 if (!string.IsNullOrEmpty(error)) Debug.LogWarning("Regional consequence ignored: " + error);
                 return false;
             }
-            if (saveImmediately) AdventureSaveSystem.SaveCurrent();
+            if (saveImmediately) AdventureSaveSystem.SaveCurrentImmediate();
             return true;
         }
 
