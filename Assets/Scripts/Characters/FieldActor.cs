@@ -381,7 +381,7 @@ namespace DeadEarth.Characters
             }
 
             saveSystem.TryCompleteWorldAction("mission.0101.medkit_choice_committed");
-            saveSystem.Save();
+            saveSystem.SaveImmediate();
         }
 
         void PersistInventory()
