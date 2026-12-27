@@ -295,25 +295,96 @@ namespace DeadEarth.Tests
         [TestCase(4)]
         [TestCase(5)]
         [TestCase(6)]
-        public void SupportedSchemaVersionsRetainCampaignAndInventoryProgress(int version)
+        public void GoldenSchemaFixturesMigrateToCurrentVersionWithoutLosingExistingProgress(int version)
         {
-            string json = "{\"schemaVersion\":" + version +
-                ",\"lastScene\":\"Chapter01\",\"campaignMissionId\":\"01-02\"" +
-                ",\"campaignObjectiveIds\":[\"forest.map\"]" +
-                ",\"clearedPatrolIds\":[\"patrol.alpha\"]" +
-                ",\"inventoryItemIds\":[\"medkit\",\"bandage\"]" +
-                ",\"inventoryQuantities\":[2,5]}";
+            string json = BuildFixture(version);
 
-            Assert.IsTrue(AdventureSaveSystem.TryDecode(json, out AdventureSaveData loaded));
+            Assert.IsTrue(AdventureSaveSystem.TryDecode(json, out AdventureSaveData loaded),
+                "Schema v" + version + " must decode.");
             Assert.NotNull(loaded);
             Assert.AreEqual(6, loaded.schemaVersion);
+            Assert.AreEqual("Chapter01", loaded.lastScene, "Legacy Island scene names must migrate.");
             Assert.AreEqual("01-02", loaded.campaignMissionId);
             CollectionAssert.Contains(loaded.campaignObjectiveIds, "forest.map");
             CollectionAssert.Contains(loaded.clearedPatrolIds, "patrol.alpha");
-            Assert.AreEqual(2, loaded.inventoryItemIds.Length);
-            Assert.AreEqual(2, loaded.inventoryQuantities.Length);
-            Assert.NotNull(loaded.worldConsequences);
+            Assert.AreEqual(1, loaded.inventoryItemIds.Length);
+            Assert.AreEqual(2, loaded.inventoryQuantities[0]);
+
+            if (version < 3)
+            {
+                CollectionAssert.Contains(loaded.unlockedWeaponIds, "K9");
+                CollectionAssert.Contains(loaded.unlockedWeaponIds, "AR4");
+            }
+            else
+            {
+                CollectionAssert.AreEqual(new[] { "K9" }, loaded.unlockedWeaponIds);
+                Assert.AreEqual("K9", loaded.selectedPrimaryWeaponId);
+            }
+
             Assert.NotNull(loaded.worldMemory);
+            Assert.NotNull(loaded.worldConsequences);
+            if (version < 4)
+                Assert.AreEqual(0, loaded.worldMemory.events.Length,
+                    "Pre-v4 saves receive an empty world-memory ledger.");
+            else
+                Assert.AreEqual(2L, loaded.worldMemory.nextTick,
+                    "The v4 world-memory sequence metadata must survive migration.");
+
+            if (version < 5)
+                Assert.AreEqual(0, loaded.worldConsequences.regions.Length,
+                    "Pre-v5 saves receive an empty regional consequence ledger.");
+            else
+            {
+                Assert.AreEqual(1, loaded.worldConsequences.regions.Length);
+                Assert.AreEqual(0.4f, loaded.worldConsequences.regions[0].infectionPressure, 0.001f);
+                Assert.AreEqual(9L, loaded.worldConsequences.regions[0].simulationTick);
+            }
+
+            if (version < 6)
+            {
+                Assert.IsTrue(loaded.hasSurvivalState);
+                Assert.AreEqual(100f, loaded.survivalHydration);
+                Assert.AreEqual(100f, loaded.survivalNutrition);
+                Assert.AreEqual(0f, loaded.survivalFatigue);
+                Assert.AreEqual(0f, loaded.survivalStress);
+            }
+            else
+            {
+                Assert.IsTrue(loaded.hasSurvivalState);
+                Assert.AreEqual(72f, loaded.survivalHydration);
+                Assert.AreEqual(64f, loaded.survivalNutrition);
+                Assert.AreEqual(14f, loaded.survivalFatigue);
+                Assert.AreEqual(8f, loaded.survivalStress);
+            }
+        }
+
+        private static string BuildFixture(int version)
+        {
+            string json =
+                "{\"schemaVersion\":" + version +
+                ",\"lastScene\":\"Island\",\"storyChapter\":1,\"campaignChapter\":1" +
+                ",\"campaignMissionId\":\"01-02\",\"campaignObjectiveIds\":[\"forest.map\"]" +
+                ",\"clearedPatrolIds\":[\"patrol.alpha\"]" +
+                ",\"inventoryItemIds\":[\"medkit\"],\"inventoryQuantities\":[2]";
+
+            if (version >= 3)
+                json += ",\"unlockedWeaponIds\":[\"K9\"],\"selectedPrimaryWeaponId\":\"K9\"";
+
+            if (version >= 4)
+                json += ",\"worldMemory\":{\"schemaVersion\":1,\"nextTick\":2,\"events\":[],\"playerObservations\":[]}";
+
+            if (version >= 5)
+                json += ",\"worldConsequences\":{\"schemaVersion\":1,\"regions\":[{" +
+                    "\"schemaVersion\":1,\"regionId\":\"redbay\",\"simulationTick\":9," +
+                    "\"infectionPressure\":0.4,\"enemyAlert\":0.3,\"powerIntegrity\":0.8," +
+                    "\"supplyLevel\":0.7,\"survivorMorale\":0.6,\"evidenceQuality\":0.5," +
+                    "\"processedSignalIds\":[\"signal.alpha\"]}]}";
+
+            if (version >= 6)
+                json += ",\"hasSurvivalState\":true,\"survivalHydration\":72," +
+                    "\"survivalNutrition\":64,\"survivalFatigue\":14,\"survivalStress\":8";
+
+            return json + "}";
         }
 
         [Test]
