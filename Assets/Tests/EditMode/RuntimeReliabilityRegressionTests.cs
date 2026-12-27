@@ -74,7 +74,7 @@ namespace DeadEarth.Tests
             try
             {
                 AcousticStimulusBus.TryEmit(new Vector3(float.NaN, 0f, 0f), 20f, null,
-                    AcousticStimulusKind.Generic, out _);
+                    AcousticStimulusKind.Generic, AcousticStimulusOrigin.CharacterPerception, out _);
                 AcousticStimulusBus.TryEmit(new Vector3(0f, float.PositiveInfinity, 0f), 20f, null,
                     AcousticStimulusKind.Generic, out _);
                 AcousticStimulusBus.TryEmit(Vector3.zero, float.PositiveInfinity, null,
@@ -108,7 +108,7 @@ namespace DeadEarth.Tests
             try
             {
                 Assert.IsTrue(AcousticStimulusBus.TryEmit(Vector3.one, 500f, null,
-                    AcousticStimulusKind.Impact, out AcousticStimulusBus.Stimulus emitted));
+                    AcousticStimulusKind.Impact, AcousticStimulusOrigin.CharacterPerception, out AcousticStimulusBus.Stimulus emitted));
 
                 Assert.AreEqual(1, count);
                 Assert.AreEqual(150f, emitted.Radius);
@@ -152,6 +152,7 @@ namespace DeadEarth.Tests
                 Assert.AreEqual(0, combatLegacy);
                 Assert.AreEqual(0, combatAcousticLegacy);
                 Assert.AreEqual(source.transform, last.Source);
+                Assert.AreEqual(AcousticStimulusOrigin.CharacterPerception, last.Origin);
 
                 CombatNoiseBus.Emit(Vector3.right, 42f, source, AcousticStimulusKind.Weapon);
                 Assert.AreEqual(2, canonical,
@@ -161,6 +162,7 @@ namespace DeadEarth.Tests
                 Assert.AreEqual(1, combatAcousticLegacy);
                 Assert.AreEqual(source.transform, last.Source);
                 Assert.AreEqual(AcousticStimulusKind.Weapon, last.Kind);
+                Assert.AreEqual(AcousticStimulusOrigin.Combat, last.Origin);
             }
             finally
             {
