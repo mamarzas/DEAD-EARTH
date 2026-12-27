@@ -49,12 +49,17 @@ namespace DeadEarth.World
             Vector3 sourcePosition = cameraToReflect.transform.position;
             float horizontalDistance = DistanceToNearestWater(sourcePosition);
 
-            if (horizontalDistance > maximumDistance ||
-                (framesBetweenRenders > 1 && Time.frameCount % framesBetweenRenders != 0))
+            if (horizontalDistance > maximumDistance)
             {
                 Shader.SetGlobalFloat(ReflectionStrengthId, 0f);
                 return;
             }
+
+            // Keep the last valid reflection between update frames. Clearing the
+            // strength on throttled frames would produce a 1-in-N-frame flicker.
+            if (framesBetweenRenders > 1 &&
+                Time.frameCount % framesBetweenRenders != 0)
+                return;
 
             EnsureResources();
             if (!reflectionCamera || !reflectionTexture)
