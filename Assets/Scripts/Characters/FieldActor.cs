@@ -177,6 +177,15 @@ namespace DeadEarth.Characters
             environmentProbe = GetComponent<ActorEnvironmentProbe>();
             if (!environmentProbe) environmentProbe = gameObject.AddComponent<ActorEnvironmentProbe>();
             environmentProbe.Bind(embodiment);
+
+            // The binder is inert for legacy/temporary models and activates only
+            // when an imported skin material has an explicit SkinSSS variant.
+            CharacterSkinEnvironmentBinder skinBinder =
+                visual.GetComponent<CharacterSkinEnvironmentBinder>();
+            if (!skinBinder)
+                skinBinder = visual.AddComponent<CharacterSkinEnvironmentBinder>();
+            skinBinder.Bind(environmentProbe);
+
             tracer=gameObject.AddComponent<LineRenderer>();
             tracer.sharedMaterial=models.Surface;tracer.positionCount=2;tracer.useWorldSpace=true;
             tracer.startColor=tracer.endColor=new Color(1,.45f,.08f);tracer.widthMultiplier=.018f;tracer.enabled=false;
