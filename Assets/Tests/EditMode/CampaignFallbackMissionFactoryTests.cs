@@ -79,8 +79,8 @@ namespace DeadEarth.Tests
                 "Chapter01",
                 scene => scene == "Chapter01" || scene == "Mission0102");
 
-            Assert.AreEqual("Chapter01", resolved,
-                "A checkpoint from an unavailable scene must not teleport its coordinates into a different loaded mission.");
+            Assert.AreEqual("Mission0102", resolved,
+                "When a checkpoint scene is unavailable, the live active scene must own the current player coordinates.");
         }
 
         [Test]
