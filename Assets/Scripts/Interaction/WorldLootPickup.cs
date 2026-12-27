@@ -91,7 +91,7 @@ public sealed class WorldLootPickup : MonoBehaviour, IInteractable, IActorEmbodi
         if (!owner.Inventory.Add(itemId, Quantity))
         {
             save.RemoveCollectedWorldLoot(pickupId);
-            save.Save();
+            save.SaveImmediate();
             return;
         }
 
