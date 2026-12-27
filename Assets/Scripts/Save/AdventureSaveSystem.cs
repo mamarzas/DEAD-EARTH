@@ -73,6 +73,9 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     Task pendingSaveWrite = Task.CompletedTask;
     bool hasPendingSaveWrite;
     bool lastSaveFileWriteSucceeded;
+    bool saveDirty;
+    long saveRevision;
+    long latestQueuedSaveRevision;
     readonly object saveWriteErrorGate = new object();
     string pendingSaveWriteError;
 
@@ -237,6 +240,9 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     {
         if (NewerSavePresent) return;
 
+        saveDirty = true;
+        saveRevision++;
+
         if (!Application.isPlaying || !isActiveAndEnabled || applicationPaused)
         {
             FlushPendingSave();
@@ -266,13 +272,14 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     void FlushPendingSave()
     {
         CancelPendingSaveRoutine();
-        QueueSaveSnapshot();
+        if (saveDirty)
+            QueueSaveSnapshot();
         WaitForPendingSaveWrite();
     }
 
     void QueueSaveSnapshot()
     {
-        if (NewerSavePresent) return;
+        if (NewerSavePresent || !saveDirty) return;
 
         try
         {
@@ -291,6 +298,8 @@ public sealed class AdventureSaveSystem : MonoBehaviour
             byte[] payload = System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(Current, false));
             string savePath = SavePath;
             bool recoverFromBackup = usingBackup;
+            long snapshotRevision = saveRevision;
+            latestQueuedSaveRevision = snapshotRevision;
             Task previousWrite = pendingSaveWrite;
 
             hasPendingSaveWrite = true;
@@ -335,7 +344,12 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         }
 
         hasPendingSaveWrite = false;
-        if (lastSaveFileWriteSucceeded) usingBackup = false;
+        if (lastSaveFileWriteSucceeded)
+        {
+            usingBackup = false;
+            if (latestQueuedSaveRevision == saveRevision)
+                saveDirty = false;
+        }
         ReportPendingSaveWriteError();
     }
 
@@ -356,7 +370,12 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         if (!hasPendingSaveWrite || pendingSaveWrite == null || !pendingSaveWrite.IsCompleted)
             return;
         hasPendingSaveWrite = false;
-        if (lastSaveFileWriteSucceeded) usingBackup = false;
+        if (lastSaveFileWriteSucceeded)
+        {
+            usingBackup = false;
+            if (latestQueuedSaveRevision == saveRevision)
+                saveDirty = false;
+        }
         ReportPendingSaveWriteError();
     }
 
@@ -411,8 +430,10 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
     public void Load()
     {
-        if (pendingSaveRoutine != null) FlushPendingSave();
-        else WaitForPendingSaveWrite();
+        if (pendingSaveRoutine != null || saveDirty)
+            FlushPendingSave();
+        else
+            WaitForPendingSaveWrite();
         NewerSavePresent = false;
         usingBackup = false;
         if (TryLoadFile(SavePath)) return;
@@ -597,6 +618,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     {
         if (Instance == null || Instance.NewerSavePresent) return false;
         Instance.CancelPendingSaveRoutine();
+        Instance.saveDirty = false; // New campaign deliberately discards the previous run.
         Instance.WaitForPendingSaveWrite();
         string[] paths = { Instance.SavePath, Instance.SavePath + BackupSuffix, Instance.SavePath + ".tmp" };
         bool allDeleted = true;
@@ -609,8 +631,16 @@ public sealed class AdventureSaveSystem : MonoBehaviour
                 Debug.LogWarning("Save cleanup failed for " + paths[i] + ": " + e.Message);
             }
         }
-        if (allDeleted) Instance.Current = new AdventureSaveData();
-        else Debug.LogError("New game requested, but one or more old save files could not be removed.");
+        if (allDeleted)
+        {
+            Instance.Current = new AdventureSaveData();
+            Instance.saveDirty = false;
+        }
+        else
+        {
+            Instance.saveDirty = true;
+            Debug.LogError("New game requested, but one or more old save files could not be removed.");
+        }
         return allDeleted;
     }
 
@@ -626,6 +656,12 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     {
         applicationPaused = true;
         FlushPendingSave();
+    }
+
+    void OnDisable()
+    {
+        if (Instance == this)
+            FlushPendingSave();
     }
 
     void OnDestroy()
