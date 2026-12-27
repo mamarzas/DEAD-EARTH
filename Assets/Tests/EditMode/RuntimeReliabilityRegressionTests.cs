@@ -1,9 +1,12 @@
 using System;
+using System.Reflection;
+using System.Text;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
 using DeadEarth.Audio;
 using DeadEarth.Characters;
+using DeadEarth.World;
 
 namespace DeadEarth.Tests
 {
@@ -128,6 +131,87 @@ namespace DeadEarth.Tests
         {
             if (existed) PlayerPrefs.SetFloat(key, value);
             else PlayerPrefs.DeleteKey(key);
+        }
+    }
+
+    public sealed class FieldModelPayloadValidationTests
+    {
+        private const string ModelJson =
+            "{\"nodes\":[" +
+            "{\"name\":\"Root\",\"translation\":[0,0,0],\"children\":[1]}," +
+            "{\"name\":\"Triangle\",\"translation\":[0,0,0],\"mesh\":0}]," +
+            "\"meshes\":[{\"primitives\":[{\"attributes\":{\"POSITION\":0,\"COLOR_0\":1}}]}]," +
+            "\"bufferViews\":[{\"byteOffset\":0,\"byteLength\":36},{\"byteOffset\":36,\"byteLength\":36}]," +
+            "\"animations\":[]}";
+
+        [Test]
+        public void ValidUnindexedTrianglePayloadBuildsItsExpectedHierarchyAndMesh()
+        {
+            using (var models = new FieldModels())
+            {
+                MethodInfo read = typeof(FieldModels).GetMethod("Read",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(read);
+                GameObject root = (GameObject)read.Invoke(models, new object[] { BuildPayload(false) });
+                Assert.IsNotNull(root);
+                Assert.AreEqual("Root", root.name);
+                Assert.AreEqual(1, root.transform.childCount);
+                MeshFilter filter = root.GetComponentInChildren<MeshFilter>(true);
+                Assert.IsNotNull(filter);
+                Assert.AreEqual(3, filter.sharedMesh.vertexCount);
+                Assert.AreEqual(3, filter.sharedMesh.triangles.Length);
+            }
+        }
+
+        [Test]
+        public void OutOfRangeBufferViewIsRejectedBeforeUnityObjectAllocation()
+        {
+            using (var models = new FieldModels())
+            {
+                MethodInfo read = typeof(FieldModels).GetMethod("Read",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(read);
+                TargetInvocationException exception = Assert.Throws<TargetInvocationException>(() =>
+                    read.Invoke(models, new object[] { BuildPayload(true) }));
+                Assert.IsInstanceOf<InvalidOperationException>(exception.InnerException);
+            }
+        }
+
+        private static byte[] BuildPayload(bool corruptFirstBufferView)
+        {
+            string json = corruptFirstBufferView
+                ? ModelJson.Replace("\"byteOffset\":0", "\"byteOffset\":2147483647")
+                : ModelJson;
+            byte[] jsonBytes = Encoding.UTF8.GetBytes(json);
+            int jsonPadding = (4 - jsonBytes.Length % 4) % 4;
+            Array.Resize(ref jsonBytes, jsonBytes.Length + jsonPadding);
+            for (int i = jsonBytes.Length - jsonPadding; i < jsonBytes.Length; i++)
+                if (jsonPadding > 0) jsonBytes[i] = 0x20;
+
+            float[] positions = { 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f, 0f };
+            float[] colors = { 1f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f };
+            const int binaryLength = 72;
+            int binaryHeader = 20 + jsonBytes.Length;
+            int binaryStart = binaryHeader + 8;
+            byte[] payload = new byte[binaryStart + binaryLength];
+
+            WriteInt(payload, 0, unchecked((int)0x46546C67)); // glTF magic
+            WriteInt(payload, 4, 2);
+            WriteInt(payload, 8, payload.Length);
+            WriteInt(payload, 12, jsonBytes.Length);
+            WriteInt(payload, 16, unchecked((int)0x4E4F534A)); // JSON chunk
+            Buffer.BlockCopy(jsonBytes, 0, payload, 20, jsonBytes.Length);
+            WriteInt(payload, binaryHeader, binaryLength);
+            WriteInt(payload, binaryHeader + 4, unchecked((int)0x004E4942)); // BIN chunk
+            Buffer.BlockCopy(positions, 0, payload, binaryStart, 36);
+            Buffer.BlockCopy(colors, 0, payload, binaryStart + 36, 36);
+            return payload;
+        }
+
+        private static void WriteInt(byte[] bytes, int offset, int value)
+        {
+            byte[] encoded = BitConverter.GetBytes(value);
+            Buffer.BlockCopy(encoded, 0, bytes, offset, encoded.Length);
         }
     }
 
