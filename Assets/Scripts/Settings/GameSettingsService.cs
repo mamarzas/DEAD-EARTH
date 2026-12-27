@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.IO;
 using UnityEngine;
 using UnityEngine.Audio;
@@ -77,6 +78,7 @@ namespace DeadEarth.Settings
         private GraphicsPreset lastAppliedGraphicsPreset;
         private int lastAppliedTargetFrameRate = -1;
         private bool runtimeSettingsInitialized;
+        private Coroutine pendingSaveRoutine;
 
         private string SavePath => Path.Combine(Application.persistentDataPath, FileName);
 
@@ -230,10 +232,18 @@ namespace DeadEarth.Settings
             audioMixer.SetFloat(parameter, db);
         }
 
+        private IEnumerator SaveAfterRealtimeDelay()
+        {
+            yield return new WaitForSecondsRealtime(0.35f);
+            pendingSaveRoutine = null;
+            Save();
+        }
+
         private void ScheduleSave()
         {
-            CancelInvoke(nameof(Save));
-            Invoke(nameof(Save), 0.35f);
+            if (pendingSaveRoutine != null)
+                StopCoroutine(pendingSaveRoutine);
+            pendingSaveRoutine = StartCoroutine(SaveAfterRealtimeDelay());
         }
 
         public void SaveAndApply()
@@ -245,7 +255,11 @@ namespace DeadEarth.Settings
 
         public void Save()
         {
-            CancelInvoke(nameof(Save));
+            if (pendingSaveRoutine != null)
+            {
+                StopCoroutine(pendingSaveRoutine);
+                pendingSaveRoutine = null;
+            }
             string temp = SavePath + ".tmp", backup = SavePath + BackupSuffix;
             try
             {
@@ -402,6 +416,12 @@ namespace DeadEarth.Settings
 
         private void OnApplicationPause(bool paused) { if (paused) Save(); }
         private void OnApplicationQuit() => Save();
-        private void OnDestroy() { if (Instance == this) Instance = null; }
+
+        private void OnDestroy()
+        {
+            if (Instance != this) return;
+            Save();
+            Instance = null;
+        }
     }
 }
