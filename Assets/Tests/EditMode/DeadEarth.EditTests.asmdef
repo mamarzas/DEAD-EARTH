@@ -1,7 +1,14 @@
 {
   "name": "DeadEarth.EditTests",
-  "references": ["DeadEarth.Runtime"],
-  "includePlatforms": ["Editor"],
-  "optionalUnityReferences": ["TestAssemblies"],
+  "references": [
+    "DeadEarth.Runtime",
+    "DeadEarth.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
   "autoReferenced": false
 }
