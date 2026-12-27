@@ -189,11 +189,13 @@ namespace DeadEarth.EditorTools
                 var serialized = new SerializedObject(interactable);
                 SerializedProperty definitionProperty = serialized.FindProperty("definition");
                 SerializedProperty objectiveProperty = serialized.FindProperty("objectiveId");
-                if (definitionProperty == null || objectiveProperty == null)
+                SerializedProperty missionProperty = serialized.FindProperty("requiredMissionId");
+                if (definitionProperty == null || objectiveProperty == null || missionProperty == null)
                     throw new InvalidOperationException("EchoTraceInteractable is missing its definition/objective binding fields.");
 
                 definitionProperty.objectReferenceValue = definition;
                 objectiveProperty.stringValue = "forest.trace";
+                missionProperty.stringValue = "01-02";
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(contents);
                 PrefabUtility.SaveAsPrefabAsset(contents, path);
