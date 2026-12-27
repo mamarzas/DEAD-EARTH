@@ -79,6 +79,18 @@ class RepositoryCleanupContractTests(unittest.TestCase):
         self.assertIn("OutputScene, MaterialFolder", builder)
         self.assertIn("SaveCurrentModifiedScenesIfUserWantsTo()", builder)
 
+    def test_campaign_scene_builder_preserves_existing_scenes_and_enables_disabled_missions(self):
+        builder = (ROOT / "Assets" / "Editor" / "CampaignMissionSceneBuilder.cs").read_text(encoding="utf-8")
+        self.assertIn("EditorDestructiveOperationGuard.Confirm", builder)
+        self.assertIn("Existing scene contents are never overwritten", builder)
+        self.assertIn("if (mission.id != \"01-01\" && !File.Exists(scenePath))", builder)
+        self.assertIn("if (!buildScenes[index].enabled)", builder)
+        self.assertIn("new EditorBuildSettingsScene(scenePath, true)", builder)
+        self.assertIn("EditorBuildSettings.scenes = buildScenes.ToArray()", builder)
+        self.assertIn("Build Settings contains duplicate canonical campaign scene entries", builder)
+        self.assertNotIn("EditorBuildSettings.scenes = new[]", builder)
+
+
 
 if __name__ == "__main__":
     unittest.main()
