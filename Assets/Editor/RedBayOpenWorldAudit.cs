@@ -284,15 +284,21 @@ namespace DeadEarth.EditorTools
 
                 RedBayEnvironmentalParticles environmentParticles =
                     root.GetComponent<RedBayEnvironmentalParticles>();
-                ParticleSystem[] environmentEmitters = environmentParticles
+                ParticleSystem[] allEnvironmentParticles = environmentParticles
                     ? environmentParticles.GetComponentsInChildren<ParticleSystem>(true)
                     : Array.Empty<ParticleSystem>();
-                bool particleBudgetsValid = environmentEmitters.Length >= 5;
-                foreach (ParticleSystem emitter in environmentEmitters)
-                    particleBudgetsValid &= emitter && emitter.main.maxParticles <= 180;
+                int biomeEmitterCount = 0;
+                bool particleBudgetsValid = true;
+                foreach (ParticleSystem emitter in allEnvironmentParticles)
+                {
+                    if (!emitter || !emitter.gameObject.name.StartsWith("Atmosphere |", StringComparison.Ordinal))
+                        continue;
+                    biomeEmitterCount++;
+                    particleBudgetsValid &= emitter.main.maxParticles <= 180;
+                }
                 Check("Biome-local particle system",
-                    environmentParticles && particleBudgetsValid,
-                    environmentEmitters.Length + " emitters; each is capped at 180 particles and driven by the environmental AI.");
+                    environmentParticles && biomeEmitterCount >= 5 && particleBudgetsValid,
+                    biomeEmitterCount + " atmosphere emitters; each is capped at 180 particles. The separate camera-local rain system retains its own 560-particle budget.");
 
                 RedBayPlanarReflection planarReflection =
                     root.GetComponent<RedBayPlanarReflection>();
