@@ -139,6 +139,8 @@ namespace DeadEarth.EditorTools
         [MenuItem("DEAD-EARTH/World/Assemble Red Bay Open World (1 km)")]
         public static void Build()
         {
+            if (!DeadEarthUrpProjectBootstrapper.EnsureProjectPipelineForBuild())
+                return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
             if (!EditorDestructiveOperationGuard.Confirm(
@@ -254,6 +256,8 @@ namespace DeadEarth.EditorTools
             const string chapterScenePath = "Assets/Scenes/Chapter01.unity";
             if (!File.Exists(chapterScenePath))
                 throw new FileNotFoundException("Chapter 01 scene is missing.", chapterScenePath);
+            if (!DeadEarthUrpProjectBootstrapper.EnsureProjectPipelineForBuild())
+                return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
             if (!EditorDestructiveOperationGuard.Confirm(
