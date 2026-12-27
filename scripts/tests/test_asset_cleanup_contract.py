@@ -104,6 +104,16 @@ class RepositoryCleanupContractTests(unittest.TestCase):
 
 
 
+    def test_red_bay_hero_validation_confirms_model_importer_metadata_refresh(self):
+        builder = (ROOT / "Assets" / "Editor" / "RedBayHeroAssetPipeline.cs").read_text(encoding="utf-8")
+        start = builder.index("public static void ValidateSource()")
+        end = builder.index('[MenuItem("DEAD-EARTH/Production/Create Red Bay Hero Prefab Wrapper")]', start)
+        method = builder[start:end]
+        self.assertIn("EditorDestructiveOperationGuard.Confirm", method)
+        self.assertIn("activeSourcePath, activeSourcePath + \".meta\"", method)
+        self.assertLess(method.index("EditorDestructiveOperationGuard.Confirm"),
+                        method.index("AssetDatabase.ImportAsset"))
+
     def test_ajax_rig_candidate_import_and_prefab_replacement_is_confirmed(self):
         builder = (ROOT / "Assets" / "Editor" / "AjaxRiggedCandidateTools.cs").read_text(encoding="utf-8")
         self.assertIn("EditorDestructiveOperationGuard.Confirm", builder)
