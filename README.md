@@ -47,7 +47,7 @@ The Red Bay chapter now has a 1 km open-world authoring pipeline with a 1,025 x 
 
 ## Red Bay environmental realism and offline AI
 
-The feature branch `feature/red-bay-environment-ai-framework` adds an integrated Red Bay environmental presentation stack and a deterministic offline Environmental Utility AI. The AI selects local weather patterns from the active biome, world time, bounded acoustic stimuli and public CampaignDirector events; it drives rain/fog/wetness/wind, biome particles, foliage response, color grading and fair atmospheric enemy sight attenuation. It does not use a remote model, network service, hidden mission state or a second campaign/save owner.
+The feature branch `feature/red-bay-environment-ai-framework` adds an integrated Red Bay environmental presentation stack and a deterministic offline Environmental Utility AI. The AI selects local weather patterns from the active biome, world time, wetness and public CampaignDirector events. Its bounded acoustic memory separately drives local environmental-disturbance and wildlife-activity presentation; it also drives rain/fog/wetness/wind, biome particles, foliage response, color grading and fair atmospheric enemy sight attenuation. It does not use a remote model, network service, hidden mission state or a second campaign/save owner.
 
 The Editor world builder also installs a procedural RGBAHalf overcast sky cubemap, URP grading/ACES/motion profile, near-field throttled planar sea reflection, local light-shaft approximations and biome-local particle emitters. Existing procedural PBR generation remains the material source of truth for seamless base/normal/mask/AO maps.
 
