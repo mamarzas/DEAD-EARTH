@@ -273,6 +273,7 @@ Shader اختصاصی `DeadEarth/Character/SkinSSS` برای متریال پوس
 دو مسیر نصب موجود است:
 - هنگام ساخت Prefab از مدل Humanoid واردشده، Materialهای صریحاً skin نام‌گذاری‌شده به‌صورت مشتق‌شده تبدیل می‌شوند.
 - برای کار دستی، فرمان `DEAD-EARTH → Characters → Create Skin SSS Variants From Selected Materials` فقط Materialهای انتخاب‌شده و صریحاً skin را می‌پذیرد و یک نسخه مشتق‌شده تولید می‌کند. منبع اصلی را تغییر نمی‌دهد.
+- برای Prefabهای موجود، فرمان `DEAD-EARTH → Characters → Apply Skin SSS To Existing Character Prefabs` کاتالوگ کاراکترها را می‌خواند، فقط Prefabهایی را هدف می‌گیرد که اسلات Skin صریح دارند، قبل از ذخیره تأیید destructive-operation می‌گیرد و سپس نسخه مشتق‌شده را به همان اسلات‌ها متصل می‌کند. اگر Materialهای واردشده نام مبهم داشته باشند، هیچ تغییری خودکار انجام نمی‌شود.
 
 `CharacterSkinEnvironmentBinder` با `MaterialPropertyBlock`، رطوبت و دمای محیط را در بازه نیم‌ثانیه‌ای به اسلات‌های SSS می‌فرستد؛ هیچ Material clone جداگانه‌ای برای هر دشمن ساخته نمی‌شود.
 
