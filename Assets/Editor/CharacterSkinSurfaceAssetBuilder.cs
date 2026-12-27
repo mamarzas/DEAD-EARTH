@@ -213,6 +213,7 @@ namespace DeadEarth.EditorTools
             CopyTexture(source, variant, "_BumpMap", "_NormalMap", "_NormalTexture");
             CopyTexture(source, variant, "_MetallicGlossMap", "_MetallicMap", "_MetallicRoughnessMap");
             CopyTexture(source, variant, "_OcclusionMap", "_OcclusionTexture");
+            CopyTexture(source, variant, "_ThicknessMap", "_ThicknessMap", "_Thickness", "_ThicknessTexture", "_SubsurfaceMask");
 
             CopyColor(source, variant, "_BaseColor", "_Color", "_BaseColorFactor");
             CopyFloat(source, variant, "_BumpScale", 1f);
