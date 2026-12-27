@@ -43,6 +43,32 @@ class RepositoryCleanupContractTests(unittest.TestCase):
         source = (ROOT / "Assets" / "Scripts" / "World" / "FieldModels.cs").read_text(encoding="utf-8")
         self.assertIn('Resources.Load<GameObject>("Models/Imported/Weapons/" + name)', source)
 
+    def test_editor_destructive_operations_use_a_central_fail_closed_guard(self):
+        guard = ROOT / "Assets" / "Editor" / "EditorDestructiveOperationGuard.cs"
+        self.assertTrue(guard.is_file())
+        source = guard.read_text(encoding="utf-8")
+        self.assertIn("DEAD_EARTH_DISABLE_DESTRUCTIVE_EDITOR_OPERATIONS", source)
+        for relative in (
+            "Assets/Editor/RedBayOpenWorldBuilder.cs",
+            "Assets/Editor/RedBayRealismAssetBuilder.cs",
+            "Assets/Editor/RedBayChapter01HeroAssetBuilder.cs",
+            "Assets/Editor/ShoreLandingArtPassBuilder.cs",
+        ):
+            with self.subTest(path=relative):
+                builder = (ROOT / relative).read_text(encoding="utf-8")
+                self.assertIn("EditorDestructiveOperationGuard.Confirm", builder)
+
+    def test_cleared_patrol_ids_are_deduplicated_before_save(self):
+        source = (ROOT / "Assets" / "Scripts" / "Characters" / "FieldActor.cs").read_text(encoding="utf-8")
+        self.assertIn("Array.IndexOf(ids, setup.id) < 0", source)
+        self.assertIn("save.clearedPatrolIds = ids", source)
+
+    def test_unity_bridge_avoids_case_conflicting_root_tools_directory(self):
+        self.assertFalse((ROOT / "tools").exists())
+        self.assertTrue((ROOT / "scripts" / "bridge" / "unity_bridge_mcp.py").is_file())
+        config = (ROOT / ".codex" / "config.toml").read_text(encoding="utf-8")
+        self.assertIn("scripts/bridge/unity_bridge_mcp.py", config)
+
 
 if __name__ == "__main__":
     unittest.main()
