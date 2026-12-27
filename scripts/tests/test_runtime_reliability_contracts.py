@@ -1,0 +1,49 @@
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def source(relative):
+    return (ROOT / relative).read_text(encoding="utf-8")
+
+
+class RuntimeReliabilityContractTests(unittest.TestCase):
+    def test_perception_bus_rejects_non_finite_data_and_clamps_hearing_radius(self):
+        bus = source("Assets/Scripts/Characters/PerceptionNoiseBus.cs")
+        self.assertIn("IsFinite(position.x)", bus)
+        self.assertIn("IsFinite(position.y)", bus)
+        self.assertIn("IsFinite(position.z)", bus)
+        self.assertIn("IsFinite(radius)", bus)
+        self.assertIn("MaximumAudibleRadius = 150f", bus)
+        self.assertIn("Mathf.Clamp(radius, 0f, MaximumAudibleRadius)", bus)
+
+    def test_combat_bus_applies_the_same_finite_radius_budget(self):
+        bus = source("Assets/Scripts/Combat/CombatNoiseBus.cs")
+        self.assertIn("IsFinite(position.x)", bus)
+        self.assertIn("IsFinite(position.y)", bus)
+        self.assertIn("IsFinite(position.z)", bus)
+        self.assertIn("IsFinite(audibleRadius)", bus)
+        self.assertIn("Mathf.Clamp(audibleRadius, 0f, 150f)", bus)
+
+    def test_settings_debounce_uses_realtime_and_flushes_on_destroy(self):
+        settings = source("Assets/Scripts/Settings/GameSettingsService.cs")
+        self.assertIn("WaitForSecondsRealtime(0.35f)", settings)
+        self.assertIn("pendingSaveRoutine = StartCoroutine(SaveAfterRealtimeDelay())", settings)
+        tail = settings[settings.index("private void OnDestroy()"):]
+        self.assertIn("Save();", tail)
+        self.assertLess(tail.index("Save();"), tail.index("Instance = null"))
+
+    def test_enemy_patrol_ids_are_deduplicated(self):
+        actor = source("Assets/Scripts/Characters/FieldActor.cs")
+        self.assertIn("Array.IndexOf(ids, setup.id) < 0", actor)
+
+    def test_settings_pause_persistence_has_an_end_to_end_playmode_test(self):
+        tests = source("Assets/Tests/PlayMode/LandingIntegration.cs")
+        self.assertIn("SettingsChangesPersistWhileTheGameIsPaused", tests)
+        self.assertIn("WaitForSecondsRealtime(0.55f)", tests)
+        self.assertIn("dead-earth-settings.json", tests)
+
+
+if __name__ == "__main__":
+    unittest.main()
