@@ -21,14 +21,27 @@ namespace DeadEarth.App
             SceneManager.sceneLoaded += HandleSceneLoaded;
         }
 
+        private static bool IsFrozenState(GameFlowState state)
+        {
+            return state == GameFlowState.Pause || state == GameFlowState.Settings ||
+                state == GameFlowState.Journal || state == GameFlowState.Intro ||
+                state == GameFlowState.ChapterSelect;
+        }
+
+        private void ApplyTimeScaleForState()
+        {
+            // Foreground/focus changes can restore engine time independently of the
+            // logical game-flow state. Reassert the state-derived value whenever asked.
+            Time.timeScale = IsFrozenState(State) ? 0f : 1f;
+        }
+
         public void GoTo(GameFlowState next)
         {
-            if (State == next) return;
+            bool changed = State != next;
             State = next;
-            bool frozen = next == GameFlowState.Pause || next == GameFlowState.Settings ||
-                next == GameFlowState.Journal || next == GameFlowState.Intro || next == GameFlowState.ChapterSelect;
-            Time.timeScale = frozen ? 0f : 1f;
-            if (MobileInputService.Instance) MobileInputService.Instance.ResetInputs();
+            ApplyTimeScaleForState();
+            if (changed && MobileInputService.Instance)
+                MobileInputService.Instance.ResetInputs();
         }
 
         public void StartNewGame()
@@ -130,7 +143,6 @@ namespace DeadEarth.App
                 Debug.LogWarning("Scene '" + requestedScene + "' is not authored yet. Reusing playable fallback scene '" +
                     sceneName + "' so campaign logic can continue.");
 
-            Time.timeScale = 1f;
             GoTo(GameFlowState.Loading);
             try
             {
@@ -150,7 +162,6 @@ namespace DeadEarth.App
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            Time.timeScale = 1f;
             switch (scene.name)
             {
                 case "Boot": GoTo(GameFlowState.Boot); break;
@@ -177,13 +188,18 @@ namespace DeadEarth.App
 
         public void ReturnToMenu()
         {
-            Time.timeScale = 1f;
             LoadChapter("MainMenu");
         }
 
         private void OnApplicationPause(bool paused)
         {
             if (paused) OpenPause();
+            else ApplyTimeScaleForState();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (hasFocus) ApplyTimeScaleForState();
         }
 
         private void OnDestroy()
