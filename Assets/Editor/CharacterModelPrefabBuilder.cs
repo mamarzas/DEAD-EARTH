@@ -2,6 +2,7 @@ using System;
 using UnityEditor;
 using UnityEngine;
 using DeadEarth.Characters;
+using DeadEarth.EditorTools;
 
 namespace DeadEarth.EditorTools
 {
@@ -22,6 +23,17 @@ namespace DeadEarth.EditorTools
                 EditorUtility.DisplayDialog("Character prefab import", "Catalog validation failed. See Console.", "Close");
                 return;
             }
+
+            var missingPrefabPaths = new System.Collections.Generic.List<string>();
+            foreach (CharacterArchetypeDefinition entry in catalog.entries)
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(entry.prefabPath) == null)
+                    missingPrefabPaths.Add(entry.prefabPath);
+
+            if (missingPrefabPaths.Count > 0 &&
+                !EditorDestructiveOperationGuard.Confirm(
+                    "Create only missing Humanoid character prefab wrappers from already-imported models. Existing prefab wrappers and source meshes are preserved.",
+                    missingPrefabPaths.ToArray()))
+                return;
 
             int built = 0, alreadyPresent = 0, waiting = 0, rejected = 0;
             foreach (CharacterArchetypeDefinition entry in catalog.entries)
