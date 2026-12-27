@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using DeadEarth.Characters;
+using DeadEarth.Audio;
 using DeadEarth.Combat;
 
 namespace DeadEarth.World
@@ -73,14 +74,12 @@ namespace DeadEarth.World
 
         void OnEnable()
         {
-            PerceptionNoiseBus.Emitted += OnPerceptionNoise;
-            CombatNoiseBus.AcousticEmitted += OnCombatNoise;
+            AcousticStimulusBus.Emitted += OnAcousticStimulus;
         }
 
         void OnDisable()
         {
-            PerceptionNoiseBus.Emitted -= OnPerceptionNoise;
-            CombatNoiseBus.AcousticEmitted -= OnCombatNoise;
+            AcousticStimulusBus.Emitted -= OnAcousticStimulus;
         }
 
         void Update()
@@ -116,16 +115,10 @@ namespace DeadEarth.World
 
         void OnApplicationQuit() { AdventureSaveSystem.SaveCurrent(); }
 
-        void OnPerceptionNoise(PerceptionNoiseBus.Stimulus stimulus)
+        void OnAcousticStimulus(AcousticStimulusBus.Stimulus stimulus)
         {
-            float strength = Mathf.Clamp01(stimulus.Radius / 45f);
+            float strength = Mathf.Clamp01(stimulus.Radius / 50f);
             ReportSignal(WorldConsequenceSignalKind.NoiseHeard, "noise", strength, false);
-        }
-
-        void OnCombatNoise(CombatNoiseBus.Stimulus stimulus)
-        {
-            float strength = Mathf.Clamp01(stimulus.Radius / 55f);
-            ReportSignal(WorldConsequenceSignalKind.NoiseHeard, "combat-noise", strength, false);
         }
 
         public static bool ReportSignal(WorldConsequenceSignalKind kind, string sourceId, float strength = 1f, bool saveImmediately = true)
