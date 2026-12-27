@@ -232,7 +232,7 @@ namespace DeadEarth.Story
             if(beat==null || d==null || Contains(d.campaignDialogueBeatIds,dialogueId)) return;
             if(CurrentMission!=null && beat.missionId!=CurrentMission.id) return;
             d.campaignDialogueBeatIds=Append(d.campaignDialogueBeatIds,dialogueId);
-            AdventureSaveSystem.SaveCurrentImmediate();
+            AdventureSaveSystem.SaveCurrent();
             DialogueRequested?.Invoke(beat);
         }
 
