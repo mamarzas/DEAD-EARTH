@@ -87,7 +87,7 @@ namespace DeadEarth.Characters
 
         private void SubscribeRuntimeEvents()
         {
-            if (!actorInitialized || actorEventsSubscribed)
+            if (!actorInitialized || actorEventsSubscribed || !isActiveAndEnabled)
                 return;
 
             if (Health)
