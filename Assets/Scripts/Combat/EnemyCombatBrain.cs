@@ -420,7 +420,7 @@ namespace DeadEarth.Combat
                 lastDirectObservationAt = Time.time;
 
                 bool crouched = MobileInputService.Instance && MobileInputService.Instance.Crouch;
-                float effectiveSightRange = sightRange * WorldConsequenceRuntime.EnemyPerceptionMultiplier;
+                float effectiveSightRange = GetEffectiveSightRange();
                 float distanceFactor = Mathf.Lerp(1.35f, 0.72f,
                     Mathf.Clamp01(distance / Mathf.Max(1f, effectiveSightRange)));
                 if (crouched) distanceFactor *= 0.62f;
@@ -511,6 +511,21 @@ namespace DeadEarth.Combat
             if (hasVisualContact) FaceTarget();
             else if (EnemyCombatDecisionRules.ShouldReturnToPatrolFromSuspicion(true, awareness))
                 ReturnToPatrol();
+        }
+
+        private float GetEffectiveSightRange()
+        {
+            float consequenceMultiplier = WorldConsequenceRuntime.EnemyPerceptionMultiplier;
+            float atmosphereMultiplier = RedBayEnvironmentalDirector.Active
+                ? RedBayEnvironmentalDirector.Active.GetVisibilityMultiplier(transform.position)
+                : 1f;
+
+            // Both multipliers are independently bounded. Atmosphere can reduce
+            // visual acquisition distance, but cannot reveal targets through cover,
+            // bypass FOV or modify the enemy's last-known evidence.
+            return sightRange *
+                   Mathf.Clamp(consequenceMultiplier, .35f, 1.5f) *
+                   Mathf.Clamp(atmosphereMultiplier, .62f, 1f);
         }
 
         private bool CanSeeTarget(out float distance)
