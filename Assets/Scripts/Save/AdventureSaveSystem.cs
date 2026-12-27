@@ -385,6 +385,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
             }
             catch (PlatformNotSupportedException) { ReplaceWithRollback(temp, backup); }
             catch (NotSupportedException) { ReplaceWithRollback(temp, backup); }
+            catch (IOException) { ReplaceWithRollback(temp, backup); }
         }
         catch
         {
