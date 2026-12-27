@@ -784,8 +784,11 @@ namespace DeadEarth.EditorTools
                 AssetDatabase.CreateAsset(riverMaterial, RiverMaterialPath);
             }
 
+            // The river is a terrain-conforming surface with a changing Y height.
+            // A single horizontal sea-plane reflection camera is geometrically invalid
+            // there, so keep its response to the animated Fresnel/sky tint only.
             if (riverMaterial.HasProperty("_ReflectionFactor"))
-                riverMaterial.SetFloat("_ReflectionFactor", .18f);
+                riverMaterial.SetFloat("_ReflectionFactor", 0f);
             EditorUtility.SetDirty(riverMaterial);
             renderer.sharedMaterial = riverMaterial;
         }
