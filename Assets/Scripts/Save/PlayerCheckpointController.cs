@@ -165,7 +165,7 @@ public sealed class PlayerCheckpointController : MonoBehaviour
                 // and exact live magazine/reserve values before the destination scene
                 // rebuilds the player from the save payload.
                 if (health != null) health.RestoreFull();
-                CaptureRespawnVitalsAndLoadout(save.Current);
+                CaptureVitalsAndLoadout(save.Current);
                 save.Current.playerPosition = new[] { destination.x, destination.y, destination.z };
                 save.Current.hasPlayerPosition = true;
                 save.Current.lastScene = destinationScene;
@@ -200,7 +200,7 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         }
     }
 
-    private void CaptureRespawnVitalsAndLoadout(AdventureSaveData data)
+    private void CaptureVitalsAndLoadout(AdventureSaveData data)
     {
         if (data == null) return;
 
@@ -290,6 +290,7 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         if (health != null && !health.IsAlive) return;
         AdventureSaveSystem save = AdventureSaveSystem.Instance;
         if (save == null) return;
+        CaptureVitalsAndLoadout(save.Current);
         save.CapturePlayer(transform, SceneManager.GetActiveScene().name);
         save.SaveImmediate();
     }
