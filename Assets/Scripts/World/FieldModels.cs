@@ -62,6 +62,10 @@ namespace DeadEarth.World
 
         public GameObject Spawn(string name, Transform parent = null)
         {
+            if (disposed)
+                throw new System.ObjectDisposedException(nameof(FieldModels),
+                    "A disposed field-model library cannot create new instances.");
+
             if (instancePools.TryGetValue(name, out var pool) && pool.Count > 0)
             {
                 GameObject reused = pool.Pop();
@@ -134,6 +138,13 @@ namespace DeadEarth.World
         public void Despawn(GameObject instance)
         {
             if (!instance) return;
+            if (disposed)
+            {
+                if (Application.isPlaying) Object.Destroy(instance);
+                else Object.DestroyImmediate(instance);
+                return;
+            }
+
             string key = instance.name;
             instance.SetActive(false);
             instance.transform.SetParent(library.transform, false);
