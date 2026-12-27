@@ -23,6 +23,12 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         cls.shaft_shader = read("Assets/Resources/Shaders/RedBayVolumetricShaft.shader")
         cls.audit = read("Assets/Editor/RedBayOpenWorldAudit.cs")
         cls.enemy_brain = read("Assets/Scripts/Combat/EnemyCombatBrain.cs")
+        cls.skin_shader = read("Assets/Resources/Shaders/DE_CharacterSkinSSS.shader")
+        cls.local_fog_shader = read("Assets/Resources/Shaders/RedBayLocalVolumetricFog.shader")
+        cls.skin_builder = read("Assets/Editor/CharacterSkinSurfaceAssetBuilder.cs")
+        cls.skin_binder = read("Assets/Scripts/Characters/CharacterSkinEnvironmentBinder.cs")
+        cls.actor_probe = read("Assets/Scripts/Characters/ActorEnvironmentProbe.cs")
+        cls.field_actor = read("Assets/Scripts/Characters/FieldActor.cs")
 
     def test_environment_framework_is_part_of_the_canonical_world_build(self):
         self.assertIn(
@@ -115,6 +121,33 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         self.assertIn("Mathf.Clamp(IsFinite(rate)", self.particles)
         self.assertIn("main.maxParticles = Mathf.Clamp(maximumParticles, 1, 180)", self.framework_builder)
         self.assertIn("StopEmittingAndClear", self.particles)
+
+    def test_character_skin_sss_has_pores_roughness_tone_variation_and_thickness(self):
+        self.assertIn('Shader "DeadEarth/Character/SkinSSS"', self.skin_shader)
+        self.assertIn("_SkinMicroNormalMap", self.skin_shader)
+        self.assertIn("_SkinRoughnessMap", self.skin_shader)
+        self.assertIn("_SkinDetailMaskMap", self.skin_shader)
+        self.assertIn("_ThicknessMap", self.skin_shader)
+        self.assertIn("_ScatterColor", self.skin_shader)
+        self.assertIn("UniversalFragmentPBR", self.skin_shader)
+        self.assertIn("ApplyRecognizedSkinMaterials", self.skin_builder)
+        self.assertIn("IsExplicitSkinMaterial", self.skin_builder)
+        self.assertIn("SkinSSS", self.skin_binder)
+
+    def test_local_volumetric_fog_is_depth_clipped_and_device_gated(self):
+        self.assertIn('Shader "DeadEarth/RedBay/LocalVolumetricFog"', self.local_fog_shader)
+        self.assertIn("SampleSceneDepth", self.local_fog_shader)
+        self.assertIn("ComputeWorldSpacePosition", self.local_fog_shader)
+        self.assertIn("DE_FOG_STEPS 8", self.local_fog_shader)
+        self.assertIn("Local Raymarched Volumetric Fog", self.framework_builder)
+        self.assertIn("requiresDepthTexture", self.director)
+        self.assertIn("localFogRenderers", self.director)
+
+    def test_actor_physiology_receives_environmental_temperature_and_wetness(self):
+        self.assertIn("GetAmbientTemperatureC(transform.position)", self.actor_probe)
+        self.assertIn("environmentalDirector.SurfaceWetness", self.actor_probe)
+        self.assertIn("skinBinder.Bind(environmentProbe)", self.field_actor)
+        self.assertIn("SetEnvironment(", self.field_actor)
 
     def test_editor_audit_reports_the_new_environmental_systems(self):
         self.assertIn("Offline environmental utility AI", self.audit)
