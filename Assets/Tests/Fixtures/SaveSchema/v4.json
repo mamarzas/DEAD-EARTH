@@ -1,0 +1,29 @@
+{
+  "lastScene": "Island",
+  "storyChapter": 1,
+  "campaignChapter": 1,
+  "campaignMissionId": "01-02",
+  "campaignObjectiveIds": [
+    "forest.map"
+  ],
+  "clearedPatrolIds": [
+    "patrol.alpha"
+  ],
+  "inventoryItemIds": [
+    "medkit"
+  ],
+  "inventoryQuantities": [
+    2
+  ],
+  "schemaVersion": 4,
+  "unlockedWeaponIds": [
+    "K9"
+  ],
+  "selectedPrimaryWeaponId": "K9",
+  "worldMemory": {
+    "schemaVersion": 1,
+    "nextTick": 2,
+    "events": [],
+    "playerObservations": []
+  }
+}
