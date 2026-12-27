@@ -76,15 +76,15 @@ namespace DeadEarth.Tests
                 AcousticStimulusBus.TryEmit(new Vector3(float.NaN, 0f, 0f), 20f, null,
                     AcousticStimulusKind.Generic, AcousticStimulusOrigin.CharacterPerception, out _);
                 AcousticStimulusBus.TryEmit(new Vector3(0f, float.PositiveInfinity, 0f), 20f, null,
-                    AcousticStimulusKind.Generic, out _);
+                    AcousticStimulusKind.Generic, AcousticStimulusOrigin.CharacterPerception, out _);
                 AcousticStimulusBus.TryEmit(Vector3.zero, float.PositiveInfinity, null,
-                    AcousticStimulusKind.Generic, out _);
+                    AcousticStimulusKind.Generic, AcousticStimulusOrigin.CharacterPerception, out _);
                 AcousticStimulusBus.TryEmit(Vector3.zero, float.NaN, null,
-                    AcousticStimulusKind.Generic, out _);
+                    AcousticStimulusKind.Generic, AcousticStimulusOrigin.CharacterPerception, out _);
                 AcousticStimulusBus.TryEmit(Vector3.zero, 0f, null,
-                    AcousticStimulusKind.Generic, out _);
+                    AcousticStimulusKind.Generic, AcousticStimulusOrigin.CharacterPerception, out _);
                 AcousticStimulusBus.TryEmit(Vector3.zero, -1f, null,
-                    AcousticStimulusKind.Generic, out _);
+                    AcousticStimulusKind.Generic, AcousticStimulusOrigin.CharacterPerception, out _);
 
                 Assert.AreEqual(0, received);
             }
@@ -115,6 +115,7 @@ namespace DeadEarth.Tests
                 Assert.AreEqual(150f, received.Radius);
                 Assert.AreEqual(Vector3.one, received.Position);
                 Assert.AreEqual(AcousticStimulusKind.Impact, received.Kind);
+                Assert.AreEqual(AcousticStimulusOrigin.CharacterPerception, received.Origin);
             }
             finally
             {
