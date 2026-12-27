@@ -63,8 +63,16 @@ namespace DeadEarth.Combat
         public void SetMaximumHealth(float value, bool refill = true)
         {
             if (!IsFinite(value) || value < 1f) return;
+
+            // Difficulty/profile scaling must preserve the actor's current health ratio.
+            // Otherwise a unit spawned at 100/160 and configured to 200 max would begin
+            // at 160/200 (80%) even though it had not taken damage yet.
+            float healthRatio = maximumHealth > 0f
+                ? Mathf.Clamp01(CurrentHealth / maximumHealth)
+                : 1f;
+
             maximumHealth = value;
-            CurrentHealth = refill ? maximumHealth : Mathf.Clamp(CurrentHealth, 0f, maximumHealth);
+            CurrentHealth = refill ? maximumHealth : healthRatio * maximumHealth;
         }
 
         public void RestoreFull()
