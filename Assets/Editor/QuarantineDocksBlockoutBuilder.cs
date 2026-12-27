@@ -37,12 +37,9 @@ namespace DeadEarth.Editor
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
 
-            if (File.Exists(OutputScene) &&
-                !EditorUtility.DisplayDialog(
-                    "Replace Quarantine Docks Blockout?",
-                    "The existing blockout scene will be overwritten.",
-                    "Replace",
-                    "Cancel"))
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Generate the Chapter 02 visual-only Quarantine Docks blockout. The output scene and preview materials may be replaced.",
+                OutputScene, MaterialFolder))
                 return;
 
             AssetDatabase.Refresh();
