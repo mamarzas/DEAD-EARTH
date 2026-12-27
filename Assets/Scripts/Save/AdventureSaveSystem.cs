@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.IO;
 using UnityEngine;
 using DeadEarth.World;
@@ -66,6 +67,8 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     public bool NewerSavePresent { get; private set; }
     public bool CanContinue => !NewerSavePresent && (Current.savedAtUtcTicks > 0 || Current.hasPlayerPosition);
     bool usingBackup;
+    bool applicationPaused;
+    Coroutine pendingSaveRoutine;
 
     void Awake()
     {
@@ -227,49 +230,93 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     public void Save()
     {
         if (NewerSavePresent) return;
-        string temp = SavePath + ".tmp";
-        string backup = SavePath + BackupSuffix;
-        try
+        if (!Application.isPlaying || !isActiveAndEnabled || applicationPaused)
         {
-            Current.worldMemory = WorldMemoryLedger.Sanitize(Current.worldMemory);
-            if (Current.worldConsequences == null)
-                Current.worldConsequences = new WorldConsequenceSaveData();
-            if (Current.worldConsequences.regions == null)
-                Current.worldConsequences.regions = Array.Empty<WorldConsequenceState>();
-            for (int i = 0; i < Current.worldConsequences.regions.Length; i++)
-                WorldConsequenceModel.Sanitize(Current.worldConsequences.regions[i]);
-            Current.schemaVersion = CurrentSchemaVersion;
-            Current.savedAtUtcTicks = DateTime.UtcNow.Ticks;
-            using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
-            {
-                var bytes = System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(Current, true));
-                file.Write(bytes, 0, bytes.Length);
-                file.Flush(true);
-            }
+            FlushPendingSave();
+            return;
+        }
 
-            // Never rotate a known corrupt primary over the only good backup.
-            if (usingBackup && File.Exists(SavePath)) File.Delete(SavePath);
+        // Coalesce bursts of mission, inventory and survival mutations. Realtime waits
+        // continue while the pause menu has set Time.timeScale to zero.
+        if (pendingSaveRoutine != null)
+            StopCoroutine(pendingSaveRoutine);
+        pendingSaveRoutine = StartCoroutine(SaveAfterRealtimeDebounce());
+    }
 
-            if (!File.Exists(SavePath))
-            {
-                File.Move(temp, SavePath);
-                usingBackup = false;
-                return;
-            }
+    IEnumerator SaveAfterRealtimeDebounce()
+    {
+        yield return new WaitForSecondsRealtime(0.65f);
+        pendingSaveRoutine = null;
+        WriteSaveNow();
+    }
 
+    void FlushPendingSave()
+    {
+        if (pendingSaveRoutine != null)
+        {
+            StopCoroutine(pendingSaveRoutine);
+            pendingSaveRoutine = null;
+        }
+        WriteSaveNow();
+    }
+
+    void CancelPendingSave()
+    {
+        if (pendingSaveRoutine != null)
+        {
+            StopCoroutine(pendingSaveRoutine);
+            pendingSaveRoutine = null;
+        }
+    }
+
+    void WriteSaveNow()
+    {
+    
+            if (NewerSavePresent) return;
+            string temp = SavePath + ".tmp";
+            string backup = SavePath + BackupSuffix;
             try
             {
-                if (File.Exists(backup)) File.Delete(backup);
-                File.Replace(temp, SavePath, backup);
+                Current.worldMemory = WorldMemoryLedger.Sanitize(Current.worldMemory);
+                if (Current.worldConsequences == null)
+                    Current.worldConsequences = new WorldConsequenceSaveData();
+                if (Current.worldConsequences.regions == null)
+                    Current.worldConsequences.regions = Array.Empty<WorldConsequenceState>();
+                for (int i = 0; i < Current.worldConsequences.regions.Length; i++)
+                    WorldConsequenceModel.Sanitize(Current.worldConsequences.regions[i]);
+                Current.schemaVersion = CurrentSchemaVersion;
+                Current.savedAtUtcTicks = DateTime.UtcNow.Ticks;
+                using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    var bytes = System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(Current, true));
+                    file.Write(bytes, 0, bytes.Length);
+                    file.Flush(true);
+                }
+    
+                // Never rotate a known corrupt primary over the only good backup.
+                if (usingBackup && File.Exists(SavePath)) File.Delete(SavePath);
+    
+                if (!File.Exists(SavePath))
+                {
+                    File.Move(temp, SavePath);
+                    usingBackup = false;
+                    return;
+                }
+    
+                try
+                {
+                    if (File.Exists(backup)) File.Delete(backup);
+                    File.Replace(temp, SavePath, backup);
+                }
+                catch (PlatformNotSupportedException) { ReplaceWithRollback(temp, backup); }
+                catch (NotSupportedException) { ReplaceWithRollback(temp, backup); }
             }
-            catch (PlatformNotSupportedException) { ReplaceWithRollback(temp, backup); }
-            catch (NotSupportedException) { ReplaceWithRollback(temp, backup); }
-        }
-        catch (Exception e)
-        {
-            Debug.LogError("Save failed; previous save was preserved where possible. " + e.Message);
-            try { if (File.Exists(temp)) File.Delete(temp); } catch { }
-        }
+            catch (Exception e)
+            {
+                Debug.LogError("Save failed; previous save was preserved where possible. " + e.Message);
+                try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+            }
+    
     }
 
     void ReplaceWithRollback(string temp, string backup)
@@ -287,6 +334,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
     public void Load()
     {
+        if (pendingSaveRoutine != null) FlushPendingSave();
         NewerSavePresent = false;
         usingBackup = false;
         if (TryLoadFile(SavePath)) return;
@@ -455,6 +503,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     public static bool DeleteSave()
     {
         if (Instance == null || Instance.NewerSavePresent) return false;
+        Instance.CancelPendingSave();
         string[] paths = { Instance.SavePath, Instance.SavePath + BackupSuffix, Instance.SavePath + ".tmp" };
         bool allDeleted = true;
         for (int i = 0; i < paths.Length; i++)
@@ -473,8 +522,24 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
     static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
+    void OnApplicationPause(bool paused)
+    {
+        applicationPaused = paused;
+        if (paused) FlushPendingSave();
+    }
+
+    void OnApplicationQuit()
+    {
+        applicationPaused = true;
+        FlushPendingSave();
+    }
+
     void OnDestroy()
     {
-        if (Instance == this) Instance = null;
+        if (Instance == this)
+        {
+            FlushPendingSave();
+            Instance = null;
+        }
     }
 }
