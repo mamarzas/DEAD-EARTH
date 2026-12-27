@@ -194,7 +194,7 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         RestoreControlAfterRecoveryFailure();
         if (save != null)
         {
-            CaptureRespawnVitalsAndLoadout(save.Current);
+            CaptureVitalsAndLoadout(save.Current);
             save.CapturePlayer(transform, SceneManager.GetActiveScene().name);
             save.SaveImmediate();
         }
