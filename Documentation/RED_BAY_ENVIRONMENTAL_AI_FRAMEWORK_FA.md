@@ -9,6 +9,21 @@
 
 ---
 
+## 0. زیرساخت Render Pipeline پروژه
+
+در مخزن، پکیج `com.unity.render-pipelines.universal` نسخه 17.7.0 وجود دارد، اما فایل‌های استاندارد `ProjectSettings/GraphicsSettings.asset` و `ProjectSettings/QualitySettings.asset` در شاخه اصلی/Feature موجود نیستند. وجود پکیج به‌تنهایی به معنای فعال‌بودن URP نیست؛ بدون Pipeline Asset فعال، Shaderهای URP، Volumeها، Camera Depth و Render Requestها تضمین نمی‌شوند.
+
+برای رفع این شکاف، `DeadEarthUrpProjectBootstrapper` اضافه شده است. این ابزار دو Asset می‌سازد:
+- `Assets/Settings/Rendering/DEAD_EARTH_UniversalRenderer.asset`
+- `Assets/Settings/Rendering/DEAD_EARTH_UniversalPipeline.asset`
+
+سپس URP را به‌عنوان Graphics Default فعال می‌کند و تنظیم‌های لازم برای این سیستم را اعمال می‌کند: HDR، Camera Depth Texture، SRP Batcher، بدون MSAA اضافی، 2 Shadow Cascade، فاصله Shadow برابر 95 متر، Shadow Map اصلی 2048، و دو Light اضافی. Main Light Shadows و Soft Shadows نیز در serialized backing fields فعال می‌شوند.
+
+فرمان:
+**DEAD-EARTH → Rendering → Create + Assign URP Project Pipeline**
+
+این فرمان به‌صورت بی‌صدا HDRP یا SRP دیگری را جایگزین نمی‌کند. اگر Pipeline غیر URP فعال باشد، عملیات متوقف می‌شود. در صورت نبود Pipeline، پیش از ساخت Assetها تأیید صریح می‌گیرد. Builder جهان Red Bay نیز پیش از عملیات تخریبی، وجود URP فعال و قابلیت‌های ضروری آن را کنترل می‌کند. در نتیجه اگر تنظیمات لازم نباشند، پروژه با چندین Shader/Volume غیرفعال وارد ساخت نیمه‌کاره نمی‌شود.
+
 ## 1. هدف و مرز معماری
 
 این چارچوب، گرافیک محیطی، شرایط جوی، واکنش سطوح، اتمسفر، پوشش گیاهی و منطق ادراکی دشمن را به یک مسیر داده مشترک متصل می‌کند. افکت‌ها نباید هرکدام ساعت، وضعیت هوا یا منبع تصمیم‌گیری جداگانه داشته باشند.
