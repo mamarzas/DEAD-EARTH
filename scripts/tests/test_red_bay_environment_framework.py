@@ -140,7 +140,7 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         self.assertIn("ComputeWorldSpacePosition", self.local_fog_shader)
         self.assertIn("DE_FOG_STEPS 8", self.local_fog_shader)
         self.assertIn("Local Raymarched Volumetric Fog", self.framework_builder)
-        self.assertIn("requiresDepthTexture", self.director)
+        self.assertIn("requiresDepthOption", self.director)
         self.assertIn("localFogRenderers", self.director)
 
     def test_actor_physiology_receives_environmental_temperature_and_wetness(self):
