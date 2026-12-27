@@ -43,11 +43,27 @@ public sealed class PlayerCheckpointController : MonoBehaviour
 
         string scene = SceneManager.GetActiveScene().name;
         if (save.Current.hasPlayerPosition && save.Current.lastScene == scene)
-            RestorePosition(save.GetSavedPosition());
-        else if (save.Current.hasCheckpoint && save.Current.checkpointScene == scene)
-            RestorePosition(save.GetCheckpointPosition());
-        else if (!save.Current.hasPlayerPosition)
         {
+            RestorePosition(save.GetSavedPosition());
+        }
+        else if (save.Current.hasCheckpoint && save.Current.checkpointScene == scene)
+        {
+            RestorePosition(save.GetCheckpointPosition());
+        }
+        else
+        {
+            // Scene-local coordinates are never portable between campaign scenes. If
+            // neither saved position belongs to this scene, discard those stale transforms
+            // and establish this scene's authored spawn as the new safe resume point.
+            save.Current.hasPlayerPosition = false;
+            save.Current.playerPosition = new float[3];
+            if (save.Current.hasCheckpoint)
+            {
+                save.Current.hasCheckpoint = false;
+                save.Current.checkpointId = string.Empty;
+                save.Current.checkpointScene = string.Empty;
+                save.Current.checkpointPosition = new float[3];
+            }
             save.CapturePlayer(transform, scene);
             save.SaveImmediate();
         }
