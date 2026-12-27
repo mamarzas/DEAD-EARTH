@@ -349,6 +349,12 @@ namespace DeadEarth.EditorTools
             if (!surfaceController)
                 surfaceController = worldRoot.gameObject.AddComponent<RealityImperfectionController>();
 
+            RedBayEnvironmentalParticles environmentParticles =
+                worldRoot.GetComponent<RedBayEnvironmentalParticles>();
+            if (!environmentParticles)
+                environmentParticles = worldRoot.gameObject.AddComponent<RedBayEnvironmentalParticles>();
+            InstallParticleEmitters(worldRoot, environmentParticles);
+
             RedBayEnvironmentalDirector director =
                 worldRoot.GetComponent<RedBayEnvironmentalDirector>();
             if (!director)
@@ -359,11 +365,170 @@ namespace DeadEarth.EditorTools
             var serialized = new SerializedObject(director);
             serialized.FindProperty("weatherController").objectReferenceValue = weather;
             serialized.FindProperty("surfaceController").objectReferenceValue = surfaceController;
+            serialized.FindProperty("environmentParticles").objectReferenceValue = environmentParticles;
             serialized.FindProperty("dayNightCycle").objectReferenceValue = dayNight;
             serialized.FindProperty("postProcessVolume").objectReferenceValue = volume;
             serialized.FindProperty("hdrSkyboxMaterial").objectReferenceValue = skybox;
             serialized.FindProperty("deterministicSeed").intValue = 481516;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void InstallParticleEmitters(
+            Transform worldRoot, RedBayEnvironmentalParticles controller)
+        {
+            const string materialPath = Root + "/MAT_RB_Atmospheric_Particles.mat";
+            Shader particleShader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (!particleShader)
+                particleShader = Shader.Find("Particles/Standard Unlit");
+            if (!particleShader)
+                throw new InvalidOperationException("No compatible URP particle shader is available.");
+
+            Material particleMaterial = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+            if (!particleMaterial)
+            {
+                particleMaterial = new Material(particleShader)
+                {
+                    name = "MAT_RB_Atmospheric_Particles",
+                    enableInstancing = true
+                };
+                AssetDatabase.CreateAsset(particleMaterial, materialPath);
+            }
+            else if (particleMaterial.shader != particleShader)
+                particleMaterial.shader = particleShader;
+
+            SetParticleTint(particleMaterial, new Color(.72f,.80f,.82f,.24f));
+
+            ParticleSystem coast = CreateEmitter(worldRoot, "Atmosphere | Coastal Sea Mist",
+                particleMaterial, new Color(.70f,.79f,.84f,.12f), 90, .10f, 5.2f,
+                ParticleSystemShapeType.Box, new Vector3(22f,4f,22f), false);
+            ParticleSystem forest = CreateEmitter(worldRoot, "Atmosphere | Forest Moisture Motes",
+                particleMaterial, new Color(.77f,.81f,.68f,.18f), 72, .035f, 6.5f,
+                ParticleSystemShapeType.Box, new Vector3(22f,7f,22f), false);
+            ParticleSystem leaves = CreateEmitter(worldRoot, "Atmosphere | Falling Forest Leaves",
+                particleMaterial, new Color(.39f,.31f,.19f,.92f), 34, .12f, 8.5f,
+                ParticleSystemShapeType.Box, new Vector3(24f,8f,24f), true);
+            ParticleSystem steam = CreateEmitter(worldRoot, "Atmosphere | Outpost Generator Steam",
+                particleMaterial, new Color(.53f,.58f,.57f,.30f), 60, .15f, 3.8f,
+                ParticleSystemShapeType.Cone, new Vector3(2.2f,2.4f,2.2f), false);
+            ParticleSystem river = CreateEmitter(worldRoot, "Atmosphere | River Surface Spray",
+                particleMaterial, new Color(.63f,.73f,.77f,.25f), 72, .07f, 1.65f,
+                ParticleSystemShapeType.Box, new Vector3(18f,2.2f,18f), false);
+
+            float u = Mathf.InverseLerp(-512f, 512f, 13f);
+            float v = Mathf.InverseLerp(-60f, 964f, 142f);
+            Transform terrainTransform = worldRoot.Find("Caspian Coastal Basin | Terrain");
+            Terrain terrain = terrainTransform ? terrainTransform.GetComponent<Terrain>() : null;
+            float groundY = terrain
+                ? terrain.transform.position.y + terrain.terrainData.GetInterpolatedHeight(u,v)
+                : 1f;
+            steam.transform.position = new Vector3(13f, groundY + 1.8f, 142f);
+
+            var serialized = new SerializedObject(controller);
+            serialized.FindProperty("coastalMist").objectReferenceValue = coast;
+            serialized.FindProperty("forestMotes").objectReferenceValue = forest;
+            serialized.FindProperty("fallingLeaves").objectReferenceValue = leaves;
+            serialized.FindProperty("outpostSteam").objectReferenceValue = steam;
+            serialized.FindProperty("riverSpray").objectReferenceValue = river;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static ParticleSystem CreateEmitter(
+            Transform worldRoot,
+            string objectName,
+            Material material,
+            Color tint,
+            int maximumParticles,
+            float startSize,
+            float lifetime,
+            ParticleSystemShapeType shapeType,
+            Vector3 shapeScale,
+            bool rotating)
+        {
+            Transform existing = worldRoot.Find(objectName);
+            GameObject emitterObject;
+            ParticleSystem system;
+            if (existing)
+            {
+                emitterObject = existing.gameObject;
+                system = emitterObject.GetComponent<ParticleSystem>();
+                if (!system) system = emitterObject.AddComponent<ParticleSystem>();
+            }
+            else
+            {
+                emitterObject = new GameObject(objectName);
+                emitterObject.transform.SetParent(worldRoot, false);
+                system = emitterObject.AddComponent<ParticleSystem>();
+            }
+
+            var main = system.main;
+            main.loop = true;
+            main.playOnAwake = false;
+            main.duration = 5f;
+            main.simulationSpace = ParticleSystemSimulationSpace.Local;
+            main.maxParticles = Mathf.Clamp(maximumParticles, 1, 180);
+            main.startLifetime = new ParticleSystem.MinMaxCurve(lifetime * .72f, lifetime * 1.18f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0f, .12f);
+            main.startSize = new ParticleSystem.MinMaxCurve(startSize * .65f, startSize * 1.35f);
+            main.startColor = tint;
+            main.gravityModifier = rotating ? .08f : .015f;
+            main.cullingMode = ParticleSystemCullingMode.Automatic;
+            main.stopAction = ParticleSystemStopAction.None;
+
+            var emission = system.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 0f;
+            emission.rateOverDistance = 0f;
+
+            var shape = system.shape;
+            shape.enabled = true;
+            shape.shapeType = shapeType;
+            shape.scale = shapeScale;
+            shape.radius = .5f;
+
+            var velocity = system.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.Local;
+            velocity.x = 0f;
+            velocity.y = rotating ? -.22f : .04f;
+            velocity.z = 0f;
+
+            var color = system.colorOverLifetime;
+            color.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[]
+                {
+                    new GradientColorKey(tint,0f),
+                    new GradientColorKey(Color.Lerp(tint,Color.white,.18f),.55f),
+                    new GradientColorKey(tint,.9f)
+                },
+                new[]
+                {
+                    new GradientAlphaKey(0f,0f),
+                    new GradientAlphaKey(tint.a,.12f),
+                    new GradientAlphaKey(tint.a*.65f,.72f),
+                    new GradientAlphaKey(0f,1f)
+                });
+            color.color = new ParticleSystem.MinMaxGradient(gradient);
+
+            var renderer = system.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Billboard;
+            renderer.alignment = ParticleSystemRenderSpace.View;
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.maxParticleSize = .12f;
+            system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            return system;
+        }
+
+        private static void SetParticleTint(Material material, Color tint)
+        {
+            if (material.HasProperty("_BaseColor"))
+                material.SetColor("_BaseColor", tint);
+            if (material.HasProperty("_Color"))
+                material.SetColor("_Color", tint);
+            EditorUtility.SetDirty(material);
         }
 
         private static Material BuildVolumetricShaftMaterial()
