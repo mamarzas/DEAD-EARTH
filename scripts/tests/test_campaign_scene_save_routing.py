@@ -99,6 +99,20 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
                         restore.index("save.CapturePlayer(transform, scene)"))
         self.assertIn("save.SaveImmediate();", restore)
 
+    def test_local_resume_position_cannot_leave_a_foreign_checkpoint_armed(self):
+        source = read("Assets/Scripts/Save/PlayerCheckpointController.cs")
+        start = source.index("private IEnumerator Start()")
+        end = source.index("private static void MigrateLegacyWorldPositions", start)
+        restore = source[start:end]
+        self.assertIn("bool hasLocalPlayerPosition", restore)
+        self.assertIn("bool hasLocalCheckpoint", restore)
+        self.assertIn("save.Current.hasCheckpoint && !hasLocalCheckpoint", restore)
+        self.assertIn("save.Current.checkpointScene = string.Empty", restore)
+        self.assertLess(restore.index("if (save.Current.hasCheckpoint && !hasLocalCheckpoint)"),
+                        restore.index("if (hasLocalPlayerPosition)"))
+        self.assertIn("if (discardedForeignPosition)", restore)
+        self.assertIn("save.SaveImmediate();", restore)
+
     def test_respawn_does_not_retry_an_unavailable_foreign_checkpoint(self):
         source = read("Assets/Scripts/Save/PlayerCheckpointController.cs")
         start = source.index("private IEnumerator RespawnRoutine()")
