@@ -92,5 +92,28 @@ class RepositoryCleanupContractTests(unittest.TestCase):
 
 
 
+    def test_ajax_rig_candidate_import_and_prefab_replacement_is_confirmed(self):
+        builder = (ROOT / "Assets" / "Editor" / "AjaxRiggedCandidateTools.cs").read_text(encoding="utf-8")
+        self.assertIn("EditorDestructiveOperationGuard.Confirm", builder)
+        self.assertIn("modelPath, SourcePrefabPath, CandidatePrefabPath, ControllerPath", builder)
+        self.assertIn("The active Ajax prefab is read-only", builder)
+
+    def test_zombie_walk_import_confirms_isolated_source_assets_and_preview_scene(self):
+        builder = (ROOT / "Assets" / "Editor" / "ZombieWalkTestImporter.cs").read_text(encoding="utf-8")
+        self.assertIn("EditorDestructiveOperationGuard.Confirm", builder)
+        self.assertIn("SaveCurrentModifiedScenesIfUserWantsTo()", builder)
+        self.assertIn("AssetRoot, ModelPath, DiffusePath, NormalPath", builder)
+        self.assertIn("ControllerPath, PrefabPath, ScenePath", builder)
+
+    def test_chapter01_source_model_pipeline_confirms_generated_prefab_and_scene_overwrites(self):
+        builder = (ROOT / "Assets" / "Editor" / "RedBayChapter01SourceModelPipeline.cs").read_text(encoding="utf-8")
+        self.assertIn("EditorDestructiveOperationGuard.Confirm", builder)
+        self.assertIn("BuildAffectedPaths(true)", builder)
+        self.assertIn("BuildAffectedPaths(false)", builder)
+        self.assertIn("InstallIntoChapterSceneInternal()", builder)
+        self.assertIn("SaveCurrentModifiedScenesIfUserWantsTo()", builder)
+        self.assertIn("collision.Clear()", builder)
+
+
 if __name__ == "__main__":
     unittest.main()
