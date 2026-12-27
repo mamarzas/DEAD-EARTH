@@ -75,6 +75,18 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("Array.IndexOf(ids, enemyPatrolId) >= 0", actor)
         self.assertIn("Array.IndexOf(ids, enemyPatrolId)", actor)
 
+    def test_settings_owner_flushes_dirty_values_when_component_is_disabled(self):
+        settings = source("Assets/Scripts/Settings/GameSettingsService.cs")
+        self.assertIn("private bool settingsDirty;", settings)
+        start = settings.index("private void OnDisable()")
+        end = settings.index("private void OnDestroy()", start)
+        disable = settings[start:end]
+        self.assertIn("if (Instance == this && settingsDirty)", disable)
+        self.assertIn("Save();", disable)
+        self.assertIn("stream.Flush(true)", settings)
+        playmode = source("Assets/Tests/PlayMode/LandingIntegration.cs")
+        self.assertIn("DirtySettingsFlushWhenServiceComponentIsDisabled", playmode)
+
     def test_settings_pause_persistence_has_an_end_to_end_playmode_test(self):
         tests = source("Assets/Tests/PlayMode/LandingIntegration.cs")
         self.assertIn("SettingsChangesPersistWhileTheGameIsPaused", tests)
