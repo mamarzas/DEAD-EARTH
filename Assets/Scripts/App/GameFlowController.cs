@@ -93,15 +93,17 @@ namespace DeadEarth.App
                 canLoad(checkpointScene))
                 return checkpointScene;
 
-            if (!string.IsNullOrWhiteSpace(lastScene) &&
-                CampaignMissionSceneCatalog.IsCampaignScene(lastScene) &&
-                canLoad(lastScene))
-                return lastScene;
-
+            // The currently loaded scene is authoritative for the live player transform.
+            // A stale lastScene value must not pair coordinates with another mission.
             if (!string.IsNullOrWhiteSpace(activeScene) &&
                 CampaignMissionSceneCatalog.IsCampaignScene(activeScene) &&
                 canLoad(activeScene))
                 return activeScene;
+
+            if (!string.IsNullOrWhiteSpace(lastScene) &&
+                CampaignMissionSceneCatalog.IsCampaignScene(lastScene) &&
+                canLoad(lastScene))
+                return lastScene;
 
             if (!string.IsNullOrWhiteSpace(fallbackScene) &&
                 CampaignMissionSceneCatalog.IsCampaignScene(fallbackScene) &&
