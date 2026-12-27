@@ -3,9 +3,8 @@ using UnityEngine;
 using DeadEarth.Audio;
 
 /// <summary>
-/// Local-only sound stimulus channel used by enemy hearing. The legacy event remains
-/// available to existing listeners; AI uses the typed event so footsteps, impacts and
-/// weapon noise can pass through different material-transmission curves.
+/// Compatibility facade for combat emitters. All runtime consumers subscribe to
+/// PerceptionNoiseBus; these legacy events remain for source compatibility.
 /// </summary>
 public static class CombatNoiseBus
 {
@@ -39,8 +38,13 @@ public static class CombatNoiseBus
             return;
 
         float radius = Mathf.Clamp(audibleRadius, 0f, 150f);
+
+        // Preserve the legacy events for external listeners, but route the stimulus
+        // through the one authoritative bus used by AI, actors and world consequences.
         NoiseEmitted?.Invoke(position, radius, source);
         AcousticEmitted?.Invoke(new Stimulus(position, radius, source, kind));
+        DeadEarth.Characters.PerceptionNoiseBus.EmitCombat(
+            position, radius, source ? source.transform : null, kind);
     }
 
     private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
