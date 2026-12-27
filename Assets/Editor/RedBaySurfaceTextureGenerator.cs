@@ -62,8 +62,8 @@ namespace DeadEarth.EditorTools
                 AmbientOcclusion = new Color32[total]
             };
             var heights = new float[total];
+            var poreValues = new float[total];
             var occlusion = new float[total];
-            var wetness = new float[total];
             var metalValues = new float[total];
             var smoothValues = new float[total];
 
@@ -98,7 +98,7 @@ namespace DeadEarth.EditorTools
                     broad * 0.58f + medium * 0.42f) * profile.Corrosion;
                 float damp = Mathf.SmoothStep(0.44f, 0.78f,
                     weather * 0.55f + medium * 0.45f) * profile.WetResponse;
-                wetness[y * size + x] = damp;
+                poreValues[y * size + x] = pores;
 
                 float microVariation = (broad - 0.5f) * 0.24f +
                                        (medium - 0.5f) * 0.15f +
@@ -144,8 +144,7 @@ namespace DeadEarth.EditorTools
                 int up = Wrap(y + 1, size) * size + x;
                 float localMean = (heights[left] + heights[right] + heights[down] + heights[up]) * 0.25f;
                 float cavity = Mathf.Clamp01((localMean - heights[i]) * 2.8f);
-                float poreCavity = Mathf.Clamp01((0.58f - ValueNoise(
-                    (x + 0.5f) / size, (y + 0.5f) / size, 139, 127, seed + 47)) * 1.6f);
+                float poreCavity = Mathf.Clamp01((0.58f - poreValues[i]) * 1.6f);
                 float ao = Mathf.Clamp01(0.985f - cavity * 0.34f -
                     poreCavity * profile.PoreStrength * 0.11f);
                 occlusion[i] = ao;
