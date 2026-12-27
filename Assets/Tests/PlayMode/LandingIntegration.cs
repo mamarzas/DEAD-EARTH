@@ -14,6 +14,7 @@ using DeadEarth.Story;
 using DeadEarth.Settings;
 using DeadEarth.Input;
 using DeadEarth.UI;
+using DeadEarth.World;
 
 namespace DeadEarth.Tests
 {
@@ -24,6 +25,7 @@ namespace DeadEarth.Tests
         byte[][] backup;
         string settings;
         string settingsPath;
+        GameObject streamedWorldRoot;
         byte[][] settingsBackup;
         const string Options="dead_earth_settings_v1";
 
@@ -48,6 +50,11 @@ namespace DeadEarth.Tests
         [UnityTearDown] public IEnumerator Cleanup()
         {
             Time.timeScale=1;
+            if (streamedWorldRoot)
+            {
+                UnityEngine.Object.Destroy(streamedWorldRoot);
+                streamedWorldRoot = null;
+            }
             yield return SceneManager.LoadSceneAsync("MainMenu");
             if(GameFlowController.Instance) UnityEngine.Object.Destroy(GameFlowController.Instance.gameObject);
             yield return null;
@@ -104,6 +111,76 @@ namespace DeadEarth.Tests
             yield return null;
             Assert.IsTrue(UnityEngine.Object.FindObjectsByType<Button>().Any(b => b.name == "DEPLOY / NEW OPERATION"),
                 "Closing the armory must restore the command menu.");
+        }
+
+        [UnityTest]
+        public IEnumerator LandingIslandStreamsSectorsWithinBudgetAndDisposesIdempotently()
+        {
+            CampaignMissionWorldProfile profile =
+                CampaignMissionWorldProfileLibrary.Find("01-02");
+            Assert.IsNotNull(profile, "The canonical 01-02 world profile must be loaded.");
+
+            streamedWorldRoot = new GameObject("Landing sector stress fixture");
+            var props = new LandingData.Site[24];
+            for (int i = 0; i < props.Length; i++)
+            {
+                props[i] = new LandingData.Site
+                {
+                    kind = "Debris",
+                    x = (i % 3) * 2f - 2f,
+                    y = 0f,
+                    z = 8f + i * 11f,
+                    s = 0.8f,
+                    a = i * 13f
+                };
+            }
+
+            var data = new LandingData
+            {
+                missionId = "01-02",
+                environment = "forest",
+                props = props,
+                targets = Array.Empty<LandingData.Task>(),
+                enemies = Array.Empty<LandingData.Patrol>()
+            };
+
+            var island = new LandingIsland(streamedWorldRoot.transform, data);
+            try
+            {
+                float firstZ = island.MapPosition(props[0].Location).z;
+                island.Show(firstZ);
+                Assert.Greater(island.ActiveSectorCount, 0);
+                Assert.LessOrEqual(island.ActiveSectorCount, 7);
+                Assert.Greater(island.ActivePropCount, 0);
+                Assert.LessOrEqual(island.ActivePropCount, island.TotalPropCount);
+
+                for (int i = 1; i < props.Length; i++)
+                {
+                    island.Show(island.MapPosition(props[i].Location).z);
+                    Assert.LessOrEqual(island.ActiveSectorCount, 7,
+                        "Streaming must never exceed the current 7-sector maximum residency window.");
+                    Assert.LessOrEqual(island.ActivePropCount, island.TotalPropCount);
+                }
+
+                Assert.Greater(island.ActiveSectorCount, 0);
+                island.Dispose();
+                island.Dispose();
+
+                Assert.AreEqual(0, island.ActiveSectorCount);
+                Assert.AreEqual(0, island.ActivePropCount);
+                Assert.IsFalse(island.NavigationAvailable);
+                Assert.IsFalse(island.NavigationReady);
+
+                island.Show(island.MapPosition(props[0].Location).z);
+                Assert.AreEqual(0, island.ActiveSectorCount,
+                    "A disposed world must not recreate sectors or model instances.");
+            }
+            finally
+            {
+                island.Dispose();
+            }
+
+            yield return null;
         }
 
         [UnityTest] public IEnumerator InputMovementCameraPauseAndSave()
