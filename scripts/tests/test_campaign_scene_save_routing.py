@@ -81,8 +81,8 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
 
     def test_checkpoint_component_already_uses_scene_local_coordinates(self):
         source = read("Assets/Scripts/Save/PlayerCheckpointController.cs")
-        self.assertIn("save.Current.lastScene == scene", source)
-        self.assertIn("save.Current.checkpointScene == scene", source)
+        self.assertIn("string.Equals(save.Current.lastScene, scene", source)
+        self.assertIn("string.Equals(save.Current.checkpointScene, scene", source)
         self.assertIn("save.Current.checkpointScene", source)
         self.assertIn("flow.LoadChapter(destinationScene)", source)
 
