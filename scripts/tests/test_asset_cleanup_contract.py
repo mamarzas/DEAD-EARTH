@@ -118,7 +118,11 @@ class RepositoryCleanupContractTests(unittest.TestCase):
         attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8")
         for pattern in ("*.glb", "*.bytes", "*.fbx"):
             with self.subTest(pattern=pattern):
-                self.assertIn(pattern + "  filter=lfs", attributes)
+                line = next((entry for entry in attributes.splitlines()
+                             if entry.strip().startswith(pattern)), "")
+                self.assertIn("filter=lfs", line)
+                self.assertIn("diff=lfs", line)
+                self.assertIn("merge=lfs", line)
 
     def test_ci_checks_out_lfs_objects_and_only_authorizes_the_android_batch_build(self):
         workflow = (ROOT / ".github" / "workflows" / "unity-ci.yml").read_text(encoding="utf-8")
