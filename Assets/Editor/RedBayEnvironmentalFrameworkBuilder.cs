@@ -44,6 +44,17 @@ namespace DeadEarth.EditorTools
             if (!terrain || !terrain.terrainData)
                 throw new ArgumentException("The generated Red Bay Terrain is required.", nameof(terrain));
 
+            UniversalRenderPipelineAsset activePipeline =
+                GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (!activePipeline || !activePipeline.supportsHDR ||
+                !activePipeline.supportsCameraDepthTexture ||
+                !activePipeline.supportsMainLightShadows ||
+                !activePipeline.supportsSoftShadows ||
+                !activePipeline.useSRPBatcher)
+                throw new InvalidOperationException(
+                    "Red Bay requires an active URP asset with HDR, camera depth, main-light shadows, " +
+                    "soft shadows and SRP Batcher. Run DEAD-EARTH > Rendering > Create + Assign URP Project Pipeline.");
+
             EnsureFolder("Assets/Resources");
             EnsureFolder("Assets/Resources/World");
             EnsureFolder("Assets/Resources/World/RedBay");
