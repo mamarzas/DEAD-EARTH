@@ -594,6 +594,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     {
         if (Instance == null || Instance.NewerSavePresent) return false;
         Instance.CancelPendingSave();
+        Instance.WaitForPendingSaveWrite();
         string[] paths = { Instance.SavePath, Instance.SavePath + BackupSuffix, Instance.SavePath + ".tmp" };
         bool allDeleted = true;
         for (int i = 0; i < paths.Length; i++)
