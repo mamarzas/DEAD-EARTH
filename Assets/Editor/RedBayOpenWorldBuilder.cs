@@ -203,6 +203,8 @@ namespace DeadEarth.EditorTools
             additionalNavSources.AddRange(AddPropPackDressing(root.transform, data));
             additionalNavSources.AddRange(AddCommunicationsOutpost(root.transform, data));
             additionalNavSources.AddRange(AddLandmarkNavigationSources(root.transform, terrainNavExclusions));
+            additionalNavSources.AddRange(RedBayChapter01MapIntegration.BuildAndInstall(
+                root.transform, data, TerrainPoint, terrainNavExclusions));
 
             Mesh navMeshSource = BuildNavigationSource(data, terrainNavExclusions);
             string navMeshSourcePath = Root + "/RedBay_NavMeshSource.asset";
