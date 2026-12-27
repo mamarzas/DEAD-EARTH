@@ -50,32 +50,67 @@ namespace DeadEarth.EditorTools
         [MenuItem("DEAD-EARTH/Production/Import + Build Chapter 01 Source Prefabs")]
         public static void ImportBuildAndInstall()
         {
-            EnsureFolders();
-            foreach (AssetSpec spec in Specs) ImportSource(spec);
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Import the reviewed OBJ sources, rebuild generated Chapter 01 prefabs/collision meshes, and replace the three existing scene instances.",
+                BuildAffectedPaths(true)))
+                return;
 
-            foreach (AssetSpec spec in Specs) BuildPrefab(spec);
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-
-            InstallIntoChapterScene();
+            ImportAndBuildAssets();
+            InstallIntoChapterSceneInternal();
             ValidatePipeline();
         }
 
         [MenuItem("DEAD-EARTH/Production/Build Chapter 01 Source Prefabs Only")]
         public static void BuildPrefabsOnly()
         {
-            EnsureFolders();
-            foreach (AssetSpec spec in Specs) ImportSource(spec);
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            foreach (AssetSpec spec in Specs) BuildPrefab(spec);
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Reimport reviewed Chapter 01 OBJ files and rebuild the generated hero prefabs and collision meshes. The Chapter 01 scene will not be opened or changed.",
+                BuildAffectedPaths(false)))
+                return;
+
+            ImportAndBuildAssets();
             ValidatePipeline();
         }
 
         [MenuItem("DEAD-EARTH/Production/Install Chapter 01 Hero Prefabs In Scene")]
         public static void InstallIntoChapterScene()
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Replace the three generated Chapter 01 hero prefab instances at their canonical mission coordinates.",
+                ScenePath, "Red Bay/" + InstanceRootName))
+                return;
+
+            InstallIntoChapterSceneInternal();
+        }
+
+        private static string[] BuildAffectedPaths(bool includeScene)
+        {
+            var paths = new List<string>
+            {
+                SourceRoot, OutputRoot, MaterialRoot, PrefabRoot, CollisionMeshRoot
+            };
+            foreach (AssetSpec spec in Specs)
+                paths.Add(SourceRoot + "/" + spec.Obj);
+            if (includeScene) paths.Add(ScenePath);
+            return paths.ToArray();
+        }
+
+        private static void ImportAndBuildAssets()
+        {
+            EnsureFolders();
+            foreach (AssetSpec spec in Specs) ImportSource(spec);
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+            foreach (AssetSpec spec in Specs) BuildPrefab(spec);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        }
+
+        private static void InstallIntoChapterSceneInternal()
         {
             if (!File.Exists(ScenePath))
                 throw new FileNotFoundException("Chapter 01 scene not found.", ScenePath);
@@ -126,7 +161,6 @@ namespace DeadEarth.EditorTools
             Debug.Log("[Red Bay Source Pipeline] Installed three prefab instances into " + ScenePath +
                       " at mission coordinates. Verify ground contact and traversal in a visual scene review.");
         }
-
         [MenuItem("DEAD-EARTH/Production/Validate Chapter 01 Source Prefabs")]
         public static void ValidatePipeline()
         {
