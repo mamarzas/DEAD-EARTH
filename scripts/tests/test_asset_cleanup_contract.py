@@ -67,6 +67,18 @@ class RepositoryCleanupContractTests(unittest.TestCase):
                 builder = (ROOT / relative).read_text(encoding="utf-8")
                 self.assertIn("EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()", builder)
 
+    def test_red_bay_detail_pass_install_confirms_scene_and_prefab_replacement(self):
+        builder = (ROOT / "Assets" / "Editor" / "RedBayRealismAssetBuilder.cs").read_text(encoding="utf-8")
+        start = builder.index("public static void InstallDetailPassIntoChapter01()")
+        end = builder.index("private static void BuildSurfaceLibrary()", start)
+        install = builder[start:end]
+        self.assertIn("EditorDestructiveOperationGuard.Confirm", install)
+        self.assertIn("SaveCurrentModifiedScenesIfUserWantsTo()", install)
+        self.assertIn("scenePath, DressingPrefabPath, worldPrefabPath", install)
+        self.assertLess(install.index("EditorDestructiveOperationGuard.Confirm"),
+                        install.index("EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single)"))
+        self.assertIn("PrefabUtility.SaveAsPrefabAsset(world, worldPrefabPath)", install)
+
     def test_reality_mask_baker_confirms_scene_mesh_assignments(self):
         builder = (ROOT / "Assets" / "Editor" / "RealityImperfectionBaker.cs").read_text(encoding="utf-8")
         self.assertIn("EditorDestructiveOperationGuard.Confirm", builder)
