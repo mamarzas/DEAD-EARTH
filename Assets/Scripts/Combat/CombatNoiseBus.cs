@@ -35,7 +35,7 @@ public static class CombatNoiseBus
         AcousticStimulusKind kind = AcousticStimulusKind.Generic)
     {
         if (!AcousticStimulusBus.TryEmit(
-            position, audibleRadius, source ? source.transform : null, kind, out var stimulus))
+            position, audibleRadius, source ? source.transform : null, kind, AcousticStimulusOrigin.Combat, out var stimulus))
             return;
 
         // Preserve the established combat API for any remaining integrations. New gameplay
