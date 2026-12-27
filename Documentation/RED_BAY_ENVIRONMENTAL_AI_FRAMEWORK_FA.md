@@ -214,11 +214,71 @@ Shader اختصاصی `DeadEarth/RedBay/FoliageTransmission` برای تاج د�
 
 ---
 
-## 10. Volumetric Light محلی
+## 10. Volumetric Lighting و Fog حجمی محلی
 
-Shader `DeadEarth/RedBay/VolumetricShaft` برای چهار حجم محلی مخروطی در نواحی جنگل و دره نصب می‌شود. محاسبه آن با Fade شعاعی/محوری، نویز نرم، چگالی مه، پوشش ابر و نور روز کنترل می‌شود.
+این بخش اکنون دو سیستم مکمل دارد؛ نباید آن‌ها را یک افکت واحد فرض کنیم.
 
-این روش **Local Light Shaft Approximation** است، نه Fog حجمی Raymarching تمام‌صفحه. انتخاب آن به‌خاطر Android و جلوگیری از هزینه نامحدود است. حجم‌ها باید در Game View بررسی شوند؛ اگر با زمین یا تاج درختان تداخل بصری داشته باشند، موقعیت آن‌ها باید اصلاح شود.
+### 10.1 Local Light Shafts
+
+Shader `DeadEarth/RedBay/VolumetricShaft` چهار پرتو مخروطی محدود برای شکاف تاج درختان و نقاط مشخص دره ایجاد می‌کند. این قسمت یک **Light Shaft Approximation** است: Fade شعاعی/محوری، نویز نرم، چگالی مه، پوشش ابر و نور روز را مصرف می‌کند.
+
+### 10.2 Depth-Clipped Local Raymarched Fog
+
+Shader جدید `DeadEarth/RedBay/LocalVolumetricFog` روی سه Volume Proxy محلی اجرا می‌شود:
+
+- Hyrcanian Forest Hollow
+- Flooded River Bend
+- Black Pine Ridge Cloud
+
+برای هر پیکسل، پرتو دوربین با جعبه حجم برخورد داده می‌شود. مسیر در مرز حجم شروع و در عمق اولین سطح opaque متوقف می‌شود. سپس 8 گام ثابت برای محاسبه چگالی، افت ارتفاعی، نویز پیوسته، انتقال نور و پراکندگی انجام می‌شود:
+
+[
+T_{i+1}=T_i e^{-\sigma_i \Delta s}
+]
+
+[
+L_{i+1}=L_i+T_i(1-e^{-\sigma_i\Delta s})C_i
+]
+
+که در آن (T) انتقال نور، (sigma) چگالی مؤثر، (Delta s) طول گام و (C_i) رنگ پراکندگی محیطی/نور اصلی است. فاز پراکندگی با یک تابع Henyey–Greenstein محدود کنترل می‌شود. عمق Scene مانع می‌شود Fog روی اجسام نزدیک دوربین و پشت آن به‌صورت لایه‌ای نامعتبر کشیده شود.
+
+این پیاده‌سازی **Local 8-step Raymarching** است، نه سیستم حجمی سراسری با سایه‌زنی و چند پراکندگی کامل. برای کنترل هزینه Android، حجم‌ها کم‌تعدادند و فقط در دستگاه‌های دارای حداقل 3GB حافظه گرافیکی و پشتیبانی Depth Texture فعال می‌شوند؛ در دستگاه پایین‌تر، Volume Proxyها خاموش می‌شوند و مه/Light Shaft سبک‌تر باقی می‌ماند. این آستانه صرفاً gate اولیه است و پس از GPU Profiling باید با Tier واقعی دستگاه تنظیم شود.
+
+---
+
+## 10A. Subsurface Scattering و Skin Microdetail
+
+Shader اختصاصی `DeadEarth/Character/SkinSSS` برای متریال پوست انسان اضافه شده است. این Shader همچنان از URP PBR برای سطح اصلی استفاده می‌کند و یک لایه single-scattering سبک به آن می‌افزاید:
+
+- `_ThicknessMap`: ماسک ضخامت؛ گوش، لبه بینی و بخش‌های نازک باید روشن‌تر از پیشانی/جمجمه/تنه عبور نور نشان دهند.
+- `_ScatterColor`: رنگ پراکندگی گرم و محدود؛ نباید کل پوست قرمز شود.
+- `_ScatterStrength`, `_ScatterPower`, `_ScatterDistortion`: کنترل شدت، شکل لوب و جهت نور پشت.
+- `_BumpMap`: Normal اصلی اسکن/مدل.
+- `_SkinMicroNormalMap`: منافذ و ریزناهمواری سطح.
+- `_SkinRoughnessMap`: تغییرات موضعی Roughness.
+- `_SkinDetailMaskMap`: کانال R برای Roughness، کانال G برای قرمزی ظریف، کانال B برای لکه‌ها/نقص‌های کوچک.
+
+### 10A.1 مولد جزئیات پوست
+
+`CharacterSkinSurfaceAssetBuilder` دو Texture مشترک 512×512، tileable و deterministic می‌سازد:
+1. Pore Micro Normal با حفره‌های کم‌عمق و مشتق Height Field.
+2. Tone/Roughness/Blemish Mask با تغییرات محدود و بدون الگوی رنگی اغراق‌شده.
+
+این Textureها جای Base Color، اسکن پوست یا Normal واقعی را نمی‌گیرند. وظیفه‌شان افزودن جزئیات ثانویه به نقشه‌های واقعی منبع است. منافذ نباید به نقطه‌های سیاه، الگوی تکراری یا پوست پلاستیکی تبدیل شوند.
+
+### 10A.2 اتصال ایمن به شخصیت
+
+فقط Materialهایی که نام صریح `skin`، `flesh` یا `epidermis` دارند وارد مسیر خودکار SSS می‌شوند. لباس، مو، چشم، تجهیزات و متریال‌های مبهم تغییر نمی‌کنند. Material مشتق‌شده در `Assets/Generated/CharacterSkinSSS/Materials` ساخته می‌شود؛ Material و GLB اصلی دست‌نخورده باقی می‌مانند و تعداد slotها افزایش پیدا نمی‌کند.
+
+دو مسیر نصب موجود است:
+- هنگام ساخت Prefab از مدل Humanoid واردشده، Materialهای صریحاً skin نام‌گذاری‌شده به‌صورت مشتق‌شده تبدیل می‌شوند.
+- برای کار دستی، فرمان `DEAD-EARTH → Characters → Create Skin SSS Variants From Selected Materials` فقط Materialهای انتخاب‌شده و صریحاً skin را می‌پذیرد و یک نسخه مشتق‌شده تولید می‌کند. منبع اصلی را تغییر نمی‌دهد.
+
+`CharacterSkinEnvironmentBinder` با `MaterialPropertyBlock`، رطوبت و دمای محیط را در بازه نیم‌ثانیه‌ای به اسلات‌های SSS می‌فرستد؛ هیچ Material clone جداگانه‌ای برای هر دشمن ساخته نمی‌شود.
+
+### 10A.3 محدودیت کیفیت
+
+این تکنیک یک **single-scattering / back-light approximation** سازگار با URP موبایل است؛ جایگزین diffusion profile، multi-layer diffusion یا screen-space multi-scattering در Rendererهای سینمایی نیست. برای امضای نهایی چهره‌ها، BaseColor، Normal، Roughness و Thickness واقعی و متناسب با UV همان شخصیت لازم است. Skin Enhancer همچنان آخرین مرحله microdetail هنری است، نه جایگزین نقشه‌های واقعی.
 
 ---
 
@@ -249,7 +309,7 @@ Emitter فعال بر اساس Biome و وضعیت محیط تعیین می‌ش
 | `RedBayPlanarReflection.cs` | Reflection Camera محدود و throttled |
 | `RedBayWater.shader` | بازتاب صفحه‌ای در آب |
 | `RedBayFoliageTransmission.shader` | باد و انتقال نور برگ‌ها |
-| `RedBayVolumetricShaft.shader` | پرتو نور موضعی |
+| `RedBayVolumetricShaft.shader` | پرتو نور موضعی |\n| `RedBayLocalVolumetricFog.shader` | Raymarching حجمی محلی 8 گامه، depth-clipped |\n| `DE_CharacterSkinSSS.shader` | PBR پوست و single-scattering سبک |\n| `CharacterSkinSurfaceAssetBuilder.cs` | ساخت ماسک Roughness/Redness/Blemish و Pore Normal و متریال مشتق‌شده |\n| `CharacterSkinEnvironmentBinder.cs` | اتصال دما/رطوبت بازیگر به MaterialPropertyBlock پوست |
 | `RedBayEnvironmentalFrameworkBuilder.cs` | ساخت و نصب دارایی‌های محیطی |
 | `RedBayOpenWorldBuilder.cs` | اتصال Builder جدید به ساخت جهان |
 | `RedBayOpenWorldAudit.cs` | ممیزی ساختاری قابلیت‌ها |
@@ -269,7 +329,7 @@ Builder:
 2. Texture و کتابخانه متریال PBR را می‌سازد؛
 3. درختان، Propها، ساختمان‌ها و Outpost را می‌چیند؛
 4. آب، مسیرها، آب‌وهوا و NavMesh را می‌سازد؛
-5. HDR Cubemap، Volume Profile، Particle، Shaft و Reflection را نصب می‌کند؛
+5. HDR Cubemap، Volume Profile، Particle، Shaft، Local Fog Volume و Reflection را نصب می‌کند؛
 6. Prefab و Chapter01 Scene را ذخیره می‌کند؛
 7. Structural Audit را اجرا می‌کند.
 
@@ -327,7 +387,7 @@ Frame Time، GPU Time، CPU Time، Memory، Draw Calls، Transparent Overdraw، 
 - اجرای Unity Editor و ساخت assets/scene واقعی
 - موفقیت compile واقعی Unity
 - نتیجه Play Mode
-- بصری بودن/کیفیت Reflection و Shader در دستگاه
+- بصری بودن/کیفیت Reflection، Fog Volume و Shaderها در دستگاه\n- تولید Variant واقعی SSS برای هر شخصیت؛ این مرحله فقط وقتی Materialهای منبع وارد و با نام صریح skin/flesh/epidermis شناخته شوند رخ می‌دهد
 - GPU/CPU/Memory و FPS روی Android
 - تمام‌شدن تست‌های End-to-End هر سه مأموریت
 
