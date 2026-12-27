@@ -386,7 +386,12 @@ namespace DeadEarth.Characters
 
         void PersistInventory()
         {
-            if (Inventory == null) return;
+            if (Inventory == null || AdventureSaveSystem.Instance == null)
+                return;
+
+            // Inventory changes are a commit boundary: include the matching health,
+            // weapon/ammo and inventory snapshot before the single durable file write.
+            Snapshot();
             Inventory.Capture(out save.inventoryItemIds, out save.inventoryQuantities);
             AdventureSaveSystem.SaveCurrentImmediate();
             RefreshNeuroBodyInputs();
@@ -405,11 +410,25 @@ namespace DeadEarth.Characters
 
         public void Snapshot()
         {
-            if(!Health.IsAlive)return;
-            save.vitality=Health.CurrentHealth;
-            if(!save.hasLoadout)return;
-            if(save.rifleEquipped){save.rifleClip=Weapon.MagazineAmmo;save.rifleReserve=Weapon.ReserveAmmo;}
-            else{save.pistolClip=Weapon.MagazineAmmo;save.pistolReserve=Weapon.ReserveAmmo;}
+            AdventureSaveSystem saveSystem = AdventureSaveSystem.Instance;
+            if (saveSystem == null || Health == null || !Health.IsAlive)
+                return;
+
+            AdventureSaveData data = saveSystem.Current;
+            data.vitality = Health.CurrentHealth;
+            if (!data.hasLoadout || Weapon == null)
+                return;
+
+            if (data.rifleEquipped)
+            {
+                data.rifleClip = Weapon.MagazineAmmo;
+                data.rifleReserve = Weapon.ReserveAmmo;
+            }
+            else
+            {
+                data.pistolClip = Weapon.MagazineAmmo;
+                data.pistolReserve = Weapon.ReserveAmmo;
+            }
         }
         public void Heal()
         {
