@@ -50,6 +50,17 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
         self.assertIn("string activeScene = SceneManager.GetActiveScene().name;", source)
         self.assertIn("string.Equals(activeScene, nextScene", source)
 
+    def test_every_mission_boundary_invalidates_scene_local_position_and_checkpoint(self):
+        source = read("Assets/Scripts/Story/CampaignDirector.cs")
+        start = source.index("public void BeginMission")
+        end = source.index("public bool CompleteObjective", start)
+        begin = source[start:end]
+        self.assertIn("if (changingScene || changingMission)", begin)
+        self.assertIn("d.hasPlayerPosition = false", begin)
+        self.assertIn("d.hasCheckpoint = false", begin)
+        self.assertIn("d.checkpointPosition = new float[3]", begin)
+
+
     def test_continue_migrates_only_the_known_legacy_chapter01_scene_stamp(self):
         source = read("Assets/Scripts/App/GameFlowController.cs")
         start = source.index("public void ContinueGame()")
