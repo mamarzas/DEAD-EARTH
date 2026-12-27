@@ -297,6 +297,22 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void DisposedModelLibraryRejectsSpawnAndSafelyDestroysLateDespawn()
+        {
+            var models = new FieldModels();
+            var lateInstance = new GameObject("Late despawn after model library disposal");
+
+            models.Dispose();
+            Assert.DoesNotThrow(() => models.Dispose(),
+                "Repeated disposal must remain idempotent.");
+            Assert.Throws<ObjectDisposedException>(() => models.Spawn("Debris"),
+                "A disposed model library must fail fast instead of creating orphan objects.");
+            Assert.DoesNotThrow(() => models.Despawn(lateInstance),
+                "A late owner callback must safely destroy instances after library disposal.");
+            Assert.IsTrue(lateInstance == null);
+        }
+
+        [Test]
         public void OutOfRangeBufferViewIsRejectedBeforeUnityObjectAllocation()
         {
             using (var models = new FieldModels())
