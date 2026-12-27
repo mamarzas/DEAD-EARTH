@@ -19,11 +19,11 @@ namespace DeadEarth.Editor
         /// canonical campaign mission is actually buildable. Never replace the project's scene
         /// list with a reduced hard-coded subset during Android preparation.
         /// </summary>
-        internal static EditorBuildSettingsScene[] GetValidatedBuildScenes()
+        internal static string[] GetValidatedBuildScenes()
         {
             EditorBuildSettingsScene[] configured = EditorBuildSettings.scenes ??
                 new EditorBuildSettingsScene[0];
-            var enabled = new List<EditorBuildSettingsScene>(configured.Length);
+            var enabled = new List<string>(configured.Length);
             var enabledPaths = new HashSet<string>(System.StringComparer.Ordinal);
 
             for (int i = 0; i < configured.Length; i++)
@@ -36,7 +36,7 @@ namespace DeadEarth.Editor
                     throw new BuildFailedException("Build Settings contains a duplicate scene: " + scene.path);
                 if (!AssetDatabase.LoadAssetAtPath<SceneAsset>(scene.path))
                     throw new BuildFailedException("An enabled Build Settings scene is missing: " + scene.path);
-                enabled.Add(scene);
+                enabled.Add(scene.path);
             }
 
             var required = new HashSet<string>(System.StringComparer.Ordinal)
