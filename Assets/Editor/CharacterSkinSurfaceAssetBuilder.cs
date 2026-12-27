@@ -20,12 +20,14 @@ namespace DeadEarth.EditorTools
         private const string MaterialRoot = Root + "/Materials";
         private const string PoreNormalPath = TextureRoot + "/DE_Skin_PoreMicroNormal_512.asset";
         private const string DetailMaskPath = TextureRoot + "/DE_Skin_ToneRoughnessBlemish_512.asset";
+        private const string ThicknessFallbackPath = TextureRoot + "/DE_Skin_ThinTissueFallback_1.asset";
         private const int TextureSize = 512;
         private const int PorePeriodX = 72;
         private const int PorePeriodY = 68;
 
         private static Texture2D poreNormal;
         private static Texture2D detailMask;
+        private static Texture2D thicknessFallback;
 
         [MenuItem("DEAD-EARTH/Characters/Generate Shared Skin SSS Microdetail Assets")]
         public static void GenerateSharedAssetsMenu()
@@ -341,6 +343,9 @@ namespace DeadEarth.EditorTools
             CopyFloat(source, variant, "_Glossiness", 0.34f);
             CopyFloat(source, variant, "_OcclusionStrength", 1f);
 
+            if (!variant.GetTexture("_ThicknessMap"))
+                variant.SetTexture("_ThicknessMap", thicknessFallback);
+
             variant.SetTexture("_SkinMicroNormalMap", poreNormal);
             variant.SetFloat("_SkinMicroNormalStrength", 0.13f);
             variant.SetTexture("_SkinRoughnessMap", detailMask);
@@ -430,6 +435,20 @@ namespace DeadEarth.EditorTools
             {
                 detailMask = BuildDetailMask();
                 AssetDatabase.CreateAsset(detailMask, DetailMaskPath);
+            }
+
+            thicknessFallback = AssetDatabase.LoadAssetAtPath<Texture2D>(ThicknessFallbackPath);
+            if (!thicknessFallback)
+            {
+                thicknessFallback = new Texture2D(1, 1, TextureFormat.RGBA32, false, true)
+                {
+                    name = "DE Skin | Neutral Thin Tissue Fallback",
+                    wrapMode = TextureWrapMode.Clamp,
+                    filterMode = FilterMode.Bilinear
+                };
+                thicknessFallback.SetPixel(0, 0, new Color(.35f,.35f,.35f,1f));
+                thicknessFallback.Apply(false, false);
+                AssetDatabase.CreateAsset(thicknessFallback, ThicknessFallbackPath);
             }
         }
 
