@@ -427,6 +427,9 @@ namespace DeadEarth.Characters
             }
 
             saveSystem.TryCompleteWorldAction("mission.0101.medkit_choice_committed");
+            // Event subscriptions are attached only after Player setup completes; capture
+            // this one-time legacy migration explicitly before its durable commit.
+            Inventory.Capture(out save.inventoryItemIds, out save.inventoryQuantities);
             saveSystem.SaveImmediate();
         }
 
@@ -529,7 +532,7 @@ namespace DeadEarth.Characters
             Brain.Configure(target,posts,barrel,modelName=="Warden",squad,setup.id,profile,missionStage);
             actorInitialized = true;
             SubscribeRuntimeEvents();
-                    }
+        }
 
         void OnHealthDamaged(float current, float maximum, DamageInfo damage)
         {
