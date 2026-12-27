@@ -44,6 +44,8 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
 
     def test_urp17_screen_space_ao_has_renderer_feature_and_volume_override(self):
         self.assertIn("EnsureScreenSpaceAmbientOcclusionRendererFeature(urp)", self.urp_bootstrapper)
+        self.assertIn("if (!EnsureScreenSpaceAmbientOcclusionRendererFeature(urp))", self.urp_bootstrapper)
+        self.assertIn("world build is blocked", self.urp_bootstrapper)
         self.assertIn("ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>()", self.urp_bootstrapper)
         self.assertIn("AssetDatabase.AddObjectToAsset(feature, rendererData)", self.urp_bootstrapper)
         self.assertIn("rendererData.rendererFeatures.Add(feature)", self.urp_bootstrapper)
