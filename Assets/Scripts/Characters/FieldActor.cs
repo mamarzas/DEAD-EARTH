@@ -523,10 +523,21 @@ namespace DeadEarth.Characters
             Transform Point(Vector3 pos)
             {
                 var p=new GameObject(setup.id+" post").transform;
-                p.position=NavMesh.SamplePosition(pos,out var sample,4,NavMesh.AllAreas)?sample.position:pos;
+                // Prefer the navmesh close to the resolved ground/cave-floor height.
+                // The wider fallback preserves compatibility with older layouts that
+                // only authored X/Z and therefore have zero-valued Y/Y2 fields.
+                NavMeshHit sample;
+                bool found = NavMesh.SamplePosition(pos, out sample, 1.25f, NavMesh.AllAreas);
+                if (!found)
+                    found = NavMesh.SamplePosition(pos, out sample, 4f, NavMesh.AllAreas);
+                p.position = found ? sample.position : pos;
                 return p;
             }
-            var posts=new[]{ Point(setup.Location), Point(new Vector3(setup.x2,0,setup.z2)) };
+            var posts = new[]
+            {
+                Point(new Vector3(setup.x, setup.y, setup.z)),
+                Point(new Vector3(setup.x2, setup.y2, setup.z2))
+            };
             transform.position=posts[0].position;
             agent=gameObject.AddComponent<NavMeshAgent>();agent.speed=1.63f;agent.stoppingDistance=.45f;agent.radius=.35f;
             embodiment.Bind(skeletonRoot,null,agent,null,Health,modelName,actorSpecies);

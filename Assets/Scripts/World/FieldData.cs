@@ -16,7 +16,7 @@ namespace DeadEarth.World
         }
         [Serializable] public class Site : Position { public float y, a, s, r, h; public string kind; }
         [Serializable] public class Task : Position { public string id,en,fa,model,action,command; }
-        [Serializable] public class Patrol : Position { public string id,model;public float x2,z2; }
+        [Serializable] public class Patrol : Position { public string id,model;public float y,y2,x2,z2; }
         public string missionId, environment;
         public Site[] props;
         public Task[] targets;
