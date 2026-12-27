@@ -44,6 +44,15 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("WaitForSecondsRealtime(0.55f)", tests)
         self.assertIn("dead-earth-settings.json", tests)
 
+    def test_acoustic_and_save_migration_editmode_regressions_are_registered(self):
+        tests = source("Assets/Tests/EditMode/RuntimeReliabilityRegressionTests.cs")
+        self.assertIn("NonFiniteAndNonPositiveStimuliAreRejected", tests)
+        self.assertIn("FiniteStimuliAreClampedToTheSharedHearingBudget", tests)
+        self.assertIn("SupportedSchemaVersionsRetainCampaignAndInventoryProgress", tests)
+        self.assertIn("MismatchedInventoryArraysAreSafelyTruncatedToTheCommonLength", tests)
+        self.assertIn("FutureAndInvalidSchemasAreRejected", tests)
+
+
 
 if __name__ == "__main__":
     unittest.main()
