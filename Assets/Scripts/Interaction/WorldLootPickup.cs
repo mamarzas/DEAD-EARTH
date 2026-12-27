@@ -95,7 +95,7 @@ public sealed class WorldLootPickup : MonoBehaviour, IInteractable, IActorEmbodi
             return;
         }
 
-        save.Save();
+        // Inventory.Changed persists the pickup ID and new stack in the same immediate snapshot.
         MobileInputService.Instance?.HapticPulse();
         collectedThisInteraction = true;
         collected = true;
