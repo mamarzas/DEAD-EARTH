@@ -165,8 +165,9 @@ namespace DeadEarth.Survival
             }
             Save(false);
             if (actor) actor.Snapshot();
+            // Inventory.Changed commits the inventory and the refreshed survival/weapon
+            // snapshot in one immediate AdventureSaveSystem write.
             inventory.NotifyChanged();
-            AdventureSaveSystem.SaveCurrent();
             Changed?.Invoke();
             return true;
         }
