@@ -137,9 +137,11 @@ Shader "DeadEarth/Character/SkinSSS"
                 half4 albedoSample = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv) * _BaseColor;
                 half3 macroNormal = UnpackNormalScale(
                     SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, input.uv), _BumpScale);
-                half3 poreNormal = UnpackNormalScale(
-                    SAMPLE_TEXTURE2D(_SkinMicroNormalMap, sampler_SkinMicroNormalMap, input.uv),
-                    _SkinMicroNormalStrength);
+                half3 encodedPoreNormal = SAMPLE_TEXTURE2D(
+                    _SkinMicroNormalMap, sampler_SkinMicroNormalMap, input.uv).rgb * 2.0h - 1.0h;
+                half3 poreNormal = normalize(half3(
+                    encodedPoreNormal.xy * _SkinMicroNormalStrength,
+                    lerp(1.0h, encodedPoreNormal.z, _SkinMicroNormalStrength)));
                 half3 normalTS = normalize(half3(
                     macroNormal.xy + poreNormal.xy,
                     max(0.15h, macroNormal.z * poreNormal.z)));
