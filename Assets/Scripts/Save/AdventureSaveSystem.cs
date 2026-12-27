@@ -288,7 +288,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
                 Current.savedAtUtcTicks = DateTime.UtcNow.Ticks;
                 using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
                 {
-                    var bytes = System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(Current, true));
+                    var bytes = System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(Current, false));
                     file.Write(bytes, 0, bytes.Length);
                     file.Flush(true);
                 }
