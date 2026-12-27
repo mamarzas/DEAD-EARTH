@@ -460,8 +460,20 @@ namespace DeadEarth.World
         }
         public void Dispose()
         {
-            Object.Destroy(library);
-            foreach (var item in owned) Object.Destroy(item);
+            if (Application.isPlaying)
+            {
+                Object.Destroy(library);
+                foreach (var item in owned) Object.Destroy(item);
+            }
+            else
+            {
+                Object.DestroyImmediate(library);
+                foreach (var item in owned) Object.DestroyImmediate(item);
+            }
+            templates.Clear();
+            instancePools.Clear();
+            owned.Clear();
+            warnedFallbacks.Clear();
         }
     }
 }
