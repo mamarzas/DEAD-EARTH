@@ -35,7 +35,7 @@ public static class CombatNoiseBus
         AcousticStimulusKind kind = AcousticStimulusKind.Generic)
     {
         if (!IsFinite(position.x) || !IsFinite(position.y) || !IsFinite(position.z) ||
-            float.IsNaN(audibleRadius) || float.IsInfinity(audibleRadius) || audibleRadius <= 0f)
+            !IsFinite(audibleRadius) || audibleRadius <= 0f)
             return;
 
         float radius = Mathf.Clamp(audibleRadius, 0f, 150f);
