@@ -330,11 +330,17 @@ namespace DeadEarth.EditorTools
                 variant.shader = skinShader;
             }
 
-            CopyTexture(source, variant, "_BaseMap", "_MainTex", "_BaseColorMap", "_BaseColorTexture");
-            CopyTexture(source, variant, "_BumpMap", "_NormalMap", "_NormalTexture");
-            CopyTexture(source, variant, "_MetallicGlossMap", "_MetallicMap", "_MetallicRoughnessMap");
-            CopyTexture(source, variant, "_OcclusionMap", "_OcclusionTexture");
-            CopyTexture(source, variant, "_ThicknessMap", "_ThicknessMap", "_Thickness", "_ThicknessTexture", "_SubsurfaceMask");
+            CopyTexture(source, variant, "_BaseMap", "_MainTex", "_BaseMap", "_BaseColorMap", "_BaseColorTexture");
+            CopyTexture(source, variant, "_BumpMap", "_BumpMap", "_NormalMap", "_NormalTexture");
+            bool hasMetallicGlossMap = CopyTexture(
+                source, variant, "_MetallicGlossMap", "_MetallicGlossMap", "_MetallicMap");
+            CopyTexture(source, variant, "_OcclusionMap", "_OcclusionMap", "_OcclusionTexture");
+            CopyTexture(source, variant, "_ThicknessMap",
+                "_ThicknessMap", "_Thickness", "_ThicknessTexture", "_SubsurfaceMask");
+
+            // A missing metal/smoothness map must not turn skin into a metallic mirror.
+            // Skin defaults to dielectric response and conservative smoothness.
+            variant.SetFloat("_UseMetallicMap", hasMetallicGlossMap ? 1f : 0f);
 
             CopyColor(source, variant, "_BaseColor", "_Color", "_BaseColorFactor");
             CopyFloat(source, variant, "_BumpScale", 1f);
@@ -367,12 +373,12 @@ namespace DeadEarth.EditorTools
             return variant;
         }
 
-        private static void CopyTexture(
+        private static bool CopyTexture(
             Material source, Material destination, string destinationProperty,
             params string[] sourceProperties)
         {
             if (!destination.HasProperty(destinationProperty))
-                return;
+                return false;
 
             for (int i = 0; i < sourceProperties.Length; i++)
             {
@@ -386,8 +392,10 @@ namespace DeadEarth.EditorTools
                 destination.SetTexture(destinationProperty, texture);
                 destination.SetTextureScale(destinationProperty, source.GetTextureScale(property));
                 destination.SetTextureOffset(destinationProperty, source.GetTextureOffset(property));
-                return;
+                return true;
             }
+
+            return false;
         }
 
         private static void CopyColor(
