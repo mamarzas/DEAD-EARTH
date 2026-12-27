@@ -23,6 +23,12 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
                 self.assertNotIn("CombatNoiseBus.AcousticEmitted", content)
                 self.assertNotIn("CombatNoiseBus.NoiseEmitted", content)
 
+    def test_unified_consequence_strength_preserves_per_source_calibration(self):
+        runtime = source("Assets/Scripts/World/WorldConsequenceRuntime.cs")
+        self.assertIn("stimulus.Origin == AcousticStimulusOrigin.CharacterPerception", runtime)
+        self.assertIn("? 45f : 55f", runtime)
+        self.assertIn("WorldConsequenceSignalKind.NoiseHeard, \"noise\", strength, false", runtime)
+
     def test_legacy_noise_facades_forward_through_one_canonical_validation_path(self):
         canonical = source("Assets/Scripts/Audio/AcousticStimulusBus.cs")
         self.assertIn("MaximumAudibleRadiusMeters = 150f", canonical)
