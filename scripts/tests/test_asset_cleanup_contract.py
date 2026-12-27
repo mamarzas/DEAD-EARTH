@@ -114,6 +114,23 @@ class RepositoryCleanupContractTests(unittest.TestCase):
         self.assertIn("SaveCurrentModifiedScenesIfUserWantsTo()", builder)
         self.assertIn("collision.Clear()", builder)
 
+    def test_git_lfs_rules_cover_large_model_and_runtime_payload_extensions(self):
+        attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8")
+        for pattern in ("*.glb", "*.bytes", "*.fbx"):
+            with self.subTest(pattern=pattern):
+                self.assertIn(pattern + "  filter=lfs", attributes)
+
+    def test_ci_checks_out_lfs_objects_and_only_authorizes_the_android_batch_build(self):
+        workflow = (ROOT / ".github" / "workflows" / "unity-ci.yml").read_text(encoding="utf-8")
+        self.assertGreaterEqual(workflow.count("lfs: true"), 3)
+        build_start = workflow.index("- name: Build Android development player")
+        build_end = workflow.index("- name: Upload Android build", build_start)
+        build_step = workflow[build_start:build_end]
+        self.assertIn('DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS: "1"', build_step)
+        repository_audit = workflow[workflow.index("repository-audit:"):workflow.index("csharp-syntax:")]
+        self.assertNotIn("DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS", repository_audit)
+
+
 
 if __name__ == "__main__":
     unittest.main()
