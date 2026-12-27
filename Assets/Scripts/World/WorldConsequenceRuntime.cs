@@ -74,13 +74,13 @@ namespace DeadEarth.World
         void OnEnable()
         {
             PerceptionNoiseBus.Emitted += OnPerceptionNoise;
-            CombatNoiseBus.AcousticEmitted += OnCombatNoise;
+
         }
 
         void OnDisable()
         {
             PerceptionNoiseBus.Emitted -= OnPerceptionNoise;
-            CombatNoiseBus.AcousticEmitted -= OnCombatNoise;
+
         }
 
         void Update()
@@ -118,14 +118,10 @@ namespace DeadEarth.World
 
         void OnPerceptionNoise(PerceptionNoiseBus.Stimulus stimulus)
         {
-            float strength = Mathf.Clamp01(stimulus.Radius / 45f);
-            ReportSignal(WorldConsequenceSignalKind.NoiseHeard, "noise", strength, false);
-        }
-
-        void OnCombatNoise(CombatNoiseBus.Stimulus stimulus)
-        {
-            float strength = Mathf.Clamp01(stimulus.Radius / 55f);
-            ReportSignal(WorldConsequenceSignalKind.NoiseHeard, "combat-noise", strength, false);
+            float divisor = stimulus.IsCombatNoise ? 55f : 45f;
+            float strength = Mathf.Clamp01(stimulus.Radius / divisor);
+            string sourceId = stimulus.IsCombatNoise ? "combat-noise" : "noise";
+            ReportSignal(WorldConsequenceSignalKind.NoiseHeard, sourceId, strength, false);
         }
 
         public static bool ReportSignal(WorldConsequenceSignalKind kind, string sourceId, float strength = 1f, bool saveImmediately = true)
