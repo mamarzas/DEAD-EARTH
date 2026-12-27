@@ -360,7 +360,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         ReportPendingSaveWriteError();
     }
 
-    void WriteSavePayload(byte[] payload, string savePath, bool recoverFromBackup)
+    static void WriteSavePayload(byte[] payload, string savePath, bool recoverFromBackup)
     {
         string temp = savePath + ".tmp";
         string backup = savePath + BackupSuffix;
