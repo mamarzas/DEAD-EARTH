@@ -54,6 +54,12 @@ class UnityBridgeMcpTests(unittest.TestCase):
             },
         )
 
+    def test_adapter_path_does_not_collide_with_case_sensitive_tools_directory(self):
+        repository_root = SCRIPT.parents[2]
+        self.assertTrue(SCRIPT.is_file())
+        self.assertFalse((repository_root / "tools").exists())
+        self.assertTrue((repository_root / "Tools").is_dir())
+
     def test_project_codex_config_allows_only_the_six_read_only_tools(self):
         config_path = SCRIPT.parents[2] / ".codex" / "config.toml"
         with config_path.open("rb") as stream:
