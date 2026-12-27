@@ -75,6 +75,13 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
         self.assertIn("save.Current.checkpointScene", source)
         self.assertIn("flow.LoadChapter(destinationScene)", source)
 
+    def test_same_scene_mission_transition_fallback_uses_new_mission_mapping(self):
+        source = read("Assets/Scripts/Story/QuietLanding.cs")
+        self.assertIn("string nextScene = CampaignMissionSceneCatalog.SceneNameFor(Director.CurrentMission)", source)
+        self.assertIn("Flow.LoadChapter(nextScene)", source)
+        self.assertNotIn('Flow.LoadChapter("Chapter01")', source)
+
+
 
 if __name__ == "__main__":
     unittest.main()
