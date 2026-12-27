@@ -3,7 +3,6 @@ using System.Reflection;
 using System.Text;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.UI;
 using DeadEarth.Audio;
 using DeadEarth.Characters;
 using DeadEarth.World;
@@ -86,7 +85,7 @@ namespace DeadEarth.Tests
                 PlayerPrefs.SetFloat(scaleKey, float.NaN);
                 PlayerPrefs.SetFloat(opacityKey, float.PositiveInfinity);
 
-                owner = new GameObject("HUD layout validation test", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                owner = new GameObject("HUD layout validation test", typeof(RectTransform));
                 MobileHudLayoutItem item = owner.AddComponent<MobileHudLayoutItem>();
                 RectTransform rect = owner.GetComponent<RectTransform>();
                 CanvasGroup group = owner.GetComponent<CanvasGroup>();
