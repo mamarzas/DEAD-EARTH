@@ -20,7 +20,7 @@ class AndroidBuildScenePreservationTests(unittest.TestCase):
         self.assertNotIn("static readonly string[] Scenes", self.builder)
 
     def test_android_player_build_uses_the_complete_validated_scene_list(self):
-        self.assertIn("scenes=GetValidatedBuildScenes()", self.builder)
+        self.assertIn("scenes = GetValidatedBuildScenes()", self.builder)
 
     def test_android_prepare_and_player_build_confirm_project_settings_mutation(self):
         self.assertIn("EditorDestructiveOperationGuard.Confirm", self.builder)
