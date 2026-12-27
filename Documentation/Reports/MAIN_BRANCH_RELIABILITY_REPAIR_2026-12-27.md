@@ -20,7 +20,7 @@ The work is **source implemented** and has passed repository/Python contracts pl
 ### Persistence policy
 
 - Routine save bursts are coalesced with a realtime debounce, so a paused game does not prevent the save timer from firing.
-- `JsonUtility` serialization and sanitization remain on Unity's main thread. The resulting immutable UTF-8 snapshot is written sequentially by a background worker; the worker does not query Unity paths or objects.
+- `JsonUtility` serialization and sanitization remain on Unity's main thread. The resulting immutable UTF-8 snapshot is written sequentially by a static filesystem-only background writer. The save path is captured on the Unity main thread; neither the writer nor its rollback helper queries Unity paths or objects.
 - Writes use a temporary file, flush the file data, and retain a backup/rollback path. Platform-specific replacement failures fall back to a rollback copy.
 - Pause, application quit, object destruction, load and save deletion flush/wait for outstanding work before proceeding.
 - `SaveImmediate` / `SaveCurrentImmediate` provide durable commit points for campaign transitions, choices, objectives, evidence, checkpoint changes, inventory changes, world loot/actions and weapon selection.
@@ -35,7 +35,7 @@ The work is **source implemented** and has passed repository/Python contracts pl
 
 ### Legacy model payload reader
 
-The custom `.bytes` loader remains a deliberately restricted GLB 2.0 subset reader, not a general glTF loader. It now validates the GLB header/chunk boundaries, buffer-view ranges, finite float values, node/mesh/child indices, one-root connectivity, hierarchy cycles, unindexed triangle position/color lengths, and animation node/sampler/key references before allocating runtime Unity objects. Translation, rotation and scale channels are handled explicitly. Hierarchy-only `Mount`/`Arms` and the established root-with-children convention remain supported.
+The custom `.bytes` loader remains a deliberately restricted GLB 2.0 subset reader, not a general glTF loader. It now validates the GLB header/chunk boundaries, buffer-view ranges, finite float values, node/mesh/child indices, one-root connectivity, hierarchy cycles, unindexed triangle position/color lengths, and animation node/sampler/key references before allocating runtime Unity objects. Translation, rotation and scale channels are handled explicitly. Hierarchy-only `Mount`/`Arms` and the established root-with-children convention remain supported. Resource disposal is idempotent and uses the appropriate Unity destruction path in Editor versus Play Mode.
 
 The loader still does not become a general skinned-mesh glTF pipeline; it does not add JOINTS/WEIGHTS, skinning, bind poses or arbitrary accessor/component support.
 
@@ -47,7 +47,7 @@ The loader still does not become a general skinned-mesh glTF pipeline; it does n
 
 ## Automated regression coverage
 
-The latest successful run on main was `b09614239d11f095c4fc4d26f48a02da73e8d0ed`:
+The latest successful run on main was `5486ed16940d0c4a5930841a96ea8e62e9c6a9fa`:
 
 | Gate | Result |
 |---|---:|
