@@ -128,6 +128,27 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
         self.assertIn("weapon.MagazineAmmo", helper)
         self.assertIn("weapon.ReserveAmmo", helper)
 
+    def test_death_state_is_committed_before_the_respawn_delay(self):
+        source = read("Assets/Scripts/Save/PlayerCheckpointController.cs")
+        start = source.index("private void HandleDeath()")
+        end = source.index("private IEnumerator RespawnRoutine()", start)
+        death = source[start:end]
+        self.assertIn("CaptureVitalsAndLoadout(save.Current)", death)
+        self.assertIn("save.Current.vitality = health.MaximumHealth", death)
+        self.assertIn("save.SaveImmediate()", death)
+        self.assertLess(death.index("save.SaveImmediate()"),
+                        death.index("movement.enabled = false"))
+
+    def test_checkpoint_activation_snapshots_live_actor_state(self):
+        source = read("Assets/Scripts/Save/CheckpointInteractable.cs")
+        start = source.index("public void Interact(GameObject actor)")
+        interaction = source[start:]
+        self.assertIn("fieldActor.Health.IsAlive", interaction)
+        self.assertIn("fieldActor.Snapshot();", interaction)
+        self.assertLess(interaction.index("fieldActor.Snapshot();"),
+                        interaction.index("save.SetCheckpoint("))
+        self.assertIn("save.SaveImmediate();", interaction)
+
     def test_respawn_commits_restored_health_and_live_ammo_before_scene_rebuild(self):
         source = read("Assets/Scripts/Save/PlayerCheckpointController.cs")
         self.assertNotIn("CaptureRespawnVitalsAndLoadout", source)
