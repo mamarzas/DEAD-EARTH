@@ -235,6 +235,37 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertLess(consume.index("(state == BrainState.Engage && hasVisualContact)"),
                         consume.index("squad.TryConsumeIntel"))
 
+    def test_quiet_landing_campaign_events_are_owned_across_enable_disable_cycles(self):
+        controller = source("Assets/Scripts/Story/QuietLanding.cs")
+        self.assertIn("void OnEnable()", controller)
+        self.assertIn("void OnDisable()", controller)
+        self.assertIn("bool runtimeEventsInitialized;", controller)
+        self.assertIn("bool runtimeEventsSubscribed;", controller)
+
+        subscribe_start = controller.index("void SubscribeRuntimeEvents()")
+        unsubscribe_start = controller.index("void UnsubscribeRuntimeEvents()", subscribe_start)
+        awake_start = controller.index("void Awake()")
+        subscribe = controller[subscribe_start:unsubscribe_start]
+        unsubscribe = controller[unsubscribe_start:awake_start]
+        for event in (
+            "ChoiceRequested",
+            "DialogueRequested",
+            "RadioRequested",
+            "ObjectiveCompleted",
+            "MissionReadyToAdvance",
+            "CalloutRaised",
+            "Discovered",
+        ):
+            with self.subTest(event=event):
+                self.assertIn(event + " +=", subscribe)
+                self.assertIn(event + " -=", unsubscribe)
+
+        self.assertIn("if (!runtimeEventsInitialized || runtimeEventsSubscribed)", subscribe)
+        self.assertIn("if (!runtimeEventsSubscribed)", unsubscribe)
+        self.assertIn("runtimeEventsInitialized = true", controller)
+        self.assertIn("SubscribeRuntimeEvents();", controller)
+        self.assertIn("UnsubscribeRuntimeEvents();", controller)
+
     def test_quiet_landing_journal_view_is_extracted_without_taking_progression_ownership(self):
         controller = source("Assets/Scripts/Story/QuietLanding.cs")
         start = controller.index("void Journal()")
