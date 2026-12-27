@@ -122,6 +122,32 @@ namespace DeadEarth.Tests
             Click("RESUME");yield return null;Assert.AreEqual(1,Time.timeScale);
             AdventureSaveSystem.Instance.Load();Assert.IsTrue(AdventureSaveSystem.Instance.Current.hasPlayerPosition);
         }
+        [UnityTest]
+        public IEnumerator SettingsChangesPersistWhileTheGameIsPaused()
+        {
+            GameSettingsService service = GameSettingsService.Instance;
+            Assert.IsNotNull(service, "The persistent settings owner must be present in the menu scene.");
+
+            const float expectedMasterVolume = 0.37f;
+            service.SetMasterVolume(expectedMasterVolume);
+            Time.timeScale = 0f;
+
+            // Settings sliders are usable from Pause/Settings where scaled time is frozen.
+            // Their debounced write must therefore complete on realtime, not Time.time.
+            yield return new WaitForSecondsRealtime(0.55f);
+
+            string settingsFile = Path.Combine(Application.persistentDataPath,
+                "dead-earth-settings.json");
+            Assert.IsTrue(File.Exists(settingsFile),
+                "A paused settings edit must be persisted without waiting for resume or application quit.");
+
+            GameSettingsData persisted =
+                JsonUtility.FromJson<GameSettingsData>(File.ReadAllText(settingsFile));
+            Assert.IsNotNull(persisted);
+            Assert.AreEqual(expectedMasterVolume, persisted.masterVolume, 0.001f);
+            Time.timeScale = 1f;
+        }
+
         [UnityTest] public IEnumerator InteractionChoiceAndChapterProgress()
         {
             yield return StartRun();
