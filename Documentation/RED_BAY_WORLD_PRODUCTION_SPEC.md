@@ -98,6 +98,22 @@ Do not treat primitive blockout meshes as final assets. Every hero asset needs a
 - Hero props need authored LODs and simplified collision meshes.
 - Use decals selectively; avoid stacked transparent surfaces and large full-screen particle emitters.
 
+## 5A. Integrated environmental AI and rendering stack
+
+The implementation contract and runtime boundaries are specified in [RED_BAY_ENVIRONMENTAL_AI_FRAMEWORK_FA.md](RED_BAY_ENVIRONMENTAL_AI_FRAMEWORK_FA.md). The canonical world build now installs the following systems from `RedBayEnvironmentalFrameworkBuilder`:
+
+- deterministic offline utility AI for Coast, Forest, Outpost, River, Cave and Ridge;
+- five weather patterns with hysteresis and bounded transition times;
+- connection to the canonical AcousticStimulusBus and public CampaignDirector events;
+- weather-driven shader globals, surface wetness, wind and biome-local particles;
+- fair fog/rain sight-range attenuation in the existing evidence-based EnemyCombatBrain;
+- procedural RGBAHalf overcast sky cubemap and URP color/white-balance/ACES profile;
+- speed- and event-gated CameraOnly motion blur;
+- throttled near-field Planar Reflection for the Caspian shelves;
+- four local light-shaft volumes and wind/transmission foliage shader response.
+
+This is an offline **utility-based environmental game AI**, not a cloud LLM or a trained deep-learning model. It does not mutate campaign/save state, spawn encounters, reveal hidden player/objective state or bypass line-of-sight rules. Procedural HDR sky and local light shafts are authored approximations; they must receive visual validation before final art sign-off.
+
 ## 6. Mobile performance guardrails
 
 These are provisional engineering budgets, not measured performance claims. Final values must be calibrated on the minimum supported Android device.
