@@ -57,6 +57,47 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void CheckpointSceneTakesPrecedenceOverStaleResumeMetadata()
+        {
+            string resolved = GameFlowController.ResolveCheckpointScene(
+                "Mission0102",
+                "Chapter01",
+                "Mission0103",
+                "Chapter01",
+                scene => scene == "Mission0102" || scene == "Mission0103" || scene == "Chapter01");
+
+            Assert.AreEqual("Mission0102", resolved);
+        }
+
+        [Test]
+        public void MissingCheckpointFallsBackToTheActuallyLoadedCampaignScene()
+        {
+            string resolved = GameFlowController.ResolveCheckpointScene(
+                "Mission0503",
+                "Chapter01",
+                "Mission0102",
+                "Chapter01",
+                scene => scene == "Chapter01" || scene == "Mission0102");
+
+            Assert.AreEqual("Chapter01", resolved,
+                "A checkpoint from an unavailable scene must not teleport its coordinates into a different loaded mission.");
+        }
+
+        [Test]
+        public void NonCampaignSceneCannotBeUsedAsACheckpointDestination()
+        {
+            string resolved = GameFlowController.ResolveCheckpointScene(
+                "MainMenu",
+                "Credits",
+                "Intro",
+                "Chapter01",
+                scene => scene == "MainMenu" || scene == "Credits" ||
+                    scene == "Intro" || scene == "Chapter01");
+
+            Assert.AreEqual("Chapter01", resolved);
+        }
+
+        [Test]
         public void EveryMissionMapsToAUniqueBuildableScene()
         {
             var sceneNames = new HashSet<string>();
