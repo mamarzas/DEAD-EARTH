@@ -243,6 +243,12 @@ namespace DeadEarth.Settings
         private void ScheduleSave()
         {
             settingsDirty = true;
+            if (!Application.isPlaying || !isActiveAndEnabled)
+            {
+                Save();
+                return;
+            }
+
             if (pendingSaveRoutine != null)
                 StopCoroutine(pendingSaveRoutine);
             pendingSaveRoutine = StartCoroutine(SaveAfterRealtimeDelay());
