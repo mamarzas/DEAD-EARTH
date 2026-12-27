@@ -286,6 +286,11 @@ namespace DeadEarth.EditorTools
                 return;
             }
 
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Import the reviewed satellite-panel GLB and create its first candidate prefab wrapper after dimension/topology validation. The source GLB is not modified.",
+                SatellitePanelSourcePath, SatellitePanelPrefabPath))
+                return;
+
             AssetDatabase.ImportAsset(SatellitePanelSourcePath, ImportAssetOptions.ForceSynchronousImport);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(SatellitePanelSourcePath);
