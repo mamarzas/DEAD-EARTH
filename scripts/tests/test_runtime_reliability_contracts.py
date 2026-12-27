@@ -298,6 +298,10 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         tree = source("Assets/Editor/DeadEarth.Editor.asmdef")
         self.assertIn('"name": "DeadEarth.Editor"', tree)
         self.assertIn('"DeadEarth.Runtime"', tree)
+        self.assertIn('"Unity.RenderPipelines.Universal.Runtime"', tree)
+        field_build = source("Assets/Editor/FieldBuild.cs")
+        self.assertIn("UniversalRenderPipelineAsset", field_build)
+        self.assertIn("using UnityEngine.Rendering.Universal;", field_build)
         self.assertIn('"includePlatforms": [', tree)
         self.assertIn('"Editor"', tree)
 
