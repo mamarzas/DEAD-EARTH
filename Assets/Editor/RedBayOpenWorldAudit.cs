@@ -287,6 +287,14 @@ namespace DeadEarth.EditorTools
             report.AppendLine("5. Check URP shader variants, texture compression overrides, shadows, rain and water at Low / Medium / High quality.");
             report.AppendLine("6. Record screenshots and profiler captures before marking the world production-ready.");
 
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Write the current structural Red Bay world audit snapshot. Only the generated Markdown report is replaced; no scene, prefab, Terrain, NavMesh or source asset is changed.",
+                ReportPath))
+            {
+                Debug.LogWarning("Red Bay production audit report was not written. Current result remains available in the returned report string.");
+                return report.ToString();
+            }
+
             string directory = Path.GetDirectoryName(ReportPath);
             if (!Directory.Exists(directory)) Directory.CreateDirectory(directory);
             File.WriteAllText(ReportPath, report.ToString(), new UTF8Encoding(false));
