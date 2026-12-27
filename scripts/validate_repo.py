@@ -72,6 +72,11 @@ def main():
             "UI scale and subtitle-size accessibility options must affect rendered UI.")
 
     android_build = read_text("Assets/Editor/FieldBuild.cs")
+    require("GetValidatedBuildScenes()" in android_build and
+            "CampaignContent.Missions" in android_build and
+            "EditorBuildSettings.scenes=new[]" not in android_build and
+            "static readonly string[] Scenes" not in android_build,
+            "Android builds must preserve existing enabled Build Settings scenes and validate every campaign mission scene.")
     require("PlayerSettings.defaultInterfaceOrientation=UIOrientation.LandscapeLeft;" in android_build and
             "PlayerSettings.allowedAutorotateToLandscapeLeft=true;" in android_build and
             "PlayerSettings.allowedAutorotateToLandscapeRight=true;" in android_build and
