@@ -538,7 +538,7 @@ namespace DeadEarth.Combat
             Vector3 toTarget = destination - origin;
             distance = toTarget.magnitude;
 
-            float effectiveSightRange = sightRange * WorldConsequenceRuntime.EnemyPerceptionMultiplier;
+            float effectiveSightRange = GetEffectiveSightRange();
             if (distance > effectiveSightRange || distance <= 0.001f) return false;
             if (Vector3.Angle(transform.forward, toTarget) > fieldOfView * 0.5f) return false;
 
