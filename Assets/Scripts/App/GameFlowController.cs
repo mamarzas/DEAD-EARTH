@@ -64,9 +64,35 @@ namespace DeadEarth.App
             if (!save.CanContinue) return;
             string missionScene = CampaignMissionSceneCatalog.SceneNameForId(
                 save.Current.campaignMissionId);
-            string scene = !string.IsNullOrWhiteSpace(missionScene) &&
-                Application.CanStreamedLevelBeLoaded(missionScene)
-                    ? missionScene : save.Current.lastScene;
+            bool missionSceneAvailable = !string.IsNullOrWhiteSpace(missionScene) &&
+                Application.CanStreamedLevelBeLoaded(missionScene);
+
+            if (missionSceneAvailable)
+            {
+                // Older QuietLanding builds stamped all resume/checkpoint positions as
+                // Chapter01 even while running a scaled later-mission scene. The
+                // campaign mission ID is authoritative for this specific legacy stamp.
+                bool migratedLegacySceneStamp = false;
+                if (save.Current.campaignMissionId != "01-01" &&
+                    string.Equals(save.Current.lastScene, "Chapter01", System.StringComparison.Ordinal))
+                {
+                    save.Current.lastScene = missionScene;
+                    migratedLegacySceneStamp = true;
+                }
+                if (save.Current.hasCheckpoint &&
+                    save.Current.campaignMissionId != "01-01" &&
+                    string.Equals(save.Current.checkpointScene, "Chapter01", System.StringComparison.Ordinal))
+                {
+                    save.Current.checkpointScene = missionScene;
+                    migratedLegacySceneStamp = true;
+                }
+                if (migratedLegacySceneStamp) save.Save();
+
+                LoadChapter(missionScene);
+                return;
+            }
+
+            string scene = save.Current.lastScene;
             if (string.IsNullOrWhiteSpace(scene) ||
                 !CampaignMissionSceneCatalog.IsCampaignScene(scene) ||
                 !Application.CanStreamedLevelBeLoaded(scene))
