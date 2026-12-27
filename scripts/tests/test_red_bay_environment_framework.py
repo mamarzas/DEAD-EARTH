@@ -34,6 +34,9 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
 
     def test_missing_urp_project_pipeline_can_be_safely_created_and_assigned(self):
         self.assertIn("UniversalRenderPipelineAsset.Create(rendererData)", self.urp_bootstrapper)
+        self.assertIn("DefaultPostProcessDataPath", self.urp_bootstrapper)
+        self.assertIn("rendererData.postProcessData = defaultPostProcessData", self.urp_bootstrapper)
+        self.assertIn("postProcessEnabled=false", self.urp_bootstrapper)
         self.assertIn("GraphicsSettings.defaultRenderPipeline = urp", self.urp_bootstrapper)
         self.assertIn("supportsHDR = true", self.urp_bootstrapper)
         self.assertIn("supportsCameraDepthTexture = true", self.urp_bootstrapper)
