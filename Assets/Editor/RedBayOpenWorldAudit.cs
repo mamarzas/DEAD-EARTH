@@ -101,18 +101,25 @@ namespace DeadEarth.EditorTools
                         Texture2D baseMap = material.GetTexture("_BaseMap") as Texture2D;
                         Texture2D normalMap = material.GetTexture("_BumpMap") as Texture2D;
                         Texture2D maskMap = material.GetTexture("_MetallicGlossMap") as Texture2D;
-                        if (!baseMap || !normalMap || !maskMap ||
-                            baseMap.width < 1024 || normalMap.width < 1024 || maskMap.width < 1024)
+                        Texture2D aoMap = material.GetTexture("_OcclusionMap") as Texture2D;
+                        if (!baseMap || !normalMap || !maskMap || !aoMap ||
+                            baseMap.width < 1024 || normalMap.width < 1024 ||
+                            maskMap.width < 1024 || aoMap.width < 1024)
                             continue;
                         validPbrSurfaces++;
                         pbrTextureImportsValid &= ValidTextureImport(baseMap,false,false);
                         pbrTextureImportsValid &= ValidTextureImport(normalMap,true,false);
                         pbrTextureImportsValid &= ValidTextureImport(maskMap,false,true);
+                        pbrTextureImportsValid &= ValidTextureImport(aoMap,false,true);
+                        pbrTextureImportsValid &= AssetDatabase.GetAssetPath(baseMap).Replace('\\', '/').Contains("/PBR_V2/");
+                        pbrTextureImportsValid &= AssetDatabase.GetAssetPath(normalMap).Replace('\\', '/').Contains("/PBR_V2/");
+                        pbrTextureImportsValid &= AssetDatabase.GetAssetPath(maskMap).Replace('\\', '/').Contains("/PBR_V2/");
+                        pbrTextureImportsValid &= AssetDatabase.GetAssetPath(aoMap).Replace('\\', '/').Contains("/PBR_V2/");
                     }
                     Check("PBR surface library", validPbrSurfaces >= 7,
                         validPbrSurfaces + "/7 shared URP surfaces have 1K base, normal and metallic/roughness maps.");
-                    Check("PBR texture import settings", pbrTextureImportsValid,
-                        "Shared surface maps use mipmaps, compression and correct sRGB/linear/normal import settings.");
+                    Check("PBR V2 base/normal/mask/AO maps", validPbrSurfaces >= 7 && pbrTextureImportsValid,
+                        validPbrSurfaces + "/7 shared URP surfaces have 1K periodic V2 base, normal, packed metallic/AO/height/smoothness and dedicated AO maps with correct import settings.");
 
                     Mesh navTerrainSource = AssetDatabase.LoadAssetAtPath<Mesh>(
                         "Assets/Resources/World/RedBay/RedBay_NavMeshSource.asset");
@@ -314,6 +321,9 @@ namespace DeadEarth.EditorTools
                    importer.textureCompression != TextureImporterCompression.Uncompressed &&
                    importer.maxTextureSize >= 512 &&
                    importer.sRGBTexture == (!normalMap && !linearData) &&
+                   importer.wrapMode == TextureWrapMode.Repeat &&
+                   importer.filterMode == FilterMode.Trilinear &&
+                   importer.anisoLevel >= 2 &&
                    (!normalMap || importer.textureType == TextureImporterType.NormalMap);
         }
 
