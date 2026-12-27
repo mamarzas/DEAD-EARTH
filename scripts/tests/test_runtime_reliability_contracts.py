@@ -211,6 +211,28 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("d.hasCheckpoint = false", reset)
         self.assertIn("d.hasPlayerPosition = false", reset)
 
+    def test_enemy_combat_brain_uses_pure_tested_perception_and_search_rules(self):
+        brain = source("Assets/Scripts/Combat/EnemyCombatBrain.cs")
+        rules = source("Assets/Scripts/Combat/EnemyCombatDecisionRules.cs")
+        for method in (
+            "HasConfirmedVisualContact",
+            "ShouldEnterSuspicious",
+            "ShouldConsumeSquadIntel",
+            "ShouldReturnToPatrolFromSuspicion",
+            "ShouldBeginSearch",
+            "ShouldFinishSearch",
+            "IsLineOfSightClear",
+        ):
+            with self.subTest(method=method):
+                self.assertIn("EnemyCombatDecisionRules." + method + "(", brain)
+                self.assertIn("public static bool " + method + "(", rules)
+
+        tests = source("Assets/Tests/EditMode/RuntimeReliabilityRegressionTests.cs")
+        self.assertIn("public sealed class EnemyCombatDecisionRulesTests", tests)
+        self.assertIn("DirectVisualEngagementAndDeadAgentsCannotConsumeDelayedSquadIntel", tests)
+        self.assertIn("InvestigationAndSearchRespectMemoryExpiryAndConfidenceThresholds", tests)
+        self.assertIn("SaturatedOrObstructedSightRayNeverCountsAsClear", tests)
+
     def test_enemy_ai_fails_closed_when_nonalloc_line_of_sight_buffer_is_saturated(self):
         brain = source("Assets/Scripts/Combat/EnemyCombatBrain.cs")
         self.assertIn("out bool bufferSaturated", brain)
