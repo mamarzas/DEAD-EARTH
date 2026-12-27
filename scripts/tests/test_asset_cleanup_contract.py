@@ -114,6 +114,52 @@ class RepositoryCleanupContractTests(unittest.TestCase):
         self.assertIn("SaveCurrentModifiedScenesIfUserWantsTo()", builder)
         self.assertIn("collision.Clear()", builder)
 
+    def test_all_remaining_asset_creation_entrypoints_are_confirmed(self):
+        cases = {
+            "Assets/Editor/RedBayPropPackBuilder.cs": (
+                "EditorDestructiveOperationGuard.Confirm",
+                "PrefabRoot, MeshRoot, MaterialRoot",
+            ),
+            "Assets/Editor/RedBayModularPropKitImporter.cs": (
+                "EditorDestructiveOperationGuard.Confirm",
+                "outputs.ToArray()",
+            ),
+            "Assets/Editor/CharacterModelPrefabBuilder.cs": (
+                "EditorDestructiveOperationGuard.Confirm",
+                "missingPrefabPaths.ToArray()",
+            ),
+            "Assets/Editor/RedBayHeroAssetPipeline.cs": (
+                "EditorDestructiveOperationGuard.Confirm",
+                "activeSourcePath, PrefabFolder, PrefabPath",
+            ),
+            "Assets/Editor/PhysiologicalAudioPackInstaller.cs": (
+                "EditorDestructiveOperationGuard.Confirm",
+                "affectedPaths.ToArray()",
+            ),
+            "Assets/Editor/RedBayGeneratedSfxInstaller.cs": (
+                "EditorDestructiveOperationGuard.Confirm",
+                "affectedPaths.ToArray()",
+            ),
+            "Assets/Editor/DeadEarthAssetBatchBuilder.cs": (
+                "EditorDestructiveOperationGuard.Confirm",
+                "IconRoot, MusicRoot, SfxRoot",
+            ),
+        }
+        for relative, expected in cases.items():
+            with self.subTest(path=relative):
+                builder = (ROOT / relative).read_text(encoding="utf-8")
+                for token in expected:
+                    self.assertIn(token, builder)
+
+    def test_hero_rebuild_does_not_delete_generated_assets_before_central_confirmation(self):
+        builder = (ROOT / "Assets" / "Editor" / "RedBayChapter01HeroAssetBuilder.cs").read_text(encoding="utf-8")
+        start = builder.index("public static void RebuildAll()")
+        end = builder.index('[MenuItem("DEAD-EARTH/Production/Validate Chapter 01 Hero Assets")]', start)
+        rebuild = builder[start:end]
+        self.assertLess(rebuild.index("EditorDestructiveOperationGuard.Confirm"),
+                        rebuild.index("AssetDatabase.DeleteAsset(Root)"))
+        self.assertIn("BuildAll();", rebuild)
+
     def test_git_lfs_rules_cover_large_model_and_runtime_payload_extensions(self):
         attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8")
         for pattern in ("*.glb", "*.bytes", "*.fbx"):
