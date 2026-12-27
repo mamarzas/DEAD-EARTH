@@ -72,7 +72,8 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
 
     def test_enemy_patrol_ids_are_deduplicated(self):
         actor = source("Assets/Scripts/Characters/FieldActor.cs")
-        self.assertIn("Array.IndexOf(ids, setup.id) < 0", actor)
+        self.assertIn("Array.IndexOf(ids, enemyPatrolId) >= 0", actor)
+        self.assertIn("Array.IndexOf(ids, enemyPatrolId)", actor)
 
     def test_settings_pause_persistence_has_an_end_to_end_playmode_test(self):
         tests = source("Assets/Tests/PlayMode/LandingIntegration.cs")
