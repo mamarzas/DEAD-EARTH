@@ -65,6 +65,19 @@ jobs:
         id: gates
         run: python scripts/validate_repo.py --github-output "$GITHUB_OUTPUT"
 
+  csharp-syntax:
+    name: C# syntax validation (Roslyn)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Parse Unity and tooling C# sources
+        run: dotnet run --configuration Release --project Tools/CSharpSyntaxGate/CSharpSyntaxGate.csproj -- .
+
   unity-validation:
     name: Gated Unity tests and Android build
     runs-on: ubuntu-latest
