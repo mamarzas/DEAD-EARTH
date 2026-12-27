@@ -223,6 +223,46 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertLess(consume.index("(state == BrainState.Engage && hasVisualContact)"),
                         consume.index("squad.TryConsumeIntel"))
 
+    def test_field_actor_uses_owned_event_handlers_and_unsubscribes_on_disable(self):
+        actor = source("Assets/Scripts/Characters/FieldActor.cs")
+        self.assertIn("private void OnEnable()", actor)
+        self.assertIn("private void OnDisable()", actor)
+        self.assertIn("private void OnDestroy()", actor)
+        self.assertIn("private void SubscribeRuntimeEvents()", actor)
+        self.assertIn("private void UnsubscribeRuntimeEvents()", actor)
+
+        for event in (
+            "Health.Damaged",
+            "Health.Died",
+            "Inventory.Changed",
+            "movement.Stepped",
+            "movement.Jumped",
+            "movement.Landed",
+            "Probe.Interacted",
+            "Weapon.Fired",
+            "Weapon.ReloadStarted",
+            "Weapon.ReloadFinished",
+            "Brain.Shot",
+        ):
+            with self.subTest(event=event):
+                self.assertIn(event + " += ", actor)
+                self.assertIn(event + " -= ", actor)
+
+        self.assertNotIn("Health.Died+=()=>", actor)
+        self.assertNotIn("Health.Damaged+=", actor.replace("Health.Damaged += OnHealthDamaged;", ""))
+        self.assertNotIn("movement.Stepped+=", actor)
+        self.assertNotIn("Weapon.Fired+=", actor)
+
+    def test_legacy_inventory_migration_captures_items_before_durable_save(self):
+        actor = source("Assets/Scripts/Characters/FieldActor.cs")
+        start = actor.index("void MigrateLegacyMedicalChoiceToPhysicalInventory()")
+        end = actor.index("void PersistInventory()", start)
+        migration = actor[start:end]
+        self.assertLess(migration.index("Inventory.Capture("),
+                        migration.index("saveSystem.SaveImmediate()"))
+        self.assertIn("saveSystem.TryCollectWorldLoot", migration)
+        self.assertIn("saveSystem.TryCompleteWorldAction", migration)
+
     def test_inventory_commit_captures_matching_health_and_weapon_state_safely(self):
         actor = source("Assets/Scripts/Characters/FieldActor.cs")
         start = actor.index("void PersistInventory()")
