@@ -106,6 +106,19 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         tests = source("Assets/Tests/EditMode/RuntimeReliabilityRegressionTests.cs")
         self.assertIn("NonFiniteSavedAndAppliedValuesCannotPoisonRectTransform", tests)
 
+    def test_legacy_model_reader_validates_binary_ranges_hierarchy_and_animation_indices(self):
+        reader = source("Assets/Scripts/World/FieldModels.cs")
+        self.assertIn("view.byteOffset < 0 || view.byteLength <= 0", reader)
+        self.assertIn("end > bytes.Length", reader)
+        self.assertIn("System.Buffer.BlockCopy(bytes, offset, values, 0, view.byteLength)", reader)
+        self.assertIn("node.mesh >= doc.meshes.Length", reader)
+        self.assertIn("Model node hierarchy contains a cycle", reader)
+        self.assertIn("Model node hierarchy contains a disconnected node", reader)
+        self.assertIn("channel.target.node >= doc.nodes.Length", reader)
+        self.assertIn("values.Length != times.Length * axes", reader)
+        self.assertIn("float.IsNaN(values[i]) || float.IsInfinity(values[i])", reader)
+
+
 
 
 
