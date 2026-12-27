@@ -99,6 +99,24 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
                         restore.index("save.CapturePlayer(transform, scene)"))
         self.assertIn("save.SaveImmediate();", restore)
 
+    def test_respawn_does_not_retry_an_unavailable_foreign_checkpoint(self):
+        source = read("Assets/Scripts/Save/PlayerCheckpointController.cs")
+        start = source.index("private IEnumerator RespawnRoutine()")
+        end = source.index("private static void ClearForeignSceneLocalState", start)
+        respawn = source[start:end]
+        self.assertIn("CampaignMissionSceneCatalog.IsCampaignScene(destinationScene)", respawn)
+        self.assertIn("ClearForeignSceneLocalState(save, activeScene)", respawn)
+        self.assertIn("destination = spawn", respawn)
+        self.assertIn("flow.LoadChapter(destinationScene)", respawn)
+        self.assertIn("save.CapturePlayer(transform, SceneManager.GetActiveScene().name)", respawn)
+        helper_start = source.index("private static void ClearForeignSceneLocalState")
+        helper_end = source.index("private void RestoreControlAfterRecoveryFailure", helper_start)
+        helper = source[helper_start:helper_end]
+        self.assertIn("save.Current.hasPlayerPosition = false", helper)
+        self.assertIn("save.Current.hasCheckpoint = false", helper)
+        self.assertNotIn("SaveImmediate()", helper,
+            "The corrected spawn and cleanup must be committed as one final respawn snapshot.")
+
 
     def test_same_scene_mission_transition_fallback_uses_new_mission_mapping(self):
         source = read("Assets/Scripts/Story/QuietLanding.cs")
