@@ -380,6 +380,13 @@ namespace DeadEarth.EditorTools
                     ssaoRendererFeatureValid,
                     "The active default Universal Renderer contains an enabled ScreenSpaceAmbientOcclusion Renderer Feature. This is required in addition to the Volume Override.");
 
+                Check("SSAO custom shader integration",
+                    File.ReadAllText("Assets/Resources/Shaders/DE_CharacterSkinSSS.shader")
+                        .Contains("_SCREEN_SPACE_OCCLUSION") &&
+                    File.ReadAllText("Assets/Shaders/RealityImperfectionLit.shader")
+                        .Contains("_SCREEN_SPACE_OCCLUSION"),
+                    "Both custom PBR shaders compile the URP SSAO keyword and route their normalized screen UV into UniversalFragmentPBR.");
+
                 Transform shaftGroup = root.transform.Find(
                     "Atmosphere | Local Volumetric Light Shafts");
                 Check("Local volumetric light shafts",
