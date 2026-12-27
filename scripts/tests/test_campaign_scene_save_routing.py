@@ -130,6 +130,7 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
 
     def test_respawn_commits_restored_health_and_live_ammo_before_scene_rebuild(self):
         source = read("Assets/Scripts/Save/PlayerCheckpointController.cs")
+        self.assertNotIn("CaptureRespawnVitalsAndLoadout", source)
         start = source.index("private IEnumerator RespawnRoutine()")
         end = source.index("private void CaptureVitalsAndLoadout", start)
         respawn = source[start:end]
