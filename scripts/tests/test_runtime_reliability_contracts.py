@@ -9,6 +9,37 @@ def source(relative):
 
 
 class RuntimeReliabilityContractTests(unittest.TestCase):
+    def test_ai_world_memory_and_actor_stress_subscribe_to_one_canonical_acoustic_stream(self):
+        for relative in (
+            "Assets/Scripts/Combat/EnemyCombatBrain.cs",
+            "Assets/Scripts/World/WorldConsequenceRuntime.cs",
+            "Assets/Scripts/Characters/ActorEnvironmentProbe.cs",
+        ):
+            with self.subTest(path=relative):
+                content = source(relative)
+                self.assertIn("AcousticStimulusBus.Emitted +=", content)
+                self.assertIn("AcousticStimulusBus.Emitted -=", content)
+                self.assertNotIn("PerceptionNoiseBus.Emitted", content)
+                self.assertNotIn("CombatNoiseBus.AcousticEmitted", content)
+                self.assertNotIn("CombatNoiseBus.NoiseEmitted", content)
+
+    def test_legacy_noise_facades_forward_through_one_canonical_validation_path(self):
+        canonical = source("Assets/Scripts/Audio/AcousticStimulusBus.cs")
+        self.assertIn("MaximumAudibleRadiusMeters = 150f", canonical)
+        self.assertIn("public static bool TryEmit(", canonical)
+        for relative in (
+            "Assets/Scripts/Characters/PerceptionNoiseBus.cs",
+            "Assets/Scripts/Combat/CombatNoiseBus.cs",
+        ):
+            with self.subTest(path=relative):
+                content = source(relative)
+                self.assertIn("AcousticStimulusBus.TryEmit(", content)
+                self.assertNotIn("Mathf.Clamp(radius", content)
+                self.assertNotIn("Mathf.Clamp(audibleRadius", content)
+
+        tests = source("Assets/Tests/EditMode/RuntimeReliabilityRegressionTests.cs")
+        self.assertIn("LegacyPerceptionAndCombatAdaptersPublishExactlyOneCanonicalStimulus", tests)
+
     def test_perception_bus_rejects_non_finite_data_and_clamps_hearing_radius(self):
         bus = source("Assets/Scripts/Characters/PerceptionNoiseBus.cs")
         self.assertIn("IsFinite(position.x)", bus)
@@ -46,8 +77,8 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
 
     def test_acoustic_and_save_migration_editmode_regressions_are_registered(self):
         tests = source("Assets/Tests/EditMode/RuntimeReliabilityRegressionTests.cs")
-        self.assertIn("NonFiniteAndNonPositiveStimuliAreRejected", tests)
-        self.assertIn("FiniteStimuliAreClampedToTheSharedHearingBudget", tests)
+        self.assertIn("CanonicalBusRejectsNonFiniteAndNonPositiveStimuli", tests)
+        self.assertIn("CanonicalBusClampsEveryValidStimulusToTheSharedHearingBudget", tests)
         self.assertIn("GoldenSchemaFixturesMigrateToCurrentVersionWithoutLosingExistingProgress", tests)
         self.assertIn("MismatchedInventoryArraysAreSafelyTruncatedToTheCommonLength", tests)
         self.assertIn("FutureAndInvalidSchemasAreRejected", tests)
