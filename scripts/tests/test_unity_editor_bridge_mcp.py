@@ -55,7 +55,7 @@ class UnityBridgeMcpTests(unittest.TestCase):
         )
 
     def test_project_codex_config_allows_only_the_six_read_only_tools(self):
-        config_path = SCRIPT.parents[1] / ".codex" / "config.toml"
+        config_path = SCRIPT.parents[2] / ".codex" / "config.toml"
         with config_path.open("rb") as stream:
             config = tomllib.load(stream)
 
