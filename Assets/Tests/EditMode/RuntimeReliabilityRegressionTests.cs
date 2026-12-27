@@ -5,10 +5,43 @@ using NUnit.Framework;
 using UnityEngine;
 using DeadEarth.Audio;
 using DeadEarth.Characters;
+using DeadEarth.Combat;
 using DeadEarth.World;
 
 namespace DeadEarth.Tests
 {
+    public sealed class HealthScalingRegressionTests
+    {
+        [Test]
+        public void NonRefillMaximumHealthChangesPreserveNormalizedHealth()
+        {
+            GameObject owner = new GameObject("Health scaling test");
+            try
+            {
+                HealthComponent health = owner.AddComponent<HealthComponent>();
+                health.ApplyDamage(new DamageInfo(25f, Vector3.zero, Vector3.forward, null));
+                Assert.AreEqual(75f, health.CurrentHealth, 0.001f);
+                Assert.AreEqual(0.75f, health.Normalized, 0.001f);
+
+                health.SetMaximumHealth(200f, false);
+                Assert.AreEqual(150f, health.CurrentHealth, 0.001f);
+                Assert.AreEqual(0.75f, health.Normalized, 0.001f);
+
+                health.SetMaximumHealth(100f, false);
+                Assert.AreEqual(75f, health.CurrentHealth, 0.001f);
+                Assert.AreEqual(0.75f, health.Normalized, 0.001f);
+
+                health.SetMaximumHealth(50f, true);
+                Assert.AreEqual(50f, health.CurrentHealth, 0.001f);
+                Assert.AreEqual(1f, health.Normalized, 0.001f);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(owner);
+            }
+        }
+    }
+
     public sealed class PerceptionNoiseBusTests
     {
         [Test]
