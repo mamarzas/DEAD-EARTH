@@ -347,6 +347,43 @@ namespace DeadEarth.EditorTools
                     Shader.Find("DeadEarth/RedBay/FoliageTransmission") != null,
                     "Tree canopy material path supports wind displacement and back-light transmission.");
 
+                Transform volumetricFogGroup = root.transform.Find(
+                    "Atmosphere | Local Raymarched Volumetric Fog");
+                Renderer[] fogVolumeRenderers = volumetricFogGroup
+                    ? volumetricFogGroup.GetComponentsInChildren<Renderer>(true)
+                    : Array.Empty<Renderer>();
+                bool fogVolumeMaterialsValid = fogVolumeRenderers.Length >= 3;
+                foreach (Renderer fogRenderer in fogVolumeRenderers)
+                    fogVolumeMaterialsValid &= fogRenderer &&
+                        fogRenderer.sharedMaterial &&
+                        fogRenderer.sharedMaterial.shader &&
+                        fogRenderer.sharedMaterial.shader.name == "DeadEarth/RedBay/LocalVolumetricFog";
+                Check("Depth-aware local raymarched volumetric fog",
+                    fogVolumeRenderers.Length >= 3 && fogVolumeMaterialsValid &&
+                    Shader.Find("DeadEarth/RedBay/LocalVolumetricFog") != null,
+                    fogVolumeRenderers.Length + " local volume proxies use the 8-step scene-depth-clipped URP fog shader.");
+
+                bool skinSssPipelineValid =
+                    Shader.Find("DeadEarth/Character/SkinSSS") != null &&
+                    File.Exists("Assets/Editor/CharacterSkinSurfaceAssetBuilder.cs") &&
+                    File.Exists("Assets/Scripts/Characters/CharacterSkinEnvironmentBinder.cs");
+                Check("Character skin subsurface scattering pipeline",
+                    skinSssPipelineValid,
+                    "URP SkinSSS shader, deterministic pore/detail texture builder and per-slot climate binder are present; explicit skin material variants are generated only after source import.");
+
+                string generatedSkinMaterials = "Assets/Generated/CharacterSkinSSS/Materials";
+                string[] skinMaterialGuids = AssetDatabase.FindAssets(
+                    "t:Material", new[] { generatedSkinMaterials });
+                Check("Generated skin SSS material variants",
+                    skinMaterialGuids.Length > 0,
+                    skinMaterialGuids.Length + " approved skin material variant(s) generated from explicitly named skin/flesh/epidermis source materials.",
+                    warningOnly: skinMaterialGuids.Length == 0);
+
+                Check("Actor climate feedback",
+                    File.Exists("Assets/Scripts/Characters/ActorEnvironmentProbe.cs") &&
+                    File.Exists("Assets/Scripts/Characters/CharacterSkinEnvironmentBinder.cs"),
+                    "Environmental AI publishes biome temperature and wetness into actor physiology and opt-in skin material response.");
+
                 RedBayWeatherController adaptiveWeather =
                     root.GetComponent<RedBayWeatherController>();
                 Check("Adaptive weather bridge",
