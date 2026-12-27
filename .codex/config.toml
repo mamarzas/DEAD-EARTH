@@ -4,7 +4,7 @@
 
 [mcp_servers.dead_earth_unity]
 command = "python"
-args = ["tools/unity_bridge_mcp.py"]
+args = ["scripts/bridge/unity_bridge_mcp.py"]
 cwd = "."
 env_vars = ["DEAD_EARTH_UNITY_BRIDGE_TOKEN"]
 enabled = true
