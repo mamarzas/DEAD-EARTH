@@ -56,6 +56,8 @@
 
 ---
 
+**یکپارچگی Fog و Perception:** `RedBayEnvironmentalDirector` تنها مرجع `currentFog` است. `RedBayWeatherController` همان چگالی را بدون oscillator ثانویه به `RenderSettings.fogDensity` می‌فرستد؛ `GetVisibilityMultiplier` نیز از همان `currentFog/currentRain` استفاده می‌کند. این قرارداد مانع اختلاف میان مه قابل‌مشاهده و برد دید دشمن می‌شود.
+
 ## 3. Utility AI و منطق تصمیم
 
 ### 3.1 نواحی محیطی
