@@ -31,6 +31,70 @@ namespace DeadEarth.Tests
         }
     }
 
+    public sealed class EnemyCombatDecisionRulesTests
+    {
+        [TestCase(0.994f, false)]
+        [TestCase(0.995f, true)]
+        [TestCase(1f, true)]
+        [TestCase(float.NaN, false)]
+        [TestCase(float.PositiveInfinity, false)]
+        public void VisualEngagementUsesFiniteConfirmedAwareness(float awareness, bool expected)
+        {
+            Assert.AreEqual(expected,
+                EnemyCombatDecisionRules.HasConfirmedVisualContact(awareness));
+        }
+
+        [Test]
+        public void SuspicionOnlyBeginsForPatrollingVisibleTargetsBelowEngagementThreshold()
+        {
+            Assert.IsTrue(EnemyCombatDecisionRules.ShouldEnterSuspicious(true, true, 0.4f));
+            Assert.IsFalse(EnemyCombatDecisionRules.ShouldEnterSuspicious(false, true, 0.4f));
+            Assert.IsFalse(EnemyCombatDecisionRules.ShouldEnterSuspicious(true, false, 0.4f));
+            Assert.IsFalse(EnemyCombatDecisionRules.ShouldEnterSuspicious(true, true, 1f));
+        }
+
+        [Test]
+        public void DirectVisualEngagementAndDeadAgentsCannotConsumeDelayedSquadIntel()
+        {
+            Assert.IsFalse(EnemyCombatDecisionRules.ShouldConsumeSquadIntel(true, false, false));
+            Assert.IsFalse(EnemyCombatDecisionRules.ShouldConsumeSquadIntel(false, true, true));
+            Assert.IsTrue(EnemyCombatDecisionRules.ShouldConsumeSquadIntel(false, true, false));
+            Assert.IsTrue(EnemyCombatDecisionRules.ShouldConsumeSquadIntel(false, false, true));
+        }
+
+        [Test]
+        public void SuspicionReturnsToPatrolOnlyBelowTheConfiguredThreshold()
+        {
+            Assert.IsTrue(EnemyCombatDecisionRules.ShouldReturnToPatrolFromSuspicion(true, 0.02f));
+            Assert.IsFalse(EnemyCombatDecisionRules.ShouldReturnToPatrolFromSuspicion(true, 0.021f));
+            Assert.IsFalse(EnemyCombatDecisionRules.ShouldReturnToPatrolFromSuspicion(false, 0f));
+            Assert.IsFalse(EnemyCombatDecisionRules.ShouldReturnToPatrolFromSuspicion(true, float.NaN));
+        }
+
+        [Test]
+        public void InvestigationAndSearchRespectMemoryExpiryAndConfidenceThresholds()
+        {
+            Assert.IsTrue(EnemyCombatDecisionRules.ShouldBeginSearch(true, 1f));
+            Assert.IsTrue(EnemyCombatDecisionRules.ShouldBeginSearch(false, 0.05f));
+            Assert.IsFalse(EnemyCombatDecisionRules.ShouldBeginSearch(false, 0.051f));
+            Assert.IsTrue(EnemyCombatDecisionRules.ShouldBeginSearch(false, float.NaN));
+
+            Assert.IsTrue(EnemyCombatDecisionRules.ShouldFinishSearch(true, 1f));
+            Assert.IsTrue(EnemyCombatDecisionRules.ShouldFinishSearch(false, 0.035f));
+            Assert.IsFalse(EnemyCombatDecisionRules.ShouldFinishSearch(false, 0.036f));
+        }
+
+        [Test]
+        public void SaturatedOrObstructedSightRayNeverCountsAsClear()
+        {
+            Assert.IsFalse(EnemyCombatDecisionRules.IsLineOfSightClear(true, false, false));
+            Assert.IsFalse(EnemyCombatDecisionRules.IsLineOfSightClear(true, true, true));
+            Assert.IsFalse(EnemyCombatDecisionRules.IsLineOfSightClear(false, true, false));
+            Assert.IsTrue(EnemyCombatDecisionRules.IsLineOfSightClear(false, false, false));
+            Assert.IsTrue(EnemyCombatDecisionRules.IsLineOfSightClear(false, true, true));
+        }
+    }
+
     public sealed class HealthScalingRegressionTests
     {
         [Test]
