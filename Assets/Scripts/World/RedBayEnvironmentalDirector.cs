@@ -50,6 +50,7 @@ namespace DeadEarth.World
         [SerializeField] private DayNightCycle dayNightCycle;
         [SerializeField] private Volume postProcessVolume;
         [SerializeField] private Material hdrSkyboxMaterial;
+        [SerializeField] private Renderer[] localFogRenderers;
 
         [Header("Utility AI cadence")]
         [SerializeField, Min(.25f)] private float decisionInterval = 5f;
@@ -176,6 +177,7 @@ namespace DeadEarth.World
         private static readonly int EnvironmentWindDirectionId = Shader.PropertyToID("_DE_EnvironmentWindDirection");
         private static readonly int EnvironmentCloudId = Shader.PropertyToID("_DE_EnvironmentCloud");
         private static readonly int EnvironmentDaylightId = Shader.PropertyToID("_DE_EnvironmentDaylight");
+        private static readonly int EnvironmentFogColorId = Shader.PropertyToID("_DE_EnvironmentFogColor");
 
         private void OnEnable()
         {
@@ -269,6 +271,16 @@ namespace DeadEarth.World
 
             cameraData.renderPostProcessing = true;
             cameraData.volumeTrigger = mainCamera.transform;
+            bool supportsLocalFog = SystemInfo.graphicsMemorySize >= 3000 &&
+                SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
+            cameraData.requiresDepthTexture = supportsLocalFog
+                ? CameraOverrideOption.On : CameraOverrideOption.Off;
+            if (localFogRenderers != null)
+            {
+                for (int i = 0; i < localFogRenderers.Length; i++)
+                    if (localFogRenderers[i])
+                        localFogRenderers[i].enabled = supportsLocalFog;
+            }
             configuredPostProcessCamera = mainCamera;
         }
 
@@ -626,6 +638,7 @@ namespace DeadEarth.World
             Shader.SetGlobalFloat(EnvironmentWetnessId, surfaceWetness);
             Shader.SetGlobalFloat(EnvironmentWindId, currentWind);
             Shader.SetGlobalFloat(EnvironmentFogId, currentFog);
+            Shader.SetGlobalColor(EnvironmentFogColorId, currentFogColor);
             Shader.SetGlobalFloat(EnvironmentCloudId, currentCloud);
             float daylight = dayNightCycle
                 ? Mathf.Clamp01(Mathf.Sin((dayNightCycle.TimeOfDay - .25f) * Mathf.PI * 2f) * .5f + .5f)
@@ -733,6 +746,7 @@ namespace DeadEarth.World
                 Shader.SetGlobalFloat(EnvironmentFogId, 0f);
                 Shader.SetGlobalFloat(EnvironmentCloudId, 0f);
                 Shader.SetGlobalFloat(EnvironmentDaylightId, 0f);
+                Shader.SetGlobalColor(EnvironmentFogColorId, Color.gray);
                 Shader.SetGlobalFloat(EnvironmentDisturbanceId, 0f);
                 Shader.SetGlobalFloat(EnvironmentBirdActivityId, 1f);
                 Shader.SetGlobalVector(EnvironmentWindDirectionId, new Vector4(1f, 0f, 0f, 0f));
