@@ -39,23 +39,56 @@ namespace DeadEarth.Story
             if (save == null) return;
             AdventureSaveData d = save.Current;
             d.lastScene = "Chapter01";
-            d.campaignOptionAIds = Array.Empty<string>();
-            d.hasPlayerPosition = d.hasCheckpoint = d.hasLoadout = d.medicalUsed = false;
-            d.checkpointId = d.checkpointScene = string.Empty;
-            d.playerPosition = new float[3]; d.checkpointPosition = new float[3];
-            d.clearedPatrolIds = d.discoveredTraceIds = Array.Empty<string>();
+            d.hasPlayerPosition = false;
+            d.hasCheckpoint = false;
+            d.hasLoadout = false;
+            d.rifleEquipped = false;
+            d.medicalUsed = false;
+            d.checkpointId = string.Empty;
+            d.checkpointScene = string.Empty;
+            d.playerPosition = new float[3];
+            d.checkpointPosition = new float[3];
+
+            // Every stable ID array is campaign-scoped. Reset the complete run ledger
+            // here as well as deleting the previous save file, so this method stays safe
+            // if a future menu/reset path invokes it without recreating AdventureSaveData.
+            d.clearedPatrolIds = Array.Empty<string>();
+            d.discoveredTraceIds = Array.Empty<string>();
+            d.completedQuestIds = Array.Empty<string>();
+            d.collectedWorldLootIds = Array.Empty<string>();
+            d.completedWorldActionIds = Array.Empty<string>();
+            d.inventoryItemIds = Array.Empty<string>();
+            d.inventoryQuantities = Array.Empty<int>();
+
             d.worldMemory = WorldMemoryLedger.CreateEmpty();
             d.worldConsequences = new WorldConsequenceSaveData();
             d.hasSurvivalState = true;
-            d.survivalHydration = 100f; d.survivalNutrition = 100f;
-            d.survivalFatigue = 0f; d.survivalStress = 0f;
-            d.completedWorldActionIds = Array.Empty<string>();
+            d.survivalHydration = 100f;
+            d.survivalNutrition = 100f;
+            d.survivalFatigue = 0f;
+            d.survivalStress = 0f;
+
             WeaponProgression.ResetForNewCampaign(d);
-            d.campaignChapter=1; d.campaignMissionId="01-01"; d.campaignObjectiveIds=Array.Empty<string>();
-            d.campaignChoiceIds=Array.Empty<string>(); d.campaignRadioBeatIds=Array.Empty<string>(); d.campaignDialogueBeatIds=Array.Empty<string>();
-            d.campaignEvidenceIds=Array.Empty<string>(); d.campaignEvidenceScore=0; d.campaignSquadTrust=0;
-            d.campaignSurvivorsSaved=0; d.campaignShadowRescued=false; d.campaignStealthEvidence=false;
-            d.campaignEldraskiAlive=true; d.campaignCypherTrust=0; d.campaignEnding=string.Empty; d.storyChapter=1;
+            d.campaignChapter = 1;
+            d.campaignMissionId = "01-01";
+            d.campaignObjectiveIds = Array.Empty<string>();
+            d.campaignChoiceIds = Array.Empty<string>();
+            d.campaignOptionAIds = Array.Empty<string>();
+            d.campaignRadioBeatIds = Array.Empty<string>();
+            d.campaignDialogueBeatIds = Array.Empty<string>();
+            d.campaignEvidenceIds = Array.Empty<string>();
+            d.campaignEvidenceScore = 0;
+            d.campaignSquadTrust = 0;
+            d.campaignSurvivorsSaved = 0;
+            d.campaignShadowRescued = false;
+            d.campaignStealthEvidence = false;
+            d.campaignEldraskiAlive = true;
+            d.campaignCypherTrust = 0;
+            d.campaignEnding = string.Empty;
+            d.storyChapter = 1;
+            d.vitality = 100f;
+            d.rifleClip = d.rifleReserve = d.pistolClip = d.pistolReserve = 0;
+            d.campaignWorldScaleRevision = 0;
             save.SaveImmediate(); ResolveCurrentMission();
         }
 
