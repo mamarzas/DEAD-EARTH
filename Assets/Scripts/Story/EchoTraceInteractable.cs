@@ -39,11 +39,15 @@ public sealed class EchoTraceInteractable : MonoBehaviour, IInteractable, IActor
         AdventureSaveSystem save = AdventureSaveSystem.Instance;
         bool isNewDiscovery = save != null && save.TryDiscoverTrace(definition.TraceId);
 
-        // Echo Trace is a persistent story collectible: commit a first discovery immediately
-        // so an app interruption cannot erase the player's narrative progress.
-        if (isNewDiscovery) save.SaveImmediate();
-        if (isNewDiscovery && CampaignDirector.Instance != null)
-            CampaignDirector.Instance.DiscoverEvidence(definition.TraceId, 1);
+        // Echo Trace and its evidence projection share one durable commit when possible.
+        // If the campaign evidence already existed, still commit the new discovery ID.
+        if (isNewDiscovery)
+        {
+            bool evidenceRecorded = CampaignDirector.Instance != null &&
+                CampaignDirector.Instance.DiscoverEvidence(definition.TraceId, 1);
+            if (!evidenceRecorded && save != null)
+                save.SaveImmediate();
+        }
 
         if (playbackSource && definition.AudioFragment)
         {
