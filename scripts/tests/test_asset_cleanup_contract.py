@@ -160,6 +160,39 @@ class RepositoryCleanupContractTests(unittest.TestCase):
                         rebuild.index("AssetDatabase.DeleteAsset(Root)"))
         self.assertIn("BuildAll();", rebuild)
 
+    def test_actor_embodiment_injection_confirms_and_groups_scene_undo(self):
+        builder = (ROOT / "Assets" / "Editor" / "ActorEmbodimentTools.cs").read_text(encoding="utf-8")
+        self.assertIn("EditorDestructiveOperationGuard.Confirm", builder)
+        self.assertIn("SaveCurrentModifiedScenesIfUserWantsTo()", builder)
+        self.assertIn("Undo.IncrementCurrentGroup()", builder)
+        self.assertIn("Undo.CollapseUndoOperations(undoGroup)", builder)
+        self.assertIn("PrefabUtility.IsPartOfPrefabAsset(actor)", builder)
+
+    def test_satellite_candidate_prefab_creation_is_confirmed(self):
+        builder = (ROOT / "Assets" / "Editor" / "RedBayOpenWorldBuilder.cs").read_text(encoding="utf-8")
+        start = builder.index("public static void BuildSatellitePanelCandidatePrefab()")
+        end = builder.index("[MenuItem(", start)
+        method = builder[start:end]
+        self.assertIn("EditorDestructiveOperationGuard.Confirm", method)
+        self.assertIn("SatellitePanelSourcePath, SatellitePanelPrefabPath", method)
+        self.assertLess(method.index("EditorDestructiveOperationGuard.Confirm"),
+                        method.index("AssetDatabase.ImportAsset"))
+
+    def test_generated_audit_report_overwrites_are_confirmed(self):
+        for relative in (
+            "Assets/Editor/EnemyCharacterProductionPipeline.cs",
+            "Assets/Editor/RedBayOpenWorldAudit.cs",
+        ):
+            with self.subTest(path=relative):
+                builder = (ROOT / relative).read_text(encoding="utf-8")
+                self.assertIn("EditorDestructiveOperationGuard.Confirm", builder)
+        enemy = (ROOT / "Assets" / "Editor" / "EnemyCharacterProductionPipeline.cs").read_text(encoding="utf-8")
+        self.assertLess(enemy.index("EditorDestructiveOperationGuard.Confirm"),
+                        enemy.index("WriteReport(report)"))
+        world = (ROOT / "Assets" / "Editor" / "RedBayOpenWorldAudit.cs").read_text(encoding="utf-8")
+        self.assertLess(world.index("EditorDestructiveOperationGuard.Confirm"),
+                        world.index("File.WriteAllText(ReportPath"))
+
     def test_git_lfs_rules_cover_large_model_and_runtime_payload_extensions(self):
         attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8")
         for pattern in ("*.glb", "*.bytes", "*.fbx"):
