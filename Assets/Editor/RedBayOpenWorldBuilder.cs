@@ -31,6 +31,8 @@ namespace DeadEarth.EditorTools
         const float OriginZ = -60f;
         const float TerrainY = -0.3f;
         const int TreeCount = 2800;
+        static readonly Dictionary<int, RedBaySurfaceTextureGenerator.SurfaceMaps> TerrainTextureCache =
+            new Dictionary<int, RedBaySurfaceTextureGenerator.SurfaceMaps>();
 
         // Single, source-reviewed visual candidate for the communications outpost.
         // The source remains outside Resources; this prefab is editor-generated and
@@ -568,6 +570,7 @@ namespace DeadEarth.EditorTools
 
         static TerrainLayer[] BuildLayers()
         {
+            TerrainTextureCache.Clear();
             var result = new TerrainLayer[LayerNames.Length];
             for (int i = 0; i < LayerNames.Length; i++)
             {
@@ -605,7 +608,34 @@ namespace DeadEarth.EditorTools
                 AssetDatabase.CreateAsset(layer, layerPath);
                 result[i] = layer;
             }
+            TerrainTextureCache.Clear();
             return result;
+        }
+
+        static RedBaySurfaceTextureGenerator.SurfaceMaps GetTerrainMaps(Color baseColor, int seed)
+        {
+            if (!TerrainTextureCache.TryGetValue(seed, out RedBaySurfaceTextureGenerator.SurfaceMaps maps))
+            {
+                string style = LayerNames[seed];
+                float smoothness = seed == 1 ? .22f : .08f;
+                maps = RedBaySurfaceTextureGenerator.Generate(
+                    style, baseColor, 0f, smoothness, seed * 101 + 17, 0.72f, 512);
+                TerrainTextureCache.Add(seed, maps);
+                if (maps.MaxSeamRatio > 2.75f)
+                    Debug.LogWarning("[Red Bay Terrain] Elevated measured texture seam ratio for " +
+                        style + ": " + maps.MaxSeamRatio.ToString("F3"));
+            }
+            return maps;
+        }
+
+        static Texture2D ToTexture(Color32[] pixels, bool linear, string textureName)
+        {
+            const int size = 512;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, linear);
+            texture.name = textureName;
+            texture.SetPixels32(pixels);
+            texture.Apply(true, false);
+            return texture;
         }
 
         static void ConfigureTextureImport(string path, bool normalMap, bool alphaIsTransparency = false, bool linearData = false)
@@ -618,79 +648,28 @@ namespace DeadEarth.EditorTools
             importer.mipmapEnabled = true;
             importer.wrapMode = normalMap || !alphaIsTransparency ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             importer.filterMode = FilterMode.Trilinear;
-            importer.anisoLevel = normalMap ? 4 : 2;
+            importer.anisoLevel = normalMap ? 8 : 4;
             importer.maxTextureSize = normalMap || !alphaIsTransparency ? 512 : 128;
-            importer.textureCompression = TextureImporterCompression.Compressed;
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
             importer.SaveAndReimport();
         }
 
         static Texture2D MakeTile(Color baseColor, int seed)
         {
-            const int size = 512;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, false);
-            var pixels = new Color[size * size];
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float macro = Noise(x, y, .008f, seed * 31f);
-                float mid = Noise(x, y, .026f, seed * 13f);
-                float fine = Noise(x, y, .11f, seed * 7f);
-                float grain = .70f + macro * .22f + mid * .22f + fine * .12f;
-                pixels[y * size + x] = new Color(
-                    Mathf.Clamp01(baseColor.r * grain),
-                    Mathf.Clamp01(baseColor.g * grain),
-                    Mathf.Clamp01(baseColor.b * grain), 1f);
-            }
-            texture.SetPixels(pixels);
-            texture.Apply(true, false);
-            return texture;
+            return ToTexture(GetTerrainMaps(baseColor, seed).BaseColor, false,
+                LayerNames[seed] + "_Diffuse_V2");
         }
 
         static Texture2D MakeNormalTile(int seed)
         {
-            const int size = 512;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, true);
-            var pixels = new Color[size * size];
-            float HeightAt(int x, int y)
-            {
-                return Noise(x, y, .018f, seed * 19f) * .72f +
-                       Noise(x, y, .061f, seed * 11f) * .28f;
-            }
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float dx = HeightAt(x + 1, y) - HeightAt(x - 1, y);
-                float dy = HeightAt(x, y + 1) - HeightAt(x, y - 1);
-                Vector3 normal = new Vector3(-dx * 34f, 1f, -dy * 34f).normalized;
-                pixels[y * size + x] = new Color(
-                    normal.x * .5f + .5f,
-                    normal.y * .5f + .5f,
-                    normal.z * .5f + .5f, 1f);
-            }
-            texture.SetPixels(pixels);
-            texture.Apply(true, false);
-            return texture;
+            return ToTexture(GetTerrainMaps(LayerColors[seed], seed).Normal, true,
+                LayerNames[seed] + "_Normal_V2");
         }
 
         static Texture2D MakeMaskTile(int layer)
         {
-            const int size = 512;
-            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true, true);
-            var pixels = new Color[size * size];
-            float roughness = layer == 1 ? .34f : layer == 0 ? .78f : .88f;
-            for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-            {
-                float broad = Noise(x, y, .009f, layer * 17f + 31f);
-                float fine = Noise(x, y, .055f, layer * 23f + 9f);
-                float occlusion = Mathf.Clamp01(.82f + (broad - .5f) * .22f - fine * .08f);
-                float height = Mathf.Clamp01(.28f + broad * .48f + fine * .24f);
-                float smoothness = Mathf.Clamp01(1f - roughness + (broad - .5f) * .08f);
-                pixels[y * size + x] = new Color(0f, occlusion, height, smoothness);
-            }
-            texture.SetPixels(pixels);
-            texture.Apply(true, false);
-            return texture;
+            return ToTexture(GetTerrainMaps(LayerColors[layer], layer).Mask, true,
+                LayerNames[layer] + "_Mask_V2");
         }
 
         static float[,,] BuildSplatmap(TerrainData data)
