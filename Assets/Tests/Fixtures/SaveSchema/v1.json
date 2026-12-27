@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "lastScene": "Island",
+  "storyChapter": 1,
+  "campaignChapter": 1,
+  "campaignMissionId": "01-02",
+  "campaignObjectiveIds": [
+    "forest.map"
+  ],
+  "clearedPatrolIds": [
+    "patrol.alpha"
+  ],
+  "inventoryItemIds": [
+    "medkit"
+  ],
+  "inventoryQuantities": [
+    2
+  ]
+}
