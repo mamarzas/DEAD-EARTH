@@ -63,6 +63,16 @@ class RepositoryCleanupContractTests(unittest.TestCase):
         self.assertIn("Array.IndexOf(ids, setup.id) < 0", source)
         self.assertIn("save.clearedPatrolIds = ids", source)
 
+    def test_campaign_save_io_is_debounced_serialized_and_flushed(self):
+        source = (ROOT / "Assets" / "Scripts" / "Save" / "AdventureSaveSystem.cs").read_text(encoding="utf-8")
+        self.assertIn("WaitForSecondsRealtime(0.65f)", source)
+        self.assertIn("Task.Run(() =>", source)
+        self.assertIn("JsonUtility.ToJson(Current, false)", source)
+        self.assertIn("WaitForPendingSaveWrite();", source)
+        delete_start = source.index("public static bool DeleteSave()")
+        delete_body = source[delete_start:source.index("static bool IsFinite", delete_start)]
+        self.assertLess(delete_body.index("WaitForPendingSaveWrite();"), delete_body.index("File.Delete(paths[i])"))
+
     def test_unity_bridge_avoids_case_conflicting_root_tools_directory(self):
         self.assertFalse((ROOT / "tools").exists())
         self.assertTrue((ROOT / "scripts" / "bridge" / "unity_bridge_mcp.py").is_file())
