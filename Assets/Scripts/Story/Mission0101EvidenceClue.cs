@@ -154,7 +154,7 @@ namespace DeadEarth.Story
                 {
                     // Normalize saves made before the world-action marker existed.
                     saveSystem.TryCompleteWorldAction(definition.ActionId);
-                    saveSystem.Save();
+                    saveSystem.SaveImmediate();
                     BoxCollider box = GetComponent<BoxCollider>();
                     if (box) box.enabled = false;
                 }
@@ -163,7 +163,7 @@ namespace DeadEarth.Story
 
             AdventureSaveSystem saveSystem = AdventureSaveSystem.Instance;
             saveSystem.TryCompleteWorldAction(definition.ActionId);
-            saveSystem.Save();
+            saveSystem.SaveImmediate();
             discovered = true;
             discoveredThisInteraction = true;
             BoxCollider discoveredCollider = GetComponent<BoxCollider>();
