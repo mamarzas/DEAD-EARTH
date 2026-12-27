@@ -50,6 +50,8 @@ namespace DeadEarth.Story
         int relayTargetIndex = -1;
         float nextUi,smokeUntil;
         bool ready;
+        bool runtimeEventsInitialized;
+        bool runtimeEventsSubscribed;
         bool ownsCommunications, ownsCoastalTrace, ownsPerimeterTrace;
         bool ownsAjaxTemplate, ownsSentryTemplate, ownsWardenTemplate;
         WeaponDefinition runtimeFallbackRifle, runtimeFallbackSidearm;
@@ -155,6 +157,66 @@ namespace DeadEarth.Story
                         hostiles[i].Brain.PerceptionEnabled) count++;
                 return count;
             }
+        }
+
+        void OnEnable()
+        {
+            SubscribeRuntimeEvents();
+        }
+
+        void OnDisable()
+        {
+            UnsubscribeRuntimeEvents();
+        }
+
+        void SubscribeRuntimeEvents()
+        {
+            if (!runtimeEventsInitialized || runtimeEventsSubscribed)
+                return;
+
+            CampaignDirector director = Director;
+            if (director)
+            {
+                director.ChoiceRequested += OnChoice;
+                director.DialogueRequested += OnDialogue;
+                director.RadioRequested += OnRadioRequested;
+                director.ObjectiveCompleted += OnObjectiveCompleted;
+                director.MissionReadyToAdvance += OnComplete;
+            }
+
+            if (enemySquad)
+                enemySquad.CalloutRaised += OnEnemyCalloutRaised;
+
+            for (int i = 0; i < evidenceClues.Count; i++)
+                if (evidenceClues[i])
+                    evidenceClues[i].Discovered += OnMission0101EvidenceDiscovered;
+
+            runtimeEventsSubscribed = true;
+        }
+
+        void UnsubscribeRuntimeEvents()
+        {
+            if (!runtimeEventsSubscribed)
+                return;
+
+            CampaignDirector director = Director;
+            if (director)
+            {
+                director.ChoiceRequested -= OnChoice;
+                director.DialogueRequested -= OnDialogue;
+                director.RadioRequested -= OnRadioRequested;
+                director.ObjectiveCompleted -= OnObjectiveCompleted;
+                director.MissionReadyToAdvance -= OnComplete;
+            }
+
+            if (enemySquad)
+                enemySquad.CalloutRaised -= OnEnemyCalloutRaised;
+
+            for (int i = 0; i < evidenceClues.Count; i++)
+                if (evidenceClues[i])
+                    evidenceClues[i].Discovered -= OnMission0101EvidenceDiscovered;
+
+            runtimeEventsSubscribed = false;
         }
 
         void Awake()
@@ -268,7 +330,6 @@ namespace DeadEarth.Story
             SpawnMission0101EvidenceClues();
 
             enemySquad = gameObject.AddComponent<EnemySquadCoordinator>();
-            enemySquad.CalloutRaised += OnEnemyCalloutRaised;
             foreach(var a in level.enemies)
             {
                 if(Array.IndexOf(Save.Current.clearedPatrolIds,a.id)>=0)continue;
@@ -296,11 +357,8 @@ namespace DeadEarth.Story
                 hostiles.Add(npc);
                 hostileIds.Add(a.id);
             }
-            Director.ChoiceRequested+=OnChoice;
-            Director.DialogueRequested+=OnDialogue;
-            Director.RadioRequested+=OnRadioRequested;
-            Director.ObjectiveCompleted+=OnObjectiveCompleted;
-            Director.MissionReadyToAdvance+=OnComplete;
+            runtimeEventsInitialized = true;
+            SubscribeRuntimeEvents();
             if (Director.CurrentMission.chapter > 1)
             {
                 CampaignDialogueBeat[] missionBeats = CampaignContent.Dialogues;
@@ -412,7 +470,6 @@ namespace DeadEarth.Story
                 Mission0101EvidenceClue clue = visual.GetComponent<Mission0101EvidenceClue>();
                 if (!clue) clue = visual.AddComponent<Mission0101EvidenceClue>();
                 clue.Configure(definition);
-                clue.Discovered += OnMission0101EvidenceDiscovered;
                 evidenceClues.Add(clue);
             }
         }
@@ -590,18 +647,7 @@ namespace DeadEarth.Story
 
         void OnDestroy()
         {
-            if(Director)
-            {
-                Director.ChoiceRequested-=OnChoice;
-                Director.DialogueRequested-=OnDialogue;
-                Director.RadioRequested-=OnRadioRequested;
-                Director.ObjectiveCompleted-=OnObjectiveCompleted;
-                Director.MissionReadyToAdvance-=OnComplete;
-            }
-            if(enemySquad)enemySquad.CalloutRaised-=OnEnemyCalloutRaised;
-            for (int i = 0; i < evidenceClues.Count; i++)
-                if (evidenceClues[i])
-                    evidenceClues[i].Discovered -= OnMission0101EvidenceDiscovered;
+            UnsubscribeRuntimeEvents();
             evidenceClues.Clear();
             audioBus?.Dispose();
             island?.Dispose();
