@@ -3,6 +3,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using DeadEarth.Characters;
+using DeadEarth.EditorTools;
 
 public static class ActorEmbodimentTools
 {
@@ -47,7 +48,29 @@ public static class ActorEmbodimentTools
     private static void AddDriverToSelected()
     {
         GameObject[] selected = Selection.gameObjects;
+        if (selected == null || selected.Length == 0) return;
+
+        var affected = new System.Collections.Generic.List<string>();
+        foreach (GameObject actor in selected)
+        {
+            if (!actor || PrefabUtility.IsPartOfPrefabAsset(actor) ||
+                actor.GetComponent<ActorEmbodiment>())
+                continue;
+            affected.Add(actor.scene.path + " :: " + actor.name);
+        }
+
+        if (affected.Count == 0) return;
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            return;
+        if (!EditorDestructiveOperationGuard.Confirm(
+            "Add ActorEmbodiment components to selected scene actors. Prefab assets are excluded; only the listed scene objects are changed.",
+            affected.ToArray()))
+            return;
+
         int added = 0;
+        Undo.IncrementCurrentGroup();
+        int undoGroup = Undo.GetCurrentGroup();
+        Undo.SetCurrentGroupName("Add DEAD-EARTH Actor Embodiment Drivers");
 
         for (int i = 0; i < selected.Length; i++)
         {
@@ -64,6 +87,7 @@ public static class ActorEmbodimentTools
             added++;
         }
 
+        Undo.CollapseUndoOperations(undoGroup);
         Debug.Log("[DEAD-EARTH] Added procedural body drivers to " + added +
             " selected scene actor(s). Prefab assets are left unchanged.");
     }
