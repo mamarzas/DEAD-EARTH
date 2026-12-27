@@ -20,6 +20,8 @@ namespace DeadEarth.EditorTools
         private const string RenderingRoot = SettingsRoot + "/Rendering";
         private const string RendererPath = RenderingRoot + "/DEAD_EARTH_UniversalRenderer.asset";
         private const string PipelinePath = RenderingRoot + "/DEAD_EARTH_UniversalPipeline.asset";
+        private const string DefaultPostProcessDataPath =
+            "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset";
 
         [MenuItem("DEAD-EARTH/Rendering/Create + Assign URP Project Pipeline")]
         public static void CreateAndAssignMenu()
@@ -181,6 +183,27 @@ namespace DeadEarth.EditorTools
                 return false;
             }
 
+            PostProcessData defaultPostProcessData =
+                AssetDatabase.LoadAssetAtPath<PostProcessData>(DefaultPostProcessDataPath);
+            if (!defaultPostProcessData)
+            {
+                Debug.LogError(
+                    "[DEAD-EARTH URP] The package default PostProcessData asset is missing at " +
+                    DefaultPostProcessDataPath + ". Restore URP 17.7.0 before continuing.");
+                return false;
+            }
+
+            // A UniversalRendererData created with ScriptableObject.CreateInstance has
+            // no PostProcessData reference by default. Without this package asset,
+            // UniversalRenderer reports postProcessEnabled=false and URP Volume effects
+            // (grading, motion blur, vignette and SSAO integration) are not rendered.
+            if (rendererData.postProcessData != defaultPostProcessData)
+            {
+                rendererData.postProcessData = defaultPostProcessData;
+                EditorUtility.SetDirty(rendererData);
+                rendererData.SetDirty();
+            }
+
             string rendererAssetPath = AssetDatabase.GetAssetPath(rendererData);
             if (string.IsNullOrEmpty(rendererAssetPath))
             {
@@ -254,6 +277,12 @@ namespace DeadEarth.EditorTools
                 {
                     rendererData = ScriptableObject.CreateInstance<UniversalRendererData>();
                     rendererData.name = "DEAD-EARTH Universal Renderer";
+                    PostProcessData defaultPostProcessData =
+                        AssetDatabase.LoadAssetAtPath<PostProcessData>(DefaultPostProcessDataPath);
+                    if (!defaultPostProcessData)
+                        throw new InvalidOperationException(
+                            "URP package default PostProcessData is missing: " + DefaultPostProcessDataPath);
+                    rendererData.postProcessData = defaultPostProcessData;
                     AssetDatabase.CreateAsset(rendererData, RendererPath);
                     createdRenderer = true;
                 }
