@@ -58,6 +58,78 @@ namespace DeadEarth.Tests
         }
     }
 
+    public sealed class MobileHudLayoutValidationTests
+    {
+        [Test]
+        public void NonFiniteSavedAndAppliedValuesCannotPoisonRectTransform()
+        {
+            const string id = "hud-element";
+            const string positionKey = "DE_HUD_" + id + "_POS";
+            const string scaleKey = "DE_HUD_" + id + "_SCALE";
+            const string opacityKey = "DE_HUD_" + id + "_OPACITY";
+
+            bool hadPosition = PlayerPrefs.HasKey(positionKey);
+            bool hadScale = PlayerPrefs.HasKey(scaleKey);
+            bool hadOpacity = PlayerPrefs.HasKey(opacityKey);
+            string oldPosition = PlayerPrefs.GetString(positionKey, string.Empty);
+            float oldScale = PlayerPrefs.GetFloat(scaleKey, 1f);
+            float oldOpacity = PlayerPrefs.GetFloat(opacityKey, 1f);
+            GameObject owner = null;
+
+            try
+            {
+                PlayerPrefs.SetString(positionKey, "NaN,Infinity");
+                PlayerPrefs.SetFloat(scaleKey, float.NaN);
+                PlayerPrefs.SetFloat(opacityKey, float.PositiveInfinity);
+
+                owner = new GameObject("HUD layout validation test", typeof(RectTransform));
+                MobileHudLayoutItem item = owner.AddComponent<MobileHudLayoutItem>();
+                RectTransform rect = owner.GetComponent<RectTransform>();
+                CanvasGroup group = owner.GetComponent<CanvasGroup>();
+
+                Assert.AreEqual(Vector2.zero, rect.anchoredPosition,
+                    "Invalid stored coordinates must leave the authored default position intact.");
+                Assert.AreEqual(Vector3.one, rect.localScale,
+                    "Invalid stored scale must fall back to the authored default.");
+                Assert.AreEqual(1f, group.alpha,
+                    "Invalid stored opacity must fall back to fully visible.");
+
+                Vector2 beforePosition = rect.anchoredPosition;
+                Vector3 beforeScale = rect.localScale;
+                float beforeOpacity = group.alpha;
+
+                Assert.IsFalse(item.ApplyLayout(float.NaN, 20f, 1f, 1f));
+                Assert.IsFalse(item.ApplyLayout(20f, float.PositiveInfinity, 1f, 1f));
+                Assert.IsFalse(item.ApplyLayout(20f, 20f, float.NaN, 1f));
+                Assert.IsFalse(item.ApplyLayout(20f, 20f, 1f, float.NegativeInfinity));
+
+                Assert.AreEqual(beforePosition, rect.anchoredPosition);
+                Assert.AreEqual(beforeScale, rect.localScale);
+                Assert.AreEqual(beforeOpacity, group.alpha);
+            }
+            finally
+            {
+                if (owner) UnityEngine.Object.DestroyImmediate(owner);
+                RestorePreference(positionKey, hadPosition, oldPosition);
+                RestorePreference(scaleKey, hadScale, oldScale);
+                RestorePreference(opacityKey, hadOpacity, oldOpacity);
+                PlayerPrefs.Save();
+            }
+        }
+
+        private static void RestorePreference(string key, bool existed, string value)
+        {
+            if (existed) PlayerPrefs.SetString(key, value);
+            else PlayerPrefs.DeleteKey(key);
+        }
+
+        private static void RestorePreference(string key, bool existed, float value)
+        {
+            if (existed) PlayerPrefs.SetFloat(key, value);
+            else PlayerPrefs.DeleteKey(key);
+        }
+    }
+
     public sealed class AdventureSaveDecodeRegressionTests
     {
         [TestCase(1)]
