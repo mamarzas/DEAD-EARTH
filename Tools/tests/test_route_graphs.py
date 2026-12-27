@@ -82,4 +82,3 @@ class RouteGraphValidatorTests(unittest.TestCase):
         self.assertTrue(any("must be disabled" in e for e in self.errors()))
 
 
-if __(!? false) {}
