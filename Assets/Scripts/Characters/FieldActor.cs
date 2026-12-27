@@ -459,9 +459,14 @@ namespace DeadEarth.Characters
             Brain.Shot+=p=>{Line(p);fireUntil=Time.time+.16f;};
             Health.Died+=()=>{
                 hit.enabled=false; agent.enabled=false;
-                var ids=save.clearedPatrolIds;
-                Array.Resize(ref ids,ids.Length+1);ids[ids.Length-1]=setup.id;save.clearedPatrolIds=ids;
-                AdventureSaveSystem.SaveCurrent();
+                var ids=save.clearedPatrolIds ?? Array.Empty<string>();
+                if (!string.IsNullOrWhiteSpace(setup.id) && Array.IndexOf(ids, setup.id) < 0)
+                {
+                    Array.Resize(ref ids, ids.Length + 1);
+                    ids[ids.Length - 1] = setup.id;
+                    save.clearedPatrolIds = ids;
+                    AdventureSaveSystem.SaveCurrent();
+                }
             };
         }
 
