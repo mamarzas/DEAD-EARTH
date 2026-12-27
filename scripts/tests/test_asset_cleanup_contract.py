@@ -67,6 +67,11 @@ class RepositoryCleanupContractTests(unittest.TestCase):
                 builder = (ROOT / relative).read_text(encoding="utf-8")
                 self.assertIn("EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()", builder)
 
+    def test_reality_mask_baker_confirms_scene_mesh_assignments(self):
+        builder = (ROOT / "Assets" / "Editor" / "RealityImperfectionBaker.cs").read_text(encoding="utf-8")
+        self.assertIn("EditorDestructiveOperationGuard.Confirm", builder)
+        self.assertIn("affectedPaths.ToArray()", builder)
+        self.assertIn("Source meshes remain unchanged", builder)
 
 
 if __name__ == "__main__":
