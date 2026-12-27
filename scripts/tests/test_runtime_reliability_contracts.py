@@ -137,6 +137,22 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("Mathf.Clamp01(survivorsSaved / 3f), false)", director)
         self.assertIn("Mathf.Clamp01(Mathf.Max(1, score) / 3f), false)", director)
 
+    def test_enemy_ai_fails_closed_when_nonalloc_line_of_sight_buffer_is_saturated(self):
+        brain = source("Assets/Scripts/Combat/EnemyCombatBrain.cs")
+        self.assertIn("out bool bufferSaturated", brain)
+        self.assertIn("bufferSaturated = true;", brain)
+        self.assertIn("if (bufferSaturated) return false;", brain)
+        self.assertIn("out hit, out bool bufferSaturated", brain)
+
+    def test_direct_visual_engagement_ignores_delayed_squad_intel(self):
+        brain = source("Assets/Scripts/Combat/EnemyCombatBrain.cs")
+        start = brain.index("private void ConsumeSquadIntel()")
+        end = brain.index("private float CurrentMemoryConfidence()", start)
+        consume = brain[start:end]
+        self.assertIn("(state == BrainState.Engage && hasVisualContact)", consume)
+        self.assertLess(consume.index("(state == BrainState.Engage && hasVisualContact)"),
+                        consume.index("squad.TryConsumeIntel"))
+
     def test_inventory_commit_captures_matching_health_and_weapon_state_safely(self):
         actor = source("Assets/Scripts/Characters/FieldActor.cs")
         start = actor.index("void PersistInventory()")
