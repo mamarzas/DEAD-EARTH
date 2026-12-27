@@ -111,6 +111,11 @@ namespace DeadEarth.EditorTools
         [MenuItem("DEAD-EARTH/Production/Build Red Bay Realism Kit")]
         public static void BuildAll()
         {
+            if (AssetDatabase.IsValidFolder(Root) &&
+                !EditorDestructiveOperationGuard.Confirm(
+                    "Rebuild generated Red Bay architecture, shared PBR materials, textures, LODs and VFX assets.",
+                    Root, TextureRoot, MaterialRoot, MeshRoot, PrefabRoot))
+                return;
             BuildAllInternal(false, null);
         }
 
