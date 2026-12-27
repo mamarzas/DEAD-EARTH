@@ -144,6 +144,14 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("if (bufferSaturated) return false;", brain)
         self.assertIn("out hit, out bool bufferSaturated", brain)
 
+    def test_enemy_health_scaling_preserves_current_health_fraction(self):
+        health = source("Assets/Scripts/Combat/HealthComponent.cs")
+        self.assertIn("float healthRatio = maximumHealth > 0f", health)
+        self.assertIn("CurrentHealth / maximumHealth", health)
+        self.assertIn("CurrentHealth = refill ? maximumHealth : healthRatio * maximumHealth", health)
+        tests = source("Assets/Tests/EditMode/RuntimeReliabilityRegressionTests.cs")
+        self.assertIn("NonRefillMaximumHealthChangesPreserveNormalizedHealth", tests)
+
     def test_direct_visual_engagement_ignores_delayed_squad_intel(self):
         brain = source("Assets/Scripts/Combat/EnemyCombatBrain.cs")
         start = brain.index("private void ConsumeSquadIntel()")
