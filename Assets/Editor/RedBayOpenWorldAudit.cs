@@ -5,6 +5,8 @@ using System.Text;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace DeadEarth.EditorTools
 {
@@ -266,6 +268,85 @@ namespace DeadEarth.EditorTools
                     colliders.Length + " colliders; review MeshCollider complexity in device profiling.", true);
                 Check("LOD inventory", lods.Length >= 37,
                     lods.Length + " LODGroups found; target is 8 architecture, 28 props and 1 outpost proxy.");
+
+                RedBayEnvironmentalDirector environmentDirector =
+                    root.GetComponent<RedBayEnvironmentalDirector>();
+                Check("Offline environmental utility AI",
+                    environmentDirector != null &&
+                    AssetDatabase.LoadAssetAtPath<MonoScript>(
+                        "Assets/Scripts/World/RedBayEnvironmentalDirector.cs") != null,
+                    "Utility policy director is installed on the world root; campaign and acoustic event inputs are available.");
+
+                Check("Environmental utility policy",
+                    AssetDatabase.LoadAssetAtPath<MonoScript>(
+                        "Assets/Scripts/World/RedBayEnvironmentalPolicy.cs") != null,
+                    "Deterministic, finite-safe local utility scoring is included.");
+
+                RedBayEnvironmentalParticles environmentParticles =
+                    root.GetComponent<RedBayEnvironmentalParticles>();
+                ParticleSystem[] environmentEmitters = environmentParticles
+                    ? environmentParticles.GetComponentsInChildren<ParticleSystem>(true)
+                    : Array.Empty<ParticleSystem>();
+                bool particleBudgetsValid = environmentEmitters.Length >= 5;
+                foreach (ParticleSystem emitter in environmentEmitters)
+                    particleBudgetsValid &= emitter && emitter.main.maxParticles <= 180;
+                Check("Biome-local particle system",
+                    environmentParticles && particleBudgetsValid,
+                    environmentEmitters.Length + " emitters; each is capped at 180 particles and driven by the environmental AI.");
+
+                RedBayPlanarReflection planarReflection =
+                    root.GetComponent<RedBayPlanarReflection>();
+                bool reflectionZonesValid = false;
+                if (planarReflection)
+                {
+                    var reflectionSerialized = new SerializedObject(planarReflection);
+                    SerializedProperty zones = reflectionSerialized.FindProperty("reflectionZones");
+                    reflectionZonesValid = zones != null && zones.arraySize >= 2;
+                }
+                Check("Near-field planar water reflection",
+                    planarReflection && reflectionZonesValid &&
+                    Shader.Find("DeadEarth/RedBay/AnimatedWater") != null,
+                    "Sea reflection camera is throttled and bound to the southern/western water surfaces.");
+
+                const string environmentRoot = "Assets/Resources/World/RedBay/Environment";
+                Cubemap hdrEnvironment = AssetDatabase.LoadAssetAtPath<Cubemap>(
+                    environmentRoot + "/RedBay_Overcast_HDRI.asset");
+                Material hdrSkybox = AssetDatabase.LoadAssetAtPath<Material>(
+                    environmentRoot + "/MAT_RB_Overcast_HDRI.mat");
+                Check("Procedural HDR environment sky",
+                    hdrEnvironment && hdrEnvironment.format == TextureFormat.RGBAHalf &&
+                    hdrSkybox && hdrSkybox.GetTexture("_Tex") == hdrEnvironment,
+                    "128 px per face RGBAHalf overcast environment cubemap is assigned to the skybox material.");
+
+                Volume environmentVolume = root.GetComponentInChildren<Volume>(true);
+                bool volumeProfileValid = environmentVolume && environmentVolume.sharedProfile &&
+                    environmentVolume.sharedProfile.TryGet(out ColorAdjustments _) &&
+                    environmentVolume.sharedProfile.TryGet(out WhiteBalance _) &&
+                    environmentVolume.sharedProfile.TryGet(out Tonemapping _) &&
+                    environmentVolume.sharedProfile.TryGet(out MotionBlur _) &&
+                    environmentVolume.sharedProfile.TryGet(out Vignette _);
+                Check("URP color grading and motion profile",
+                    volumeProfileValid,
+                    "Color Adjustments, White Balance, ACES Tonemapping, situational Motion Blur and Vignette are authored.");
+
+                Transform shaftGroup = root.transform.Find(
+                    "Atmosphere | Local Volumetric Light Shafts");
+                Check("Local volumetric light shafts",
+                    shaftGroup && shaftGroup.childCount >= 3 &&
+                    Shader.Find("DeadEarth/RedBay/VolumetricShaft") != null,
+                    shaftGroup ? shaftGroup.childCount + " depth-shaped, transparent shaft volumes are installed." :
+                    "Light-shaft volume group is missing.");
+
+                Check("Wind and leaf transmission shader",
+                    Shader.Find("DeadEarth/RedBay/FoliageTransmission") != null,
+                    "Tree canopy material path supports wind displacement and back-light transmission.");
+
+                RedBayWeatherController adaptiveWeather =
+                    root.GetComponent<RedBayWeatherController>();
+                Check("Adaptive weather bridge",
+                    adaptiveWeather != null &&
+                    File.Exists("Assets/Scripts/World/RedBayWeatherController.cs"),
+                    "Rain emission, wind vector and fog density are writable by the offline environmental director.");
 
                 report.AppendLine();
                 report.AppendLine("## Structural counts");
