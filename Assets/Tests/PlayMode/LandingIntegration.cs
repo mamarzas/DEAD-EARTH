@@ -149,6 +149,31 @@ namespace DeadEarth.Tests
         }
 
         [UnityTest]
+        public IEnumerator DirtySettingsFlushWhenServiceComponentIsDisabled()
+        {
+            GameSettingsService service = GameSettingsService.Instance;
+            Assert.IsNotNull(service);
+
+            const float expectedMasterVolume = 0.41f;
+            service.SetMasterVolume(expectedMasterVolume);
+            bool wasEnabled = service.enabled;
+            service.enabled = false;
+
+            string settingsFile = Path.Combine(Application.persistentDataPath,
+                "dead-earth-settings.json");
+            Assert.IsTrue(File.Exists(settingsFile),
+                "Disabling the settings owner must synchronously flush its pending realtime debounce.");
+
+            GameSettingsData persisted =
+                JsonUtility.FromJson<GameSettingsData>(File.ReadAllText(settingsFile));
+            Assert.IsNotNull(persisted);
+            Assert.AreEqual(expectedMasterVolume, persisted.masterVolume, 0.001f);
+
+            service.enabled = wasEnabled;
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator CampaignSaveWritesOffThreadWhilePausedAndLoadFlushesTheLatestSnapshot()
         {
             AdventureSaveSystem save = AdventureSaveSystem.Instance;
