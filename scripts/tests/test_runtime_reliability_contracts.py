@@ -77,6 +77,11 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("FlushPendingSave();", save[start:end])
         for relative in (
             "Assets/Scripts/Story/CampaignDirector.cs",
+            "Assets/Scripts/Story/EchoTraceInteractable.cs",
+            "Assets/Scripts/Story/Mission0101EvidenceClue.cs",
+            "Assets/Scripts/World/WorldConsequenceInteractable.cs",
+            "Assets/Scripts/Story/QuietLanding.cs",
+            "Assets/Scripts/Save/PlayerCheckpointController.cs",
             "Assets/Scripts/Characters/FieldActor.cs",
             "Assets/Scripts/Interaction/WorldLootPickup.cs",
             "Assets/Scripts/Save/CheckpointInteractable.cs",
@@ -84,6 +89,13 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         ):
             with self.subTest(path=relative):
                 self.assertIn("SaveCurrentImmediate()", source(relative))
+
+    def test_non_critical_cinematic_dialogue_persistence_remains_debounced(self):
+        director = source("Assets/Scripts/Story/CampaignDirector.cs")
+        start = director.index("public void RequestDialogueBeat(string dialogueId)")
+        end = director.index("public string ResolveEnding()", start)
+        self.assertIn("AdventureSaveSystem.SaveCurrent();", director[start:end])
+        self.assertNotIn("SaveCurrentImmediate()", director[start:end])
 
     def test_hud_layout_rejects_non_finite_profile_and_playerprefs_values(self):
         item = source("Assets/Scripts/Input/MobileHudLayoutItem.cs")
