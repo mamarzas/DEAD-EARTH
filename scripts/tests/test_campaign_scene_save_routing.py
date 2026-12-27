@@ -133,7 +133,7 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
         start = source.index("private void HandleDeath()")
         end = source.index("private IEnumerator RespawnRoutine()", start)
         death = source[start:end]
-        self.assertIn("CaptureVitalsAndLoadout(save.Current)", death)
+        self.assertIn("CaptureVitalsAndLoadout(data)", death)
         self.assertIn("save.Current.vitality = health.MaximumHealth", death)
         self.assertIn("data.checkpointPosition", death)
         self.assertIn("data.lastScene = data.checkpointScene", death)
