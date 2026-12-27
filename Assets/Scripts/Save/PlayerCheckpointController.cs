@@ -49,7 +49,7 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         else if (!save.Current.hasPlayerPosition)
         {
             save.CapturePlayer(transform, scene);
-            save.Save();
+            save.SaveImmediate();
         }
     }
 
@@ -85,7 +85,7 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         // The revision is persisted so a second load never scales an already-world-space
         // position again. Schema v5 and earlier default to revision zero.
         save.Current.campaignWorldScaleRevision = 1;
-        save.Save();
+        save.SaveImmediate();
     }
 
     private void HandleDeath()
@@ -123,7 +123,7 @@ public sealed class PlayerCheckpointController : MonoBehaviour
                 save.Current.playerPosition = new[] { destination.x, destination.y, destination.z };
                 save.Current.hasPlayerPosition = true;
                 save.Current.lastScene = destinationScene;
-                save.Save();
+                save.SaveImmediate();
 
                 flow.LoadChapter(destinationScene);
                 float elapsed = 0f;
@@ -144,7 +144,7 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         if (save != null)
         {
             save.CapturePlayer(transform, SceneManager.GetActiveScene().name);
-            save.Save();
+            save.SaveImmediate();
         }
     }
 
@@ -191,7 +191,7 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         AdventureSaveSystem save = AdventureSaveSystem.Instance;
         if (save == null) return;
         save.CapturePlayer(transform, SceneManager.GetActiveScene().name);
-        save.Save();
+        save.SaveImmediate();
     }
 
     private void OnDisable()
