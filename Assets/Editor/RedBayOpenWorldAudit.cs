@@ -379,6 +379,30 @@ namespace DeadEarth.EditorTools
                     skinMaterialGuids.Length + " approved skin material variant(s) generated from explicitly named skin/flesh/epidermis source materials.",
                     warningOnly: skinMaterialGuids.Length == 0);
 
+                int validSkinSssMaterialMaps = 0;
+                foreach (string skinGuid in skinMaterialGuids)
+                {
+                    string skinPath = AssetDatabase.GUIDToAssetPath(skinGuid);
+                    Material skinMaterial = AssetDatabase.LoadAssetAtPath<Material>(skinPath);
+                    if (!skinMaterial || !skinMaterial.shader ||
+                        skinMaterial.shader.name != "DeadEarth/Character/SkinSSS")
+                        continue;
+
+                    bool mapsValid =
+                        skinMaterial.GetTexture("_BaseMap") &&
+                        skinMaterial.GetTexture("_SkinMicroNormalMap") &&
+                        skinMaterial.GetTexture("_SkinRoughnessMap") &&
+                        skinMaterial.GetTexture("_SkinDetailMaskMap") &&
+                        skinMaterial.GetTexture("_ThicknessMap") &&
+                        skinMaterial.GetTexture("_OcclusionMap");
+                    if (mapsValid) validSkinSssMaterialMaps++;
+                }
+                Check("Skin SSS PBR and microdetail bindings",
+                    skinMaterialGuids.Length == 0 || validSkinSssMaterialMaps == skinMaterialGuids.Length,
+                    validSkinSssMaterialMaps + "/" + skinMaterialGuids.Length +
+                    " variants bind BaseColor, pore normal, roughness, redness/blemish, thin-tissue and AO maps.",
+                    warningOnly: skinMaterialGuids.Length == 0);
+
                 Check("Actor climate feedback",
                     File.Exists("Assets/Scripts/Characters/ActorEnvironmentProbe.cs") &&
                     File.Exists("Assets/Scripts/Characters/CharacterSkinEnvironmentBinder.cs"),
