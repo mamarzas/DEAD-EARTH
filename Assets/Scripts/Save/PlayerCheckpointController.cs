@@ -123,6 +123,18 @@ public sealed class PlayerCheckpointController : MonoBehaviour
     private void HandleDeath()
     {
         if (respawning || !isActiveAndEnabled) return;
+
+        // Death recovery is deterministic: an app interruption during the respawn delay
+        // must resume at the last safe scene-local position with the same live ammunition,
+        // not resurrect the stale pre-damage health value from an older snapshot.
+        AdventureSaveSystem save = AdventureSaveSystem.Instance;
+        if (save != null)
+        {
+            CaptureVitalsAndLoadout(save.Current);
+            if (health != null) save.Current.vitality = health.MaximumHealth;
+            save.SaveImmediate();
+        }
+
         if (movement != null) movement.enabled = false;
         if (weapon != null) weapon.enabled = false;
         if (interaction != null) interaction.enabled = false;
