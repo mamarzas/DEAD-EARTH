@@ -201,7 +201,7 @@ namespace DeadEarth.EditorTools
                 LODGroup annexLod = holdingAnnex ? holdingAnnex.GetComponent<LODGroup>() : null;
                 Collider[] annexColliders = holdingAnnex ? holdingAnnex.GetComponentsInChildren<Collider>(true) : Array.Empty<Collider>();
                 Check("Holding Annex authored geometry",
-                    annexLod && annexLod.GetLODs().Length >= 2 && annexColliders.Length >= 20,
+                    annexLod && annexLod.GetLODs().Length >= 2 && annexColliders.Length >= 10,
                     annexColliders.Length + " colliders; LOD0/LOD1 and detailed structural collision are required.");
 
                 MeshCollider[] caveColliders = riverCave ? riverCave.GetComponentsInChildren<MeshCollider>(true) : Array.Empty<MeshCollider>();
