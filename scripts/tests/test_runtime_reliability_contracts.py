@@ -137,6 +137,22 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("Mathf.Clamp01(survivorsSaved / 3f), false)", director)
         self.assertIn("Mathf.Clamp01(Mathf.Max(1, score) / 3f), false)", director)
 
+    def test_inventory_commit_captures_matching_health_and_weapon_state_safely(self):
+        actor = source("Assets/Scripts/Characters/FieldActor.cs")
+        start = actor.index("void PersistInventory()")
+        end = actor.index("private void RefreshNeuroBodyInputs()", start)
+        persist = actor[start:end]
+        self.assertLess(persist.index("Snapshot();"), persist.index("Inventory.Capture("))
+        self.assertLess(persist.index("Inventory.Capture("),
+                        persist.index("AdventureSaveSystem.SaveCurrentImmediate();"))
+
+        start = actor.index("public void Snapshot()")
+        end = actor.index("public void Heal()", start)
+        snapshot = actor[start:end]
+        self.assertIn("Health == null || !Health.IsAlive", snapshot)
+        self.assertIn("!data.hasLoadout || Weapon == null", snapshot)
+        self.assertIn("data.vitality = Health.CurrentHealth", snapshot)
+
     def test_inventory_backed_consumables_have_one_inventory_changed_commit(self):
         survival = source("Assets/Scripts/Survival/SurvivalSystem.cs")
         start = survival.index("public bool ConsumeBattery(int amount)")
