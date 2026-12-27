@@ -63,54 +63,112 @@ namespace DeadEarth.Tests
         }
     }
 
-    public sealed class PerceptionNoiseBusTests
+    public sealed class AcousticStimulusBusTests
     {
         [Test]
-        public void NonFiniteAndNonPositiveStimuliAreRejected()
+        public void CanonicalBusRejectsNonFiniteAndNonPositiveStimuli()
         {
             int received = 0;
-            Action<PerceptionNoiseBus.Stimulus> handler = _ => received++;
-            PerceptionNoiseBus.Emitted += handler;
+            Action<AcousticStimulusBus.Stimulus> handler = _ => received++;
+            AcousticStimulusBus.Emitted += handler;
             try
             {
-                PerceptionNoiseBus.Emit(new Vector3(float.NaN, 0f, 0f), 20f, null);
-                PerceptionNoiseBus.Emit(new Vector3(0f, float.PositiveInfinity, 0f), 20f, null);
-                PerceptionNoiseBus.Emit(Vector3.zero, float.PositiveInfinity, null);
-                PerceptionNoiseBus.Emit(Vector3.zero, float.NaN, null);
-                PerceptionNoiseBus.Emit(Vector3.zero, 0f, null);
-                PerceptionNoiseBus.Emit(Vector3.zero, -1f, null);
+                AcousticStimulusBus.TryEmit(new Vector3(float.NaN, 0f, 0f), 20f, null,
+                    AcousticStimulusKind.Generic, out _);
+                AcousticStimulusBus.TryEmit(new Vector3(0f, float.PositiveInfinity, 0f), 20f, null,
+                    AcousticStimulusKind.Generic, out _);
+                AcousticStimulusBus.TryEmit(Vector3.zero, float.PositiveInfinity, null,
+                    AcousticStimulusKind.Generic, out _);
+                AcousticStimulusBus.TryEmit(Vector3.zero, float.NaN, null,
+                    AcousticStimulusKind.Generic, out _);
+                AcousticStimulusBus.TryEmit(Vector3.zero, 0f, null,
+                    AcousticStimulusKind.Generic, out _);
+                AcousticStimulusBus.TryEmit(Vector3.zero, -1f, null,
+                    AcousticStimulusKind.Generic, out _);
 
                 Assert.AreEqual(0, received);
             }
             finally
             {
-                PerceptionNoiseBus.Emitted -= handler;
+                AcousticStimulusBus.Emitted -= handler;
             }
         }
 
         [Test]
-        public void FiniteStimuliAreClampedToTheSharedHearingBudget()
+        public void CanonicalBusClampsEveryValidStimulusToTheSharedHearingBudget()
         {
-            PerceptionNoiseBus.Stimulus received = default;
+            AcousticStimulusBus.Stimulus received = default;
             int count = 0;
-            Action<PerceptionNoiseBus.Stimulus> handler = value =>
+            Action<AcousticStimulusBus.Stimulus> handler = value =>
             {
                 received = value;
                 count++;
             };
-            PerceptionNoiseBus.Emitted += handler;
+            AcousticStimulusBus.Emitted += handler;
             try
             {
-                PerceptionNoiseBus.Emit(Vector3.one, 500f, null, AcousticStimulusKind.Impact);
+                Assert.IsTrue(AcousticStimulusBus.TryEmit(Vector3.one, 500f, null,
+                    AcousticStimulusKind.Impact, out AcousticStimulusBus.Stimulus emitted));
 
                 Assert.AreEqual(1, count);
+                Assert.AreEqual(150f, emitted.Radius);
                 Assert.AreEqual(150f, received.Radius);
                 Assert.AreEqual(Vector3.one, received.Position);
                 Assert.AreEqual(AcousticStimulusKind.Impact, received.Kind);
             }
             finally
             {
-                PerceptionNoiseBus.Emitted -= handler;
+                AcousticStimulusBus.Emitted -= handler;
+            }
+        }
+
+        [Test]
+        public void LegacyPerceptionAndCombatAdaptersPublishExactlyOneCanonicalStimulus()
+        {
+            GameObject source = new GameObject("Acoustic adapter test source");
+            int canonical = 0;
+            int perceptionLegacy = 0;
+            int combatLegacy = 0;
+            int combatAcousticLegacy = 0;
+            AcousticStimulusBus.Stimulus last = default;
+            Action<AcousticStimulusBus.Stimulus> canonicalHandler = value =>
+            {
+                canonical++;
+                last = value;
+            };
+            Action<PerceptionNoiseBus.Stimulus> perceptionHandler = _ => perceptionLegacy++;
+            Action<Vector3, float, GameObject> combatHandler = (_, __, ___) => combatLegacy++;
+            Action<CombatNoiseBus.Stimulus> combatAcousticHandler = _ => combatAcousticLegacy++;
+
+            AcousticStimulusBus.Emitted += canonicalHandler;
+            PerceptionNoiseBus.Emitted += perceptionHandler;
+            CombatNoiseBus.NoiseEmitted += combatHandler;
+            CombatNoiseBus.AcousticEmitted += combatAcousticHandler;
+            try
+            {
+                PerceptionNoiseBus.Emit(Vector3.one, 25f, source.transform, AcousticStimulusKind.Impact);
+                Assert.AreEqual(1, canonical);
+                Assert.AreEqual(1, perceptionLegacy);
+                Assert.AreEqual(0, combatLegacy);
+                Assert.AreEqual(0, combatAcousticLegacy);
+                Assert.AreEqual(source.transform, last.Source);
+
+                CombatNoiseBus.Emit(Vector3.right, 42f, source, AcousticStimulusKind.Weapon);
+                Assert.AreEqual(2, canonical,
+                    "One combat facade call must produce one canonical event, not one per legacy adapter.");
+                Assert.AreEqual(1, perceptionLegacy);
+                Assert.AreEqual(1, combatLegacy);
+                Assert.AreEqual(1, combatAcousticLegacy);
+                Assert.AreEqual(source.transform, last.Source);
+                Assert.AreEqual(AcousticStimulusKind.Weapon, last.Kind);
+            }
+            finally
+            {
+                AcousticStimulusBus.Emitted -= canonicalHandler;
+                PerceptionNoiseBus.Emitted -= perceptionHandler;
+                CombatNoiseBus.NoiseEmitted -= combatHandler;
+                CombatNoiseBus.AcousticEmitted -= combatAcousticHandler;
+                UnityEngine.Object.DestroyImmediate(source);
             }
         }
     }
