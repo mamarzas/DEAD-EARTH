@@ -135,6 +135,10 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
         death = source[start:end]
         self.assertIn("CaptureVitalsAndLoadout(save.Current)", death)
         self.assertIn("save.Current.vitality = health.MaximumHealth", death)
+        self.assertIn("data.checkpointPosition", death)
+        self.assertIn("data.lastScene = data.checkpointScene", death)
+        self.assertIn("data.hasPlayerPosition = false", death)
+        self.assertIn("Application.CanStreamedLevelBeLoaded(data.checkpointScene)", death)
         self.assertIn("save.SaveImmediate()", death)
         self.assertLess(death.index("save.SaveImmediate()"),
                         death.index("movement.enabled = false"))
