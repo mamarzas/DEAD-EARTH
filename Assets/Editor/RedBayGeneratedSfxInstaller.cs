@@ -100,6 +100,16 @@ namespace DeadEarth.EditorTools
         [MenuItem("DEAD-EARTH/Audio/Install Red Bay Generated SFX Pack v1")]
         public static void Install()
         {
+            var affectedPaths = new List<string> { AudioManifestPath, ReportPath };
+            foreach (SfxSpec spec in Specs)
+                affectedPaths.Add(DestinationPath(spec));
+
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Download and install the six checksum-pinned Red Bay one-shot SFX files, update their audio import settings and refresh the install report. " +
+                "Only the listed generated SFX paths are candidates; a second exact-file confirmation is required before replacing known procedural fallback clips.",
+                affectedPaths.ToArray()))
+                return;
+
             try
             {
                 ValidateManifestContract();
