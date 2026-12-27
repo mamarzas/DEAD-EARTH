@@ -196,7 +196,7 @@ Color Grading در runtime روی Volume Profile clone اعمال می‌شود�
 - بازگردانی `GL.invertCulling` با `finally`;
 - Texture بدون Mipmap و فیلتر Bilinear.
 
-River از Reflection Factor پایین‌تر استفاده می‌کند. این سیستم برای کل آب یک کیلومترمربعی رندر کامل انجام نمی‌دهد. بازتاب Planar در Unity باید در Scene و Device واقعاً بررسی شود؛ UV، Y-flip، clipping و هزینه GPU ممکن است به تنظیم نیاز داشته باشند.
+Reflection فقط برای دو سطح Sea Shelf با صفحه افقی Y=1.75m فعال است. رودخانه روی Terrain ارتفاع متغیر دارد؛ بنابراین بازتاب با یک صفحه ثابت برای آن از نظر هندسی نادرست است و Reflection Factor رودخانه عمداً صفر می‌ماند تا تصویر Reflection دریای دوردست روی سطح رودخانه کشیده نشود. رودخانه از Fresnel و رنگ/موج متریال آب استفاده می‌کند. این سیستم برای کل آب یک کیلومترمربعی رندر کامل انجام نمی‌دهد. بازتاب Planar در Unity باید در Scene و Device واقعاً بررسی شود؛ UV، Y-flip، clipping و هزینه GPU ممکن است به تنظیم نیاز داشته باشند.
 
 ---
 
