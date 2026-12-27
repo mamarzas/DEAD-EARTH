@@ -60,12 +60,22 @@ namespace DeadEarth.EditorTools
         [MenuItem("DEAD-EARTH/Production/Rebuild Chapter 01 Hero Assets")]
         public static void RebuildAll()
         {
-            if (!EditorUtility.DisplayDialog("Rebuild Red Bay hero assets",
-                "This deletes only Assets/Generated/RedBayChapter01Hero and rebuilds its three prefabs, meshes, materials and textures. Continue?",
-                "Rebuild", "Cancel")) return;
+            if (!AssetDatabase.IsValidFolder(Root))
+            {
+                BuildAll();
+                return;
+            }
 
-            if (AssetDatabase.IsValidFolder(Root))
-                AssetDatabase.DeleteAsset(Root);
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Delete and fully rebuild the generated Chapter 01 hero asset folder. This replaces three prefabs, their meshes, materials and textures. No campaign scene is changed.",
+                Root, MeshRoot, MaterialRoot, TextureRoot, PrefabRoot))
+                return;
+
+            if (!AssetDatabase.DeleteAsset(Root))
+                throw new InvalidOperationException("Could not remove the generated hero asset folder: " + Root);
+
+            // BuildAll does not need a second prompt because the output folder has been
+            // deliberately removed after the exact destructive path was confirmed above.
             BuildAll();
         }
 
