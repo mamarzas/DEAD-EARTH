@@ -88,6 +88,18 @@ namespace DeadEarth.World
         public float BirdActivity => Mathf.Clamp01(1f - acousticDisturbance);
         public Vector3 CurrentPlayerPosition => player ? player.position : transform.position;
 
+        /// <summary>
+        /// Returns the bounded sight-range response for an observer at a world
+        /// position. Enemy perception uses the same fog/rain state rendered for the
+        /// player, so atmosphere never acts as an invisible AI-only wall.
+        /// </summary>
+        public float GetVisibilityMultiplier(Vector3 observerPosition)
+        {
+            RedBayEnvironmentalZone zone = ResolveZone(observerPosition);
+            return RedBayEnvironmentalPolicy.EvaluateVisibilityMultiplier(
+                currentFog, currentRain, zone);
+        }
+
         private readonly StimulusMemory[] stimulusMemory = new StimulusMemory[StimulusCapacity];
         private int stimulusWriteIndex;
         private int stimulusCount;
