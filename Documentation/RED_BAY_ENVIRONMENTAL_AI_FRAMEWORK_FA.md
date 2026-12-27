@@ -17,7 +17,7 @@
 - `Assets/Settings/Rendering/DEAD_EARTH_UniversalRenderer.asset`
 - `Assets/Settings/Rendering/DEAD_EARTH_UniversalPipeline.asset`
 
-سپس URP را به‌عنوان Graphics Default فعال می‌کند و تنظیم‌های لازم برای این سیستم را اعمال می‌کند: HDR، Camera Depth Texture، SRP Batcher، بدون MSAA اضافی، 2 Shadow Cascade، فاصله Shadow برابر 95 متر، Shadow Map اصلی 2048، و دو Light اضافی. Main Light Shadows و Soft Shadows نیز در serialized backing fields فعال می‌شوند.
+سپس URP را به‌عنوان Graphics Default فعال می‌کند و تنظیم‌های لازم برای این سیستم را اعمال می‌کند: HDR، Camera Depth Texture، SRP Batcher، بدون MSAA اضافی، 2 Shadow Cascade، فاصله Shadow برابر 95 متر، Shadow Map اصلی 2048، و دو Light اضافی. Main Light Shadows و Soft Shadows نیز در serialized backing fields فعال می‌شوند. همچنین `UniversalRendererData.postProcessData` به Asset رسمی `Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset` متصل می‌شود؛ ساخت Renderer بدون این مرجع، Post Processing را غیرفعال می‌کند و Volumeهای Color Grading، Motion Blur، Vignette و SSAO عملاً اجرا نمی‌شوند. Bootstrapper در نبود این Asset عملیات را متوقف می‌کند.
 
 فرمان:
 **DEAD-EARTH → Rendering → Create + Assign URP Project Pipeline**
