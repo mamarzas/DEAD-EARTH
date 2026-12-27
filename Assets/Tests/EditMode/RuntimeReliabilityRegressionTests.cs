@@ -122,6 +122,16 @@ namespace DeadEarth.Tests
                 MobileHudLayoutItem item = owner.AddComponent<MobileHudLayoutItem>();
                 RectTransform rect = owner.GetComponent<RectTransform>();
                 CanvasGroup group = owner.GetComponent<CanvasGroup>();
+                if (!group) group = owner.AddComponent<CanvasGroup>();
+
+                // EditMode lifecycle callbacks are not guaranteed to run in every Unity
+                // editor version. Seed the exact private runtime references explicitly.
+                SetPrivateField(item, "rect", rect);
+                SetPrivateField(item, "defaultPosition", rect.anchoredPosition);
+                SetPrivateField(item, "defaultScale", rect.localScale);
+                SetPrivateField(item, "opacityGroup", group);
+                typeof(MobileHudLayoutItem).GetMethod("RestoreSavedLayout",
+                    BindingFlags.Instance | BindingFlags.NonPublic).Invoke(item, null);
 
                 Assert.AreEqual(Vector2.zero, rect.anchoredPosition,
                     "Invalid stored coordinates must leave the authored default position intact.");
@@ -151,6 +161,14 @@ namespace DeadEarth.Tests
                 RestorePreference(opacityKey, hadOpacity, oldOpacity);
                 PlayerPrefs.Save();
             }
+        }
+
+        private static void SetPrivateField(object target, string name, object value)
+        {
+            FieldInfo field = target.GetType().GetField(name,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(field, "Missing private test seam: " + name);
+            field.SetValue(target, value);
         }
 
         private static void RestorePreference(string key, bool existed, string value)
