@@ -89,7 +89,7 @@ Shader "DeadEarth/RedBay/LocalVolumetricFog"
 
             bool IntersectUnitBox(float3 origin, float3 direction, out float nearT, out float farT)
             {
-                float3 safeDirection = sign(direction) * max(abs(direction), 0.0001);
+                float3 safeDirection = float3(\n                    abs(direction.x) < 0.0001 ? (direction.x < 0.0 ? -0.0001 : 0.0001) : direction.x,\n                    abs(direction.y) < 0.0001 ? (direction.y < 0.0 ? -0.0001 : 0.0001) : direction.y,\n                    abs(direction.z) < 0.0001 ? (direction.z < 0.0 ? -0.0001 : 0.0001) : direction.z);
                 float3 inverseDirection = rcp(safeDirection);
                 float3 t0 = (-0.5 - origin) * inverseDirection;
                 float3 t1 = ( 0.5 - origin) * inverseDirection;
@@ -119,7 +119,9 @@ Shader "DeadEarth/RedBay/LocalVolumetricFog"
                 float3 cameraWS = _WorldSpaceCameraPos;
                 float3 rayDirectionWS = normalize(input.positionWS - cameraWS);
                 float3 rayOriginOS = TransformWorldToObject(cameraWS);
-                float3 rayDirectionOS = normalize(TransformWorldToObjectDir(rayDirectionWS));
+                // Keep the inverse-transform scale. The world ray is unit length, so
+                // box intersection t remains measured in metres even for non-uniform boxes.
+                float3 rayDirectionOS = TransformWorldToObjectDir(rayDirectionWS);
 
                 float boxNear;
                 float boxFar;
@@ -134,7 +136,7 @@ Shader "DeadEarth/RedBay/LocalVolumetricFog"
                     float3 sceneWS = ComputeWorldSpacePosition(
                         screenUV, rawDepth, UNITY_MATRIX_I_VP);
                     float3 sceneOS = TransformWorldToObject(sceneWS);
-                    float sceneT = dot(sceneOS - rayOriginOS,rayDirectionOS);
+                    float directionLengthSquared = max(0.000001, dot(rayDirectionOS,rayDirectionOS));\n                    float sceneT = dot(sceneOS - rayOriginOS,rayDirectionOS) / directionLengthSquared;
                     endT = min(endT,sceneT);
                 }
 
@@ -164,7 +166,7 @@ Shader "DeadEarth/RedBay/LocalVolumetricFog"
                 {
                     float distanceAlongRay = startT + (stepIndex + 0.5) * stepLength;
                     float3 samplePositionOS = rayOriginOS + rayDirectionOS * distanceAlongRay;
-                    float3 samplePositionWS = TransformObjectToWorld(samplePositionOS);
+                    float3 samplePositionWS = cameraWS + rayDirectionWS * distanceAlongRay;
 
                     float height01 = saturate(samplePositionOS.y + 0.5);
                     float heightDensity = exp(-max(0.0,samplePositionWS.y) * _HeightFalloff);
