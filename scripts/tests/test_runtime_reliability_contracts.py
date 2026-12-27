@@ -235,6 +235,28 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertLess(consume.index("(state == BrainState.Engage && hasVisualContact)"),
                         consume.index("squad.TryConsumeIntel"))
 
+    def test_quiet_landing_journal_view_is_extracted_without_taking_progression_ownership(self):
+        controller = source("Assets/Scripts/Story/QuietLanding.cs")
+        start = controller.index("void Journal()")
+        end = controller.index("\n        }", start) + len("\n        }")
+        journal = controller[start:end]
+        self.assertIn("QuietLandingJournalView.Render(", journal)
+        self.assertIn("Begin(Page.Journal)", journal)
+        self.assertNotIn("ui.Label(", journal)
+        self.assertNotIn("ui.Action(", journal)
+
+        view = source("Assets/Scripts/Story/QuietLandingJournalView.cs")
+        self.assertIn("internal static class QuietLandingJournalView", view)
+        self.assertIn("CampaignDirector director", view)
+        self.assertIn("AdventureSaveSystem save", view)
+        self.assertIn("director.IsObjectiveComplete(objectiveId)", view)
+        self.assertIn("save.HasDiscoveredTrace(trace.TraceId)", view)
+        self.assertIn("replayTrace?.Invoke(trace, note)", view)
+        self.assertNotIn("save.Save", view)
+        self.assertNotIn("SaveImmediate", view)
+        self.assertNotIn("director.CompleteObjective", view)
+        self.assertNotIn("director.AdvanceMission", view)
+
     def test_field_actor_uses_owned_event_handlers_and_unsubscribes_on_disable(self):
         actor = source("Assets/Scripts/Characters/FieldActor.cs")
         self.assertIn("private void OnEnable()", actor)
