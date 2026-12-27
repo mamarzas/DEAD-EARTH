@@ -351,10 +351,34 @@ namespace DeadEarth.EditorTools
                     environmentVolume.sharedProfile.TryGet(out WhiteBalance _) &&
                     environmentVolume.sharedProfile.TryGet(out Tonemapping _) &&
                     environmentVolume.sharedProfile.TryGet(out MotionBlur _) &&
-                    environmentVolume.sharedProfile.TryGet(out Vignette _);
+                    environmentVolume.sharedProfile.TryGet(out Vignette _) &&
+                    environmentVolume.sharedProfile.TryGet(out ScreenSpaceAmbientOcclusionVolumeOverride ambientOcclusion) &&
+                    ambientOcclusion.IsActive();
                 Check("URP color grading and motion profile",
                     volumeProfileValid,
-                    "Color Adjustments, White Balance, ACES Tonemapping, situational Motion Blur and Vignette are authored.");
+                    "Color Adjustments, White Balance, ACES Tonemapping, situational Motion Blur, Vignette and active SSAO Volume Override are authored.");
+
+                bool ssaoRendererFeatureValid = false;
+                if (activeUrp)
+                {
+                    var rendererDataList = activeUrp.rendererDataList;
+                    SerializedObject pipelineSerialized = new SerializedObject(activeUrp);
+                    SerializedProperty defaultRendererIndexProperty =
+                        pipelineSerialized.FindProperty("m_DefaultRendererIndex");
+                    int defaultRendererIndex = defaultRendererIndexProperty != null
+                        ? defaultRendererIndexProperty.intValue : 0;
+                    if (defaultRendererIndex >= 0 && defaultRendererIndex < rendererDataList.Length)
+                    {
+                        ScriptableRendererData rendererData = rendererDataList[defaultRendererIndex];
+                        ssaoRendererFeatureValid = rendererData &&
+                            rendererData.TryGetRendererFeature<ScreenSpaceAmbientOcclusion>(
+                                out ScreenSpaceAmbientOcclusion ssaoFeature) &&
+                            ssaoFeature.isActive;
+                    }
+                }
+                Check("URP SSAO renderer feature",
+                    ssaoRendererFeatureValid,
+                    "The active default Universal Renderer contains an enabled ScreenSpaceAmbientOcclusion Renderer Feature. This is required in addition to the Volume Override.");
 
                 Transform shaftGroup = root.transform.Find(
                     "Atmosphere | Local Volumetric Light Shafts");
