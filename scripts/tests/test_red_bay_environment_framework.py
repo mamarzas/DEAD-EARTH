@@ -94,6 +94,12 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         self.assertIn("fieldOfView * 0.5f", self.enemy_brain)
         self.assertIn("agentMemory.Remember(EnemyEvidenceKind.Visual", self.enemy_brain)
 
+    def test_environmental_ai_is_the_single_authority_for_rendered_fog_density(self):
+        self.assertIn("RenderSettings.fogDensity = Mathf.Clamp(baseFogDensity", self.weather)
+        self.assertNotIn("Mathf.Sin(Time.time * 0.075f)", self.weather)
+        self.assertIn("currentFog, currentRain, zone", self.director)
+        self.assertIn("EvaluateVisibilityMultiplier(", self.director)
+
     def test_environmental_outputs_reach_existing_runtime_systems(self):
         self.assertIn("weatherController.SetAdaptiveState", self.director)
         self.assertIn("surfaceController.SetWeather", self.director)
