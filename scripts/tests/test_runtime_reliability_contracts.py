@@ -149,6 +149,42 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("void PersistInventory()", actor)
         self.assertIn("AdventureSaveSystem.SaveCurrentImmediate();", actor)
 
+    def test_world_consequence_immediate_and_deferred_save_semantics_are_consistent(self):
+        runtime = source("Assets/Scripts/World/WorldConsequenceRuntime.cs")
+        once_start = runtime.index("public static bool ReportSignalOnce(")
+        apply_start = runtime.index("bool ApplySignal(", once_start)
+        once = runtime[once_start:apply_start]
+        self.assertIn("strength, false, stableId", once)
+
+        apply_end = runtime.index("WorldConsequenceState GetOrCreateRegion", apply_start)
+        apply = runtime[apply_start:apply_end]
+        self.assertIn("if (saveImmediately) AdventureSaveSystem.SaveCurrentImmediate();", apply)
+
+        # ReportSignalOnce has one owner: the interactable which appends the world-memory
+        # provenance event before its single durable commit.
+        interactable = source("Assets/Scripts/World/WorldConsequenceInteractable.cs")
+        self.assertIn("WorldConsequenceRuntime.ReportSignalOnce(", interactable)
+        self.assertIn("WorldMemoryLedger.TryAppendCampaignEvent(", interactable)
+        self.assertIn("save.SaveImmediate();", interactable)
+
+        director = source("Assets/Scripts/Story/CampaignDirector.cs")
+        self.assertIn("ReportSignal(WorldConsequenceSignalKind.SafehouseSecured, objectiveId, 1f, false)", director)
+        self.assertIn("Mathf.Clamp01(survivorsSaved / 3f), false)", director)
+        self.assertIn("Mathf.Clamp01(Mathf.Max(1, score) / 3f), false)", director)
+
+    def test_inventory_backed_consumables_have_one_inventory_changed_commit(self):
+        survival = source("Assets/Scripts/Survival/SurvivalSystem.cs")
+        start = survival.index("public bool ConsumeBattery(int amount)")
+        end = survival.index("public void AddStress", start)
+        consume = survival[start:end]
+        self.assertIn('inventory.Remove("battery-cell", amount)', consume)
+        self.assertNotIn("Save(true)", consume)
+
+        actor = source("Assets/Scripts/Characters/FieldActor.cs")
+        self.assertIn("Inventory.Changed += PersistInventory", actor)
+        self.assertIn("void PersistInventory()", actor)
+        self.assertIn("AdventureSaveSystem.SaveCurrentImmediate();", actor)
+
     def test_non_critical_cinematic_dialogue_persistence_remains_debounced(self):
         director = source("Assets/Scripts/Story/CampaignDirector.cs")
         start = director.index("public void RequestDialogueBeat(string dialogueId)")
