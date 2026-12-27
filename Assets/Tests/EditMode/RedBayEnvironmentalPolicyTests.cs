@@ -75,6 +75,35 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void FogAndRainReduceSightRangeWithoutMakingEnemiesBlind()
+        {
+            float clear = RedBayEnvironmentalPolicy.EvaluateVisibilityMultiplier(
+                .0025f, 0f, RedBayEnvironmentalZone.Forest);
+            float storm = RedBayEnvironmentalPolicy.EvaluateVisibilityMultiplier(
+                .0105f, 1f, RedBayEnvironmentalZone.Forest);
+
+            Assert.AreEqual(1f, clear, .0001f);
+            Assert.Less(storm, clear);
+            Assert.GreaterOrEqual(storm, .62f);
+        }
+
+        [Test]
+        public void CaveAndRidgeUseBoundedAtmosphericAttenuation()
+        {
+            float forest = RedBayEnvironmentalPolicy.EvaluateVisibilityMultiplier(
+                .0105f, 1f, RedBayEnvironmentalZone.Forest);
+            float cave = RedBayEnvironmentalPolicy.EvaluateVisibilityMultiplier(
+                .0105f, 1f, RedBayEnvironmentalZone.Cave);
+            float ridge = RedBayEnvironmentalPolicy.EvaluateVisibilityMultiplier(
+                .0105f, 1f, RedBayEnvironmentalZone.Ridge);
+
+            Assert.Greater(cave, forest);
+            Assert.Greater(ridge, forest);
+            Assert.LessOrEqual(cave, 1f);
+            Assert.LessOrEqual(ridge, 1f);
+        }
+
+        [Test]
         public void WorldCoordinatesResolveToAuthoredRedBayBiomes()
         {
             Assert.AreEqual(RedBayEnvironmentalZone.Coast,
