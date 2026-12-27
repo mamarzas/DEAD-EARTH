@@ -1,0 +1,53 @@
+{
+  "lastScene": "Island",
+  "storyChapter": 1,
+  "campaignChapter": 1,
+  "campaignMissionId": "01-02",
+  "campaignObjectiveIds": [
+    "forest.map"
+  ],
+  "clearedPatrolIds": [
+    "patrol.alpha"
+  ],
+  "inventoryItemIds": [
+    "medkit"
+  ],
+  "inventoryQuantities": [
+    2
+  ],
+  "schemaVersion": 6,
+  "unlockedWeaponIds": [
+    "K9"
+  ],
+  "selectedPrimaryWeaponId": "K9",
+  "worldMemory": {
+    "schemaVersion": 1,
+    "nextTick": 2,
+    "events": [],
+    "playerObservations": []
+  },
+  "worldConsequences": {
+    "schemaVersion": 1,
+    "regions": [
+      {
+        "schemaVersion": 1,
+        "regionId": "redbay",
+        "simulationTick": 9,
+        "infectionPressure": 0.4,
+        "enemyAlert": 0.3,
+        "powerIntegrity": 0.8,
+        "supplyLevel": 0.7,
+        "survivorMorale": 0.6,
+        "evidenceQuality": 0.5,
+        "processedSignalIds": [
+          "signal.alpha"
+        ]
+      }
+    ]
+  },
+  "hasSurvivalState": true,
+  "survivalHydration": 72,
+  "survivalNutrition": 64,
+  "survivalFatigue": 14,
+  "survivalStress": 8
+}
