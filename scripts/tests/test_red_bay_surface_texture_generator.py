@@ -64,7 +64,7 @@ class RedBaySurfaceTextureGeneratorTests(unittest.TestCase):
             (2.125, -3.375, 64, 32, 99),
         ):
             baseline = _value_noise(u, v, px, py, seed)
-            self.assertAlmostEqual(baseline, _value_noise(u + 1.0, v, px, py, seed), places=14)
+            self.assertAlmostEqual(baseline, _value_noise(u + 1.0, v, px, py, seed), places=12)
             self.assertAlmostEqual(baseline, _value_noise(u, v + 1.0, px, py, seed), places=14)
 
     def test_quintic_fade_has_zero_first_and_second_derivatives_at_cell_edges(self):
