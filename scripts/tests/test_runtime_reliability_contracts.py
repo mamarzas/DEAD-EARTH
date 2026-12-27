@@ -142,7 +142,7 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("out bool bufferSaturated", brain)
         self.assertIn("bufferSaturated = true;", brain)
         self.assertIn("if (bufferSaturated) return false;", brain)
-        self.assertIn("out hit, out bool bufferSaturated", brain)
+        self.assertIn("out RaycastHit hit, out bool bufferSaturated", brain)
 
     def test_enemy_health_scaling_preserves_current_health_fraction(self):
         health = source("Assets/Scripts/Combat/HealthComponent.cs")
