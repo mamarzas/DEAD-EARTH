@@ -50,8 +50,6 @@ namespace DeadEarth.World
         [SerializeField] private DayNightCycle dayNightCycle;
         [SerializeField] private Volume postProcessVolume;
         [SerializeField] private Material hdrSkyboxMaterial;
-        [SerializeField] private AudioSource wildlifeAmbience;
-        [SerializeField] private AudioSource windAmbience;
 
         [Header("Utility AI cadence")]
         [SerializeField, Min(.25f)] private float decisionInterval = 5f;
@@ -609,11 +607,6 @@ namespace DeadEarth.World
             Shader.SetGlobalFloat(EnvironmentBirdActivityId, BirdActivity);
             Shader.SetGlobalVector(EnvironmentWindDirectionId,
                 new Vector4(currentWindDirection.x, 0f, currentWindDirection.y, 0f));
-
-            if (wildlifeAmbience)
-                wildlifeAmbience.volume = Mathf.Clamp01(BirdActivity * .75f);
-            if (windAmbience)
-                windAmbience.volume = Mathf.Clamp01(Mathf.Lerp(.22f, .58f, currentWind));
 
             // The procedural HDR base remains authored and stable; the utility AI
             // modulates its tint/exposure smoothly as cloud cover changes instead of
