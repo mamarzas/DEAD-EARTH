@@ -75,8 +75,10 @@ namespace DeadEarth.Story
             }
             d.campaignMissionId=mission.id; d.campaignChapter=mission.chapter; d.storyChapter=mission.chapter;
             if (changingMission) d.campaignObjectiveIds=Array.Empty<string>();
-            if (changingScene)
+            if (changingScene || changingMission)
             {
+                // A mission boundary invalidates scene-local transforms and checkpoints
+                // even if an old fallback build happened to host both missions in one scene.
                 d.hasPlayerPosition = false;
                 d.playerPosition = new float[3];
                 d.hasCheckpoint = false;
