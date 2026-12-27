@@ -22,6 +22,7 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         cls.foliage_shader = read("Assets/Resources/Shaders/RedBayFoliageTransmission.shader")
         cls.shaft_shader = read("Assets/Resources/Shaders/RedBayVolumetricShaft.shader")
         cls.audit = read("Assets/Editor/RedBayOpenWorldAudit.cs")
+        cls.enemy_brain = read("Assets/Scripts/Combat/EnemyCombatBrain.cs")
 
     def test_environment_framework_is_part_of_the_canonical_world_build(self):
         self.assertIn(
@@ -52,6 +53,13 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         self.assertIn("PatternCount = 5", self.policy)
         self.assertIn("StimulusCapacity = 16", self.director)
         self.assertIn("StimulusMemorySeconds = 34f", self.director)
+
+    def test_enemy_sight_range_uses_weather_without_bypassing_perception(self):
+        self.assertIn("GetEffectiveSightRange()", self.enemy_brain)
+        self.assertIn("GetVisibilityMultiplier(transform.position)", self.enemy_brain)
+        self.assertIn("TryGetFirstNonSelfHit", self.enemy_brain)
+        self.assertIn("fieldOfView * 0.5f", self.enemy_brain)
+        self.assertIn("agentMemory.Remember(EnemyEvidenceKind.Visual", self.enemy_brain)
 
     def test_environmental_outputs_reach_existing_runtime_systems(self):
         self.assertIn("weatherController.SetAdaptiveState", self.director)
