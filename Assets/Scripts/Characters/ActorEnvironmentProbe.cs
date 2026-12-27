@@ -35,12 +35,12 @@ namespace DeadEarth.Characters
 
         private void OnEnable()
         {
-            CombatNoiseBus.NoiseEmitted += OnCombatNoiseHeard;
+            AcousticStimulusBus.Emitted += OnAcousticStimulusHeard;
         }
 
         private void OnDisable()
         {
-            CombatNoiseBus.NoiseEmitted -= OnCombatNoiseHeard;
+            AcousticStimulusBus.Emitted -= OnAcousticStimulusHeard;
         }
 
         public void Bind(ActorEmbodiment target)
@@ -99,17 +99,18 @@ namespace DeadEarth.Characters
             embodiment.SetEnvironment(temperature, wetness, normalizedLoad);
         }
 
-        private void OnCombatNoiseHeard(Vector3 position, float radius, GameObject source)
+        private void OnAcousticStimulusHeard(AcousticStimulusBus.Stimulus stimulus)
         {
-            if (!embodiment || !source || source.transform.root == transform.root ||
-                radius < 10f)
+            Transform source = stimulus.Source;
+            if (!embodiment || !source || source.root == transform.root ||
+                stimulus.Radius < 10f)
                 return;
 
-            float distance = Vector3.Distance(transform.position, position);
-            if (distance >= radius)
+            float distance = Vector3.Distance(transform.position, stimulus.Position);
+            if (distance >= stimulus.Radius)
                 return;
 
-            float proximity = 1f - Mathf.Clamp01(distance / radius);
+            float proximity = 1f - Mathf.Clamp01(distance / stimulus.Radius);
             float impulse = 0.035f + proximity * 0.16f;
             embodiment.AddStressImpulse(impulse);
             embodiment.SetThreatLevel(proximity * 0.82f,
