@@ -209,7 +209,8 @@ namespace DeadEarth.Tests
                 MeshFilter filter = root.GetComponentInChildren<MeshFilter>(true);
                 Assert.IsNotNull(filter);
                 Assert.AreEqual(3, filter.sharedMesh.vertexCount);
-                Assert.AreEqual(3, filter.sharedMesh.triangles.Length);
+                Assert.IsTrue(filter.sharedMesh.isReadable == false,
+                    "Runtime model meshes should release their CPU copy after upload.");
             }
         }
 
