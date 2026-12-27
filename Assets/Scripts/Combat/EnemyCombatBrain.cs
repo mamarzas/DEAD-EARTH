@@ -532,13 +532,29 @@ namespace DeadEarth.Combat
         private bool TryGetFirstNonSelfHit(
             Vector3 origin, Vector3 direction, float distance, out RaycastHit nearest)
         {
+            return TryGetFirstNonSelfHit(origin, direction, distance, out nearest, out _);
+        }
+
+        private bool TryGetFirstNonSelfHit(
+            Vector3 origin,
+            Vector3 direction,
+            float distance,
+            out RaycastHit nearest,
+            out bool bufferSaturated)
+        {
             nearest = default;
+            bufferSaturated = false;
             int count = Physics.RaycastNonAlloc(
                 origin, direction, perceptionHits, distance, lineOfSightMask,
                 QueryTriggerInteraction.Ignore);
 
-            // A saturated non-alloc buffer is ambiguous; fail closed rather than see or shoot through cover.
-            if (count >= perceptionHits.Length) return false;
+            // A saturated non-alloc buffer is ambiguous; callers must not interpret it
+            // as an unobstructed ray when evaluating a cover peek or a flank lane.
+            if (count >= perceptionHits.Length)
+            {
+                bufferSaturated = true;
+                return false;
+            }
 
             float nearestDistance = float.PositiveInfinity;
             bool found = false;
@@ -1338,8 +1354,10 @@ namespace DeadEarth.Combat
             float distance = direction.magnitude;
             if (distance <= 0.1f) return true;
 
-            if (!TryGetFirstNonSelfHit(origin, direction / distance, distance, out RaycastHit hit))
-                return true;
+            bool foundHit = TryGetFirstNonSelfHit(
+                origin, direction / distance, distance, out RaycastHit hit, out bool bufferSaturated);
+            if (bufferSaturated) return false;
+            if (!foundHit) return true;
 
             return IsTargetCollider(hit.transform);
         }
