@@ -345,6 +345,38 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         tests = source("Assets/Tests/EditMode/RuntimeReliabilityRegressionTests.cs")
         self.assertIn("NonFiniteSavedAndAppliedValuesCannotPoisonRectTransform", tests)
 
+    def test_landing_island_teardown_is_idempotent_and_releases_streamed_ownership(self):
+        island = source("Assets/Scripts/World/LandingIsland.cs")
+        self.assertIn("bool disposed;", island)
+        for signature in ("public void Show(float z)", "private void LoadSector(",
+                          "public void ActivateNavigation()", "public void Dispose()"):
+            start = island.index(signature)
+            body = island[start:island.index("\n        }", start) + len("\n        }")]
+            self.assertIn("disposed", body)
+
+        start = island.index("public void Dispose()")
+        dispose = island[start:]
+        self.assertIn("if (disposed) return;", dispose)
+        self.assertLess(dispose.index("UnloadSector(sectorIndex)"),
+                        dispose.index("Models.Dispose();"))
+        self.assertIn("buildToObserve.completed += _ => DestroyOwned(navMeshToDestroy);", dispose)
+        self.assertIn("if (active.valid)", dispose)
+        self.assertIn("active.Remove()", dispose)
+        self.assertIn("outpostMaterials.Clear()", dispose)
+        self.assertIn("surfaces.Clear()", dispose)
+        self.assertIn("sectors.Clear()", dispose)
+        self.assertIn("activePropsBySector.Clear()", dispose)
+        self.assertIn("Models.Dispose();", dispose)
+
+    def test_landing_island_does_not_destroy_authored_outpost_when_disposed(self):
+        island = source("Assets/Scripts/World/LandingIsland.cs")
+        start = island.index("public void Dispose()")
+        dispose = island[start:]
+        self.assertIn("if (ownsIndustrialOutpost)", dispose)
+        self.assertIn("DestroyOwned(industrialOutpost)", dispose)
+        self.assertIn("industrialOutpost.SetActive(true)", dispose)
+        self.assertIn("ownsIndustrialOutpost = false", dispose)
+
     def test_legacy_model_reader_validates_binary_ranges_hierarchy_and_animation_indices(self):
         reader = source("Assets/Scripts/World/FieldModels.cs")
         self.assertIn("bytes[0] != (byte)'g'", reader)
