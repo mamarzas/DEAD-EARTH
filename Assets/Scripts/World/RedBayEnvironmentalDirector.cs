@@ -614,6 +614,19 @@ namespace DeadEarth.World
                 wildlifeAmbience.volume = Mathf.Clamp01(BirdActivity * .75f);
             if (windAmbience)
                 windAmbience.volume = Mathf.Clamp01(Mathf.Lerp(.22f, .58f, currentWind));
+
+            // The procedural HDR base remains authored and stable; the utility AI
+            // modulates its tint/exposure smoothly as cloud cover changes instead of
+            // rebuilding a cubemap or mutating the source asset at runtime.
+            if (runtimeSkyboxMaterial)
+            {
+                Color cloudTint = Color.Lerp(Color.white,
+                    new Color(.73f, .80f, .86f, 1f), currentCloud * .52f);
+                runtimeSkyboxMaterial.SetColor("_Tint", cloudTint);
+                runtimeSkyboxMaterial.SetFloat("_Exposure",
+                    Mathf.Clamp(Mathf.Lerp(.94f, 1.06f, daylight) *
+                        Mathf.Lerp(1f, .82f, currentCloud), .62f, 1.08f));
+            }
         }
 
         private void ApplyPostProcessing()
