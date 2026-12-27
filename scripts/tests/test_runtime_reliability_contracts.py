@@ -237,6 +237,9 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("private void OnDestroy()", actor)
         self.assertIn("private void SubscribeRuntimeEvents()", actor)
         self.assertIn("private void UnsubscribeRuntimeEvents()", actor)
+        subscribe_start = actor.index("private void SubscribeRuntimeEvents()")
+        subscribe_end = actor.index("private void UnsubscribeRuntimeEvents()", subscribe_start)
+        self.assertIn("!isActiveAndEnabled", actor[subscribe_start:subscribe_end])
 
         for event in (
             "Health.Damaged",
