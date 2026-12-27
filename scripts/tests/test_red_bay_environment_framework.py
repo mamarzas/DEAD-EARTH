@@ -68,6 +68,7 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         self.assertIn("_DE_EnvironmentWetness", self.director)
         self.assertIn("_DE_EnvironmentWindDirection", self.director)
         self.assertIn("SetAdaptiveState(", self.weather)
+        self.assertIn("RenderSettings.fogColor = stormFogColor", self.weather)
 
     def test_hdr_sky_is_true_half_float_cubemap_not_a_flat_sky_color(self):
         self.assertIn("TextureFormat.RGBAHalf", self.framework_builder)
@@ -88,6 +89,9 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         self.assertIn("maximumDistance", self.reflection)
         self.assertIn("~(1 << Mathf.Clamp(waterLayer, 0, 31))", self.reflection)
         self.assertIn("GL.invertCulling = true", self.reflection)
+        self.assertIn("UniversalRenderPipeline.SingleCameraRequest", self.reflection)
+        self.assertIn("RenderPipeline.SubmitRenderRequest", self.reflection)
+        self.assertNotIn("reflectionCamera.Render()", self.reflection)
         self.assertIn("Keep the last valid reflection between update frames", self.reflection)
         self.assertIn("_DE_RedBayReflectionTexture", self.water_shader)
         self.assertIn("_DE_RedBayReflectionVP", self.water_shader)
