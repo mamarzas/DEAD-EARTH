@@ -749,7 +749,10 @@ namespace DeadEarth.Combat
 
         private void ConsumeSquadIntel()
         {
+            // Direct visual contact is stronger than delayed radio knowledge. Do not let
+            // an out-of-date squad report cancel a committed attack windup or cover action.
             if (!squad || state == BrainState.Dead ||
+                (state == BrainState.Engage && hasVisualContact) ||
                 !squad.TryConsumeIntel(this, out EnemyIntelReport report))
                 return;
 
