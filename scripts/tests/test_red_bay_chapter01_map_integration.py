@@ -45,6 +45,9 @@ class RedBayChapter01MapIntegrationTests(unittest.TestCase):
     def test_echo_trace_recorder_has_persistent_evidence_and_objective_binding(self):
         self.assertIn('EchoTraceDefinitionId = "echo.redbay.signal-anomaly"', self.integration)
         self.assertIn('objectiveProperty.stringValue = "forest.trace"', self.integration)
+        self.assertIn('missionProperty.stringValue = "01-02"', self.integration)
+        self.assertIn("requiredMissionId", self.trace)
+        self.assertIn("IsAvailableForCurrentMission()", self.trace)
         self.assertIn("CampaignDirector.Instance.CompleteObjective(objectiveId)", self.trace)
         self.assertIn("TryDiscoverTrace(definition.TraceId)", self.trace)
 
