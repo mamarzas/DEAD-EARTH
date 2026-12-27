@@ -132,7 +132,7 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("0x004E4942", reader)
         self.assertIn("binaryEnd > declaredLength", reader)
         self.assertIn("view.byteOffset < 0 || view.byteLength <= 0", reader)
-        self.assertIn("end > bytes.Length", reader)
+        self.assertIn("end > binaryEnd", reader)
         self.assertIn("System.Buffer.BlockCopy(bytes, offset, values, 0, view.byteLength)", reader)
         self.assertIn("node.mesh >= doc.meshes.Length", reader)
         self.assertIn("Model node hierarchy contains a cycle", reader)
