@@ -121,7 +121,7 @@ Shader "DeadEarth/RedBay/LocalVolumetricFog"
                 float3 rayOriginOS = TransformWorldToObject(cameraWS);
                 // Keep the inverse-transform scale. The world ray is unit length, so
                 // box intersection t remains measured in metres even for non-uniform boxes.
-                float3 rayDirectionOS = TransformWorldToObjectDir(rayDirectionWS);
+                float3 rayDirectionOS = TransformWorldToObjectDir(rayDirectionWS, false);
 
                 float boxNear;
                 float boxFar;
