@@ -170,8 +170,7 @@ namespace DeadEarth.Combat
 
         private void OnEnable()
         {
-            PerceptionNoiseBus.Emitted += OnNoiseHeard;
-            CombatNoiseBus.AcousticEmitted += OnCombatNoiseHeard;
+            AcousticStimulusBus.Emitted += OnAcousticNoiseHeard;
             if (GameSettingsService.Instance)
                 GameSettingsService.Instance.Changed += OnSettingsChanged;
             if (difficultyConfigured) ApplyDifficulty();
@@ -582,20 +581,11 @@ namespace DeadEarth.Combat
             return owner && owner != this;
         }
 
-        private void OnNoiseHeard(PerceptionNoiseBus.Stimulus stimulus)
-        {
-            if (!perceptionEnabled) return;
-            InvestigateNoise(stimulus.Position, stimulus.Radius, stimulus.Source, stimulus.Kind);
-        }
-
-        private void OnCombatNoiseHeard(CombatNoiseBus.Stimulus stimulus)
+        private void OnAcousticNoiseHeard(AcousticStimulusBus.Stimulus stimulus)
         {
             if (!perceptionEnabled) return;
             InvestigateNoise(
-                stimulus.Position,
-                stimulus.Radius,
-                stimulus.Source ? stimulus.Source.transform : null,
-                stimulus.Kind);
+                stimulus.Position, stimulus.Radius, stimulus.Source, stimulus.Kind);
         }
 
         private void InvestigateNoise(
@@ -1634,8 +1624,7 @@ namespace DeadEarth.Combat
 
         private void OnDisable()
         {
-            PerceptionNoiseBus.Emitted -= OnNoiseHeard;
-            CombatNoiseBus.AcousticEmitted -= OnCombatNoiseHeard;
+            AcousticStimulusBus.Emitted -= OnAcousticNoiseHeard;
             if (GameSettingsService.Instance)
                 GameSettingsService.Instance.Changed -= OnSettingsChanged;
             CancelWindup();
