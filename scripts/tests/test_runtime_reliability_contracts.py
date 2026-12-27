@@ -48,7 +48,7 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         tests = source("Assets/Tests/EditMode/RuntimeReliabilityRegressionTests.cs")
         self.assertIn("NonFiniteAndNonPositiveStimuliAreRejected", tests)
         self.assertIn("FiniteStimuliAreClampedToTheSharedHearingBudget", tests)
-        self.assertIn("SupportedSchemaVersionsRetainCampaignAndInventoryProgress", tests)
+        self.assertIn("GoldenSchemaFixturesMigrateToCurrentVersionWithoutLosingExistingProgress", tests)
         self.assertIn("MismatchedInventoryArraysAreSafelyTruncatedToTheCommonLength", tests)
         self.assertIn("FutureAndInvalidSchemasAreRejected", tests)
 
