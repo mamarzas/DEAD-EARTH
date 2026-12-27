@@ -524,7 +524,7 @@ namespace DeadEarth.Story
             if (!Save.HasCompletedWorldAction(actionId + ".pending"))
             {
                 if (!Save.TryCompleteWorldAction(actionId + ".pending")) return;
-                Save.Save();
+                Save.SaveImmediate();
             }
 
             pendingRadioActionId = actionId;
@@ -576,7 +576,7 @@ namespace DeadEarth.Story
 
             player.Snapshot();
             Save.CapturePlayer(player.transform, activeScene);
-            Save.Save();
+            Save.SaveImmediate();
         }
         void OnApplicationPause(bool pause) { if (pause&&ready){Capture();if(page==Page.Play)Pause();} }
         void OnApplicationQuit()=>Capture();
@@ -959,7 +959,7 @@ namespace DeadEarth.Story
                 if(!string.IsNullOrWhiteSpace(announcement.ActionId))
                 {
                     Save.TryCompleteWorldAction(announcement.ActionId + ".played");
-                    Save.Save();
+                    Save.SaveImmediate();
                     queuedRadioActionIds.Remove(announcement.ActionId);
                 }
             }
@@ -1039,7 +1039,7 @@ namespace DeadEarth.Story
                 Director.RequestDialogueBeat("dlg.contact.02");
                 Director.RequestDialogueBeat("dlg.ajax.memory.01");
                 if(Save.TryCompleteWorldAction("mission.0101.relay_approach"))
-                    Save.Save();
+                    Save.SaveImmediate();
             }
         }
 
@@ -1208,7 +1208,7 @@ namespace DeadEarth.Story
             ui.Label(log,98,359,1037,109,32);
             ui.Action(L("REPLAY","پخش مجدد"),98,515,313,72,()=>audioBus.Say(Clip.TranscriptKey));
             ui.Action(L("ARCHIVE","ثبت مدرک"),433,515,313,72,()=>{
-                Save.TryDiscoverTrace(Clip.TraceId);Director.DiscoverEvidence(Clip.TraceId);Save.Save();audioBus.Fx("EvidenceSeal");Ask();
+                Save.TryDiscoverTrace(Clip.TraceId);Director.DiscoverEvidence(Clip.TraceId);Save.SaveImmediate();audioBus.Fx("EvidenceSeal");Ask();
             },true);
         }
         void Ask()
@@ -1272,7 +1272,7 @@ namespace DeadEarth.Story
                     if (medicalChoice)
                     {
                         Save.TryCompleteWorldAction("mission.0101.medkit_choice_committed");
-                        Save.Save();
+                        Save.SaveImmediate();
                     }
                     FinishTask();
                 }
@@ -1408,7 +1408,7 @@ namespace DeadEarth.Story
 
             data.lastScene = destinationScene;
             data.vitality = 100f;
-            Save.Save();
+            Save.SaveImmediate();
             Flow.LoadChapter(destinationScene);
         }
 
