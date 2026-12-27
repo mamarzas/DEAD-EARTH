@@ -113,19 +113,34 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
         self.assertIn("if (discardedForeignPosition)", restore)
         self.assertIn("save.SaveImmediate();", restore)
 
+    def test_pause_and_quit_snapshots_include_live_health_and_weapon_ammo(self):
+        source = read("Assets/Scripts/Save/PlayerCheckpointController.cs")
+        start = source.index("private void CaptureCurrentPosition()")
+        end = source.index("private void OnDisable()", start)
+        capture = source[start:end]
+        self.assertIn("CaptureVitalsAndLoadout(save.Current)", capture)
+        self.assertIn("save.CapturePlayer(transform, SceneManager.GetActiveScene().name)", capture)
+        self.assertIn("save.SaveImmediate()", capture)
+        helper_start = source.index("private void CaptureVitalsAndLoadout")
+        helper_end = source.index("private static void ClearForeignSceneLocalState", helper_start)
+        helper = source[helper_start:helper_end]
+        self.assertIn("data.vitality = health.CurrentHealth", helper)
+        self.assertIn("weapon.MagazineAmmo", helper)
+        self.assertIn("weapon.ReserveAmmo", helper)
+
     def test_respawn_commits_restored_health_and_live_ammo_before_scene_rebuild(self):
         source = read("Assets/Scripts/Save/PlayerCheckpointController.cs")
         start = source.index("private IEnumerator RespawnRoutine()")
-        end = source.index("private void CaptureRespawnVitalsAndLoadout", start)
+        end = source.index("private void CaptureVitalsAndLoadout", start)
         respawn = source[start:end]
         cross_scene = respawn[respawn.index("if (canEnterDestination)"):
                                respawn.index("flow.LoadChapter(destinationScene)")]
         self.assertIn("health.RestoreFull()", cross_scene)
-        self.assertIn("CaptureRespawnVitalsAndLoadout(save.Current)", cross_scene)
+        self.assertIn("CaptureVitalsAndLoadout(save.Current)", cross_scene)
         self.assertIn("save.Current.lastScene = destinationScene", cross_scene)
         self.assertIn("save.SaveImmediate()", cross_scene)
 
-        helper_start = source.index("private void CaptureRespawnVitalsAndLoadout")
+        helper_start = source.index("private void CaptureVitalsAndLoadout")
         helper_end = source.index("private static void ClearForeignSceneLocalState", helper_start)
         helper = source[helper_start:helper_end]
         self.assertIn("data.vitality = health.CurrentHealth", helper)
