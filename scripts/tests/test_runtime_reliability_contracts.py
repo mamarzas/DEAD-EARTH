@@ -257,6 +257,48 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertNotIn("director.CompleteObjective", view)
         self.assertNotIn("director.AdvanceMission", view)
 
+    def test_quiet_landing_pause_view_is_presentation_only(self):
+        controller = source("Assets/Scripts/Story/QuietLanding.cs")
+        start = controller.index("void Pause()")
+        end = controller.index("void RestartAtCheckpoint()", start)
+        pause = controller[start:end]
+        self.assertIn("Begin(Page.Pause)", pause)
+        self.assertIn("Capture()", pause)
+        self.assertIn('audioBus.Score("Suspense", "Coast")', pause)
+        self.assertIn("QuietLandingPauseView.Render(", pause)
+        self.assertNotIn("ui.Label(", pause)
+        self.assertNotIn("ui.Action(", pause)
+
+        view = source("Assets/Scripts/Story/QuietLandingPauseView.cs")
+        self.assertIn("internal static class QuietLandingPauseView", view)
+        self.assertIn("Action restartCheckpoint", view)
+        self.assertIn("Action saveAndExit", view)
+        self.assertIn("FieldUI.Night", view)
+        self.assertNotIn("SaveImmediate", view)
+        self.assertNotIn("CampaignDirector", view)
+        self.assertNotIn("SceneManager.LoadScene", view)
+
+    def test_quiet_landing_debrief_view_keeps_ending_state_in_controller_and_director(self):
+        controller = source("Assets/Scripts/Story/QuietLanding.cs")
+        start = controller.index("void ShowEndingCard(string endingId)")
+        end = controller.index("void SettingsPage()", start)
+        ending = controller[start:end]
+        self.assertIn("pendingEndingId = endingId ?? string.Empty", ending)
+        self.assertIn("Begin(Page.Debrief)", ending)
+        self.assertIn("QuietLandingDebriefView.Render(", ending)
+        self.assertIn("pendingEndingId, GameSettings.Current.language == \"fa\"", ending)
+        self.assertNotIn("ui.Label(", ending)
+        self.assertNotIn("ui.Action(", ending)
+
+        view = source("Assets/Scripts/Story/QuietLandingDebriefView.cs")
+        self.assertIn("internal static class QuietLandingDebriefView", view)
+        self.assertIn("CampaignStoryScriptLibrary.GetEndingTitle", view)
+        self.assertIn("CampaignStoryScriptLibrary.GetEndingEpilogue", view)
+        self.assertIn("Action returnToMenu", view)
+        self.assertNotIn("SaveImmediate", view)
+        self.assertNotIn("AdvanceMission", view)
+        self.assertNotIn("CompleteObjective", view)
+
     def test_field_actor_uses_owned_event_handlers_and_unsubscribes_on_disable(self):
         actor = source("Assets/Scripts/Characters/FieldActor.cs")
         self.assertIn("private void OnEnable()", actor)
