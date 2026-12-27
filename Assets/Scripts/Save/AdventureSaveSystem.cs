@@ -383,9 +383,9 @@ public sealed class AdventureSaveSystem : MonoBehaviour
                 if (File.Exists(backup)) File.Delete(backup);
                 File.Replace(temp, savePath, backup);
             }
-            catch (PlatformNotSupportedException) { ReplaceWithRollback(temp, backup); }
-            catch (NotSupportedException) { ReplaceWithRollback(temp, backup); }
-            catch (IOException) { ReplaceWithRollback(temp, backup); }
+            catch (PlatformNotSupportedException) { ReplaceWithRollback(temp, savePath, backup); }
+            catch (NotSupportedException) { ReplaceWithRollback(temp, savePath, backup); }
+            catch (IOException) { ReplaceWithRollback(temp, savePath, backup); }
         }
         catch
         {
@@ -394,15 +394,17 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         }
     }
 
-    void ReplaceWithRollback(string temp, string backup)
+    // Filesystem-only fallback. The path is captured on the Unity main thread;
+    // never evaluate Application.persistentDataPath from the background save worker.
+    static void ReplaceWithRollback(string temp, string savePath, string backup)
     {
         if (File.Exists(backup)) File.Delete(backup);
-        File.Copy(SavePath, backup);
-        File.Delete(SavePath);
-        try { File.Move(temp, SavePath); }
+        File.Copy(savePath, backup);
+        File.Delete(savePath);
+        try { File.Move(temp, savePath); }
         catch
         {
-            if (!File.Exists(SavePath) && File.Exists(backup)) File.Copy(backup, SavePath);
+            if (!File.Exists(savePath) && File.Exists(backup)) File.Copy(backup, savePath);
             throw;
         }
     }
