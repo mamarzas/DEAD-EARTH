@@ -136,7 +136,7 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("System.Buffer.BlockCopy(bytes, offset, values, 0, view.byteLength)", reader)
         self.assertIn("node.mesh >= doc.meshes.Length", reader)
         self.assertIn("Model node hierarchy contains a cycle", reader)
-        self.assertIn("Model node hierarchy contains a disconnected node", reader)
+        self.assertIn("Model hierarchy contains a disconnected node", reader)
         self.assertIn("channel.target.node >= doc.nodes.Length", reader)
         self.assertIn("values.Length != times.Length * axes", reader)
         self.assertIn("float.IsNaN(values[i]) || float.IsInfinity(values[i])", reader)
