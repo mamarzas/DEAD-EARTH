@@ -259,6 +259,21 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("AdventureSaveSystem.SaveCurrent();", director[start:end])
         self.assertNotIn("SaveCurrentImmediate()", director[start:end])
 
+    def test_editor_tooling_isolated_in_editor_only_assembly(self):
+        tree = source("Assets/Editor/DeadEarth.Editor.asmdef")
+        self.assertIn('"name": "DeadEarth.Editor"', tree)
+        self.assertIn('"DeadEarth.Runtime"', tree)
+        self.assertIn('"includePlatforms": [', tree)
+        self.assertIn('"Editor"', tree)
+
+        runtime = source("Assets/Scripts/DeadEarth.Runtime.asmdef")
+        self.assertNotIn("DeadEarth.Editor", runtime)
+
+        from pathlib import Path
+        editor_cs = list((ROOT / "Assets" / "Editor").rglob("*.cs"))
+        self.assertEqual(29, len(editor_cs),
+            "Update this assertion when an Editor script is intentionally added or moved.")
+
     def test_hud_layout_rejects_non_finite_profile_and_playerprefs_values(self):
         item = source("Assets/Scripts/Input/MobileHudLayoutItem.cs")
         self.assertIn("IsFinite(x) && IsFinite(y)", item)
