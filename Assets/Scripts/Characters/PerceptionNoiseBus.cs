@@ -36,7 +36,7 @@ namespace DeadEarth.Characters
             Transform source,
             AcousticStimulusKind kind = AcousticStimulusKind.Generic)
         {
-            if (!AcousticStimulusBus.TryEmit(position, radius, source, kind, out var stimulus))
+            if (!AcousticStimulusBus.TryEmit(position, radius, source, kind, AcousticStimulusOrigin.CharacterPerception, out var stimulus))
                 return;
 
             Emitted?.Invoke(new Stimulus(
