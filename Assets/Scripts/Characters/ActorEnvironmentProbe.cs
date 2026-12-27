@@ -31,8 +31,12 @@ namespace DeadEarth.Characters
         private bool hasClimateOverride;
         private float overriddenTemperatureC;
         private float overriddenWetness;
+        private float resolvedAmbientTemperatureC = 18f;
+        private float resolvedSurfaceWetness;
 
         public float CarriedLoadKg => carriedLoadKg;
+        public float AmbientTemperatureC => resolvedAmbientTemperatureC;
+        public float SurfaceWetness => resolvedSurfaceWetness;
 
         private void OnEnable()
         {
@@ -88,16 +92,31 @@ namespace DeadEarth.Characters
             if (!embodiment)
                 return;
 
+            RedBayEnvironmentalDirector environmentalDirector =
+                RedBayEnvironmentalDirector.Active;
+
             float temperature = hasClimateOverride
                 ? overriddenTemperatureC
-                : EstimateAmbientTemperature();
+                : environmentalDirector
+                    ? environmentalDirector.GetAmbientTemperatureC(transform.position)
+                    : EstimateAmbientTemperature();
+
+            float weatherWetness = !hasClimateOverride && environmentalDirector
+                ? environmentalDirector.SurfaceWetness
+                : 0f;
             float wetness = Mathf.Max(
-                hasClimateOverride ? overriddenWetness : 0f,
+                hasClimateOverride ? overriddenWetness : weatherWetness,
                 SampleSurfaceWetness());
+
+            resolvedAmbientTemperatureC = Mathf.Clamp(
+                IsFinite(temperature) ? temperature : baseTemperatureC, -40f, 55f);
+            resolvedSurfaceWetness = Mathf.Clamp01(IsFinite(wetness) ? wetness : 0f);
+
             float normalizedLoad = Mathf.Clamp01(
                 carriedLoadKg / Mathf.Max(1f, maximumCarryWeightKg));
 
-            embodiment.SetEnvironment(temperature, wetness, normalizedLoad);
+            embodiment.SetEnvironment(
+                resolvedAmbientTemperatureC, resolvedSurfaceWetness, normalizedLoad);
         }
 
         private void OnAcousticStimulusHeard(AcousticStimulusBus.Stimulus stimulus)
