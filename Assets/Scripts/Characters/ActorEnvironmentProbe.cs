@@ -35,12 +35,12 @@ namespace DeadEarth.Characters
 
         private void OnEnable()
         {
-            CombatNoiseBus.NoiseEmitted += OnCombatNoiseHeard;
+            PerceptionNoiseBus.Emitted += OnNoiseHeard;
         }
 
         private void OnDisable()
         {
-            CombatNoiseBus.NoiseEmitted -= OnCombatNoiseHeard;
+            PerceptionNoiseBus.Emitted -= OnNoiseHeard;
         }
 
         public void Bind(ActorEmbodiment target)
@@ -99,13 +99,15 @@ namespace DeadEarth.Characters
             embodiment.SetEnvironment(temperature, wetness, normalizedLoad);
         }
 
-        private void OnCombatNoiseHeard(Vector3 position, float radius, GameObject source)
+        private void OnNoiseHeard(PerceptionNoiseBus.Stimulus stimulus)
         {
-            if (!embodiment || !source || source.transform.root == transform.root ||
-                radius < 10f)
+            Transform source = stimulus.Source;
+            float radius = stimulus.Radius;
+            if (!stimulus.IsCombatNoise || !embodiment || !source ||
+                source.root == transform.root || radius < 10f)
                 return;
 
-            float distance = Vector3.Distance(transform.position, position);
+            float distance = Vector3.Distance(transform.position, stimulus.Position);
             if (distance >= radius)
                 return;
 
