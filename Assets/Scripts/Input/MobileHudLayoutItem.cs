@@ -63,6 +63,9 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
         SetEditing(layout && layout.IsEditing);
     }
 
+    private static bool IsFinite(float value) =>
+        !float.IsNaN(value) && !float.IsInfinity(value);
+
     private void RestoreSavedLayout()
     {
         if (!rect) return;
@@ -74,16 +77,28 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
                 float.TryParse(parts[0], System.Globalization.NumberStyles.Float,
                     System.Globalization.CultureInfo.InvariantCulture, out float x) &&
                 float.TryParse(parts[1], System.Globalization.NumberStyles.Float,
-                    System.Globalization.CultureInfo.InvariantCulture, out float y))
+                    System.Globalization.CultureInfo.InvariantCulture, out float y) &&
+                IsFinite(x) && IsFinite(y))
             {
                 rect.anchoredPosition = new Vector2(x, y);
+            }
+            else
+            {
+                Debug.LogWarning("Ignored invalid saved HUD position for '" + elementId + "'.", this);
             }
         }
 
         float scale = PlayerPrefs.GetFloat(ScaleKey, 1f);
+        if (!IsFinite(scale)) scale = 1f;
         rect.localScale = defaultScale * Mathf.Clamp(scale, minimumScale, maximumScale);
+
         if (opacityGroup)
-            opacityGroup.alpha = Mathf.Clamp(PlayerPrefs.GetFloat(OpacityKey, 1f), 0.25f, 1f);
+        {
+            float opacity = PlayerPrefs.GetFloat(OpacityKey, 1f);
+            if (!IsFinite(opacity)) opacity = 1f;
+            opacityGroup.alpha = Mathf.Clamp(opacity, 0.25f, 1f);
+        }
+
         ClampToSafeArea();
     }
 
@@ -167,14 +182,18 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
         Save();
     }
 
-    public void ApplyLayout(float x, float y, float scale, float opacity)
+    public bool ApplyLayout(float x, float y, float scale, float opacity)
     {
-        if (!rect) return;
+        if (!rect || !IsFinite(x) || !IsFinite(y) ||
+            !IsFinite(scale) || !IsFinite(opacity))
+            return false;
+
         rect.anchoredPosition = new Vector2(x, y);
         rect.localScale = defaultScale * Mathf.Clamp(scale, minimumScale, maximumScale);
         if (opacityGroup) opacityGroup.alpha = Mathf.Clamp(opacity, 0.25f, 1f);
         ClampToSafeArea();
         Save();
+        return true;
     }
 
     public void ResetLayout()
@@ -194,7 +213,12 @@ public sealed class MobileHudLayoutItem : MonoBehaviour, IPointerDownHandler, ID
 
     private void Save()
     {
-        if (!rect) return;
+        if (!rect || !IsFinite(rect.anchoredPosition.x) ||
+            !IsFinite(rect.anchoredPosition.y) ||
+            !IsFinite(rect.localScale.x) ||
+            opacityGroup && !IsFinite(opacityGroup.alpha))
+            return;
+
         PlayerPrefs.SetString(PositionKey,
             rect.anchoredPosition.x.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "," +
             rect.anchoredPosition.y.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
