@@ -41,7 +41,7 @@ public sealed class EchoTraceInteractable : MonoBehaviour, IInteractable, IActor
 
         // Echo Trace is a persistent story collectible: commit a first discovery immediately
         // so an app interruption cannot erase the player's narrative progress.
-        if (isNewDiscovery) save.Save();
+        if (isNewDiscovery) save.SaveImmediate();
         if (isNewDiscovery && CampaignDirector.Instance != null)
             CampaignDirector.Instance.DiscoverEvidence(definition.TraceId, 1);
 
