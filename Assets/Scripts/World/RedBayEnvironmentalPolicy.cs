@@ -29,6 +29,16 @@ namespace DeadEarth.World
     public static class RedBayEnvironmentalPolicy
     {
         private const int PatternCount = 5;
+        private static readonly float[,] ZoneAffinity =
+        {
+            { .88f, .34f, .22f, .18f, .44f, .36f },
+            { .94f, .30f, .18f, .36f, .70f, .16f },
+            { .30f, .98f, .66f, .24f, .18f, .34f },
+            { .22f, .38f, .28f, .98f, .72f, .46f },
+            { .48f, .70f, .88f, .40f, .22f, .74f }
+        };
+
+
 
         /// <summary>
         /// Scores a candidate weather pattern. All inputs are normalized and finite-safe.
@@ -48,15 +58,6 @@ namespace DeadEarth.World
             float time = Safe01(timeOfDay);
             float pressure = Safe01(narrativePressure);
             float wetness = Safe01(surfaceWetness);
-
-            float[,] zoneAffinity =
-            {
-                { .88f, .34f, .22f, .18f, .44f, .36f },
-                { .94f, .30f, .18f, .36f, .70f, .16f },
-                { .30f, .98f, .66f, .24f, .18f, .34f },
-                { .22f, .38f, .28f, .98f, .72f, .46f },
-                { .48f, .70f, .88f, .40f, .22f, .74f }
-            };
 
             float score = zoneAffinity[pattern, safeZone];
 
