@@ -56,7 +56,7 @@ namespace DeadEarth.Story
             d.campaignEvidenceIds=Array.Empty<string>(); d.campaignEvidenceScore=0; d.campaignSquadTrust=0;
             d.campaignSurvivorsSaved=0; d.campaignShadowRescued=false; d.campaignStealthEvidence=false;
             d.campaignEldraskiAlive=true; d.campaignCypherTrust=0; d.campaignEnding=string.Empty; d.storyChapter=1;
-            save.Save(); ResolveCurrentMission();
+            save.SaveImmediate(); ResolveCurrentMission();
         }
 
         public void BeginMission(string missionId)
@@ -87,7 +87,7 @@ namespace DeadEarth.Story
                 d.checkpointPosition = new float[3];
             }
             d.lastScene=nextScene;
-            AdventureSaveSystem.SaveCurrent();
+            AdventureSaveSystem.SaveCurrentImmediate();
             CurrentMission=mission;
             MissionChanged?.Invoke(mission);
             // GameFlowController remains the single owner of scene transitions.
@@ -109,7 +109,7 @@ namespace DeadEarth.Story
                 WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.SafehouseSecured, objectiveId);
             else if (objectiveId.IndexOf("nest", StringComparison.OrdinalIgnoreCase) >= 0)
                 WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.InfectionNestDestroyed, objectiveId);
-            AdventureSaveSystem.SaveCurrent();
+            AdventureSaveSystem.SaveCurrentImmediate();
             if (AreObjectivesComplete(CurrentMission)) MissionReadyToAdvance?.Invoke(CurrentMission);
             return true;
         }
@@ -120,7 +120,7 @@ namespace DeadEarth.Story
                 AdventureSaveSystem.Instance==null) return false;
             WeaponProgression.CompleteMission(CurrentMission.id, AdventureSaveSystem.Instance.Current);
             RecordCampaignMemoryEvent("campaign.mission.completed", CurrentMission.id, "mission.completed");
-            AdventureSaveSystem.SaveCurrent();
+            AdventureSaveSystem.SaveCurrentImmediate();
             return true;
         }
 
@@ -180,7 +180,7 @@ namespace DeadEarth.Story
                 WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.SurvivorRescued, choiceId, Mathf.Clamp01(survivorsSaved / 3f));
             if (choiceId == "choice.medkit" && chooseA)
                 WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.SuppliesRecovered, choiceId, 0.5f);
-            AdventureSaveSystem.SaveCurrent(); ChoiceResolved?.Invoke(choiceId,chooseA); return true;
+            AdventureSaveSystem.SaveCurrentImmediate(); ChoiceResolved?.Invoke(choiceId,chooseA); return true;
         }
 
         private bool IsChoiceAvailable(string choiceId)
@@ -204,7 +204,7 @@ namespace DeadEarth.Story
         {
             if (AdventureSaveSystem.Instance == null) return;
             AdventureSaveSystem.Instance.Current.campaignEldraskiAlive = alive;
-            AdventureSaveSystem.SaveCurrent();
+            AdventureSaveSystem.SaveCurrentImmediate();
         }
 
         public bool DiscoverEvidence(string evidenceId,int score=1)
@@ -216,7 +216,7 @@ namespace DeadEarth.Story
             RecordCampaignMemoryEvent("campaign.evidence.discovered", evidenceId, "evidence.discovered");
             WorldConsequenceRuntime.ReportSignal(WorldConsequenceSignalKind.EvidenceDocumented, evidenceId,
                 Mathf.Clamp01(Mathf.Max(1, score) / 3f));
-            AdventureSaveSystem.SaveCurrent(); return true;
+            AdventureSaveSystem.SaveCurrentImmediate(); return true;
         }
 
         public void RequestRadio(string radioId)
@@ -232,7 +232,7 @@ namespace DeadEarth.Story
             if(beat==null || d==null || Contains(d.campaignDialogueBeatIds,dialogueId)) return;
             if(CurrentMission!=null && beat.missionId!=CurrentMission.id) return;
             d.campaignDialogueBeatIds=Append(d.campaignDialogueBeatIds,dialogueId);
-            AdventureSaveSystem.SaveCurrent();
+            AdventureSaveSystem.SaveCurrentImmediate();
             DialogueRequested?.Invoke(beat);
         }
 
@@ -245,7 +245,7 @@ namespace DeadEarth.Story
             else if(d.campaignEvidenceScore>=3 && d.campaignSquadTrust>=2 && d.campaignEldraskiAlive && d.campaignShadowRescued)
                 d.campaignEnding="ending.sacrifice";
             else d.campaignEnding="ending.escape";
-            AdventureSaveSystem.SaveCurrent(); return d.campaignEnding;
+            AdventureSaveSystem.SaveCurrentImmediate(); return d.campaignEnding;
         }
 
         public static CampaignMission FindMission(string id)
