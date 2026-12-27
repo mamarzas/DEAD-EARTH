@@ -107,7 +107,7 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
 
     def test_particles_are_biome_local_and_hard_capped(self):
         self.assertIn("SetEnvironmentalState(", self.particles)
-        self.assertIn("Mathf.Clamp(rate", self.particles)
+        self.assertIn("Mathf.Clamp(IsFinite(rate)", self.particles)
         self.assertIn("main.maxParticles = Mathf.Clamp(maximumParticles, 1, 180)", self.framework_builder)
         self.assertIn("StopEmittingAndClear", self.particles)
 
