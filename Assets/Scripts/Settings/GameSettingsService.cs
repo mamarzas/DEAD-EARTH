@@ -79,6 +79,7 @@ namespace DeadEarth.Settings
         private int lastAppliedTargetFrameRate = -1;
         private bool runtimeSettingsInitialized;
         private Coroutine pendingSaveRoutine;
+        private bool settingsDirty;
 
         private string SavePath => Path.Combine(Application.persistentDataPath, FileName);
 
@@ -241,6 +242,7 @@ namespace DeadEarth.Settings
 
         private void ScheduleSave()
         {
+            settingsDirty = true;
             if (pendingSaveRoutine != null)
                 StopCoroutine(pendingSaveRoutine);
             pendingSaveRoutine = StartCoroutine(SaveAfterRealtimeDelay());
@@ -260,23 +262,41 @@ namespace DeadEarth.Settings
                 StopCoroutine(pendingSaveRoutine);
                 pendingSaveRoutine = null;
             }
-            string temp = SavePath + ".tmp", backup = SavePath + BackupSuffix;
+
+            string savePath = SavePath;
+            string temp = savePath + ".tmp";
+            string backup = savePath + BackupSuffix;
             try
             {
                 Current.schemaVersion = CurrentSchemaVersion;
-                File.WriteAllText(temp, JsonUtility.ToJson(Current, true));
-                if (!File.Exists(SavePath)) { File.Move(temp, SavePath); return; }
+                byte[] payload = System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(Current, false));
+                using (var stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    stream.Write(payload, 0, payload.Length);
+                    stream.Flush(true);
+                }
+
+                if (!File.Exists(savePath))
+                {
+                    File.Move(temp, savePath);
+                    settingsDirty = false;
+                    return;
+                }
+
                 try
                 {
                     if (File.Exists(backup)) File.Delete(backup);
-                    File.Replace(temp, SavePath, backup);
+                    File.Replace(temp, savePath, backup);
                 }
                 catch (PlatformNotSupportedException) { ReplaceWithRollback(temp, backup); }
                 catch (NotSupportedException) { ReplaceWithRollback(temp, backup); }
                 catch (IOException) { ReplaceWithRollback(temp, backup); }
+
+                settingsDirty = false;
             }
             catch (Exception e)
             {
+                settingsDirty = true;
                 Debug.LogError("Settings save failed; existing settings were preserved where possible. " + e.Message);
                 try { if (File.Exists(temp)) File.Delete(temp); } catch { }
             }
@@ -417,10 +437,18 @@ namespace DeadEarth.Settings
         private void OnApplicationPause(bool paused) { if (paused) Save(); }
         private void OnApplicationQuit() => Save();
 
+        private void OnDisable()
+        {
+            // Disabling this component stops its realtime debounce coroutine. Flush dirty
+            // values now so a panel/service lifecycle change cannot silently cancel a save.
+            if (Instance == this && settingsDirty)
+                Save();
+        }
+
         private void OnDestroy()
         {
             if (Instance != this) return;
-            Save();
+            if (settingsDirty) Save();
             Instance = null;
         }
     }
