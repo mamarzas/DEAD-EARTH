@@ -104,7 +104,18 @@ namespace DeadEarth.EditorTools
             ConfigureRequiredFeatures(urp);
             if (GraphicsSettings.defaultRenderPipeline == null)
                 GraphicsSettings.defaultRenderPipeline = urp;
-            EnsureScreenSpaceAmbientOcclusionRendererFeature(urp);
+
+            if (!EnsureScreenSpaceAmbientOcclusionRendererFeature(urp))
+            {
+                EditorUtility.DisplayDialog(
+                    "DEAD-EARTH SSAO setup failed",
+                    "The active URP default renderer could not be configured with the required Screen Space Ambient Occlusion Renderer Feature. " +
+                    "The world build is blocked to prevent a false-ready environment stack. " +
+                    "Inspect the Console and the active Universal Renderer asset.",
+                    "Close");
+                return false;
+            }
+
             EditorUtility.SetDirty(urp);
             AssetDatabase.SaveAssets();
 
