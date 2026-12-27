@@ -137,9 +137,13 @@ namespace DeadEarth.EditorTools
         [MenuItem("DEAD-EARTH/World/Assemble Red Bay Open World (1 km)")]
         public static void Build()
         {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
             if (!EditorDestructiveOperationGuard.Confirm(
-                "Rebuild the 1 km Red Bay world. Existing generated terrain, biome layers, NavMesh assets and the same-named world GameObject will be replaced.",
+                "Rebuild the 1 km Red Bay world. Existing generated terrain, biome layers, NavMesh assets, realism/prop libraries and the same-named world GameObject will be replaced.",
                 Root,
+                "Assets/Generated/RedBayRealism",
+                "Assets/Generated/RedBayPropPack",
                 "Assets/Scenes/(currently open scene — generated world root)",
                 Root + "/RedBay_OpenWorld.prefab"))
                 return;
@@ -250,8 +254,10 @@ namespace DeadEarth.EditorTools
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
             if (!EditorDestructiveOperationGuard.Confirm(
-                "Rebuild generated Red Bay world assets and install the new world into the authored Chapter 01 scene.",
+                "Rebuild generated Red Bay world, realism/prop libraries and install the new world into the authored Chapter 01 scene.",
                 Root,
+                "Assets/Generated/RedBayRealism",
+                "Assets/Generated/RedBayPropPack",
                 chapterScenePath,
                 Root + "/RedBay_OpenWorld.prefab"))
                 return;
