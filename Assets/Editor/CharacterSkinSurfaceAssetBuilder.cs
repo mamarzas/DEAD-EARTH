@@ -35,6 +35,71 @@ namespace DeadEarth.EditorTools
             Debug.Log("[Skin SSS] Generated shared tileable 512px pore-normal and tone/roughness/blemish maps. No character or source material was modified.");
         }
 
+        [MenuItem("DEAD-EARTH/Characters/Create Skin SSS Variants From Selected Materials")]
+        private static void CreateSelectedMaterialVariants()
+        {
+            Material[] selected = Selection.GetFiltered<Material>(SelectionMode.Assets);
+            if (selected == null || selected.Length == 0)
+            {
+                Debug.LogWarning("[Skin SSS] Select one or more imported skin materials in the Project window.");
+                return;
+            }
+
+            var targetPaths = new System.Collections.Generic.List<string>();
+            int explicitSkinCount = 0;
+            foreach (Material material in selected)
+            {
+                if (!IsExplicitSkinMaterial(material))
+                    continue;
+
+                explicitSkinCount++;
+                string sourcePath = AssetDatabase.GetAssetPath(material);
+                string stableId = Hash128.Compute(sourcePath + "|" + material.name)
+                    .ToString().Substring(0, 10);
+                targetPaths.Add(MaterialRoot + "/" + Sanitize(material.name) +
+                    "_SkinSSS_" + stableId + ".mat");
+            }
+
+            if (explicitSkinCount == 0)
+            {
+                Debug.LogWarning("[Skin SSS] No selected material has an explicit skin/flesh/epidermis name. No material was modified.");
+                return;
+            }
+
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Create derived URP SkinSSS material assets from the selected, explicitly named skin materials. Source materials and character prefabs will remain unchanged.",
+                targetPaths.ToArray()))
+                return;
+
+            Shader shader = Shader.Find("DeadEarth/Character/SkinSSS");
+            if (!shader)
+            {
+                Debug.LogError("[Skin SSS] Shader DeadEarth/Character/SkinSSS was not found.");
+                return;
+            }
+
+            EnsureSharedTextures();
+            int createdOrUpdated = 0;
+            foreach (Material material in selected)
+            {
+                if (!IsExplicitSkinMaterial(material))
+                    continue;
+                if (CreateOrUpdateVariant(material, shader))
+                    createdOrUpdated++;
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[Skin SSS] " + createdOrUpdated +
+                " derived material variant(s) created/updated. Assign these variants only to the intended skin slots after visual review.");
+        }
+
+        [MenuItem("DEAD-EARTH/Characters/Create Skin SSS Variants From Selected Materials", true)]
+        private static bool ValidateSelectedMaterialVariants()
+        {
+            return Selection.GetFiltered<Material>(SelectionMode.Assets).Length > 0;
+        }
+
         /// <summary>
         /// Applies variants only to clearly named skin materials on an imported character
         /// instance. It preserves every renderer slot and the four-slot character budget.
