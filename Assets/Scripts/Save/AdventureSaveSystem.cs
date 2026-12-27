@@ -615,6 +615,13 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     /// </summary>
     public void SaveImmediate()
     {
+        if (NewerSavePresent) return;
+
+        // Call sites often mutate Current directly and use this API as their only
+        // persistence signal. Mark a new revision here; never rely on a preceding
+        // debounced Save() having been scheduled by the same caller.
+        saveDirty = true;
+        saveRevision++;
         FlushPendingSave();
     }
 
