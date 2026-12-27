@@ -117,7 +117,9 @@ namespace DeadEarth.World
 
         void OnAcousticStimulus(AcousticStimulusBus.Stimulus stimulus)
         {
-            float strength = Mathf.Clamp01(stimulus.Radius / 50f);
+            float referenceRadius = stimulus.Origin == AcousticStimulusOrigin.CharacterPerception
+                ? 45f : 55f;
+            float strength = Mathf.Clamp01(stimulus.Radius / referenceRadius);
             ReportSignal(WorldConsequenceSignalKind.NoiseHeard, "noise", strength, false);
         }
 
