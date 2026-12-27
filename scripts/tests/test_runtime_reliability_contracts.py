@@ -123,6 +123,18 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("MismatchedInventoryArraysAreSafelyTruncatedToTheCommonLength", tests)
         self.assertIn("FutureAndInvalidSchemasAreRejected", tests)
 
+    def test_save_immediate_marks_direct_mutations_dirty_without_prior_debounce(self):
+        save = source("Assets/Scripts/Save/AdventureSaveSystem.cs")
+        start = save.index("public void SaveImmediate()")
+        end = save.index("public static void SaveCurrentImmediate()", start)
+        immediate = save[start:end]
+        self.assertIn("if (NewerSavePresent) return;", immediate)
+        self.assertIn("saveDirty = true;", immediate)
+        self.assertIn("saveRevision++;", immediate)
+        self.assertIn("FlushPendingSave();", immediate)
+        self.assertLess(immediate.index("saveDirty = true;"),
+                        immediate.index("FlushPendingSave();"))
+
     def test_campaign_save_owner_flushes_dirty_revisions_when_disabled_without_duplicate_snapshot(self):
         save = source("Assets/Scripts/Save/AdventureSaveSystem.cs")
         self.assertIn("bool saveDirty;", save)
