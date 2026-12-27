@@ -184,15 +184,16 @@ public sealed class PlayerCheckpointController : MonoBehaviour
                 save.SaveImmediate();
 
                 flow.LoadChapter(destinationScene);
-                float elapsed = 0f;
-                while (elapsed < 8f && SceneManager.GetActiveScene().name == activeScene &&
+                // The old actor must never commit a fallback position while a large
+                // destination scene is still loading; doing so could overwrite the
+                // destination resume transform just before the new scene bootstraps.
+                while (SceneManager.GetActiveScene().name == activeScene &&
                        GameFlowController.Instance != null &&
                        GameFlowController.Instance.State == GameFlowState.Loading)
-                {
                     yield return null;
-                    elapsed += Time.unscaledDeltaTime;
-                }
-                if (SceneManager.GetActiveScene().name != activeScene) yield break;
+
+                if (SceneManager.GetActiveScene().name != activeScene)
+                    yield break;
             }
 
             // Do not retry a checkpoint in a missing scene after every death. If the
