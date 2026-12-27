@@ -20,6 +20,8 @@ namespace DeadEarth.EditorTools
     {
         private const string Root = "Assets/Generated/RedBayRealism";
         private const string TextureRoot = Root + "/Textures";
+        private const string TextureV2Root = TextureRoot + "/PBR_V2";
+        private const string LegacyBackupRoot = Root + "/LegacyMaterialBackups";
         private const string MaterialRoot = Root + "/Materials";
         private const string MeshRoot = Root + "/Meshes";
         private const string PrefabRoot = Root + "/Prefabs";
@@ -157,6 +159,8 @@ namespace DeadEarth.EditorTools
             EnsureFolder("Assets/Generated");
             EnsureFolder(Root);
             EnsureFolder(TextureRoot);
+            EnsureFolder(TextureV2Root);
+            EnsureFolder(LegacyBackupRoot);
             EnsureFolder(MaterialRoot);
             EnsureFolder(MeshRoot);
             EnsureFolder(PrefabRoot);
@@ -239,96 +243,100 @@ namespace DeadEarth.EditorTools
 
         private static void CreateSurface(string id, Color tint, float metallic, float smoothness, int seed, float relief)
         {
-            string basePath = TextureRoot + "/" + id + "_Base.png";
-            string normalPath = TextureRoot + "/" + id + "_Normal.png";
-            string maskPath = TextureRoot + "/" + id + "_Mask.png";
-            bool hasBase=File.Exists(AbsoluteAssetPath(basePath));
-            bool hasNormal=File.Exists(AbsoluteAssetPath(normalPath));
-            bool hasMask=File.Exists(AbsoluteAssetPath(maskPath));
-            if(!hasBase && !hasNormal && !hasMask)
-                WriteSurfaceTextures(basePath, normalPath, maskPath, tint, metallic, smoothness, seed, relief);
-            else if(!(hasBase && hasNormal && hasMask))
-                throw new InvalidOperationException("Incomplete PBR texture set for "+id+". Existing maps were preserved; restore the missing maps before rebuilding.");
+            string basePath = TextureV2Root + "/" + id + "_Base.png";
+            string normalPath = TextureV2Root + "/" + id + "_Normal.png";
+            string maskPath = TextureV2Root + "/" + id + "_Mask.png";
+            string aoPath = TextureV2Root + "/" + id + "_AO.png";
+            bool hasBase = File.Exists(AbsoluteAssetPath(basePath));
+            bool hasNormal = File.Exists(AbsoluteAssetPath(normalPath));
+            bool hasMask = File.Exists(AbsoluteAssetPath(maskPath));
+            bool hasAo = File.Exists(AbsoluteAssetPath(aoPath));
+
+            if (!hasBase && !hasNormal && !hasMask && !hasAo)
+                WriteSurfaceTextures(basePath, normalPath, maskPath, aoPath, id, tint, metallic, smoothness, seed, relief);
+            else if (!(hasBase && hasNormal && hasMask && hasAo))
+                throw new InvalidOperationException(
+                    "Incomplete versioned PBR texture set for " + id +
+                    ". Existing files were preserved; restore the missing maps before rebuilding.");
 
             Texture2D baseMap = ImportTexture(basePath, false, true);
             Texture2D normalMap = ImportTexture(normalPath, true, false);
             Texture2D maskMap = ImportTexture(maskPath, false, false);
+            Texture2D aoMap = ImportTexture(aoPath, false, false);
+            if (!baseMap || !normalMap || !maskMap || !aoMap)
+                throw new InvalidOperationException("Unity failed to import the complete V2 PBR map set for " + id + ".");
 
             string materialPath = MaterialRoot + "/MAT_RB_" + id + ".mat";
             Material material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
-            if (material) { Materials[id] = material; return; }
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-            if (!shader) throw new InvalidOperationException("URP/Lit shader is unavailable while building Red Bay materials.");
-            material = new Material(shader) { name = "MAT_RB_" + id, enableInstancing = true };
-            if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", baseMap);
-            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", Color.white);
-            if (material.HasProperty("_BumpMap")) material.SetTexture("_BumpMap", normalMap);
-            if (material.HasProperty("_MetallicGlossMap")) material.SetTexture("_MetallicGlossMap", maskMap);
-            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
-            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+            if (!shader)
+                throw new InvalidOperationException("URP/Lit shader is unavailable while building Red Bay materials.");
+
+            if (material)
+            {
+                if (material.shader != shader)
+                    throw new InvalidOperationException(
+                        "Refusing to replace non-URP material shader for " + materialPath +
+                        ". Review the material manually before upgrading.");
+
+                string currentBasePath = AssetDatabase.GetAssetPath(material.GetTexture("_BaseMap"));
+                bool alreadyV2 = currentBasePath.Replace('\\', '/').Contains("/PBR_V2/");
+                if (!alreadyV2)
+                {
+                    string backupPath = LegacyBackupRoot + "/MAT_RB_" + id + "_PrePBRV2.mat";
+                    if (!File.Exists(AbsoluteAssetPath(backupPath)) &&
+                        !AssetDatabase.CopyAsset(materialPath, backupPath))
+                        throw new IOException("Could not create the one-time material backup for " + materialPath);
+                }
+            }
+            else
+            {
+                material = new Material(shader) { name = "MAT_RB_" + id, enableInstancing = true };
+                AssetDatabase.CreateAsset(material, materialPath);
+            }
+
+            // Preserve each material asset's GUID and all prefab references. Only its
+            // physically authored map bindings and map-driven scalar multipliers change.
+            material.SetTexture("_BaseMap", baseMap);
+            material.SetColor("_BaseColor", Color.white);
+            material.SetTexture("_BumpMap", normalMap);
+            material.SetTexture("_MetallicGlossMap", maskMap);
+            material.SetTexture("_OcclusionMap", aoMap);
+            material.SetFloat("_Metallic", 1f);
+            material.SetFloat("_Smoothness", 1f);
+            material.SetFloat("_OcclusionStrength", 1f);
             material.EnableKeyword("_NORMALMAP");
             material.EnableKeyword("_METALLICGLOSSMAP");
-            AssetDatabase.CreateAsset(material, materialPath);
+            material.EnableKeyword("_OCCLUSIONMAP");
+            EditorUtility.SetDirty(material);
             Materials[id] = material;
         }
 
-        private static void WriteSurfaceTextures(string basePath, string normalPath, string maskPath,
-            Color tint, float metallic, float smoothness, int seed, float relief)
+        private static void WriteSurfaceTextures(
+            string basePath, string normalPath, string maskPath, string aoPath,
+            string styleKey, Color tint, float metallic, float smoothness,
+            int seed, float relief)
         {
-            int total = TextureSize * TextureSize;
-            var albedo = new Color32[total];
-            var height = new float[total];
-            var mask = new Color32[total];
+            RedBaySurfaceTextureGenerator.SurfaceMaps maps =
+                RedBaySurfaceTextureGenerator.Generate(styleKey, tint, metallic, smoothness, seed, relief, TextureSize);
 
-            for (int y = 0; y < TextureSize; y++)
-            for (int x = 0; x < TextureSize; x++)
-            {
-                float u = x / (float)TextureSize;
-                float v = y / (float)TextureSize;
-                float broad = Mathf.PerlinNoise(u * 5.1f + seed, v * 5.1f + seed * 0.37f);
-                float medium = Mathf.PerlinNoise(u * 31f + seed * 0.13f, v * 31f + seed * 0.71f);
-                float fine = Mathf.PerlinNoise(u * 137f + seed * 0.29f, v * 137f + seed * 0.41f);
-                float streak = Mathf.PerlinNoise(u * 11f + seed * 0.9f, v * 83f + seed * 0.17f);
-                float weathering = Mathf.SmoothStep(0.16f, 0.88f, broad * 0.62f + streak * 0.38f);
-                float value = 0.72f + broad * 0.18f + medium * 0.085f + fine * 0.035f - weathering * 0.065f;
-                float fleck = fine > 0.73f ? 0.90f : 1f;
-                int i = y * TextureSize + x;
-                albedo[i] = new Color32(
-                    (byte)Mathf.Clamp(Mathf.RoundToInt(tint.r * value * fleck * 255f),0,255),
-                    (byte)Mathf.Clamp(Mathf.RoundToInt(tint.g * value * fleck * 255f),0,255),
-                    (byte)Mathf.Clamp(Mathf.RoundToInt(tint.b * value * fleck * 255f),0,255), 255);
-                height[i] = (broad * 0.42f + medium * 0.36f + fine * 0.22f) * relief;
-                mask[i] = new Color32((byte)Mathf.RoundToInt(metallic * 255f), 150, 150,
-                    (byte)Mathf.RoundToInt(smoothness * 255f));
-            }
+            if (maps.MaxSeamRatio > 2.75f)
+                Debug.LogWarning("[Red Bay PBR] Elevated measured edge/interior gradient ratio for " +
+                    styleKey + ": " + maps.MaxSeamRatio.ToString("F3") +
+                    ". The periodic sampler remains mathematically wrapped; inspect the texture in Unity.");
 
-            var normal = new Color32[total];
-            for (int y = 0; y < TextureSize; y++)
-            for (int x = 0; x < TextureSize; x++)
-            {
-                int xm = y * TextureSize + (x + TextureSize - 1) % TextureSize;
-                int xp = y * TextureSize + (x + 1) % TextureSize;
-                int ym = ((y + TextureSize - 1) % TextureSize) * TextureSize + x;
-                int yp = ((y + 1) % TextureSize) * TextureSize + x;
-                float dx = (height[xp] - height[xm]) * 8f;
-                float dy = (height[yp] - height[ym]) * 8f;
-                Vector3 n = new Vector3(-dx, -dy, 1f).normalized;
-                normal[y * TextureSize + x] = new Color32(
-                    (byte)Mathf.RoundToInt((n.x * 0.5f + 0.5f) * 255f),
-                    (byte)Mathf.RoundToInt((n.y * 0.5f + 0.5f) * 255f),
-                    (byte)Mathf.RoundToInt((n.z * 0.5f + 0.5f) * 255f), 255);
-            }
-
-            WritePng(basePath, albedo);
-            WritePng(normalPath, normal);
-            WritePng(maskPath, mask);
+            WritePng(basePath, maps.BaseColor, false);
+            WritePng(normalPath, maps.Normal, true);
+            WritePng(maskPath, maps.Mask, true);
+            WritePng(aoPath, maps.AmbientOcclusion, true);
         }
 
-        private static void WritePng(string assetPath, Color32[] pixels)
+        private static void WritePng(string assetPath, Color32[] pixels, bool linear)
         {
             string absolute = AbsoluteAssetPath(assetPath);
             Directory.CreateDirectory(Path.GetDirectoryName(absolute));
-            var texture = new Texture2D(TextureSize, TextureSize, TextureFormat.RGBA32, true, false);
+            var texture = new Texture2D(TextureSize, TextureSize, TextureFormat.RGBA32, true, linear);
+            texture.name = Path.GetFileNameWithoutExtension(assetPath);
             texture.SetPixels32(pixels);
             texture.Apply(true, false);
             File.WriteAllBytes(absolute, texture.EncodeToPNG());
@@ -340,17 +348,19 @@ namespace DeadEarth.EditorTools
         {
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (importer)
-            {
-                importer.textureType = normalMap ? TextureImporterType.NormalMap : TextureImporterType.Default;
-                importer.sRGBTexture = srgb;
-                importer.mipmapEnabled = true;
-                importer.wrapMode = TextureWrapMode.Repeat;
-                importer.filterMode = FilterMode.Trilinear;
-                importer.maxTextureSize = TextureSize;
-                importer.textureCompression = TextureImporterCompression.CompressedHQ;
-                importer.SaveAndReimport();
-            }
+            if (!importer)
+                throw new InvalidOperationException("Unity could not create a TextureImporter for " + path);
+
+            importer.textureType = normalMap ? TextureImporterType.NormalMap : TextureImporterType.Default;
+            importer.sRGBTexture = srgb;
+            importer.alphaIsTransparency = false;
+            importer.mipmapEnabled = true;
+            importer.wrapMode = TextureWrapMode.Repeat;
+            importer.filterMode = FilterMode.Trilinear;
+            importer.anisoLevel = normalMap ? 8 : 4;
+            importer.maxTextureSize = TextureSize;
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            importer.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
