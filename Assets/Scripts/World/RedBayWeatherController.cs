@@ -101,9 +101,14 @@ namespace DeadEarth.World
                     rain.Play();
             }
 
-            // A restrained, slow fog drift gives the coast atmosphere without a
-            // per-pixel post effect or a full-map weather simulation.
-            float drift = Mathf.Sin(Time.time * 0.075f) * 0.00035f;
+            // Keep the visual fog colour and density synchronized with the current
+            // biome profile. The slow density drift is deliberately small so the
+            // environmental AI remains the authority rather than a competing weather
+            // oscillator.
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = stormFogColor;
+            float drift = Mathf.Sin(Time.time * 0.075f) * 0.00012f;
             RenderSettings.fogDensity = Mathf.Clamp(baseFogDensity + drift, 0.001f, 0.02f);
         }
 
