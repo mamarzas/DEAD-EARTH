@@ -41,6 +41,13 @@ namespace DeadEarth.EditorTools
         {
             if (!EnsureSourceFile()) return;
 
+            // ForceSynchronousImport can update the generated importer metadata. Make
+            // that side effect explicit rather than hiding it behind a "Validate" menu.
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Force-import the reviewed Red Bay hero GLB for structural validation. The source GLB remains immutable; Unity importer metadata and its imported model cache may be refreshed.",
+                activeSourcePath, activeSourcePath + ".meta"))
+                return;
+
             AssetDatabase.ImportAsset(activeSourcePath, ImportAssetOptions.ForceSynchronousImport);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
