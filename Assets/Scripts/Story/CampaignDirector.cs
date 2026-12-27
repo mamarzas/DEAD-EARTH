@@ -66,7 +66,8 @@ namespace DeadEarth.Story
             AdventureSaveData d=AdventureSaveSystem.Instance.Current;
             bool changingMission = d.campaignMissionId != mission.id;
             string nextScene = CampaignMissionSceneCatalog.SceneNameFor(mission);
-            bool changingScene = !string.Equals(d.lastScene, nextScene, StringComparison.Ordinal);
+            string activeScene = SceneManager.GetActiveScene().name;
+            bool changingScene = !string.Equals(activeScene, nextScene, StringComparison.Ordinal);
             if (changingScene && GameFlowController.Instance == null)
             {
                 Debug.LogError("Cannot begin a mission in another scene because GameFlowController is missing.");
