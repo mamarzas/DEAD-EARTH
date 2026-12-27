@@ -15,11 +15,11 @@ Shader "DeadEarth/Character/SkinSSS"
         _SkinMicroNormalMap ("Pore Micro Normal", 2D) = "bump" {}
         _SkinMicroNormalStrength ("Pore Normal Strength", Range(0,1)) = 0.16
         _SkinRoughnessMap ("Skin Micro Roughness", 2D) = "gray" {}
-        _SkinDetailMaskMap ("Tone / Redness / Blemish Detail", 2D) = "white" {}
+        _SkinDetailMaskMap ("Tone / Redness / Blemish Detail", 2D) = "gray" {}
         _SkinToneVariationStrength ("Natural Tone Variation", Range(0,0.5)) = 0.18
         _SkinBlemishStrength ("Small Blemish Contrast", Range(0,0.5)) = 0.12
         _SkinRoughnessStrength ("Roughness Variation", Range(0,1)) = 0.22
-        _ThicknessMap ("Painted Thickness", 2D) = "white" {}
+        _ThicknessMap ("Painted Thin-Tissue Transmission", 2D) = "gray" {}
         _ThicknessStrength ("Thickness Mask Strength", Range(0,1)) = 0.55
         _ScatterColor ("Subsurface Scatter Tint", Color) = (0.78,0.32,0.23,1)
         _ScatterStrength ("Subsurface Strength", Range(0,1)) = 0.22
