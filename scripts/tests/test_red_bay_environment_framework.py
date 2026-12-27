@@ -22,6 +22,7 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         cls.foliage_shader = read("Assets/Resources/Shaders/RedBayFoliageTransmission.shader")
         cls.shaft_shader = read("Assets/Resources/Shaders/RedBayVolumetricShaft.shader")
         cls.audit = read("Assets/Editor/RedBayOpenWorldAudit.cs")
+        cls.urp_bootstrapper = read("Assets/Editor/DeadEarthUrpProjectBootstrapper.cs")
         cls.enemy_brain = read("Assets/Scripts/Combat/EnemyCombatBrain.cs")
         cls.skin_shader = read("Assets/Resources/Shaders/DE_CharacterSkinSSS.shader")
         cls.local_fog_shader = read("Assets/Resources/Shaders/RedBayLocalVolumetricFog.shader")
@@ -29,6 +30,16 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         cls.skin_binder = read("Assets/Scripts/Characters/CharacterSkinEnvironmentBinder.cs")
         cls.actor_probe = read("Assets/Scripts/Characters/ActorEnvironmentProbe.cs")
         cls.field_actor = read("Assets/Scripts/Characters/FieldActor.cs")
+
+    def test_missing_urp_project_pipeline_can_be_safely_created_and_assigned(self):
+        self.assertIn("UniversalRenderPipelineAsset.Create(rendererData)", self.urp_bootstrapper)
+        self.assertIn("GraphicsSettings.defaultRenderPipeline = urp", self.urp_bootstrapper)
+        self.assertIn("supportsHDR = true", self.urp_bootstrapper)
+        self.assertIn("supportsCameraDepthTexture = true", self.urp_bootstrapper)
+        self.assertIn("m_MainLightShadowsSupported", self.urp_bootstrapper)
+        self.assertIn("m_SoftShadowsSupported", self.urp_bootstrapper)
+        self.assertIn("EnsureProjectPipelineForBuild()", self.world_builder)
+        self.assertIn("Active URP project pipeline", self.audit)
 
     def test_environment_framework_is_part_of_the_canonical_world_build(self):
         self.assertIn(
