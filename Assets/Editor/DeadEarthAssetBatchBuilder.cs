@@ -47,6 +47,12 @@ namespace DeadEarth.EditorTools
         [MenuItem("DEAD-EARTH/Production/Build Red Bay Asset Batch")]
         public static void BuildAll()
         {
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Build the Red Bay asset batch: create or refresh inventory atlas and catalogue, prop prefabs/materials, two music cues and six SFX files. Existing files at these generated/resource paths may be replaced.",
+                Root, PrefabRoot, MaterialRoot, IconRoot, MusicRoot, SfxRoot,
+                "Assets/Resources/Audio/SFX"))
+                return;
+
             EnsureFolder("Assets/Generated");
             EnsureFolder(Root);
             EnsureFolder(PrefabRoot);
