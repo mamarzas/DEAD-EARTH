@@ -148,6 +148,35 @@ namespace DeadEarth.Tests
             Time.timeScale = 1f;
         }
 
+        [UnityTest]
+        public IEnumerator CampaignSaveWritesOffThreadWhilePausedAndLoadFlushesTheLatestSnapshot()
+        {
+            AdventureSaveSystem save = AdventureSaveSystem.Instance;
+            Assert.IsNotNull(save);
+
+            string path = Path.Combine(Application.persistentDataPath, "adventure-save.json");
+            save.Current.campaignSquadTrust = 4;
+            save.Save();
+            Time.timeScale = 0f;
+
+            // The save debounce uses realtime and disk I/O is queued independently of
+            // scaled gameplay. The file must contain the snapshot without resuming play.
+            yield return new WaitForSecondsRealtime(0.85f);
+            Assert.IsTrue(File.Exists(path), "A campaign save must finish while Time.timeScale is zero.");
+
+            Assert.IsTrue(AdventureSaveSystem.TryDecode(File.ReadAllText(path), out AdventureSaveData persisted));
+            Assert.AreEqual(4, persisted.campaignSquadTrust);
+
+            // A queued mutation followed by Load must synchronously flush its latest
+            // immutable snapshot before deserializing the file again.
+            save.Current.campaignSquadTrust = 9;
+            save.Save();
+            save.Load();
+            Assert.AreEqual(9, save.Current.campaignSquadTrust);
+
+            Time.timeScale = 1f;
+        }
+
         [UnityTest] public IEnumerator InteractionChoiceAndChapterProgress()
         {
             yield return StartRun();
