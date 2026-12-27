@@ -116,6 +116,11 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
 
     def test_legacy_model_reader_validates_binary_ranges_hierarchy_and_animation_indices(self):
         reader = source("Assets/Scripts/World/FieldModels.cs")
+        self.assertIn("bytes[0] != (byte)'g'", reader)
+        self.assertIn("BitConverter.ToInt32(bytes, 4) != 2", reader)
+        self.assertIn("0x4E4F534A", reader)
+        self.assertIn("0x004E4942", reader)
+        self.assertIn("binaryEnd > declaredLength", reader)
         self.assertIn("view.byteOffset < 0 || view.byteLength <= 0", reader)
         self.assertIn("end > bytes.Length", reader)
         self.assertIn("System.Buffer.BlockCopy(bytes, offset, values, 0, view.byteLength)", reader)
