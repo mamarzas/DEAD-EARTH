@@ -25,6 +25,7 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         cls.urp_bootstrapper = read("Assets/Editor/DeadEarthUrpProjectBootstrapper.cs")
         cls.enemy_brain = read("Assets/Scripts/Combat/EnemyCombatBrain.cs")
         cls.skin_shader = read("Assets/Resources/Shaders/DE_CharacterSkinSSS.shader")
+        cls.reality_shader = read("Assets/Shaders/RealityImperfectionLit.shader")
         cls.local_fog_shader = read("Assets/Resources/Shaders/RedBayLocalVolumetricFog.shader")
         cls.skin_builder = read("Assets/Editor/CharacterSkinSurfaceAssetBuilder.cs")
         cls.skin_binder = read("Assets/Scripts/Characters/CharacterSkinEnvironmentBinder.cs")
@@ -40,6 +41,21 @@ class RedBayEnvironmentFrameworkTests(unittest.TestCase):
         self.assertIn("m_SoftShadowsSupported", self.urp_bootstrapper)
         self.assertIn("EnsureProjectPipelineForBuild()", self.world_builder)
         self.assertIn("Active URP project pipeline", self.audit)
+
+    def test_urp17_screen_space_ao_has_renderer_feature_and_volume_override(self):
+        self.assertIn("EnsureScreenSpaceAmbientOcclusionRendererFeature(urp)", self.urp_bootstrapper)
+        self.assertIn("ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>()", self.urp_bootstrapper)
+        self.assertIn("AssetDatabase.AddObjectToAsset(feature, rendererData)", self.urp_bootstrapper)
+        self.assertIn("rendererData.rendererFeatures.Add(feature)", self.urp_bootstrapper)
+        self.assertIn("rendererData.TryGetRendererFeature<ScreenSpaceAmbientOcclusion>", self.urp_bootstrapper)
+        self.assertIn("ScreenSpaceAmbientOcclusionVolumeOverride", self.framework_builder)
+        self.assertIn("ambientOcclusion.SetAllOverridesTo(true)", self.framework_builder)
+        self.assertIn("ambientOcclusion.depthSource = ScreenSpaceAmbientOcclusionDepthSource.Depth", self.framework_builder)
+        self.assertIn("ambientOcclusion.downsample = true", self.framework_builder)
+        self.assertIn("ambientOcclusion.sampleCount = ScreenSpaceAmbientOcclusionSampleCount.Low", self.framework_builder)
+        self.assertIn("SSAO renderer feature", self.audit)
+        self.assertIn("_SCREEN_SPACE_OCCLUSION", self.skin_shader)
+        self.assertIn("_SCREEN_SPACE_OCCLUSION", self.reality_shader)
 
     def test_environment_framework_is_part_of_the_canonical_world_build(self):
         self.assertIn(
