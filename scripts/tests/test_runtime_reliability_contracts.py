@@ -145,6 +145,8 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("channel.target.node >= doc.nodes.Length", reader)
         self.assertIn("values.Length != times.Length * axes", reader)
         self.assertIn("float.IsNaN(values[i]) || float.IsInfinity(values[i])", reader)
+        self.assertIn("decodedBuffers.TryGetValue(index, out float[] cached)", reader)
+        self.assertIn("decodedBuffers.Add(index, values)", reader)
 
 
 
