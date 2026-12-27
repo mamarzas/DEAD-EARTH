@@ -70,6 +70,31 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("void OnApplicationPause(bool paused)", save)
         self.assertIn("void OnApplicationQuit()", save)
 
+    def test_critical_campaign_and_inventory_mutations_use_immediate_durable_saves(self):
+        save = source("Assets/Scripts/Save/AdventureSaveSystem.cs")
+        start = save.index("public void SaveImmediate()")
+        end = save.index("public static void SaveCurrentImmediate()", start)
+        self.assertIn("FlushPendingSave();", save[start:end])
+        for relative in (
+            "Assets/Scripts/Story/CampaignDirector.cs",
+            "Assets/Scripts/Characters/FieldActor.cs",
+            "Assets/Scripts/Interaction/WorldLootPickup.cs",
+            "Assets/Scripts/Save/CheckpointInteractable.cs",
+            "Assets/Scripts/Survival/AdaptiveSupplyCache.cs",
+        ):
+            with self.subTest(path=relative):
+                self.assertIn("SaveCurrentImmediate()", source(relative))
+
+    def test_hud_layout_rejects_non_finite_profile_and_playerprefs_values(self):
+        item = source("Assets/Scripts/Input/MobileHudLayoutItem.cs")
+        self.assertIn("IsFinite(x) && IsFinite(y)", item)
+        self.assertIn("if (!IsFinite(scale)) scale = 1f;", item)
+        self.assertIn("if (!IsFinite(opacity)) opacity = 1f;", item)
+        self.assertIn("!IsFinite(scale) || !IsFinite(opacity)", item)
+        tests = source("Assets/Tests/EditMode/RuntimeReliabilityRegressionTests.cs")
+        self.assertIn("NonFiniteSavedAndAppliedValuesCannotPoisonRectTransform", tests)
+
+
 
 
 if __name__ == "__main__":
