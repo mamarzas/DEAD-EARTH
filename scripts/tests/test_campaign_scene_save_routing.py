@@ -50,6 +50,24 @@ class CampaignSceneSaveRoutingTests(unittest.TestCase):
         self.assertIn("string activeScene = SceneManager.GetActiveScene().name;", source)
         self.assertIn("string.Equals(activeScene, nextScene", source)
 
+    def test_continue_migrates_only_the_known_legacy_chapter01_scene_stamp(self):
+        source = read("Assets/Scripts/App/GameFlowController.cs")
+        start = source.index("public void ContinueGame()")
+        end = source.index("public static string ResolveSceneOrFallback", start)
+        continue_game = source[start:end]
+        self.assertIn('save.Current.lastScene, "Chapter01"', continue_game)
+        self.assertIn('save.Current.checkpointScene, "Chapter01"', continue_game)
+        self.assertIn("save.Current.campaignMissionId != \"01-01\"", continue_game)
+        self.assertIn("if (migratedLegacySceneStamp) save.Save();", continue_game)
+
+    def test_game_flow_reasserts_frozen_state_after_focus_and_pause_callbacks(self):
+        source = read("Assets/Scripts/App/GameFlowController.cs")
+        self.assertIn("private void ApplyTimeScaleForState()", source)
+        self.assertIn("Time.timeScale = IsFrozenState(State) ? 0f : 1f;", source)
+        self.assertIn("private void OnApplicationFocus(bool hasFocus)", source)
+        self.assertIn("else ApplyTimeScaleForState();", source)
+
+
     def test_checkpoint_component_already_uses_scene_local_coordinates(self):
         source = read("Assets/Scripts/Save/PlayerCheckpointController.cs")
         self.assertIn("save.Current.lastScene == scene", source)
