@@ -121,6 +121,33 @@ namespace DeadEarth.World
             return best;
         }
 
+        /// <summary>
+        /// Fair, bounded enemy sight attenuation from the atmosphere the player can
+        /// also see. Fog and rain reduce acquisition range; neither changes target
+        /// position, bypasses cover, nor grants guards information they did not see.
+        /// </summary>
+        public static float EvaluateVisibilityMultiplier(
+            float fogDensity,
+            float rain01,
+            RedBayEnvironmentalZone zone)
+        {
+            float fog = !IsFinite(fogDensity)
+                ? 0f
+                : Mathf.Clamp(fogDensity, 0f, .03f);
+            float rain = Safe01(rain01);
+            float fog01 = Mathf.Clamp01(Mathf.InverseLerp(.0025f, .0105f, fog));
+            float loss = fog01 * .25f + rain * .13f;
+
+            // Cave sight is already geometrically constrained; avoid stacking a
+            // large artificial penalty over the physical obstruction of the tunnel.
+            if (zone == RedBayEnvironmentalZone.Cave)
+                loss *= .65f;
+            else if (zone == RedBayEnvironmentalZone.Ridge)
+                loss *= .72f;
+
+            return Mathf.Clamp(1f - loss, .62f, 1f);
+        }
+
         public static float Sanitize01(float value) => Safe01(value);
 
         private static float Safe01(float value)
