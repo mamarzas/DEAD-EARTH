@@ -130,8 +130,39 @@ public sealed class PlayerCheckpointController : MonoBehaviour
         AdventureSaveSystem save = AdventureSaveSystem.Instance;
         if (save != null)
         {
-            CaptureVitalsAndLoadout(save.Current);
-            if (health != null) save.Current.vitality = health.MaximumHealth;
+            AdventureSaveData data = save.Current;
+            CaptureVitalsAndLoadout(data);
+            if (health != null) data.vitality = health.MaximumHealth;
+
+            bool validCheckpoint = data.hasCheckpoint &&
+                !string.IsNullOrWhiteSpace(data.checkpointScene) &&
+                CampaignMissionSceneCatalog.IsCampaignScene(data.checkpointScene) &&
+                Application.CanStreamedLevelBeLoaded(data.checkpointScene) &&
+                data.checkpointPosition != null && data.checkpointPosition.Length == 3 &&
+                IsFinite(data.checkpointPosition[0]) &&
+                IsFinite(data.checkpointPosition[1]) &&
+                IsFinite(data.checkpointPosition[2]);
+
+            if (validCheckpoint)
+            {
+                // Commit the actual respawn destination before the coroutine begins.
+                // An app interruption during the death delay must resume at the same
+                // checkpoint, not at an older pause snapshot near the death location.
+                data.playerPosition = (float[])data.checkpointPosition.Clone();
+                data.hasPlayerPosition = true;
+                data.lastScene = data.checkpointScene;
+            }
+            else
+            {
+                data.hasPlayerPosition = false;
+                data.playerPosition = new float[3];
+                data.lastScene = SceneManager.GetActiveScene().name;
+                data.hasCheckpoint = false;
+                data.checkpointId = string.Empty;
+                data.checkpointScene = string.Empty;
+                data.checkpointPosition = new float[3];
+            }
+
             save.SaveImmediate();
         }
 
