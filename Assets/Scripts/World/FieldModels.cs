@@ -34,6 +34,7 @@ namespace DeadEarth.World
         const int MaxPooledInstancesPerModel = 32;
         readonly List<Object> owned = new List<Object>();
         readonly HashSet<string> warnedFallbacks = new HashSet<string>();
+        bool disposed;
         public readonly Material Surface;
 
         public FieldModels()
@@ -484,6 +485,9 @@ namespace DeadEarth.World
         }
         public void Dispose()
         {
+            if (disposed) return;
+            disposed = true;
+
             if (Application.isPlaying)
             {
                 Object.Destroy(library);
