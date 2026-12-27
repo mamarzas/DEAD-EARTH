@@ -130,11 +130,20 @@ public sealed class PlayerCheckpointController : MonoBehaviour
                 : spawn;
 
         string activeScene = SceneManager.GetActiveScene().name;
-        if (!string.IsNullOrWhiteSpace(destinationScene) && destinationScene != activeScene)
+        bool destinationIsCampaignScene =
+            CampaignMissionSceneCatalog.IsCampaignScene(destinationScene);
+        if (!destinationIsCampaignScene)
+        {
+            destination = spawn;
+            ClearForeignSceneLocalState(save, activeScene);
+        }
+        else if (!string.Equals(destinationScene, activeScene, System.StringComparison.Ordinal))
         {
             GameFlowController flow = GameFlowController.Instance;
-            if (save != null && Application.CanStreamedLevelBeLoaded(destinationScene) &&
-                flow != null && flow.State != GameFlowState.Loading)
+            bool canEnterDestination = save != null &&
+                Application.CanStreamedLevelBeLoaded(destinationScene) &&
+                flow != null && flow.State != GameFlowState.Loading;
+            if (canEnterDestination)
             {
                 save.Current.playerPosition = new[] { destination.x, destination.y, destination.z };
                 save.Current.hasPlayerPosition = true;
@@ -152,7 +161,12 @@ public sealed class PlayerCheckpointController : MonoBehaviour
                 }
                 if (SceneManager.GetActiveScene().name != activeScene) yield break;
             }
+
+            // Do not retry a checkpoint in a missing scene after every death. If the
+            // destination could not be loaded, discard only transforms not owned by the
+            // active scene and establish a fresh local spawn below.
             destination = spawn;
+            ClearForeignSceneLocalState(save, activeScene);
         }
 
         RestorePosition(destination);
@@ -162,6 +176,34 @@ public sealed class PlayerCheckpointController : MonoBehaviour
             save.CapturePlayer(transform, SceneManager.GetActiveScene().name);
             save.SaveImmediate();
         }
+    }
+
+    private static void ClearForeignSceneLocalState(
+        AdventureSaveSystem save,
+        string activeScene)
+    {
+        if (save == null || save.Current == null) return;
+
+        bool changed = false;
+        if (save.Current.hasPlayerPosition &&
+            !string.Equals(save.Current.lastScene, activeScene, System.StringComparison.Ordinal))
+        {
+            save.Current.hasPlayerPosition = false;
+            save.Current.playerPosition = new float[3];
+            changed = true;
+        }
+
+        if (save.Current.hasCheckpoint &&
+            !string.Equals(save.Current.checkpointScene, activeScene, System.StringComparison.Ordinal))
+        {
+            save.Current.hasCheckpoint = false;
+            save.Current.checkpointId = string.Empty;
+            save.Current.checkpointScene = string.Empty;
+            save.Current.checkpointPosition = new float[3];
+            changed = true;
+        }
+
+        if (changed) save.SaveImmediate();
     }
 
     private void RestoreControlAfterRecoveryFailure()
