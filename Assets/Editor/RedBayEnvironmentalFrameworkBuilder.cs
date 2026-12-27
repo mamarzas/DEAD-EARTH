@@ -24,6 +24,7 @@ namespace DeadEarth.EditorTools
         private const string SkyboxMaterialPath = Root + "/MAT_RB_Overcast_HDRI.mat";
         private const string VolumeProfilePath = Root + "/VOL_RB_Environment_Profile.asset";
         private const string ShaftMeshPath = Root + "/SM_RB_Volumetric_Shaft.asset";
+        private const string LocalFogMaterialPath = Root + "/MAT_RB_Local_Volumetric_Fog.mat";
         private const string ShaftMaterialPath = Root + "/MAT_RB_Volumetric_Shaft.mat";
         private const string RiverMaterialPath = "Assets/Resources/World/RedBay/Materials/Caspian_River_Water.mat";
         private const int SkyResolution = 128;
@@ -52,11 +53,13 @@ namespace DeadEarth.EditorTools
             Material skybox = BuildSkyboxMaterial(skyCubemap);
             VolumeProfile volumeProfile = BuildEnvironmentVolumeProfile();
             Material shaftMaterial = BuildVolumetricShaftMaterial();
+            Material localFogMaterial = BuildLocalVolumetricFogMaterial();
 
             InstallGlobalVolume(worldRoot, volumeProfile);
             InstallReflection(worldRoot);
-            InstallEnvironmentalAi(worldRoot, skybox);
             InstallLightShafts(worldRoot, terrain, shaftMaterial);
+            InstallVolumetricFog(worldRoot, terrain, localFogMaterial);
+            InstallEnvironmentalAi(worldRoot, skybox);
             InstallRiverReflectionMaterial(worldRoot);
 
             Light sun = RenderSettings.sun;
@@ -82,7 +85,7 @@ namespace DeadEarth.EditorTools
                 sun.shadowNearPlane = .2f;
             }
 
-            Debug.Log("Red Bay Environmental Realism Framework installed: HDR cubemap sky, URP grading/motion profile, utility-AI weather director, wind/leaf transmission globals, local volumetric shafts and throttled sea reflection. Unity visual QA and target-device profiling remain mandatory.");
+            Debug.Log("Red Bay Environmental Realism Framework installed: HDR cubemap sky, URP grading/motion profile, utility-AI weather director, wind/leaf transmission globals, 8-step local raymarched fog volumes, light shafts and throttled sea reflection. Unity visual QA and target-device profiling remain mandatory.");
         }
 
         private static Cubemap BuildHdrEnvironmentCubemap()
@@ -369,6 +372,14 @@ namespace DeadEarth.EditorTools
             serialized.FindProperty("dayNightCycle").objectReferenceValue = dayNight;
             serialized.FindProperty("postProcessVolume").objectReferenceValue = volume;
             serialized.FindProperty("hdrSkyboxMaterial").objectReferenceValue = skybox;
+            Transform localFogGroup = worldRoot.Find("Atmosphere | Local Raymarched Volumetric Fog");
+            Renderer[] localFogRenderers = localFogGroup
+                ? localFogGroup.GetComponentsInChildren<Renderer>(true)
+                : Array.Empty<Renderer>();
+            serialized.FindProperty("localFogRenderers").arraySize = localFogRenderers.Length;
+            for (int i = 0; i < localFogRenderers.Length; i++)
+                serialized.FindProperty("localFogRenderers").GetArrayElementAtIndex(i).objectReferenceValue =
+                    localFogRenderers[i];
             serialized.FindProperty("deterministicSeed").intValue = 481516;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
@@ -555,6 +566,106 @@ namespace DeadEarth.EditorTools
             material.renderQueue = (int)RenderQueue.Transparent + 20;
             EditorUtility.SetDirty(material);
             return material;
+        }
+
+        private static Material BuildLocalVolumetricFogMaterial()
+        {
+            Shader shader = Shader.Find("DeadEarth/RedBay/LocalVolumetricFog");
+            if (!shader)
+                throw new InvalidOperationException("RedBayLocalVolumetricFog shader is missing.");
+
+            Material material = AssetDatabase.LoadAssetAtPath<Material>(LocalFogMaterialPath);
+            if (!material)
+            {
+                material = new Material(shader)
+                {
+                    name = "MAT_RB_Local_Volumetric_Fog",
+                    enableInstancing = true
+                };
+                AssetDatabase.CreateAsset(material, LocalFogMaterialPath);
+            }
+            else if (material.shader != shader)
+                material.shader = shader;
+
+            material.SetColor("_FogTint", new Color(.42f,.51f,.54f,1f));
+            material.SetFloat("_DensityMultiplier", 1.65f);
+            material.SetFloat("_HeightFalloff", .045f);
+            material.SetFloat("_Anisotropy", .28f);
+            material.SetFloat("_SunScatter", .65f);
+            material.SetFloat("_AmbientFill", .72f);
+            material.SetFloat("_NoiseAmount", .12f);
+            material.SetFloat("_NoiseScale", .085f);
+            material.SetFloat("_NoiseSpeed", .025f);
+            material.SetFloat("_MaximumOpacity", .52f);
+            material.renderQueue = (int)RenderQueue.Transparent + 10;
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        private static void InstallVolumetricFog(
+            Transform worldRoot, Terrain terrain, Material material)
+        {
+            const string groupName = "Atmosphere | Local Raymarched Volumetric Fog";
+            Transform existing = worldRoot.Find(groupName);
+            if (existing)
+                UnityEngine.Object.DestroyImmediate(existing.gameObject);
+
+            var group = new GameObject(groupName);
+            group.transform.SetParent(worldRoot, false);
+
+            // Sparse local volumes are depth-clipped and integrated in eight steps.
+            // They affect only screen pixels intersecting each volume proxy.
+            AddFogVolume(group.transform, terrain, material,
+                "Fog Volume 01 | Hyrcanian Forest Hollow",
+                new Vector2(138f, 170f), new Vector3(78f, 22f, 96f), .90f);
+            AddFogVolume(group.transform, terrain, material,
+                "Fog Volume 02 | Flooded River Bend",
+                new Vector2(112f, 458f), new Vector3(76f, 17f, 112f), 1.0f);
+            AddFogVolume(group.transform, terrain, material,
+                "Fog Volume 03 | Black Pine Ridge Cloud",
+                new Vector2(302f, 704f), new Vector3(112f, 25f, 136f), .76f);
+        }
+
+        private static void AddFogVolume(
+            Transform parent,
+            Terrain terrain,
+            Material material,
+            string objectName,
+            Vector2 mapPosition,
+            Vector3 size,
+            float densityScale)
+        {
+            float u = Mathf.InverseLerp(-512f, 512f, mapPosition.x);
+            float v = Mathf.InverseLerp(-60f, 964f, mapPosition.y);
+            float sampledHeight = terrain.terrainData.GetInterpolatedHeight(u, v);
+            Vector3 worldPosition = terrain.transform.TransformPoint(
+                new Vector3(mapPosition.x, sampledHeight, mapPosition.y));
+
+            GameObject volume = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            volume.name = objectName;
+            volume.transform.SetParent(parent, true);
+            volume.transform.position = worldPosition + Vector3.up * (size.y * .46f);
+            volume.transform.rotation = Quaternion.identity;
+            volume.transform.localScale = size;
+
+            Collider collider = volume.GetComponent<Collider>();
+            if (collider)
+                UnityEngine.Object.DestroyImmediate(collider);
+
+            MeshRenderer renderer = volume.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+            renderer.allowOcclusionWhenDynamic = false;
+            renderer.sortingFudge = 1f;
+
+            // All volumes share one material; MPB carries only a per-volume density scalar.
+            var block = new MaterialPropertyBlock();
+            renderer.GetPropertyBlock(block);
+            block.SetFloat("_DensityMultiplier",
+                1.65f * Mathf.Clamp(densityScale, .4f, 1.5f));
+            renderer.SetPropertyBlock(block);
         }
 
         private static void InstallLightShafts(
