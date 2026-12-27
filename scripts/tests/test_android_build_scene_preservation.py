@@ -22,6 +22,16 @@ class AndroidBuildScenePreservationTests(unittest.TestCase):
     def test_android_player_build_uses_the_complete_validated_scene_list(self):
         self.assertIn("scenes=GetValidatedBuildScenes()", self.builder)
 
+    def test_android_prepare_and_player_build_confirm_project_settings_mutation(self):
+        self.assertIn("EditorDestructiveOperationGuard.Confirm", self.builder)
+        self.assertIn("private static void PrepareAndroidSettings()", self.builder)
+        self.assertIn("private static void Build(bool release)", self.builder)
+        self.assertIn("bool previousBuildAppBundle = EditorUserBuildSettings.buildAppBundle", self.builder)
+        self.assertIn("EditorUserBuildSettings.buildAppBundle = previousBuildAppBundle", self.builder)
+        self.assertIn("ProjectSettings/QualitySettings.asset", self.builder)
+        self.assertIn("ProjectSettings/GraphicsSettings.asset", self.builder)
+
+
     def test_all_fifteen_mission_scenes_are_enabled_in_the_current_project(self):
         mission_ids = re.findall(r'new CampaignMission\("(\d{2})-(\d{2})"', self.campaign)
         self.assertEqual(15, len(mission_ids))
