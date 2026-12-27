@@ -96,7 +96,7 @@ namespace DeadEarth.EditorTools
                 sun.shadowNearPlane = .2f;
             }
 
-            Debug.Log("Red Bay Environmental Realism Framework installed: HDR cubemap sky, URP grading/motion profile, utility-AI weather director, wind/leaf transmission globals, 8-step local raymarched fog volumes, light shafts and throttled sea reflection. Unity visual QA and target-device profiling remain mandatory.");
+            Debug.Log("Red Bay Environmental Realism Framework installed: HDR cubemap sky, URP grading/motion profile, screen-space ambient occlusion, utility-AI weather director, wind/leaf transmission globals, 8-step local raymarched fog volumes, light shafts and throttled sea reflection. Unity visual QA and target-device profiling remain mandatory.");
         }
 
         private static Cubemap BuildHdrEnvironmentCubemap()
@@ -279,6 +279,29 @@ namespace DeadEarth.EditorTools
             vignette.intensity.value = .045f;
             vignette.smoothness.overrideState = true;
             vignette.smoothness.value = .42f;
+
+            // URP 17.7 requires BOTH an active Screen Space Ambient Occlusion
+            // Renderer Feature and this Volume Override. This profile uses the
+            // low-cost SSAO path (Depth reconstruction, 4 samples, half resolution)
+            // so custom skin shaders do not require a separate DepthNormals pass.
+            ScreenSpaceAmbientOcclusionVolumeOverride ambientOcclusion =
+                GetOrAdd<ScreenSpaceAmbientOcclusionVolumeOverride>(profile);
+            ambientOcclusion.active = true;
+            ambientOcclusion.SetAllOverridesTo(true);
+            ambientOcclusion.mode = ScreenSpaceAmbientOcclusionMode.SSAO;
+            ambientOcclusion.quality = ScreenSpaceAmbientOcclusionQuality.Custom;
+            ambientOcclusion.intensity = .36f;
+            ambientOcclusion.radius = .22f;
+            ambientOcclusion.falloffDistance = 58f;
+            ambientOcclusion.directLightingStrength = .08f;
+            ambientOcclusion.afterOpaque = false;
+            ambientOcclusion.downsample = true;
+            ambientOcclusion.method = ScreenSpaceAmbientOcclusionNoiseMethod.InterleavedGradient;
+            ambientOcclusion.depthSource = ScreenSpaceAmbientOcclusionDepthSource.Depth;
+            ambientOcclusion.normalQuality = ScreenSpaceAmbientOcclusionNormalQuality.Medium;
+            ambientOcclusion.sampleCount = ScreenSpaceAmbientOcclusionSampleCount.Low;
+            ambientOcclusion.blurQuality = ScreenSpaceAmbientOcclusionBlurQuality.Medium;
+            ambientOcclusion.useComputeShader = false;
 
             EditorUtility.SetDirty(profile);
             return profile;
