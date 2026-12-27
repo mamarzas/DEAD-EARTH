@@ -53,17 +53,34 @@ namespace DeadEarth.EditorTools
         public static void BuildAll()
         {
             bool hasMissingOutput = false;
+            var affectedPaths = new List<string> { Root, PrefabRoot, MeshRoot, MaterialRoot };
             foreach (PropSpec spec in Specs)
             {
                 string candidate = PrefabRoot + "/DE_RB_" + spec.Id + ".prefab";
                 if (AssetDatabase.LoadAssetAtPath<GameObject>(candidate) == null)
+                {
                     hasMissingOutput = true;
+                    affectedPaths.Add(candidate);
+                }
+            }
+
+            foreach (string materialId in new[]
+            {
+                "MAT_RBP_HempRope", "MAT_RBP_OlivePaint", "MAT_RBP_DeepOxide"
+            })
+            {
+                string materialPath = MaterialRoot + "/" + materialId + ".mat";
+                if (!AssetDatabase.LoadAssetAtPath<Material>(materialPath))
+                {
+                    hasMissingOutput = true;
+                    affectedPaths.Add(materialPath);
+                }
             }
 
             if (hasMissingOutput &&
                 !EditorDestructiveOperationGuard.Confirm(
-                    "Generate the missing additive Red Bay prop prefabs and shared materials. Existing prop prefabs are preserved; generated mesh/material outputs in the listed folders may be created or refreshed.",
-                    Root, PrefabRoot, MeshRoot, MaterialRoot))
+                    "Generate missing additive Red Bay prop prefabs and shared material variants. Existing prefabs/materials are preserved; only listed missing outputs are created.",
+                    affectedPaths.ToArray()))
                 return;
 
             EnsureFolder("Assets/Generated");
