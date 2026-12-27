@@ -49,9 +49,15 @@ namespace DeadEarth.App
             if (!save || State == GameFlowState.Loading) return;
             save.Load();
             if (!save.CanContinue) return;
-            string scene = save.Current.lastScene;
-            if (string.IsNullOrWhiteSpace(scene) || !CampaignMissionSceneCatalog.IsCampaignScene(scene)
-                || !Application.CanStreamedLevelBeLoaded(scene)) scene = firstChapterScene;
+            string missionScene = CampaignMissionSceneCatalog.SceneNameForId(
+                save.Current.campaignMissionId);
+            string scene = !string.IsNullOrWhiteSpace(missionScene) &&
+                Application.CanStreamedLevelBeLoaded(missionScene)
+                    ? missionScene : save.Current.lastScene;
+            if (string.IsNullOrWhiteSpace(scene) ||
+                !CampaignMissionSceneCatalog.IsCampaignScene(scene) ||
+                !Application.CanStreamedLevelBeLoaded(scene))
+                scene = firstChapterScene;
             LoadChapter(scene);
         }
 
@@ -66,6 +72,43 @@ namespace DeadEarth.App
             bool isCampaignScene = CampaignMissionSceneCatalog.IsCampaignScene(requestedScene);
             return isCampaignScene && !string.IsNullOrWhiteSpace(fallbackScene) &&
                 canLoad(fallbackScene) ? fallbackScene : string.Empty;
+        }
+
+        /// <summary>
+        /// Resolves a checkpoint destination using stable save metadata first, then the
+        /// actually loaded scene, and finally the configured playable campaign fallback.
+        /// This prevents a checkpoint from one mission being restored into another scene.
+        /// </summary>
+        public static string ResolveCheckpointScene(
+            string checkpointScene,
+            string lastScene,
+            string activeScene,
+            string fallbackScene,
+            System.Func<string, bool> canLoad)
+        {
+            if (canLoad == null) return string.Empty;
+
+            if (!string.IsNullOrWhiteSpace(checkpointScene) &&
+                CampaignMissionSceneCatalog.IsCampaignScene(checkpointScene) &&
+                canLoad(checkpointScene))
+                return checkpointScene;
+
+            if (!string.IsNullOrWhiteSpace(lastScene) &&
+                CampaignMissionSceneCatalog.IsCampaignScene(lastScene) &&
+                canLoad(lastScene))
+                return lastScene;
+
+            if (!string.IsNullOrWhiteSpace(activeScene) &&
+                CampaignMissionSceneCatalog.IsCampaignScene(activeScene) &&
+                canLoad(activeScene))
+                return activeScene;
+
+            if (!string.IsNullOrWhiteSpace(fallbackScene) &&
+                CampaignMissionSceneCatalog.IsCampaignScene(fallbackScene) &&
+                canLoad(fallbackScene))
+                return fallbackScene;
+
+            return string.Empty;
         }
 
         public void LoadChapter(string sceneName)
