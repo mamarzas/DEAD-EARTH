@@ -73,7 +73,7 @@ namespace DeadEarth.World
         [SerializeField] private Color ridgeFogColor = new Color(.43f, .48f, .50f);
 
         [Header("Performance")]
-        [SerializeField, Min(30f)] private float motionBlurStartSpeed = 5.2f;
+        [SerializeField, Min(0f)] private float motionBlurStartSpeed = 5.2f;
         [SerializeField, Min(1f)] private float motionBlurFullSpeed = 8.5f;
         [SerializeField, Range(0f, .25f)] private float maximumMotionBlur = .13f;
         [SerializeField, Range(0f, .3f)] private float maximumVignette = .11f;
@@ -134,6 +134,8 @@ namespace DeadEarth.World
         private static readonly int EnvironmentDisturbanceId = Shader.PropertyToID("_DE_EnvironmentalDisturbance");
         private static readonly int EnvironmentBirdActivityId = Shader.PropertyToID("_DE_EnvironmentalBirdActivity");
         private static readonly int EnvironmentWindDirectionId = Shader.PropertyToID("_DE_EnvironmentWindDirection");
+        private static readonly int EnvironmentCloudId = Shader.PropertyToID("_DE_EnvironmentCloud");
+        private static readonly int EnvironmentDaylightId = Shader.PropertyToID("_DE_EnvironmentDaylight");
 
         private void OnEnable()
         {
@@ -408,10 +410,10 @@ namespace DeadEarth.World
             {
                 float currentScore = RedBayEnvironmentalPolicy.EvaluateUtility(
                     CurrentPattern, CurrentZone, time, narrativePressure,
-                    surfaceWetness, CurrentPattern, deterministicSeed);
+                    surfaceWetness, CurrentPattern, deterministicSeed + (int)CurrentPattern * 7919);
                 float candidateScore = RedBayEnvironmentalPolicy.EvaluateUtility(
                     best, CurrentZone, time, narrativePressure,
-                    surfaceWetness, CurrentPattern, deterministicSeed + 7919);
+                    surfaceWetness, CurrentPattern, deterministicSeed + (int)best * 7919);
 
                 bool heldLongEnough = Time.time - lastPatternChangeTime >= minimumPatternHoldSeconds;
                 bool meaningfulAdvantage = candidateScore > currentScore + switchUtilityMargin;
@@ -562,6 +564,11 @@ namespace DeadEarth.World
             Shader.SetGlobalFloat(EnvironmentWetnessId, surfaceWetness);
             Shader.SetGlobalFloat(EnvironmentWindId, currentWind);
             Shader.SetGlobalFloat(EnvironmentFogId, currentFog);
+            Shader.SetGlobalFloat(EnvironmentCloudId, currentCloud);
+            float daylight = dayNightCycle
+                ? Mathf.Clamp01(Mathf.Sin((dayNightCycle.TimeOfDay - .25f) * Mathf.PI * 2f) * .5f + .5f)
+                : .5f;
+            Shader.SetGlobalFloat(EnvironmentDaylightId, daylight);
             Shader.SetGlobalFloat(EnvironmentDisturbanceId, acousticDisturbance);
             Shader.SetGlobalFloat(EnvironmentBirdActivityId, BirdActivity);
             Shader.SetGlobalVector(EnvironmentWindDirectionId,
@@ -654,6 +661,8 @@ namespace DeadEarth.World
                 Shader.SetGlobalFloat(EnvironmentWetnessId, 0f);
                 Shader.SetGlobalFloat(EnvironmentWindId, 0f);
                 Shader.SetGlobalFloat(EnvironmentFogId, 0f);
+                Shader.SetGlobalFloat(EnvironmentCloudId, 0f);
+                Shader.SetGlobalFloat(EnvironmentDaylightId, 0f);
                 Shader.SetGlobalFloat(EnvironmentDisturbanceId, 0f);
                 Shader.SetGlobalFloat(EnvironmentBirdActivityId, 1f);
                 Shader.SetGlobalVector(EnvironmentWindDirectionId, new Vector4(1f, 0f, 0f, 0f));
