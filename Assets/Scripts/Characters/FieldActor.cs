@@ -276,7 +276,7 @@ namespace DeadEarth.Characters
                 save.rifleClip=save.rifleReserve=0;
                 Equip(false);
             }
-            AdventureSaveSystem.SaveCurrent();
+            AdventureSaveSystem.SaveCurrentImmediate();
         }
 
         public void Switch()
@@ -328,7 +328,7 @@ namespace DeadEarth.Characters
                     save.rifleReserve=120;
                 }
                 Equip(true);
-                AdventureSaveSystem.SaveCurrent();
+                AdventureSaveSystem.SaveCurrentImmediate();
             }
             return primaryChanged ? selected : null;
         }
@@ -388,7 +388,7 @@ namespace DeadEarth.Characters
         {
             if (Inventory == null) return;
             Inventory.Capture(out save.inventoryItemIds, out save.inventoryQuantities);
-            AdventureSaveSystem.SaveCurrent();
+            AdventureSaveSystem.SaveCurrentImmediate();
             RefreshNeuroBodyInputs();
         }
 
@@ -433,7 +433,7 @@ namespace DeadEarth.Characters
             Use();
             Snapshot();
             bus.Fx("Health");
-            AdventureSaveSystem.SaveCurrent();
+            AdventureSaveSystem.SaveCurrentImmediate();
         }
         public void Use()=>useUntil=Time.time+.86f;
 
@@ -465,7 +465,7 @@ namespace DeadEarth.Characters
                     Array.Resize(ref ids, ids.Length + 1);
                     ids[ids.Length - 1] = setup.id;
                     save.clearedPatrolIds = ids;
-                    AdventureSaveSystem.SaveCurrent();
+                    AdventureSaveSystem.SaveCurrentImmediate();
                 }
             };
         }
