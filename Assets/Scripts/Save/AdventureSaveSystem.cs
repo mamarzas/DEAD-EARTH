@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Collections;
+using System.Threading.Tasks;
 using UnityEngine;
 using DeadEarth.World;
 
@@ -66,6 +68,13 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     public bool NewerSavePresent { get; private set; }
     public bool CanContinue => !NewerSavePresent && (Current.savedAtUtcTicks > 0 || Current.hasPlayerPosition);
     bool usingBackup;
+    bool applicationPaused;
+    Coroutine pendingSaveRoutine;
+    Task pendingSaveWrite = Task.CompletedTask;
+    bool hasPendingSaveWrite;
+    bool lastSaveFileWriteSucceeded;
+    readonly object saveWriteErrorGate = new object();
+    string pendingSaveWriteError;
 
     void Awake()
     {
@@ -227,8 +236,44 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     public void Save()
     {
         if (NewerSavePresent) return;
-        string temp = SavePath + ".tmp";
-        string backup = SavePath + BackupSuffix;
+
+        if (!Application.isPlaying || !isActiveAndEnabled || applicationPaused)
+        {
+            FlushPendingSave();
+            return;
+        }
+
+        // Coalesce mission, inventory, objective and survival updates. Realtime keeps
+        // the debounce alive while Pause/Settings has frozen scaled gameplay time.
+        CancelPendingSaveRoutine();
+        pendingSaveRoutine = StartCoroutine(SaveAfterRealtimeDebounce());
+    }
+
+    IEnumerator SaveAfterRealtimeDebounce()
+    {
+        yield return new WaitForSecondsRealtime(0.65f);
+        pendingSaveRoutine = null;
+        QueueSaveSnapshot();
+    }
+
+    void CancelPendingSaveRoutine()
+    {
+        if (pendingSaveRoutine == null) return;
+        StopCoroutine(pendingSaveRoutine);
+        pendingSaveRoutine = null;
+    }
+
+    void FlushPendingSave()
+    {
+        CancelPendingSaveRoutine();
+        QueueSaveSnapshot();
+        WaitForPendingSaveWrite();
+    }
+
+    void QueueSaveSnapshot()
+    {
+        if (NewerSavePresent) return;
+
         try
         {
             Current.worldMemory = WorldMemoryLedger.Sanitize(Current.worldMemory);
@@ -238,37 +283,113 @@ public sealed class AdventureSaveSystem : MonoBehaviour
                 Current.worldConsequences.regions = Array.Empty<WorldConsequenceState>();
             for (int i = 0; i < Current.worldConsequences.regions.Length; i++)
                 WorldConsequenceModel.Sanitize(Current.worldConsequences.regions[i]);
+
             Current.schemaVersion = CurrentSchemaVersion;
             Current.savedAtUtcTicks = DateTime.UtcNow.Ticks;
+            // Unity serialization stays on the main thread. Only immutable UTF-8 bytes
+            // and raw filesystem operations cross to the worker.
+            byte[] payload = System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(Current, false));
+            string savePath = SavePath;
+            bool recoverFromBackup = usingBackup;
+            Task previousWrite = pendingSaveWrite;
+
+            hasPendingSaveWrite = true;
+            pendingSaveWrite = Task.Run(() =>
+            {
+                if (previousWrite != null)
+                {
+                    try { previousWrite.GetAwaiter().GetResult(); }
+                    catch { /* Each queued writer records its own failure. */ }
+                }
+
+                try
+                {
+                    WriteSavePayload(payload, savePath, recoverFromBackup);
+                    lastSaveFileWriteSucceeded = true;
+                }
+                catch (Exception exception)
+                {
+                    lastSaveFileWriteSucceeded = false;
+                    lock (saveWriteErrorGate)
+                        pendingSaveWriteError = exception.ToString();
+                }
+            });
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError("Save snapshot could not be serialized; previous save data was retained. " + exception);
+        }
+    }
+
+    void WaitForPendingSaveWrite()
+    {
+        if (!hasPendingSaveWrite) return;
+        try
+        {
+            pendingSaveWrite.GetAwaiter().GetResult();
+        }
+        catch (Exception exception)
+        {
+            lastSaveFileWriteSucceeded = false;
+            lock (saveWriteErrorGate) pendingSaveWriteError = exception.ToString();
+        }
+
+        hasPendingSaveWrite = false;
+        if (lastSaveFileWriteSucceeded) usingBackup = false;
+        ReportPendingSaveWriteError();
+    }
+
+    void ReportPendingSaveWriteError()
+    {
+        string error;
+        lock (saveWriteErrorGate)
+        {
+            error = pendingSaveWriteError;
+            pendingSaveWriteError = null;
+        }
+        if (!string.IsNullOrEmpty(error))
+            Debug.LogError("Asynchronous save failed; the prior save or backup was preserved where possible. " + error);
+    }
+
+    void Update()
+    {
+        if (!hasPendingSaveWrite || pendingSaveWrite == null || !pendingSaveWrite.IsCompleted)
+            return;
+        hasPendingSaveWrite = false;
+        if (lastSaveFileWriteSucceeded) usingBackup = false;
+        ReportPendingSaveWriteError();
+    }
+
+    void WriteSavePayload(byte[] payload, string savePath, bool recoverFromBackup)
+    {
+        string temp = savePath + ".tmp";
+        string backup = savePath + BackupSuffix;
+        try
+        {
             using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                var bytes = System.Text.Encoding.UTF8.GetBytes(JsonUtility.ToJson(Current, true));
-                file.Write(bytes, 0, bytes.Length);
+                file.Write(payload, 0, payload.Length);
                 file.Flush(true);
             }
-
-            // Never rotate a known corrupt primary over the only good backup.
-            if (usingBackup && File.Exists(SavePath)) File.Delete(SavePath);
-
-            if (!File.Exists(SavePath))
+            // Do not rotate a known-invalid primary over the only valid backup.
+            if (recoverFromBackup && File.Exists(savePath)) File.Delete(savePath);
+            if (!File.Exists(savePath))
             {
-                File.Move(temp, SavePath);
-                usingBackup = false;
+                File.Move(temp, savePath);
                 return;
             }
-
             try
             {
                 if (File.Exists(backup)) File.Delete(backup);
-                File.Replace(temp, SavePath, backup);
+                File.Replace(temp, savePath, backup);
             }
             catch (PlatformNotSupportedException) { ReplaceWithRollback(temp, backup); }
             catch (NotSupportedException) { ReplaceWithRollback(temp, backup); }
         }
-        catch (Exception e)
+        catch
         {
-            Debug.LogError("Save failed; previous save was preserved where possible. " + e.Message);
             try { if (File.Exists(temp)) File.Delete(temp); } catch { }
+            throw;
         }
     }
 
@@ -287,6 +408,8 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
     public void Load()
     {
+        if (pendingSaveRoutine != null) FlushPendingSave();
+        else WaitForPendingSaveWrite();
         NewerSavePresent = false;
         usingBackup = false;
         if (TryLoadFile(SavePath)) return;
@@ -455,6 +578,8 @@ public sealed class AdventureSaveSystem : MonoBehaviour
     public static bool DeleteSave()
     {
         if (Instance == null || Instance.NewerSavePresent) return false;
+        Instance.CancelPendingSaveRoutine();
+        Instance.WaitForPendingSaveWrite();
         string[] paths = { Instance.SavePath, Instance.SavePath + BackupSuffix, Instance.SavePath + ".tmp" };
         bool allDeleted = true;
         for (int i = 0; i < paths.Length; i++)
@@ -473,8 +598,22 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 
     static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
+    void OnApplicationPause(bool paused)
+    {
+        applicationPaused = paused;
+        if (paused) FlushPendingSave();
+    }
+
+    void OnApplicationQuit()
+    {
+        applicationPaused = true;
+        FlushPendingSave();
+    }
+
     void OnDestroy()
     {
-        if (Instance == this) Instance = null;
+        if (Instance != this) return;
+        FlushPendingSave();
+        Instance = null;
     }
 }
