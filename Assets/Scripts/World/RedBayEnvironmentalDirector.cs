@@ -91,6 +91,34 @@ namespace DeadEarth.World
         /// position. Enemy perception uses the same fog/rain state rendered for the
         /// player, so atmosphere never acts as an invisible AI-only wall.
         /// </summary>
+        /// <summary>
+        /// Estimates ambient air temperature from the current biome, solar elevation
+        /// and live rain/wind/humidity. This is a bounded presentation input to actor
+        /// physiology, not a medical or survival simulation measurement.
+        /// </summary>
+        public float GetAmbientTemperatureC(Vector3 worldPosition)
+        {
+            float daylight = dayNightCycle
+                ? Mathf.Clamp01(Mathf.Sin(
+                    (dayNightCycle.TimeOfDay - .25f) * Mathf.PI * 2f) * .5f + .5f)
+                : .5f;
+
+            RedBayEnvironmentalZone zone = ResolveZone(worldPosition);
+            float temperature = 15f + (daylight - .5f) * 8f
+                - currentRain * 1.8f
+                - currentHumidity * 1.15f
+                - currentWind * 1.25f;
+
+            if (zone == RedBayEnvironmentalZone.Cave)
+                temperature -= 2.2f;
+            else if (zone == RedBayEnvironmentalZone.Ridge)
+                temperature -= 2.8f;
+            else if (zone == RedBayEnvironmentalZone.Coast)
+                temperature -= .7f;
+
+            return Mathf.Clamp(temperature, -8f, 32f);
+        }
+
         public float GetVisibilityMultiplier(Vector3 observerPosition)
         {
             RedBayEnvironmentalZone zone = ResolveZone(observerPosition);
