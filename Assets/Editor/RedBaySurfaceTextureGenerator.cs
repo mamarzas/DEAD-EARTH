@@ -223,8 +223,21 @@ namespace DeadEarth.EditorTools
                     ColorVariation = 0.40f, WetResponse = 0.90f, Corrosion = 0f,
                     ReliefScale = 12f, Grain = 0.34f, PoreStrength = 0.22f
                 };
-            if (lower.Contains("pebble") || lower.Contains("limestone") || lower.Contains("plaster") ||
-                lower.Contains("concrete") || lower.Contains("tile"))
+            if (lower.Contains("plaster") || lower.Contains("concrete"))
+                return new StyleProfile
+                {
+                    Secondary = new Color(0.66f, 0.64f, 0.57f, 1f),
+                    ColorVariation = 0.38f, WetResponse = 0.42f, Corrosion = 0f,
+                    ReliefScale = 15f, Grain = 0.15f, PoreStrength = 0.66f
+                };
+            if (lower.Contains("terracotta") || lower.Contains("tile"))
+                return new StyleProfile
+                {
+                    Secondary = new Color(0.22f, 0.105f, 0.065f, 1f),
+                    ColorVariation = 0.28f, WetResponse = 0.24f, Corrosion = 0f,
+                    ReliefScale = 18f, Grain = 0.24f, PoreStrength = 0.42f
+                };
+            if (lower.Contains("pebble") || lower.Contains("limestone"))
                 return new StyleProfile
                 {
                     Secondary = new Color(0.24f, 0.225f, 0.19f, 1f),
