@@ -36,6 +36,7 @@ Shader "DeadEarth/RedBay/VolumetricShaft"
 
             float _DE_EnvironmentFog;
             float _DE_EnvironmentCloud;
+            float _DE_EnvironmentDaylight;
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _ShaftColor;
@@ -88,7 +89,8 @@ Shader "DeadEarth/RedBay/VolumetricShaft"
                 float cloudGate = lerp(1.0, 0.70, saturate(_DE_EnvironmentCloud));
 
                 float alpha = _Density * edgeFade * axialFade *
-                              turbulence * atmosphereGate * cloudGate;
+                              turbulence * atmosphereGate * cloudGate *
+                              saturate(_DE_EnvironmentDaylight * 1.15);
                 return half4(_ShaftColor.rgb, alpha);
             }
             ENDHLSL
