@@ -7,9 +7,30 @@ using DeadEarth.Audio;
 using DeadEarth.Characters;
 using DeadEarth.Combat;
 using DeadEarth.World;
+using DeadEarth.EditorTools;
 
 namespace DeadEarth.Tests
 {
+    public sealed class EditorDestructiveOperationGuardTests
+    {
+        [Test]
+        public void ExplicitDisableEnvironmentVariableBlocksDestructiveOperation()
+        {
+            const string variable = "DEAD_EARTH_DISABLE_DESTRUCTIVE_EDITOR_OPERATIONS";
+            string previous = Environment.GetEnvironmentVariable(variable);
+            try
+            {
+                Environment.SetEnvironmentVariable(variable, "1");
+                Assert.IsFalse(EditorDestructiveOperationGuard.Confirm(
+                    "Regression test operation", "Assets/Test/Protected.asset"));
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable(variable, previous);
+            }
+        }
+    }
+
     public sealed class HealthScalingRegressionTests
     {
         [Test]
