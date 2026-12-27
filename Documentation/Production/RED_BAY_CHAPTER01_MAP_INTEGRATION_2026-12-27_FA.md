@@ -20,6 +20,7 @@ The field workbench uses the existing shared Red Bay `WeatheredTimber` and `Oxid
 
 ## Navigation and traversal decisions
 
+- Deterministic, smoothly blended TerrainPads level the Holding Annex/cage footprint and the cave threshold before the terrain is generated; this limits floating/embedded hero geometry while retaining natural transitions around each pad.
 - The Holding Annex terrain footprint is excluded from the terrain NavMesh to prevent duplicate surfaces; its authored concrete foundation/cage pads are supplied as walkable mesh sources.
 - Annex walls and attached cage geometry are supplied as non-walkable mesh sources.
 - The cave does **not** remove its terrain floor from the NavMesh. Its arch is supplied as a non-walkable mesh source, leaving the tunnel floor available for traversal.
