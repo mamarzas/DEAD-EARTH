@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
+using DeadEarth.EditorTools;
 
 namespace DeadEarth.EditorTools
 {
@@ -66,6 +67,20 @@ namespace DeadEarth.EditorTools
         public static void ImportAll()
         {
             if (!TryLoadSource(out GameObject source)) return;
+
+            var outputs = new List<string> { SourcePath, GeneratedRoot, PrefabRoot };
+            foreach (string rootName in PropRootNames)
+            {
+                string prefabPath = PrefabRoot + "/" + rootName + ".prefab";
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null)
+                    outputs.Add(prefabPath);
+            }
+
+            if (outputs.Count > 3 &&
+                !EditorDestructiveOperationGuard.Confirm(
+                    "Import missing Red Bay modular-prop candidates from the reviewed v16 GLB. Existing candidate prefabs are preserved; only missing prefabs are created. A failed structural audit removes only the candidate created by this import pass.",
+                    outputs.ToArray()))
+                return;
 
             EnsureFolder("Assets/Generated");
             EnsureFolder(GeneratedRoot);
