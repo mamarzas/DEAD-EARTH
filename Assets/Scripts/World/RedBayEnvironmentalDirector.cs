@@ -138,6 +138,7 @@ namespace DeadEarth.World
         private MotionBlur motionBlur;
         private Vignette vignette;
         private CampaignDirector campaignDirector;
+        private Camera configuredPostProcessCamera;
         private bool isPrimaryInstance;
 
         private static readonly int EnvironmentRainId = Shader.PropertyToID("_DE_EnvironmentRain");
@@ -229,8 +230,25 @@ namespace DeadEarth.World
             ApplyPostProcessing();
         }
 
+        private void ConfigureCameraPostProcessing()
+        {
+            Camera mainCamera = Camera.main;
+            if (!mainCamera || configuredPostProcessCamera == mainCamera)
+                return;
+
+            UniversalAdditionalCameraData cameraData =
+                mainCamera.GetComponent<UniversalAdditionalCameraData>();
+            if (!cameraData)
+                cameraData = mainCamera.gameObject.AddComponent<UniversalAdditionalCameraData>();
+
+            cameraData.renderPostProcessing = true;
+            cameraData.volumeTrigger = mainCamera.transform;
+            configuredPostProcessCamera = mainCamera;
+        }
+
         private void ResolveReferences()
         {
+            ConfigureCameraPostProcessing();
             if (!weatherController)
                 weatherController = GetComponent<RedBayWeatherController>();
             if (!surfaceController)
