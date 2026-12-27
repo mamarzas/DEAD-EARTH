@@ -575,19 +575,19 @@ namespace DeadEarth.EditorTools
             for (int i = 0; i < LayerNames.Length; i++)
             {
                 string texturePath = Layers + "/" + LayerNames[i] + ".png";
-                File.WriteAllBytes(texturePath, MakeTile(LayerColors[i], i).EncodeToPNG());
+                WriteGeneratedTexture(texturePath, MakeTile(LayerColors[i], i));
                 AssetDatabase.ImportAsset(texturePath, ImportAssetOptions.ForceUpdate);
                 ConfigureTextureImport(texturePath, false);
                 Texture2D diffuse = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
 
                 string normalPath = Layers + "/" + LayerNames[i] + "_Normal.png";
-                File.WriteAllBytes(normalPath, MakeNormalTile(i).EncodeToPNG());
+                WriteGeneratedTexture(normalPath, MakeNormalTile(i));
                 AssetDatabase.ImportAsset(normalPath, ImportAssetOptions.ForceUpdate);
                 ConfigureTextureImport(normalPath, true);
                 Texture2D normal = AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath);
 
                 string maskPath = Layers + "/" + LayerNames[i] + "_Mask.png";
-                File.WriteAllBytes(maskPath, MakeMaskTile(i).EncodeToPNG());
+                WriteGeneratedTexture(maskPath, MakeMaskTile(i));
                 AssetDatabase.ImportAsset(maskPath, ImportAssetOptions.ForceUpdate);
                 ConfigureTextureImport(maskPath, false, false, true);
                 Texture2D mask = AssetDatabase.LoadAssetAtPath<Texture2D>(maskPath);
@@ -636,6 +636,19 @@ namespace DeadEarth.EditorTools
             texture.SetPixels32(pixels);
             texture.Apply(true, false);
             return texture;
+        }
+
+        static void WriteGeneratedTexture(string path, Texture2D texture)
+        {
+            if (!texture) throw new ArgumentNullException(nameof(texture));
+            try
+            {
+                File.WriteAllBytes(path, texture.EncodeToPNG());
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(texture);
+            }
         }
 
         static void ConfigureTextureImport(string path, bool normalMap, bool alphaIsTransparency = false, bool linearData = false)
