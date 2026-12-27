@@ -123,6 +123,24 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         self.assertIn("MismatchedInventoryArraysAreSafelyTruncatedToTheCommonLength", tests)
         self.assertIn("FutureAndInvalidSchemasAreRejected", tests)
 
+    def test_campaign_save_owner_flushes_dirty_revisions_when_disabled_without_duplicate_snapshot(self):
+        save = source("Assets/Scripts/Save/AdventureSaveSystem.cs")
+        self.assertIn("bool saveDirty;", save)
+        self.assertIn("long saveRevision;", save)
+        self.assertIn("latestQueuedSaveRevision == saveRevision", save)
+        start = save.index("void FlushPendingSave()")
+        end = save.index("void QueueSaveSnapshot()", start)
+        flush = save[start:end]
+        self.assertIn("pendingSaveWrite.IsCompleted", flush)
+        self.assertIn("WaitForPendingSaveWrite()", flush)
+        self.assertIn("if (saveDirty)", flush)
+
+        disable_start = save.index("void OnDisable()")
+        destroy_start = save.index("void OnDestroy()", disable_start)
+        disable = save[disable_start:destroy_start]
+        self.assertIn("if (Instance == this)", disable)
+        self.assertIn("FlushPendingSave();", disable)
+
     def test_campaign_save_is_coalesced_written_off_thread_and_flushed_before_load_or_delete(self):
         save = source("Assets/Scripts/Save/AdventureSaveSystem.cs")
         self.assertIn("WaitForSecondsRealtime(0.65f)", save)
