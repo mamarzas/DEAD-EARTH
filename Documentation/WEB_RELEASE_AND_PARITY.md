@@ -63,7 +63,7 @@ Browser testing must still confirm click/focus, non-English keyboard layouts, ga
 
 Unity Web runs without standard managed C# worker threads. The native save writer therefore remains unchanged on desktop/Android, while the WebGL compile path writes the same validated snapshot synchronously and preserves the existing temp/backup/rollback policy.
 
-After campaign save, save deletion or settings persistence, a small WebGL JavaScript plug-in asks Emscripten IDBFS to sync Unity's Application.persistentDataPath into browser IndexedDB. The outer launcher also requests persistent browser storage when the browser supports that capability.
+The Web template sets Unity 6000.7's autoSyncPersistentDataPath option. Unity automatically synchronizes writes under Application.persistentDataPath to the browser's IndexedDB file system. The outer launcher also requests persistent browser storage when the browser supports that capability.
 
 This keeps AdventureSaveSystem and GameSettingsService as the only data owners. The browser does not create a second save format or a cloud dependency.
 
@@ -97,7 +97,7 @@ WebGL exports the current repository state. It does not fill the project's docum
 | Constraint | Project response | Remaining verification |
 |---|---|---|
 | Standard managed C# threads are unavailable | WebGL-specific save writer is synchronous; threading is disabled in Web Player settings | Compile and test all WebGL code paths in Unity. |
-| Browser filesystem is virtual | IDBFS sync is requested after writes to persistentDataPath | Reload, forced tab close, quota and storage-eviction tests across Chromium, Firefox and Safari. |
+| Browser filesystem is virtual | Unity's autoSyncPersistentDataPath option persists writes under persistentDataPath | Reload, forced tab close, quota and storage-eviction tests across Chromium, Firefox and Safari. |
 | Audio autoplay is restricted | Launcher requires a click/tap before instantiating the Unity player | Verify menu, VO, ambience, transitions and music in each target browser. |
 | Brotli requires correct server headers and HTTPS support | Vercel config and local Python preview server set Brotli encoding and MIME headers | Verify deployed response headers with real build artifacts. |
 | WebGL 2 / WebAssembly/GPU support varies | WebGL 2 check, memory hint and hashed/cached build assets | Profile on low/mid/high hardware; memory hint is not a performance guarantee. |
