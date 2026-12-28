@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "project": "DEAD-EARTH",
+  "createdAt": "2026-12-28",
+  "base": {
+    "repository": "mamarzas/DEAD-EARTH",
+    "branch": "main",
+    "commit": "15134df08dfc5cd297affd42e7a76525e047892a",
+    "unity": "6000.7.1f1",
+    "urp": "17.7.0",
+    "gltfast": "6.21.0",
+    "target": "Android / URP / offline single-player"
+  },
+  "scope": {
+    "ajax": "EXCLUDED_IMMUTABLE",
+    "runtimeChanges": false,
+    "binaryAssetsAdded": false,
+    "status": "RESEARCH_CATALOG_ONLY_NOT_RUNTIME_READY"
+  },
+  "projectConstraints": {
+    "maxHumanoidBones": 90,
+    "maxBoneInfluences": 4,
+    "maxMaterialSlots": 4,
+    "maxCharacterTextureResolution": "2048",
+    "maxCharacterLods": 4,
+    "maxConcurrentVisibleCharacters": 8,
+    "importPolicy": "Unity Editor import only; create .meta and GUID in Unity",
+    "assetProvenance": "Record source URL, creator, license, version and SHA-256; preserve original"
+  },
+  "candidates": [
+    {
+      "id": "microsoft-rocketbox",
+      "category": "humanoid_characters_and_animations",
+      "sourceRepository": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "sourceRef": "master",
+      "license": "MIT",
+      "licenseEvidence": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+      "evidence": "Official repository describes 115 rigged avatars, Unity Humanoid bone organization, LODs and 417 animation clips.",
+      "intendedUse": [
+        "survivor and civilian character base",
+        "medium-distance NPCs",
+        "select face/skin and animation reference"
+      ],
+      "selectedProbePaths": [
+        "Assets/Avatars/Adults/Male_Adult_01/Export/Male_Adult_01.fbx",
+        "Assets/Avatars/Adults/Male_Adult_01/Export/Male_Adult_01_facial.fbx",
+        "Assets/Avatars/Adults/Female_Adult_01/Export/Female_Adult_01.fbx",
+        "Assets/Avatars/Adults/Female_Adult_01/Export/Female_Adult_01_facial.fbx"
+      ],
+      "concerns": [
+        "Repository is approximately 4.1 GB; do not clone/import the entire library.",
+        "Textures include large TGA maps; choose only required maps and create platform-appropriate derivatives.",
+        "Audit original Unity import helper for Unity 6000.7.1f1 and URP 17."
+      ],
+      "status": "DISCOVERED_LICENSED_NOT_FETCHED"
+    },
+    {
+      "id": "ara-3d-gen",
+      "category": "free_character_generation_tool",
+      "sourceRepository": "https://github.com/olatunde85/3d-gen",
+      "docs": [
+        "https://github.com/olatunde85/3d-gen/blob/main/docs/cli.md",
+        "https://github.com/olatunde85/3d-gen/blob/main/docs/rigging.md",
+        "https://github.com/olatunde85/3d-gen/blob/main/docs/self-hosting.md"
+      ],
+      "codeLicense": "MIT",
+      "characterDataLicense": "CC0-1.0 MakeHuman-derived data",
+      "animationRights": "CMU Graphics Lab motion-capture data; preserve shipped license and do not resell motion data standalone",
+      "rig": {
+        "type": "Game Humanoid",
+        "bones": 65,
+        "naming": "Mixamo-compatible",
+        "unityHumanoidRetarget": true,
+        "weaponSocket": "WeaponR"
+      },
+      "intendedUse": [
+        "generate one canonical BLACKTIDE Humanoid body",
+        "derive Scout/Rifleman/Lookout from a shared skeleton using gear/material variants",
+        "generate civilian/survivor base variants"
+      ],
+      "licenseWarnings": [
+        "Do not assume all clothing or motion packs are CC0.",
+        "Ara Style wardrobe and 100STYLE clips have CC-BY-4.0 attribution requirements.",
+        "Preserve the exact license file attached to each export."
+      ],
+      "mobileConstraints": [
+        "Do not ship highest-detail mesh without retopology and measured LODs.",
+        "Keep project texture and material-slot limits."
+      ],
+      "status": "FREE_TOOL_VERIFIED_NOT_RUN"
+    },
+    {
+      "id": "quaternius-ual1-ual2",
+      "category": "humanoid_animation_library",
+      "sources": [
+        "https://quaternius.com/packs/universalanimationlibrary.html",
+        "https://quaternius.com/packs/universalanimationlibrary2.html"
+      ],
+      "license": "CC0-1.0",
+      "licenseEvidence": [
+        "https://quaternius.com/packs/universalanimationlibrary.html",
+        "https://quaternius.com/packs/universalanimationlibrary2.html"
+      ],
+      "content": [
+        "locomotion and directional movement",
+        "crouch/crawl and death/fall",
+        "hit and combat actions",
+        "armed and melee actions",
+        "root-motion and in-place variants"
+      ],
+      "importRisk": {
+        "repository": "https://github.com/IAFahim/humanoid-clips",
+        "declaredUnityVersion": "7000.0",
+        "projectUnityVersion": "6000.7.1f1",
+        "instruction": "Do not add package to Packages/manifest.json. Test FBX files independently in Editor first."
+      },
+      "status": "LICENSE_VERIFIED_COMPATIBILITY_PENDING"
+    },
+    {
+      "id": "polyhaven-props-from-zombonz-manifest",
+      "category": "environment_props",
+      "manifestRepository": "https://github.com/je55pr/zombonz/blob/dev/public/assets/props/manifest.json",
+      "sourceLicense": "CC0-1.0 per-item Poly Haven source references",
+      "licenseEvidence": "https://polyhaven.com/en/license",
+      "candidates": [
+        {
+          "name": "metal-jerrycan",
+          "source": "https://polyhaven.com/a/metal_jerrycan",
+          "license": "CC0-1.0",
+          "sourceBytes": 3033532
+        },
+        {
+          "name": "ammo-box",
+          "source": "https://polyhaven.com/a/ammo_box",
+          "license": "CC0-1.0",
+          "sourceBytes": 1468700
+        },
+        {
+          "name": "generator",
+          "source": "https://polyhaven.com/a/portable_generator",
+          "license": "CC0-1.0",
+          "sourceBytes": 1092908
+        },
+        {
+          "name": "industrial-pipes",
+          "source": "https://polyhaven.com/a/modular_industrial_pipes_01",
+          "license": "CC0-1.0",
+          "sourceBytes": 1467148
+        },
+        {
+          "name": "crowbar",
+          "source": "https://polyhaven.com/a/crowbar_01",
+          "license": "CC0-1.0",
+          "sourceBytes": 1587316
+        },
+        {
+          "name": "industrial-wall-lamp",
+          "source": "https://polyhaven.com/a/industrial_wall_lamp",
+          "license": "CC0-1.0",
+          "sourceBytes": 840356
+        }
+      ],
+      "intendedUse": [
+        "Red Bay industrial/military outpost props",
+        "power and generator interactions",
+        "environment storytelling and dressing"
+      ],
+      "exclusions": [
+        "Do not import field-radio candidate; the project already has a Radio model and FieldRadio runtime system.",
+        "Do not import CC-BY items such as Zombonz vending-machine.",
+        "Check existing mesh/prop duplication before selecting."
+      ],
+      "status": "SOURCE_LICENSE_FOUND_NOT_FETCHED"
+    },
+    {
+      "id": "polyhaven-and-ambientcg-surfaces",
+      "category": "pbr_materials_and_decals",
+      "sources": [
+        "https://polyhaven.com/en/license",
+        "https://ambientcg.com/"
+      ],
+      "license": "CC0-1.0",
+      "targetSurfaceFamilies": [
+        "damaged concrete",
+        "weathered plaster and exposed brick",
+        "wet/dark asphalt",
+        "rusted sheet metal",
+        "mud/dirt",
+        "forest floor",
+        "leaking grime and rust decals"
+      ],
+      "sampleAmbientCGIds": [
+        "Concrete043B",
+        "Concrete042D",
+        "Concrete047A",
+        "Asphalt010"
+      ],
+      "status": "LICENSE_VERIFIED_EXISTING_SURFACE_OVERLAP_REVIEW_REQUIRED"
+    },
+    {
+      "id": "jaronkbragg-modkit",
+      "category": "modular_environment_and_props",
+      "sourceRepository": "https://github.com/JaronKBragg7337/asset-pack-ue-threejs-blender-unity",
+      "license": "CC0-1.0",
+      "projectStatus": "ALREADY_INTEGRATED",
+      "instruction": "Do not import a second copy; compare new building pieces to existing 17 curated FBX meshes."
+    }
+  ],
+  "rejectedOrHeld": [
+    {
+      "id": "heaven3d-hqfps-weapons",
+      "source": "https://github.com/lolgg313/Heaven3D",
+      "status": "REJECT_LICENSE",
+      "reason": "Asset-specific license limits use to games made with Heaven3D and explicitly excludes Unity."
+    },
+    {
+      "id": "zombonz-mixed-license-assets",
+      "source": "https://github.com/je55pr/zombonz",
+      "status": "SELECTIVE_ONLY",
+      "reason": "Repository mixes CC0 Poly Haven props/materials with CC-BY-4.0 models and other third-party content. Apply per-file license audit."
+    },
+    {
+      "id": "stylized-low-poly-zombie-packs",
+      "status": "REJECT_PRODUCTION_ART_DIRECTION",
+      "reason": "Low-poly/cartoon appearance conflicts with DEAD-EARTH grounded semi-realistic character direction; may be used only as a technical fixture."
+    },
+    {
+      "id": "unknown-sketchfab-or-franchise-models",
+      "status": "HOLD_RIGHTS",
+      "reason": "No Runtime use until the exact creator, source URL, model license and underlying IP rights are established."
+    }
+  ],
+  "gates": [
+    "source and license/provenance review",
+    "source binary SHA-256 recorded; original preserved",
+    "geometry, units, axis, pivot, UVs, normals/tangents and PBR channels validated",
+    "Humanoid Avatar, skin weights and required deformations tested",
+    "texture size, material slots, LOD, colliders and mobile GPU/CPU/memory budgets validated",
+    "Unity 6000.7.1f1 import through actual Unity Editor; Unity creates .meta and stable GUID",
+    "Prefab, Animator Controller, archetype and runtime contract integration",
+    "EditMode/PlayMode tests, Android build and device profiling"
+  ],
+  "currentExecution": {
+    "sourceBinariesDownloaded": false,
+    "unityImportsRun": false,
+    "prefabIntegrationRun": false,
+    "androidBuildRun": false,
+    "runtimePerformanceVerified": false,
+    "note": "This manifest records research only. Binary transfer to Git LFS and Unity/Blender validation were not available in the current execution environment."
+  }
+}
