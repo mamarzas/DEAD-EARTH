@@ -1,7 +1,7 @@
 # DEAD-EARTH — Evidence-Based Project Status
 
 **Snapshot date:** 2026-12-28  
-**Main commit audited:** `7048224f40ee3e86c2d6ef436e599c29320c293a`  
+**Main commit audited:** `15134df08dfc5cd297affd42e7a76525e047892a`  
 **Unity version:** 6000.7.1f1
 
 This page is the compact status index for the audited commit. It deliberately separates design data, source implementation, repository integration, automated validation, Unity verification and physical-device acceptance.
@@ -34,15 +34,17 @@ A higher state must not be inferred from a lower one.
 | Causal world memory | Echo Trace vertical slice writes a bounded event and player observation through save path | Source implemented | Full actor memory, trace degradation, competing hypotheses and regional effects remain incomplete |
 | Audio | Audio manifest and installers/catalogues exist | Source implemented / partial asset integration | Payload availability, complete install, listening QA, mix and device QA not signed off |
 | Asset staging | 29 source-package entries under `AssetStaging/SourceAssets` | Quarantined intake only | LFS objects return 404 on latest checkout; no promotion claim |
-| Automated CI | Last successful static run 52058627177 on commit `60757dc52d55` | Historical static verification | Current main run 52195627283 failed at checkout before tests |
+| Automated CI | Last successful static run 52058627177 on commit `60757dc52d55` | Historical static verification | Current main run 52203677962 failed at checkout before tests |
 | Unity / Android | Unity gate skipped on last successful run | Not verified | Need license, generated settings/lock, Editor tests, Android IL2CPP and device QA |
 
 ## Current CI status
 
-- Current main head: `7048224f40ee3e86c2d6ef436e599c29320c293a`.
-- Latest main run: [52195627283 — failed](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52195627283).
+- Current main head: `15134df08dfc5cd297affd42e7a76525e047892a`.
+- Latest main run: [52203677962 — failed](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52203677962).
 - Failure occurred during Git LFS checkout: referenced LFS objects returned HTTP 404. No repository tests or Roslyn syntax validation ran on this head.
 - Last successful static main run inspected: [52058627177](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52058627177), commit `60757dc52d55` (2026-12-27). Repository/static checks and Roslyn parsing passed; Unity/Android validation was skipped.
+- On remediation PR #136, run [52222814749](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52222814749) passed all 22 repository-audit steps and all 7 Roslyn steps on the PR branch. The Unity/Android job was skipped; this is branch evidence, not a pass on main.
+- The PR isolates the 29 quarantined LFS pointers from runtime CI by selectively hydrating `Assets/**`; until merge, the main-branch workflow still attempts blanket LFS checkout.
 - Current `Packages/packages-lock.json` and `ProjectSettings/ProjectSettings.asset` are absent.
 
 ## Release-claim guardrails
