@@ -428,6 +428,138 @@ namespace DeadEarth.Tests
         }
     }
 
+    public sealed class FieldModelsQualityTierFallbackTests
+    {
+        private static int CountVertices(GameObject root)
+        {
+            int total = 0;
+            foreach (MeshFilter filter in root.GetComponentsInChildren<MeshFilter>(true))
+                if (filter && filter.sharedMesh)
+                    total += filter.sharedMesh.vertexCount;
+            return total;
+        }
+
+        private static void DespawnSafely(FieldModels models, GameObject instance)
+        {
+            if (instance) models.Despawn(instance);
+        }
+
+        [TestCase("Blaze")]
+        [TestCase("Crow")]
+        [TestCase("Cypher")]
+        [TestCase("Marlowe")]
+        [TestCase("Medix")]
+        [TestCase("Shadow")]
+        public void MissingMobileDerivativeUsesItsCanonicalFullDetailPayload(string modelName)
+        {
+            using (var models = new FieldModels())
+            {
+                GameObject full = null;
+                GameObject mobileRequest = null;
+                try
+                {
+                    full = models.Spawn(modelName);
+                    mobileRequest = models.Spawn(modelName + "Mobile");
+
+                    Assert.Greater(CountVertices(full), 0,
+                        "The canonical .bytes model must produce real geometry.");
+                    Assert.AreEqual(CountVertices(full), CountVertices(mobileRequest),
+                        "A missing Mobile derivative must resolve to the canonical full-detail geometry, not a primitive stand-in.");
+                    Assert.AreEqual(
+                        full.GetComponentsInChildren<MeshFilter>(true).Length,
+                        mobileRequest.GetComponentsInChildren<MeshFilter>(true).Length,
+                        "All authored mesh sections must remain present when the full-detail fallback is used.");
+
+                    Animation fullAnimation = full.GetComponentInChildren<Animation>(true);
+                    Animation mobileAnimation = mobileRequest.GetComponentInChildren<Animation>(true);
+                    Assert.IsNotNull(fullAnimation);
+                    Assert.IsNotNull(mobileAnimation);
+                    Assert.AreEqual(fullAnimation.GetClipCount(), mobileAnimation.GetClipCount(),
+                        "The full-detail fallback must preserve the authored animation library.");
+                    Assert.Greater(fullAnimation.GetClipCount(), 0);
+                }
+                finally
+                {
+                    DespawnSafely(models, mobileRequest);
+                    DespawnSafely(models, full);
+                }
+            }
+        }
+
+        [TestCase("Airman")]
+        [TestCase("Eldraski")]
+        [TestCase("Sentry")]
+        [TestCase("Warden")]
+        public void ExistingMobileDerivativeRetainsItsReducedGeometryAndAnimationLibrary(string modelName)
+        {
+            using (var models = new FieldModels())
+            {
+                GameObject full = null;
+                GameObject mobile = null;
+                try
+                {
+                    full = models.Spawn(modelName);
+                    mobile = models.Spawn(modelName + "Mobile");
+
+                    int fullVertices = CountVertices(full);
+                    int mobileVertices = CountVertices(mobile);
+                    Assert.Greater(fullVertices, 0);
+                    Assert.Greater(mobileVertices, 0);
+
+                    float vertexRatio = mobileVertices / (float)fullVertices;
+                    Assert.That(vertexRatio, Is.InRange(0.30f, 0.45f),
+                        "The approved Mobile mesh should retain its authored coarse silhouette while materially reducing vertex processing.");
+                    Assert.AreEqual(
+                        full.GetComponentsInChildren<MeshFilter>(true).Length,
+                        mobile.GetComponentsInChildren<MeshFilter>(true).Length,
+                        "The mobile derivative must preserve all character mesh sections.");
+                    
+                    Animation fullAnimation = full.GetComponentInChildren<Animation>(true);
+                    Animation mobileAnimation = mobile.GetComponentInChildren<Animation>(true);
+                    Assert.IsNotNull(fullAnimation);
+                    Assert.IsNotNull(mobileAnimation);
+                    Assert.AreEqual(18, fullAnimation.GetClipCount());
+                    Assert.AreEqual(fullAnimation.GetClipCount(), mobileAnimation.GetClipCount(),
+                        "The mobile derivative must preserve the full authored motion library.");
+                }
+                finally
+                {
+                    DespawnSafely(models, mobile);
+                    DespawnSafely(models, full);
+                }
+            }
+        }
+
+        [TestCase("Airman")]
+        [TestCase("Warden")]
+        public void OptionalLowAndMediumRequestsResolveToTheCanonicalModelWhenNoTierPayloadExists(string modelName)
+        {
+            using (var models = new FieldModels())
+            {
+                GameObject full = null;
+                GameObject low = null;
+                GameObject medium = null;
+                try
+                {
+                    full = models.Spawn(modelName);
+                    low = models.Spawn(modelName + "Low");
+                    medium = models.Spawn(modelName + "Medium");
+
+                    int expectedVertices = CountVertices(full);
+                    Assert.Greater(expectedVertices, 0);
+                    Assert.AreEqual(expectedVertices, CountVertices(low));
+                    Assert.AreEqual(expectedVertices, CountVertices(medium));
+                }
+                finally
+                {
+                    DespawnSafely(models, medium);
+                    DespawnSafely(models, low);
+                    DespawnSafely(models, full);
+                }
+            }
+        }
+    }
+
     public sealed class AdventureSaveDecodeRegressionTests
     {
         [TestCase(1)]
