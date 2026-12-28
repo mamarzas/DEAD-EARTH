@@ -143,10 +143,10 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         self.assertIn("Lightning AI Free Studio", free_doc)
         self.assertIn("Lightning Free Studio را Unity Editor Desktop یا محیط قابل‌بازی فرض نمی‌کنیم", free_doc)
         self.assertIn("هر 4 ساعت Restart", free_doc)
-        self.assertIn("Named user licenses, including Unity Personal", free_doc)
+        self.assertIn("Named-user license", free_doc)
         self.assertIn("Floating License Server", free_doc)
-        self.assertIn("Add GPUs to your VM instances", free_doc)
-        self.assertIn("Create VM instances that are based on Windows Server", free_doc)
+        self.assertIn("GPU به VM اضافه نمی‌شود", free_doc)
+        self.assertIn("Windows Server VM ساخته نمی‌شود", free_doc)
 
     def test_runbook_bootstrap_hash_matches_committed_script_bytes(self):
         source = (ROOT / "Documentation" / "CLOUD_UNITY_WORKSTATION.md").read_text(encoding="utf-8")
