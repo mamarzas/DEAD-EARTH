@@ -10,7 +10,7 @@ The canonical game project is the Unity project at the repository root:
 
 The active Unity project is rooted here. The repository also contains a separate `AssetStaging/` quarantine for 29 externally sourced packages; it is not part of the Unity runtime and must never be overlaid onto `Assets/`. At the 2026-12-28 audit, the tracked LFS pointer files existed but their referenced objects returned HTTP 404 during CI checkout, so the staged binaries were not available to the runner. Do not treat intake presence as import, approval or runtime integration. Historical nested project snapshots remain out of scope. The root `Assets/Resources/Models/*.bytes` files are the canonical runtime model payloads.
 
-The current evidence snapshot, CI boundary and release-claim rules are summarized in [Documentation/PROJECT_STATUS_2026-12-28.md](Documentation/PROJECT_STATUS_2026-12-28.md). The detailed readiness, architecture and asset-count audits are linked there.
+The current evidence snapshot, CI boundary and release-claim rules are summarized in [Documentation/PROJECT_STATUS_2026-12-28.md](Documentation/PROJECT_STATUS_2026-12-28.md). The detailed readiness, architecture and asset-count audits are linked there. The latest CI/LFS remediation and remaining editor/device acceptance gates are tracked in [Documentation/REMEDIATION_STATUS_2026-12-28.md](Documentation/REMEDIATION_STATUS_2026-12-28.md).
 
 ## Recent repair baseline
 
