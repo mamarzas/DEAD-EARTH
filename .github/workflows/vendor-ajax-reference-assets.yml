@@ -6,6 +6,11 @@ on:
       - feature/ajax-3d-pipeline-research-2026-12-28
     paths:
       - .github/workflows/vendor-ajax-reference-assets.yml
+  pull_request:
+    types: [opened, reopened]
+    branches: [main]
+    paths:
+      - .github/workflows/vendor-ajax-reference-assets.yml
 
 permissions:
   contents: write
