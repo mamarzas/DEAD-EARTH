@@ -36,9 +36,11 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         for required in (
             "[switch]$InstallPipeline", "if ($InstallPipeline)",
             "[switch]$InstallCodex", "if ($InstallCodex)",
-            "'pipeline', 'install'", "'setup', 'codex'", "unity preflight --format json", "'license'", "'terms'",
+            "'pipeline', 'install'", "'marketplace', 'add', 'Unity-Technologies/unity-agent-plugin'",
+            "'add', 'unity@unity-agent-plugin'", "unity preflight --format json", "'license'", "'terms'",
             "com.unity.pipeline", "pipelineServer", "127.0.0.1", "0.8.0",
-            "@('login')", "@('login', 'status')", "'Unity.CLI'",
+            "@('login')", "@('login', 'status')", "'Unity.CLI'", "'wait', 'ready'",
+            "LicenseAndTermsConfirmed", "type YES to continue",
         ):
             self.assertIn(required, source)
 
@@ -46,7 +48,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         source = (TOOLS / "Start-PlayMode.ps1").read_text(encoding="utf-8")
         for required in (
             "feature/cloud-unity-workstation-2026-12-28",
-            "pipeline', 'editors", "safeMode", "$PlayMode -ne 'stopped'",
+            "pipeline', 'editors", "safeMode", "safeMode.detected", "$PlayMode -ne 'stopped'",
             "editor.playmode', 'start", "Time.frameCount",
             "playerLoopTicking",
             "'command', 'capture', 'game_view'", "--output-path",
