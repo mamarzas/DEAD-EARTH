@@ -66,7 +66,7 @@ class RuntimeAssetBudgetTests(unittest.TestCase):
         self.assertEqual(set(self.audit["missing_mobile_fallback_families"]), NO_MOBILE_EXPECTED)
         source = (ROOT / "Assets/Scripts/World/FieldModels.cs").read_text(encoding="utf-8")
         self.assertIn("LoadLegacyModelPayload(name, out resolvedPayloadName)", source)
-        self.assertIn('string[] optionalSuffixes = { "Mobile", "Low", "Medium" }', source)
+        self.assertIn('OptionalQualitySuffixes = { "Mobile", "Low", "Medium" }', source)
         for family in NO_MOBILE_EXPECTED:
             with self.subTest(family=family):
                 self.assertTrue((ROOT / "Assets/Resources/Models" / (family + ".bytes")).is_file())
@@ -81,6 +81,27 @@ class RuntimeAssetBudgetTests(unittest.TestCase):
         self.assertTrue(all(item["mipmaps"] is False for item in art))
         self.assertTrue(all(item["mipmaps"] is True for item in tiled))
         self.assertTrue(all(item["meta_present"] for item in textures))
+
+    def test_red_bay_outpost_has_complete_sources_and_bounded_runtime_activation(self):
+        outpost = self.audit["outpost"]
+        self.assertEqual(outpost["placement_count"], 67)
+        self.assertEqual(outpost["unique_fbx_count"], 17)
+        self.assertEqual(outpost["placement_counts"]["SM_Floor_4m"], 30)
+        self.assertTrue(outpost["gpu_instancing_enabled"])
+        self.assertTrue(outpost["mesh_collider_per_filter"])
+        self.assertEqual(outpost["approach_activation_window_z_m"], [72, 204])
+        # Missing FBX .meta sidecars are recorded as a reproducibility warning,
+        # not repaired by fabricating GUIDs or changing imported source geometry.
+        self.assertEqual(len(outpost["missing_fbx_meta"]), 17)
+
+    def test_unreferenced_surface_texture_candidates_are_not_deleted(self):
+        references = self.audit["texture_resource_references"]
+        self.assertEqual(set(references), {"Grit", "Trail", "Fibre", "Weave", "Roughness"})
+        self.assertEqual(len(references["Weave"]), 1)
+        for candidate in ("Grit", "Trail", "Fibre", "Roughness"):
+            with self.subTest(texture=candidate):
+                self.assertEqual(references[candidate], [])
+                self.assertTrue((ROOT / "Assets/Resources/Textures" / (candidate + ".png")).is_file())
 
     def test_ajax_mobile_reduction_remains_explicitly_locked(self):
         integration = (ROOT / "Documentation/CHARACTERS/AJAX_HUMANOID_INTEGRATION.md").read_text(
