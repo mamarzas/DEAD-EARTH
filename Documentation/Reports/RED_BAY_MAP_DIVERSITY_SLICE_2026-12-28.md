@@ -49,18 +49,18 @@ The existing authored OBJ assets are now preflighted before the open-world build
 
 | Asset | Canonical anchor (X,Z) | Runtime/source integration |
 |---|---:|---|
-| Holding Annex | (8,164) | OBJ-derived prefab, mesh collision, authored walkable floor/threshold/cage NavMesh sources and wall/roof obstruction proxies |
-| River Cave Mouth | (0,224) | Open-arch OBJ-derived prefab, mesh collision without an envelope collider; LOD0 rock surfaces are registered as NavMesh obstacles |
+| Holding Annex | (8,164) | OBJ-derived prefab, mesh collision, authored walkable floor/threshold/cage NavMesh sources and wall/window/roof/fence obstruction proxies |
+| River Cave Mouth | (0,224) | Open-arch OBJ-derived prefab, mesh collision without an envelope collider; LOD0 rock surfaces and bounded side-pier/overhead-spandrel NavMesh volumes preserve a 6.4 m × 4.1 m portal target |
 | Echo Trace Recorder | (2,176) | OBJ-derived prefab with interaction-scale BoxCollider and LOD bands |
 
-The annex's source OBJ bounds were inspected before preparing navigation proxies. Its attached detention cage projects toward **negative Z** (source bounds approximately X −8.1…+8.1 m and Z −7.37…+5.1 m); the proxy layout follows that measured orientation rather than assuming it projects along +X. The cave source is an open arch with an approximately 6.4 m nominal clear width; the collision and navigation still require in-Editor clearance testing.
+The annex's source OBJ bounds were inspected before preparing navigation proxies. Its attached detention cage projects toward **negative Z** (source bounds approximately X −8.1…+8.1 m and Z −7.37…+5.1 m); the proxy layout follows that measured orientation rather than assuming it projects along +X. The cave source is an open arch with an approximately 6.4 m × 4.1 m nominal clear portal. The NavMesh inputs include bounded side-pier and overhead-spandrel volumes, while the actual collision and navigation still require in-Editor clearance testing.
 
 The new installer places the three prefab instances under `RED BAY | 1 km Open World/Red Bay | Chapter 01 Hero Assets`. A separate legacy scene-only container is deleted only if it contains exactly the three corresponding generated prefab instances; unknown or user-extended content is preserved.
 
 ## 3. Navigation and compatibility
 
-- Terrain under the annex/cage footprint is excluded from the terrain NavMesh source; explicit box sources describe the annex floor/threshold/cage floor and non-walkable wall/roof/fence volumes.
-- Cave LOD0 mesh sources are registered as non-walkable NavMesh obstacles; cave floor continuity and entrance clearance still need Editor verification.
+- Terrain under the annex/cage footprint is excluded from the terrain NavMesh source; explicit box sources describe the annex floor/threshold/cage floor and non-walkable wall/window/roof/fence volumes.
+- Cave LOD0 mesh sources plus bounded left/right side-pier and overhead-spandrel volumes are registered as non-walkable NavMesh inputs. The proxy preserves the 6.4 m × 4.1 m nominal portal, but cave floor continuity and entrance clearance still need Editor verification.
 - The two optional routes are visual/collision geometry; the work does **not** enable route-graph fixtures or claim a verified graph-to-NavMesh path.
 - All existing objective IDs and coordinates remain unchanged. The three Chapter 01 missions remain unchanged.
 - The candidate Route Graphs remain `runtimeEnabled=false` and edges remain `validationState=unverified`.
