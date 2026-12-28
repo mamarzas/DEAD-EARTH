@@ -128,6 +128,8 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
             "feature/cloud-unity-workstation-2026-12-28",
             "mamarzas/DEAD-EARTH.git",
             "GIT_LFS_SKIP_SMUDGE=1",
+            "apt-get install -y git-lfs",
+            "git lfs version",
             "validate_runtime_lfs_boundary.py",
             "python3 -m unittest discover -s scripts/tests",
             "python3 -m unittest discover -s Tools/tests",
