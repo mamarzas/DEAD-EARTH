@@ -142,6 +142,67 @@ namespace DeadEarth.Editor
             AssetDatabase.SaveAssets();
         }
 
+        [MenuItem("DEAD-EARTH/Build Web release (WebGL)")]
+        public static void BuildWebRelease() => BuildWebGL();
+
+        // Supports a licensed Unity batch build after the operator explicitly enables
+        // DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS=1 for the guarded output path.
+        public static void BuildWebReleaseFromCommandLine() => BuildWebGL();
+
+        private static void BuildWebGL()
+        {
+            if (Application.unityVersion != "6000.7.1f1")
+                throw new BuildFailedException("Expected Unity 6000.7.1f1 for the canonical DEAD-EARTH Web build.");
+
+            const string output = "Web/Build";
+            if (!EditorDestructiveOperationGuard.Confirm(
+                "Build the canonical DEAD-EARTH Unity game for desktop and mobile browsers. This replaces Web/Build only; it does not rewrite Android settings or generate unfinished campaign/world content.",
+                output,
+                "ProjectSettings/EditorBuildSettings.asset"))
+                return;
+
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.WebGL, BuildTarget.WebGL))
+                throw new BuildFailedException(
+                    "Unity Web Build Support is not installed. Add the Web Build Support module to Unity 6000.7.1f1 in Unity Hub.");
+
+            // Use the canonical build scene catalogue. This preserves the main menu and
+            // all 15 mission scene entries, rather than producing a Chapter-01-only build.
+            string[] scenes = GetValidatedBuildScenes();
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL &&
+                !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.WebGL, BuildTarget.WebGL))
+                throw new BuildFailedException("Could not switch the active Unity build target to WebGL.");
+
+            // The browser has no managed C# worker threads. Save writes use the guarded
+            // synchronous Web path; Unity native/Burst threading is deliberately not enabled.
+            PlayerSettings.WebGL.template = "PROJECT:DeadEarth";
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
+            PlayerSettings.WebGL.decompressionFallback = false;
+            PlayerSettings.WebGL.dataCaching = true;
+            PlayerSettings.WebGL.nameFilesAsHashes = true;
+            PlayerSettings.WebGL.debugSymbolMode = WebGLDebugSymbolMode.Off;
+            PlayerSettings.WebGL.threadsSupport = false;
+            PlayerSettings.WebGL.maximumMemorySize = 2048;
+            PlayerSettings.WebGL.powerPreference = WebGLPowerPreference.HighPerformance;
+            PlayerSettings.WebGL.closeOnQuit = false;
+
+            if (Directory.Exists(output)) Directory.Delete(output, true);
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = scenes,
+                locationPathName = output,
+                target = BuildTarget.WebGL,
+                options = BuildOptions.None
+            });
+
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new BuildFailedException("DEAD-EARTH Web build failed: " + report.summary.result);
+
+            Debug.Log("[DEAD-EARTH Web] Build succeeded. Scenes: " + scenes.Length +
+                "; output: " + output +
+                "; size: " + report.summary.totalSize + " bytes. Browser and scene QA are still required.");
+        }
+
         [MenuItem("DEAD-EARTH/Build development APK")]
         public static void Development() => Build(false);
         [MenuItem("DEAD-EARTH/Build signed release bundle")]
