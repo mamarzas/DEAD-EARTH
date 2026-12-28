@@ -13,7 +13,7 @@
 2. **Lightning AI Free Studio** برای یک Linux cloud coding workstation از داخل مرورگر؛ یک CPU Studio رایگان، 4 vCPU و 16GB RAM در پلن فعلی، با Restart اجباری هر 4 ساعت. برای کدنویسی، Python، اسناد، auditها و آماده‌سازی مأموریت‌های Agent مفید است.
 3. **GitHub PR workflow** برای نگهداری تغییرات، بازبینی و ادغام امن؛ هیچ Agent نباید مستقیماً روی main بنویسد.
 
-این ترکیب می‌تواند کار مهندسی و اعتبارسنجی ایستا را بدون خرید Shadow جلو ببرد. اما **Lightning Free Studio را Unity Editor Desktop یا محیط قابل‌بازی فرض نمی‌کنیم**: مستند Unity Editor 6000.7 برای Linux به Ubuntu پشتیبانی‌شده، GNOME روی X11/Wayland و درایور رسمی GPU نیاز دارد؛ Unity Desktop Editor در container/emulation/compatibility layer پشتیبانی نمی‌شود. استثنای Container فقط Headless Editor در Docker با Unity Editor base image است. پس Studio رایگان برای کارهای سورس/Headless مناسب است، نه جایگزین اثبات‌شدهٔ Game View و Play Mode تعاملی.
+این ترکیب می‌تواند کار مهندسی و اعتبارسنجی ایستا را بدون خرید Shadow جلو ببرد. اما **Lightning Free Studio را Unity Editor Desktop یا محیط قابل‌بازی فرض نمی‌کنیم**: مستند Unity Editor 6000.7 برای Linux به Ubuntu پشتیبانی‌شده، GNOME روی X11/Wayland و درایور رسمی GPU نیاز دارد؛ Unity Desktop Editor در container/emulation/compatibility layer پشتیبانی نمی‌شود. تنها استثنای Container، Headless Editor رسمی در Docker است؛ اما آن هم برای وضعیت فعلی DEAD-EARTH قابل‌استفاده نیست: Unity فقط Floating License Server را در Container می‌پذیرد، Named-user license ازجمله Unity Personal پشتیبانی نمی‌شود و Floating License Server برای Unity Personal ارائه نمی‌شود. Headless Editor هم هیچ Editor window یا Rendered Frame/GPU Test ندارد و معادل `-nographics` است. افزون بر آن، Docker Host رسمی حداقل 8 CPU و 16GB RAM می‌خواهد، درحالی‌که Free Studio پیش‌فرض 4 CPU دارد. بنابراین Lightning را فعلاً فقط برای سورس، تست‌های Python و auditهای ایستا به‌کار می‌بریم؛ نه Unity Headless/GUI، نه Game View و نه Play Mode گرافیکی.
 
 ## مقایسهٔ گزینه‌ها
 
@@ -24,7 +24,7 @@
 | GitHub Codespaces | حساب شخصی Free: 120 core-hours و 15GB-month در ماه | Browser VS Code؛ بدون GPU تضمین‌شده | جایگزین دوم برای ویرایش سورس و terminal؛ idle timeout پیش‌فرض 30 دقیقه | **اختیاری؛ با Lightning هم‌پوشانی دارد** |
 | Kaggle Notebooks | طبق راهنمای رسمی، یک NVIDIA P100 رایگان در صورت availability؛ سهمیهٔ GPU معمولاً 30 ساعت در هفته | Notebook runtime، نه Windows PC یا VPS تضمین‌شده | کارهای محدود notebook/ML؛ نه Unity Editor workstation | **برای Unity Desktop انتخاب نمی‌شود** |
 | Google Colab Free | GPU Notebook با محدودیت‌های متغیر | Notebook UI | Google صریحاً remote desktop و SSH shell را در Managed Free Runtime ممنوع کرده است | **ممنوع برای RDP/VNC/SSH workaround** |
-| Google Cloud Free Trial | 300 دلار اعتبار برای 90 روز؛ ثبت‌نام نیازمند payment method معتبر؛ دسترسی GPU/Quota تضمین‌شده نیست | می‌تواند Compute Engine VM واقعی بسازد | بهترین مسیر موقت برای آزمایش یک GPU Linux/Windows Desktop، در صورت تأیید quota و هزینه | **گزینهٔ آزمایشی، نه Free Forever** |
+| Google Cloud Free Trial | 300 دلار اعتبار برای 90 روز؛ روش پرداخت معتبر لازم؛ در Trial غیرقابل‌صورتحساب، GPU به VM اضافه نمی‌شود، quota افزایش نمی‌یابد و Windows Server VM ساخته نمی‌شود | VM معمولی/CPU، نه GPU Desktop | برای آزمایش backend یا VMهای CPU مناسب است؛ برای Unity GPU workstation در مدت Trial مناسب نیست | **برای Unity فعلاً رد می‌شود** |
 | Shadow PC | Free Trial ندارد؛ اشتراک ماهانه قابل لغو پیش از تمدید است | Windows 11 Cloud PC با GPU اختصاصی | نزدیک‌ترین جایگزین کامل برای Unity GUI، Play Mode و کنترل بازی از گوشی | **Fallback پولی** |
 | Sunshine + Moonlight | نرم‌افزارهای Open Source و رایگان | فقط Remote Streaming از یک Host موجود | بعد از داشتن یک VM/PC، انتقال تصویر و ورودی به گوشی | **استریم‌کننده است، Compute نیست** |
 | Colab/Kaggle Desktop GitHub scripts | بعضی Repoها XFCE/VNC/noVNC/SSH را پیشنهاد می‌کنند | ترفندهای Notebook، نه Cloud VM رسمی و پایدار | ریسک Terms، Session termination، Tunnel عمومی و ناهمخوانی Unity Editor | **استفاده نکن** |
@@ -39,7 +39,7 @@
 - NVIDIA T4 16GB: حدود 0.55 دلار برای هر GPU-hour.
 - NVIDIA L4 24GB: حدود 0.79 دلار برای هر GPU-hour.
 
-Lightning بعضی حساب‌های واجد شرایط را با Promotional Credits شارژ می‌کند. صفحهٔ قیمت فعلی تا 30 Credit را تبلیغ می‌کند؛ Billing FAQ می‌گوید 5 Credit هنگام ثبت‌نام و حداکثر 25 Credit اضافه پس از افزودن روش پرداخت. Credit برابر 1 دلار است و این کمک‌هزینه تضمین‌شده یا دائمی نیست؛ Eligibility و میزان واقعی را باید در Dashboard حساب خودت بررسی کنی. با نرخ فهرست‌شده، 5 Credit تقریباً 9 ساعت T4 یا 6.3 ساعت L4 می‌شود، پیش از هزینهٔ Storage/مصرف‌های دیگر.
+GPU در Lightning رایگان دائمی نیست. جدول فعلی قیمت T4 16GB را 0.55 دلار/GPU-hour و L4 24GB را 0.79 دلار/GPU-hour نشان می‌دهد. بعضی Free accountها ممکن است Promotional Credit دریافت کنند، اما اعطا، مقدار و تاریخ انقضای آن متغیر و وابسته به Eligibility است؛ فقط موجودی Billing Dashboard خودت را مرجع بدان. اعتبار تبلیغاتی را با Free GPU quota تضمین‌شده اشتباه نگیر و پیش از انتخاب GPU، نرخ و سقف هزینه را بررسی کن.
 
 اولین 10GB Storage رایگان است؛ فضای بالاتر از آن در اسناد Billing با نرخ 0.10 دلار/GB/month محاسبه می‌شود. در نتیجه هیچ GPU یا Storage پولی را بدون مشاهدهٔ اعتبار باقی‌مانده و حد هزینه فعال نکن.
 
@@ -74,13 +74,7 @@ Lightning Studio امکان اجرای Terminal، Docker و بازکردن Web A
 
 ## مسیر موقت GPU واقعی: Google Cloud Free Trial
 
-اگر هدف، **Unity Editor واقعی در یک Desktop VM** باشد، Google Cloud Free Trial تنها مسیر موقت قابل‌بررسی در بین گزینه‌های بررسی‌شده است:
-- 300 دلار اعتبار به‌مدت 90 روز برای مشتری جدید واجد شرایط.
-- نیاز به کارت یا روش پرداخت معتبر برای تأیید هویت.
-- در طول Trial برای مصرف تحت پوشش اعتبار، هزینه‌ای از کاربر گرفته نمی‌شود؛ Trial پس از تمام‌شدن اعتبار یا 90 روز بسته می‌شود و منابع متوقف می‌شوند مگر حساب به Paid ارتقا داده شود.
-- وجود GPU، quota و Zone مناسب را نباید فرض کرد؛ ممکن است پیش از ساخت VM نیاز به درخواست Quota باشد.
-
-این مسیر «رایگان دائمی» نیست. قبل از ساخت VM باید قیمت ماشین، دیسک، GPU، IP و Egress محاسبه شود. از ساخت Resource پولی یا ارتقای Billing به Paid بدون تأیید صریح جلوگیری کن.
+Google Cloud Free Trial برای GPU Desktop **راه‌حل رایگان Unity نیست**. هرچند Trial برای مشتری واجد شرایط 300 دلار اعتبار 90روزه دارد، در حساب Trial غیرقابل‌صورتحساب نمی‌توان GPU را به VM اضافه کرد، quota را بالا برد یا VM مبتنی بر Windows Server ساخت. پس Linux CPU VM شاید برای یک backend/سرویس عادی مفید باشد، اما این Trial برای Windows+GPU Unity Desktop مناسب نیست. بعد از ارتقای Billing به Paid ممکن است قابلیت‌های بیشتری فعال شود، اما از آن لحظه مصرف GPU، دیسک، IP و شبکه می‌تواند هزینه‌زا باشد و quota همچنان تضمین نیست. هیچ ارتقا یا منبع هزینه‌داری بدون بررسی Checkout و تأیید صاحب حساب انجام نشود.
 
 ## وضعیت فعلی DEAD-EARTH در مسیر رایگان
 
@@ -103,7 +97,7 @@ Lightning Studio امکان اجرای Terminal، Docker و بازکردن Web A
 
 - مسیر رایگان دائمی برای کدنویسی، تست‌های ایستا، تحلیل و مدیریت PR: **GitHub Actions + Lightning Free CPU Studio**.
 - مسیر GPU Notebook محدود: فقط برای workloadهای notebook مجاز؛ نه VNC/Unity Desktop.
-- مسیر GPU/Unity GUI واقعی: یک VM موقت Google Cloud Trial در صورت quota و محاسبهٔ هزینه، یا Shadow ماهانه به‌عنوان گزینهٔ پایدار.
+- مسیر GPU/Unity GUI واقعی: Shadow ماهانه به‌عنوان مسیر شناخته‌شدهٔ Windows workstation؛ هر VM دارای GPU دیگر فقط پس از فعال‌شدن Billing/Quota و محاسبهٔ هزینه، دیگر Free Trial محسوب نمی‌شود.
 - Sunshine/Moonlight فقط پس از ایجاد Host واقعی، برای نمایش و کنترل از گوشی.
 
 تا وقتی Editor واقعی، Scene شروع Chapter 01، Player Loop، Game View و ورودی بازی تست نشده، هیچ‌کدام از این مسیرهای رایگان را «جایگزین کامل Shadow» یا «بازی قابل اجرا» اعلام نکن.
@@ -117,6 +111,7 @@ Lightning Studio امکان اجرای Terminal، Docker و بازکردن Web A
 - Lightning Port Viewer: https://lightning.ai/docs/platform/build/host-web-apps/expose-web-apps
 - Unity 6000.7 system requirements: https://docs.unity.com/en-us/engine/6000.7/manual/get-started/install-and-upgrade/getting-started-installing-unity/system-requirements
 - Unity Headless Editor in Docker: https://docs.unity.com/en-us/engine/6000.7/manual/building-and-publishing/docker/introduction
+- Unity Headless container requirements and licensing: https://docs.unity.com/en-us/engine/6000.7/manual/building-and-publishing/docker/requirements-reference
 - GitHub Actions hosted runners: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 - GitHub Codespaces free quota: https://docs.github.com/en/billing/concepts/product-billing/github-codespaces
 - Google Colab FAQ / usage restrictions: https://research.google.com/colaboratory/faq.html
