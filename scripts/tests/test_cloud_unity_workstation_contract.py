@@ -110,6 +110,18 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
             self.assertNotIn(forbidden, source)
         self.assertIn("$dirtyentries = @(& git -c $projectroot status --porcelain", source)
 
+
+    def test_unity_ci_does_not_fetch_quarantined_staging_lfs(self):
+        workflow = (ROOT / ".github" / "workflows" / "unity-ci.yml").read_text(encoding="utf-8")
+        boundary = (ROOT / "scripts" / "validate_runtime_lfs_boundary.py").read_text(encoding="utf-8")
+        self.assertNotIn("lfs: true", workflow)
+        self.assertGreaterEqual(workflow.count("lfs: false"), 3)
+        self.assertGreaterEqual(workflow.count("validate_runtime_lfs_boundary.py"), 2)
+        self.assertIn("AssetStaging/", boundary)
+        self.assertIn("Assets/", boundary)
+        self.assertIn("git", boundary)
+        self.assertIn("lfs", boundary)
+
     def test_runbook_bootstrap_hash_matches_committed_script_bytes(self):
         source = (ROOT / "Documentation" / "CLOUD_UNITY_WORKSTATION.md").read_text(encoding="utf-8")
         script = (TOOLS / "Initialize-CloudUnityWorkstation.ps1").read_bytes()
