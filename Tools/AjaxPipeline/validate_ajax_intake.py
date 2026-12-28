@@ -62,7 +62,7 @@ def inspect_glb(path: Path) -> dict:
         a = accessors[index]
         return {"index": index, "count": a.get("count", 0), "type": a.get("type"),
                 "componentType": a.get("componentType"), "normalized": a.get("normalized", False),
-                "bufferView": a.get("bufferView"), "byteOffset": a.get("byteOffset", 0)}
+                "bufferView": a.get("bufferView"), "byteOffset": a.get("byteOffset", 0), "min": a.get("min"), "max": a.get("max")}
 
     def node_chain(index):
         chain, cursor = [], index
@@ -108,10 +108,22 @@ def inspect_glb(path: Path) -> dict:
                            "parentChain": node_chain(joint_index) if valid else []})
         root_index = skin.get("skeleton")
         valid_root = isinstance(root_index, int) and 0 <= root_index < len(nodes)
+        ancestor_sets = [
+            {entry["index"] for entry in joint["parentChain"]}
+            for joint in joint_reports if joint["parentChain"]
+        ]
+        inferred_root_index = next(
+            (entry["index"] for entry in joint_reports[0]["parentChain"]
+             if ancestor_sets and all(entry["index"] in ancestor_set for ancestor_set in ancestor_sets)),
+            None
+        ) if joint_reports else None
         skin_reports.append({
             "skinIndex": skin_index, "name": skin.get("name", f"skin_{skin_index}"),
             "skeletonRootIndex": root_index,
             "skeletonRootName": nodes[root_index].get("name") if valid_root else None,
+            "inferredCommonJointRootIndex": inferred_root_index,
+            "inferredCommonJointRootName": nodes[inferred_root_index].get("name")
+                if isinstance(inferred_root_index, int) and 0 <= inferred_root_index < len(nodes) else None,
             "jointCount": len(joints), "joints": joints,
             "inverseBindMatrices": accessor_info(skin.get("inverseBindMatrices"))})
 
