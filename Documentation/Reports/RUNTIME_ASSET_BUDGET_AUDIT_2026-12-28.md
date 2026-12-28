@@ -60,11 +60,11 @@ The canonical `OutpostLayout.json` contains **67 placements** of **17 unique FBX
 
 The current `LandingIsland` runtime:
 - assigns shared materials with GPU instancing enabled;
-- adds a MeshCollider for each imported mesh filter;
-- provides explicit NavMesh sources for non-floor architectural pieces;
+- adds a MeshCollider to every imported mesh filter;
+- feeds non-floor architectural meshes into the NavMesh source list (stairs are walkable; most other parts are obstacles), while floor tiles remain collider-only;
 - disables the full outpost outside its Z=72–204 m approach window.
 
-This is already a useful memory/rendering bound. A generic merge or collider removal would alter the authored outpost traversal/NavMesh contract, so neither was attempted.
+This is already a useful rendering/activation bound. A generic mesh merge or collider removal would alter the authored physics/NavMesh contract, so neither was attempted.
 
 **Importer reproducibility issue:** all 17 FBX files currently lack committed `.fbx.meta` sidecars. Unity can generate those on import, but until the generated metadata is reviewed and committed, importer settings and GUID identity are not reproducible across clean workspaces. Do not invent GUIDs or guess compression/readability flags. Import in the canonical Unity Editor, inspect each model's scale/normals/materials/collider and commit the actual generated sidecars.
 
