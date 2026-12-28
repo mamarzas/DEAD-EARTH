@@ -91,7 +91,10 @@ namespace DeadEarth.Story
         MobileInputService Controls => MobileInputService.Instance;
         LandingData.Task Target => level.targets[Mathf.Min(index,level.targets.Length-1)];
         EchoTraceDefinition Clip => Target.id == "shore.reach_relay" ? coastal : perimeter;
-        float Range => Vector3.Distance(player.transform.position, island != null ? island.MapPosition(Target.Location) : Target.Location);
+        float Range => Vector3.Distance(player.transform.position,
+            index >= 0 && index < objects.Count && objects[index]
+                ? objects[index].transform.position
+                : ResolveGroundPosition(island != null ? island.MapPosition(Target.Location) : Target.Location));
         public ActorAction EmbodiedAction { get; private set; } = ActorAction.Interact;
         public float EmbodiedDuration { get; private set; } = 1.1f;
         public bool EmbodiedCueValid => embodiedCueValid;
@@ -303,7 +306,7 @@ namespace DeadEarth.Story
             CampaignMissionPresentation.Apply(Director.CurrentMission.id, island.Models.Surface);
             while (!island.NavigationReady) yield return null;
             island.ActivateNavigation();
-            player=Instantiate(ajax,new Vector3(0,.02f,0),Quaternion.identity);
+            player=Instantiate(ajax,ResolveGroundPosition(new Vector3(0,.02f,0)),Quaternion.identity);
             player.gameObject.SetActive(true);
             player.Player(island.Models,audioBus,view);
             var orbit=view.gameObject.AddComponent<OrbitCamera>();orbit.SetTarget(player.transform);orbit.Exclude(8);
@@ -311,7 +314,7 @@ namespace DeadEarth.Story
             {
                 bool low=GameSettings.Current.qualityLevel==0 && (p.model=="Airman"||p.model=="Eldraski");
                 var item=island.Models.Spawn(low?p.model+"Mobile":p.model,transform);
-                item.transform.position=island.MapPosition(p.Location);
+                item.transform.position=ResolveGroundPosition(island.MapPosition(p.Location));
                 if(item.TryGetComponent<Animation>(out var rig))rig.Play("Low");
                 if(p.model=="Eldraski")
                 {
@@ -334,16 +337,21 @@ namespace DeadEarth.Story
             {
                 if(Array.IndexOf(Save.Current.clearedPatrolIds,a.id)>=0)continue;
                 FieldActor enemyTemplate = a.model=="Sentry" ? sentry : warden;
+                Vector3 patrolStart = ResolveGroundPosition(island.MapPosition(a.Location));
+                Vector3 patrolEnd = ResolveGroundPosition(
+                    island.MapPosition(new Vector3(a.x2, 0f, a.z2)));
                 LandingData.Patrol mappedPatrol = new LandingData.Patrol
                 {
                     id = a.id,
                     model = a.model,
-                    x = island.MapPosition(a.Location).x,
-                    z = island.MapPosition(a.Location).z,
-                    x2 = island.MapPosition(new Vector3(a.x2, 0f, a.z2)).x,
-                    z2 = island.MapPosition(new Vector3(a.x2, 0f, a.z2)).z
+                    x = patrolStart.x,
+                    y = patrolStart.y,
+                    z = patrolStart.z,
+                    x2 = patrolEnd.x,
+                    y2 = patrolEnd.y,
+                    z2 = patrolEnd.z
                 };
-                var npc=Instantiate(enemyTemplate,island.MapPosition(a.Location),Quaternion.identity);
+                var npc=Instantiate(enemyTemplate,patrolStart,Quaternion.identity);
                 npc.gameObject.SetActive(true);
                 EnemyCharacterProfile profile = enemyProfiles.Find(a.id);
                 if (profile == null)
@@ -508,6 +516,22 @@ namespace DeadEarth.Story
 
         Vector3 ResolveGroundPosition(Vector3 candidate)
         {
+            // The authored 01-01 cave floor is a continuous 4.70 m corridor. Its
+            // walkable mesh sits below the surrounding terrain, so a generic
+            // downward ray can resolve to the wrong elevation. Use the surveyed
+            // floor profile for points inside the cave's safe centerline envelope.
+            if (level != null && level.missionId == "01-01" &&
+                Mathf.Abs(candidate.x) <= 2f &&
+                candidate.z >= 224f && candidate.z <= 256f)
+            {
+                const float caveStartZ = 224f;
+                const float caveStartHeight = 1.05f;
+                const float caveGrade = .021875f;
+                float floorHeight = caveStartHeight -
+                    (candidate.z - caveStartZ) * caveGrade;
+                return new Vector3(candidate.x, floorHeight + .02f, candidate.z);
+            }
+
             if (Physics.Raycast(candidate + Vector3.up * 3f, Vector3.down,
                 out RaycastHit ground, 10f, ~0, QueryTriggerInteraction.Ignore))
                 return ground.point + Vector3.up * .02f;

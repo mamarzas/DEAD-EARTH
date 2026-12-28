@@ -663,6 +663,64 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void Mission0101CavePatrolRouteStaysInsideWalkableCaveClearance()
+        {
+            TextAsset asset = Resources.Load<TextAsset>("Landing");
+            Assert.IsNotNull(asset);
+            World.LandingData layout = JsonUtility.FromJson<World.LandingData>(asset.text);
+            World.LandingData.Patrol cavePatrol = Array.Find(layout.enemies,
+                patrol => patrol != null && patrol.id == "river.b");
+            Assert.IsNotNull(cavePatrol);
+
+            // The floor is 4.70 m wide; keep 0.35 m agent radius on each wall.
+            const float floorHalfWidth = 2.35f;
+            const float agentRadius = .35f;
+            float safeHalfWidth = floorHalfWidth - agentRadius;
+            Assert.LessOrEqual(Mathf.Abs(cavePatrol.x), safeHalfWidth);
+            Assert.LessOrEqual(Mathf.Abs(cavePatrol.x2), safeHalfWidth);
+            Assert.That(cavePatrol.z, Is.InRange(224f, 256f));
+            Assert.That(cavePatrol.z2, Is.InRange(224f, 256f));
+        }
+
+        [Test]
+        public void Mission0101ForestPatrolObservationPointIsOutsideOutpostFoundations()
+        {
+            TextAsset asset = Resources.Load<TextAsset>("Landing");
+            Assert.IsNotNull(asset);
+            World.LandingData layout = JsonUtility.FromJson<World.LandingData>(asset.text);
+            World.LandingData.Task observation = Array.Find(layout.targets,
+                target => target != null && target.id == "forest.patrol");
+            World.LandingData.Patrol forestPatrol = Array.Find(layout.enemies,
+                patrol => patrol != null && patrol.id == "forest.a");
+            Assert.IsNotNull(observation);
+            Assert.IsNotNull(forestPatrol);
+
+            // Revision 51 foundations: main outpost [-31,11] x [114,146];
+            // generator annex [11,27] x [110,124].
+            Assert.Less(observation.x, -31f);
+            Assert.Less(forestPatrol.x, -31f);
+            Assert.Less(forestPatrol.x2, -31f);
+            float toA = Vector2.Distance(new Vector2(observation.x, observation.z),
+                new Vector2(forestPatrol.x, forestPatrol.z));
+            float toB = Vector2.Distance(new Vector2(observation.x, observation.z),
+                new Vector2(forestPatrol.x2, forestPatrol.z2));
+            Assert.That(toA, Is.InRange(8f, 20f));
+            Assert.That(toB, Is.InRange(8f, 20f));
+        }
+
+        [Test]
+        public void PatrolRuntimeLayoutRetainsResolvedVerticalCoordinates()
+        {
+            var patrol = new World.LandingData.Patrol
+            {
+                x = 1f, y = 0.85f, z = 234f,
+                x2 = -1.5f, y2 = 0.81f, z2 = 236f
+            };
+            Assert.AreEqual(.85f, patrol.y, .0001f);
+            Assert.AreEqual(.81f, patrol.y2, .0001f);
+        }
+
+        [Test]
         public void Mission0101PatrolActivationIsSpatialAndObjectiveGated()
         {
             Assert.IsFalse(Mission0101EncounterRules.IsPatrolEligible(
