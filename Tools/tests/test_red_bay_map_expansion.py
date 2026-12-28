@@ -1,7 +1,7 @@
 """Static contract tests for the Red Bay optional-route and hero-asset integration.
 
 Run from repository root:
-    python -m unittest Tools.tests.test_red_bay_map_expansion -v
+    python -m unittest discover -s Tools/tests -p "test_red_bay_map_expansion.py" -v
 The tests deliberately do not pretend to replace Unity Editor, NavMesh or device QA.
 """
 from __future__ import annotations
