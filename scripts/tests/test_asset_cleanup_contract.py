@@ -229,8 +229,15 @@ class RepositoryCleanupContractTests(unittest.TestCase):
         # External source packages are quarantined and are not runtime dependencies.
         self.assertNotIn("lfs: true", workflow)
         self.assertGreaterEqual(workflow.count("lfs: false"), 3)
+        runtime_hydration = workflow.index('git lfs pull --include="Assets/**"')
+        pointer_inventory = workflow.index("lfs_pointer_inventory.py")
+        self.assertLess(runtime_hydration, pointer_inventory)
         self.assertIn("lfs_pointer_inventory.py", workflow)
+
         forensic = (ROOT / ".github" / "workflows" / "asset-forensic-audit.yml").read_text(encoding="utf-8")
+        forensic_runtime_hydration = forensic.index('git lfs pull --include="Assets/**"')
+        forensic_inventory = forensic.index("Inventory quarantined LFS pointers")
+        self.assertLess(forensic_runtime_hydration, forensic_inventory)
         self.assertIn('git lfs pull --include="AssetStaging/SourceAssets/**"', forensic)
         self.assertIn("continue-on-error: true", forensic)
         build_start = workflow.index("- name: Build Android development player")
