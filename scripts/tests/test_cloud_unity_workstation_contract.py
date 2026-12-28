@@ -78,7 +78,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         source = (ROOT / "Documentation" / "CLOUD_UNITY_AGENT_FIRST_RUN.md").read_text(encoding="utf-8")
         for required in (
             "EditorBuildSettings.asset", "Chapter 01", "Time.frameCount",
-            "met=true", "playerLoopTicking", "Shadow stream",
+            "met=true", "playerLoopTicking", "Shadow Stream",
             "صحنهٔ شروع را حدس نزن", "full-auto",
             "Android", "main",
         ):
