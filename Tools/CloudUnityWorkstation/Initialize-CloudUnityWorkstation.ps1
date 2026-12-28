@@ -176,7 +176,7 @@ if ($InstallPipeline) {
 }
 
 Invoke-Native -File 'unity' -Arguments @('open', $ProjectRoot)
-Invoke-Native -File 'unity' -Arguments @('wait', 'ready', '--project-path', $ProjectRoot, '--timeout', '1200')
+Invoke-Native -File 'unity' -Arguments @('status', '--until-ready', '--project-path', $ProjectRoot, '--timeout', '1200')
 
 if ($InstallPipeline) {
     # Preflight's section success means a status command was read, not that a
