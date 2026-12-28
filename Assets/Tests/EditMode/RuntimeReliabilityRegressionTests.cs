@@ -450,37 +450,45 @@ namespace DeadEarth.Tests
         [TestCase("Marlowe")]
         [TestCase("Medix")]
         [TestCase("Shadow")]
-        public void MissingMobileDerivativeUsesItsCanonicalFullDetailPayload(string modelName)
+        public void GeneratedMobileDerivativeRetainsReducedGeometryAndAnimationLibrary(string modelName)
         {
             using (var models = new FieldModels())
             {
                 GameObject full = null;
-                GameObject mobileRequest = null;
+                GameObject mobile = null;
                 try
                 {
                     full = models.Spawn(modelName);
-                    mobileRequest = models.Spawn(modelName + "Mobile");
+                    mobile = models.Spawn(modelName + "Mobile");
 
-                    Assert.Greater(CountVertices(full), 0,
+                    int fullVertices = CountVertices(full);
+                    int mobileVertices = CountVertices(mobile);
+                    Assert.Greater(fullVertices, 0,
                         "The canonical .bytes model must produce real geometry.");
-                    Assert.AreEqual(CountVertices(full), CountVertices(mobileRequest),
-                        "A missing Mobile derivative must resolve to the canonical full-detail geometry, not a primitive stand-in.");
+                    Assert.Greater(mobileVertices, 0,
+                        "The generated Mobile .bytes derivative must resolve to real geometry.");
+                    Assert.Less(mobileVertices, fullVertices,
+                        "The generated Mobile derivative must reduce vertex work without replacing the authored model.");
+                    Assert.That(mobileVertices / (float)fullVertices, Is.InRange(0.30f, 0.65f),
+                        "The measured generated Mobile vertex retention must stay within the approved quality/performance envelope.");
+
                     Assert.AreEqual(
                         full.GetComponentsInChildren<MeshFilter>(true).Length,
-                        mobileRequest.GetComponentsInChildren<MeshFilter>(true).Length,
-                        "All authored mesh sections must remain present when the full-detail fallback is used.");
+                        mobile.GetComponentsInChildren<MeshFilter>(true).Length,
+                        "All authored mesh sections must remain present in the Mobile derivative.");
 
                     Animation fullAnimation = full.GetComponentInChildren<Animation>(true);
-                    Animation mobileAnimation = mobileRequest.GetComponentInChildren<Animation>(true);
+                    Animation mobileAnimation = mobile.GetComponentInChildren<Animation>(true);
                     Assert.IsNotNull(fullAnimation);
                     Assert.IsNotNull(mobileAnimation);
+                    Assert.AreEqual(18, fullAnimation.GetClipCount(),
+                        "The source model must expose all authored animation clips.");
                     Assert.AreEqual(fullAnimation.GetClipCount(), mobileAnimation.GetClipCount(),
-                        "The full-detail fallback must preserve the authored animation library.");
-                    Assert.Greater(fullAnimation.GetClipCount(), 0);
+                        "Mobile must preserve the complete animation library.");
                 }
                 finally
                 {
-                    DespawnSafely(models, mobileRequest);
+                    DespawnSafely(models, mobile);
                     DespawnSafely(models, full);
                 }
             }
