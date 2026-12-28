@@ -1,0 +1,91 @@
+name: Generate Mobile Character LOD Assets
+
+on:
+  push:
+    branches:
+      - perf/runtime-asset-quality-2026-12-28
+    paths:
+      - "Tools/AssetOptimization/generate_mobile_lods.py"
+      - ".github/workflows/mobile-character-lod-generation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-character-lod-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate-and-validate:
+    name: Generate six quality-gated character Mobile payloads
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout feature branch without unrelated LFS payloads
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: true
+
+      - name: Install pinned Blender 4.5.16 LTS
+        shell: bash
+        run: |
+          set -euo pipefail
+          BLENDER_VERSION="4.5.16"
+          ARCHIVE="${RUNNER_TEMP}/blender-${BLENDER_VERSION}-linux-x64.tar.xz"
+          INSTALL_DIR="${RUNNER_TEMP}/blender-${BLENDER_VERSION}"
+          mkdir -p "$INSTALL_DIR"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://download.blender.org/release/Blender4.5/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+            --output "$ARCHIVE"
+          tar -xJf "$ARCHIVE" --strip-components=1 -C "$INSTALL_DIR"
+          "$INSTALL_DIR/blender" --version | head -n 3
+          "$INSTALL_DIR/blender" --version | grep -q "^Blender ${BLENDER_VERSION}"
+          echo "BLENDER_BIN=$INSTALL_DIR/blender" >> "$GITHUB_ENV"
+
+      - name: Generate six Mobile derivatives and deterministic Unity metadata
+        run: |
+          "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
+            --python Tools/AssetOptimization/generate_mobile_lods.py -- \
+            --source-dir Assets/Resources/Models \
+            --output-dir Assets/Resources/Models \
+            --metrics-dir Documentation/Reports/CharacterMobileLOD2026-12-28 \
+            --overwrite
+
+      - name: Run model, mobile-tier and texture contract tests
+        run: |
+          python3.12 -m unittest discover -s scripts/tests -p "test_runtime_asset_budgets.py" -v
+          python3.12 scripts/audit_runtime_asset_budgets.py --report artifacts/RUNTIME_ASSET_BUDGET_AUDIT.md
+
+      - name: Verify generated payload metadata and exact source scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          for family in Blaze Crow Cypher Marlowe Medix Shadow; do
+            test -s "Assets/Resources/Models/${family}Mobile.bytes"
+            test -s "Assets/Resources/Models/${family}Mobile.bytes.meta"
+            grep -q '^TextScriptImporter:' "Assets/Resources/Models/${family}Mobile.bytes.meta"
+          done
+          git diff --check
+
+      - name: Commit generated assets and measured quality report to this feature branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            Assets/Resources/Models/BlazeMobile.bytes Assets/Resources/Models/BlazeMobile.bytes.meta \
+            Assets/Resources/Models/CrowMobile.bytes Assets/Resources/Models/CrowMobile.bytes.meta \
+            Assets/Resources/Models/CypherMobile.bytes Assets/Resources/Models/CypherMobile.bytes.meta \
+            Assets/Resources/Models/MarloweMobile.bytes Assets/Resources/Models/MarloweMobile.bytes.meta \
+            Assets/Resources/Models/MedixMobile.bytes Assets/Resources/Models/MedixMobile.bytes.meta \
+            Assets/Resources/Models/ShadowMobile.bytes Assets/Resources/Models/ShadowMobile.bytes.meta \
+            Documentation/Reports/CharacterMobileLOD2026-12-28/
+          if git diff --cached --quiet; then
+            echo "Generated Mobile assets are already deterministic and up to date."
+            exit 0
+          fi
+          git commit -m "Generate six quality-gated Mobile character LOD payloads"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
