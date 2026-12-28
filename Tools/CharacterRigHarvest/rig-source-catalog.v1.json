@@ -274,32 +274,66 @@
         "assets/enemies/"
       ],
       "assetLicense": {
-        "state": "cc0_declared_by_source_library_with_upstream_credit_review",
+        "state": "verified_cc0_from_pinned_source_license",
         "asset": "CC0-1.0",
         "evidence": [
-          "README.md",
           "LICENSE",
+          "README.md",
           "ATTRIBUTION.md"
         ],
         "redistributionAllowed": true,
-        "attributionRequired": true,
-        "notes": "Keep upstream author/source credits and review upstream pack notices before shipping."
+        "attributionRequired": false,
+        "notes": "The pinned source LICENSE and README explicitly state CC0-1.0 for the 3D models. Attribution is not required; upstream source identity is retained here for provenance and courtesy credits."
       },
       "reportedInventory": {
-        "catalogModels": 3300,
+        "totalGlbModels": 3309,
         "characterFiles": 65,
-        "enemyModels": 16
+        "enemyModels": 16,
+        "characterAndEnemyFiles": 81,
+        "individuallyInspectedTouhidGlbs": 29,
+        "structurallySkinnedAmongInspected": 28,
+        "skinlessRejectedAmongInspected": 1
       },
       "compatibility": {
-        "format": "GLB",
-        "visualStyle": "stylized low-poly",
-        "sampleSoldierBones": 43,
-        "sampleSoldierTriangles": 20725,
-        "sampleSoldierMaterials": 11
+        "format": "GLB 2.0",
+        "sourceLicense": "CC0-1.0",
+        "reportedHumanoidBoneFamilies": [
+          7,
+          23,
+          43,
+          65
+        ],
+        "baseCharacterRig": {
+          "bones": 65,
+          "materials": 3,
+          "animations": 0,
+          "triangles": {
+            "male": 14318,
+            "female": 15060
+          },
+          "weightMaxAbsoluteSumError": 1.3830140233039856e-7,
+          "maxPositiveInfluencesPerVertex": 4
+        },
+        "toonShooterRig": {
+          "bones": 43,
+          "animations": 7,
+          "creatureAndCombatVariantSamples": true
+        },
+        "miniCharacterRig": {
+          "bones": 7,
+          "animations": 32,
+          "variants": 12
+        },
+        "runnerAndGearRig": {
+          "bones": 23,
+          "animations": 7,
+          "materialSlots": "6-9"
+        },
+        "mobileReview": "Base and low-poly variants fit triangle budgets, but artistic fidelity and avatar retargeting are unapproved; material atlas is required for 6-11 material assets."
       },
       "selection": "prototype_only_needs_atlas_and_visual_review",
       "runtimeApproval": "not_approved",
-      "notes": "High-value catalog for greybox and prototyping; Toon Shooter material counts exceed the project's four-slot target and are not the grounded final art style."
+      "notes": "Pinned upstream license states all bundled Kenney and Quaternius 3D models are CC0-1.0. The source index lists 65 character assets and 16 enemies; 29 selected GLBs were individually parsed in this intake. The two universal base-character samples expose an exact 65-joint hierarchy with normalized four-component weights, making them the best rig-mapping fixtures in this source. Several stylized/low-poly variants are only importer, crowd-LOD, creature-motion or retarget tests."
     },
     {
       "id": "founden-rigged-characters",
@@ -555,6 +589,531 @@
       "productionApproval": false,
       "classification": "rejected_as_rigged_character",
       "notes": "Animation channels exist, but no skin or JOINTS/WEIGHTS attributes; reject as a rigged character."
+    },
+    {
+      "id": "touhid_basechars_superhero_male_65b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/q-basechars-superhero-male-fullbody.glb",
+      "sourceBlobSha": "b3f8b35cbadb16d2423ddfb006520c59f87b3d69",
+      "rigged": true,
+      "metrics": {
+        "bytes": 1679848,
+        "vertices": 8483,
+        "triangles": 14318,
+        "skinJointCount": 65,
+        "skinnedPrimitiveCount": 3,
+        "animationCount": 0,
+        "materialCount": 3,
+        "imageCount": 7,
+        "textureCount": 7
+      },
+      "productionApproval": false,
+      "classification": "humanoid_rig_reference_65_bone",
+      "notes": "65-joint skeleton, three skinned primitives, no animations; three meshes reference the same skin. Float WEIGHTS_0 normalization error <= 1.23e-7 and max four positive influences. UE-style joint names; Unity Humanoid mapping still required."
+    },
+    {
+      "id": "touhid_basechars_superhero_female_65b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/q-basechars-superhero-female-fullbody.glb",
+      "sourceBlobSha": "de28d6bb580979476c1312ea4c73ae355863c763",
+      "rigged": true,
+      "metrics": {
+        "bytes": 2368256,
+        "vertices": 8844,
+        "triangles": 15060,
+        "skinJointCount": 65,
+        "skinnedPrimitiveCount": 3,
+        "animationCount": 0,
+        "materialCount": 3,
+        "imageCount": 7,
+        "textureCount": 7
+      },
+      "productionApproval": false,
+      "classification": "humanoid_rig_reference_65_bone",
+      "notes": "65-joint skeleton, three skinned primitives, no animations; float WEIGHTS_0 normalization error <= 1.39e-7 and max four positive influences. Best matched-pair rig-mapping fixture."
+    },
+    {
+      "id": "touhid_toonshooter_orc_43b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/enemies/q-toonshooter-b-orc.glb",
+      "sourceBlobSha": "ae119194d9614c6a852ff4199d0f0aabdc726188",
+      "rigged": true,
+      "metrics": {
+        "bytes": 685900,
+        "vertices": 4412,
+        "triangles": 7344,
+        "skinJointCount": 43,
+        "skinnedPrimitiveCount": 2,
+        "animationCount": 7,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "creature_rig_motion_reference",
+      "notes": "Two skinned mesh nodes with 43-joint skins and seven clips; stylized Orc, not a final DEAD-EARTH infected asset."
+    },
+    {
+      "id": "touhid_mini_character_female_a_7b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/k-mini-characters-character-female-a.glb",
+      "sourceBlobSha": "eaeabab02de3f428d82fa84562a70f3776e71d58",
+      "rigged": true,
+      "metrics": {
+        "bytes": 273448,
+        "vertices": 1576,
+        "triangles": 876,
+        "skinJointCount": 7,
+        "skinnedPrimitiveCount": 2,
+        "animationCount": 32,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "low_poly_crowd_lod_and_import_test",
+      "notes": "Two separate seven-joint skins; 32 clips; one material. Too few joints for hero combat characters; crowd/animation system test only."
+    },
+    {
+      "id": "touhid_mini_character_male_a_7b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/k-mini-characters-character-male-a.glb",
+      "sourceBlobSha": "18ff63f798686ed629654a7d13cc793f1da5db98",
+      "rigged": true,
+      "metrics": {
+        "bytes": 246916,
+        "vertices": 1259,
+        "triangles": 723,
+        "skinJointCount": 7,
+        "skinnedPrimitiveCount": 2,
+        "animationCount": 32,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "low_poly_crowd_lod_and_import_test",
+      "notes": "Two seven-joint skins; 32 clips; one material. Background crowd LOD and state-machine test only."
+    },
+    {
+      "id": "touhid_toonshooter_runner_casual_male_23b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/q-toonshooter-runner-casual-male.glb",
+      "sourceBlobSha": "cedadc0044a98e8ad96ae8c891b4cbe98061dce7",
+      "rigged": true,
+      "metrics": {
+        "bytes": 1179188,
+        "vertices": 8804,
+        "triangles": 6492,
+        "skinJointCount": 23,
+        "skinnedPrimitiveCount": 6,
+        "animationCount": 9,
+        "materialCount": 6,
+        "imageCount": 0,
+        "textureCount": 0
+      },
+      "productionApproval": false,
+      "classification": "human_variant_prototype_material_atlas_required",
+      "notes": "Six 23-joint skin segments, nine clips and six materials; clothing/segment skin mapping and material atlas need review."
+    },
+    {
+      "id": "touhid_toonshooter_urban_casual_male_23b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/q-toonshooter-u-casual-male.glb",
+      "sourceBlobSha": "c2720130bf05b87093c181d9c75156115259c722",
+      "rigged": true,
+      "metrics": {
+        "bytes": 1028980,
+        "vertices": 8804,
+        "triangles": 6492,
+        "skinJointCount": 23,
+        "skinnedPrimitiveCount": 6,
+        "animationCount": 7,
+        "materialCount": 6,
+        "imageCount": 0,
+        "textureCount": 0
+      },
+      "productionApproval": false,
+      "classification": "human_variant_prototype_material_atlas_required",
+      "notes": "Six 23-joint skin segments and seven clips; six materials exceed game budget."
+    },
+    {
+      "id": "touhid_toonshooter_cowboy_23b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/q-toonshooter-u-cowboy-male.glb",
+      "sourceBlobSha": "7bd53185be566e7553ad7cd340129ba0f4fc01c1",
+      "rigged": true,
+      "metrics": {
+        "bytes": 879600,
+        "vertices": 5610,
+        "triangles": 3176,
+        "skinJointCount": 23,
+        "skinnedPrimitiveCount": 9,
+        "animationCount": 7,
+        "materialCount": 9,
+        "imageCount": 0,
+        "textureCount": 0
+      },
+      "productionApproval": false,
+      "classification": "human_variant_prototype_material_atlas_required",
+      "notes": "Nine skinned segments share a 23-joint skeleton; nine materials; seven clips."
+    },
+    {
+      "id": "touhid_toonshooter_elf_23b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/q-toonshooter-u-elf.glb",
+      "sourceBlobSha": "99e11bd4712b985644ec84c9d6092f38cb25010b",
+      "rigged": true,
+      "metrics": {
+        "bytes": 843072,
+        "vertices": 5110,
+        "triangles": 2594,
+        "skinJointCount": 23,
+        "skinnedPrimitiveCount": 6,
+        "animationCount": 7,
+        "materialCount": 6,
+        "imageCount": 0,
+        "textureCount": 0
+      },
+      "productionApproval": false,
+      "classification": "human_variant_prototype_material_atlas_required",
+      "notes": "Six 23-joint skin segments and seven clips; stylized fantasy variant and six material slots."
+    },
+    {
+      "id": "touhid_toonshooter_worker_23b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/q-toonshooter-u-worker-male.glb",
+      "sourceBlobSha": "ca3f8a0b6d6a2a012d929c955985f8731506637e",
+      "rigged": true,
+      "metrics": {
+        "bytes": 821136,
+        "vertices": 4620,
+        "triangles": 2524,
+        "skinJointCount": 23,
+        "skinnedPrimitiveCount": 6,
+        "animationCount": 7,
+        "materialCount": 6,
+        "imageCount": 0,
+        "textureCount": 0
+      },
+      "productionApproval": false,
+      "classification": "human_variant_prototype_material_atlas_required",
+      "notes": "Six 23-joint skin segments and seven clips; useful silhouette/gear-separation test, not final visual quality."
+    },
+    {
+      "id": "touhid_toonshooter_alien_43b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/enemies/q-toonshooter-b-alien.glb",
+      "sourceBlobSha": "418b41ae3fcfe1938b9bb46667f4fc2be403ba12",
+      "rigged": true,
+      "metrics": {
+        "bytes": 698524,
+        "vertices": 4227,
+        "triangles": 7676,
+        "skinJointCount": 43,
+        "skinnedPrimitiveCount": 1,
+        "animationCount": 7,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "creature_rig_motion_reference",
+      "notes": "43-joint creature rig, seven clips, one material; use for retarget/deformation testing only."
+    },
+    {
+      "id": "touhid_toonshooter_demon_43b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/enemies/q-toonshooter-b-demon.glb",
+      "sourceBlobSha": "cf605fa97d00445b5cd90fcce92046b7e031d722",
+      "rigged": true,
+      "metrics": {
+        "bytes": 674060,
+        "vertices": 4261,
+        "triangles": 6712,
+        "skinJointCount": 43,
+        "skinnedPrimitiveCount": 2,
+        "animationCount": 7,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "creature_rig_motion_reference",
+      "notes": "Two 43-joint skinned mesh nodes, seven clips and one material; fantasy demon aesthetic is not canon."
+    },
+    {
+      "id": "touhid_toonshooter_ninja_43b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/enemies/q-toonshooter-b-ninja.glb",
+      "sourceBlobSha": "e5a340d9304f42d8ae1b67a60d240abf33512a49",
+      "rigged": true,
+      "metrics": {
+        "bytes": 642428,
+        "vertices": 3832,
+        "triangles": 5964,
+        "skinJointCount": 43,
+        "skinnedPrimitiveCount": 1,
+        "animationCount": 7,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "creature_humanoid_motion_reference",
+      "notes": "43-joint rig and seven clips; style is non-canonical and intended for motion/retarget tests."
+    },
+    {
+      "id": "touhid_toonshooter_yeti_43b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/enemies/q-toonshooter-b-yeti.glb",
+      "sourceBlobSha": "ca3b6e5ed9536fb9c034f27f523dc602602e1a98",
+      "rigged": true,
+      "metrics": {
+        "bytes": 646720,
+        "vertices": 3415,
+        "triangles": 6094,
+        "skinJointCount": 43,
+        "skinnedPrimitiveCount": 1,
+        "animationCount": 7,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "creature_rig_motion_reference",
+      "notes": "43-joint creature and seven clips; stylized fantasy silhouette only."
+    },
+    {
+      "id": "touhid_pinkblob_4b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/enemies/q-toonshooter-s-pinkblob.glb",
+      "sourceBlobSha": "926e1b2f34985bb87d1a6ed9f4cdcea26dc1580a",
+      "rigged": true,
+      "metrics": {
+        "bytes": 68380,
+        "vertices": 587,
+        "triangles": 1030,
+        "skinJointCount": 4,
+        "skinnedPrimitiveCount": 2,
+        "animationCount": 5,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "non_humanoid_soft_creature_test",
+      "notes": "Two four-joint skins and five clips. Not a humanoid rig."
+    },
+    {
+      "id": "touhid_mini_character_female_b_7b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/k-mini-characters-character-female_b.glb",
+      "sourceBlobSha": "9df43f7eba2f2d244d8051baf868de065621547e",
+      "rigged": true,
+      "metrics": {
+        "bytes": 252140,
+        "vertices": 1322,
+        "triangles": 742,
+        "skinJointCount": 7,
+        "skinnedPrimitiveCount": 2,
+        "animationCount": 32,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "low_poly_crowd_lod_and_import_test",
+      "notes": "Two seven-joint skins, one material and 32 clips. Background crowd/animation state-machine tests only; not suitable for hero anatomical fidelity."
+    },
+    {
+      "id": "touhid_mini_character_female_c_7b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/k-mini-characters-character-female_c.glb",
+      "sourceBlobSha": "b1f470d2887100f4e25619a61e427be1bd18fb0d",
+      "rigged": true,
+      "metrics": {
+        "bytes": 252040,
+        "vertices": 1322,
+        "triangles": 732,
+        "skinJointCount": 7,
+        "skinnedPrimitiveCount": 2,
+        "animationCount": 32,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "low_poly_crowd_lod_and_import_test",
+      "notes": "Two seven-joint skins, one material and 32 clips. Background crowd/animation state-machine tests only; not suitable for hero anatomical fidelity."
+    },
+    {
+      "id": "touhid_mini_character_female_d_7b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/k-mini-characters-character-female_d.glb",
+      "sourceBlobSha": "31bdbf94f5a0dcdfcba8c48a26353b962d1f7914",
+      "rigged": true,
+      "metrics": {
+        "bytes": 258760,
+        "vertices": 1401,
+        "triangles": 797,
+        "skinJointCount": 7,
+        "skinnedPrimitiveCount": 2,
+        "animationCount": 32,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "low_poly_crowd_lod_and_import_test",
+      "notes": "Two seven-joint skins, one material and 32 clips. Background crowd/animation state-machine tests only; not suitable for hero anatomical fidelity."
+    },
+    {
+      "id": "touhid_mini_character_female_e_7b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/k-mini-characters-character-female_e.glb",
+      "sourceBlobSha": "8deb3491fd1ce52cd873888ba6a2bda7c2f7a3b5",
+      "rigged": true,
+      "metrics": {
+        "bytes": 248012,
+        "vertices": 1270,
+        "triangles": 756,
+        "skinJointCount": 7,
+        "skinnedPrimitiveCount": 2,
+        "animationCount": 32,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "low_poly_crowd_lod_and_import_test",
+      "notes": "Two seven-joint skins, one material and 32 clips. Background crowd/animation state-machine tests only; not suitable for hero anatomical fidelity."
+    },
+    {
+      "id": "touhid_mini_character_female_f_7b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/k-mini-characters-character-female_f.glb",
+      "sourceBlobSha": "e6585446ecf379b690c133e4719abb242901f69d",
+      "rigged": true,
+      "metrics": {
+        "bytes": 259488,
+        "vertices": 1410,
+        "triangles": 788,
+        "skinJointCount": 7,
+        "skinnedPrimitiveCount": 2,
+        "animationCount": 32,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "low_poly_crowd_lod_and_import_test",
+      "notes": "Two seven-joint skins, one material and 32 clips. Background crowd/animation state-machine tests only; not suitable for hero anatomical fidelity."
+    },
+    {
+      "id": "touhid_mini_character_male_b_7b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/k-mini-characters-character-male_b.glb",
+      "sourceBlobSha": "149f8fe42c5eeb3d150df29857821c80f97d774d",
+      "rigged": true,
+      "metrics": {
+        "bytes": 247332,
+        "vertices": 1266,
+        "triangles": 690,
+        "skinJointCount": 7,
+        "skinnedPrimitiveCount": 2,
+        "animationCount": 32,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "low_poly_crowd_lod_and_import_test",
+      "notes": "Two seven-joint skins, one material and 32 clips. Background crowd/animation state-machine tests only; not suitable for hero anatomical fidelity."
+    },
+    {
+      "id": "touhid_mini_character_male_c_7b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/k-mini-characters-character-male_c.glb",
+      "sourceBlobSha": "04ee661709c4ecb8e2999e5505297237550a1b12",
+      "rigged": true,
+      "metrics": {
+        "bytes": 263104,
+        "vertices": 1455,
+        "triangles": 793,
+        "skinJointCount": 7,
+        "skinnedPrimitiveCount": 2,
+        "animationCount": 32,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "low_poly_crowd_lod_and_import_test",
+      "notes": "Two seven-joint skins, one material and 32 clips. Background crowd/animation state-machine tests only; not suitable for hero anatomical fidelity."
+    },
+    {
+      "id": "touhid_mini_character_male_d_7b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/k-mini-characters-character-male_d.glb",
+      "sourceBlobSha": "4d7b98064920aeb3869b3765e0594e1a43892b29",
+      "rigged": true,
+      "metrics": {
+        "bytes": 245184,
+        "vertices": 1239,
+        "triangles": 711,
+        "skinJointCount": 7,
+        "skinnedPrimitiveCount": 2,
+        "animationCount": 32,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "low_poly_crowd_lod_and_import_test",
+      "notes": "Two seven-joint skins, one material and 32 clips. Background crowd/animation state-machine tests only; not suitable for hero anatomical fidelity."
+    },
+    {
+      "id": "touhid_mini_character_male_e_7b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/k-mini-characters-character-male_e.glb",
+      "sourceBlobSha": "cfe7feff22f9d9a4fca741ced8a0966639a05c7d",
+      "rigged": true,
+      "metrics": {
+        "bytes": 242704,
+        "vertices": 1208,
+        "triangles": 710,
+        "skinJointCount": 7,
+        "skinnedPrimitiveCount": 2,
+        "animationCount": 32,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "low_poly_crowd_lod_and_import_test",
+      "notes": "Two seven-joint skins, one material and 32 clips. Background crowd/animation state-machine tests only; not suitable for hero anatomical fidelity."
+    },
+    {
+      "id": "touhid_mini_character_male_f_7b",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/k-mini-characters-character-male_f.glb",
+      "sourceBlobSha": "4c6840b1b9861e3c5602e6349dfdf446e5957a7a",
+      "rigged": true,
+      "metrics": {
+        "bytes": 249388,
+        "vertices": 1291,
+        "triangles": 701,
+        "skinJointCount": 7,
+        "skinnedPrimitiveCount": 2,
+        "animationCount": 32,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "low_poly_crowd_lod_and_import_test",
+      "notes": "Two seven-joint skins, one material and 32 clips. Background crowd/animation state-machine tests only; not suitable for hero anatomical fidelity."
     }
   ],
   "variantProgram": {
@@ -606,5 +1165,13 @@
       "redistributionAllowed": true,
       "action": "external_source_only"
     }
-  ]
+  ],
+  "auditSummary": {
+    "totalBinaryAudits": 34,
+    "structurallySkinnedCandidates": 33,
+    "nonRiggedNegativeControls": 1,
+    "touhidFilesAudited": 29,
+    "touhidRiggedAmongAudited": 28,
+    "note": "Structural skin/weight gate only; not a Unity Humanoid, animation, visual or production approval count."
+  }
 }

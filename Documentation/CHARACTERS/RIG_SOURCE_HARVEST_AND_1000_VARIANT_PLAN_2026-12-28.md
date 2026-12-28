@@ -6,7 +6,7 @@ Target: Unity 6000.7.1f1, offline Android, third-person survival
 
 ## Executive result
 
-This intake audits eight GitHub repositories and nine individual binary GLB files. Eight binaries contain a skin plus JOINTS_0/WEIGHTS_0 skinning data; one animated-looking zombie candidate has no skin or skin weights and is rejected as a rigged character. Of the eight structurally skinned binaries, one is a quadruped and must not be classified as a humanoid rig. The audit therefore does not claim eight production-ready human rigs.
+This intake audits eight pinned GitHub repositories and 34 individual binary GLB files. Thirty-three have structural skin/weight data and one animated-looking zombie candidate has animation channels but no skin or weights, so it is rejected as a rigged character. The 33 structural passes are not 33 production humanoids: the sample includes a quadruped, a four-joint soft creature, and 12 seven-joint low-poly crowd variants. Twenty-nine of the 34 binary records come from the large Touhid/Kenney/Quaternius catalog; 28 of those 29 have structural skin/weight data. Only the selected files listed in the pinned catalog were individually parsed; the source repository's 3,309-model inventory and 81 character/enemy paths were not all audited. No sample is Unity- or production-approved.
 
 The strongest scalable direction is not hundreds of unrelated skeletons. It is one shared, Unity Humanoid-compatible 65-bone game skeleton with reproducible appearance variation for human factions, plus separately authored infected deformation and motion. The primary generator candidate is Ara 3D Gen using its MakeHuman-derived CC0 character data and game rig. Other packs are pinned as import, retargeting, animation or modular-asset candidates.
 
@@ -32,11 +32,11 @@ All repositories are pinned to immutable commit SHAs in rig-source-catalog.v1.js
    Commit: a03dbe1dcfce15e6f1d704661989de087d5aa8c8. The repository provides a CC0 declaration for the included sample assets. The author describes 76 assets, including eight humanoid characters, three animals and three monsters. The sampled hero GLB has 22 joints, 2,872 vertices, 2,976 triangles and ten clips. It is very light but distinctly blocky; keep it in importer/performance test tiers. The related Vuena eight-character repository contains the same sample set and is not double-counted.
 
 6. Shooter Asset Library — https://github.com/Touhid-HZ/shooter-asset-library  
-   Commit: 1009454e3be1490de7e25a14191a3f3248b06a6d. The source library declares its distributed model samples CC0; retain the upstream attribution/credit record and re-check pack-specific notices before release. It advertises 3,300+ mixed game assets, 65 character files and 16 enemy models. Three sampled character files have verified skin data:
+   Commit: 1009454e3be1490de7e25a14191a3f3248b06a6d. The pinned source LICENSE and README explicitly state that the distributed Kenney and Quaternius 3D models are CC0-1.0; attribution is not required (the source authors may still be credited as a courtesy). Its index lists 3,309 mixed models, 65 character files and 16 enemy files. The source tree contains 81 character/enemy GLBs; 29 selected binary files were individually parsed for this audit, not the full set. Among those selected binaries, 28 pass the structural skin/weight check and one zombie is skinless. High-value findings include:
    - Soldier: 43 joints, 21,469 vertices, 20,725 triangles, 17 clips and 11 materials.
    - Hazmat: 43 joints, 20,359 triangles, 17 clips and nine materials.
    - Female runner: 23 joints, 8,958 vertices, 6,624 triangles, nine clips and nine materials.
-   These models are useful as combat/gear prototypes, but their material counts exceed the project's four-slot budget and their visual style is not the final realistic direction. A graveyard zombie file contains animation channels but no skin or skin weights; it is deliberately rejected.
+   These stylized samples are useful for importer, motion and crowd tests, but several have six to eleven material slots and exceed the project's four-slot budget. Their art style is not the final realistic direction. A graveyard zombie file contains animation channels but no skin or skin weights; it is deliberately rejected.
 
 7. Founden free rigged game characters — https://github.com/founden-bot/free-rigged-game-characters  
    Commit: 821abcc09442908709af3ad4d451ab9ed0dbfdf0. The repository license declares CC0-1.0. The sampled Orc Cook has 78 joints, 5,697 vertices, 8,660 triangles and five clips. The War Boar has 37 joints, 10,175 vertices, 7,316 triangles and one clip; the boar is quadruped and is excluded from humanoid retargeting.
@@ -57,6 +57,11 @@ The audit reads the GLB 2.0 header, declared file length, JSON chunk, mesh acces
 
 | Candidate | Joints | Triangles | Clips | Materials | Static disposition |
 |---|---:|---:|---:|---:|---|
+| Ara/Touhid universal base human — male | 65 | 14,318 | 0 | 3 | Best 65-bone mapping fixture; no clips bundled |
+| Ara/Touhid universal base human — female | 65 | 15,060 | 0 | 3 | Matched 65-bone mapping fixture; no clips bundled |
+| Toon Shooter Orc | 43 | 7,344 | 7 | 1 | Two skinned nodes; creature-motion reference only |
+| Kenney mini-character — male/female variants (12 files) | 7 per skin | 690–876 | 32 | 1 | Background crowd LOD and state-machine test only |
+| Toon Shooter 23-bone human variants (5 files) | 23 per skin | 2,524–6,492 | 7–9 | 6–9 | Gear/silhouette prototype; material atlas required |
 | KayKit Barbarian | 41 | 6,543 | 76 | 1 | Skinned, prototype only |
 | KayKit Skeleton Warrior | 41 | 5,934 | 95 | 2 | Skinned, prototype only |
 | Vuena Blocky Hero | 22 | 2,976 | 10 | 1 | Skinned, prototype only |
@@ -66,6 +71,10 @@ The audit reads the GLB 2.0 header, declared file length, JSON chunk, mesh acces
 | Toon Shooter Hazmat | 43 | 20,359 | 17 | 9 | Skinned; material atlas required |
 | Toon Shooter Female Runner | 23 | 6,624 | 9 | 9 | Skinned; material/skin dedup review |
 | Graveyard Zombie | 0 | not counted | 32 channels | — | Rejected: no skin/weights |
+
+Additional parsed candidates in the catalog include 43-joint Alien/Demon/Ninja/Yeti creature variants, a four-joint pink blob, and the 78-joint Founden Orc Cook. The latter remains under the 100-bone infected ceiling but its creature anatomy is not a valid survivor/Blacktide human target. Across all 34 records, 33 pass only the static skin/weight gate; one fails because it has no skin. Of the 33, the War Boar is quadruped and the pink blob is non-humanoid; twelve seven-joint Kenney samples are suitable only for distant-crowd and animation-system tests.
+
+The 65-bone universal Base Character samples are the most valuable human rig fixtures. Their skin nodes reference the 65-joint hierarchy, and WEIGHTS_0 is VEC4. A numeric audit of every sampled weight vector found no negative or zero vectors, no more than four positive influences, and a maximum absolute deviation of the per-vertex weight sum from 1.0 of 1.39 × 10⁻⁷ (female) and 1.23 × 10⁻⁷ (male). This is a strong static skinning result, not proof of good deformation. Their joint labels are Unreal-style (`pelvis`, `spine_01`, `upperarm_l`, etc.), not Mixamo names; Unity Humanoid Avatar mapping, T-pose, bone-axis calibration and motion retargeting are still required. They ship with no animation clips, so a separate animation set must be retargeted.
 
 The table is not an art-quality ranking. A skeleton joint count alone cannot establish anatomical correctness, Unity Humanoid mapping, retarget fidelity, deformation stability or animation quality.
 
@@ -115,10 +124,11 @@ The current repository has an open LFS payload-transfer remediation PR (#142). D
 ## Validation performed for this change
 
 - Python syntax compilation of the local authoring scripts.
-- Catalog validator: eight pinned source repositories and nine binary audit records.
+- Catalog validator: eight pinned source repositories and 34 binary audit records (33 structural skin/weight passes, one skinless rejection).
 - Seed validator: 1,000 IDs, 1,000 distinct deterministic seeds, exact 740/260 faction allocation, zero model exports.
-- Thirteen local unit tests passed for GLB parsing, skinless rejection, excess influence sets, provenance/license rules, hash checks, path safety, quarantine-only output and seed invariants.
-- YAML syntax parsed locally. GitHub Actions is still the authoritative workflow execution.
+- The first GitHub Actions validation run passed all nine regression tests and validated the original catalog. The expanded 34-record catalog is committed in the current PR update and must be revalidated by its newly triggered CI run before it is treated as green.
+- Existing repository Unity CI checkout fails before reaching Unity/Python/C# gates because older Git LFS objects return 404. This repository-wide storage issue is tracked separately in PR #142.
+- Unity Humanoid mapping, Blender deformation, PlayMode and Android-device profiling have not been performed.
 - No Unity Editor, Blender deformation session, Android build, PlayMode session or physical-device performance run was available. No candidate is production-approved.
 
 ## Definition of done for the next production pass
