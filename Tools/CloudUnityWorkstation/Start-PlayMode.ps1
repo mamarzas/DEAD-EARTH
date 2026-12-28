@@ -118,24 +118,47 @@ try {
     if (-not [bool]$AutoTick) { Invoke-Unity -Arguments @('command', 'editor', 'set_auto_tick', '--project-path', $ProjectRoot, '--enabled', 'true') | Out-Null }
     Invoke-Unity -Arguments @('command', 'editor.playmode', 'start', '--project-path', $ProjectRoot) | Out-Null
     Invoke-Unity -Arguments @('wait', 'ready', '--project-path', $ProjectRoot, '--timeout', '120') | Out-Null
-    $FrameWait = Invoke-Unity -Arguments @('command', 'job', 'wait', '--project-path', $ProjectRoot, '--format', 'json', '--condition', '{"member":"UnityEngine.Time.frameCount","op":"changed"}', '--timeout', "$FrameAdvanceTimeoutSeconds") -Json
-    $WaitResult = @(Find-JsonObjects -Node $FrameWait -Keys @('met')) | Select-Object -First 1
-    if ($null -eq $WaitResult -or -not [bool](Get-Value $WaitResult 'met')) { throw 'Unity did not prove that Time.frameCount changed while Play Mode was active.' }
-    $Runtime = Invoke-Unity -Arguments @('status', '--format', 'json', '--project-path', $ProjectRoot) -Json
-    $RuntimeRows = @(Find-JsonObjects -Node $Runtime -Keys @('projectPath', 'frameCount'))
+    # Unity's supported status surface exposes frameCount and playerLoopTicking
+    # for Play Mode. Poll two independent snapshots; do not misuse detached-job APIs.
+    $Deadline = (Get-Date).AddSeconds($FrameAdvanceTimeoutSeconds)
+    $PreviousFrameCount = $null
+    $FrameAdvanced = $false
     $RuntimeRow = $null
-    foreach ($Row in $RuntimeRows) {
-        if ([System.IO.Path]::GetFullPath([string](Get-Value $Row 'projectPath')).TrimEnd('\') -ieq $ProjectRoot.TrimEnd('\')) { $RuntimeRow = $Row; break }
+    $LastFrameCount = $null
+    $LastTicking = $null
+    do {
+        $Runtime = Invoke-Unity -Arguments @('status', '--format', 'json', '--project-path', $ProjectRoot) -Json
+        $RuntimeRows = @(Find-JsonObjects -Node $Runtime -Keys @('projectPath', 'frameCount'))
+        foreach ($Row in $RuntimeRows) {
+            $RowPath = [string](Get-Value $Row 'projectPath')
+            if (-not [string]::IsNullOrWhiteSpace($RowPath) -and [System.IO.Path]::GetFullPath($RowPath).TrimEnd('\') -ieq $ProjectRoot.TrimEnd('\')) {
+                $RuntimeRow = $Row
+                break
+            }
+        }
+        if ($null -ne $RuntimeRow) {
+            $FrameValue = Get-Value $RuntimeRow 'frameCount'
+            $LastTicking = Get-Value $RuntimeRow 'playerLoopTicking'
+            if ($null -ne $FrameValue -and $null -ne $LastTicking) {
+                $LastFrameCount = [long]$FrameValue
+                if ([bool]$LastTicking -and $null -ne $PreviousFrameCount -and $LastFrameCount -gt $PreviousFrameCount) {
+                    $FrameAdvanced = $true
+                    break
+                }
+                $PreviousFrameCount = $LastFrameCount
+            }
+        }
+        if (-not $FrameAdvanced) { Start-Sleep -Seconds 1 }
+    } while ((Get-Date) -lt $Deadline)
+    if (-not $FrameAdvanced) {
+        throw "Unity did not prove a live Player Loop within $FrameAdvanceTimeoutSeconds seconds. Last frameCount=$LastFrameCount; playerLoopTicking=$LastTicking."
     }
-    if ($null -eq $RuntimeRow) { throw 'No runtime status row for this project was returned after the frame-change condition.' }
-    $Ticking = Get-Value $RuntimeRow 'playerLoopTicking'
-    if ($null -ne $Ticking -and -not [bool]$Ticking) { throw 'Unity reports playerLoopTicking=false; do not treat the game as running.' }
     $CaptureDirectory = Join-Path $ProjectRoot 'Temp\CloudPlayMode'
     New-Item -ItemType Directory -Path $CaptureDirectory -Force | Out-Null
     $Capture = Join-Path $CaptureDirectory ('game-view-' + [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss') + '.png')
     Invoke-Unity -Arguments @('command', 'capture', 'game_view', '--project-path', $ProjectRoot, '--output-path', $Capture) | Out-Null
     if (-not (Test-Path -LiteralPath $Capture)) { throw "Game View capture command returned, but output is missing: $Capture" }
-    Write-Host 'Play Mode is active and Time.frameCount-change condition was met.' -ForegroundColor Green
+    Write-Host "Play Mode is active: frameCount advanced to $LastFrameCount and playerLoopTicking=$LastTicking." -ForegroundColor Green
     Write-Host "Game View: $Capture"
     Write-Host "Managed session: $StatePath"
     Write-Host 'The game is left running for interactive review. Use Stop-PlayMode.ps1 to end this managed session.'
