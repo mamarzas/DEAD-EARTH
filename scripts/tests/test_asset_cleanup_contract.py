@@ -43,8 +43,8 @@ class RepositoryCleanupContractTests(unittest.TestCase):
     def test_red_bay_generated_sfx_installer_pins_match_the_source_archive(self):
         installer = (ROOT / "Assets" / "Editor" / "RedBayGeneratedSfxInstaller.cs").read_text(encoding="utf-8")
         pattern = (
-            r'new SfxSpec\\(\\s*"([^"]+)",\\s*"([^"]+)",\\s*"([^"]+)",'
-            r'\\s*"([^"]+)",\\s*"([0-9a-f]+)",\\s*[0-9.]+f\\s*\\)'
+            r'new SfxSpec\(\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)",'
+            r'\s*"([^"]+)",\s*"([0-9a-f]+)",\s*[0-9.]+f\s*\)'
         )
         specs = re.findall(pattern, installer)
         expected_hashes = {
