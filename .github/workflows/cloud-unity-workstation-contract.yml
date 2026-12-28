@@ -14,6 +14,7 @@ on:
     branches: [feature/cloud-unity-workstation-2026-12-28]
     paths:
       - "Tools/CloudUnityWorkstation/**"
+      - "Documentation/FREE_CLOUD_COMPUTE_ASSESSMENT.md"
       - "Documentation/CLOUD_UNITY_WORKSTATION.md"
       - "Documentation/CLOUD_UNITY_AGENT_FIRST_RUN.md"
       - "scripts/tests/test_cloud_unity_workstation_contract.py"
