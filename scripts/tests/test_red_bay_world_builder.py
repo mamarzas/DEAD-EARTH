@@ -177,7 +177,7 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("FindObjectiveObject(Target.id)", quiet_landing)
         self.assertIn("visibleObjectiveIds.Contains(target.id)", quiet_landing)
         self.assertIn("CampaignContent.Missions", quiet_landing)
-        self.assertNotRegex(quiet_landing, r"\\bindex\\s*(?:==|>=|<=)")
+        self.assertNotRegex(quiet_landing, r"\bindex\s*(?:==|>=|<=)")
 
         spawn_loop_start = quiet_landing.index("foreach (var p in level.targets)")
         spawn_loop = quiet_landing[spawn_loop_start:quiet_landing.index("SpawnFieldMedkitPickup();", spawn_loop_start)]
