@@ -16,6 +16,8 @@ class WebReleaseContractTests(unittest.TestCase):
         self.assertIn('MenuItem("DEAD-EARTH/Build Web release (WebGL)")', field_build)
         web_method = field_build[field_build.index("private static void BuildWebGL()"):]
         self.assertIn("GetValidatedBuildScenes()", web_method)
+        self.assertIn("activeBuildTarget != BuildTarget.WebGL", web_method)
+        self.assertNotIn("SwitchActiveBuildTarget(", web_method)
         self.assertIn("target = BuildTarget.WebGL", web_method)
         self.assertIn('PlayerSettings.WebGL.template = "PROJECT:DeadEarth"', web_method)
         settings = source("ProjectSettings/EditorBuildSettings.asset")
