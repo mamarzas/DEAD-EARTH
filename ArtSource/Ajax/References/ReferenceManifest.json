@@ -1,0 +1,68 @@
+{
+  "schema": "dead-earth.ajax-reference-images.v1",
+  "character": "Ajax",
+  "reference_set": "2026-12-28",
+  "source": "User-supplied image attachments in the DEAD-EARTH project conversation",
+  "repository_target_directory": "ArtSource/Ajax/References",
+  "binary_commit_status": "NOT_COMMITTED",
+  "note": "This manifest fingerprints the exact source files, but it does not contain their binary image data. Do not treat the images as present in GitHub until matching files have been uploaded and SHA-256 verified.",
+  "model_input_plan": {
+    "order": [
+      "Ajax_Reference_Front.jpg",
+      "Ajax_Reference_Profile.jpg",
+      "Ajax_Reference_Back.jpg"
+    ],
+    "excluded_from_multiview_input": "Ajax_Reference_Turnaround.jpg",
+    "reason": "The four-panel contact sheet repeats a side/profile view and is for visual QA, not a verified four-cardinal-view capture."
+  },
+  "files": [
+    {
+      "source_filename": "1000072419.jpg",
+      "target_filename": "Ajax_Reference_Front.jpg",
+      "actual_format": "JPEG",
+      "dimensions_px": [
+        1153,
+        1536
+      ],
+      "bytes": 187556,
+      "sha256": "66175431ba1b3b0b41d7643d328c308eaaab62bcb36508c67b6df23fa23641cd",
+      "view": "front"
+    },
+    {
+      "source_filename": "1000066293.webp",
+      "target_filename": "Ajax_Reference_Back.jpg",
+      "actual_format": "JPEG (source extension says WEBP)",
+      "dimensions_px": [
+        1152,
+        1536
+      ],
+      "bytes": 181674,
+      "sha256": "23b5b79bbd1fbceb1b6bfc9442d29d407deed4885fb3317f7256012ee47b67f1",
+      "view": "back"
+    },
+    {
+      "source_filename": "1000066297.webp",
+      "target_filename": "Ajax_Reference_Profile.jpg",
+      "actual_format": "JPEG (source extension says WEBP)",
+      "dimensions_px": [
+        1152,
+        1536
+      ],
+      "bytes": 125546,
+      "sha256": "b9e903ae0f7a04d83dfafe2e37398d8715a69b24ad8ca9277c80536ccc2acb50",
+      "view": "profile"
+    },
+    {
+      "source_filename": "1000066287.png",
+      "target_filename": "Ajax_Reference_Turnaround.jpg",
+      "actual_format": "JPEG (source extension says PNG)",
+      "dimensions_px": [
+        1536,
+        1024
+      ],
+      "bytes": 356812,
+      "sha256": "726994792d54f5ac12b12bf4a885734a1874f979abf740d1049e76023931204d",
+      "view": "multi_view_contact_sheet_qa_only"
+    }
+  ]
+}
