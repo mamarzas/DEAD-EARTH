@@ -34,6 +34,7 @@ namespace DeadEarth.World
         const int MaxPooledInstancesPerModel = 32;
         readonly List<Object> owned = new List<Object>();
         readonly HashSet<string> warnedFallbacks = new HashSet<string>();
+        readonly HashSet<string> warnedQualityFallbacks = new HashSet<string>();
         bool disposed;
         public readonly Material Surface;
 
@@ -106,15 +107,29 @@ namespace DeadEarth.World
                         name.Substring(0, name.Length - "Mobile".Length));
 
                 // Preserve the original lightweight .bytes pipeline for all existing world assets.
+                // Quality suffixes are optional: use an exact derivative when present, otherwise
+                // resolve the canonical full-detail payload instead of silently substituting a cube
+                // or capsule. This is especially important for future actor families that do not
+                // yet have a separately approved Mobile/Low/Medium derivative.
                 if (!prefab)
                 {
-                    TextAsset source = Resources.Load<TextAsset>("Models/" + name);
+                    string resolvedPayloadName;
+                    TextAsset source = LoadLegacyModelPayload(name, out resolvedPayloadName);
                     if (source)
                     {
+                        if (!string.Equals(resolvedPayloadName, name, StringComparison.Ordinal) &&
+                            warnedQualityFallbacks.Add(name))
+                        {
+                            Debug.Log("[FieldModels] Optional quality payload '" + name +
+                                "' is not bundled. Using canonical full-detail payload '" +
+                                resolvedPayloadName + "' to preserve the authored character/object.");
+                        }
+
                         try { prefab = Read(source.bytes); }
                         catch (System.Exception exception)
                         {
-                            Debug.LogWarning("Model payload '" + name +
+                            Debug.LogWarning("Model payload '" + resolvedPayloadName +
+                                "' requested as '" + name +
                                 "' could not be decoded; using a safe procedural stand-in. " + exception.Message);
                         }
                     }
@@ -162,6 +177,41 @@ namespace DeadEarth.World
             }
 
             pool.Push(instance);
+        }
+
+        private static TextAsset LoadLegacyModelPayload(string requestedName, out string resolvedName)
+        {
+            resolvedName = requestedName;
+            if (string.IsNullOrWhiteSpace(requestedName))
+                return null;
+
+            TextAsset exact = Resources.Load<TextAsset>("Models/" + requestedName);
+            if (exact) return exact;
+
+            // Optional render tiers are additive content. Absence of a derivative must
+            // never turn an otherwise valid authored character into a primitive fallback.
+            // Full-detail geometry is preferred over an unapproved decimation or silhouette change.
+            string baseName = requestedName;
+            string[] optionalSuffixes = { "Mobile", "Low", "Medium" };
+            for (int i = 0; i < optionalSuffixes.Length; i++)
+            {
+                string suffix = optionalSuffixes[i];
+                if (!requestedName.EndsWith(suffix, StringComparison.Ordinal) ||
+                    requestedName.Length <= suffix.Length)
+                    continue;
+
+                baseName = requestedName.Substring(0, requestedName.Length - suffix.Length);
+                break;
+            }
+
+            if (string.Equals(baseName, requestedName, StringComparison.Ordinal))
+                return null;
+
+            TextAsset fullDetail = Resources.Load<TextAsset>("Models/" + baseName);
+            if (!fullDetail) return null;
+
+            resolvedName = baseName;
+            return fullDetail;
         }
 
         private GameObject CreateFallback(string name)
@@ -521,6 +571,7 @@ namespace DeadEarth.World
             instancePools.Clear();
             owned.Clear();
             warnedFallbacks.Clear();
+            warnedQualityFallbacks.Clear();
         }
     }
 }
