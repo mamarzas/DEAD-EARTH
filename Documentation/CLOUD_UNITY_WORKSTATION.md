@@ -110,7 +110,7 @@ Unblock-File -LiteralPath $bootstrap
 
 ### SHA-256 اسکریپت Bootstrap
 
-Initialize-CloudUnityWorkstation.ps1: `289a5a1990b0a7a8d46a27765e47934f708d0d29c19944591d74e54360131acc` (SHA-256). این Hash دقیقاً باید با Get-FileHash روی فایل دانلودشده برابر باشد.
+Initialize-CloudUnityWorkstation.ps1: `dca9464cbe27e7030481dd354c62fb0c3e98d68774cf65e1013474e69b4dea85` (SHA-256). این Hash دقیقاً باید با Get-FileHash روی فایل دانلودشده برابر باشد.
 
 ## فرمان‌های بررسی پس از نصب
 
