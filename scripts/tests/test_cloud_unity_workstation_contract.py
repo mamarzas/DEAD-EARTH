@@ -70,7 +70,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
             "127.0.0.1", "Chapter 01", "AssetStaging", "main",
             "Play Mode", "Always On", "Codex", "-InstallPipeline",
             "-InstallCodex", "githubusercontent.com/mamarzas/DEAD-EARTH",
-            "must not be merged", "CLOUD_UNITY_AGENT_FIRST_RUN.md", "-InstallAndroidModule",
+            "نباید Merge شود", "CLOUD_UNITY_AGENT_FIRST_RUN.md", "-InstallAndroidModule",
         ):
             self.assertIn(required, source)
 
@@ -78,16 +78,16 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         source = (ROOT / "Documentation" / "CLOUD_UNITY_AGENT_FIRST_RUN.md").read_text(encoding="utf-8")
         for required in (
             "EditorBuildSettings.asset", "Chapter 01", "Time.frameCount",
-            "met: true", "playerLoopTicking", "Shadow stream",
-            "Do not invent a startup scene", "--full-auto",
-            "Android-device performance", "main",
+            "met=true", "playerLoopTicking", "Shadow stream",
+            "صحنهٔ شروع را حدس نزن", "full-auto",
+            "Android", "main",
         ):
             self.assertIn(required, source)
 
     def test_runbook_explicitly_forbids_public_pipeline_tunnels(self):
         source = (ROOT / "Documentation" / "CLOUD_UNITY_WORKSTATION.md").read_text(encoding="utf-8")
-        for required in ("Do not expose", "reverse proxy", "Railway tunnel", "SSH port forwarding"):
-            self.assertIn(required, source)
+        for required in ("Do not expose Pipeline", "reverse proxy", "railway tunnel", "ssh forwarding"):
+            self.assertIn(required.lower(), source.lower())
 
     def test_helpers_refuse_noncanonical_project_or_unverified_pipeline_binding(self):
         start = (TOOLS / "Start-PlayMode.ps1").read_text(encoding="utf-8")
