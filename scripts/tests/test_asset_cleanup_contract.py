@@ -226,7 +226,14 @@ class RepositoryCleanupContractTests(unittest.TestCase):
 
     def test_ci_checks_out_lfs_objects_and_only_authorizes_the_android_batch_build(self):
         workflow = (ROOT / ".github" / "workflows" / "unity-ci.yml").read_text(encoding="utf-8")
-        self.assertGreaterEqual(workflow.count("lfs: true"), 3)
+        # Runtime Assets/** must contain no LFS pointers. AssetStaging/** is
+        # quarantined intake whose broken LFS objects must never block CI.
+        self.assertGreaterEqual(workflow.count("lfs: false"), 3)
+        self.assertNotIn("lfs: true", workflow)
+        self.assertGreaterEqual(workflow.count("validate_runtime_lfs_boundary.py"), 2)
+        boundary = (ROOT / "scripts" / "validate_runtime_lfs_boundary.py").read_text(encoding="utf-8")
+        self.assertIn('path.startswith("Assets/")', boundary)
+        self.assertIn('path.startswith("AssetStaging/")', boundary)
         build_start = workflow.index("- name: Build Android development player")
         build_end = workflow.index("- name: Upload Android build", build_start)
         build_step = workflow[build_start:build_end]
