@@ -333,8 +333,41 @@ namespace DeadEarth.Story
             var orbit=view.gameObject.AddComponent<OrbitCamera>();orbit.SetTarget(player.transform);orbit.Exclude(8);
             foreach (var p in level.targets)
             {
+                if (p == null)
+                {
+                    Debug.LogError("Mission layout contains a null objective record; skipping its model.");
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(p.id))
+                {
+                    Debug.LogError("Mission objective model is missing its stable objective ID; skipping it.");
+                    continue;
+                }
+
+                if (objectiveObjects.ContainsKey(p.id))
+                {
+                    Debug.LogError("Duplicate mission objective model ID: " + p.id +
+                        ". The duplicate model was not spawned.");
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(p.model))
+                {
+                    Debug.LogError("Mission objective " + p.id + " has no model key; skipping its visual.");
+                    continue;
+                }
+
                 bool low=GameSettings.Current.qualityLevel==0 && (p.model=="Airman"||p.model=="Eldraski");
-                var item=island.Models.Spawn(low?p.model+"Mobile":p.model,transform);
+                string modelKey = low ? p.model+"Mobile" : p.model;
+                var item=island.Models.Spawn(modelKey,transform);
+                if (!item)
+                {
+                    Debug.LogError("Mission objective " + p.id +
+                        " could not resolve runtime model key " + modelKey + ".");
+                    continue;
+                }
+
                 item.transform.position=ResolveGroundPosition(island.MapPosition(p.Location));
                 if(item.TryGetComponent<Animation>(out var rig))rig.Play("Low");
                 if(p.model=="Eldraski")
@@ -346,12 +379,8 @@ namespace DeadEarth.Story
                         speciesOverride:ActorSpecies.Human);
                     scientistBody.SetLookTarget(player.transform);
                 }
-                if (string.IsNullOrWhiteSpace(p.id))
-                    Debug.LogError("Mission objective model is missing its stable objective ID.");
-                else if (objectiveObjects.ContainsKey(p.id))
-                    Debug.LogError("Duplicate mission objective model ID: " + p.id);
-                else
-                    objectiveObjects.Add(p.id, item);
+
+                objectiveObjects.Add(p.id, item);
             }
 
             SpawnFieldMedkitPickup();
