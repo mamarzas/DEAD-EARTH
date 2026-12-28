@@ -92,9 +92,15 @@ foreach ($Row in $Rows) {
 }
 if ($null -eq $EditorRow) { throw 'No Pipeline-connected Editor was found for this exact project path.' }
 Assert-LoopbackOnly $EditorRow
-$SafeMode = Get-Value (Get-Value $EditorRow 'safeMode') 'detected'
-if ($null -eq $SafeMode) { throw 'Unity status did not expose safeMode.detected; refusing to start Play Mode without a Safe Mode check.' }
-if ([bool]$SafeMode) { throw 'Unity is in Safe Mode. Resolve compilation errors in the Editor before starting Play Mode.' }
+$SafeModeProperty = $EditorRow.PSObject.Properties['safeMode']
+if ($null -eq $SafeModeProperty) { throw 'Unity Pipeline status omitted the safeMode field; refusing to start Play Mode without a Safe Mode check.' }
+$SafeModeNode = $SafeModeProperty.Value
+if ($null -ne $SafeModeNode) {
+    $DetectedProperty = $SafeModeNode.PSObject.Properties['detected']
+    if ($null -eq $DetectedProperty) { throw 'Unity Pipeline safeMode payload has an unknown schema; refusing to assume the project is safe.' }
+    if ([bool]$DetectedProperty.Value) { throw 'Unity is in Safe Mode. Resolve compilation errors in the Editor before starting Play Mode.' }
+}
+# Unity documents safeMode=null as the normal (not Safe Mode) state.
 
 $StatusData = Invoke-Unity -Arguments @('command', 'editor', 'status', '--format', 'json', '--project-path', $ProjectRoot) -Json
 $EditorStatus = @(Find-JsonObjects -Node $StatusData -Keys @('autoTick', 'playMode')) | Select-Object -First 1
