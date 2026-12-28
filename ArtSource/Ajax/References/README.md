@@ -1,20 +1,20 @@
 # Ajax Reference Images
 
-This folder is the reserved repository location for the canonical Ajax visual references.
+This folder contains the three byte-verified source views used to reconstruct the canonical Ajax character.
 
-## Intake status
+## Committed source files
 
-See [ReferenceManifest.json](ReferenceManifest.json). It records the four source attachments, their actual encoded formats, dimensions, byte sizes and SHA-256 fingerprints. **The image binaries are not yet present in this GitHub branch.** The manifest alone is not the images; upload the byte-identical source files here and verify every SHA-256 before using this folder as the shared source of truth.
+See ReferenceManifest.json for the original attachment filenames, actual encoded formats, dimensions, byte sizes and SHA-256 fingerprints. The files are committed in the repository and checked against the exact source SHA-256 values by the Ajax asset-ingestion workflow.
 
-The source extensions are misleading for three images: the files named `1000066293.webp`, `1000066297.webp` and `1000066287.png` decode as JPEG. Use the corrected target `.jpg` names from the manifest so GitHub and asset tools identify their real format.
+Three source attachments had misleading file extensions: the rear and profile attachments were named .webp but decode as JPEG. The canonical repository filenames correctly use .jpg.
 
-## Model input order
+## Multi-view order
 
-Use the separate front, profile and rear photographs in this order for a 3-view model run:
-1. `Ajax_Reference_Front.jpg`
-2. `Ajax_Reference_Profile.jpg`
-3. `Ajax_Reference_Back.jpg`
+Use these three independent photos in order:
+1. Ajax_Reference_Front.jpg
+2. Ajax_Reference_Back.jpg
+3. Ajax_Reference_Profile.jpg
 
-Keep `Ajax_Reference_Turnaround.jpg` for review only. It repeats a profile view and is not verified as four orthogonal cardinal views.
+Keep the four-panel contact sheet outside the generation inputs. It repeats a profile view and is QA-only, not a verified four-cardinal-view capture.
 
-The source photographs represent one immutable Ajax identity. Preserve the face, beard, heart tattoo, neck and forearm tattoos, body proportions, camouflage uniform and all tactical equipment. Do not apply symmetry, retopology, decimation, remeshing, texture rebaking or LOD reduction without explicit approval.
+All three images represent one immutable Ajax identity. Preserve the face, beard, heart tattoo, neck and forearm tattoos, proportions, camouflage uniform and tactical equipment. Do not apply symmetry, retopology, decimation, remeshing, texture rebaking or LOD reduction without explicit approval.
