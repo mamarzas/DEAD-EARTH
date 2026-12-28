@@ -114,7 +114,7 @@ Quality Tier باید تنظیمات را از یک منبع واحد و قاب�
 | Planar Reflection | خاموش | نزدیک‌میدان، throttled | نزدیک‌میدان با resolution بالاتر |
 | Motion Blur | خاموش | اختیاری و event-gated | اختیاری، هرگز روی کنترل/هدف‌گیری مزاحم نباشد |
 | Shadow | کوتاه‌برد، cascade کمتر، رزولوشن پایین‌تر | متوسط | بالاتر با shadow caster culling |
-| Foliage | billboard زودتر، understory محدود | LOD crossfade | LOD chiсker و density authored |
+| Foliage | billboard زودتر، understory محدود | LOD crossfade | LOD crossfade و density authored |
 | Particles | تعداد/overdraw پایین | متوسط | authored maximum |
 | MSAA | A/B؛ لااقل لاگ سخت‌افزاری | A/B | A/B |
 | Texture compression | ETC2 fallback سازگار؛ ASTC در دستگاه‌های تأییدشده | ASTC مناسب | ASTC کیفیت بالاتر در صورت پشتیبانی |
@@ -192,7 +192,7 @@ Quality Tier باید تنظیمات را از یک منبع واحد و قاب�
 1. پارامترهای واقعی Player capsule و NavMeshAgentها را از source استخراج و در گزارش ثبت کنید.
 2. colliderهای ساختمان، کف، پله، سنگ، تنه و موانع gameplay را audit کنید؛ foliage visual-only را cover فیزیکی نشمارید.
 3. NavMesh islands، disconnected components، narrow corridors، clearance و slope limits را اندازه‌گیری کنید.
-4. traversal route لكل POI را در هر دو جهت اجرا کنید؛ cave entry/exit، Annex openings، river crossing و ridge access شامل باشند.
+4. traversal route برای هر POI را در هر دو جهت اجرا کنید؛ cave entry/exit، Annex openings، river crossing و ridge access شامل باشند.
 5. OffMeshLink فقط برای شکاف واقعی و با animation/interaction قابل اجرا اضافه شود؛ لینک تزئینی یا مسیر teleport پنهان ممنوع.
 6. LOS را با physics raycasts و gameplay masks بسنجید؛ testهای cover-to-cover و flanking داشته باشید.
 7. تست softlock: بازیکن نتواند به ناحیه خارج از بازگشت یا مسیر objective وارد شود؛ مسیر برگشت و fail-safe تعریف شود.
