@@ -69,19 +69,18 @@ Do not claim any of the following without fresh, commit-matched evidence:
 
 Refresh this page whenever the main commit, CI state, scene inventory, character inventory or major integration status changes. Record the exact commit and evidence source. Historical successful runs must never be presented as validation of a later commit.
 
-## Active work — Runtime asset quality and budget audit (2026-12-28)
+## Active work — Runtime asset quality and Mobile character LOD generation (2026-12-28)
 
 **Main remains unchanged:** `15134df08dfc5cd297affd42e7a76525e047892a`.
 
 - Feature branch: `perf/runtime-asset-quality-2026-12-28`.
-- Report: [Runtime Asset Budget Audit](Reports/RUNTIME_ASSET_BUDGET_AUDIT_2026-12-28.md).
-- Runtime code now resolves absent optional `Mobile`, `Low` and `Medium` character payloads to the canonical full-detail model instead of the primitive stand-in, while retaining exact imported prefabs/derivatives when available.
-- Read-only inventory audited 41 GLB-derived `.bytes` models, four approved Mobile pairs, 51 image sources, 17 Red Bay outpost FBXs/67 placements and four imported weapon GLBs.
-- Existing Mobile variants show 57.6–65.7% fewer vertices and 47.6–57.1% less source payload while preserving the node topology and 18-clip animation structure.
-- No source model/image pixels, FBX importer defaults, texture platform overrides, Ajax identity, mission data or map coordinates were changed.
-- Current reproducibility gaps found: all 17 Red Bay FBX and all four imported weapon GLB sources lack committed importer `.meta` sidecars; the approved Ajax rigged runtime source is absent from canonical Resources paths.
-- The six character families without Mobile derivatives still use full-detail geometry at lower quality settings until quality-preserving variants are generated and validated.
-- Static CI run [52273684659](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52273684659) passed 9 Python asset-contract tests and Roslyn syntax parsing of 172 C# files.
-- Unity Editor semantic/import validation, the new EditMode regression cases, scene traversal/visual QA and Android profiling remain pending. Do not mark this work Unity-verified or device-verified.
+- Draft PR: [#140 — Runtime asset quality and model/texture budget audit](https://github.com/mamarzas/DEAD-EARTH/pull/140). The work is not merged.
+- Runtime code resolves absent optional `Mobile`, `Low` and `Medium` character payloads to their canonical full-detail model rather than a generic primitive stand-in. Exact authored Mobile payloads now exist for every audited character family except the protected Ajax protagonist.
+- Added six production-named Mobile variants (Blaze, Crow, Cypher, Marlowe, Medix, Shadow), each with a deterministic Unity `.meta` sidecar. Together they reduce the six full-detail source payloads from 119,406 to 50,052 vertices (58.08%) and 6,095,880 to 3,030,888 bytes (50.28%), without changing the original full-detail models.
+- The six variants preserve the 11/12 authored mesh sections, source node hierarchy/transforms, 18 animation clips, 216 animation channels, animation targets, interpolation modes and exact animation sampler float values. The reducer is reproducible in [Tools/AssetOptimization/generate_mobile_lods.py](../Tools/AssetOptimization/generate_mobile_lods.py), using pinned Blender 4.5.16 LTS and measured geometry/color quality gates.
+- Blender source-level review covered matched front/three-quarter views and a paired `Run` animation frame. The generator workflow [52281189543](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52281189543) succeeded; all 10 Python model/texture contract tests passed and the audit reported 47 parseable GLB v2 model payloads, 10 Mobile pairs and 51 image sources.
+- Detailed measurements: [Runtime Asset Budget Audit](Reports/RUNTIME_ASSET_BUDGET_AUDIT_2026-12-28.md). Per-family generation metrics and manifest: [Character Mobile LOD report](Reports/CharacterMobileLOD2026-12-28/README.md).
+- No original full-detail model, texture pixel data, image dimensions, importer platform override, map layout, collision, NavMesh or Ajax identity was changed. The 17 Red Bay FBX and four imported weapon GLB importer-metadata gaps remain unresolved; the approved Ajax rigged runtime source remains absent.
+- Unity Editor import/semantic compilation, execution of the authored EditMode tests, PlayMode scene traversal, Android builds and physical-device GPU/frame-time/memory profiling are still pending. Blender rendering and repository-side binary tests are not Unity/device certification. Do not mark the branch production-ready or device-verified.
 
-The detailed report records exact source counts, size/vertex measurements, texture mipmap policy, the distinction between static evidence and GPU-memory estimates, and required follow-up gates.
+Refresh this page when the branch head, CI evidence or runtime integration state changes. Main-branch status is not changed by this draft PR.
