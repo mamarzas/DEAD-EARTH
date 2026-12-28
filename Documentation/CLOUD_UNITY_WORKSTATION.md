@@ -137,7 +137,7 @@ unity command console get --project-path C:\DEAD-EARTH --tail 50 --level error
 
 ## LFS و ریسک Checkout
 
-آخرین CI بررسی‌شده روی main در مرحلهٔ Checkout شکست خورد و مراحل پایین‌دستی را Skip کرد. برای تکرار نکردن Checkout بزرگ، Bootstrap هنگام Clone، LFS Smudge را موقتاً غیرفعال می‌کند؛ سپس فقط Assets/** را Fetch و Checkout می‌کند. در نهایت همهٔ فایل‌های کوچک‌تر از 1 KiB را در تمام Assets/ برای امضای دقیق Git LFS Pointer بررسی می‌کند؛ بنابراین PNG، WAV، FBX، GLB، فایل Scene و هر Asset دیگر از قلم نمی‌افتد. در صورت باقی‌ماندن Pointer اجازهٔ بازکردن Unity را نمی‌دهد.
+CI و Bootstrap هیچ‌کدام LFS را از `AssetStaging/**` دریافت نمی‌کنند. پیش از هر Unity import، اسکریپت `scripts/validate_runtime_lfs_boundary.py` مالکیت LFS را بررسی می‌کند و فقط وقتی هیچ Pointer در `Assets/**` وجود ندارد اجازهٔ ادامه می‌دهد. Bootstrap نیز همهٔ فایل‌های کوچک‌تر از 1 KiB را در تمام Assets/ برای امضای دقیق Git LFS Pointer بررسی می‌کند؛ بنابراین PNG، WAV، FBX، GLB، فایل Scene و هر Asset دیگر از قلم نمی‌افتد. در صورت باقی‌ماندن Pointer اجازهٔ بازکردن Unity را نمی‌دهد.
 
 AssetStaging، SourceIntake و پوشه‌های Intake منبع Runtime نیستند و نباید با گسترش LFS Include وارد Project شوند. Root Assets payload و GUIDهای .meta مرجع Runtime هستند و باید در محل خود حفظ شوند.
 
