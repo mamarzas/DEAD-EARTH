@@ -30,7 +30,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: false # Runtime project is self-contained; external intake packages stay quarantined.
+          lfs: false # Hydrate only runtime LFS paths; leave the external quarantine untouched.
+      - name: Hydrate canonical Unity runtime assets only
+        shell: bash
+        run: |
+          git lfs version
+          git lfs install --local
+          git lfs pull --include="Assets/**"
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -76,7 +82,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: false # Runtime project is self-contained; external intake packages stay quarantined.
+          lfs: false # C# parsing needs source only; do not hydrate quarantined intake objects.
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
