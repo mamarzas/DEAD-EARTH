@@ -359,6 +359,34 @@ def audit_outpost_source_assets() -> dict[str, Any]:
     }
 
 
+def audit_weapon_import_sources() -> dict[str, Any]:
+    weapon_root = ROOT / "Assets/Resources/Models/Imported/Weapons"
+    paths = sorted(weapon_root.glob("*.glb"))
+    field_models = (ROOT / "Assets/Scripts/World/FieldModels.cs").read_text(encoding="utf-8")
+    manifest = json.loads((ROOT / "Packages/manifest.json").read_text(encoding="utf-8"))
+    packages = manifest.get("dependencies") or {}
+    gltfast_version = packages.get("com.unity.cloud.gltfast")
+    loader_uses_resources = 'Resources.Load<GameObject>("Models/Imported/Weapons/" + name)' in field_models
+    entries = [
+        {
+            "name": path.name,
+            "source_bytes": path.stat().st_size,
+            "meta_present": Path(str(path) + ".meta").is_file(),
+        }
+        for path in paths
+    ]
+    if len(paths) == 0 or not gltfast_version or not loader_uses_resources:
+        raise AssetAuditError("Imported weapon GLB source/import/runtime lookup contract is incomplete")
+    return {
+        "count": len(entries),
+        "source_bytes": sum(item["source_bytes"] for item in entries),
+        "missing_meta": [item["name"] for item in entries if not item["meta_present"]],
+        "gltfast_version": gltfast_version,
+        "runtime_resources_lookup": loader_uses_resources,
+        "assets": entries,
+    }
+
+
 def scan_direct_texture_resource_references() -> dict[str, list[str]]:
     texture_names = ("Grit", "Trail", "Fibre", "Weave", "Roughness")
     references: dict[str, list[str]] = {name: [] for name in texture_names}
@@ -425,6 +453,7 @@ def run_audit() -> dict[str, Any]:
     if not textures:
         raise AssetAuditError("No canonical Resources art/texture sources were found")
     outpost = audit_outpost_source_assets()
+    weapon_imports = audit_weapon_import_sources()
     texture_references = scan_direct_texture_resource_references()
     texture_index = {item["path"]: item for item in textures}
     ui_paths = [item["path"] for item in textures if "/Art/" in item["path"]]
@@ -455,6 +484,7 @@ def run_audit() -> dict[str, Any]:
         "tiled_texture_count": len(tiled_paths),
         "texture_resource_references": texture_references,
         "outpost": outpost,
+        "weapon_imports": weapon_imports,
         "ajax_runtime_asset_blocker": ajax_runtime_asset_blocker,
     }
 
@@ -513,6 +543,15 @@ def render_markdown(result: dict[str, Any]) -> str:
         f"- Outpost only active across the approach window Z={result['outpost']['approach_activation_window_z_m'][0]}..{result['outpost']['approach_activation_window_z_m'][1]} m: **True**",
         "",
         "The layout contains repeated modular geometry (including 30 floor placements). The current runtime applies shared instancing-enabled materials and disables the whole outpost outside its approach window. Each imported mesh filter also owns collision and NavMesh responsibilities. Do not merge meshes/colliders or alter FBX readability/compression without first validating those responsibilities in Unity.",
+        "",
+        "## Imported weapon object sources",
+        "",
+        f"- Imported weapon GLB sources: **{result['weapon_imports']['count']}**",
+        f"- Total weapon source payload: **{result['weapon_imports']['source_bytes'] / 1024:.1f} KiB**",
+        f"- glTFast package version: **{result['weapon_imports']['gltfast_version']}**",
+        f"- Sources without committed importer metadata: **{len(result['weapon_imports']['missing_meta'])}**",
+        "",
+        "These four sources are resolved through the FieldModels Resources path and the project declares the glTFast importer dependency. The absent .meta sidecars mean import settings and GUID identity are not reproducible until Unity imports them and the generated metadata is committed. This audit does not synthesize .meta GUIDs or alter the GLB payloads.",
         "",
         "## Direct references to small runtime texture set",
         "",
