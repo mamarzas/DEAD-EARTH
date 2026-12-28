@@ -68,3 +68,20 @@ Do not claim any of the following without fresh, commit-matched evidence:
 ## Update rule
 
 Refresh this page whenever the main commit, CI state, scene inventory, character inventory or major integration status changes. Record the exact commit and evidence source. Historical successful runs must never be presented as validation of a later commit.
+
+## Active work — Runtime asset quality and budget audit (2026-12-28)
+
+**Main remains unchanged:** `15134df08dfc5cd297affd42e7a76525e047892a`.
+
+- Feature branch: `perf/runtime-asset-quality-2026-12-28`.
+- Report: [Runtime Asset Budget Audit](Reports/RUNTIME_ASSET_BUDGET_AUDIT_2026-12-28.md).
+- Runtime code now resolves absent optional `Mobile`, `Low` and `Medium` character payloads to the canonical full-detail model instead of the primitive stand-in, while retaining exact imported prefabs/derivatives when available.
+- Read-only inventory audited 41 GLB-derived `.bytes` models, four approved Mobile pairs, 51 image sources, 17 Red Bay outpost FBXs/67 placements and four imported weapon GLBs.
+- Existing Mobile variants show 57.6–65.7% fewer vertices and 47.6–57.1% less source payload while preserving the node topology and 18-clip animation structure.
+- No source model/image pixels, FBX importer defaults, texture platform overrides, Ajax identity, mission data or map coordinates were changed.
+- Current reproducibility gaps found: all 17 Red Bay FBX and all four imported weapon GLB sources lack committed importer `.meta` sidecars; the approved Ajax rigged runtime source is absent from canonical Resources paths.
+- The six character families without Mobile derivatives still use full-detail geometry at lower quality settings until quality-preserving variants are generated and validated.
+- Static CI run [52273684659](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52273684659) passed 9 Python asset-contract tests and Roslyn syntax parsing of 172 C# files.
+- Unity Editor semantic/import validation, the new EditMode regression cases, scene traversal/visual QA and Android profiling remain pending. Do not mark this work Unity-verified or device-verified.
+
+The detailed report records exact source counts, size/vertex measurements, texture mipmap policy, the distinction between static evidence and GPU-memory estimates, and required follow-up gates.
