@@ -58,6 +58,7 @@ class RuntimeAssetBudgetTests(unittest.TestCase):
                 metrics = compare_mobile_pair(full, mobile)
                 self.assertEqual(mobile.node_names[0], full.node_names[0] + "Mobile")
                 self.assertEqual(full.node_names[1:], mobile.node_names[1:])
+                self.assertEqual(full.node_children, mobile.node_children)
                 self.assertEqual(full.animation_names, mobile.animation_names)
                 self.assertEqual(full.animation_channel_signature, mobile.animation_channel_signature)
                 self.assertGreater(metrics["vertex_reduction_percent"], 0)
