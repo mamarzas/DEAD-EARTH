@@ -4,15 +4,15 @@
   "reference_set": "2026-12-28",
   "source": "User-supplied image attachments in the DEAD-EARTH project conversation",
   "repository_target_directory": "ArtSource/Ajax/References",
-  "binary_commit_status": "NOT_COMMITTED",
+  "binary_commit_status": "COMMITTED_AFTER_GITHUB_ACTION_VALIDATION",
   "note": "This manifest fingerprints the exact source files, but it does not contain their binary image data. Do not treat the images as present in GitHub until matching files have been uploaded and SHA-256 verified.",
   "model_input_plan": {
     "order": [
       "Ajax_Reference_Front.jpg",
-      "Ajax_Reference_Profile.jpg",
-      "Ajax_Reference_Back.jpg"
+      "Ajax_Reference_Back.jpg",
+      "Ajax_Reference_Profile.jpg"
     ],
-    "excluded_from_multiview_input": "Ajax_Reference_Turnaround.jpg",
+    "excluded_from_multiview_input": "Four-view contact sheet remains QA-only; it is not used as an extra view.",
     "reason": "The four-panel contact sheet repeats a side/profile view and is for visual QA, not a verified four-cardinal-view capture."
   },
   "files": [
@@ -31,7 +31,7 @@
     {
       "source_filename": "1000066293.webp",
       "target_filename": "Ajax_Reference_Back.jpg",
-      "actual_format": "JPEG (source extension says WEBP)",
+      "actual_format": "JPEG",
       "dimensions_px": [
         1152,
         1536
@@ -43,7 +43,7 @@
     {
       "source_filename": "1000066297.webp",
       "target_filename": "Ajax_Reference_Profile.jpg",
-      "actual_format": "JPEG (source extension says WEBP)",
+      "actual_format": "JPEG",
       "dimensions_px": [
         1152,
         1536
@@ -51,18 +51,56 @@
       "bytes": 125546,
       "sha256": "b9e903ae0f7a04d83dfafe2e37398d8715a69b24ad8ca9277c80536ccc2acb50",
       "view": "profile"
+    }
+  ],
+  "models": [
+    {
+      "bytes": 26971584,
+      "sha256": "b8d3f0e7f3e3f17c0b5ece35c6e9d53acdbe4019c2aa133a1cc0e5806077602a",
+      "gltfVersion": 2,
+      "scenes": 1,
+      "nodes": 1,
+      "meshes": 1,
+      "primitives": 1,
+      "vertexAccessorCount": 155476,
+      "triangleCount": 291194,
+      "skins": 0,
+      "jointCount": 0,
+      "animations": [],
+      "materials": 1,
+      "textures": 3,
+      "images": 3,
+      "extensionsUsed": [
+        "KHR_mesh_quantization"
+      ],
+      "name": "AjaxReference.glb",
+      "role": "immutable_original_multiview_source"
     },
     {
-      "source_filename": "1000066287.png",
-      "target_filename": "Ajax_Reference_Turnaround.jpg",
-      "actual_format": "JPEG (source extension says PNG)",
-      "dimensions_px": [
-        1536,
-        1024
+      "bytes": 32089656,
+      "sha256": "80ce667a2837d29286978869ec253447097a3ef180c52acb8126d5438fd6bbd5",
+      "gltfVersion": 2,
+      "scenes": 1,
+      "nodes": 26,
+      "meshes": 1,
+      "primitives": 1,
+      "vertexAccessorCount": 155476,
+      "triangleCount": 291194,
+      "skins": 1,
+      "jointCount": 24,
+      "animations": [
+        {
+          "name": "Armature|Casual_Walk|baselayer",
+          "channels": 66,
+          "samplers": 66
+        }
       ],
-      "bytes": 356812,
-      "sha256": "726994792d54f5ac12b12bf4a885734a1874f979abf740d1049e76023931204d",
-      "view": "multi_view_contact_sheet_qa_only"
+      "materials": 1,
+      "textures": 3,
+      "images": 3,
+      "extensionsUsed": [],
+      "name": "AjaxRigged.glb",
+      "role": "rigged_candidate_with_walk_animation"
     }
   ]
 }

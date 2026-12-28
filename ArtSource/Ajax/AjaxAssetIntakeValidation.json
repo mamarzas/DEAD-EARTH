@@ -1,0 +1,93 @@
+{
+  "status": "STRUCTURAL_VALIDATION_PASSED",
+  "scope": "GLB container, glTF JSON, mesh/accessor counts, skins/joints, animation list, texture/material presence, image decodability and SHA-256 integrity.",
+  "notValidated": [
+    "Visual fidelity of face, tattoos, camouflage and individual pouches.",
+    "Skin-weight deformation quality and animation clipping.",
+    "Unity Humanoid Avatar import, weapon-hand sockets, PlayMode and Android performance."
+  ],
+  "images": [
+    {
+      "source_filename": "1000072419.jpg",
+      "target_filename": "Ajax_Reference_Front.jpg",
+      "actual_format": "JPEG",
+      "dimensions_px": [
+        1153,
+        1536
+      ],
+      "bytes": 187556,
+      "sha256": "66175431ba1b3b0b41d7643d328c308eaaab62bcb36508c67b6df23fa23641cd",
+      "view": "front"
+    },
+    {
+      "source_filename": "1000066293.webp",
+      "target_filename": "Ajax_Reference_Back.jpg",
+      "actual_format": "JPEG",
+      "dimensions_px": [
+        1152,
+        1536
+      ],
+      "bytes": 181674,
+      "sha256": "23b5b79bbd1fbceb1b6bfc9442d29d407deed4885fb3317f7256012ee47b67f1",
+      "view": "back"
+    },
+    {
+      "source_filename": "1000066297.webp",
+      "target_filename": "Ajax_Reference_Profile.jpg",
+      "actual_format": "JPEG",
+      "dimensions_px": [
+        1152,
+        1536
+      ],
+      "bytes": 125546,
+      "sha256": "b9e903ae0f7a04d83dfafe2e37398d8715a69b24ad8ca9277c80536ccc2acb50",
+      "view": "profile"
+    }
+  ],
+  "originalModel": {
+    "file": "ArtSource/Ajax/Models/AjaxReference.glb",
+    "bytes": 26971584,
+    "sha256": "b8d3f0e7f3e3f17c0b5ece35c6e9d53acdbe4019c2aa133a1cc0e5806077602a",
+    "gltfVersion": 2,
+    "scenes": 1,
+    "nodes": 1,
+    "meshes": 1,
+    "primitives": 1,
+    "vertexAccessorCount": 155476,
+    "triangleCount": 291194,
+    "skins": 0,
+    "jointCount": 0,
+    "animations": [],
+    "materials": 1,
+    "textures": 3,
+    "images": 3,
+    "extensionsUsed": [
+      "KHR_mesh_quantization"
+    ]
+  },
+  "riggedCandidate": {
+    "file": "ArtSource/Ajax/Models/AjaxRigged.glb",
+    "bytes": 32089656,
+    "sha256": "80ce667a2837d29286978869ec253447097a3ef180c52acb8126d5438fd6bbd5",
+    "gltfVersion": 2,
+    "scenes": 1,
+    "nodes": 26,
+    "meshes": 1,
+    "primitives": 1,
+    "vertexAccessorCount": 155476,
+    "triangleCount": 291194,
+    "skins": 1,
+    "jointCount": 24,
+    "animations": [
+      {
+        "name": "Armature|Casual_Walk|baselayer",
+        "channels": 66,
+        "samplers": 66
+      }
+    ],
+    "materials": 1,
+    "textures": 3,
+    "images": 3,
+    "extensionsUsed": []
+  }
+}
