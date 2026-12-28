@@ -286,7 +286,6 @@ namespace DeadEarth.Settings
                 {
                     File.Move(temp, savePath);
                     settingsDirty = false;
-                    DeadEarthWebStorageBridge.SyncPersistentData();
                     return;
                 }
 
@@ -300,7 +299,6 @@ namespace DeadEarth.Settings
                 catch (IOException) { ReplaceWithRollback(temp, backup); }
 
                 settingsDirty = false;
-                DeadEarthWebStorageBridge.SyncPersistentData();
             }
             catch (Exception e)
             {
