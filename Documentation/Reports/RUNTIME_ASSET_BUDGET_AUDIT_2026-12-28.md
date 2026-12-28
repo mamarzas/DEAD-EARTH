@@ -8,19 +8,20 @@
 
 ## Executive decisions
 
-This pass deliberately prioritizes optimizations that do not alter authored character identity, object silhouettes, mission geometry, color-space semantics, or gameplay collision:
+This pass prioritizes model-tier optimization that materially lowers runtime vertex work while preserving authored character identity, rig topology, animation contracts and vertex-colour boundaries.
 
-1. Preserve the four existing character Mobile derivatives. They provide a measured 47.6–57.1% reduction in source payload size and 57.6–65.7% fewer uploaded vertices while retaining the same rig hierarchy and 18-clip animation library.
-2. Resolve a missing optional Mobile/Low/Medium character payload to that character's canonical full-detail `.bytes` source rather than silently drawing the generic capsule/cube stand-in. This protects appearance; it does not pretend that the missing lower-geometry variant has been optimized.
-3. Keep the UI/campaign art mipmap-free and the five tileable surface maps mipmapped. No image pixels, model payloads, UVs, colors, or approved Mobile meshes are rewritten.
-4. Retain the modular outpost's existing shared-material GPU instancing and approach-window activation. Do not merge meshes or remove colliders: the imported mesh filters currently own both physics and navigation responsibilities.
-5. Keep Ajax locked. The approved rigged protagonist resource is not present at the canonical runtime path; no replacement, synthetic model, or unauthorized decimation is introduced.
+1. Keep the four pre-existing approved Mobile variants. They establish the project's measured topology and quality baseline.
+2. Generate six missing Mobile derivatives with pinned Blender 4.5.16 LTS COLLAPSE QEM, per-section reduction ratios, seam/sharp-edge constraints, and bidirectional surface-error plus per-corner color-error gates.
+3. Preserve the custom FieldModels GLB v2 contract, original full-detail models, all node transforms/hierarchy, all 18 authored clips, all 216 animation channels and the exact animation sampler float values/interpolation modes.
+4. Keep UI/campaign art mipmap-free and the five tileable surface maps mipmapped. No image pixels, platform texture overrides or color-space semantics are changed.
+5. Retain the modular outpost's existing shared-material GPU instancing and approach-window activation. Do not merge meshes/remove colliders while their physics and NavMesh responsibilities remain unverified in Unity.
+6. Keep Ajax locked. The approved rigged protagonist resource is absent at its canonical runtime path; no replacement, synthetic model or unauthorized decimation is introduced.
 
 ## 1. Canonical character model payloads
 
-The read-only parser inspected **41** `Assets/Resources/Models/*.bytes` files. They are GLB v2 payloads consumed by the project's custom `FieldModels` reader. The measured total is **13.69 MiB**.
+The updated audit inspected **47** `Assets/Resources/Models/*.bytes` payloads: the original 41 plus six newly generated Mobile tiers. The combined source payload is **16.58 MiB**. The project still uses its custom `FieldModels` GLB v2 reader.
 
-### Existing full-detail / Mobile pairs
+### Four pre-existing approved full-detail / Mobile pairs
 
 | Character | Full vertices | Mobile vertices | Vertex reduction | Full payload | Mobile payload | File-size reduction |
 |---|---:|---:|---:|---:|---:|---:|
@@ -29,30 +30,34 @@ The read-only parser inspected **41** `Assets/Resources/Models/*.bytes` files. T
 | Sentry | 20,844 | 7,200 | 65.5% | 1,057,740 B | 457,232 B | 56.8% |
 | Warden | 21,204 | 7,272 | 65.7% | 1,073,596 B | 460,400 B | 57.1% |
 
-Across these four pairs, the average retained vertex ratio is **36.99%**. The audited pairs retain the same child bone names, parent/child topology, mesh-section count, animation clip names, per-clip target/channel structure, key counts and LINEAR interpolation. The only node-name difference is the deliberate top-level alias `<Character>Mobile`.
+Across these original four pairs, the average retained vertex ratio is **36.99%**. The four approved pairs retain the same child-node names, parent/child topology, mesh-section count, animation clip names, per-clip target/channel structure, key counts and LINEAR interpolation. The only node-name difference is the deliberate top-level alias `<Character>Mobile`.
 
-The parser checks the GLB header/chunk bounds, buffer views, the reader's FLOAT VEC3 position/colour accessors, triangle-list layout, node links and animation references. This is a source contract audit, not a Unity deformation/visual sign-off.
+### Six newly generated Mobile derivatives
 
-### Six families with no Mobile derivative
+| Character | Full vertices | Mobile vertices | Vertex reduction | Full payload | Mobile payload | File-size reduction |
+|---|---:|---:|---:|---:|---:|---:|
+| Blaze | 22,578 | 7,974 | 64.7% | 1,134,240 B | 489,260 B | 56.9% |
+| Crow | 15,180 | 6,900 | 54.5% | 807,432 B | 441,080 B | 45.4% |
+| Cypher | 21,774 | 7,728 | 64.5% | 1,098,724 B | 478,432 B | 56.5% |
+| Marlowe | 14,544 | 8,616 | 40.8% | 779,488 B | 516,608 B | 33.7% |
+| Medix | 21,714 | 10,512 | 51.6% | 1,096,048 B | 600,948 B | 45.2% |
+| Shadow | 23,616 | 8,322 | 64.8% | 1,179,948 B | 504,560 B | 57.2% |
 
-These characters currently have full-detail geometry only. Their runtime request now safely resolves to the corresponding full-detail model when an optional lower tier is absent.
+Across the six generated families, **119,406 → 50,052 vertices** (58.08% fewer) and **6,095,880 → 3,030,888 bytes** (50.28% less model payload). This saves **3,064,992 bytes** across these six lower-tier variants. Each generated variant retains its original 11 or 12 mesh sections and all **18 clips / 216 animation channels**. Marlowe's more conservative reduction is intentional; the pipeline raises its per-section face target until the same quality gates pass rather than forcing a uniform global ratio.
 
-| Character | Current vertices | Current payload | Proposed vertex budget at 36.99% retention |
-|---|---:|---:|---:|
-| Blaze | 22,578 | 1,134,240 B | ~8,351 |
-| Crow | 15,180 | 807,432 B | ~5,615 |
-| Cypher | 21,774 | 1,098,724 B | ~8,054 |
-| Marlowe | 14,544 | 779,488 B | ~5,380 |
-| Medix | 21,714 | 1,096,048 B | ~8,032 |
-| Shadow | 23,616 | 1,179,948 B | ~8,735 |
+### Generation method and acceptance gates
 
-The proposed budgets are engineering targets extrapolated from the average of the four existing approved derivatives; they are **not generated assets or measured quality-preserving results**. A future Mobile pass must decimate each existing mesh section independently, preserve the bone attachment and vertex-colour boundaries, maintain the 18-clip/216-channel animation contract, and pass matched-camera silhouette/deformation review before it is accepted. No mesh simplifier/quadric-decimation dependency is currently declared in the repository, so this pass does not fabricate the six variants.
+The reproducible generator is `Tools/AssetOptimization/generate_mobile_lods.py`, run by the pinned Blender 4.5.16 LTS workflow. It processes each rigid mesh section separately, welds only exactly coincident source positions, preserves corner-domain `COLOR_0` and `TEXCOORD_0`, and protects detected UV/color seams, mesh boundaries and sharp edges during QEM collapse. It reconstructs the original GLB v2 payload layout as the custom runtime reader expects: unindexed triangle lists with FLOAT VEC3 positions and colors, with the original mesh-node structure and runtime attributes intact.
 
-### Runtime correction implemented
+Reduction is accepted only when the bidirectionally sampled surface deviation is at most 0.75% of character height at p95 and 1.75% at the maximum sample, and per-node RGB interpolation error remains within the worst measured limit from the four existing approved Mobile pairs. UV drift is measured and recorded; the current `FieldModels` runtime does not consume `TEXCOORD_0`, so it is not used as a false runtime quality gate. The source node hierarchy, transforms, mesh links, animation targets, all 18 clip names, 216 channels, interpolation modes and animation sampler float values are preserved. Only the expected root alias changes to `<Character>Mobile`.
 
-`Assets/Scripts/World/FieldModels.cs` now caches the optional quality suffix table and resolves a missing `Mobile`, `Low` or `Medium` payload to its canonical base `.bytes` model. A once-per-name diagnostic records that full detail was used. Exact imported/native prefabs and exact payloads still take precedence. If neither the requested asset nor a canonical base exists, the existing explicit fallback warning remains.
+The six original and Mobile payloads were imported into Blender and reviewed in matched front and three-quarter views; a matched frame from the authored `Run` animation track was also rendered for comparison. No missing section, part loss or obvious silhouette/identity discontinuity was visible in those source-level reviews. Each generated `.bytes` has a deterministic, unique Unity `TextScriptImporter` `.meta` sidecar. Per-character geometry metrics and the aggregate manifest are stored in `Documentation/Reports/CharacterMobileLOD2026-12-28/`.
 
-The effect is intentional: a full-detail character is drawn rather than silently losing its authored silhouette. For the six families above, the Performance preset may therefore carry more vertex work until approved derivatives are produced.
+The generation workflow [52281189543](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52281189543) completed successfully: Blender 4.5.16 generated all six payloads, **10/10 Python asset-contract tests passed**, and the read-only inventory reported **47 parseable GLB v2 model payloads / 10 Mobile pairs / 51 image sources**. This verifies the generator and repository-side binary contracts; it does not replace Unity Editor import, PlayMode, Android GPU/frame-time profiling or device visual certification.
+
+### Runtime correction retained
+
+`Assets/Scripts/World/FieldModels.cs` resolves an absent optional `Mobile`, `Low` or `Medium` payload to its canonical base `.bytes` model rather than silently drawing the generic capsule/cube stand-in. Exact imported/native prefabs and exact payloads still take precedence. The six newly generated Mobile payloads now resolve exactly, while optional Low and Medium names continue to use full-detail fallback where no explicit payload exists.
 
 ## 2. Red Bay modular objects
 
