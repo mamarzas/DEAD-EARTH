@@ -749,7 +749,7 @@
         },
         "generated_prefab": "Assets/Generated/RedBayChapter01Source/Prefabs/DE_RB_HoldingAnnex_PF.prefab",
         "collision": "source-mesh collision; explicit annex floor, door threshold, cage floor and navmesh wall proxies",
-        "navigation": "terrain footprint excluded; walkable and non-walkable NavMesh build sources authored; bake and traversal pending"
+        "navigation": "terrain footprint excluded; walkable floor/threshold/cage surfaces and wall/window/roof/fence non-walkable NavMesh proxies authored; bake and traversal pending"
       },
       {
         "id": "DE_RB_RiverCaveMouth",
@@ -760,7 +760,7 @@
         },
         "generated_prefab": "Assets/Generated/RedBayChapter01Source/Prefabs/DE_RB_RiverCaveMouth_PF.prefab",
         "collision": "open arch source-mesh collision; no envelope collider",
-        "navigation": "LOD0 rock mesh registered as non-walkable NavMesh obstacle; cave-floor and portal clearance verification pending"
+        "navigation": "LOD0 rock mesh plus side-pier and overhead-spandrel box volumes registered as non-walkable NavMesh inputs; 6.4 m x 4.1 m nominal portal-clearance target; bake and traversal pending"
       },
       {
         "id": "DE_RB_EchoTraceRecorder",
