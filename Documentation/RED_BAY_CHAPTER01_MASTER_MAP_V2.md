@@ -347,3 +347,36 @@ A code builder or concept sheet alone is not proof of a finished asset. No Unity
 - Machine-readable spatial mirror: `Documentation/Production/RED_BAY_CHAPTER01_MAP_LAYOUT_V2.json`.
 
 If these sources disagree, preserve stable mission/runtime identifiers and resolve the disagreement through an explicit coordinate migration—not a silent scale or offset.
+
+---
+
+## 12. Map diversity implementation update — 28 December 2026
+
+**Implementation state:** editor-builder changes authored on a feature branch; Unity generation, scene traversal, visual inspection and device performance remain unverified.
+
+### Two outpost approaches
+
+The optional approaches already defined in the map layout are now authored by the 1 km world builder:
+
+- **Route C — Western Forest Flank:** `(-30,105) → (-52,130) → (-45,158) → (-18,180)`. A 2.2 m wet-footpath ribbon, drainage cues and a weathered survey marker support the slower, more concealed approach.
+- **Route D — Eastern Utility Flank:** `(18,105) → (38,126) → (42,153) → (22,178)`. A 3.2 m utility-gravel ribbon, service cabinet, two poles and cable communicate the faster but more exposed route.
+
+Both routes are built from three terrain-sampled mesh segments with MeshColliders. Their tree and environmental-dressing samplers reserve explicit centerline clearance, so generated vegetation and debris are less likely to seal the approaches. The route fixtures remain optional; they do not add mandatory objectives.
+
+### Hero landmarks in the continuous world
+
+The open-world builder now preflights and installs the existing authored Chapter 01 source prefabs under `RED BAY | 1 km Open World/Red Bay | Chapter 01 Hero Assets`:
+
+| Landmark | Canonical anchor |
+|---|---:|
+| Eldraski holding annex | (8,164) |
+| Echo Trace recorder | (2,176) |
+| River cave mouth | (0,224) |
+
+The annex's NavMesh input includes explicit floor/threshold/cage walkable surfaces and wall/cage obstacle proxies. The cave's source meshes are registered as non-walkable NavMesh obstacles without adding a solid envelope collider over its opening. These are authored inputs to the upcoming bake, not proof that the final agent polygons or collision traversal already pass.
+
+### Canon and acceptance gates
+
+The objective coordinates, stable identifiers, 3-mission structure, narrative progression and candidate Route Graph runtime-disabled state are unchanged. The separate legacy hero-instance container is removed only when its exact generated-prefab ownership can be established; other scene content is preserved.
+
+Before approval, run the map builder in Unity 6000.7.1f1, inspect the generated prefab/terrain alignment, bake and inspect NavMesh connectivity, traverse both flanks, open the annex/cage and cross the cave in both directions, run all Chapter 01 objectives/save flows in Play Mode, then profile the Android target. The repository-side report and static contract tests are in `Documentation/Reports/RED_BAY_MAP_DIVERSITY_SLICE_2026-12-28.md` and `Tools/tests/test_red_bay_map_expansion.py`.
