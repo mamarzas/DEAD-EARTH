@@ -29,17 +29,18 @@ The root project has source systems and authored data, but the pinned Unity-gene
 
 ## 2. Changes implemented on the remediation branch
 
-1. **Separated runtime CI from quarantined LFS.** The Unity/repository workflow checks out with LFS hydration disabled. The root Unity runtime and tracked model payloads remain available to static validation and Roslyn parsing.
+1. **Separated runtime CI from quarantined LFS.** The repository workflow checks out without blanket LFS hydration, then selectively runs `git lfs pull --include="Assets/**"`. The C# syntax job uses no LFS at all. The separate forensic workflow also hydrates `Assets/**` before scanning, then attempts the external quarantine independently. Future `.glb`, `.fbx` or `.bytes` runtime imports therefore remain supported by the root `.gitattributes` policy without making the quarantined intake a prerequisite.
 2. **Added an LFS quarantine-boundary validator.** `Tools/AssetForensics/lfs_pointer_inventory.py` validates pointer syntax and enforces that LFS pointer files remain under `AssetStaging/SourceAssets/`. It is read-only and never fabricates, rewrites or removes payloads.
 3. **Made forensic intake failures diagnosable.** The separate asset-forensic workflow inventories pointer IDs before trying one explicit hydration. If the original objects are still missing, it preserves the inventory report as an artifact and fails explicitly after the report upload. It does not silently convert missing assets into success.
 4. **Added regression coverage.** Standard-library tests cover valid and malformed LFS pointers, quarantine enforcement and hydrated-payload checks. CI assertions now verify the runtime/LFS separation rather than requiring the old, unsafe `lfs: true` checkout behavior.
-5. **Refactored mission target lookup to stable IDs.** `QuietLanding` now maps objective IDs to their spawned GameObjects, resolves the active objective by the canonical `CampaignMission.objectiveIds` order, and builds objective visibility from the campaign's stable IDs. Range checks, relay distance and interaction focus use ID lookups rather than matching entries in two parallel arrays.
-6. **Updated the Red Bay regression contract.** Tests now assert ground-resolved player spawning and stable-ID objective lookup rather than stale positional assumptions.
-7. **Documented the boundary and release gates.** The README links this report; no release-readiness claim is inferred from source presence.
+5. **Hardened mission objective spawning.** Null target records, blank objective IDs, duplicate IDs, missing model keys and unresolved runtime model keys are rejected before a visual is spawned. A malformed duplicate can no longer leave an orphaned visible objective GameObject outside the ID map.
+6. **Refactored mission target lookup to stable IDs.** `QuietLanding` now maps objective IDs to their spawned GameObjects, resolves the active objective by the canonical `CampaignMission.objectiveIds` order, and builds objective visibility from the campaign's stable IDs. Range checks, relay distance and interaction focus use ID lookups rather than matching entries in two parallel arrays.
+7. **Updated the Red Bay regression contract.** Tests now assert ground-resolved player spawning and stable-ID objective lookup rather than stale positional assumptions.
+8. **Documented the boundary and release gates.** The README links this report; no release-readiness claim is inferred from source presence.
 
 ## 3. Verification actually completed
 
-GitHub Actions run [52222172232](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52222172232), on PR head `23e77e1671ade27cf12fb7d6ba9cca62aaac7dd2`, completed with:
+GitHub Actions run [52222814749](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52222814749), on PR head `1afbd8b906fcc20d1c1215c7f304e1d19a84713e`, completed with:
 
 | Check | Result | Interpretation |
 |---|---|---|
@@ -74,7 +75,9 @@ Verified:
 - all durations match the manifest;
 - heartbeat loops preserve the authored 12-beat timing at 75, 105, 135 and 165 BPM.
 
-**Important boundary:** this validates the original source archive and payloads, not their installation in the Unity project. The existing menu command `DEAD-EARTH → Audio → Install Physiological Audio Pack v1` performs checksum-guarded download, import and post-import validation inside Unity. The static CI report still shows the runtime payload at **0/16 installed** because the Editor installer has not run in this project checkout. Listening QA and Android playback/spatialization checks also remain open.
+**Additional waveform check:** all seven loop beds have matching zero-valued first/last samples in the PCM masters; the simple sample-boundary discontinuity check flagged zero possible loop clicks across all 16 clips. Measured sample peaks range from -17.75 to -7.25 dBFS, and absolute DC offsets remain below 0.001 full scale. This is a numerical preflight, not a listening test.
+
+**Important boundary:** this validates the original source archive and payloads, not their installation in the Unity project. The existing menu command `DEAD-EARTH → Audio → Install Chapter 01 Audio Packs` runs both the six Red Bay generated SFX pack installer and the 16-clip physiology installer; the dedicated physiology command `DEAD-EARTH → Audio → Install Physiological Audio Pack v1` is also available. These perform checksum-guarded download, import and post-import validation inside Unity. The static CI report still shows the runtime payload at **0/16 installed** because the Editor installer has not run in this project checkout. Listening QA and Android playback/spatialization checks also remain open.
 
 ## 5. Remaining blockers and content production
 
