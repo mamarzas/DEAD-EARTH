@@ -63,7 +63,7 @@ GitHub Actions run [52223367764](https://github.com/mamarzas/DEAD-EARTH/actions/
 | Unity structure/GUID audit | PASS | 500 metadata files, 500 unique GUIDs, zero duplicate GUIDs, zero missing core metadata, 16 build-scene entries and zero unresolved script GUIDs |
 | Repository invariant/readiness validation | PASS | Static checks pass; readiness outputs still report Unity and Android as not ready |
 | Roslyn C# syntax validation | PASS | Syntax parsing only; not Unity semantic compilation |
-| Unity EditMode/PlayMode and Android build job | SKIPPED | Missing Editor-generated project files and corresponding runner prerequisites |
+| Unity EditMode/PlayMode and Android build job | SKIPPED by workflow trigger gate | This job runs only after a manual `workflow_dispatch` with `run_unity_validation=true`. It also requires a configured `UNITY_LICENSE`; ordinary PR validation does not execute Unity. Editor-generated lock/settings remain absent and have not yet been bootstrapped. |
 
 The structural audit also reports **48 importable payload files without `.meta` files**. These must be imported by Unity 6000.7.1f1 so that Unity generates metadata, then reviewed and committed. The static audit does not invent GUIDs.
 
@@ -124,8 +124,8 @@ The checksum fix is important: before the repair, the Red Bay pack installer wou
 3. Open the root project in Unity 6000.7.1f1, resolve packages, generate the package lock and project settings, and allow Unity to generate missing asset metadata.
 4. Run the existing physiological-audio installer and approved audio asset-generation/install steps; retain their reports and perform listening QA.
 5. Execute the Red Bay Editor builder, inspect its generated audit, then run all three Chapter 01 missions in Play Mode.
-6. Run clean semantic compilation, all EditMode/PlayMode suites and capture logs/artifacts on the exact PR commit.
-7. Build Android ARM64 IL2CPP and profile at least one minimum-supported and one mid-tier physical device.
+6. Configure the GitHub Actions `UNITY_LICENSE` secret, then manually dispatch the **Unity CI** workflow with `run_unity_validation=true`. The job will selectively hydrate `Assets/**`, open the project in Unity 6000.7.1f1 (allowing Editor/Package Manager bootstrap of missing lock/settings), and execute EditMode/PlayMode tests. Retain the exact commit, Editor logs and test artifacts.
+7. After Unity tests pass, let the same gated workflow build Android ARM64 IL2CPP; then profile at least one minimum-supported and one mid-tier physical device.
 8. Only after these gates pass, promote reviewed/licensed character and environment assets, finish later-chapter environments, cinematic/animation work and final production QA.
 
 ## 7. Completion rule
