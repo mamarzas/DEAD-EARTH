@@ -1,0 +1,610 @@
+{
+  "schemaVersion": 1,
+  "catalogId": "dead-earth-character-rig-source-harvest-v1",
+  "auditedAtUtc": "2026-12-28T13:50:00Z",
+  "projectBaseline": {
+    "repository": "mamarzas/DEAD-EARTH",
+    "mainCommit": "15134df08dfc5cd297affd42e7a76525e047892a",
+    "unityVersion": "6000.7.1f1",
+    "target": "offline Android, third-person survival"
+  },
+  "acceptanceContract": {
+    "humanBoneLimit": 90,
+    "infectedBoneLimit": 100,
+    "maxSkinInfluencesPerVertex": 4,
+    "maxMaterialSlots": 4,
+    "maxTextureDimension": 2048,
+    "lod0TriangleBudgets": {
+      "combat": 40000,
+      "civilian": 32000,
+      "infected": 45000
+    },
+    "preferredHumanRig": {
+      "source": "Ara 3D Gen game rig",
+      "bones": 65,
+      "naming": "Mixamo-compatible",
+      "target": "Unity Humanoid",
+      "weaponSocket": "WeaponR"
+    },
+    "importRule": "Keep external binaries quarantined until provenance, GLB/DCC, Unity Humanoid, material, animation, prefab, runtime and Android gates pass."
+  },
+  "sources": [
+    {
+      "id": "ara3dgen-human-generator",
+      "name": "Ara 3D Gen — MakeHuman human character generator",
+      "kind": "procedural_human_character_generator",
+      "repository": {
+        "fullName": "olatunde85/3d-gen",
+        "commit": "82fbaaa689d6b94fea5c05fda8edea6372c523be",
+        "url": "https://github.com/olatunde85/3d-gen"
+      },
+      "sourcePaths": [
+        "LICENSE",
+        "scripts/ASSETS_LICENSE.txt",
+        "docs/rigging.md",
+        "docs/characters.md",
+        "docs/exporting.md",
+        "scripts/export-cli.ts"
+      ],
+      "assetLicense": {
+        "state": "verified_mixed_code_mit_data_cc0",
+        "code": "MIT",
+        "characterData": "CC0-1.0",
+        "evidence": [
+          "LICENSE",
+          "scripts/ASSETS_LICENSE.txt"
+        ],
+        "redistributionAllowed": true,
+        "attributionRequired": false
+      },
+      "reportedInventory": {
+        "readyMadePresets": 78,
+        "morphTargets": 935,
+        "detailSliders": 219,
+        "skinVariants": 20,
+        "hairStyles": 23,
+        "outfitStyles": 27,
+        "rigProfiles": {
+          "lite": 25,
+          "game": 65,
+          "fullMakeHuman": 163
+        }
+      },
+      "compatibility": {
+        "preferredRigProfile": "game_65_mixamo_unity_humanoid",
+        "boneCount": 65,
+        "target": "Unity Humanoid",
+        "weaponSocket": "WeaponR",
+        "glbExport": true,
+        "fbxExport": true,
+        "deterministicSeed": true
+      },
+      "selection": "primary_human_generation_candidate",
+      "runtimeApproval": "not_approved",
+      "notes": "Primary scalable BLACKTIDE/SURVIVORS generator candidate. Use the 65-bone game rig, never the 163-bone full rig under the current 90-bone limit. Generated output still requires Blender/Unity inspection."
+    },
+    {
+      "id": "heaven3d-mh-character-data",
+      "name": "Heaven3D MakeHuman modular character data",
+      "kind": "modular_human_asset_data_pack",
+      "repository": {
+        "fullName": "lolgg313/Heaven3D",
+        "commit": "14bc4c5084beaecfbfef8efc1218c875c00028a1",
+        "url": "https://github.com/lolgg313/Heaven3D"
+      },
+      "sourcePaths": [
+        "packages/mh_characters/ASSETS_LICENSE.md",
+        "packages/mh_characters/package.json",
+        "packages/mh_characters/assets/catalog.json",
+        "packages/mh_characters/assets/core.npz",
+        "packages/mh_characters/assets/anims/library.npz"
+      ],
+      "assetLicense": {
+        "state": "verified_cc0_asset_subset",
+        "asset": "CC0-1.0",
+        "code": "Apache-2.0 repository code; not imported",
+        "evidence": [
+          "packages/mh_characters/ASSETS_LICENSE.md"
+        ],
+        "redistributionAllowed": true,
+        "attributionRequired": false
+      },
+      "reportedInventory": {
+        "baseSkeletonBones": 52,
+        "catalogParts": 253,
+        "skins": 66,
+        "clothingItems": 175,
+        "hairStyles": 34,
+        "animationClips": 38,
+        "morphTargets": 840
+      },
+      "compatibility": {
+        "rigFamily": "Mixamo-compatible",
+        "boneCount": 52,
+        "format": "custom NPZ source data; requires its generator/conversion",
+        "pbrReviewRequired": true
+      },
+      "selection": "secondary_modular_source_candidate",
+      "runtimeApproval": "not_approved",
+      "notes": "Use only the package's CC0 asset subset. Do not copy the full Heaven3D engine into Unity. Numeric bone count fits, but bind pose and Unity Humanoid mapping remain unverified."
+    },
+    {
+      "id": "kaykit-adventurers",
+      "name": "KayKit Character Pack — Adventurers 1.0",
+      "kind": "rigged_humanoid_character_pack",
+      "repository": {
+        "fullName": "KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0",
+        "commit": "672074b73ba276876a19e8816ecdc5241817ab47",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0"
+      },
+      "sourcePaths": [
+        "README.md",
+        "LICENSE.txt",
+        "addons/kaykit_character_pack_adventures/Characters/gltf/"
+      ],
+      "assetLicense": {
+        "state": "verified_cc0",
+        "asset": "CC0-1.0",
+        "evidence": [
+          "LICENSE.txt"
+        ],
+        "redistributionAllowed": true,
+        "attributionRequired": false
+      },
+      "reportedInventory": {
+        "uniqueCharacterModels": 4,
+        "advertisedAnimationClips": 75,
+        "advertisedAccessories": 25
+      },
+      "compatibility": {
+        "sampleRigBones": 41,
+        "sampleTriangles": 6543,
+        "sampleAnimationClips": 76,
+        "sampleMaterialSlots": 1,
+        "format": "GLB/FBX",
+        "visualStyle": "stylized fantasy low-poly"
+      },
+      "selection": "prototype_and_animation_import_test_only",
+      "runtimeApproval": "not_approved",
+      "notes": "A real GLB was parsed. It is not a grounded tactical-human art match; use for rig/animation importer regression and retargeting tests only."
+    },
+    {
+      "id": "kaykit-skeletons",
+      "name": "KayKit Character Pack — Skeletons 1.0",
+      "kind": "rigged_undead_humanoid_character_pack",
+      "repository": {
+        "fullName": "KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0",
+        "commit": "15b62b9bad122f72926c10fb14d622c73819fa54",
+        "url": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0"
+      },
+      "sourcePaths": [
+        "README.md",
+        "LICENSE.txt",
+        "addons/kaykit_character_pack_skeletons/Characters/gltf/"
+      ],
+      "assetLicense": {
+        "state": "verified_cc0",
+        "asset": "CC0-1.0",
+        "evidence": [
+          "LICENSE.txt"
+        ],
+        "redistributionAllowed": true,
+        "attributionRequired": false
+      },
+      "reportedInventory": {
+        "uniqueCharacterModels": 4,
+        "advertisedAnimationClips": "90+",
+        "advertisedAccessories": "10+"
+      },
+      "compatibility": {
+        "sampleRigBones": 41,
+        "sampleTriangles": 5934,
+        "sampleAnimationClips": 95,
+        "sampleMaterialSlots": 2,
+        "format": "GLB/FBX",
+        "visualStyle": "stylized low-poly skeleton"
+      },
+      "selection": "infected_rig_animation_test_only",
+      "runtimeApproval": "not_approved",
+      "notes": "A real GLB was parsed. A fantasy skeleton is not a final infected-human art asset; use for import regression and non-canonical silhouette tests only."
+    },
+    {
+      "id": "vuena-free-mega-starter",
+      "name": "Vuena Free CC0 Game Assets Mega Starter",
+      "kind": "mixed_rigged_character_animal_monster_pack",
+      "repository": {
+        "fullName": "Vuena/free-game-assets-mega-starter-cc0",
+        "commit": "a03dbe1dcfce15e6f1d704661989de087d5aa8c8",
+        "url": "https://github.com/Vuena/free-game-assets-mega-starter-cc0"
+      },
+      "sourcePaths": [
+        "README.md",
+        "LICENSE",
+        "LICENSE.txt",
+        "Characters/GLB/",
+        "Animals/GLB/",
+        "Monsters/GLB/"
+      ],
+      "assetLicense": {
+        "state": "verified_cc0",
+        "asset": "CC0-1.0",
+        "evidence": [
+          "LICENSE",
+          "LICENSE.txt"
+        ],
+        "redistributionAllowed": true,
+        "attributionRequired": false
+      },
+      "reportedInventory": {
+        "totalModels": 76,
+        "riggedModels": 14,
+        "humanoidCharacters": 8,
+        "animals": 3,
+        "monsters": 3
+      },
+      "compatibility": {
+        "sampleRigBones": 22,
+        "sampleTriangles": 2976,
+        "sampleAnimationClips": 10,
+        "sampleMaterialSlots": 1,
+        "format": "GLB",
+        "visualStyle": "blocky low-poly"
+      },
+      "relatedRepositories": [
+        "Vuena/free-low-poly-characters-cc0"
+      ],
+      "selection": "prototype_only",
+      "runtimeApproval": "not_approved",
+      "notes": "The shared low-poly 22-bone samples are useful for importer and mobile tests only. Related Vuena low-poly repository duplicates this sample set and is not double-counted."
+    },
+    {
+      "id": "touhid-shooter-library",
+      "name": "Shooter Asset Library — Kenney/Quaternius CC0 GLB catalog",
+      "kind": "large_mixed_game_asset_library",
+      "repository": {
+        "fullName": "Touhid-HZ/shooter-asset-library",
+        "commit": "1009454e3be1490de7e25a14191a3f3248b06a6d",
+        "url": "https://github.com/Touhid-HZ/shooter-asset-library"
+      },
+      "sourcePaths": [
+        "README.md",
+        "LICENSE",
+        "ATTRIBUTION.md",
+        "assets/characters/",
+        "assets/enemies/"
+      ],
+      "assetLicense": {
+        "state": "cc0_declared_by_source_library_with_upstream_credit_review",
+        "asset": "CC0-1.0",
+        "evidence": [
+          "README.md",
+          "LICENSE",
+          "ATTRIBUTION.md"
+        ],
+        "redistributionAllowed": true,
+        "attributionRequired": true,
+        "notes": "Keep upstream author/source credits and review upstream pack notices before shipping."
+      },
+      "reportedInventory": {
+        "catalogModels": 3300,
+        "characterFiles": 65,
+        "enemyModels": 16
+      },
+      "compatibility": {
+        "format": "GLB",
+        "visualStyle": "stylized low-poly",
+        "sampleSoldierBones": 43,
+        "sampleSoldierTriangles": 20725,
+        "sampleSoldierMaterials": 11
+      },
+      "selection": "prototype_only_needs_atlas_and_visual_review",
+      "runtimeApproval": "not_approved",
+      "notes": "High-value catalog for greybox and prototyping; Toon Shooter material counts exceed the project's four-slot target and are not the grounded final art style."
+    },
+    {
+      "id": "founden-rigged-characters",
+      "name": "Founden free CC0 rigged and animated game characters",
+      "kind": "rigged_character_collection",
+      "repository": {
+        "fullName": "founden-bot/free-rigged-game-characters",
+        "commit": "821abcc09442908709af3ad4d451ab9ed0dbfdf0",
+        "url": "https://github.com/founden-bot/free-rigged-game-characters"
+      },
+      "sourcePaths": [
+        "README.md",
+        "LICENSE",
+        "orc-cook/",
+        "war-boar/"
+      ],
+      "assetLicense": {
+        "state": "verified_cc0",
+        "asset": "CC0-1.0",
+        "evidence": [
+          "LICENSE"
+        ],
+        "redistributionAllowed": true,
+        "attributionRequired": false
+      },
+      "reportedInventory": {
+        "sampledBinaryFiles": 2
+      },
+      "compatibility": {
+        "orcBones": 78,
+        "orcTriangles": 8660,
+        "warBoarBones": 37,
+        "warBoarTriangles": 7316,
+        "format": "GLB/FBX"
+      },
+      "selection": "creature_and_deformation_test_only",
+      "runtimeApproval": "not_approved",
+      "notes": "Orc is a skinned humanoid-style test asset; war boar is quadruped and must not enter the humanoid rig contract."
+    },
+    {
+      "id": "kinemiq-game-animations",
+      "name": "Kinemiq CC0 humanoid animation sample pack",
+      "kind": "animation_library",
+      "repository": {
+        "fullName": "Kinemiq/free-game-animations",
+        "commit": "647fcdbad15e19de4b05c384896deeae81061f83",
+        "url": "https://github.com/Kinemiq/free-game-animations"
+      },
+      "sourcePaths": [
+        "README.md",
+        "LICENSE",
+        "GitHub Releases"
+      ],
+      "assetLicense": {
+        "state": "verified_cc0",
+        "asset": "CC0-1.0",
+        "evidence": [
+          "LICENSE",
+          "README.md"
+        ],
+        "redistributionAllowed": true,
+        "attributionRequired": false
+      },
+      "reportedInventory": {
+        "animationClips": 35,
+        "referenceSkeletonBones": 66,
+        "frameRate": 30
+      },
+      "compatibility": {
+        "format": "FBX/GLB release payloads",
+        "retargetingRequired": true,
+        "binaryReleaseFilesInspected": false
+      },
+      "selection": "animation_candidate_binary_verification_pending",
+      "runtimeApproval": "not_approved",
+      "notes": "Animation source, not a set of 35 character rigs. Binary release payloads were not inspected and must not be added to the rigged-character count."
+    }
+  ],
+  "binaryAudits": [
+    {
+      "id": "kaykit_adventures_barbarian_glb",
+      "sourceId": "kaykit-adventurers",
+      "sourcePath": "addons/kaykit_character_pack_adventures/Characters/gltf/Barbarian.glb",
+      "sourceBlobSha": "66d312ab6dc02b35fb648e7585bfdddb4e02eeef",
+      "rigged": true,
+      "metrics": {
+        "bytes": 3613268,
+        "vertices": 5922,
+        "triangles": 6543,
+        "skinJointCount": 41,
+        "skinnedPrimitiveCount": 6,
+        "animationCount": 76,
+        "materialCount": 1,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "prototype_only",
+      "notes": "GLB 2.0 parsed; one skin; no JOINTS_1/WEIGHTS_1."
+    },
+    {
+      "id": "kaykit_skeletons_warrior_glb",
+      "sourceId": "kaykit-skeletons",
+      "sourcePath": "addons/kaykit_character_pack_skeletons/Characters/gltf/Skeleton_Warrior.glb",
+      "sourceBlobSha": "769e85c9e4cee8d1bd0952ddb3e9d26293144581",
+      "rigged": true,
+      "metrics": {
+        "bytes": 4863620,
+        "vertices": 6117,
+        "triangles": 5934,
+        "skinJointCount": 41,
+        "skinnedPrimitiveCount": 9,
+        "animationCount": 95,
+        "materialCount": 2,
+        "imageCount": 1,
+        "textureCount": 1
+      },
+      "productionApproval": false,
+      "classification": "prototype_only",
+      "notes": "GLB 2.0 parsed; one skin; no JOINTS_1/WEIGHTS_1."
+    },
+    {
+      "id": "vuena_blocky_hero_glb",
+      "sourceId": "vuena-free-mega-starter",
+      "sourcePath": "Characters/GLB/blocky_01_hero.glb",
+      "sourceBlobSha": "71177c57667b11a461fee83b46d455cb135359b7",
+      "rigged": true,
+      "metrics": {
+        "bytes": 370184,
+        "vertices": 2872,
+        "triangles": 2976,
+        "skinJointCount": 22,
+        "skinnedPrimitiveCount": 1,
+        "animationCount": 10,
+        "materialCount": 1,
+        "imageCount": 2,
+        "textureCount": 2
+      },
+      "productionApproval": false,
+      "classification": "prototype_only",
+      "notes": "GLB 2.0 parsed; shared 22-bone rig; no JOINTS_1/WEIGHTS_1."
+    },
+    {
+      "id": "founden_orc_cook_glb",
+      "sourceId": "founden-rigged-characters",
+      "sourcePath": "orc-cook/orc-cook.glb",
+      "sourceBlobSha": "0621ece2f8ed22c63727221e08abde1f05f07638",
+      "rigged": true,
+      "metrics": {
+        "bytes": 4753980,
+        "vertices": 5697,
+        "triangles": 8660,
+        "skinJointCount": 78,
+        "skinnedPrimitiveCount": 1,
+        "animationCount": 5,
+        "materialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3
+      },
+      "productionApproval": false,
+      "classification": "prototype_only",
+      "notes": "GLB 2.0 parsed; bone count below project cap, Unity Humanoid mapping unverified."
+    },
+    {
+      "id": "founden_war_boar_glb",
+      "sourceId": "founden-rigged-characters",
+      "sourcePath": "war-boar/war-boar.glb",
+      "sourceBlobSha": "0d23c4922285aba07a60126a143bc5dfcd4b0cfb",
+      "rigged": true,
+      "metrics": {
+        "bytes": 3389096,
+        "vertices": 10175,
+        "triangles": 7316,
+        "skinJointCount": 37,
+        "skinnedPrimitiveCount": 1,
+        "animationCount": 1,
+        "materialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3
+      },
+      "productionApproval": false,
+      "classification": "quadruped_test_only",
+      "notes": "Quadruped rig; do not map it to the humanoid character contract."
+    },
+    {
+      "id": "touhid_toonshooter_soldier_glb",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/q-toonshooter-character-soldier.glb",
+      "sourceBlobSha": "ff25719d27d9677e94104209601a356b717a2180",
+      "rigged": true,
+      "metrics": {
+        "bytes": 1396864,
+        "vertices": 21469,
+        "triangles": 20725,
+        "skinJointCount": 43,
+        "skinnedPrimitiveCount": 5,
+        "animationCount": 17,
+        "materialCount": 11
+      },
+      "productionApproval": false,
+      "classification": "prototype_only_needs_material_atlas",
+      "notes": "Triangle budget fits but 11 materials exceed the four-slot target."
+    },
+    {
+      "id": "touhid_toonshooter_hazmat_glb",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/q-toonshooter-character-hazmat.glb",
+      "sourceBlobSha": "891a21c3dc8c4b15acdf09c15e592d0f261755d4",
+      "rigged": true,
+      "metrics": {
+        "bytes": 1385752,
+        "triangles": 20359,
+        "skinJointCount": 43,
+        "skinnedPrimitiveCount": 5,
+        "animationCount": 17,
+        "materialCount": 9
+      },
+      "productionApproval": false,
+      "classification": "prototype_only_needs_material_atlas",
+      "notes": "Nine materials exceed the four-slot target; stylized visual direction."
+    },
+    {
+      "id": "touhid_toonshooter_runner_glb",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/characters/q-toonshooter-runner-casual-female.glb",
+      "sourceBlobSha": "80919901e8b82ca212e31fa4f189b2d97f1ed2e2",
+      "rigged": true,
+      "metrics": {
+        "bytes": 1187024,
+        "vertices": 8958,
+        "triangles": 6624,
+        "skinJointCount": 23,
+        "skinnedPrimitiveCount": 6,
+        "animationCount": 9,
+        "materialCount": 9
+      },
+      "productionApproval": false,
+      "classification": "prototype_only_needs_material_atlas",
+      "notes": "Repeated skin structures and nine material slots require review/atlas consolidation."
+    },
+    {
+      "id": "touhid_graveyard_zombie_skinless_glb",
+      "sourceId": "touhid-shooter-library",
+      "sourcePath": "assets/buildings/k-graveyard-character-zombie.glb",
+      "sourceBlobSha": "2322c4976eac6e7bb3cf72ebaa0cce9eb56d4322",
+      "rigged": false,
+      "metrics": {
+        "bytes": 245500,
+        "skinJointCount": 0,
+        "skinnedPrimitiveCount": 0,
+        "animationCount": 32
+      },
+      "productionApproval": false,
+      "classification": "rejected_as_rigged_character",
+      "notes": "Animation channels exist, but no skin or JOINTS/WEIGHTS attributes; reject as a rigged character."
+    }
+  ],
+  "variantProgram": {
+    "generatorSourceId": "ara3dgen-human-generator",
+    "seedManifestPath": "Tools/CharacterRigHarvest/variant-seeds-1000.v1.json",
+    "targetSeedCount": 1000,
+    "generatedModelCount": 0,
+    "rigStrategy": "shared_skeleton_variants",
+    "sharedRigProfile": "game_65_mixamo_unity_humanoid",
+    "humanFactionPools": [
+      "BLACKTIDE",
+      "SURVIVORS"
+    ],
+    "excludedFactionPools": [
+      "INFECTED"
+    ],
+    "rawParameterCombinationUpperBound": 968760,
+    "combinationFormula": "78 presets × 23 hairstyles × 27 outfit styles × 20 skin variants",
+    "combinationCaveat": "Upper bound only; compatibility rules, repetition, clothing/body dependencies and visual review reduce usable combinations. It is not a count of existing or generated model files.",
+    "generationDetail": "medium",
+    "promotion": "Seed recipes are not models. Export a small batch, inspect and optimize it, then map accepted variants to the 34 authored character archetypes."
+  },
+  "exclusions": [
+    {
+      "id": "renderpeople-free-scans",
+      "source": "Renderpeople Free",
+      "reason": "Terms prohibit redistribution/third-party access to individual 3D files; game use does not authorize committing raw scans to this public repository.",
+      "redistributionAllowed": false,
+      "action": "do_not_vendor"
+    },
+    {
+      "id": "char-kit-license-blocked",
+      "source": "MMWilliams/char-kit",
+      "reason": "README/manifest mention models and clips but no verifiable license file was located in the inspected repository paths.",
+      "redistributionAllowed": false,
+      "action": "license_blocked"
+    },
+    {
+      "id": "tonfard-zombie-hold",
+      "source": "TonFard/zombie-hold",
+      "reason": "No verifiable asset license was found in the inspected source.",
+      "redistributionAllowed": false,
+      "action": "license_blocked"
+    },
+    {
+      "id": "quaternius-52-pack",
+      "source": "Quaternius Ultimate Animated Character Pack",
+      "reason": "Official CC0 pack is indexed by a GitHub catalog, but model binaries are hosted externally and are not counted as GitHub-hosted binaries in this audit.",
+      "redistributionAllowed": true,
+      "action": "external_source_only"
+    }
+  ]
+}

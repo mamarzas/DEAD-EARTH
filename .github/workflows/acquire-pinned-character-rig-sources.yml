@@ -1,0 +1,66 @@
+name: Acquire Pinned Character Rig Sources
+
+on:
+  workflow_dispatch:
+    inputs:
+      include_rejected:
+        description: "Also download the skinless negative-control GLB (not a rigged character)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without hydrating unrelated LFS assets
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Acquire pinned candidates into quarantine
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(
+            --catalog Tools/CharacterRigHarvest/rig-source-catalog.v1.json
+            --out AssetStaging/CharacterRigSources
+          )
+          if [[ "\${{ inputs.include_rejected }}" == "true" ]]; then
+            args+=(--include-rejected)
+          fi
+          python Tools/CharacterRigHarvest/acquire_pinned_glb_sources.py "\${args[@]}"
+
+      - name: Enable the repository Git LFS filters for the acquired GLBs
+        run: git lfs install --local
+
+      - name: Open a quarantined source-intake draft PR
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: \${{ secrets.GITHUB_TOKEN }}
+          branch: asset-intake/character-rig-sources-\${{ github.run_id }}
+          delete-branch: true
+          add-paths: |
+            AssetStaging/CharacterRigSources/**
+          commit-message: "Add pinned character rig source candidates to quarantine"
+          title: "Asset intake: add pinned character rig source candidates"
+          body: |
+            ## Source-only character rig intake
+
+            - Downloads are pinned to immutable upstream commit SHAs in Tools/CharacterRigHarvest/rig-source-catalog.v1.json.
+            - The acquisition tool verifies each upstream Git blob SHA, GLB structure and catalog metrics.
+            - Files are added only under AssetStaging/CharacterRigSources; no Unity runtime asset is changed.
+            - The generated acquisition manifest marks every file as quarantined and not production-approved.
+            - This is not Unity Humanoid, deformation, animation, visual, PlayMode or Android acceptance.
+
+            Review licenses, checksums and candidate classification before merging. Do not promote candidates into Assets from this intake PR.
+          draft: true
