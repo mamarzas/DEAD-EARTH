@@ -7,7 +7,7 @@
 **Remediation branch:** `fix/ci-lfs-isolation-2026-12-28`  
 **Pull request:** #136 — Decouple Unity CI from quarantined Git LFS assets  
 **Audited base commit:** `15134df08dfc5cd297affd42e7a76525e047892a`  
-**Latest statically validated PR head:** `39af678ae2b95783d6b884220c218bffbddce8e8`
+**Latest statically validated PR head:** `b27a23a8b0cd3053c6f04524ad98b7bcf549d2b2`
 
 This record separates repository/source fixes from Unity Editor, binary-source and physical-device acceptance. A static pass, a source file, a design record or a generated scene file is not treated as runtime acceptance.
 
@@ -50,7 +50,7 @@ GitHub Actions run [52223367764](https://github.com/mamarzas/DEAD-EARTH/actions/
 | Causal World Memory reference tests | PASS | Static/reference-model checks only |
 | Enemy asset audit tests | PASS | Authored inventory and repository contracts pass |
 | Route graph / Tools tests | PASS | Includes the LFS pointer inventory and stable-ID mission target tests |
-| Objective startup validator | Source + EditMode tests added | All 15 fallback mission datasets are covered by a Unity EditMode regression test; malformed target data cases are explicitly tested in source but Unity has not executed the tests yet |
+| Objective startup validator | Source + EditMode tests added | All 15 fallback mission datasets are covered by a Unity EditMode regression test, including direct resource-path checks for each fallback model; malformed target data cases are explicitly tested in source but Unity has not executed the tests yet |
 | Installer checksum regression | PASS | Confirms all six Red Bay SFX SHA-256 literals are 64-character hashes matching the pinned source master manifest |
 | 50 Chapter 01 enemy-presence/profile audit | PASS | Authored data is internally consistent; it does not mean 50 unique models |
 | 34-character design catalogue audit | PASS | Catalogue consistency only; it does not mean models are generated |
