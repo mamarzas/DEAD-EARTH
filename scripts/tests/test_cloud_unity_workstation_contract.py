@@ -49,7 +49,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         source = (TOOLS / "Start-PlayMode.ps1").read_text(encoding="utf-8")
         for required in (
             "feature/cloud-unity-workstation-2026-12-28",
-            "pipeline', 'editors", "safeMode", "safeMode.detected", "$PlayMode -ne 'stopped'",
+            "pipeline', 'editors", "safeMode", "safeMode.detected", "safeMode=null", "$PlayMode -ne 'stopped'",
             "editor.playmode', 'start", "Time.frameCount",
             "playerLoopTicking",
             "'command', 'capture', 'game_view'", "--output-path",
