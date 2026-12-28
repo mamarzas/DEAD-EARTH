@@ -93,7 +93,8 @@ foreach ($Row in $Rows) {
 if ($null -eq $EditorRow) { throw 'No Pipeline-connected Editor was found for this exact project path.' }
 Assert-LoopbackOnly $EditorRow
 $SafeMode = Get-Value (Get-Value $EditorRow 'safeMode') 'detected'
-if ($null -ne $SafeMode -and [bool]$SafeMode) { throw 'Unity is in Safe Mode. Resolve compilation errors in the Editor before starting Play Mode.' }
+if ($null -eq $SafeMode) { throw 'Unity status did not expose safeMode.detected; refusing to start Play Mode without a Safe Mode check.' }
+if ([bool]$SafeMode) { throw 'Unity is in Safe Mode. Resolve compilation errors in the Editor before starting Play Mode.' }
 
 $StatusData = Invoke-Unity -Arguments @('command', 'editor', 'status', '--format', 'json', '--project-path', $ProjectRoot) -Json
 $EditorStatus = @(Find-JsonObjects -Node $StatusData -Keys @('autoTick', 'playMode')) | Select-Object -First 1
