@@ -85,8 +85,8 @@ def main() -> None:
     MODELS.mkdir(parents=True, exist_ok=True)
     image_specs = [
         ("Ajax_Reference_Front.jpg", "front", "1000072419.jpg"),
-        ("Ajax_Reference_Back.webp", "back", "1000066293.webp"),
-        ("Ajax_Reference_Profile.webp", "profile", "1000066297.webp"),
+        ("Ajax_Reference_Back.jpg", "back", "1000066293.webp"),
+        ("Ajax_Reference_Profile.jpg", "profile", "1000066297.webp"),
     ]
     image_records = []
     for filename, view, source in image_specs:
@@ -107,8 +107,8 @@ def main() -> None:
             })
     if image_records[0]["actual_format"] != "JPEG":
         raise ValueError("Front reference did not download as a JPEG.")
-    if image_records[1]["actual_format"] != "WEBP" or image_records[2]["actual_format"] != "WEBP":
-        raise ValueError("Rear/profile references did not download as WebP files; verify original upload bytes.")
+    if image_records[1]["actual_format"] != "JPEG" or image_records[2]["actual_format"] != "JPEG":
+        raise ValueError("Rear/profile source files were expected to decode as JPEG; verify exact source bytes.")
     original = inspect_glb(MODELS / "AjaxReference.glb")
     rigged = inspect_glb(MODELS / "AjaxRigged.glb")
     if rigged["skins"] < 1 or rigged["jointCount"] < 10:
@@ -126,8 +126,8 @@ def main() -> None:
     ]
     manifest["model_input_plan"]["order"] = [
         "Ajax_Reference_Front.jpg",
-        "Ajax_Reference_Back.webp",
-        "Ajax_Reference_Profile.webp",
+        "Ajax_Reference_Back.jpg",
+        "Ajax_Reference_Profile.jpg",
     ]
     manifest["model_input_plan"]["excluded_from_multiview_input"] = "Four-view contact sheet remains QA-only; it is not used as an extra view."
     MANIFEST_PATH.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

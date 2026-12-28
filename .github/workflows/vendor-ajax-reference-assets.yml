@@ -48,8 +48,8 @@ jobs:
           set -euo pipefail
           mkdir -p ArtSource/Ajax/References ArtSource/Ajax/Models
           curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 "$FRONT_URL" -o ArtSource/Ajax/References/Ajax_Reference_Front.jpg
-          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 "$BACK_URL" -o ArtSource/Ajax/References/Ajax_Reference_Back.webp
-          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 "$PROFILE_URL" -o ArtSource/Ajax/References/Ajax_Reference_Profile.webp
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 "$BACK_URL" -o ArtSource/Ajax/References/Ajax_Reference_Back.jpg
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 "$PROFILE_URL" -o ArtSource/Ajax/References/Ajax_Reference_Profile.jpg
           curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 "$ORIGINAL_GLB_URL" -o ArtSource/Ajax/Models/AjaxReference.glb
           curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 "$RIGGED_GLB_URL" -o ArtSource/Ajax/Models/AjaxRigged.glb
           echo "Downloaded file sizes:"
