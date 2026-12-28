@@ -1,0 +1,73 @@
+name: Runtime Asset Budget Audit
+
+on:
+  push:
+    branches:
+      - perf/runtime-asset-quality-2026-12-28
+    paths:
+      - "Assets/Resources/Models/**"
+      - "Assets/Resources/Art/**"
+      - "Assets/Resources/Textures/**"
+      - "Assets/Scripts/World/FieldModels.cs"
+      - "Assets/Tests/EditMode/RuntimeReliabilityRegressionTests.cs"
+      - "scripts/audit_runtime_asset_budgets.py"
+      - "scripts/tests/test_runtime_asset_budgets.py"
+      - "Tools/CSharpSyntaxGate/**"
+      - ".github/workflows/runtime-asset-budget-audit.yml"
+  pull_request:
+    paths:
+      - "Assets/Resources/Models/**"
+      - "Assets/Resources/Art/**"
+      - "Assets/Resources/Textures/**"
+      - "Assets/Scripts/World/FieldModels.cs"
+      - "Assets/Tests/EditMode/RuntimeReliabilityRegressionTests.cs"
+      - "scripts/audit_runtime_asset_budgets.py"
+      - "scripts/tests/test_runtime_asset_budgets.py"
+      - "Tools/CSharpSyntaxGate/**"
+      - ".github/workflows/runtime-asset-budget-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-asset-budget-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-asset-audit:
+    name: Model/texture contracts and C# syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout without unrelated quarantined LFS payloads
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test model, mobile-tier and texture contracts
+        run: python -m unittest discover -s scripts/tests -p "test_runtime_asset_budgets.py" -v
+
+      - name: Generate the read-only asset budget report
+        run: python scripts/audit_runtime_asset_budgets.py --report artifacts/RUNTIME_ASSET_BUDGET_AUDIT.md
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Parse Unity and tooling C# with Roslyn
+        run: dotnet run --configuration Release --project Tools/CSharpSyntaxGate/CSharpSyntaxGate.csproj -- .
+
+      - name: Upload source audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEAD-EARTH-runtime-asset-budget-audit
+          path: artifacts/RUNTIME_ASSET_BUDGET_AUDIT.md
+          if-no-files-found: warn
+          retention-days: 14
