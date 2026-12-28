@@ -1,0 +1,117 @@
+"""Static safety contracts for the optional cloud Unity workstation scripts.
+
+These tests do not claim that a real Windows/Unity environment was exercised.
+"""
+from pathlib import Path
+import hashlib
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+TOOLS = ROOT / "Tools" / "CloudUnityWorkstation"
+
+
+class CloudUnityWorkstationContractTests(unittest.TestCase):
+    def test_initializer_pins_repo_editor_and_limits_lfs_to_runtime_assets(self):
+        source = (TOOLS / "Initialize-CloudUnityWorkstation.ps1").read_text(encoding="utf-8")
+        for required in (
+            "mamarzas/DEAD-EARTH", "6000.7.1f1",
+            "ProjectSettings\\ProjectVersion.txt", "GIT_LFS_SKIP_SMUDGE",
+            "'lfs', 'fetch'", "--include=Assets/**", "AssetStaging",
+        ):
+            self.assertIn(required, source)
+        for forbidden in ("git reset --hard", "git clean -xfd", "git push"):
+            self.assertNotIn(forbidden, source.lower())
+
+    def test_initializer_uses_documented_ready_wait_for_pipeline_domain_reload(self):
+        source = (TOOLS / "Initialize-CloudUnityWorkstation.ps1").read_text(encoding="utf-8")
+        self.assertIn("'status', '--until-ready'", source)
+        self.assertIn("'wait', 'ready'", source)
+        self.assertEqual(source.count("'status', '--until-ready'"), 1)
+        self.assertEqual(source.count("'wait', 'ready'"), 1)
+
+    def test_initializer_requires_explicit_pipeline_and_codex_install_switches(self):
+        source = (TOOLS / "Initialize-CloudUnityWorkstation.ps1").read_text(encoding="utf-8")
+        for required in (
+            "[switch]$InstallPipeline", "if ($InstallPipeline)",
+            "[switch]$InstallCodex", "if ($InstallCodex)",
+            "'pipeline', 'install'", "'setup', 'codex'", "unity preflight --format json", "'license'", "'terms'",
+            "com.unity.pipeline", "pipelineServer", "127.0.0.1", "0.8.0",
+            "@('login')", "@('login', 'status')", "'Unity.CLI'",
+        ):
+            self.assertIn(required, source)
+
+    def test_playmode_driver_uses_exact_branch_and_proves_live_game_loop(self):
+        source = (TOOLS / "Start-PlayMode.ps1").read_text(encoding="utf-8")
+        for required in (
+            "feature/cloud-unity-workstation-2026-12-28",
+            "pipeline', 'editors", "safeMode", "$PlayMode -ne 'stopped'",
+            "editor.playmode', 'start", "Time.frameCount",
+            "playerLoopTicking",
+            "'command', 'capture', 'game_view'", "--output-path",
+            "pipelineServer", "127.0.0.1", "com.unity.pipeline", "0.8.0",
+            "--project-path", "autoTick", "did not prove that Time.frameCount changed", "Unexpected repository origin",
+        ):
+            self.assertIn(required, source)
+
+    def test_stop_restores_original_editor_tick_and_only_its_session(self):
+        source = (TOOLS / "Stop-PlayMode.ps1").read_text(encoding="utf-8")
+        for required in (
+            "editor.playmode stop", "autoTick",
+            "--enabled false", "play-session.json", "startedByScript",
+            "worktree branch changed", "unity wait ready",
+        ):
+            self.assertIn(required, source)
+
+    def test_runbook_has_no_chicken_and_egg_and_preserves_game_context(self):
+        source = (ROOT / "Documentation" / "CLOUD_UNITY_WORKSTATION.md").read_text(encoding="utf-8")
+        for required in (
+            "6000.7.1f1", "URP 17.7.0", "com.unity.pipeline",
+            "127.0.0.1", "Chapter 01", "AssetStaging", "main",
+            "Play Mode", "Always On", "Codex", "-InstallPipeline",
+            "-InstallCodex", "githubusercontent.com/mamarzas/DEAD-EARTH",
+            "must not be merged", "CLOUD_UNITY_AGENT_FIRST_RUN.md", "-InstallAndroidModule",
+        ):
+            self.assertIn(required, source)
+
+    def test_first_run_procedure_requires_canonical_scene_evidence_and_live_interaction(self):
+        source = (ROOT / "Documentation" / "CLOUD_UNITY_AGENT_FIRST_RUN.md").read_text(encoding="utf-8")
+        for required in (
+            "EditorBuildSettings.asset", "Chapter 01", "Time.frameCount",
+            "met: true", "playerLoopTicking", "Shadow stream",
+            "Do not invent a startup scene", "--full-auto",
+            "Android-device performance", "main",
+        ):
+            self.assertIn(required, source)
+
+    def test_runbook_explicitly_forbids_public_pipeline_tunnels(self):
+        source = (ROOT / "Documentation" / "CLOUD_UNITY_WORKSTATION.md").read_text(encoding="utf-8")
+        for required in ("Do not expose", "reverse proxy", "Railway tunnel", "SSH port forwarding"):
+            self.assertIn(required, source)
+
+    def test_helpers_refuse_noncanonical_project_or_unverified_pipeline_binding(self):
+        start = (TOOLS / "Start-PlayMode.ps1").read_text(encoding="utf-8")
+        init = (TOOLS / "Initialize-CloudUnityWorkstation.ps1").read_text(encoding="utf-8")
+        for source in (start, init):
+            self.assertIn("127.0.0.1", source)
+            self.assertIn("localhost", source)
+            self.assertIn("refusing to assume a safe network binding", source.lower())
+        self.assertIn("$ExpectedBranch = 'feature/cloud-unity-workstation-2026-12-28'", start)
+        self.assertIn("$RepositoryBranch = 'feature/cloud-unity-workstation-2026-12-28'", init)
+
+    def test_initializer_never_mutates_git_history_or_switches_user_branches(self):
+        source = (TOOLS / "Initialize-CloudUnityWorkstation.ps1").read_text(encoding="utf-8").lower()
+        for forbidden in ("-Arguments @('reset'", "-Arguments @('clean'", "-Arguments @('checkout'", "-Arguments @('switch'", "-Arguments @('commit'", "-Arguments @('push'"):
+            self.assertNotIn(forbidden, source)
+        self.assertIn("$dirtyentries = @(& git -c $projectroot status --porcelain", source)
+
+    def test_runbook_bootstrap_hash_matches_committed_script_bytes(self):
+        source = (ROOT / "Documentation" / "CLOUD_UNITY_WORKSTATION.md").read_text(encoding="utf-8")
+        script = (TOOLS / "Initialize-CloudUnityWorkstation.ps1").read_bytes()
+        match = re.search(r"Initialize-CloudUnityWorkstation\.ps1`:\s*`([0-9a-f]{64})`", source)
+        self.assertIsNotNone(match, "Runbook must pin the exact bootstrap SHA-256")
+        self.assertEqual(match.group(1), hashlib.sha256(script).hexdigest())
+
+
+if __name__ == "__main__":
+    unittest.main()
