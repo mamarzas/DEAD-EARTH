@@ -28,13 +28,14 @@
 - Intel Xeon با 12 vCPU و فرکانس اعلامی تا 4.5 GHz
 - 41 GB RAM
 - صفحهٔ پیشنهاد رسمی 256 GB SSD + 512 GB HDD دوم را فهرست می‌کند؛ در صفحهٔ پشتیبانی Shadow نحوهٔ نمایش ظرفیت Pro متفاوت است. جزئیات واقعی در Checkout/Manager را پیش از خرید کنترل کن.
-- قیمت تبلیغ‌شدهٔ فعلی 56.24 یورو در ماه معادل پلن یک‌ساله است؛ مبلغ دورهٔ 12ماهه طبق شرایط آفر یکجا و پیشاپیش پرداخت می‌شود. حاصل سادهٔ قیمت ماهانه در 12، حدود 674.88 یورو پیش از هر هزینه/مالیات اضافی است؛ مبلغ نهایی Checkout مرجع قطعی است.
-- آفر فعلی برای مشتری جدید و بازارهای واجد شرایط تا 4 ژانویهٔ 2027 ساعت 17:00 به وقت پاریس اعلام شده است. تخفیف فقط برای دورهٔ اول اعمال می‌شود و اشتراک در پایان دوره با قیمت استانداردِ آن زمان، خودکار برای همان طول دوره تمدید می‌شود مگر لغو شود.
+- قیمت استاندارد فهرست‌شده برای Expert Pro برابر 74.99 یورو در ماه است؛ آفر سالانه قیمت معادل 56.24 یورو در ماه را نشان می‌دهد و برای پلن 12ماهه پیش‌پرداخت دارد (معادل محاسباتی 674.88 یورو پیش از هزینه/مالیات احتمالی). مبلغ نهایی و روش پرداخت را فقط در Checkout قطعی بدان.
+- **برای شروع، پلن ماهانهٔ بدون تعهد را ترجیح می‌دهم**: مستندات پشتیبانی Shadow می‌گویند اشتراک ماهانه تعهد بلندمدت ندارد، ماهانه تمدید می‌شود و تا پیش از تاریخ تمدید قابل لغو است؛ سرویس هم Free Trial ندارد. بنابراین ماه اول را با قیمت استاندارد Checkout (حدود 74.99 یورو در صفحهٔ فعلی) به‌عنوان Pilot بگیر؛ تا زمانی که Editor Import، Play Mode و کنترل از گوشی اثبات نشده، یک‌ساله نخر.
+- آفر سالانهٔ فعلی برای مشتری جدید و بازارهای واجد شرایط تا 4 ژانویهٔ 2027 ساعت 17:00 به وقت پاریس اعلام شده است. تخفیف فقط برای دورهٔ اول اعمال می‌شود و اشتراک در پایان دوره با قیمت استانداردِ آن زمان، خودکار برای همان طول دوره تمدید می‌شود مگر لغو شود.
 - Pro به‌صورت پایه 210 ساعت در ماه، حداکثر 8 ساعت برای هر Session و 120 دقیقه Idle Timeout دارد. Always On یک گزینهٔ هزینه‌دار جداگانه است و برای اجرای 24/7 باید جداگانه فعال و پرداخت شود.
 
 این مشخصات برای واردکردن پروژهٔ سنگین Unity از نظر RAM و VRAM انتخاب مناسب‌تری از پلن‌های 16/28GB RAM است. Bootstrap حداقل 120 GB فضای آزاد روی Volume انتخاب‌شده می‌خواهد و مسیر پیش‌فرض پروژه را روی C: SSD می‌سازد. Git Checkout، Unity Editor، Download Cache و Library را روی SSD نگه دار؛ HDD ثانویه را برای آرشیو/فایل‌های حجیم نگه دار.
 
-این یک پیشنهاد سخت‌افزاری است، نه سفارش یا خرید. هنوز هیچ هزینه‌ای پرداخت نشده است. Always On هم عمداً در این طرح Provision نمی‌شود.
+این یک پیشنهاد سخت‌افزاری است، نه سفارش یا خرید. هنوز هیچ هزینه‌ای پرداخت نشده است. برای اولین Runtime milestone فقط یک ماه Pilot پیشنهاد می‌شود؛ Always On و Storage add-on عمداً Provision نمی‌شوند تا نیاز واقعی پس از Import اندازه‌گیری شود.
 
 ## دسترسی از گوشی
 
@@ -182,6 +183,7 @@ Testهای Static اسکریپت، تست PowerShell Parser، Unity Build، Runt
 - Unity Pipeline security: https://docs.unity.com/en-us/unity-cli/unity-cli-security
 - Unity CLI replaces legacy in-Editor MCP: https://docs.unity.com/en-us/unity-cli/replace-mcp-server-unity-cli
 - Shadow Expert Pro offers: https://shadow.tech/eu/pro/offers/
+- Shadow monthly subscription, cancellation and free-trial policy: https://support.shadow.tech/hc/en-us/articles/53929148367761-How-much-does-Shadow-PC-cost-and-is-there-a-free-trial
 - Shadow hardware specifications: https://support.shadow.tech/hc/en-us/articles/31001157820049-What-hardware-is-included-with-each-Shadow-PC-offer
 - Shadow usage/session limits: https://support.shadow.tech/hc/en-us/articles/49466532218385-What-features-and-usage-limits-apply-to-each-Shadow-PC-plan
 - Shadow mobile/browser access: https://shadow.tech/eu/pro/features/
