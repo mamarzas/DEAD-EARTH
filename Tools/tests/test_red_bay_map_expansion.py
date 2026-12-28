@@ -51,14 +51,14 @@ def polyline_length(points: list[tuple[float, float]]) -> float:
 
 def parse_vector_array(source: str, array_name: str) -> list[tuple[float, float]]:
     match = re.search(
-        rf"static readonly Vector2\\[\\]\\s+{re.escape(array_name)}\\s*=\\s*\\{{(.*?)\\}};",
+        rf"static readonly Vector2\[\]\s+{re.escape(array_name)}\s*=\s*\{{(.*?)\}};",
         source,
         re.DOTALL,
     )
     if not match:
         raise AssertionError(f"C# vector array not found: {array_name}")
     pairs = re.findall(
-        r"new Vector2\\(\\s*(-?\\d+(?:\\.\\d+)?)f?\\s*,\\s*(-?\\d+(?:\\.\\d+)?)f?\\s*\\)",
+        r"new Vector2\(\s*(-?\d+(?:\.\d+)?)f?\s*,\s*(-?\d+(?:\.\d+)?)f?\s*\)",
         match.group(1),
     )
     return [(float(x), float(z)) for x, z in pairs]
