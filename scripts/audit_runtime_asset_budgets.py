@@ -181,10 +181,19 @@ def parse_custom_glb(path: Path) -> ModelFacts:
             output_index = int(sampler.get("output", -1))
             if not (0 <= input_index < len(accessors) and 0 <= output_index < len(accessors)):
                 raise AssetAuditError(f"{path.name}: {animation_name} sampler accessor is invalid")
-            keys = int(accessors[input_index].get("count", 0))
-            values = int(accessors[output_index].get("count", 0))
-            if keys <= 0 or values != keys * (4 if path_name == "rotation" else 3):
-                raise AssetAuditError(f"{path.name}: {animation_name} key/value counts mismatch")
+            input_accessor = accessors[input_index]
+            output_accessor = accessors[output_index]
+            keys = int(input_accessor.get("count", 0))
+            expected_type = "VEC4" if path_name == "rotation" else "VEC3"
+            if (
+                keys <= 0
+                or input_accessor.get("type") != "SCALAR"
+                or input_accessor.get("componentType") != 5126
+                or output_accessor.get("type") != expected_type
+                or output_accessor.get("componentType") != 5126
+                or int(output_accessor.get("count", 0)) != keys
+            ):
+                raise AssetAuditError(f"{path.name}: {animation_name} key/value accessor types or counts mismatch")
             channel_signature.append((names[node_index], path_name, keys))
 
     return ModelFacts(
