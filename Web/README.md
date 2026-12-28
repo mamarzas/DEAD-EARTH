@@ -44,14 +44,14 @@ Do not upload the Unity build through a Git commit. It is generated binary outpu
 - Mouse buttons: aim and fire as implemented by the existing input service
 - Touch devices: existing in-game touch controls and the raw multi-touch fallback
 
-The first page click/tap is deliberate: browsers restrict autoplay audio until a user gesture. The page also requests persistent browser storage where supported; campaign and settings files are flushed from Unity's IDBFS virtual filesystem into IndexedDB after saves.
+The first page click/tap is deliberate: browsers restrict autoplay audio until a user gesture. The page also requests persistent browser storage where supported; Unity's autoSyncPersistentDataPath setting persists campaign and settings writes from its IDBFS virtual filesystem into IndexedDB.
 
 ## Persistence and data ownership
 
 - The existing AdventureSaveSystem remains the only campaign/save owner.
 - Existing save schema v6, mission/objective/choice IDs and migration behavior are unchanged.
 - The existing GameSettingsService remains the only settings owner.
-- Application.persistentDataPath maps to browser IndexedDB on Unity Web. The WebGL path uses synchronous C# file writes (managed C# worker threads are unavailable) and requests IDBFS synchronization after save/settings mutations.
+- Application.persistentDataPath maps to browser IndexedDB on Unity Web. The WebGL path uses synchronous C# file writes (managed C# worker threads are unavailable); the HTML template enables Unity's autoSyncPersistentDataPath setting for IndexedDB durability.
 - Saves are local to the browser profile and deployed application URL scope. Clearing browser site data, private browsing cleanup, quota eviction or changing the app origin/path can make local saves unavailable. There is no cloud-save or cross-device sync service.
 
 ## Performance and compatibility
