@@ -1810,6 +1810,9 @@ namespace DeadEarth.EditorTools
                 new Vector3(wallThickness,wallHeight,9.65f), 1);
             AddNavMeshBoxSource(sources, annex, new Vector3(-6.49f,wallY,-4.82f),
                 new Vector3(3.02f,wallHeight,wallThickness), 1);
+            // The west-facing barred window is a visual opening, not an AI doorway.
+            AddNavMeshBoxSource(sources, annex, new Vector3(-4.3f,wallY,-4.82f),
+                new Vector3(1.35f,wallHeight,wallThickness), 1);
             AddNavMeshBoxSource(sources, annex, new Vector3(.15f,wallY,-4.82f),
                 new Vector3(7.55f,wallHeight,wallThickness), 1);
             AddNavMeshBoxSource(sources, annex, new Vector3(6.59f,wallY,-4.82f),
@@ -1845,6 +1848,16 @@ namespace DeadEarth.EditorTools
             }
             if (registered == 0)
                 throw new InvalidOperationException("River cave source prefab has no LOD0 mesh for navigation obstacle baking.");
+
+            // Preserve the measured 6.4 m x 4.1 m portal. The mesh provides the authored
+            // rock surface, while these compact volumes ensure the NavMesh cannot route
+            // agents through the solid side piers or the overhead limestone spandrel.
+            AddNavMeshBoxSource(sources, cave, new Vector3(-7.1f,3.0f,0f),
+                new Vector3(7.8f,6.0f,12.0f), 1);
+            AddNavMeshBoxSource(sources, cave, new Vector3(7.1f,3.0f,0f),
+                new Vector3(7.8f,6.0f,12.0f), 1);
+            AddNavMeshBoxSource(sources, cave, new Vector3(0f,6.05f,0f),
+                new Vector3(6.4f,3.9f,12.0f), 1);
         }
 
         static void AddNavMeshBoxSource(List<NavMeshBuildSource> sources, Transform origin,
