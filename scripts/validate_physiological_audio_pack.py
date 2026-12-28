@@ -51,8 +51,8 @@ def main() -> int:
     # Parse each actual C# ClipSpec instead of merely searching for the digest
     # somewhere in the installer. This catches truncated, swapped or stale pins.
     spec_pattern = (
-        r'new ClipSpec\\("([^\"]+)",\\s*"([^\"]+)",\\s*"([^\"]+)",'
-        r'\\s*(true|false),\\s*"([0-9a-f]+)",\\s*([0-9.]+)f(?:,\\s*(\\d+))?\\)'
+        r'new ClipSpec\("([^"]+)",\s*"([^"]+)",\s*"([^"]+)",'
+        r'\s*(true|false),\s*"([0-9a-f]+)",\s*([0-9.]+)f(?:,\s*(\d+))?\)'
     )
     specs = re.findall(spec_pattern, installer, re.S)
     if len(specs) != 16:
