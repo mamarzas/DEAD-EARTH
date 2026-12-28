@@ -103,3 +103,11 @@ The 34-character expansion now has a versioned production manifest and explicit 
 - Persian production contract: `docs/production/ENEMY_CHARACTER_ASSET_PIPELINE_V1_FA.md`
 
 The current model inventory remains unchanged until actual GLB files, valid Humanoid rigs, animation clips, four LODs, prefabs, provenance and runtime/device acceptance evidence are imported and audited.
+
+## Browser build (Unity WebGL)
+
+The browser edition is a platform build of this canonical Unity project, not the retired FieldPlayer exporter mirror or a parallel game implementation. Source-level WebGL build tooling, a custom DEAD-EARTH launch template, browser keyboard/touch support, IndexedDB save synchronization, a local Brotli-aware preview server and hosting headers are maintained on the feature/webgl-runtime-parity branch.
+
+The WebGL export uses the complete enabled Build Settings scene catalogue. It carries the same runtime systems, authored assets, mission IDs and save schema; it does not convert greybox missions into finished content. Only Chapter 01 missions 01-01 through 01-03 are connected to the active playable campaign flow. A compiled Web player and browser QA are not yet available.
+
+See [Web/README.md](Web/README.md) for the build/preview workflow and [Documentation/WEB_RELEASE_AND_PARITY.md](Documentation/WEB_RELEASE_AND_PARITY.md) for source mapping, browser constraints and release gates.
