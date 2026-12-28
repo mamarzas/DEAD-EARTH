@@ -7,7 +7,7 @@
 **Remediation branch:** `fix/ci-lfs-isolation-2026-12-28`  
 **Pull request:** #136 — Decouple Unity CI from quarantined Git LFS assets  
 **Audited base commit:** `15134df08dfc5cd297affd42e7a76525e047892a`  
-**Latest statically validated PR head:** `dcfbfbe7280ba86a5c200b350b3f2a6cb579c644`
+**Latest statically validated PR head:** `dcfbfbe7280ba86a5c200b350b3f2a6cb579c644` (the objective-startup validator change is queued for a new CI run)
 
 This record separates repository/source fixes from Unity Editor, binary-source and physical-device acceptance. A static pass, a source file, a design record or a generated scene file is not treated as runtime acceptance.
 
@@ -33,11 +33,12 @@ The root project has source systems and authored data, but the pinned Unity-gene
 2. **Added an LFS quarantine-boundary validator.** `Tools/AssetForensics/lfs_pointer_inventory.py` validates pointer syntax and enforces that LFS pointer files remain under `AssetStaging/SourceAssets/`. It is read-only and never fabricates, rewrites or removes payloads.
 3. **Made forensic intake failures diagnosable.** The separate asset-forensic workflow inventories pointer IDs before trying one explicit hydration. If the original objects are still missing, it preserves the inventory report as an artifact and fails explicitly after the report upload. It does not silently convert missing assets into success.
 4. **Added regression coverage.** Standard-library tests cover valid and malformed LFS pointers, quarantine enforcement and hydrated-payload checks. CI assertions now verify the runtime/LFS separation rather than requiring the old, unsafe `lfs: true` checkout behavior.
-5. **Hardened mission objective spawning.** Null target records, blank objective IDs, duplicate IDs, missing model keys and unresolved runtime model keys are rejected before a visual is spawned. A malformed duplicate can no longer leave an orphaned visible objective GameObject outside the ID map.
-6. **Refactored mission target lookup to stable IDs.** `QuietLanding` now maps objective IDs to their spawned GameObjects, resolves the active objective by the canonical `CampaignMission.objectiveIds` order, and builds objective visibility from the campaign's stable IDs. Range checks, relay distance and interaction focus use ID lookups rather than matching entries in two parallel arrays.
-7. **Updated the Red Bay regression contract.** Tests now assert ground-resolved player spawning and stable-ID objective lookup rather than stale positional assumptions.
-8. **Corrected the Red Bay SFX installer checksum.** The `DE_Quarantine_Gate.wav` SHA-256 literal was 62 characters and did not match the archive. It is now the correct 64-character digest, independently checked against the archive checksum list and package manifest. A regression test parses all six installer specs, checks their SHA-256 values and verifies each ID/path/bus against the runtime audio manifest.
-9. **Documented the boundary and release gates.** The README links this report; no release-readiness claim is inferred from source presence.
+5. **Validated mission objective records before world startup.** The active mission's target set is rejected before map creation if it contains null records, blank/duplicate IDs, blank model keys, repeated campaign objective IDs or missing mappings from a campaign objective ID to a scene target. Invalid mission data returns safely to the menu instead of allowing later systems to dereference partial target arrays. The spawn loop also retains per-record guards, so an unavailable runtime model cannot create an orphaned objective entry.
+6. **Added EditMode regression coverage for objective validation.** Tests exercise all 15 canonical mission fallback datasets and explicitly reject null, duplicate, blank-ID, model-less, unmapped and duplicate campaign objective records.
+7. **Refactored mission target lookup to stable IDs.** `QuietLanding` now maps objective IDs to their spawned GameObjects, resolves the active objective by the canonical `CampaignMission.objectiveIds` order, and builds objective visibility from the campaign's stable IDs. Range checks, relay distance and interaction focus use ID lookups rather than matching entries in two parallel arrays.
+8. **Updated the Red Bay regression contract.** Tests now assert ground-resolved player spawning and stable-ID objective lookup rather than stale positional assumptions.
+9. **Corrected the Red Bay SFX installer checksum.** The `DE_Quarantine_Gate.wav` SHA-256 literal was 62 characters and did not match the archive. It is now the correct 64-character digest, independently checked against the archive checksum list and package manifest. A regression test parses all six installer specs, checks their SHA-256 values and verifies each ID/path/bus against the runtime audio manifest.
+10. **Documented the boundary and release gates.** The README links this report; no release-readiness claim is inferred from source presence.
 
 ## 3. Verification actually completed
 
