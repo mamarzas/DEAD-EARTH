@@ -39,7 +39,7 @@ The browser shell is presentation/loading infrastructure only. It must not becom
 
 ### A. Full-scene WebGL build entry point
 
-The existing FieldBuild Editor utility now exposes DEAD-EARTH > Build Web release (WebGL). It reuses GetValidatedBuildScenes(), which checks the main menu and every mission's canonical scene mapping before building. It does not overwrite Build Settings or call the Android setup routine.
+The existing FieldBuild Editor utility now exposes DEAD-EARTH > Build Web release (WebGL). It reuses GetValidatedBuildScenes(), which checks the main menu and every mission's canonical scene mapping before building. It does not overwrite Build Settings or call the Android setup routine. The operator must select WebGL in File > Build Profiles and wait for platform import/compilation before starting the menu build; the command refuses a mismatched active target instead of attempting a platform switch during a running Editor callback.
 
 The build configuration sets:
 
