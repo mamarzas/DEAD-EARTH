@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090d0d">
+  <meta name="description" content="DEAD-EARTH — an offline third-person survival thriller. Enter the quarantined Red Bay sector.">
+  <title>DEAD-EARTH | RED BAY</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="DEAD-EARTH home">
+        <span class="brand-mark">DE</span>
+        <span class="brand-copy"><strong>DEAD-EARTH</strong><small>FIELD OPERATIONS</small></span>
+      </a>
+      <div class="top-status" aria-live="polite">
+        <span class="status-dot"></span><span id="system-status">WEB PLAYER STANDBY</span>
+        <span class="status-divider">/</span><span>RED BAY SECTOR</span>
+      </div>
+      <button id="fullscreen-button" class="icon-button" type="button" aria-label="Enter fullscreen" title="Fullscreen" disabled>⛶</button>
+    </header>
+
+    <section class="stage" aria-label="DEAD-EARTH game viewport">
+      <div class="stage-grid" aria-hidden="true"></div>
+      <canvas id="unity-canvas" tabindex="0" aria-label="DEAD-EARTH game canvas"></canvas>
+
+      <section id="launch-panel" class="launch-panel">
+        <div class="launch-kicker"><span></span> QUARANTINE ZONE // CASPIAN COAST</div>
+        <div class="launch-copy">
+          <p class="eyebrow">CHAPTER 01 // THE QUIET LANDING</p>
+          <h1>RED BAY</h1>
+          <p class="launch-description">A restricted island. A silent perimeter. An operation with missing pieces.</p>
+          <button id="launch-button" class="launch-button" type="button">
+            <span class="button-pulse"></span><span>INITIALIZE FIELD OPERATION</span><span class="button-arrow">↗</span>
+          </button>
+          <p class="launch-note">CLICK OR TAP TO START · AUDIO ACTIVATES AFTER YOUR INPUT</p>
+        </div>
+        <div class="launch-footer"><span>OFFLINE SINGLE-PLAYER</span><span>UNITY WEB PLAYER</span><span id="browser-mode">DETECTING INPUT</span></div>
+      </section>
+
+      <section id="loading-panel" class="loading-panel" hidden aria-live="polite">
+        <div class="loading-center">
+          <div class="loading-emblem">DE</div>
+          <p class="eyebrow">ESTABLISHING LOCAL FIELD SESSION</p>
+          <h2>LOADING OPERATION DATA</h2>
+          <div class="progress-track"><div id="loading-progress" class="progress-fill"></div></div>
+          <div class="loading-meta"><span id="loading-percent">0%</span><span id="loading-state">VERIFYING BUILD FILES</span></div>
+        </div>
+      </section>
+
+      <section id="error-panel" class="error-panel" hidden role="alert">
+        <p class="eyebrow">WEB PLAYER INITIALIZATION FAILURE</p>
+        <h2>FIELD LINK UNAVAILABLE</h2>
+        <p id="error-message">The browser could not initialize the Unity player.</p>
+        <button id="retry-button" class="launch-button" type="button">RETRY INITIALIZATION <span class="button-arrow">↻</span></button>
+        <p class="launch-note">USE HTTPS OR THE INCLUDED LOCAL WEBGL SERVER.</p>
+      </section>
+    </section>
+
+    <footer class="bottombar">
+      <div class="control-hint">
+        <span class="hint-label">DESKTOP</span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE</span>
+        <span><kbd>SHIFT</kbd> SPRINT</span><span><kbd>E</kbd> INTERACT</span><span><kbd>SPACE</kbd> JUMP</span>
+        <span><kbd>R</kbd> RELOAD</span><span><kbd>C</kbd> CROUCH</span><span><kbd>RMB</kbd>/<kbd>LMB</kbd> AIM / FIRE</span>
+      </div>
+      <div class="footer-meta"><span id="network-status">LOCAL SESSION</span><span class="footer-separator">·</span><span>PROGRESS IS STORED IN THIS BROWSER</span></div>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+      const canvas = document.getElementById("unity-canvas");
+      const launchPanel = document.getElementById("launch-panel");
+      const loadingPanel = document.getElementById("loading-panel");
+      const errorPanel = document.getElementById("error-panel");
+      const launchButton = document.getElementById("launch-button");
+      const retryButton = document.getElementById("retry-button");
+      const fullscreenButton = document.getElementById("fullscreen-button");
+      const status = document.getElementById("system-status");
+      const progressFill = document.getElementById("loading-progress");
+      const progressPercent = document.getElementById("loading-percent");
+      const loadingState = document.getElementById("loading-state");
+      const errorMessage = document.getElementById("error-message");
+      const networkStatus = document.getElementById("network-status");
+      const browserMode = document.getElementById("browser-mode");
+      let unityInstance = null;
+      let isStarting = false;
+      let loaderElement = null;
+
+      const isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      browserMode.textContent = isTouch ? "TOUCH INPUT AVAILABLE" : "KEYBOARD + MOUSE";
+      networkStatus.textContent = navigator.onLine ? "LOCAL SESSION" : "OFFLINE";
+
+      function setStatus(value) { status.textContent = value; }
+
+      function showError(message) {
+        errorMessage.textContent = String(message || "Unknown browser error.");
+        loadingPanel.hidden = true;
+        launchPanel.hidden = true;
+        errorPanel.hidden = false;
+        fullscreenButton.disabled = true;
+        setStatus("FIELD LINK ERROR");
+        isStarting = false;
+      }
+
+      function initializeBrowserAudioGesture() {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          const context = new AudioContextClass();
+          if (context.state === "suspended") context.resume().catch(() => {});
+        } catch (_) {
+          // Unity creates its Web Audio context after this same user gesture.
+        }
+      }
+
+      function startPlayer() {
+        if (isStarting || unityInstance) return;
+        isStarting = true;
+        initializeBrowserAudioGesture();
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+        launchPanel.hidden = true;
+        errorPanel.hidden = true;
+        loadingPanel.hidden = false;
+        setStatus("LOADING WEB PLAYER");
+        loadingState.textContent = "VERIFYING BUILD FILES";
+
+        const buildUrl = "Build";
+        const loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+        const config = {
+          dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+          frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+          codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: "{{{ COMPANY_NAME }}}",
+          productName: "{{{ PRODUCT_NAME }}}",
+          productVersion: "{{{ PRODUCT_VERSION }}}",
+          matchWebGLToCanvasSize: true,
+          devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)
+        };
+
+        loaderElement = document.createElement("script");
+        loaderElement.src = loaderUrl;
+        loaderElement.onerror = () => showError("Unity loader could not be downloaded. Confirm the build is complete and the host serves Brotli files correctly.");
+        loaderElement.onload = () => {
+          if (typeof createUnityInstance !== "function") {
+            showError("The Unity Web loader did not expose createUnityInstance().");
+            return;
+          }
+          createUnityInstance(canvas, config, (progress) => {
+            const percent = Math.max(0, Math.min(100, Math.round(progress * 100)));
+            progressFill.style.width = percent + "%";
+            progressPercent.textContent = percent + "%";
+            loadingState.textContent = percent >= 100 ? "STARTING RUNTIME" : "DOWNLOADING GAME DATA";
+          }).then((instance) => {
+            unityInstance = instance;
+            loadingPanel.hidden = true;
+            fullscreenButton.disabled = false;
+            setStatus("FIELD SESSION ACTIVE");
+            canvas.focus({ preventScroll: true });
+          }).catch(showError);
+        };
+        document.body.appendChild(loaderElement);
+      }
+
+      launchButton.addEventListener("click", startPlayer);
+      retryButton.addEventListener("click", () => {
+        if (unityInstance) {
+          unityInstance.Quit().finally(() => window.location.reload());
+          return;
+        }
+        if (loaderElement) loaderElement.remove();
+        loaderElement = null;
+        isStarting = false;
+        errorPanel.hidden = true;
+        launchPanel.hidden = false;
+        setStatus("WEB PLAYER STANDBY");
+      });
+
+      fullscreenButton.addEventListener("click", () => {
+        if (unityInstance) {
+          unityInstance.SetFullscreen(1);
+          canvas.focus({ preventScroll: true });
+        }
+      });
+
+      canvas.addEventListener("pointerdown", () => canvas.focus({ preventScroll: true }));
+      window.addEventListener("online", () => { networkStatus.textContent = "LOCAL SESSION"; });
+      window.addEventListener("offline", () => { networkStatus.textContent = "OFFLINE"; });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") setStatus("FIELD SESSION SUSPENDED");
+        else if (unityInstance) setStatus("FIELD SESSION ACTIVE");
+      });
+
+      if (!document.createElement("canvas").getContext("webgl2")) {
+        launchButton.disabled = true;
+        launchButton.textContent = "WEBGL 2 IS REQUIRED";
+        const note = document.querySelector(".launch-note");
+        if (note) note.textContent = "UPDATE YOUR BROWSER OR ENABLE HARDWARE ACCELERATION.";
+        setStatus("WEBGL 2 NOT AVAILABLE");
+      }
+    })();
+  </script>
+</body>
+</html>
