@@ -10,7 +10,7 @@
 
 The staging repository had three branches and one open Draft PR. Its default `main` tree contained 31 file blobs plus the `SourceAssets/` directory. All 31 blobs had already been copied byte-for-byte into this repository under `AssetStaging/`; their Git blob SHAs matched exactly. No source package was found missing from the destination Git tree.
 
-The 29 source packages are tracked through Git LFS. Their Git commits contain LFS pointer files rather than the multi-gigabyte source payloads. The pointer OIDs and the `SHA256SUMS.txt` manifest were identical between source and destination. LFS payload hydration in the destination must still be independently confirmed by the migrated workflow before the source repository can safely be retired.
+The 29 source packages are tracked through Git LFS. Their Git commits contain LFS pointer files rather than the multi-gigabyte source payloads. The pointer OIDs and the `SHA256SUMS.txt` manifest were identical between source and destination, but this did **not** copy the binary LFS objects.
 
 ## Forensic QA evidence from the source
 
@@ -48,4 +48,8 @@ The open source Draft PR #1, `[DRAFT] Repair non-destructive Blender preview pip
 
 Nothing in `AssetStaging/SourceAssets/` has been promoted into the active Unity runtime by this migration. The authoritative Unity project remains at the repository root. Read `AssetStaging/README.md` for the required provenance, DCC, Unity import, metadata, integration and platform-validation gates.
 
-**Retirement condition:** do not delete the source repository until the destination GitHub Actions run proves that all 29 LFS payloads hydrate and all 29 SHA-256 values match, and the destination branches and Draft PR are visible. A Git blob-SHA match alone verifies only the pointer text, not the underlying LFS object.
+## Destination LFS verification — blocker confirmed
+
+Destination validation run `52195315092` on `audit/asset-forensics-2026-12-27` failed during checkout, before the manifest audit could start. Git LFS returned HTTP 404 (`Object does not exist on the server`) for the referenced source OIDs. This confirms that the target repository currently has the pointer files but **does not have the 29 binary LFS objects**. The second branch's validation run was also started separately; it cannot remedy missing LFS storage by itself.
+
+The original private source repository must therefore remain intact. Do not delete, archive, empty, or otherwise retire it until all 29 payloads have been transferred into the target repository's LFS store and a fresh destination run proves 29/29 hydration and SHA-256 matches. A Git blob-SHA match verifies only the pointer text, not the underlying LFS object.
