@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "Tools/CloudUnityWorkstation/**"
+      - "Documentation/FREE_CLOUD_COMPUTE_ASSESSMENT.md"
       - "Documentation/CLOUD_UNITY_WORKSTATION.md"
       - "Documentation/CLOUD_UNITY_AGENT_FIRST_RUN.md"
       - "scripts/tests/test_cloud_unity_workstation_contract.py"
@@ -35,6 +36,8 @@ jobs:
           python-version: "3.12"
       - name: Run static safety contracts
         run: python -m unittest discover -s scripts/tests -p "test_cloud_unity_workstation_contract.py" -v
+      - name: Validate Lightning Linux bootstrap shell syntax
+        run: bash -n Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh
       - name: Check whitespace errors
         run: git diff --check
 
