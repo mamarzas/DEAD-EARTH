@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 import wave
 from pathlib import Path
@@ -47,6 +48,19 @@ def main() -> int:
 
     source = RUNTIME_SCRIPT.read_text(encoding="utf-8")
     installer = INSTALLER.read_text(encoding="utf-8")
+    # Parse each actual C# ClipSpec instead of merely searching for the digest
+    # somewhere in the installer. This catches truncated, swapped or stale pins.
+    spec_pattern = (
+        r'new ClipSpec\\("([^\"]+)",\\s*"([^\"]+)",\\s*"([^\"]+)",'
+        r'\\s*(true|false),\\s*"([0-9a-f]+)",\\s*([0-9.]+)f(?:,\\s*(\\d+))?\\)'
+    )
+    specs = re.findall(spec_pattern, installer, re.S)
+    if len(specs) != 16:
+        fail(f"Expected exactly sixteen installer ClipSpecs; found {len(specs)}.")
+    installer_specs = {item[0]: item[1:] for item in specs}
+    if len(installer_specs) != 16:
+        fail("Physiological installer contains duplicate ClipSpec names.")
+
     seen_hashes = set()
     present = 0
     missing = []
@@ -65,6 +79,23 @@ def main() -> int:
         if digest in seen_hashes:
             fail(f"Duplicate source SHA-256 detected for {name}.")
         seen_hashes.add(digest)
+
+        installer_spec = installer_specs.get(name)
+        if installer_spec is None:
+            fail(f"Unity installer is missing a ClipSpec for {name}.")
+        folder, installer_category, installer_loop, installer_digest, duration, installer_bpm = installer_spec
+        expected_folder = "HEARTBEAT" if clip["category"] == "heartbeat" else "BREATHING"
+        if folder != expected_folder or installer_category != clip["category"]:
+            fail(f"Unity installer folder/category contract mismatch for {name}.")
+        if installer_loop != str(bool(clip["loop"])).lower():
+            fail(f"Unity installer loop contract mismatch for {name}.")
+        if installer_digest != digest or len(installer_digest) != 64:
+            fail(f"Unity installer SHA-256 does not exactly match the manifest for {name}.")
+        if abs(float(duration) - float(clip["durationSeconds"])) > 0.00004:
+            fail(f"Unity installer duration does not match the manifest for {name}.")
+        expected_bpm = clip.get("targetBpm")
+        if (int(installer_bpm) if installer_bpm else None) != expected_bpm:
+            fail(f"Unity installer BPM metadata does not match the manifest for {name}.")
 
         bpm = clip.get("targetBpm")
         if category == "heartbeat":
@@ -101,8 +132,6 @@ def main() -> int:
         load_key = f'Load("PLAYER/{folder}", "{name}")'
         if load_key not in source:
             fail(f"NeuroBodyAudio does not load {name} from its declared folder.")
-        if digest not in installer:
-            fail(f"Unity installer does not pin SHA-256 for {name}.")
 
     if present not in (0, 16):
         fail(f"Partial physiological audio installation detected: {present}/16 files.")
