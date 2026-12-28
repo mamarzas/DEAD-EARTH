@@ -1,7 +1,7 @@
 # DEAD-EARTH — Production Readiness Gates
 
 **Evidence snapshot:** 2026-12-28  
-**Audited main commit:** `7048224f40ee3e86c2d6ef436e599c29320c293a`  
+**Audited main commit:** `15134df08dfc5cd297affd42e7a76525e047892a`  
 **Canonical project:** Unity project at repository root  
 **Purpose:** distinguish source implementation, authored content, automated checks, Unity validation and device acceptance. This document is a status record, not a release approval.
 
@@ -37,16 +37,17 @@
 
 ## 3. Current CI truth
 
-- Main head at audit: `7048224f40ee3e86c2d6ef436e599c29320c293a`.
-- Latest main run inspected: [52195627283](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52195627283), conclusion **failure**.
+- Main head at audit: `15134df08dfc5cd297affd42e7a76525e047892a`.
+- Latest main run inspected: [52203677962](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52203677962), conclusion **failure**.
 - Failure point: both jobs stopped in `actions/checkout` while fetching Git LFS objects. The LFS server returned HTTP 404 (“Object does not exist on the server”). Python tests, repository validators and Roslyn parsing were **not run** on this head.
 - Last successful main static run inspected: [52058627177](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52058627177), on commit `60757dc52d55` (2026-12-27). Repository/static validation and Roslyn syntax parsing passed; the Unity/Android job was skipped.
 - A previous successful run is historical evidence only. It does not make the current main head green.
+- Remediation PR #136 has a passing static repository audit and Roslyn syntax check on its branch (run 52222814749); Unity/Android remains skipped and the changes are not yet on main.
 - Unity EditMode/PlayMode and Android packaging were not executed in the last successful run. A skipped job is not a pass.
 
 ## 4. Hard verification blockers
 
-1. **Git LFS object availability:** restore or remove invalid LFS pointers only after verifying the source packages and checksums. Until checkout hydrates successfully, CI cannot test the current tree.
+1. **Git LFS object availability:** merge the selective-hydration CI repair in PR #136 so runtime CI does not fetch non-runtime quarantine objects. Separately restore the exact original 29 LFS source payloads and verify their checksums before forensic promotion; do not remove or fabricate pointer files.
 2. **Unity project reproducibility:** open the root project in Unity `6000.7.1f1`, resolve packages and commit the generated `Packages/packages-lock.json` and `ProjectSettings/ProjectSettings.asset`.
 3. **Unity license / CI configuration:** configure a valid Unity license for the gated runner before claiming Editor tests or Android builds.
 4. **Editor validation:** run clean import, semantic compilation, EditMode and PlayMode suites; retain logs and test-result artifacts.
@@ -67,13 +68,14 @@
 
 ## 7. Required order to reach a verifiable release candidate
 
-1. Repair LFS object availability and obtain a clean checkout of the exact main commit.
-2. Run the repository validators and Roslyn syntax gate; record exact commit and results.
-3. Resolve the project in Unity `6000.7.1f1`; commit generated lock/settings files.
-4. Run clean Editor import, semantic compilation, EditMode and PlayMode tests.
-5. Build Android ARM64 IL2CPP and retain reproducible build logs.
-6. Validate the first release milestone as a complete Chapter 01 vertical slice on representative devices.
-7. Complete asset provenance, mission content, visual/audio review and performance budgets before release claims.
+1. Apply the CI/LFS separation from PR #136, then obtain a clean checkout of the exact main commit.
+2. Restore the authoritative external LFS payloads; keep them quarantined pending provenance/licence review.
+3. Run the repository validators and Roslyn syntax gate; record exact commit and results.
+4. Resolve the project in Unity `6000.7.1f1`; commit generated lock/settings files and Editor-generated metadata.
+5. Run clean Editor import, semantic compilation, EditMode and PlayMode tests.
+6. Build Android ARM64 IL2CPP and retain reproducible build logs.
+7. Validate the first release milestone as a complete Chapter 01 vertical slice on representative devices.
+8. Complete asset provenance, mission content, visual/audio review and performance budgets before release claims.
 
 ## 8. Claim policy
 
