@@ -3,14 +3,14 @@
 **Date:** 2026-12-28  
 **Target:** Unity 6000.7.1f1 / offline Android campaign  
 **Branch:** `perf/runtime-asset-quality-2026-12-28`  
-**Latest static validation:** [GitHub Actions run 52273684659](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52273684659)  
+**Latest static validation:** [GitHub Actions run 52281587898](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52281587898)  
 **Status:** Source implementation and repository-side asset contracts verified; Unity Editor and Android device validation remain pending.
 
 ## Executive decisions
 
 This pass prioritizes model-tier optimization that materially lowers runtime vertex work while preserving authored character identity, rig topology, animation contracts and vertex-colour boundaries.
 
-1. Keep the four pre-existing approved Mobile variants. They establish the project's measured topology and quality baseline.
+1. Keep the four pre-existing approved Mobile variants and six newly generated quality-gated derivatives. They establish consistent full/Mobile coverage for all ten audited character families.
 2. Generate six missing Mobile derivatives with pinned Blender 4.5.16 LTS COLLAPSE QEM, per-section reduction ratios, seam/sharp-edge constraints, and bidirectional surface-error plus per-corner color-error gates.
 3. Preserve the custom FieldModels GLB v2 contract, original full-detail models, all node transforms/hierarchy, all 18 authored clips, all 216 animation channels and the exact animation sampler float values/interpolation modes.
 4. Keep UI/campaign art mipmap-free and the five tileable surface maps mipmapped. No image pixels, platform texture overrides or color-space semantics are changed.
@@ -103,29 +103,33 @@ This is a release-critical content gap, not an optimization target. Recover/impo
 ## 6. Files changed on this branch
 
 - `Assets/Scripts/World/FieldModels.cs` — safe quality-tier-to-full-detail resolution for absent optional derivatives; cached suffix list.
-- `Assets/Tests/EditMode/RuntimeReliabilityRegressionTests.cs` — Unity EditMode regression cases for missing Mobile/Low/Medium tiers and preservation of the existing Mobile variants.
+- `Assets/Tests/EditMode/RuntimeReliabilityRegressionTests.cs` — Unity EditMode regression cases for the six generated Mobile variants, the four approved Mobile variants and optional Low/Medium fallback.
 - `scripts/audit_runtime_asset_budgets.py` — read-only GLB, character, texture, outpost FBX, weapon GLB and reference audit.
-- `scripts/tests/test_runtime_asset_budgets.py` — nine source-contract tests.
-- `.github/workflows/runtime-asset-budget-audit.yml` — independent static workflow using `lfs: false`, Python 3.12 and the repository Roslyn syntax gate.
+- `scripts/tests/test_runtime_asset_budgets.py` — ten source-contract tests, including the generated Mobile budget/animation contracts.
+- `Tools/AssetOptimization/generate_mobile_lods.py` — reproducible Blender 4.5.16 LTS QEM generator with geometric and color error gates.
+- `.github/workflows/mobile-character-lod-generation.yml` — pinned Blender generation, static contract test, and LFS-backed asset commit workflow.
+- `.github/workflows/runtime-asset-budget-audit.yml` — independent static workflow that avoids unrelated LFS objects while materializing only the six new Mobile objects, then runs Python 3.12 and the repository Roslyn syntax gate.
+- `Documentation/Reports/CharacterMobileLOD2026-12-28/` — per-character metrics, aggregate manifest and generation report.
 - This report.
 
 ## 7. Validation evidence and limits
 
-Latest commit validated: `f33b670d45012f68eca3d7dfa31a1c3cb9e02daf`.
+Latest source-audit commit validated: `42e0d1530e31089a626e1af0a3feebabe38027c5`.
 
-- **9/9** Python asset-contract tests passed.
-- Read-only source audit passed for 41 model payloads, four Mobile pairs, 51 image sources, 17 outpost FBX sources/67 placements and four imported weapon GLBs.
+- **10/10** Python asset-contract tests passed.
+- Read-only source audit passed for **47** GLB-derived model payloads, **10** full/Mobile pairs, **51** image sources, **17** outpost FBX sources / **67** placements and **four** imported weapon GLBs.
 - Roslyn parsed **172 C# files** successfully.
-- The LFS-independent workflow completed successfully: [run 52273684659](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52273684659).
+- The LFS-scoped source audit completed successfully, including retrieval and GLB-header validation of only the six newly generated Mobile model objects: [run 52281587898](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52281587898).
+- The generation pipeline and asset commit completed successfully: [run 52281189543](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52281189543).
 
-Not run: Unity Editor import/semantic compilation; the newly added EditMode tests; generated FBX/GLB importer metadata; scene/Play Mode traversal; visual comparison; Android APK/IL2CPP build; GPU/CPU/RAM capture on a physical Android device. The Roslyn gate proves syntax only. The existing all-project Unity CI still has a separate Git LFS checkout blocker, so this isolated workflow is not evidence that the whole project passed all existing CI gates.
+Not run: Unity Editor import/semantic compilation; the new EditMode regression tests; PlayMode/scene traversal; Android APK/IL2CPP build; or GPU/CPU/RAM capture on a physical Android device. The current general Unity CI checkout is blocked before its tests by unrelated pre-existing Git LFS objects returning HTTP 404 ([run 52281587766](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52281587766)). The isolated source workflow therefore does not imply the complete Unity project passed Unity Editor or device gates.
 
 ## 8. Next engineering gates
 
 1. Import all 17 Red Bay FBX and four weapon GLB sources in Unity 6000.7.1f1; inspect and commit generated importer metadata and stable GUIDs.
 2. Run the new EditMode regression tests and the existing Red Bay structural/scene audit.
 3. Profile Chapter 01 at Performance/Balanced/Quality on the minimum supported Android device: GPU frame time, CPU main/render thread, texture memory/format, resident memory, draw calls, overdraw and shader variants.
-4. Produce the six missing Mobile derivatives with bone/section/colour preservation and a controlled decimation target near the measured 36.99% mean retention. Compare silhouettes and animated deformations at matched camera distances before accepting them.
+4. Run Unity Editor import and semantic compilation for all six generated Mobile assets, then execute the new EditMode cases and validate actual Unity runtime animation/deformation behaviour.
 5. Import the approved Ajax rigged source and verify the identity/appearance lock before changing any protagonist graphics tier.
 
-**Release statement:** This branch has a successful static/source audit and a safe runtime fallback correction. It is not yet Unity-verified, device-verified or production-ready.
+**Release statement:** This branch has six committed Mobile derivatives, matched-view Blender review, a successful 10/10 static asset-contract audit and a 172-file Roslyn syntax pass. It is not yet Unity-verified, device-verified or production-ready.
