@@ -19,52 +19,56 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - name: Checkout source assets and resolve Git LFS
+      - name: Checkout metadata and pointer files without automatic LFS hydration
         uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false
           fetch-depth: 1
 
-      - name: Verify LFS objects are hydrated
-        shell: bash
+      - name: Inventory quarantined LFS pointers
         run: |
-          set -euo pipefail
-          git lfs pull
-          python - <<'PY'
-          from pathlib import Path
-          import re, sys
-          bad=[]
-          for p in Path("AssetStaging/SourceAssets").iterdir():
-              if not p.is_file():
-                  continue
-              data=p.read_bytes()[:200]
-              if data.startswith(b"version https://git-lfs.github.com/spec/v1"):
-                  bad.append(str(p))
-          if bad:
-              print("Unresolved Git LFS pointers:", *bad, sep="\n")
-              sys.exit(1)
-          print("All top-level AssetStaging/SourceAssets files are hydrated.")
-          PY
+          mkdir -p audit-output
+          python Tools/AssetForensics/lfs_pointer_inventory.py --root . --json-out audit-output/lfs_pointer_inventory.json
+
+      - name: Install Git LFS client
+        run: |
+          git lfs version
+          git lfs install --local
+
+      - name: Hydrate quarantined source packages
+        id: hydrate
+        continue-on-error: true
+        shell: bash
+        run: git lfs pull --include="AssetStaging/SourceAssets/**"
+
+      - name: Verify source package hydration
+        if: steps.hydrate.outcome == 'success'
+        run: python Tools/AssetForensics/lfs_pointer_inventory.py --root . --require-hydrated --json-out audit-output/lfs_pointer_inventory.json
 
       - name: Install inspection dependencies
+        if: steps.hydrate.outcome == 'success'
         run: |
           python -m pip install --upgrade pip
           python -m pip install Pillow
           python -m pip install usd-core || echo "usd-core unavailable; USDZ container inventory will still be produced."
 
       - name: Extract and inspect every bounded ZIP package, GLB and USDZ
+        if: steps.hydrate.outcome == 'success'
         run: |
           python Tools/AssetForensics/asset_forensic_audit.py --source AssetStaging/SourceAssets --checksums AssetStaging/SHA256SUMS.txt --out audit-output
 
       - name: Install Blender, Assimp and archive inspection tools
+        if: steps.hydrate.outcome == 'success'
         run: |
           sudo apt-get update
           sudo apt-get install -y blender assimp-utils unar libegl1 libgl1-mesa-dri
 
       - name: Validate preview pipeline syntax
+        if: steps.hydrate.outcome == 'success'
         run: python -m py_compile Tools/AssetForensics/asset_forensic_audit.py Tools/AssetForensics/render_asset_model_previews.py
 
       - name: Render source model previews without modifying the source assets
+        if: steps.hydrate.outcome == 'success'
         run: |
           python Tools/AssetForensics/render_asset_model_previews.py --source AssetStaging/SourceAssets --out audit-output/previews
 
@@ -76,3 +80,10 @@ jobs:
           path: audit-output/
           if-no-files-found: warn
           retention-days: 7
+
+      - name: Fail explicitly when source package objects are unavailable
+        if: always() && steps.hydrate.outcome != 'success'
+        shell: bash
+        run: |
+          echo "Git LFS source objects are still unavailable. Review audit-output/lfs_pointer_inventory.json and restore the original payloads from their authoritative source; do not replace them with guessed or regenerated binaries." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
