@@ -95,7 +95,7 @@ Unity CLI در مستند رسمی فعلی هنوز Experimental علامت‌�
 $uri = 'https://raw.githubusercontent.com/mamarzas/DEAD-EARTH/feature/cloud-unity-workstation-2026-12-28/Tools/CloudUnityWorkstation/Initialize-CloudUnityWorkstation.ps1'
 $bootstrap = Join-Path $env:TEMP 'Initialize-CloudUnityWorkstation.ps1'
 Invoke-WebRequest -Uri $uri -OutFile $bootstrap
-$expectedSha256 = 'dca9464cbe27e7030481dd354c62fb0c3e98d68774cf65e1013474e69b4dea85'
+$expectedSha256 = 'daf369e5df086ce87f8e24bcdc41147bf1523aa5e8da82dc6fecba87a30994de'
 $actualSha256 = (Get-FileHash -LiteralPath $bootstrap -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($actualSha256 -ne $expectedSha256) {
     throw "Bootstrap SHA-256 mismatch. Expected $expectedSha256 but got $actualSha256. Refusing to execute."
@@ -114,7 +114,7 @@ Unblock-File -LiteralPath $bootstrap
 
 ### SHA-256 اسکریپت Bootstrap
 
-Initialize-CloudUnityWorkstation.ps1: `dca9464cbe27e7030481dd354c62fb0c3e98d68774cf65e1013474e69b4dea85` (SHA-256). این Hash دقیقاً باید با Get-FileHash روی فایل دانلودشده برابر باشد.
+Initialize-CloudUnityWorkstation.ps1: `daf369e5df086ce87f8e24bcdc41147bf1523aa5e8da82dc6fecba87a30994de` (SHA-256). این Hash دقیقاً باید با Get-FileHash روی فایل دانلودشده برابر باشد.
 
 ## فرمان‌های بررسی پس از نصب
 
