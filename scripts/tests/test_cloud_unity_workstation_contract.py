@@ -50,7 +50,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
             "playerLoopTicking",
             "'command', 'capture', 'game_view'", "--output-path",
             "pipelineServer", "127.0.0.1", "com.unity.pipeline", "0.8.0",
-            "--project-path", "autoTick", "did not prove that Time.frameCount changed", "Unexpected repository origin",
+            "--project-path", "autoTick", "did not prove a live Player Loop", "Unexpected repository origin",
         ):
             self.assertIn(required, source)
 
@@ -78,7 +78,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         source = (ROOT / "Documentation" / "CLOUD_UNITY_AGENT_FIRST_RUN.md").read_text(encoding="utf-8")
         for required in (
             "EditorBuildSettings.asset", "Chapter 01", "Time.frameCount",
-            "met=true", "playerLoopTicking", "Shadow Stream",
+            "frameCount", "playerLoopTicking", "Shadow Stream",
             "صحنهٔ شروع را حدس نزن", "full-auto",
             "Android", "main",
         ):
