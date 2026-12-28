@@ -4,13 +4,14 @@
 
 The repository-root Unity project is the only active game project. Duplicate project snapshots, extracted archive trees and unreviewed upload staging were removed from the current branch. Do not reintroduce `DEAD-EARTH/`, `IMPORT_EXTRACTED/` or `SourceIntake/`.
 
-## Remaining intake workflow
+## Current intake routes
 
-The only remaining third-party acquisition workflow is:
+There are two distinct intake boundaries; neither is an automatic Unity import:
 
-- `.github/workflows/acquire-enemy-assets.yml`
+- `AssetStaging/SourceAssets/` is a non-runtime quarantine for 29 source packages with a SHA-256 manifest. It is not under `Assets/` and must not be copied wholesale into the Unity project. At the 2026-12-28 snapshot, Git LFS pointer files existed but their referenced objects returned HTTP 404 during the latest main CI checkout. Treat the binary sources as unavailable until LFS hydration and checksum verification succeed.
+- `.github/workflows/acquire-enemy-assets.yml` is a manual-only (`workflow_dispatch`) route for selected CC0 GLB enemy candidates under `Assets/ThirdParty/EnemyLibrary/Source`. Source staging is not Unity import, runtime integration, visual approval or Android acceptance. Each asset still requires provenance, topology, rig/animation, material, silhouette, LOD and device review before promotion.
 
-It is manual-only (`workflow_dispatch`) and stages selected CC0 GLB sources under `Assets/ThirdParty/EnemyLibrary/Source`. Source staging is not Unity import, runtime integration, visual approval or Android acceptance. Each asset still requires provenance, topology, rig/animation, material, silhouette, LOD and device review before promotion.
+Do not confuse the quarantined source-package count, enemy candidate count, imported mesh count, prefab count or accepted runtime character count.
 
 ## Retired workflows
 
