@@ -24,9 +24,9 @@
 
 - Use GitHub Actions for the public repository's source audits, Python contracts, LFS boundary, and Roslyn syntax checks. Standard GitHub-hosted runners on public repositories are free.
 - Use one Lightning AI Free CPU Studio (browser VS Code/Jupyter/Terminal, 4 CPU cores, 16 GB RAM, 4-hour restart cadence) for mobile-accessible cloud source work. Run Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh from its terminal.
-- The free Lightning CPU Studio is not a GPU desktop and is not approved as the Unity Editor/Play Mode host. Unity 6000.7 Desktop Editor does not support container/emulation environments; Headless Editor in the official Docker image is a separate, non-interactive workflow requiring Unity license and Editor image setup.
+- The free Lightning CPU Studio is not a GPU desktop and is not approved as the Unity Editor/Play Mode host. Unity 6000.7 Desktop Editor does not support container/emulation environments. Headless Editor in the official Docker image is also not a free bypass: it requires a Floating License Server (Unity Personal named-user licenses are unsupported and Unity Personal has no floating license server), at least 8 CPU cores/16 GB RAM, and cannot render frames or run GPU/graphics tests. The default Free Studio has 4 CPUs and therefore does not meet the documented Docker host baseline.
 - Do not use free Colab RDP/SSH or public tunnel scripts: Google's free managed Colab runtime expressly disallows remote desktops/SSH. Treat Kaggle as a notebook GPU, not as a persistent VNC VPS.
-- Only if a real Unity desktop becomes essential and a temporary budget is acceptable, evaluate a Google Cloud trial VM (new customers, $300/90 days, quota and payment-method checks) before the paid Shadow fallback.
+- Google Cloud Free Trial is not a free GPU-VM fallback: during the non-billable trial, GPU attachment, quota increases and Windows Server VM creation are disabled. Once a real Unity desktop becomes essential, evaluate a paid GPU VM only after an explicit cost/budget review; otherwise use the monthly Shadow fallback.
 
 The free compute assessment is the authoritative matrix of service limits, costs, risks, and currently tested alternatives. No Lightning account or VM has been created from ChatGPT; the account owner must start the free Studio through the browser interface.
 
