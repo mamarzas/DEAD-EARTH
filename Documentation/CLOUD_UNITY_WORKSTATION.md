@@ -77,7 +77,7 @@ Unity CLI به‌خودی‌خود رایگان است و از مجوز Unity Ed
 
 ## فایل‌های پیاده‌سازی این Branch
 
-- Tools/CloudUnityWorkstation/Initialize-CloudUnityWorkstation.ps1 — بررسی سیستم Windows، RAM، GPU و فضای آزاد؛ نصب Git/Git LFS و Unity CLI؛ دریافت Branch مشخص پروژه؛ Hydration محدود LFS؛ کنترل نسخه Unity/URP؛ نصب Editor و Android module در صورت درخواست؛ Preflight مجوز و Terms؛ نصب Pipeline؛ تأیید Loopback و نصب Codex/Unity Agent Plugin.
+- Tools/CloudUnityWorkstation/Initialize-CloudUnityWorkstation.ps1 — بررسی سیستم Windows، RAM، GPU و فضای آزاد؛ نصب Git/Git LFS و Unity CLI؛ دریافت Branch مشخص پروژه؛ Hydration محدود LFS؛ کنترل نسخه Unity/URP؛ نصب Editor و Android module در صورت درخواست؛ گزارش Preflight پس از نصب Editor و تأیید دستی License/Terms توسط صاحب حساب؛ نصب Pipeline؛ تأیید Loopback و نصب Unity Agent Plugin رسمی Codex از Marketplace رسمی.
 - Tools/CloudUnityWorkstation/Start-PlayMode.ps1 — فقط روی Branch و پروژهٔ Canonical مشخص‌شده کار می‌کند؛ Safe Mode و Endpoint را بررسی می‌کند؛ اگر Play Mode از قبل فعال باشد Session را تصاحب نمی‌کند؛ autoTick قبلی را ثبت می‌کند؛ Play Mode را شروع می‌کند؛ تغییر Time.frameCount را می‌سنجد و Game View واقعی را در Temp ذخیره می‌کند.
 - Tools/CloudUnityWorkstation/Stop-PlayMode.ps1 — فقط Session ثبت‌شده توسط Start helper را متوقف می‌کند و مقدار قبلی autoTick را برمی‌گرداند.
 - Documentation/CLOUD_UNITY_AGENT_FIRST_RUN.md — روند بررسی Canonical Scene، تعیین نقطهٔ شروع Chapter 01، اثبات Play Mode و کنترل واقعی بازی.
@@ -100,8 +100,8 @@ Unblock-File -LiteralPath $bootstrap
 & $bootstrap -InstallAndroidModule -InstallPipeline -InstallCodex
 ~~~
 
-4. Bootstrap فقط شاخهٔ feature/cloud-unity-workstation-2026-12-28 را Clone می‌کند؛ LFS Fetch را فقط به Assets/** محدود می‌کند تا AssetStaging قرنطینه‌شده وارد Project نشود؛ LFS Pointerهای باقی‌مانده را در تمام فایل‌های کوچک زیر Assets/** بررسی می‌کند؛ بررسی به پسوند خاصی محدود نیست؛ نسخه‌های Unity 6000.7.1f1 و URP 17.7.0 را کنترل می‌کند؛ Editor و Android Build Support را نصب می‌کند؛ سپس Unity Sign-in و Preflight را انجام می‌دهد. اگر Unity Account، License فعال یا Editor Terms تأییدشده نباشد، متوقف می‌شود و از کاربر می‌خواهد این مراحل را شخصاً در Unity Hub تکمیل کند؛ هیچ مجوز یا Terms خودکار پذیرفته نمی‌شود.
-5. سپس Project را باز می‌کند، منتظر Ready شدن Editor می‌ماند، Unity Pipeline را نصب می‌کند و در خروجی pipeline editors --json مسیر و Endpoint را بررسی می‌کند. پس از تأیید Loopback، Codex CLI و Unity Agent Plugin را نصب می‌کند و Sign-in تعاملی ChatGPT را درخواست می‌کند.
+4. Bootstrap فقط شاخهٔ feature/cloud-unity-workstation-2026-12-28 را Clone می‌کند؛ LFS Fetch را فقط به Assets/** محدود می‌کند تا AssetStaging قرنطینه‌شده وارد Project نشود؛ LFS Pointerهای باقی‌مانده را در تمام فایل‌های کوچک زیر Assets/** بررسی می‌کند؛ بررسی به پسوند خاصی محدود نیست؛ نسخه‌های Unity 6000.7.1f1 و URP 17.7.0 را کنترل می‌کند؛ Editor و Android Build Support را نصب می‌کند؛ سپس `unity auth login` را باز می‌کند، Editor را اجرا و با `unity wait ready` منتظر آماده‌شدن آن می‌ماند. `unity preflight --format json` را بعد از نصب Editor نشان می‌دهد تا وضعیت دقیق حساب، License و Editor Terms دیده شود. چون موفقیت اجرای فرمان Preflight به معنای فعال‌بودن License نیست، اسکریپت از صاحب حساب می‌خواهد فعال‌بودن License و پذیرش Terms نسخهٔ دقیق 6000.7.1f1 را در Unity Hub شخصاً تأیید کند و فقط با تایپ دقیق `YES` ادامه می‌دهد. هیچ مجوز یا Terms خودکار پذیرفته نمی‌شود.
+5. سپس Project را باز می‌کند، منتظر Ready شدن Editor می‌ماند، Unity Pipeline را نصب می‌کند و در خروجی pipeline editors --json مسیر و Endpoint را بررسی می‌کند. پس از تأیید Loopback، Codex CLI را نصب می‌کند، `codex login` را اجرا می‌کند، Marketplace رسمی Unity-Technologies/unity-agent-plugin را اضافه می‌کند و `unity@unity-agent-plugin` را نصب می‌کند؛ در پایان `codex plugin list` را برای کنترل وضعیت اجرا می‌کند.
 6. Import اولیه می‌تواند زمان‌بر باشد. اگر Unity Safe Mode، Compile Error، Package Upgrade Prompt، Modal Dialog یا درخواست Upgrade پروژه نشان داد، ادامه نده؛ ابتدا وضعیت را بررسی کن. فقط برای خاموش کردن Promptها Unity، URP، Package یا Render Setting را ارتقا نده.
 7. پس از Import، git status --short و git diff -- Packages/manifest.json Packages/packages-lock.json را بررسی کن. نصب Pipeline ممکن است Manifest و Lock را در Worktree محلی تغییر دهد. فقط پس از Import پاک و بازبینی Diff دربارهٔ Commit در همین Branch تصمیم بگیر. Bootstrap هیچ Commit، Push، Reset، Clean یا Branch Switch انجام نمی‌دهد و پس از تغییرات Pipeline نباید دوباره اجرا شود؛ چون برای جلوگیری از نابودکردن تغییرات، Worktree کثیف را رد می‌کند.
 8. Codex را از ریشهٔ مخزن اجرا کن. Approval Promptها را روشن نگه دار و از --full-auto یا حالت دسترسی نامحدود استفاده نکن. سپس Documentation/CLOUD_UNITY_AGENT_FIRST_RUN.md را به‌عنوان مأموریت نخست اجرا کن.
@@ -171,6 +171,9 @@ Testهای Static اسکریپت، تست PowerShell Parser، Unity Build، Runt
 ## منابع رسمی
 
 - Unity CLI: https://docs.unity.com/en-us/unity-cli/use-unity-cli
+- Unity CLI command reference: https://docs.unity.com/en-us/unity-cli/reference/editor-project-commands
+- Unity CLI preflight schema: https://docs.unity.com/en-us/unity-cli/reference/cli-config-diagnostics-commands
+- Unity Plugin for Codex: https://docs.unity.com/en-us/ai/unity-plugin/codex
 - Unity Editor / Project CLI commands: https://docs.unity.com/en-us/unity-cli/reference/editor-project-commands
 - Unity preflight: https://docs.unity.com/en-us/unity-cli/reference/cli-config-diagnostics-commands
 - Unity Pipeline security: https://docs.unity.com/en-us/unity-cli/unity-cli-security
