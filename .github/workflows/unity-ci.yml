@@ -30,11 +30,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false # Runtime project is self-contained; external intake packages stay quarantined.
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Verify LFS pointers remain outside the Unity runtime
+        run: python Tools/AssetForensics/lfs_pointer_inventory.py --root . --json-out artifacts/lfs_pointer_inventory.json
       - name: Validate causal world memory incident contract
         run: python Tools/CausalWorldMemory/cwm_reference.py Documentation/DesignData/red_bay_medical_incident.json
       - name: Test causal world memory reference model
@@ -74,7 +76,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false # Runtime project is self-contained; external intake packages stay quarantined.
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -95,7 +97,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false # Runtime project is self-contained; external intake packages stay quarantined.
       - name: Explain missing Unity license
         if: ${{ env.UNITY_LICENSE == '' }}
         run: echo "::notice::Unity validation was not run because UNITY_LICENSE is not configured."
