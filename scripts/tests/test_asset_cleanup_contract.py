@@ -1,3 +1,4 @@
+import json
 import pathlib
 import re
 import unittest
@@ -38,6 +39,33 @@ class RepositoryCleanupContractTests(unittest.TestCase):
                 payload = models / f"{model_key}.glb"
                 self.assertTrue(payload.is_file(), f"Missing runtime model: {payload}")
                 self.assertEqual(payload.read_bytes()[:4], b"glTF")
+
+    def test_red_bay_generated_sfx_installer_pins_match_the_source_archive(self):
+        installer = (ROOT / "Assets" / "Editor" / "RedBayGeneratedSfxInstaller.cs").read_text(encoding="utf-8")
+        pattern = (
+            r'new SfxSpec\(\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)",'
+            r'\s*"([^"]+)",\s*"([0-9a-f]+)",\s*[0-9.]+f\s*\)'
+        )
+        specs = re.findall(pattern, installer)
+        expected_hashes = {
+            "DE_EchoTrace_Pulse.wav": "3dddd41bed84fcb4e95c12f5262723cd8bbb3e2fb710323a379e15365db2c0b8",
+            "DE_ThreeImpulse_Signal.wav": "fdb376ae2fd8a0d214a40c1292763e24e2ce7d5b80720ac95ee1dc44b03c10d8",
+            "DE_Radio_CarrierLost.wav": "2a4171d7a27a5db2564eba614961be0b5f4152e8a9c396605b831a46548c464e",
+            "DE_Evidence_Seal.wav": "55173751700994aab29d2d3a94ef82b38e1f9f59e84f3a7423f2b0f924ba4d3c",
+            "DE_Quarantine_Gate.wav": "e2ce659f92e1f23460f918145b5876032536dcdcca3965ca75d36d48eced6dcb",
+            "DE_Relay_PowerOn.wav": "e36baf1b36a20a111bd68bf9041cb85cf16da0ac77259bdc8201be84f26ec958",
+        }
+        self.assertEqual(len(specs), 6, "The installer must pin all six Red Bay SFX masters.")
+        manifest_path = ROOT / "Assets" / "Resources" / "Audio" / "DEAD-EARTH_AUDIO" / "audio_manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        entries = {item["id"]: item for item in manifest["entries"]}
+        for event_id, filename, resources_path, bus, digest in specs:
+            with self.subTest(asset=filename):
+                self.assertEqual(len(digest), 64, f"Malformed SHA-256 pin for {filename}")
+                self.assertEqual(digest, expected_hashes[filename], f"Source archive checksum drift for {filename}")
+                self.assertIn(event_id, entries)
+                self.assertEqual(entries[event_id]["resourcesPath"], resources_path)
+                self.assertEqual(entries[event_id]["bus"], bus)
 
     def test_runtime_loader_uses_the_imported_weapon_resource_path(self):
         source = (ROOT / "Assets" / "Scripts" / "World" / "FieldModels.cs").read_text(encoding="utf-8")
@@ -224,9 +252,27 @@ class RepositoryCleanupContractTests(unittest.TestCase):
                 self.assertIn("diff=lfs", line)
                 self.assertIn("merge=lfs", line)
 
-    def test_ci_checks_out_lfs_objects_and_only_authorizes_the_android_batch_build(self):
+    def test_ci_isolates_quarantined_lfs_and_only_authorizes_android_batch_build(self):
         workflow = (ROOT / ".github" / "workflows" / "unity-ci.yml").read_text(encoding="utf-8")
-        self.assertGreaterEqual(workflow.count("lfs: true"), 3)
+        # External source packages are quarantined and are not runtime dependencies.
+        self.assertNotIn("lfs: true", workflow)
+        self.assertGreaterEqual(workflow.count("lfs: false"), 3)
+        runtime_hydration = workflow.index('git lfs pull --include="Assets/**"')
+        pointer_inventory = workflow.index("lfs_pointer_inventory.py")
+        self.assertLess(runtime_hydration, pointer_inventory)
+        self.assertIn("lfs_pointer_inventory.py", workflow)
+
+        forensic = (ROOT / ".github" / "workflows" / "asset-forensic-audit.yml").read_text(encoding="utf-8")
+        forensic_runtime_hydration = forensic.index('git lfs pull --include="Assets/**"')
+        forensic_inventory = forensic.index("Inventory quarantined LFS pointers")
+        self.assertLess(forensic_runtime_hydration, forensic_inventory)
+        self.assertIn('git lfs pull --include="AssetStaging/SourceAssets/**"', forensic)
+        self.assertIn("continue-on-error: true", forensic)
+
+        unity_validation = workflow[workflow.index("unity-validation:"):]
+        self.assertIn('git lfs pull --include="Assets/**"', unity_validation)
+        self.assertNotIn('git lfs pull --include="AssetStaging/SourceAssets/**"', unity_validation)
+
         build_start = workflow.index("- name: Build Android development player")
         build_end = workflow.index("- name: Upload Android build", build_start)
         build_step = workflow[build_start:build_end]

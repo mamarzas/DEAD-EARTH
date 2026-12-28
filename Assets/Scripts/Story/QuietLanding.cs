@@ -40,14 +40,15 @@ namespace DeadEarth.Story
         readonly List<string> hostileIds=new List<string>();
         readonly List<Mission0101EvidenceClue> evidenceClues =
             new List<Mission0101EvidenceClue>(4);
-        readonly List<GameObject> objects=new List<GameObject>();
+        readonly Dictionary<string, GameObject> objectiveObjects =
+            new Dictionary<string, GameObject>(StringComparer.Ordinal);
         readonly List<Text> warnings=new List<Text>();
         GameObject scientist;
         ActorEmbodiment scientistBody;
         bool embodiedCueValid;
         Transform embodiedFocusTarget;
-        int index,frequency;
-        int relayTargetIndex = -1;
+        string currentObjectiveId = string.Empty;
+        int frequency;
         float nextUi,smokeUntil;
         bool ready;
         bool runtimeEventsInitialized;
@@ -89,18 +90,40 @@ namespace DeadEarth.Story
         AdventureSaveSystem Save => AdventureSaveSystem.Instance;
         GameFlowController Flow => GameFlowController.Instance;
         MobileInputService Controls => MobileInputService.Instance;
-        LandingData.Task Target => level.targets[Mathf.Min(index,level.targets.Length-1)];
-        EchoTraceDefinition Clip => Target.id == "shore.reach_relay" ? coastal : perimeter;
-        float Range => Vector3.Distance(player.transform.position,
-            index >= 0 && index < objects.Count && objects[index]
-                ? objects[index].transform.position
-                : ResolveGroundPosition(island != null ? island.MapPosition(Target.Location) : Target.Location));
+        LandingData.Task Target => FindObjectiveTarget(currentObjectiveId) ??
+            (level != null && level.targets != null && level.targets.Length > 0 ? level.targets[0] : null);
+        EchoTraceDefinition Clip => Target != null && Target.id == "shore.reach_relay" ? coastal : perimeter;
+        float Range
+        {
+            get
+            {
+                if (player == null || Target == null) return float.PositiveInfinity;
+                GameObject targetObject = FindObjectiveObject(Target.id);
+                Vector3 targetPosition = targetObject
+                    ? targetObject.transform.position
+                    : ResolveGroundPosition(island != null
+                        ? island.MapPosition(Target.Location)
+                        : Target.Location);
+                return Vector3.Distance(player.transform.position, targetPosition);
+            }
+        }
         public ActorAction EmbodiedAction { get; private set; } = ActorAction.Interact;
         public float EmbodiedDuration { get; private set; } = 1.1f;
         public bool EmbodiedCueValid => embodiedCueValid;
         public Transform EmbodiedFocusTarget => embodiedFocusTarget;
 
-        public int ActiveIndex => index;
+        public int ActiveIndex
+        {
+            get
+            {
+                if (level == null || level.targets == null) return -1;
+                for (int i = 0; i < level.targets.Length; i++)
+                    if (level.targets[i] != null &&
+                        string.Equals(level.targets[i].id, currentObjectiveId, StringComparison.Ordinal))
+                        return i;
+                return -1;
+            }
+        }
         public bool WorldReady => ready;
         public bool IndustrialOutpostLoaded => island != null && island.OutpostLoaded;
         public bool IndustrialOutpostFallbackUsed => island != null && island.OutpostFallbackUsed;
@@ -289,10 +312,17 @@ namespace DeadEarth.Story
                 Flow.ReturnToMenu();
                 yield break;
             }
+
+            if (!ValidateMissionObjectiveRecords(Director.CurrentMission, level.targets, out string objectiveError))
+            {
+                Debug.LogError("Mission objective data is invalid for " + Director.CurrentMission.id +
+                    ": " + objectiveError + ". Returning to menu rather than entering a partially initialized mission.");
+                Flow.ReturnToMenu();
+                yield break;
+            }
+
             if (level.props == null) level.props = Array.Empty<LandingData.Site>();
             if (level.enemies == null) level.enemies = Array.Empty<LandingData.Patrol>();
-            relayTargetIndex = Array.FindIndex(level.targets, target =>
-                target != null && target.id == "shore.reach_relay");
 
             EnsureRuntimeFallbackAssets();
             TextAsset profilesAsset=Resources.Load<TextAsset>("EnemyProfiles/Chapter01");
@@ -312,8 +342,41 @@ namespace DeadEarth.Story
             var orbit=view.gameObject.AddComponent<OrbitCamera>();orbit.SetTarget(player.transform);orbit.Exclude(8);
             foreach (var p in level.targets)
             {
+                if (p == null)
+                {
+                    Debug.LogError("Mission layout contains a null objective record; skipping its model.");
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(p.id))
+                {
+                    Debug.LogError("Mission objective model is missing its stable objective ID; skipping it.");
+                    continue;
+                }
+
+                if (objectiveObjects.ContainsKey(p.id))
+                {
+                    Debug.LogError("Duplicate mission objective model ID: " + p.id +
+                        ". The duplicate model was not spawned.");
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(p.model))
+                {
+                    Debug.LogError("Mission objective " + p.id + " has no model key; skipping its visual.");
+                    continue;
+                }
+
                 bool low=GameSettings.Current.qualityLevel==0 && (p.model=="Airman"||p.model=="Eldraski");
-                var item=island.Models.Spawn(low?p.model+"Mobile":p.model,transform);
+                string modelKey = low ? p.model+"Mobile" : p.model;
+                var item=island.Models.Spawn(modelKey,transform);
+                if (!item)
+                {
+                    Debug.LogError("Mission objective " + p.id +
+                        " could not resolve runtime model key " + modelKey + ".");
+                    continue;
+                }
+
                 item.transform.position=ResolveGroundPosition(island.MapPosition(p.Location));
                 if(item.TryGetComponent<Animation>(out var rig))rig.Play("Low");
                 if(p.model=="Eldraski")
@@ -325,7 +388,8 @@ namespace DeadEarth.Story
                         speciesOverride:ActorSpecies.Human);
                     scientistBody.SetLookTarget(player.transform);
                 }
-                objects.Add(item);
+
+                objectiveObjects.Add(p.id, item);
             }
 
             SpawnFieldMedkitPickup();
@@ -575,13 +639,191 @@ namespace DeadEarth.Story
                 "Radio Battery", "باتری رادیو", 2);
         }
 
+        static bool ValidateMissionObjectiveRecords(
+            CampaignMission mission,
+            LandingData.Task[] targets,
+            out string error)
+        {
+            error = string.Empty;
+            if (mission == null)
+            {
+                error = "campaign mission is missing";
+                return false;
+            }
+            if (targets == null || targets.Length < 2)
+            {
+                error = "fewer than two objective target records were supplied";
+                return false;
+            }
+
+            var targetIds = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < targets.Length; i++)
+            {
+                LandingData.Task target = targets[i];
+                if (target == null)
+                {
+                    error = "target record at index " + i + " is null";
+                    return false;
+                }
+                if (string.IsNullOrWhiteSpace(target.id))
+                {
+                    error = "target record at index " + i + " has no stable ID";
+                    return false;
+                }
+                if (!targetIds.Add(target.id))
+                {
+                    error = "duplicate target ID '" + target.id + "'";
+                    return false;
+                }
+                if (string.IsNullOrWhiteSpace(target.model))
+                {
+                    error = "target '" + target.id + "' has no model key";
+                    return false;
+                }
+            }
+
+            string[] objectiveIds = mission.objectiveIds ?? Array.Empty<string>();
+            if (objectiveIds.Length == 0)
+            {
+                error = "campaign mission has no objective IDs";
+                return false;
+            }
+
+            var expectedIds = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < objectiveIds.Length; i++)
+            {
+                string objectiveId = objectiveIds[i];
+                if (string.IsNullOrWhiteSpace(objectiveId))
+                {
+                    error = "campaign mission contains a blank objective ID at index " + i;
+                    return false;
+                }
+                if (!expectedIds.Add(objectiveId))
+                {
+                    error = "campaign mission repeats objective ID '" + objectiveId + "'";
+                    return false;
+                }
+                if (!targetIds.Contains(objectiveId))
+                {
+                    error = "campaign objective '" + objectiveId + "' has no matching scene target";
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        LandingData.Task FindObjectiveTarget(string objectiveId)
+        {
+            if (level == null || level.targets == null || string.IsNullOrWhiteSpace(objectiveId))
+                return null;
+
+            for (int i = 0; i < level.targets.Length; i++)
+            {
+                LandingData.Task candidate = level.targets[i];
+                if (candidate != null &&
+                    string.Equals(candidate.id, objectiveId, StringComparison.Ordinal))
+                    return candidate;
+            }
+
+            return null;
+        }
+
+        GameObject FindObjectiveObject(string objectiveId)
+        {
+            if (string.IsNullOrWhiteSpace(objectiveId)) return null;
+            return objectiveObjects.TryGetValue(objectiveId, out GameObject value) ? value : null;
+        }
+
         void Resolve()
         {
-            var ids=Director.CurrentMission.objectiveIds;
-            index=Array.FindIndex(level.targets,v=>Array.IndexOf(ids,v.id)>=0 && !Director.IsObjectiveComplete(v.id));
-            if (index<0)index=Array.FindLastIndex(level.targets,v=>Array.IndexOf(ids,v.id)>=0)+1;
-            for(int i=0;i<objects.Count;i++)
-                objects[i].SetActive(i>=index || level.targets[i].id=="shore.reach_relay" || level.targets[i].id=="forest.free_eldraski");
+            CampaignMission currentMission = Director != null ? Director.CurrentMission : null;
+            if (currentMission == null || level == null || level.targets == null)
+                return;
+
+            string[] missionObjectiveIds = currentMission.objectiveIds ?? Array.Empty<string>();
+            currentObjectiveId = string.Empty;
+            for (int i = 0; i < missionObjectiveIds.Length; i++)
+            {
+                string objectiveId = missionObjectiveIds[i];
+                if (!Director.IsObjectiveComplete(objectiveId) &&
+                    FindObjectiveTarget(objectiveId) != null)
+                {
+                    currentObjectiveId = objectiveId;
+                    break;
+                }
+            }
+
+            // Keep a deterministic target for debrief/terminal states after every
+            // objective in the active mission has been completed.
+            if (string.IsNullOrWhiteSpace(currentObjectiveId))
+            {
+                for (int i = missionObjectiveIds.Length - 1; i >= 0; i--)
+                {
+                    if (FindObjectiveTarget(missionObjectiveIds[i]) != null)
+                    {
+                        currentObjectiveId = missionObjectiveIds[i];
+                        break;
+                    }
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(currentObjectiveId))
+            {
+                for (int i = 0; i < level.targets.Length; i++)
+                {
+                    if (level.targets[i] != null && !string.IsNullOrWhiteSpace(level.targets[i].id))
+                    {
+                        currentObjectiveId = level.targets[i].id;
+                        break;
+                    }
+                }
+            }
+
+            // The opening Red Bay scene contains objective models for the three
+            // Chapter 01 missions. Build visibility from the campaign's stable ID
+            // sequence, not from assumptions about parallel array positions.
+            var visibleObjectiveIds = new HashSet<string>(StringComparer.Ordinal);
+            bool reachedCurrentMission = false;
+            CampaignMission[] campaignMissions = CampaignContent.Missions ?? Array.Empty<CampaignMission>();
+            for (int missionIndex = 0; missionIndex < campaignMissions.Length; missionIndex++)
+            {
+                CampaignMission mission = campaignMissions[missionIndex];
+                if (mission == null || mission.objectiveIds == null) continue;
+
+                if (string.Equals(mission.id, currentMission.id, StringComparison.Ordinal))
+                {
+                    reachedCurrentMission = true;
+                    bool revealRemainingObjectives = false;
+                    for (int objectiveIndex = 0; objectiveIndex < mission.objectiveIds.Length; objectiveIndex++)
+                    {
+                        string objectiveId = mission.objectiveIds[objectiveIndex];
+                        if (!revealRemainingObjectives && !Director.IsObjectiveComplete(objectiveId))
+                            revealRemainingObjectives = true;
+                        if (revealRemainingObjectives)
+                            visibleObjectiveIds.Add(objectiveId);
+                    }
+                    continue;
+                }
+
+                if (reachedCurrentMission)
+                {
+                    for (int objectiveIndex = 0; objectiveIndex < mission.objectiveIds.Length; objectiveIndex++)
+                        visibleObjectiveIds.Add(mission.objectiveIds[objectiveIndex]);
+                }
+            }
+
+            for (int i = 0; i < level.targets.Length; i++)
+            {
+                LandingData.Task target = level.targets[i];
+                if (target == null) continue;
+
+                bool persistentStoryAnchor =
+                    target.id == "shore.reach_relay" || target.id == "forest.free_eldraski";
+                GameObject targetObject = FindObjectiveObject(target.id);
+                if (targetObject)
+                    targetObject.SetActive(visibleObjectiveIds.Contains(target.id) || persistentStoryAnchor);
+            }
         }
         void OnDialogue(CampaignDialogueBeat beat) => calls.Enqueue(beat.id);
         void OnRadioRequested(string localizedRadioText)
@@ -899,8 +1141,9 @@ namespace DeadEarth.Story
             bool openingMission=Director.CurrentMission.id=="01-01";
             if(openingMission)
             {
-                float distanceToRelay=relayTargetIndex>=0
-                    ? Vector3.Distance(pos,island.MapPosition(level.targets[relayTargetIndex].Location))
+                LandingData.Task relayTarget = FindObjectiveTarget("shore.reach_relay");
+                float distanceToRelay = relayTarget != null
+                    ? Vector3.Distance(pos, island.MapPosition(relayTarget.Location))
                     : float.PositiveInfinity;
                 ActiveMission0101Phase=Mission0101EncounterRules.ResolvePhase(
                     Director.IsObjectiveComplete("shore.radio"),
@@ -1146,8 +1389,9 @@ namespace DeadEarth.Story
             embodiedFocusTarget = null;
             if(page!=Page.Play||!player.Health.IsAlive||Range>3.25f||actor!=player.gameObject)return;
             embodiedCueValid = true;
-            if (index > -1 && index < objects.Count && objects[index])
-                embodiedFocusTarget = objects[index].transform;
+            GameObject focusedObjective = Target != null ? FindObjectiveObject(Target.id) : null;
+            if (focusedObjective)
+                embodiedFocusTarget = focusedObjective.transform;
 
             // Cache the cue before the objective can advance and change Target.
             string interactedObjectiveId = Target.id;

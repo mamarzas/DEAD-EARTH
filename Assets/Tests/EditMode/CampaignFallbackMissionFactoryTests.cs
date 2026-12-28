@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using DeadEarth.Story;
 using DeadEarth.App;
@@ -142,6 +143,76 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void ObjectiveValidatorAcceptsEveryCanonicalMissionFallback()
+        {
+            foreach (CampaignMission mission in CampaignContent.Missions)
+            {
+                LandingData.Task[] targets = CampaignFallbackMissionFactory.BuildTargets(mission);
+                bool valid = ValidateObjectiveRecords(mission, targets, out string error);
+                Assert.IsTrue(valid, mission.id + ": " + error);
+            }
+        }
+
+        [Test]
+        public void ObjectiveValidatorRejectsNullDuplicateBlankAndModelLessTargets()
+        {
+            CampaignMission mission = CampaignContent.Missions[1];
+            LandingData.Task[] valid = CampaignFallbackMissionFactory.BuildTargets(mission);
+
+            LandingData.Task[] nullRecord = (LandingData.Task[])valid.Clone();
+            nullRecord[0] = null;
+            Assert.IsFalse(ValidateObjectiveRecords(mission, nullRecord, out _));
+
+            LandingData.Task[] duplicate = (LandingData.Task[])valid.Clone();
+            duplicate[1] = new LandingData.Task
+            {
+                id = duplicate[0].id,
+                model = duplicate[1].model
+            };
+            Assert.IsFalse(ValidateObjectiveRecords(mission, duplicate, out _));
+
+            LandingData.Task[] blankId = (LandingData.Task[])valid.Clone();
+            blankId[0] = new LandingData.Task { id = " ", model = "Map" };
+            Assert.IsFalse(ValidateObjectiveRecords(mission, blankId, out _));
+
+            LandingData.Task[] blankModel = (LandingData.Task[])valid.Clone();
+            blankModel[0] = new LandingData.Task { id = blankModel[0].id, model = "" };
+            Assert.IsFalse(ValidateObjectiveRecords(mission, blankModel, out _));
+        }
+
+        [Test]
+        public void ObjectiveValidatorRejectsMissingAndDuplicateCampaignObjectiveIds()
+        {
+            CampaignMission source = CampaignContent.Missions[1];
+            LandingData.Task[] targets = CampaignFallbackMissionFactory.BuildTargets(source);
+
+            var missing = new CampaignMission(
+                source.id, source.chapter, source.title, source.premise, source.location,
+                new[] { "objective.does_not_exist" }, source.unlock);
+            Assert.IsFalse(ValidateObjectiveRecords(missing, targets, out _));
+
+            var duplicate = new CampaignMission(
+                source.id, source.chapter, source.title, source.premise, source.location,
+                new[] { source.objectiveIds[0], source.objectiveIds[0] }, source.unlock);
+            Assert.IsFalse(ValidateObjectiveRecords(duplicate, targets, out _));
+        }
+
+        private static bool ValidateObjectiveRecords(
+            CampaignMission mission,
+            LandingData.Task[] targets,
+            out string error)
+        {
+            MethodInfo validator = typeof(QuietLanding).GetMethod(
+                "ValidateMissionObjectiveRecords",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(validator, "QuietLanding's startup validator must remain available.");
+            object[] arguments = { mission, targets, null };
+            bool result = (bool)validator.Invoke(null, arguments);
+            error = arguments[2] as string;
+            return result;
+        }
+
+        [Test]
         public void MissingMissionDataProducesAnEmptyArray()
         {
             Assert.IsEmpty(CampaignFallbackMissionFactory.BuildTargets(null));
@@ -150,11 +221,18 @@ namespace DeadEarth.Tests
         }
 
         [Test]
-        public void MissingObjectiveModelsResolveToKnownProceduralModelKeys()
+        public void MissingObjectiveModelsResolveToExistingRuntimePayloads()
         {
             foreach (CampaignMission mission in CampaignContent.Missions)
-                foreach (string id in mission.objectiveIds)
-                    Assert.IsNotEmpty(CampaignFallbackMissionFactory.ModelForObjective(id));
+            {
+                LandingData.Task[] targets = CampaignFallbackMissionFactory.BuildTargets(mission);
+                foreach (LandingData.Task target in targets)
+                {
+                    Assert.IsNotEmpty(target.model, mission.id + " / " + target.id);
+                    Assert.IsNotNull(Resources.Load<TextAsset>("Models/" + target.model),
+                        mission.id + " / " + target.id + " references missing runtime model " + target.model);
+                }
+            }
         }
     }
 }
