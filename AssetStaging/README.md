@@ -1,0 +1,49 @@
+# Asset Staging Intake
+
+This directory is the canonical, non-runtime source intake area for externally sourced or generated packages awaiting technical and production review.
+
+## Contents
+
+- `SourceAssets/`: 29 original source packages (ZIP, GLB and USDZ).
+- `SHA256SUMS.txt`: expected SHA-256 for each original package.
+- `.gitattributes`: Git LFS tracking for all files below `SourceAssets/`.
+
+Do not unpack over the source packages or rewrite these originals in place. Keep source package names and hashes stable; perform extraction and inspection into temporary or generated output directories.
+
+## Forensic tooling
+
+The read-only inspection tools live in `Tools/AssetForensics/`:
+
+- `asset_forensic_audit.py`: bounded archive extraction, checksum verification, package inventory, GLB/USDZ metadata inspection and duplicate detection.
+- `render_asset_model_previews.py`: isolated, non-destructive geometry preview generation using Blender with the configured format fallbacks.
+
+Example from the repository root:
+
+```bash
+python Tools/AssetForensics/asset_forensic_audit.py \
+  --source AssetStaging/SourceAssets \
+  --checksums AssetStaging/SHA256SUMS.txt \
+  --out audit-output
+
+python Tools/AssetForensics/render_asset_model_previews.py \
+  --source AssetStaging/SourceAssets \
+  --out audit-output/previews
+```
+
+The GitHub Actions workflow `.github/workflows/asset-forensic-audit.yml` runs the same intake audit with Git LFS hydration enabled.
+
+## Promotion gate — mandatory
+
+Presence in this folder, checksum success, static parsing, archive extraction, or a rendered preview does **not** make an asset production-ready.
+
+Before an asset is copied or imported into the active Unity project under `Assets/`, it must pass the relevant review gates:
+
+1. Verify source provenance, redistribution licence and attribution requirements.
+2. Review the asset visually and technically in the appropriate DCC application.
+3. Validate scale, transforms, topology, normals, UVs, material maps, texture resolution, rigging and animation where applicable.
+4. Configure Unity import settings, compression, LODs, colliders and platform budgets.
+5. Create and preserve Unity `.meta` files and stable GUIDs.
+6. Integrate through the correct prefab, material, scene and runtime data contracts.
+7. Run Unity import/build/play-mode and target-device performance checks.
+
+Never replace canonical runtime content or stable identifiers merely to make an intake package fit. Raw intake content is evidence for review, not an automatic runtime dependency.
