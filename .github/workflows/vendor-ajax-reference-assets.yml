@@ -6,6 +6,8 @@ on:
       - feature/ajax-3d-pipeline-research-2026-12-28
     paths:
       - .github/workflows/vendor-ajax-reference-assets.yml
+      - Tools/AjaxPipeline/validate_glb.mjs
+      - Tools/AjaxPipeline/validate_ajax_intake.py
   pull_request:
     types: [opened, reopened]
     branches: [main]
