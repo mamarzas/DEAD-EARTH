@@ -52,7 +52,7 @@ class WebReleaseContractTests(unittest.TestCase):
         alternate = save.index("#else", branch)
         web_branch = save[branch:alternate]
         self.assertIn("WriteSavePayload(payload, savePath, recoverFromBackup)", web_branch)
-        self.assertIn("DeadEarthWebStorageBridge.SyncPersistentData()", web_branch)
+        self.assertNotIn("DeadEarthWebStorageBridge", save)
         self.assertNotIn("Task.Run(", web_branch)
         self.assertIn("Task.Run(", save)
 
