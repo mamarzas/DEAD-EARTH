@@ -30,7 +30,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false
+      - name: Enforce Runtime vs quarantine Git LFS boundary
+        run: python scripts/validate_runtime_lfs_boundary.py
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -74,7 +76,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -95,7 +97,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false
+      - name: Enforce Runtime vs quarantine Git LFS boundary
+        run: python scripts/validate_runtime_lfs_boundary.py
       - name: Explain missing Unity license
         if: ${{ env.UNITY_LICENSE == '' }}
         run: echo "::notice::Unity validation was not run because UNITY_LICENSE is not configured."

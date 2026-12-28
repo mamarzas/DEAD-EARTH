@@ -1,0 +1,69 @@
+name: Cloud Unity Workstation Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "Tools/CloudUnityWorkstation/**"
+      - "Documentation/FREE_CLOUD_COMPUTE_ASSESSMENT.md"
+      - "Documentation/CLOUD_UNITY_WORKSTATION.md"
+      - "Documentation/CLOUD_UNITY_AGENT_FIRST_RUN.md"
+      - "scripts/tests/test_cloud_unity_workstation_contract.py"
+      - ".github/workflows/cloud-unity-workstation-contract.yml"
+  push:
+    branches: [feature/cloud-unity-workstation-2026-12-28]
+    paths:
+      - "Tools/CloudUnityWorkstation/**"
+      - "Documentation/FREE_CLOUD_COMPUTE_ASSESSMENT.md"
+      - "Documentation/CLOUD_UNITY_WORKSTATION.md"
+      - "Documentation/CLOUD_UNITY_AGENT_FIRST_RUN.md"
+      - "scripts/tests/test_cloud_unity_workstation_contract.py"
+      - ".github/workflows/cloud-unity-workstation-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-contract:
+    name: Python workstation safety contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run static safety contracts
+        run: python -m unittest discover -s scripts/tests -p "test_cloud_unity_workstation_contract.py" -v
+      - name: Validate Lightning Linux bootstrap shell syntax
+        run: bash -n Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh
+      - name: Check whitespace errors
+        run: git diff --check
+
+  powershell-parse:
+    name: PowerShell syntax validation
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Parse all workstation scripts
+        shell: pwsh
+        run: |
+          $scripts = @(
+            'Tools/CloudUnityWorkstation/Initialize-CloudUnityWorkstation.ps1',
+            'Tools/CloudUnityWorkstation/Start-PlayMode.ps1',
+            'Tools/CloudUnityWorkstation/Stop-PlayMode.ps1'
+          )
+          foreach ($script in $scripts) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $script), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error ("{0}: {1}" -f $script, $_.Message) }
+              throw "PowerShell parser reported syntax errors in $script"
+            }
+            Write-Host "PowerShell syntax OK: $script"
+          }
