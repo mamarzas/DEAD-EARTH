@@ -1,17 +1,19 @@
-# Ajax Asset Intake and Structural Validation — 2026-12-28
+# Ajax Asset Intake — Validation Summary (2026-12-28)
 
-**Status:** binary references and both historical GLB candidates were downloaded into the branch; structural checks passed.
+The GitHub Actions intake workflow 52285911732 completed successfully. It downloaded the three exact source views plus both historical GLBs, passed Khronos GLB validation, passed the custom structural audit, confirmed source SHA-256 values and committed the binaries/source copies through Git LFS.
 
-## Model inventory
-- Original source: 26,971,584 bytes; 291,194 triangles; 1 materials; 3 embedded images.
-- Rigged candidate: 32,089,656 bytes; 291,194 triangles; 1 skins; 24 joints; 1 animations; 1 materials.
+## Verified counts
 
-## Reference images
-- front: Ajax_Reference_Front.jpg — 1153×1536, 187,556 bytes, SHA-256 66175431ba1b3b0b41d7643d328c308eaaab62bcb36508c67b6df23fa23641cd.
-- back: Ajax_Reference_Back.jpg — 1152×1536, 181,674 bytes, SHA-256 23b5b79bbd1fbceb1b6bfc9442d29d407deed4885fb3317f7256012ee47b67f1.
-- profile: Ajax_Reference_Profile.jpg — 1152×1536, 125,546 bytes, SHA-256 b9e903ae0f7a04d83dfafe2e37398d8715a69b24ad8ca9277c80536ccc2acb50.
+- Original GLB: 26,971,584 bytes; 155,476 POSITION accessors; 291,194 triangles; 1 material; 3 4K textures.
+- Rigged GLB: 32,089,656 bytes; the same 155,476 POSITION accessors and 291,194 triangles; 1 skin; 24 joints; 1 walk clip (66 channels); 1 material; 3 embedded 4096×4096 maps.
+- Khronos: original 0 errors/0 warnings; rigged 0 errors/1 warning (NODE_SKINNED_MESH_NON_ROOT).
+- POSITION bounds: X 0.392 m, Y 1.710 m, Z 0.768 m, before evaluation of the skinned hierarchy.
+- No named finger joints and no morph targets.
 
-## Validation boundary
-Khronos glTF Validator reports are stored beside this report. Container, mesh, skin, animation and texture structure were checked automatically.
-Visual tattoo/face/gear fidelity and actual skin deformation remain manual review gates. Unity import, Humanoid Avatar validation, PlayMode tests and Android build/performance were not executed by this workflow.
-The current live Ajax prefab remains the rollback asset. No active prefab, model payload or runtime index was overwritten.
+The rigged mesh node char1 is parented under Armature with local scale 0.01. The Khronos warning says parent transforms will not affect a non-root skinned mesh. Unity import must verify SkinnedMeshRenderer world-space bounds; do not blindly change scale/bind poses.
+
+## Current stage
+
+Three reference images and both GLBs are stored in Git LFS. Byte-identical model source copies are staged under Assets/ArtSource/Characters/Ajax/. The Editor candidate builder is committed. It checks Generic/Humanoid Avatar validity, semantic anatomy coverage, bones/bindposes/weights/materials, 1.35–2.15 m world bounds, a Walk clip, an Idle rest-pose clip and a right-hand WeaponMount. The live Ajax prefab is read-only.
+
+**Not yet validated:** Unity Editor import, prefab creation, Avatar, controller execution, visual likeness of tattoos/gear, skin deformation, weapon grip, PlayMode and Android performance.

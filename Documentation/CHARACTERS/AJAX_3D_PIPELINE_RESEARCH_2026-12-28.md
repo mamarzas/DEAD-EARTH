@@ -1,3 +1,7 @@
+> **Superseding status update — 2026-12-28:** The former intake/download blocker is resolved. The original Tripo source GLB, existing rigged GLB and three original front/rear/profile JPEGs have all been downloaded by GitHub Actions, verified by SHA-256, and committed to Git LFS. The two GLBs are byte-identically staged under `Assets/ArtSource/Characters/Ajax/`. Khronos validation reports 0 errors for both files (the rigged GLB has one documented non-root skinned-mesh warning). Structural metrics and the transform-scale risk are in `AJAX_MODEL_STRUCTURAL_AUDIT_2026-12-28.md`. The current Editor candidate builder is committed but has not been run in Unity; no prefab/avatar/runtime/Android validation is claimed. See `AJAX_HUMANOID_INTEGRATION.md` for current state. Earlier statements in this research report saying the model binaries were not yet downloaded/committed refer to the pre-ingestion state and are superseded by this update.
+
+---
+
 # Ajax 3D Reconstruction Pipeline Research — 2026-12-28
 
 ## Decision
