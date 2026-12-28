@@ -157,9 +157,18 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         relay = next(target for target in landing_data["targets"] if target["id"] == "shore.reach_relay")
         self.assertEqual((relay["x"], relay["z"]), (3, 73))
 
-    def test_player_entry_anchor_matches_runtime_spawn_source(self):
+    def test_player_entry_anchor_is_ground_resolved_before_runtime_spawn(self):
         quiet_landing = (ROOT / "Assets" / "Scripts" / "Story" / "QuietLanding.cs").read_text(encoding="utf-8")
-        self.assertIn("Instantiate(ajax,new Vector3(0,.02f,0),Quaternion.identity)", quiet_landing)
+        spawn = "player=Instantiate(ajax,ResolveGroundPosition(new Vector3(0,.02f,0)),Quaternion.identity);"
+        self.assertIn(spawn, quiet_landing)
+
+        resolver_start = quiet_landing.index("Vector3 ResolveGroundPosition(Vector3 candidate)")
+        resolver_end = quiet_landing.index("\\n        void SpawnAdaptiveFieldSupplies()", resolver_start)
+        resolver = quiet_landing[resolver_start:resolver_end]
+        self.assertIn("Physics.Raycast(candidate + Vector3.up * 3f, Vector3.down", resolver)
+        self.assertIn("return ground.point + Vector3.up * .02f;", resolver)
+        self.assertIn("const float caveStartHeight = 1.05f;", resolver)
+        self.assertIn("const float caveGrade = .021875f;", resolver)
 
     def test_west_cove_is_reachable_from_the_chapter_route(self):
         self.assertIn("new Vector2(-9f, 91f), new Vector2(-155f, 125f)", self.builder)
