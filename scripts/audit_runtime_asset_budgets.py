@@ -36,11 +36,12 @@ class ModelFacts:
     path: Path
     byte_size: int
     node_names: tuple[str, ...]
+    node_children: tuple[tuple[int, ...], ...]
     nodes: int
     meshes: int
     vertices: int
     animation_names: tuple[str, ...]
-    animation_channel_signature: tuple[tuple[str, str, int], ...]
+    animation_channel_signature: tuple[tuple[str, str, str, int], ...]
     buffer_views: int
     accessors: int
 
@@ -158,7 +159,7 @@ def parse_custom_glb(path: Path) -> ModelFacts:
                 raise AssetAuditError(f"{path.name}: node {node_index} has invalid child {child}")
 
     animation_names: list[str] = []
-    channel_signature: list[tuple[str, str, int]] = []
+    channel_signature: list[tuple[str, str, str, int]] = []
     for animation in document.get("animations") or []:
         animation_name = str(animation.get("name") or "")
         if not animation_name:
@@ -198,7 +199,9 @@ def parse_custom_glb(path: Path) -> ModelFacts:
 
     return ModelFacts(
         name=path.stem, path=path, byte_size=len(data),
-        node_names=tuple(names), nodes=len(nodes),
+        node_names=tuple(names),
+        node_children=tuple(tuple(int(child) for child in node.get("children") or ()) for node in nodes),
+        nodes=len(nodes),
         meshes=referenced_meshes, vertices=vertices,
         animation_names=tuple(animation_names),
         animation_channel_signature=tuple(sorted(channel_signature)),
@@ -214,6 +217,8 @@ def compare_mobile_pair(full: ModelFacts, mobile: ModelFacts) -> dict[str, Any]:
     # <Family>Mobile. Every rig/bone name and child order beneath it must remain exact.
     if mobile.node_names[0] != full.node_names[0] + "Mobile" or full.node_names[1:] != mobile.node_names[1:]:
         raise AssetAuditError(f"{mobile.name}: rig/bone hierarchy differs from {full.name}")
+    if full.node_children != mobile.node_children:
+        raise AssetAuditError(f"{mobile.name}: hierarchy parent/child topology differs from {full.name}")
     if full.meshes != mobile.meshes:
         raise AssetAuditError(f"{mobile.name}: mesh section count differs from {full.name}")
     if full.animation_names != mobile.animation_names:
