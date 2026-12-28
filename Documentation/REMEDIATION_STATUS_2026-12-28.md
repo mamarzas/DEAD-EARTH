@@ -7,7 +7,7 @@
 **Remediation branch:** `fix/ci-lfs-isolation-2026-12-28`  
 **Pull request:** #136 — Decouple Unity CI from quarantined Git LFS assets  
 **Audited base commit:** `15134df08dfc5cd297affd42e7a76525e047892a`  
-**Latest statically validated PR head:** `23e77e1671ade27cf12fb7d6ba9cca62aaac7dd2`
+**Latest statically validated PR head:** `dcfbfbe7280ba86a5c200b350b3f2a6cb579c644`
 
 This record separates repository/source fixes from Unity Editor, binary-source and physical-device acceptance. A static pass, a source file, a design record or a generated scene file is not treated as runtime acceptance.
 
@@ -36,18 +36,20 @@ The root project has source systems and authored data, but the pinned Unity-gene
 5. **Hardened mission objective spawning.** Null target records, blank objective IDs, duplicate IDs, missing model keys and unresolved runtime model keys are rejected before a visual is spawned. A malformed duplicate can no longer leave an orphaned visible objective GameObject outside the ID map.
 6. **Refactored mission target lookup to stable IDs.** `QuietLanding` now maps objective IDs to their spawned GameObjects, resolves the active objective by the canonical `CampaignMission.objectiveIds` order, and builds objective visibility from the campaign's stable IDs. Range checks, relay distance and interaction focus use ID lookups rather than matching entries in two parallel arrays.
 7. **Updated the Red Bay regression contract.** Tests now assert ground-resolved player spawning and stable-ID objective lookup rather than stale positional assumptions.
-8. **Documented the boundary and release gates.** The README links this report; no release-readiness claim is inferred from source presence.
+8. **Corrected the Red Bay SFX installer checksum.** The `DE_Quarantine_Gate.wav` SHA-256 literal was 62 characters and did not match the archive. It is now the correct 64-character digest, independently checked against the archive checksum list and package manifest. A regression test parses all six installer specs, checks their SHA-256 values and verifies each ID/path/bus against the runtime audio manifest.
+9. **Documented the boundary and release gates.** The README links this report; no release-readiness claim is inferred from source presence.
 
 ## 3. Verification actually completed
 
-GitHub Actions run [52222814749](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52222814749), on PR head `1afbd8b906fcc20d1c1215c7f304e1d19a84713e`, completed with:
+GitHub Actions run [52223367764](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52223367764), on PR head `dcfbfbe7280ba86a5c200b350b3f2a6cb579c644`, completed with:
 
 | Check | Result | Interpretation |
 |---|---|---|
 | LFS pointer quarantine inventory | PASS | No LFS pointers were found outside the allowed quarantine |
 | Causal World Memory reference tests | PASS | Static/reference-model checks only |
 | Enemy asset audit tests | PASS | Authored inventory and repository contracts pass |
-| Route graph / Tools tests | PASS | Includes the new LFS-pointer and stable-ID regression tests |
+| Route graph / Tools tests | PASS | Includes the LFS pointer inventory and stable-ID mission target tests |
+| Installer checksum regression | PASS | Confirms all six Red Bay SFX SHA-256 literals are 64-character hashes matching the pinned source master manifest |
 | 50 Chapter 01 enemy-presence/profile audit | PASS | Authored data is internally consistent; it does not mean 50 unique models |
 | 34-character design catalogue audit | PASS | Catalogue consistency only; it does not mean models are generated |
 | Campaign director script validation | PASS | Authored campaign data and dialogue contracts pass |
@@ -79,6 +81,22 @@ Verified:
 
 **Important boundary:** this validates the original source archive and payloads, not their installation in the Unity project. The existing menu command `DEAD-EARTH → Audio → Install Chapter 01 Audio Packs` runs both the six Red Bay generated SFX pack installer and the 16-clip physiology installer; the dedicated physiology command `DEAD-EARTH → Audio → Install Physiological Audio Pack v1` is also available. These perform checksum-guarded download, import and post-import validation inside Unity. The static CI report still shows the runtime payload at **0/16 installed** because the Editor installer has not run in this project checkout. Listening QA and Android playback/spatialization checks also remain open.
 
+### Red Bay one-shot SFX masters
+
+The original Red Bay SFX archive referenced by `RedBayGeneratedSfxInstaller.cs` was downloaded and independently verified after fixing the installer digest.
+
+Verified:
+- archive download: HTTP 200; 6,716,756 bytes;
+- six of six installer entries are present;
+- all six SHA-256 values now match the corrected Unity installer, archive `SHA256SUMS.txt` and package manifest;
+- all six are stereo, 48 kHz, signed 16-bit PCM;
+- all six match the declared duration of 4.000229 s (within the installer tolerance);
+- the package manifest's `truePeakDbfs` values meet its stated ceiling.
+
+The checksum fix is important: before the repair, the Red Bay pack installer would deterministically reject the Quarantine Gate master even though the archive and manifest contained the correct file. The regression test now prevents this from recurring.
+
+**Important boundary:** these WAVs have only been verified as source masters. They have not yet been imported into `Assets/Resources/Audio/SFX/Generated` by Unity, and no listening/mix/Play Mode/Android playback result is claimed.
+
 ## 5. Remaining blockers and content production
 
 | Domain | Verified repository state | Work still required |
@@ -93,6 +111,7 @@ Verified:
 | World Memory | First Echo Trace discovery slice records a bounded event and provenance-linked player observation | Actor perception and memory, evidence-family inference, competing hypotheses, uncertainty decay, regional consequences and full medical-incident wiring |
 | Main audio | Audio event manifest and runtime routing exist; static validator reports 129 files present and 8 Editor-generated files pending | Generate/import the eight manifest-driven assets through the approved Editor pipeline, then perform listening, mix, transition, spatialization and device QA |
 | Physiological audio | Exact 16-file source archive and checksums independently verified; installer exists | Run the Unity Editor installer; validate imported Resources, state transitions and playback on target devices |
+| Red Bay SFX | Exact six-file source archive and hashes verified; malformed Quarantine Gate checksum fixed in PR #136 | Run the Unity Editor installer and validator; perform listening/mix, gameplay trigger, Play Mode and Android playback QA |
 | Cinematic / animation | Cinematic asset manifest is structurally valid | The ten scoped cinematic asset specifications remain marked not generated/imported; author, stage and validate the actual assets |
 | Android | Build configuration and workflow source exist | Configure Unity license and prerequisites; build ARM64 IL2CPP; test lifecycle, save/load, input, audio, thermal behavior, memory and frame times on physical devices |
 
@@ -109,6 +128,6 @@ Verified:
 
 ## 7. Completion rule
 
-The PR has repaired the CI/LFS coupling and made the repository's static validation pass. It also removes fragile positional objective-to-model binding from `QuietLanding`. The 16 physiological audio masters are now confirmed recoverable and checksum-correct.
+The PR has repaired the CI/LFS coupling and made the repository's static validation pass. It also removes fragile positional objective-to-model binding from `QuietLanding`, rejects malformed/duplicate objective spawns, and fixes the Red Bay SFX installer's malformed digest. The 16 physiology masters and six Red Bay SFX masters are now confirmed recoverable and checksum-correct.
 
-This does **not** mean all project work is complete. The original LFS intake objects have not been restored, the 16 physiological WAVs have not yet been installed by Unity, the 48 missing metadata files remain for Editor import, the package lock and project settings are absent, and Unity/Android runtime acceptance has not run. Later campaign content, additional enemy models, the complete World Memory simulation and cinematic asset production remain open. No “AAA complete”, “release-ready” or “Android-ready” claim is justified until the corresponding Editor and device evidence exists.
+This does **not** mean all project work is complete. The original LFS intake objects have not been restored, the 16 physiological WAVs and six Red Bay SFX masters have not yet been installed by Unity, the 48 missing metadata files remain for Editor import, the package lock and project settings are absent, and Unity/Android runtime acceptance has not run. Later campaign content, additional enemy models, the complete World Memory simulation and cinematic asset production remain open. No “AAA complete”, “release-ready” or “Android-ready” claim is justified until the corresponding Editor and device evidence exists.
