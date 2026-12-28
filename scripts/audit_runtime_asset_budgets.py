@@ -208,8 +208,12 @@ def parse_custom_glb(path: Path) -> ModelFacts:
 
 def compare_mobile_pair(full: ModelFacts, mobile: ModelFacts) -> dict[str, Any]:
     """Check that the approved mobile derivative preserves the rig/animation contract."""
-    if full.node_names != mobile.node_names:
-        raise AssetAuditError(f"{mobile.name}: node/bone name order differs from {full.name}")
+    if not full.node_names or not mobile.node_names:
+        raise AssetAuditError(f"{mobile.name}: empty hierarchy")
+    # The generated derivative intentionally renames only the top-level node to
+    # <Family>Mobile. Every rig/bone name and child order beneath it must remain exact.
+    if mobile.node_names[0] != full.node_names[0] + "Mobile" or full.node_names[1:] != mobile.node_names[1:]:
+        raise AssetAuditError(f"{mobile.name}: rig/bone hierarchy differs from {full.name}")
     if full.meshes != mobile.meshes:
         raise AssetAuditError(f"{mobile.name}: mesh section count differs from {full.name}")
     if full.animation_names != mobile.animation_names:
