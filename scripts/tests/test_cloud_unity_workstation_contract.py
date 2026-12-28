@@ -143,6 +143,8 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         self.assertIn("Lightning AI Free Studio", free_doc)
         self.assertIn("Lightning Free Studio را Unity Editor Desktop یا محیط قابل‌بازی فرض نمی‌کنیم", free_doc)
         self.assertIn("هر 4 ساعت Restart", free_doc)
+        self.assertIn("پس از 2 یا 10 دقیقه بیکاری", free_doc)
+        self.assertIn("/teamspace/studios/this_studio", free_doc)
         self.assertIn("Named-user license", free_doc)
         self.assertIn("Floating License Server", free_doc)
         self.assertIn("GPU به VM اضافه نمی‌شود", free_doc)
