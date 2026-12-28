@@ -151,6 +151,13 @@ class RedBayMapExpansionTests(unittest.TestCase):
         self.assertIn("AddCaveNavigationSources", self.world_builder)
         self.assertIn("area = 1", self.world_builder)
         self.assertIn("terrainExclusions.Add(new Bounds(", self.world_builder)
+        # Seal the annex's barred window for AI while preserving the south doorway.
+        self.assertIn("new Vector3(-4.3f,wallY,-4.82f)", self.world_builder)
+        # Keep the cave portal open while preventing NavMesh routing through its rock piers/roof.
+        self.assertIn("new Vector3(-7.1f,3.0f,0f)", self.world_builder)
+        self.assertIn("new Vector3(7.1f,3.0f,0f)", self.world_builder)
+        self.assertIn("new Vector3(0f,6.05f,0f)", self.world_builder)
+        self.assertIn("new Vector3(6.4f,3.9f,12.0f)", self.world_builder)
         for landmark_id in ("eldraski_holding_annex", "river_cave", "echo_trace_terminal"):
             with self.subTest(landmark=landmark_id):
                 landmark = next(x for x in self.map_data["landmarks"] if x["id"] == landmark_id)
