@@ -312,6 +312,15 @@ namespace DeadEarth.Story
                 Flow.ReturnToMenu();
                 yield break;
             }
+
+            if (!ValidateMissionObjectiveRecords(Director.CurrentMission, level.targets, out string objectiveError))
+            {
+                Debug.LogError("Mission objective data is invalid for " + Director.CurrentMission.id +
+                    ": " + objectiveError + ". Returning to menu rather than entering a partially initialized mission.");
+                Flow.ReturnToMenu();
+                yield break;
+            }
+
             if (level.props == null) level.props = Array.Empty<LandingData.Site>();
             if (level.enemies == null) level.enemies = Array.Empty<LandingData.Patrol>();
 
@@ -628,6 +637,80 @@ namespace DeadEarth.Story
                 ResolveGroundPosition(radioPosition + new Vector3(1.0f, 0f, .8f)),
                 "battery." + missionId + ".radio", "battery-cell",
                 "Radio Battery", "باتری رادیو", 2);
+        }
+
+        static bool ValidateMissionObjectiveRecords(
+            CampaignMission mission,
+            LandingData.Task[] targets,
+            out string error)
+        {
+            error = string.Empty;
+            if (mission == null)
+            {
+                error = "campaign mission is missing";
+                return false;
+            }
+            if (targets == null || targets.Length < 2)
+            {
+                error = "fewer than two objective target records were supplied";
+                return false;
+            }
+
+            var targetIds = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < targets.Length; i++)
+            {
+                LandingData.Task target = targets[i];
+                if (target == null)
+                {
+                    error = "target record at index " + i + " is null";
+                    return false;
+                }
+                if (string.IsNullOrWhiteSpace(target.id))
+                {
+                    error = "target record at index " + i + " has no stable ID";
+                    return false;
+                }
+                if (!targetIds.Add(target.id))
+                {
+                    error = "duplicate target ID '" + target.id + "'";
+                    return false;
+                }
+                if (string.IsNullOrWhiteSpace(target.model))
+                {
+                    error = "target '" + target.id + "' has no model key";
+                    return false;
+                }
+            }
+
+            string[] objectiveIds = mission.objectiveIds ?? Array.Empty<string>();
+            if (objectiveIds.Length == 0)
+            {
+                error = "campaign mission has no objective IDs";
+                return false;
+            }
+
+            var expectedIds = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < objectiveIds.Length; i++)
+            {
+                string objectiveId = objectiveIds[i];
+                if (string.IsNullOrWhiteSpace(objectiveId))
+                {
+                    error = "campaign mission contains a blank objective ID at index " + i;
+                    return false;
+                }
+                if (!expectedIds.Add(objectiveId))
+                {
+                    error = "campaign mission repeats objective ID '" + objectiveId + "'";
+                    return false;
+                }
+                if (!targetIds.Contains(objectiveId))
+                {
+                    error = "campaign objective '" + objectiveId + "' has no matching scene target";
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         LandingData.Task FindObjectiveTarget(string objectiveId)
