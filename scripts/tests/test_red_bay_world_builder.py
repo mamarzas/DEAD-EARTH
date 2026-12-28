@@ -157,6 +157,13 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         relay = next(target for target in landing_data["targets"] if target["id"] == "shore.reach_relay")
         self.assertEqual((relay["x"], relay["z"]), (3, 73))
 
+    def test_repository_validator_allows_only_the_safe_objects_bounds_guard(self):
+        validator = (ROOT / "scripts" / "validate_repo.py").read_text(encoding="utf-8")
+        self.assertIn('"index >= 0 && index < objects.Count"', validator)
+        self.assertIn('quiet_landing.replace(', validator)
+        self.assertIn(r'\\bindex\\s*(?:==|>=|<=)', validator)
+        self.assertIn("stable objective IDs, not array positions", validator)
+
     def test_player_entry_anchor_resolves_the_authored_start_to_walkable_ground(self):
         quiet_landing = (ROOT / "Assets" / "Scripts" / "Story" / "QuietLanding.cs").read_text(encoding="utf-8")
         self.assertIn("player=Instantiate(ajax,ResolveGroundPosition(new Vector3(0,.02f,0)),Quaternion.identity);", quiet_landing)
