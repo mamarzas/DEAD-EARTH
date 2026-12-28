@@ -35,6 +35,7 @@ namespace DeadEarth.World
         readonly List<Object> owned = new List<Object>();
         readonly HashSet<string> warnedFallbacks = new HashSet<string>();
         readonly HashSet<string> warnedQualityFallbacks = new HashSet<string>();
+        static readonly string[] OptionalQualitySuffixes = { "Mobile", "Low", "Medium" };
         bool disposed;
         public readonly Material Surface;
 
@@ -192,10 +193,9 @@ namespace DeadEarth.World
             // never turn an otherwise valid authored character into a primitive fallback.
             // Full-detail geometry is preferred over an unapproved decimation or silhouette change.
             string baseName = requestedName;
-            string[] optionalSuffixes = { "Mobile", "Low", "Medium" };
-            for (int i = 0; i < optionalSuffixes.Length; i++)
+            for (int i = 0; i < OptionalQualitySuffixes.Length; i++)
             {
-                string suffix = optionalSuffixes[i];
+                string suffix = OptionalQualitySuffixes[i];
                 if (!requestedName.EndsWith(suffix, StringComparison.Ordinal) ||
                     requestedName.Length <= suffix.Length)
                     continue;
