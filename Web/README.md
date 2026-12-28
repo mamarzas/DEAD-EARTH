@@ -15,7 +15,8 @@ This folder is the deployment root for a WebGL build of the canonical Unity game
 2. Install Web Build Support for that exact Unity Editor version through Unity Hub.
 3. Resolve the project's package manifest in Unity Package Manager. Do not hand-author Packages/packages-lock.json or ProjectSettings/ProjectSettings.asset; both are documented Unity-generated blockers.
 4. Run the existing DEAD-EARTH > World > Build + Install Red Bay into Chapter 01 authoring command when the current Red Bay generated terrain/assets are not already installed in the saved Chapter 01 scene. Review the generated world audit and inspect the scene before building. The Web build does not silently run destructive world generation.
-5. Run DEAD-EARTH > Build Web release (WebGL).
+5. Open File > Build Profiles, select WebGL and switch the active platform. Wait until asset import and script compilation finish.
+6. Run DEAD-EARTH > Build Web release (WebGL). The menu command refuses to build when another platform is active; Unity must compile the project for WebGL before player export.
 
 The build command validates and includes the complete enabled Build Settings scene catalogue. It keeps all 15 campaign mission scenes plus the main menu; it does not replace the scene list with a Chapter-01-only subset. The command modifies Web Player publishing settings and replaces only Web/Build after the destructive-operation guard confirms the output path. It does not call the Android preparation routine.
 
