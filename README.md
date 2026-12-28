@@ -38,7 +38,7 @@ See [Documentation/ENEMY_MODEL_AUDIT.md](Documentation/ENEMY_MODEL_AUDIT.md) for
 
 ## Import workflow safety
 
-Third-party source packages are quarantined under `AssetStaging/` or handled by explicitly reviewed manual intake workflows; neither route automatically imports assets into Unity. Archive extraction and wholesale project-project overlays remain prohibited. See [Documentation/WORKFLOW_SECURITY.md](Documentation/WORKFLOW_SECURITY.md) and [AssetStaging/README.md](AssetStaging/README.md) for the current policy.
+Third-party source packages are quarantined under `AssetStaging/` or handled by explicitly reviewed manual intake workflows; neither route automatically imports assets into Unity. Archive extraction and wholesale project overlays remain prohibited. See [Documentation/WORKFLOW_SECURITY.md](Documentation/WORKFLOW_SECURITY.md) and [AssetStaging/README.md](AssetStaging/README.md) for the current policy.
 
 ## Campaign scope
 
@@ -63,8 +63,8 @@ The title/menu, settings and field inventory are being refined as a story-authen
 
 ## Current main-branch audit
 
-The current integration-fit baseline and prioritized remaining work are tracked in
-[Documentation/Production/INTEGRATION_FIT_AUDIT_2026-12-26.md](Documentation/Production/INTEGRATION_FIT_AUDIT_2026-12-26.md).
+The latest detailed integration-fit snapshot currently present in the repository is dated 2026-12-26; treat it as a historical snapshot, not as the live status of main:
+[Documentation/Production/INTEGRATION_FIT_AUDIT_2026-12-26.md](Documentation/Production/INTEGRATION_FIT_AUDIT_2026-12-26.md). For current branch/CI/content status, use [Documentation/PROJECT_STATUS_2026-12-28.md](Documentation/PROJECT_STATUS_2026-12-28.md).
 The [2026-12-20 main-branch audit](Documentation/MAIN_BRANCH_AUDIT_2026-12-20.md) remains a historical snapshot.
 The current audit distinguishes source-level implementation, static CI evidence, Unity Editor validation and physical-device verification.
 
