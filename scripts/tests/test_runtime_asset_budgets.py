@@ -45,7 +45,8 @@ class RuntimeAssetBudgetTests(unittest.TestCase):
             with self.subTest(family=family):
                 self.assertGreater(metrics["vertex_reduction_percent"], 45.0)
                 self.assertGreater(metrics["storage_savings_percent"], 35.0)
-                self.assertEqual(metrics["node_count"], metrics["node_count"])
+                self.assertGreater(metrics["node_count"], 0)
+                self.assertGreater(metrics["mesh_sections"], 0)
                 self.assertEqual(metrics["animation_clips"], 18)
                 self.assertEqual(metrics["animation_channels"], 216)
 
