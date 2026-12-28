@@ -47,11 +47,13 @@ GPU در Lightning رایگان دائمی نیست. جدول فعلی قیمت 
 
 1. از مرورگر گوشی به Lightning AI وارد شو و یک Studio از نوع Free CPU بساز؛ Machine باید CPU باشد، نه GPU.
 2. از Browser VS Code یا Terminal داخل Studio استفاده کن. این محیط برای سورس، تست‌های Python، اسناد و توسعهٔ ابزارهای کمکی است.
-3. Branch آزمایشی DEAD-EARTH را Clone کن. اسکریپت زیر فقط Branch معین را می‌پذیرد، origin را کنترل می‌کند، LFS را فقط برای مرزبندی بررسی می‌کند و تست‌ها/auditها را اجرا می‌کند:
+3. برای شروع لازم نیست مخزن را دستی Clone کنی. اسکریپت Bootstrap را مستقیم از همان Branch دانلود و اجرا کن؛ خودش Git/Git LFS را بررسی و در صورت نیاز Git LFS را از apt نصب می‌کند، سپس فقط Branch معین را دریافت می‌کند، origin و مرز LFS را کنترل می‌کند و تست‌ها/auditها را اجرا می‌کند:
 
 ~~~bash
-bash Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh
+curl -fsSL 'https://raw.githubusercontent.com/mamarzas/DEAD-EARTH/feature/cloud-unity-workstation-2026-12-28/Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh' | bash
 ~~~
+
+اگر پیش از آن خودت Checkout را ساخته‌ای، اسکریپت همان مسیر را از متغیر `DEAD_EARTH_ROOT` می‌گیرد و به Branch دیگری Switch نمی‌کند.
 
 4. فایل‌ها در Studio Home (`~` / `/teamspace/studios/this_studio`) نگهداری و پس از Sleep/Restart بازیابی می‌شوند؛ خود پردازش‌ها بازیابی نمی‌شوند. بعد از هر Restart یا Wake باید فرمان را دوباره اجرا کنی. Studio رایگان در صورت Idle نیز پس از timeout انتخابی 2 یا 10 دقیقه به Sleep می‌رود.
 5. این Studio به main Push نمی‌کند، هیچ تغییر Git را پاک نمی‌کند و هیچ Unity GUI یا Play Mode را ادعا نمی‌کند.
