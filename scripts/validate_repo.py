@@ -438,7 +438,12 @@ def main():
         require(len(paths) == 1, f"Duplicate {name} declarations: " + ", ".join(paths))
 
     quiet_landing = read_text("Assets/Scripts/Story/QuietLanding.cs")
-    require(not re.search(r"\bindex\s*(?:==|>=|<=)", quiet_landing),
+    # Ignore the non-negative collection-index guard used only to safely read
+    # the current target's display object. It does not choose mission logic.
+    quiet_landing_routing = quiet_landing.replace(
+        "index >= 0 && index < objects.Count", ""
+    )
+    require(not re.search(r"\bindex\s*(?:==|>=|<=)", quiet_landing_routing),
             "QuietLanding must route mission-specific behavior by stable objective IDs, not array positions.")
     for objective_id in ("shore.reach_relay", "shore.medkit", "shore.cache",
                          "forest.free_eldraski", "forest.trace", "escape.smoke"):
