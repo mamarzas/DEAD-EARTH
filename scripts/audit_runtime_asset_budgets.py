@@ -404,7 +404,7 @@ def run_audit() -> dict[str, Any]:
     field_actor = (ROOT / "Assets/Scripts/Characters/FieldActor.cs").read_text(encoding="utf-8")
     if "LoadLegacyModelPayload(name, out resolvedPayloadName)" not in field_models:
         raise AssetAuditError("FieldModels is missing the quality-tier-to-full-detail fallback")
-    if 'string[] optionalSuffixes = { "Mobile", "Low", "Medium" }' not in field_models:
+    if 'OptionalQualitySuffixes = { "Mobile", "Low", "Medium" }' not in field_models:
         raise AssetAuditError("FieldModels must explicitly recognize all optional quality suffixes")
     if 'source = modelName + "Mobile"' not in field_actor:
         raise AssetAuditError("FieldActor no longer requests the authored Mobile quality tier")
