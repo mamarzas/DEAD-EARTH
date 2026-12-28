@@ -1,163 +1,185 @@
 # DEAD-EARTH — Cloud Unity Workstation
 
-**Status:** implementation package prepared on `feature/cloud-unity-workstation-2026-12-28`; a real Windows/GPU host has not yet been provisioned or exercised.
+**وضعیت:** بستهٔ آماده‌سازی روی Branch آزمایشی ساخته شده است؛ هنوز هیچ Windows GPU Host خریداری یا Provision نشده و هیچ Unity Editor واقعی در Cloud اجرا نشده است.
 
-## Objective
+## هدف
 
-Provide a real, interactive Unity Editor for DEAD-EARTH on a cloud Windows machine. The workstation must be able to open the canonical Unity project, import its assets, enter and exit Play Mode, verify that the game loop advances, capture the Game View, and stream the desktop to the user's phone. This is deliberately more than a CI test runner.
+برای DEAD-EARTH یک Windows workstation ابری با GPU اختصاصی می‌خواهیم که Unity Editor واقعی را باز کند، Assets را Import کند، Runtime را در Play Mode اجرا کند، تصویر Game View بگیرد و امکان کنترل بازی زنده از گوشی را بدهد. این راه‌حل صرفاً CI یا Test Runner نیست؛ هدف یک محیط تعاملی توسعه و اجرای بازی است.
 
-## Verified project contract
+## قرارداد پروژه که بررسی شده است
 
-The canonical repository is `mamarzas/DEAD-EARTH`; `DEAD-EARTH-ASSET-STAGING` is not a source of truth. At the inspected main snapshot:
+منبع واحد و معتبر پروژه، مخزن mamarzas/DEAD-EARTH روی شاخه main است. مخزن DEAD-EARTH-ASSET-STAGING منبع کار نیست.
 
-- `ProjectSettings/ProjectVersion.txt` pins Unity **6000.7.1f1**.
-- `Packages/manifest.json` pins Universal Render Pipeline **17.7.0**.
-- Pinned URP version is **URP 17.7.0**.
-- The game is an offline, single-player third-person survival thriller for Android. The **Chapter 01 playable vertical slice** is the first runtime milestone; this workstation does not authorize changes to story canon or a claim that the full game is already playable.
-- `Documentation/UNITY_EDITOR_AI_BRIDGE.md` describes an existing bearer-token, loopback-only, read-only bridge on port `43821`. It is useful for safe inspection, but it does not edit content, build, start/stop Play Mode, or drive runtime input. Keep it intact; do not treat it as the new live-control layer.
-- Unity and Android Editor execution have not been independently proven by the current CI baseline. The latest main run checked during this work failed in GitHub Actions at Checkout, so Roslyn and repository invariant steps were skipped and the Unity/Android job was skipped. This is an infrastructure checkout failure, not evidence that the C# project compiles or fails to compile.
+در Snapshot بررسی‌شده:
+- Unity Editor دقیقاً 6000.7.1f1 است.
+- Universal Render Pipeline دقیقاً 17.7.0 است.
+- بازی یک Third-Person Survival Thriller تک‌نفره و آفلاین برای Android است.
+- اولین معیار اجرای واقعی، Chapter 01 playable vertical slice است؛ آماده‌سازی Workstation به‌تنهایی به معنای قابل‌بازی بودن کل بازی نیست.
+- Documentation/UNITY_EDITOR_AI_BRIDGE.md یک Bridge موجود با Bearer Token و اتصال Loopback روی 127.0.0.1:43821 را توصیف می‌کند. آن Bridge فقط خواندنی است و Play Mode را کنترل نمی‌کند. آن را حفظ می‌کنیم و جایگزینش نمی‌کنیم.
+- آخرین اجرای CI بررسی‌شده روی main در مرحلهٔ Checkout شکست خورده بود؛ C# و Unity build پس از آن اجرا نشدند. این نتیجه نه سلامت کد را اثبات می‌کند و نه خرابی آن را.
 
-## Proposed host
+## Workstation پیشنهادی
 
-**Recommended first host: Shadow PC Pro — Expert Pro (Europe).** The current official offer lists Windows 11, NVIDIA Quadro RTX 6000 with 24 GB VRAM, 12 vCPU Intel Xeon, 41 GB RAM, and a Pro-tier storage allocation that Shadow lists as 768 GB total; its separate hardware specification page describes 256 GB SSD plus 512 GB HDD, so confirm the exact SSD/HDD allocation at checkout before choosing where to place `Library/`. The live promotion displays €56.24/month equivalent on the one-year plan (regular listed price €74.99/month). Shadow states that subscription periods are paid in advance in one payment and auto-renew for the same duration at the then-current standard price unless cancelled. The current new-customer promotion is advertised through January 4, 2027 at 17:00 Paris time in eligible markets; confirm eligibility, full upfront total, VAT and renewal terms at checkout before accepting. This is a hardware recommendation, not a purchase or signup.
+**انتخاب پیشنهادی اول: Shadow PC Pro — Expert Pro در منطقهٔ اروپا.**
 
-The 41 GB RAM tier is preferred over a 28 GB tier for heavy Unity imports, URP editor work and large environments. The bootstrap requires at least 120 GB free on the chosen project volume before cloning and importing. Keep the Git checkout, Unity Editor, Unity download cache and project `Library/` on SSD. Shadow Pro currently advertises 210 hours/month, an 8-hour maximum session and a 120-minute idle timeout; the separate Always On option changes the cost and usage model and is not included by default.
+مشخصات فعلی عرضهٔ رسمی Expert Pro:
+- Windows 11
+- NVIDIA Quadro RTX 6000 با 24 GB VRAM
+- Intel Xeon با 12 vCPU و فرکانس اعلامی تا 4.5 GHz
+- 41 GB RAM
+- صفحهٔ پیشنهاد رسمی 256 GB SSD + 512 GB HDD دوم را فهرست می‌کند؛ در صفحهٔ پشتیبانی Shadow نحوهٔ نمایش ظرفیت Pro متفاوت است. جزئیات واقعی در Checkout/Manager را پیش از خرید کنترل کن.
+- قیمت تبلیغ‌شدهٔ فعلی 56.24 یورو در ماه معادل پلن یک‌ساله است؛ مبلغ دورهٔ 12ماهه طبق شرایط آفر یکجا و پیشاپیش پرداخت می‌شود. حاصل سادهٔ قیمت ماهانه در 12، حدود 674.88 یورو پیش از هر هزینه/مالیات اضافی است؛ مبلغ نهایی Checkout مرجع قطعی است.
+- آفر فعلی برای مشتری جدید و بازارهای واجد شرایط تا 4 ژانویهٔ 2027 ساعت 17:00 به وقت پاریس اعلام شده است. تخفیف فقط برای دورهٔ اول اعمال می‌شود و اشتراک در پایان دوره با قیمت استانداردِ آن زمان، خودکار برای همان طول دوره تمدید می‌شود مگر لغو شود.
+- Pro به‌صورت پایه 210 ساعت در ماه، حداکثر 8 ساعت برای هر Session و 120 دقیقه Idle Timeout دارد. Always On یک گزینهٔ هزینه‌دار جداگانه است و برای اجرای 24/7 باید جداگانه فعال و پرداخت شود.
 
-**Always On is optional and intentionally excluded from the initial setup.** Shadow advertises it as a 24/7 workstation feature, but it changes the recurring cost profile. Do not enable it until the exact add-on price, fair-use/session limits and billing terms are accepted. A persistent always-on machine is not the same thing as a reliable Agent scheduler; use a separate orchestrator only after the machine is stable.
+این مشخصات برای واردکردن پروژهٔ سنگین Unity از نظر RAM و VRAM انتخاب مناسب‌تری از پلن‌های 16/28GB RAM است. Bootstrap حداقل 120 GB فضای آزاد روی Volume انتخاب‌شده می‌خواهد و مسیر پیش‌فرض پروژه را روی C: SSD می‌سازد. Git Checkout، Unity Editor، Download Cache و Library را روی SSD نگه دار؛ HDD ثانویه را برای آرشیو/فایل‌های حجیم نگه دار.
 
-## User access from a phone
+این یک پیشنهاد سخت‌افزاری است، نه سفارش یا خرید. هنوز هیچ هزینه‌ای پرداخت نشده است. Always On هم عمداً در این طرح Provision نمی‌شود.
 
-Shadow PC supports its mobile app on Android/iOS and also offers browser access through `pc.shadow.tech` on Chromium browsers. The browser stream is currently early access and has limitations; use the official Android app for primary operation when possible. A Bluetooth keyboard/mouse or controller is strongly recommended for Editor work. Browser mode supports streaming up to 1440p/60Hz according to the current help page; network stability and H.264 hardware decoding affect the experience.
+## دسترسی از گوشی
 
-## Control architecture
+Shadow یک Windows PC کامل در Cloud است؛ از Android/iOS App یا مرورگر Chromium سازگار می‌توان به Stream آن متصل شد. برای کار در Unity Editor، Keyboard و Mouse بلوتوثی بسیار کمک می‌کند. گوشی صرفاً نمایشگر بازی نیست: در صورت پشتیبانی برنامه و کنترل‌های ورودی، می‌تواند دسکتاپ و بازی را کنترل کند. پشتیبانی Touch را نباید به‌جای Keyboard/Gamepad بدون آزمایش فرض کرد.
 
-```text
-Codex CLI + official Unity Agent plugin
-            (runs locally on the Shadow workstation)
-                       │ local process / MCP stdio
-                       ▼
-             Unity CLI (official)
-                       │ local 127.0.0.1 only
-                       ▼
-          Unity Pipeline package
-                       │
-                       ▼
-         Unity Editor 6000.7.1f1
-              │             │
-              ▼             ▼
-        Edit/Inspect      Play Mode
-              │             │
-              └──────┬──────┘
-                     ▼
-             Game View / Runtime
-                     │
-          local screenshot or stream
-                     │
-                     ▼
-            Shadow stream to phone
-```
+## معماری کنترل Unity
 
-Unity's current documentation uses Unity CLI + `com.unity.pipeline` as the supported replacement for the deprecated in-Editor AI Assistant MCP server. The CLI has direct Editor commands (`unity command ...`, including `unity command script eval`) and an MCP server (`unity mcp`). Keep the CLI, MCP client and Editor on the same Shadow machine. Do not expose Pipeline ports through a public endpoint, LAN binding, reverse proxy, Vercel tunnel, Railway tunnel, or SSH port forwarding. Current Pipeline versions bind to `127.0.0.1` and require an auth token; older versions before 0.8.0 could bind every interface, so accept only 0.8.0+ and verify the binding.
+~~~text
+ChatGPT / Engineering Agent
+          │
+          ▼
+Codex CLI + Official Unity Agent Plugin
+     (روی همان Shadow Windows Host)
+          │  local process / MCP stdio
+          ▼
+       Unity CLI
+          │  127.0.0.1 only
+          ▼
+    Unity Pipeline package
+          │
+          ▼
+ Unity Editor 6000.7.1f1
+       │           │
+       ▼           ▼
+   Inspect/Edit   Play Mode
+       │           │
+       └─────┬─────┘
+             ▼
+      Runtime / Game View
+             │
+             ▼
+   Shadow stream to phone
+~~~
 
-Unity CLI is free and separate from Unity AI. The Unity Editor still requires the user's own valid Unity sign-in/license for their usage tier. Codex CLI authenticates with the user's ChatGPT account; it runs on the same Shadow machine as Unity, so its local Pipeline connection is available without exposing an Editor port. Never commit Unity credentials, tokens, license files, or Cloud session state to this repository.
+Unity در مسیر رسمی جدید خود، Unity CLI به‌همراه Package با نام com.unity.pipeline را برای کنترل Editor ارائه می‌کند. این مسیر جایگزین روش قدیمی MCP داخل AI Assistant شده است. CLI، Codex و Editor را روی همان Shadow PC نصب و اجرا می‌کنیم تا ارتباط با Pipeline محلی باقی بماند.
 
-## Bootstrap workflow
+نکتهٔ امنیتی حیاتی: فقط Pipeline با نسخهٔ 0.8.0 یا بالاتر قابل‌قبول است و آدرس‌های آن باید Loopback باشند. Bootstrap مقدار pipelineServer.endpoints را در پاسخ Unity CLI بررسی می‌کند و فقط 127.0.0.1، localhost یا ::1 را می‌پذیرد. هیچ Pipeline Port را به Public Internet، LAN، Reverse Proxy، Vercel، Railway Tunnel یا SSH Forwarding متصل نکن.
 
-The bootstrap is intentionally separate from cloud subscription creation. It provisions software only after the user has created and signed into the Windows workstation.
+Unity CLI به‌خودی‌خود رایگان است و از مجوز Unity Editor جداست. مالک حساب باید شخصاً Sign-in، فعال‌سازی License و پذیرش Unity Editor Software Terms را در Session خودش انجام دهد. Codex CLI نیز با حساب ChatGPT کاربر Sign-in می‌شود. Secret، License File و Token نباید وارد Git یا Chat شوند.
 
-1. Create a Shadow PC Pro workstation in the EU. Expert Pro is the recommended option for the 41 GB RAM / 24 GB VRAM envelope. Verify the actual GPU, RAM, free disk and plan limits in the Shadow console before importing the project. Do not buy extra storage or Always On automatically.
-2. Open the Shadow desktop from the official Android app. Attach a Bluetooth keyboard and mouse if available. In Windows, open **PowerShell** as the normal user (administrator elevation is requested by winget only when necessary).
-3. Download the bootstrap from this feature branch. Save it first, inspect it, and verify its SHA-256 against the value recorded in this document after this branch commit. Then execute it once with all desired switches. Do not clone the project first; the script clones the exact branch itself.
+## فایل‌های پیاده‌سازی این Branch
 
-   ```powershell
-   $uri = 'https://raw.githubusercontent.com/mamarzas/DEAD-EARTH/feature/cloud-unity-workstation-2026-12-28/Tools/CloudUnityWorkstation/Initialize-CloudUnityWorkstation.ps1'
-   $bootstrap = Join-Path $env:TEMP 'Initialize-CloudUnityWorkstation.ps1'
-   Invoke-WebRequest -Uri $uri -OutFile $bootstrap
-   Get-FileHash -LiteralPath $bootstrap -Algorithm SHA256
-   # Compare the hash with the SHA-256 recorded below before running.
-   & $bootstrap -InstallAndroidModule -InstallPipeline -InstallCodex
-   ```
+- Tools/CloudUnityWorkstation/Initialize-CloudUnityWorkstation.ps1 — بررسی سیستم Windows، RAM، GPU و فضای آزاد؛ نصب Git/Git LFS و Unity CLI؛ دریافت Branch مشخص پروژه؛ Hydration محدود LFS؛ کنترل نسخه Unity/URP؛ نصب Editor و Android module در صورت درخواست؛ Preflight مجوز و Terms؛ نصب Pipeline؛ تأیید Loopback و نصب Codex/Unity Agent Plugin.
+- Tools/CloudUnityWorkstation/Start-PlayMode.ps1 — فقط روی Branch و پروژهٔ Canonical مشخص‌شده کار می‌کند؛ Safe Mode و Endpoint را بررسی می‌کند؛ اگر Play Mode از قبل فعال باشد Session را تصاحب نمی‌کند؛ autoTick قبلی را ثبت می‌کند؛ Play Mode را شروع می‌کند؛ تغییر Time.frameCount را می‌سنجد و Game View واقعی را در Temp ذخیره می‌کند.
+- Tools/CloudUnityWorkstation/Stop-PlayMode.ps1 — فقط Session ثبت‌شده توسط Start helper را متوقف می‌کند و مقدار قبلی autoTick را برمی‌گرداند.
+- Documentation/CLOUD_UNITY_AGENT_FIRST_RUN.md — روند بررسی Canonical Scene، تعیین نقطهٔ شروع Chapter 01، اثبات Play Mode و کنترل واقعی بازی.
+- scripts/tests/test_cloud_unity_workstation_contract.py — تست‌های Static برای قراردادهای ایمنی و یکپارچگی مستندات.
+- .github/workflows/cloud-unity-workstation-contract.yml — Job مستقل تست‌های Python و Parser ویندوزی برای PowerShell.
 
-4. The bootstrap checks Windows, RAM, GPU and disk; installs Git, Git LFS and Unity CLI; clones only `feature/cloud-unity-workstation-2026-12-28`; fetches LFS only beneath `Assets/**`; verifies the pinned Unity `6000.7.1f1` and URP `17.7.0`; installs the Editor plus Android build support; opens the project; waits for readiness; signs into Unity; installs `com.unity.pipeline`; and installs Codex CLI plus the official Unity agent plugin. It then requests ChatGPT sign-in for Codex. Both sign-in steps are interactive and must be completed by the user in the Shadow session.
-5. The initial Unity import may take several minutes. Resolve only dialogs that arise from the actual project. If Unity opens in Safe Mode, shows compile errors, or asks to upgrade the project/packages, stop and inspect before proceeding. Do not upgrade Unity, URP, packages or render settings merely to silence a prompt.
-6. After setup, review `git status --short` and `git diff -- Packages/manifest.json Packages/packages-lock.json`. The Pipeline installer updates the project manifest/lock locally. Review that precise package change and commit it on this feature branch only after the first Editor import and package load are clean. The bootstrap deliberately does not commit or push anything. Do not rerun the initializer after Pipeline has changed the worktree; it refuses dirty trees as a safety measure.
-7. Start Codex from the repository root in PowerShell (`codex`). The official Unity plugin and Unity Pipeline skill are installed on the same machine as the Editor. Start with `Documentation/CLOUD_UNITY_AGENT_FIRST_RUN.md`; this instructs the agent to inspect the real Chapter 01 startup flow before starting the game and to preserve all authored content. Keep approval prompts enabled. Do not use `--full-auto` or unrestricted/dangerous mode.
-8. The `Tools/CloudUnityWorkstation/Start-PlayMode.ps1` helper is a guarded smoke-start tool for the *currently open* scene. It refuses to take over another user's Play Mode session, checks Safe Mode, stores the original `autoTick`, turns it on if needed, enters Play Mode, waits for `Time.frameCount` to advance and captures the Game View under ignored `Temp/CloudPlayMode/`. It leaves the game running for the user to play through the Shadow stream. It does not choose or invent the game's startup scene.
-9. When finished, run `Tools/CloudUnityWorkstation/Stop-PlayMode.ps1`. It stops only the managed session and restores the previous `autoTick` value. If an Editor dialog or domain reload blocks a command, inspect the Editor first; never repeat a mutating command blindly after a timeout.
+## راه‌اندازی پس از Provision شدن Shadow
 
-**Important limitation:** this ChatGPT mobile conversation does not itself get a network route into the Shadow machine's `127.0.0.1` Unity Pipeline endpoint. Codex is the local Unity operator on Shadow; the Shadow app streams the Editor/game to the phone. Do not attempt to turn the loopback API into a public chat endpoint.
+1. در Shadow PC Pro Expert یک Windows Host در EU ایجاد کن. پیش از هر import، در Shadow Console ظرفیت واقعی GPU/RAM و حداقل 120 GB فضای آزاد روی C: را بررسی کن. Storage Upgrade و Always On را خودکار فعال نکن.
+2. از Android App یا Browser وارد دسکتاپ Shadow شو. در صورت امکان Keyboard و Mouse بلوتوثی متصل کن. PowerShell را با کاربر معمولی باز کن.
+3. از Branch آزمایشی اسکریپت Bootstrap را دانلود کن، ابتدا Hash را حساب کن و با SHA-256 زیر تطبیق بده. فقط در صورت تطبیق کامل آن را اجرا کن:
 
-### Bootstrap SHA-256
+~~~powershell
+$uri = 'https://raw.githubusercontent.com/mamarzas/DEAD-EARTH/feature/cloud-unity-workstation-2026-12-28/Tools/CloudUnityWorkstation/Initialize-CloudUnityWorkstation.ps1'
+$bootstrap = Join-Path $env:TEMP 'Initialize-CloudUnityWorkstation.ps1'
+Invoke-WebRequest -Uri $uri -OutFile $bootstrap
+Get-FileHash -LiteralPath $bootstrap -Algorithm SHA256
+# Hash را با مقدار این سند مقایسه کن؛ در صورت تفاوت هرگز اجرا نکن.
+Unblock-File -LiteralPath $bootstrap
+& $bootstrap -InstallAndroidModule -InstallPipeline -InstallCodex
+~~~
 
-`Initialize-CloudUnityWorkstation.ps1`: `46c2956c4d8c4bffb4d0f3f38ac7f29321c556d080cbc7d3d9d412d72d27b2cb` (SHA-256). Recompute with `Get-FileHash` after downloading; do not execute if it differs.
+4. Bootstrap فقط شاخهٔ feature/cloud-unity-workstation-2026-12-28 را Clone می‌کند؛ LFS Fetch را فقط به Assets/** محدود می‌کند تا AssetStaging قرنطینه‌شده وارد Project نشود؛ LFS Pointerهای باقی‌مانده در فایل‌های Runtime را بررسی می‌کند؛ نسخه‌های Unity 6000.7.1f1 و URP 17.7.0 را کنترل می‌کند؛ Editor و Android Build Support را نصب می‌کند؛ سپس Unity Sign-in و Preflight را انجام می‌دهد. اگر Unity Account، License فعال یا Editor Terms تأییدشده نباشد، متوقف می‌شود و از کاربر می‌خواهد این مراحل را شخصاً در Unity Hub تکمیل کند؛ هیچ مجوز یا Terms خودکار پذیرفته نمی‌شود.
+5. سپس Project را باز می‌کند، منتظر Ready شدن Editor می‌ماند، Unity Pipeline را نصب می‌کند و در خروجی pipeline editors --json مسیر و Endpoint را بررسی می‌کند. پس از تأیید Loopback، Codex CLI و Unity Agent Plugin را نصب می‌کند و Sign-in تعاملی ChatGPT را درخواست می‌کند.
+6. Import اولیه می‌تواند زمان‌بر باشد. اگر Unity Safe Mode، Compile Error، Package Upgrade Prompt، Modal Dialog یا درخواست Upgrade پروژه نشان داد، ادامه نده؛ ابتدا وضعیت را بررسی کن. فقط برای خاموش کردن Promptها Unity، URP، Package یا Render Setting را ارتقا نده.
+7. پس از Import، git status --short و git diff -- Packages/manifest.json Packages/packages-lock.json را بررسی کن. نصب Pipeline ممکن است Manifest و Lock را در Worktree محلی تغییر دهد. فقط پس از Import پاک و بازبینی Diff دربارهٔ Commit در همین Branch تصمیم بگیر. Bootstrap هیچ Commit، Push، Reset، Clean یا Branch Switch انجام نمی‌دهد و پس از تغییرات Pipeline نباید دوباره اجرا شود؛ چون برای جلوگیری از نابودکردن تغییرات، Worktree کثیف را رد می‌کند.
+8. Codex را از ریشهٔ مخزن اجرا کن. Approval Promptها را روشن نگه دار و از --full-auto یا حالت دسترسی نامحدود استفاده نکن. سپس Documentation/CLOUD_UNITY_AGENT_FIRST_RUN.md را به‌عنوان مأموریت نخست اجرا کن.
+9. ابتدا وضعیت Scene و Console را فقط بخوان. Agent باید از Build Settings، کد Scene Routing و اسناد Canonical صحنهٔ شروع واقعی Chapter 01 را ثابت کند. هیچ Scene تازه‌ای نسازد و Story Canon را تغییر ندهد.
+10. فقط پس از اثبات Scene شروع، Start-PlayMode.ps1 را اجرا کن. این Helper بازی را در حال اجرا می‌گذارد تا بتوانی از Shadow Stream آن را کنترل کنی. برای پایان دادن به Session مدیریت‌شده از Stop-PlayMode.ps1 استفاده کن.
 
-### Commands useful for investigation
+### SHA-256 اسکریپت Bootstrap
 
-```powershell
+Initialize-CloudUnityWorkstation.ps1:
+
+c3c379e19a392c4cbec360ab8e55292ff60f9e860e7379a494507d264c5f10f0
+
+این Hash دقیقاً باید با Get-FileHash روی فایل دانلودشده برابر باشد.
+
+## فرمان‌های بررسی پس از نصب
+
+~~~powershell
 unity --version
 unity editors --installed
 unity auth status
+unity preflight --format json
 unity wait ready --project-path C:\DEAD-EARTH
 unity pipeline editors --json
 unity command --detail full --format json --project-path C:\DEAD-EARTH
 unity command console status --project-path C:\DEAD-EARTH
-unity command editor.playmode start --project-path C:\DEAD-EARTH
 unity status --format json --project-path C:\DEAD-EARTH
 unity command capture game_view --project-path C:\DEAD-EARTH --output-path Temp/CloudPlayMode/manual.png
 unity command console get --project-path C:\DEAD-EARTH --tail 50 --level error
-```
+~~~
 
-Use the exact flags published by `unity command <group>` for the installed Pipeline version. Do not blindly replay a command after a timeout: a timed-out Editor command may already have run.
+فرمان‌ها و Flagهای دقیق را از Help نسخهٔ نصب‌شده بخوان؛ فقط چون مثالی در این سند آمده آن را کورکورانه اجرا نکن. Timeout به معنای نامشخص‌بودن نتیجه است؛ پیش از هر تلاش مجدد ابتدا وضعیت Editor و Job را بخوان.
 
-## Git LFS / checkout risk
+## LFS و ریسک Checkout
 
-The repository currently has an observed GitHub Actions checkout failure; downstream validation was skipped. The bootstrap avoids reproducing the entire failed checkout path:
+آخرین CI بررسی‌شده روی main در مرحلهٔ Checkout شکست خورد و مراحل پایین‌دستی را Skip کرد. برای تکرار نکردن Checkout بزرگ، Bootstrap هنگام Clone، LFS Smudge را موقتاً غیرفعال می‌کند؛ سپس فقط Assets/** را Fetch و Checkout می‌کند. در نهایت فایل‌های .bytes، .fbx و .glb زیر Assets/ را برای Pointer متنی بررسی می‌کند و در صورت باقی‌ماندن Pointer اجازهٔ بازکردن Unity را نمی‌دهد.
 
-- `GIT_LFS_SKIP_SMUDGE=1` is active only during clone.
-- LFS fetch is constrained to `Assets/**`, the actual Unity project tree.
-- `AssetStaging/` and its quarantined sources are not fetched or reintroduced as project assets.
-- The script scans `.bytes`, `.fbx` and `.glb` files under `Assets/` for remaining LFS pointer text and stops before Unity opens if any are unresolved.
+AssetStaging، SourceIntake و پوشه‌های Intake منبع Runtime نیستند و نباید با گسترش LFS Include وارد Project شوند. Root Assets payload و GUIDهای .meta مرجع Runtime هستند و باید در محل خود حفظ شوند.
 
-Do not broaden this fetch to `**` just to make the clone quiet. Diagnose missing objects individually, preserve quarantine boundaries, and use only canonical runtime asset files.
+## امنیت Agent و مرزهای Git
 
-## Agent trust and repository guardrails
+- تنها یک Checkout مجزا روی feature/cloud-unity-workstation-2026-12-28؛ هرگز Editor بازشدهٔ main یا Worktree دیگر را هدف قرار نده.
+- Agent از طریق Unity Pipeline قادر به اجرای C# و تغییر Assets است؛ این سطح دسترسی پرقدرت محسوب می‌شود. Approvalها روشن و Diffها بازبینی شوند.
+- GUIDها، .metaها، Save Identifiers، Mission/Object IDs، Ajax، مدل‌های canonical، Lore و Runtime Content دست‌نخورده بمانند.
+- Bridge خواندنی موجود حفظ شود. Pipeline فقط Loopback باشد.
+- Screenshot و Log، Library، Temp، Cache، Token و فایل‌های Machine-specific وارد Git نشوند.
+- PR این آماده‌سازی تا زمانی که Editor Import، Pipeline Connection، Play Mode، Frame Advancement و Game View واقعی اثبات نشده‌اند نباید Merge شود.
 
-- Use one isolated checkout on `feature/cloud-unity-workstation-2026-12-28`; never run an agent against `main` or a sibling worktree's open Editor.
-- Ensure the worktree is clean before starting an agent. The initializer refuses dirty or mismatched checkouts, and it never runs `git reset`, `git clean`, commits, pushes or branch switches.
-- The agent's Unity Pipeline access is privileged: it can run arbitrary C# and modify project assets. Use approval prompts, review diffs, and never permit direct pushes to protected branches.
-- Preserve `.meta` GUIDs, asset IDs, saved scene data, Ajax visual data, model bytes, campaign lore and persistent world/save identifiers.
-- Preserve the existing read-only bridge on port 43821. It remains separate; do not tunnel it.
-- Start with read-only scene inventory, active scene and Console inspection. Only then carry out a bounded Chapter 01 runtime smoke session. Do not create a new gameplay scene or change narrative canon as part of workstation setup.
-- Do not commit generated screenshots, `Library/`, `Temp/`, local CLI auth, LFS caches, logs, or machine-specific state.
+## معیارهای پذیرش
 
-## Acceptance gates
-
-| Gate | Required evidence | Current state |
+| Gate | مدرک لازم | وضعیت فعلی |
 |---|---|---|
-| Windows GPU host | Windows 11, RTX adapter, RAM ≥32 GB, ≥120 GB free SSD | Not provisioned |
-| Exact Editor | `unity editors --installed` reports 6000.7.1f1 | Not run |
-| Canonical root | `Assets/`, manifest, ProjectVersion all present and versions match | Verified in GitHub; not imported on a host |
-| LFS assets | `Assets/**/*.bytes/.fbx/.glb` are actual payloads, not LFS pointers | Not run on host |
-| Pipeline local service | `unity pipeline editors --json` reports installed and ready | Not installed |
-| Play Mode entry | Editor state proves Play Mode entered | Not run |
-| Game loop | `Time.frameCount` changes via `job wait` | Not run |
-| Visual output | Game View capture exists and is inspected | Not run |
-| Runtime health | Console errors inspected; FPS/frame time, memory and GPU validated against Chapter 01 target | Not run |
-| Phone access | User can connect through Shadow app/browser and see/control stream | Not provisioned |
+| Windows GPU Host | Windows 11، RTX، RAM حداقل 32GB، 120GB فضای SSD آزاد | Provision نشده |
+| Unity Editor دقیق | نصب و گزارش 6000.7.1f1 | اجرا نشده |
+| Project Canonical | Assets، Manifest و ProjectVersion تطبیق داشته باشند | از مخزن بررسی شده؛ Import روی Host انجام نشده |
+| LFS Assets | فایل‌های Runtime واقعی باشند، نه Pointer | روی Host بررسی نشده |
+| Unity Pipeline | نسخهٔ 0.8.0+، اتصال Editor و Endpoint Loopback | نصب نشده |
+| Play Mode | وضعیت Editor ثابت کند وارد Play Mode شده | اجرا نشده |
+| Game Loop | Time.frameCount تغییر کند و Job نتیجهٔ met=true بدهد | اجرا نشده |
+| Visual Output | Game View واقعی ذخیره و بازبینی شود | موجود نیست |
+| Runtime Health | Console، Frame Time، Memory، GPU/VRAM بررسی شوند | اندازه‌گیری نشده |
+| Phone Access | کاربر Stream را ببیند و با ورودی قابل‌قبول کنترل کند | Provision نشده |
 
-A successful static script-contract test is not a Unity build, import, Play Mode, runtime, or performance validation. No such Unity runtime result is claimed by this branch.
+Testهای Static اسکریپت، تست PowerShell Parser، Unity Build، Runtime Import، Play Mode یا Performance Profile نیستند. هیچ‌یک از Gateهای Runtime را تا زمان دریافت مدرک واقعی موفق اعلام نکن.
 
-## Costs and blockers
+## هزینه و مانع باقی‌مانده
 
-The preparation PR must not be merged until the live workstation gates (Editor import, Pipeline connection, Play Mode, frame advancement and inspected Game View) have been proven. The setup files can be reviewed and iterated on safely before then.
+کد و Runbook آماده‌سازی در Branch آزمایشی قرار می‌گیرند؛ اما خود Shadow PC هنوز ایجاد نشده است. هزینهٔ یک‌ساله، مبلغ پرداختی یکجا، تمدید خودکار و شرایط Always On باید پیش از سفارش در Checkout تأیید و توسط کاربر مجاز شوند. من این اشتراک یا گزینهٔ پولی را خریداری یا فعال نکرده‌ام.
 
-The current Shadow EU promotion is a one-year commercial commitment; this repository work has not purchased or provisioned it. The exact checkout subtotal and any Always On add-on must be checked before the user authorizes the transaction. Once the Shadow account exists, the branch scripts prepare the Windows workstation; Unity login/license acceptance remains the user's own interactive step. No persistent Agent loop is active until an AI client is installed and an orchestrator is separately configured.
+پس از ایجاد Shadow، نصب Unity، پذیرش مجوز/Terms و Sign-in به حساب ChatGPT باید توسط صاحب حساب در همان Session انجام شود. تا وقتی ماشین واقعی، Codex و Unity Pipeline عملیاتی نشده‌اند هیچ Agent دائم یا زمان‌بندی 24/7 فعال نیست.
 
-## References
+## منابع رسمی
 
-- [Unity CLI: install and open projects](https://docs.unity.com/en-us/unity-cli/use-unity-cli)
-- [Unity Pipeline package installation](https://docs.unity.com/en-us/unity-cli/unity-pipeline/unity-pipeline-package)
-- [Unity CLI replacing the deprecated in-Editor MCP server](https://docs.unity.com/en-us/unity-cli/replace-mcp-server-unity-cli)
-- [Unity CLI security and best practices](https://docs.unity.com/en-us/unity-cli/unity-cli-security)
-- [Shadow Pro EU offers](https://shadow.tech/eu/pro/offers/)
-- [Shadow mobile/browser support](https://support.shadow.tech/hc/en-us/articles/32731806257297-How-to-use-Shadow-PC-in-your-browser)
+- Unity CLI: https://docs.unity.com/en-us/unity-cli/use-unity-cli
+- Unity Editor / Project CLI commands: https://docs.unity.com/en-us/unity-cli/reference/editor-project-commands
+- Unity preflight: https://docs.unity.com/en-us/unity-cli/reference/cli-config-diagnostics-commands
+- Unity Pipeline security: https://docs.unity.com/en-us/unity-cli/unity-cli-security
+- Unity CLI replaces legacy in-Editor MCP: https://docs.unity.com/en-us/unity-cli/replace-mcp-server-unity-cli
+- Shadow Expert Pro offers: https://shadow.tech/eu/pro/offers/
+- Shadow hardware specifications: https://support.shadow.tech/hc/en-us/articles/31001157820049-What-hardware-is-included-with-each-Shadow-PC-offer
+- Shadow usage/session limits: https://support.shadow.tech/hc/en-us/articles/49466532218385-What-features-and-usage-limits-apply-to-each-Shadow-PC-plan
+- Shadow mobile/browser access: https://shadow.tech/eu/pro/features/
