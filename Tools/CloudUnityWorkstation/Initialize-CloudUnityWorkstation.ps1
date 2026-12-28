@@ -120,6 +120,8 @@ try { & git lfs version | Out-Null; if ($LASTEXITCODE -ne 0) { throw 'missing LF
 catch { Install-WingetPackage 'GitHub.GitLFS'; & git lfs version | Out-Null; if ($LASTEXITCODE -ne 0) { throw 'Git LFS installation failed.' } }
 if (-not (Get-Command unity -ErrorAction SilentlyContinue)) { Install-WingetPackage 'Unity.CLI' }
 if (-not (Get-Command unity -ErrorAction SilentlyContinue)) { throw 'Unity CLI is not on PATH after installation; reopen PowerShell and retry.' }
+$UnityCliVersion = (& unity --version 2>&1 | Out-String).Trim()
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($UnityCliVersion)) { throw "Could not read the installed Unity CLI version: $UnityCliVersion" }
 
 if (Test-Path -LiteralPath $ProjectRoot) {
     if (-not (Test-Path -LiteralPath (Join-Path $ProjectRoot '.git'))) { throw "Project path exists and is not a Git checkout: $ProjectRoot" }
@@ -240,6 +242,7 @@ New-Item -ItemType Directory -Path $ReportRoot -Force | Out-Null
     branch = $RepositoryBranch
     projectRoot = $ProjectRoot
     unityVersion = $UnityVersion
+    unityCliVersion = $UnityCliVersion
     urpVersion = $UrpVersion
     pipelineVersion = $PipelineVersion
     ramGB = $RamGB
