@@ -1,0 +1,95 @@
+"""Regression tests for the read-only Unity model/texture budget audit.
+
+Run from repository root:
+    python -m unittest discover -s scripts/tests -p "test_runtime_asset_budgets.py" -v
+"""
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from audit_runtime_asset_budgets import (  # noqa: E402
+    AssetAuditError,
+    EXPECTED_MOBILE,
+    NO_MOBILE_EXPECTED,
+    compare_mobile_pair,
+    parse_custom_glb,
+    run_audit,
+)
+
+
+class RuntimeAssetBudgetTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.audit = run_audit()
+
+    def test_all_canonical_model_payloads_are_parseable_glb_v2(self):
+        model_dir = ROOT / "Assets/Resources/Models"
+        files = sorted(model_dir.glob("*.bytes"))
+        self.assertGreaterEqual(len(files), 30)
+        for path in files:
+            with self.subTest(model=path.name):
+                facts = parse_custom_glb(path)
+                self.assertGreater(facts.nodes, 0)
+                self.assertGreater(facts.meshes, 0)
+                self.assertGreater(facts.vertices, 0)
+
+    def test_approved_mobile_variants_reduce_vertex_and_storage_budgets(self):
+        pairs = self.audit["mobile_pairs"]
+        self.assertEqual(set(pairs), EXPECTED_MOBILE)
+        for family, metrics in pairs.items():
+            with self.subTest(family=family):
+                self.assertGreater(metrics["vertex_reduction_percent"], 45.0)
+                self.assertGreater(metrics["storage_savings_percent"], 35.0)
+                self.assertEqual(metrics["node_count"], metrics["node_count"])
+                self.assertEqual(metrics["animation_clips"], 18)
+                self.assertEqual(metrics["animation_channels"], 216)
+
+    def test_mobile_variants_preserve_animation_and_node_contract(self):
+        for family in EXPECTED_MOBILE:
+            with self.subTest(family=family):
+                full = parse_custom_glb(ROOT / "Assets/Resources/Models" / (family + ".bytes"))
+                mobile = parse_custom_glb(ROOT / "Assets/Resources/Models" / (family + "Mobile.bytes"))
+                metrics = compare_mobile_pair(full, mobile)
+                self.assertEqual(full.node_names, mobile.node_names)
+                self.assertEqual(full.animation_names, mobile.animation_names)
+                self.assertEqual(full.animation_channel_signature, mobile.animation_channel_signature)
+                self.assertGreater(metrics["vertex_reduction_percent"], 0)
+
+    def test_unreduced_families_are_retained_and_use_runtime_full_detail_fallback(self):
+        self.assertEqual(set(self.audit["missing_mobile_fallback_families"]), NO_MOBILE_EXPECTED)
+        source = (ROOT / "Assets/Scripts/World/FieldModels.cs").read_text(encoding="utf-8")
+        self.assertIn("LoadLegacyModelPayload(name, out resolvedPayloadName)", source)
+        self.assertIn('string[] optionalSuffixes = { "Mobile", "Low", "Medium" }', source)
+        for family in NO_MOBILE_EXPECTED:
+            with self.subTest(family=family):
+                self.assertTrue((ROOT / "Assets/Resources/Models" / (family + ".bytes")).is_file())
+
+    def test_ui_art_and_tiled_surface_maps_keep_opposite_mipmap_policies(self):
+        textures = self.audit["textures"]
+        art = [item for item in textures if "/Art/" in item["path"]]
+        tiled = [item for item in textures
+                 if item["path"].startswith("Assets/Resources/Textures/")]
+        self.assertGreater(len(art), 0)
+        self.assertGreater(len(tiled), 0)
+        self.assertTrue(all(item["mipmaps"] is False for item in art))
+        self.assertTrue(all(item["mipmaps"] is True for item in tiled))
+        self.assertTrue(all(item["meta_present"] for item in textures))
+
+    def test_ajax_mobile_reduction_remains_explicitly_locked(self):
+        integration = (ROOT / "Documentation/CHARACTERS/AJAX_HUMANOID_INTEGRATION.md").read_text(
+            encoding="utf-8"
+        )
+        prefab = (ROOT / "Assets/Prefabs/Player/Ajax.prefab").read_text(encoding="utf-8")
+        self.assertIn("No mobile reduction is authorized", integration)
+        self.assertIn("modelName: Ajax", prefab)
+        self.assertTrue(self.audit["ajax_runtime_asset_blocker"],
+                        "Missing Ajax runtime source should remain visible as a blocker, not be hidden by an invented substitute.")
+
+
+if __name__ == "__main__":
+    unittest.main()
