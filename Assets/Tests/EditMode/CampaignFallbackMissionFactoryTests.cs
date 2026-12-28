@@ -221,11 +221,18 @@ namespace DeadEarth.Tests
         }
 
         [Test]
-        public void MissingObjectiveModelsResolveToKnownProceduralModelKeys()
+        public void MissingObjectiveModelsResolveToExistingRuntimePayloads()
         {
             foreach (CampaignMission mission in CampaignContent.Missions)
-                foreach (string id in mission.objectiveIds)
-                    Assert.IsNotEmpty(CampaignFallbackMissionFactory.ModelForObjective(id));
+            {
+                LandingData.Task[] targets = CampaignFallbackMissionFactory.BuildTargets(mission);
+                foreach (LandingData.Task target in targets)
+                {
+                    Assert.IsNotEmpty(target.model, mission.id + " / " + target.id);
+                    Assert.IsNotNull(Resources.Load<TextAsset>("Models/" + target.model),
+                        mission.id + " / " + target.id + " references missing runtime model " + target.model);
+                }
+            }
         }
     }
 }
