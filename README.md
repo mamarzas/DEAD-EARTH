@@ -10,6 +10,8 @@ The canonical game project is the Unity project at the repository root:
 
 The active Unity project is rooted here. The repository also contains a separate `AssetStaging/` quarantine for 29 externally sourced packages; it is not part of the Unity runtime and must never be overlaid onto `Assets/`. At the 2026-12-28 audit, the tracked LFS pointer files existed but their referenced objects returned HTTP 404 during CI checkout, so the staged binaries were not available to the runner. Do not treat intake presence as import, approval or runtime integration. Historical nested project snapshots remain out of scope. The root `Assets/Resources/Models/*.bytes` files are the canonical runtime model payloads.
 
+The current evidence snapshot, CI boundary and release-claim rules are summarized in [Documentation/PROJECT_STATUS_2026-12-28.md](Documentation/PROJECT_STATUS_2026-12-28.md). The detailed readiness, architecture and asset-count audits are linked there.
+
 ## Recent repair baseline
 
 The core repair was merged to `main` in: https://github.com/mamarzas/DEAD-EARTH/pull/34
@@ -36,7 +38,7 @@ See [Documentation/ENEMY_MODEL_AUDIT.md](Documentation/ENEMY_MODEL_AUDIT.md) for
 
 ## Import workflow safety
 
-Only the curated CC0 enemy-source intake workflow remains manual-only. Archive extraction and wholesale project-import workflows have been retired. See [Documentation/WORKFLOW_SECURITY.md](Documentation/WORKFLOW_SECURITY.md) for the current policy.
+Third-party source packages are quarantined under `AssetStaging/` or handled by explicitly reviewed manual intake workflows; neither route automatically imports assets into Unity. Archive extraction and wholesale project-project overlays remain prohibited. See [Documentation/WORKFLOW_SECURITY.md](Documentation/WORKFLOW_SECURITY.md) and [AssetStaging/README.md](AssetStaging/README.md) for the current policy.
 
 ## Campaign scope
 
