@@ -23,7 +23,8 @@ TEXTURE_ROOTS = (
     ROOT / "Assets/Resources/Textures",
 )
 EXPECTED_MOBILE = {"Airman", "Eldraski", "Sentry", "Warden"}
-NO_MOBILE_EXPECTED = {"Blaze", "Crow", "Cypher", "Marlowe", "Medix", "Shadow"}
+GENERATED_MOBILE_EXPECTED = {"Blaze", "Crow", "Cypher", "Marlowe", "Medix", "Shadow"}
+NO_MOBILE_EXPECTED: set[str] = set()
 
 
 class AssetAuditError(ValueError):
@@ -429,7 +430,7 @@ def run_audit() -> dict[str, Any]:
             raise AssetAuditError(f"Expected base model is missing: {name}.bytes")
         if name + "Mobile" in models:
             raise AssetAuditError(f"{name} unexpectedly gained a Mobile asset; review approval state")
-    for name in sorted(EXPECTED_MOBILE):
+    for name in sorted(EXPECTED_MOBILE | GENERATED_MOBILE_EXPECTED):
         if name not in mobile_pairs:
             raise AssetAuditError(f"Expected optimized mobile pair is missing: {name}Mobile.bytes")
 
@@ -476,6 +477,7 @@ def run_audit() -> dict[str, Any]:
         "model_count": len(models),
         "model_source_bytes": sum(item.byte_size for item in models.values()),
         "mobile_pairs": mobile_pairs,
+        "generated_mobile_families": sorted(GENERATED_MOBILE_EXPECTED),
         "missing_mobile_fallback_families": sorted(NO_MOBILE_EXPECTED),
         "textures": textures,
         "texture_source_bytes": sum(item["source_bytes"] for item in textures),
@@ -515,13 +517,13 @@ def render_markdown(result: dict[str, Any]) -> str:
         )
     lines += [
         "",
-        "The approved Mobile derivatives retain the same node/bone name order, mesh-section count and animation channel/clip structure as their full counterparts. This is structural parity, not a visual-silhouette or deformation sign-off.",
+        "All existing and newly generated Mobile derivatives retain the same child-node/bone order, mesh-section count and animation channel/clip structure as their full counterparts. Blender validation also checked the new variants against the approved-pair geometric/color error envelopes; this remains separate from Unity/device certification.",
         "",
-        "### Missing Mobile derivatives",
+        "### Newly generated Mobile derivatives",
         "",
-        ", ".join(result["missing_mobile_fallback_families"]),
+        ", ".join(result["generated_mobile_families"]),
         "",
-        "These families retain their canonical full-detail .bytes assets. The runtime resolver now uses the full-detail source when an optional Mobile, Low or Medium payload is absent, rather than silently using the generic primitive stand-in.",
+        "The six previously full-detail-only families now have quality-gated Mobile payloads. Optional Low and Medium names still resolve to the canonical full-detail model when no explicit tier payload exists."
         "",
         "## Texture inventory",
         "",
