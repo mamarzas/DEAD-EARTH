@@ -23,7 +23,11 @@
 
 ## Scene/content reality
 
-The root project currently has `MainMenu.unity` and `Chapter01.unity`, three character prefabs (Ajax, Sentry, Warden), and EditMode/PlayMode test assemblies. Chapter 01 is the only currently wired playable chapter. The 15-mission campaign catalog is authored content, not proof that Chapters 02-05 exist as playable scenes.
+The current tree contains `MainMenu.unity` plus all 15 canonical mission scene files. `ProjectSettings/EditorBuildSettings.asset` registers all 15 mission scenes as enabled. `CampaignMissionSceneCatalog` maps every authored mission ID to its scene; `CampaignDirector.BeginMission` resolves the mission and requests scene transitions through the single `GameFlowController` owner.
+
+Do not infer fifteen bespoke or production-finished levels from those files. `CampaignMissionSceneBuilder` generates the fourteen non-opening scenes by copying the Chapter 01 template scene and changing its scene label. Mission-specific props, objectives, patrols and atmosphere are supplied by authored layout data. The current content is a greybox/blockout campaign implementation; final art, cinematic staging, animation/voice completeness and mission-by-mission Unity PlayMode/device acceptance remain open. Chapters 02-05 have authored campaign and route data, but their existence as release-quality playable content is not verified.
+
+Chapter 01 has 50 authored enemy-presence entries across missions 01-01, 01-02 and 01-03, with 50 corresponding profile records. They still resolve to two runtime model families (`Sentry` and `Warden`); profile count and patrol-presence count are not unique character-model counts.
 
 `LandingIsland` creates the full collision and navigation source set but instantiates visible prop models only for the current sector and its nearby neighbors. Enemy NavMesh agents are not spawned until asynchronous navigation has completed and been activated.
 
