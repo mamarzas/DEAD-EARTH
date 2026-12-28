@@ -27,6 +27,8 @@ namespace DeadEarth.EditorTools
         private const string CollisionMeshRoot = OutputRoot + "/CollisionMeshes";
         private const string ScenePath = "Assets/Scenes/Chapter01.unity";
         private const string InstanceRootName = "Chapter01_HeroAsset_Instances";
+        private const string WorldRootName = "RED BAY | 1 km Open World";
+        private const string WorldHeroRootName = "Red Bay | Chapter 01 Hero Assets";
 
         private sealed class AssetSpec
         {
@@ -110,24 +112,103 @@ namespace DeadEarth.EditorTools
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         }
 
+        /// <summary>
+        /// Idempotently ensures that the reviewed Chapter 01 source meshes have generated
+        /// prefab/collision assets before the 1 km world builder installs them.
+        /// This does not open or modify a scene.
+        /// </summary>
+        public static void EnsureWorldPrefabsBuilt()
+        {
+            EnsureFolders();
+            bool rebuild = false;
+            foreach (AssetSpec spec in Specs)
+            {
+                string sourcePath = SourceRoot + "/" + spec.Obj;
+                string prefabPath = PrefabRoot + "/" + spec.Id + "_PF.prefab";
+                if (!File.Exists(sourcePath))
+                    throw new FileNotFoundException("Required Red Bay hero source model is missing.", sourcePath);
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(sourcePath) == null ||
+                    AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null)
+                    rebuild = true;
+            }
+
+            if (rebuild) ImportAndBuildAssets();
+
+            foreach (AssetSpec spec in Specs)
+            {
+                string prefabPath = PrefabRoot + "/" + spec.Id + "_PF.prefab";
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+                if (!prefab)
+                    throw new InvalidOperationException("Hero prefab generation failed: " + prefabPath);
+
+                MeshFilter[] meshes = prefab.GetComponentsInChildren<MeshFilter>(true);
+                Renderer[] renderers = prefab.GetComponentsInChildren<Renderer>(true);
+                Collider[] colliders = prefab.GetComponentsInChildren<Collider>(true);
+                LODGroup lod = prefab.GetComponent<LODGroup>();
+                LOD[] levels = lod ? lod.GetLODs() : Array.Empty<LOD>();
+                if (meshes.Length == 0 || renderers.Length == 0 || colliders.Length == 0 ||
+                    levels.Length != 2 || levels[0].renderers.Length == 0)
+                    throw new InvalidOperationException(
+                        "Hero prefab failed structural validation before world installation: " + spec.Id);
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// Removes only the exact, fully-owned legacy scene container created by the old
+        /// Chapter01-only installer. Unknown or user-extended contents are preserved.
+        /// </summary>
+        public static void CleanupLegacySceneInstancesIfOwned(Transform worldRoot)
+        {
+            if (!worldRoot) return;
+            GameObject legacySceneRoot = GameObject.Find("Red Bay");
+            Transform legacy = legacySceneRoot ? legacySceneRoot.transform.Find(InstanceRootName) : null;
+            if (!legacy || legacy.IsChildOf(worldRoot)) return;
+
+            bool exactOwnedSet = legacy.childCount == Specs.Length;
+            foreach (AssetSpec spec in Specs)
+            {
+                Transform child = legacy.Find(spec.Id);
+                string prefabPath = PrefabRoot + "/" + spec.Id + "_PF.prefab";
+                GameObject expectedPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+                GameObject sourcePrefab = child
+                    ? PrefabUtility.GetCorrespondingObjectFromSource(child.gameObject) as GameObject
+                    : null;
+                if (!child || !expectedPrefab || sourcePrefab != expectedPrefab)
+                {
+                    exactOwnedSet = false;
+                    break;
+                }
+            }
+
+            if (exactOwnedSet)
+                UnityEngine.Object.DestroyImmediate(legacy.gameObject);
+            else
+                Debug.LogWarning(
+                    "[Red Bay Source Pipeline] Preserved legacy Chapter01_HeroAsset_Instances because its contents are not the exact three generated prefab instances. Review possible duplicate hero geometry manually.");
+        }
+
         private static void InstallIntoChapterSceneInternal()
         {
             if (!File.Exists(ScenePath))
                 throw new FileNotFoundException("Chapter 01 scene not found.", ScenePath);
 
             Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-            GameObject sceneRoot = GameObject.Find("Red Bay");
+            GameObject worldRoot = GameObject.Find(WorldRootName);
+            GameObject sceneRoot = worldRoot ? worldRoot : GameObject.Find("Red Bay");
             if (sceneRoot == null)
                 sceneRoot = new GameObject("Red Bay");
 
-            Transform container = sceneRoot.transform.Find(InstanceRootName);
+            string containerName = worldRoot ? WorldHeroRootName : InstanceRootName;
+            Transform container = sceneRoot.transform.Find(containerName);
             if (container == null)
             {
-                GameObject holder = new GameObject(InstanceRootName);
+                GameObject holder = new GameObject(containerName);
                 holder.transform.SetParent(sceneRoot.transform, false);
                 container = holder.transform;
             }
 
+            Terrain worldTerrain = worldRoot ? worldRoot.GetComponentInChildren<Terrain>(true) : null;
             foreach (AssetSpec spec in Specs)
             {
                 string prefabPath = PrefabRoot + "/" + spec.Id + "_PF.prefab";
@@ -149,17 +230,29 @@ namespace DeadEarth.EditorTools
 
                 instance.name = spec.Id;
                 instance.transform.SetParent(container, false);
-                instance.transform.localPosition = spec.Position;
+                Vector3 placement = spec.Position;
+                if (worldTerrain && worldTerrain.terrainData)
+                {
+                    Vector3 sample = container.TransformPoint(new Vector3(spec.Position.x, 0f, spec.Position.z));
+                    float groundY = worldTerrain.SampleHeight(sample) + worldTerrain.transform.position.y;
+                    Vector3 worldPlacement = new Vector3(sample.x, groundY + .015f, sample.z);
+                    placement = container.InverseTransformPoint(worldPlacement);
+                }
+                instance.transform.localPosition = placement;
                 instance.transform.localRotation = Quaternion.identity;
                 instance.transform.localScale = Vector3.one;
                 instance.isStatic = spec.CollisionMode == "mesh";
             }
 
+            if (worldRoot)
+                CleanupLegacySceneInstancesIfOwned(worldRoot.transform);
+
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
                 throw new InvalidOperationException("Unity failed to save " + ScenePath);
-            Debug.Log("[Red Bay Source Pipeline] Installed three prefab instances into " + ScenePath +
-                      " at mission coordinates. Verify ground contact and traversal in a visual scene review.");
+            Debug.Log("[Red Bay Source Pipeline] Installed three source prefab instances into " + containerName +
+                      (worldRoot ? " on the generated 1 km terrain." : " at authored Chapter 01 coordinates.") +
+                      " Verify ground contact, cave clearance and traversal in Unity visual review.");
         }
         [MenuItem("DEAD-EARTH/Production/Validate Chapter 01 Source Prefabs")]
         public static void ValidatePipeline()
