@@ -171,20 +171,31 @@ elseif ($InstallAndroidModule) { Invoke-Native -File 'unity' -Arguments @('insta
 $PipelineVersion = 'not-installed'
 $PipelineReport = ''
 if ($InstallPipeline) {
+    # Authenticate interactively; the user must own this Unity account session.
     Invoke-Native -File 'unity' -Arguments @('auth', 'login')
-    $PreflightRaw = (& unity preflight --format json 2>&1 | Out-String)
-    if ($LASTEXITCODE -ne 0) { throw "Unity preflight could not read sign-in/license/terms state: $PreflightRaw" }
-    try { $Preflight = $PreflightRaw | ConvertFrom-Json } catch { throw "Unity preflight did not return valid JSON: $PreflightRaw" }
-    foreach ($SectionName in @('auth', 'license', 'terms')) {
-        $Section = Get-Value $Preflight $SectionName
-        if ($null -eq $Section -or (Get-Value $Section 'success') -ne $true) {
-            throw "Unity preflight says '$SectionName' is not ready. Complete the user's own Unity sign-in, license activation, and/or Editor terms acceptance in Unity Hub, then rerun the bootstrap. No license or terms were accepted automatically."
-        }
-    }
 }
 
 Invoke-Native -File 'unity' -Arguments @('open', $ProjectRoot)
-Invoke-Native -File 'unity' -Arguments @('status', '--until-ready', '--project-path', $ProjectRoot, '--timeout', '1200')
+Invoke-Native -File 'unity' -Arguments @('wait', 'ready', '--project-path', $ProjectRoot, '--timeout', '1200')
+
+if ($InstallPipeline) {
+    # Preflight's section success means a status command was read, not that a
+    # license/terms are active. Display the exact per-Editor state and require
+    # the user to confirm it in Unity Hub before continuing.
+    $PreflightRaw = (& unity preflight --format json 2>&1 | Out-String)
+    if ($LASTEXITCODE -ne 0) { throw "Unity preflight could not read account/license/Editor terms state: $PreflightRaw" }
+    try { $Preflight = $PreflightRaw | ConvertFrom-Json } catch { throw "Unity preflight did not return valid JSON: $PreflightRaw" }
+    foreach ($SectionName in @('auth', 'license', 'editors', 'terms')) {
+        $Section = Get-Value $Preflight $SectionName
+        if ($null -eq $Section -or (Get-Value $Section 'success') -ne $true) {
+            throw "Unity preflight could not read '$SectionName'. Review the raw report above and resolve this before continuing."
+        }
+    }
+    Write-Host 'Unity preflight report (verify your signed-in account, active Editor license, and accepted terms for the pinned Editor):' -ForegroundColor Yellow
+    Write-Host ($Preflight | ConvertTo-Json -Depth 12)
+    $LicenseAndTermsConfirmed = Read-Host 'After verifying Unity Hub > Licenses and the 6000.7.1f1 Editor terms, type YES to continue'
+    if ($LicenseAndTermsConfirmed -cne 'YES') { throw 'User did not confirm an active Unity Editor license and accepted terms; stopping without installing Pipeline or starting the Agent.' }
+}
 
 if ($InstallPipeline) {
     Invoke-Native -File 'unity' -Arguments @('pipeline', 'install') -WorkingDirectory $ProjectRoot
@@ -214,8 +225,9 @@ if ($InstallCodex) {
         finally { Remove-Item $Installer -Force -ErrorAction SilentlyContinue }
     }
     if (-not (Get-Command codex -ErrorAction SilentlyContinue)) { throw 'Codex CLI installation did not provide a codex command. Reopen PowerShell and retry.' }
-    Invoke-Native -File 'unity' -Arguments @('setup', 'codex')
     Invoke-Native -File 'codex' -Arguments @('login')
+    Invoke-Native -File 'codex' -Arguments @('plugin', 'marketplace', 'add', 'Unity-Technologies/unity-agent-plugin')
+    Invoke-Native -File 'codex' -Arguments @('plugin', 'add', 'unity@unity-agent-plugin')
     Invoke-Native -File 'codex' -Arguments @('login', 'status')
     Invoke-Native -File 'codex' -Arguments @('plugin', 'list')
 }
