@@ -10,7 +10,7 @@
 بهترین ترکیب رایگان قابل‌استفاده همین حالا:
 
 1. **GitHub Actions** برای اجرای خودکار تست‌ها، auditها و بررسی C# — رایگان روی Repository عمومی.
-2. **Lightning AI Free Studio** برای یک Linux cloud coding workstation از داخل مرورگر؛ یک CPU Studio رایگان، 4 vCPU و 16GB RAM در پلن فعلی، با Restart اجباری هر 4 ساعت. برای کدنویسی، Python، اسناد، auditها و آماده‌سازی مأموریت‌های Agent مفید است.
+2. **Lightning AI Free Studio** برای یک Linux cloud coding workstation از داخل مرورگر؛ یک CPU Studio رایگان، 4 vCPU و 16GB RAM در پلن فعلی، با Restart اجباری هر 4 ساعت و Auto-sleep هنگام Idle (در Free، timeoutهای 2 یا 10 دقیقه). برای کدنویسی، Python، اسناد، auditها و آماده‌سازی مأموریت‌های Agent مفید است.
 3. **GitHub PR workflow** برای نگهداری تغییرات، بازبینی و ادغام امن؛ هیچ Agent نباید مستقیماً روی main بنویسد.
 
 این ترکیب می‌تواند کار مهندسی و اعتبارسنجی ایستا را بدون خرید Shadow جلو ببرد. اما **Lightning Free Studio را Unity Editor Desktop یا محیط قابل‌بازی فرض نمی‌کنیم**: مستند Unity Editor 6000.7 برای Linux به Ubuntu پشتیبانی‌شده، GNOME روی X11/Wayland و درایور رسمی GPU نیاز دارد؛ Unity Desktop Editor در container/emulation/compatibility layer پشتیبانی نمی‌شود. تنها استثنای Container، Headless Editor رسمی در Docker است؛ اما آن هم برای وضعیت فعلی DEAD-EARTH قابل‌استفاده نیست: Unity فقط Floating License Server را در Container می‌پذیرد، Named-user license ازجمله Unity Personal پشتیبانی نمی‌شود و Floating License Server برای Unity Personal ارائه نمی‌شود. Headless Editor هم هیچ Editor window یا Rendered Frame/GPU Test ندارد و معادل `-nographics` است. افزون بر آن، Docker Host رسمی حداقل 8 CPU و 16GB RAM می‌خواهد، درحالی‌که Free Studio پیش‌فرض 4 CPU دارد. بنابراین Lightning را فعلاً فقط برای سورس، تست‌های Python و auditهای ایستا به‌کار می‌بریم؛ نه Unity Headless/GUI، نه Game View و نه Play Mode گرافیکی.
@@ -31,7 +31,7 @@
 
 ## Lightning AI Free — مسیر پیشنهادی
 
-منبع قیمت‌گذاری جاری Lightning AI در حال حاضر یک Studio رایگان CPU را معرفی می‌کند که می‌تواند روشن بماند، اما هر 4 ساعت باید Restart شود. مشخصات پیش‌فرض CPU در جدول فعلی 4 core و 16GB RAM است. Free Studio با GPU اشتباه گرفته نشود.
+منبع قیمت‌گذاری جاری Lightning AI یک CPU Studio رایگان با 4 CPU و 16GB RAM معرفی می‌کند. Free Studio را می‌توان از مرورگر باز نگه داشت، اما هر 4 ساعت به Restart نیاز دارد و روی پلن Free پس از 2 یا 10 دقیقه بیکاری به خواب می‌رود. در نتیجه یک ماشین 24/7 بدون وقفه نیست؛ اسکریپت‌های در حال اجرا می‌توانند با بازبودن کار ادامه دهند، اما با Sleep/Restart پردازش قطع می‌شود و باید دوباره اجرا شود. فایل‌ها، پکیج‌های Python و apt packageها در Studio Home (`~` یا `/teamspace/studios/this_studio`) باقی می‌مانند و پس از Sleep، Restart و تغییر Machine بازیابی می‌شوند. مسیر checkout فعلی Bootstrap در Home قرار می‌گیرد تا از این Persistence استفاده کند.
 
 ### اعتبار GPU
 
@@ -53,7 +53,7 @@ GPU در Lightning رایگان دائمی نیست. جدول فعلی قیمت 
 bash Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh
 ~~~
 
-4. فایل‌ها در مسیر Home/Studio نگهداری می‌شوند و با Sleep/Restart معمولی Studio باقی می‌مانند. پردازش‌های در حال اجرا باقی نمی‌مانند؛ بعد از Restart باید فرمان را دوباره اجرا کنی.
+4. فایل‌ها در Studio Home (`~` / `/teamspace/studios/this_studio`) نگهداری و پس از Sleep/Restart بازیابی می‌شوند؛ خود پردازش‌ها بازیابی نمی‌شوند. بعد از هر Restart یا Wake باید فرمان را دوباره اجرا کنی. Studio رایگان در صورت Idle نیز پس از timeout انتخابی 2 یا 10 دقیقه به Sleep می‌رود.
 5. این Studio به main Push نمی‌کند، هیچ تغییر Git را پاک نمی‌کند و هیچ Unity GUI یا Play Mode را ادعا نمی‌کند.
 
 ### محدودیت Unity
