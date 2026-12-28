@@ -157,9 +157,15 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         relay = next(target for target in landing_data["targets"] if target["id"] == "shore.reach_relay")
         self.assertEqual((relay["x"], relay["z"]), (3, 73))
 
-    def test_player_entry_anchor_matches_runtime_spawn_source(self):
+    def test_player_entry_anchor_resolves_the_authored_start_to_walkable_ground(self):
         quiet_landing = (ROOT / "Assets" / "Scripts" / "Story" / "QuietLanding.cs").read_text(encoding="utf-8")
-        self.assertIn("Instantiate(ajax,new Vector3(0,.02f,0),Quaternion.identity)", quiet_landing)
+        self.assertIn("player=Instantiate(ajax,ResolveGroundPosition(new Vector3(0,.02f,0)),Quaternion.identity);", quiet_landing)
+        self.assertIn("Vector3 ResolveGroundPosition(Vector3 candidate)", quiet_landing)
+        self.assertIn("ground.point + Vector3.up * .02f", quiet_landing)
+        # Chapter 01 cave entry is explicitly resolved against its surveyed
+        # floor profile instead of the surrounding terrain hit by a generic ray.
+        self.assertIn("candidate.z >= 224f && candidate.z <= 256f", quiet_landing)
+        self.assertIn("return new Vector3(candidate.x, floorHeight + .02f, candidate.z);", quiet_landing)
 
     def test_west_cove_is_reachable_from_the_chapter_route(self):
         self.assertIn("new Vector2(-9f, 91f), new Vector2(-155f, 125f)", self.builder)
