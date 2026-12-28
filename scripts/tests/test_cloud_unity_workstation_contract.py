@@ -143,6 +143,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
             self.assertNotIn(forbidden, source)
         free_doc = (ROOT / "Documentation" / "FREE_CLOUD_COMPUTE_ASSESSMENT.md").read_text(encoding="utf-8")
         self.assertIn("Lightning AI Free Studio", free_doc)
+        self.assertIn("raw.githubusercontent.com/mamarzas/DEAD-EARTH/feature/cloud-unity-workstation-2026-12-28/Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh' | bash", free_doc)
         self.assertIn("Lightning Free Studio را Unity Editor Desktop یا محیط قابل‌بازی فرض نمی‌کنیم", free_doc)
         self.assertIn("هر 4 ساعت Restart", free_doc)
         self.assertIn("پس از 2 یا 10 دقیقه بیکاری", free_doc)
