@@ -167,10 +167,11 @@ namespace DeadEarth.Editor
 
             // Use the canonical build scene catalogue. This preserves the main menu and
             // all 15 mission scene entries, rather than producing a Chapter-01-only build.
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL)
+                throw new BuildFailedException(
+                    "Select WebGL in File > Build Profiles, wait for the Editor to finish importing/compiling, then run Build Web release (WebGL) again. Do not switch build targets from inside a running build callback.");
+
             string[] scenes = GetValidatedBuildScenes();
-            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL &&
-                !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.WebGL, BuildTarget.WebGL))
-                throw new BuildFailedException("Could not switch the active Unity build target to WebGL.");
 
             // The browser has no managed C# worker threads. Save writes use the guarded
             // synchronous Web path; Unity native/Burst threading is deliberately not enabled.
