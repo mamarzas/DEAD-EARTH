@@ -240,6 +240,11 @@ class RepositoryCleanupContractTests(unittest.TestCase):
         self.assertLess(forensic_runtime_hydration, forensic_inventory)
         self.assertIn('git lfs pull --include="AssetStaging/SourceAssets/**"', forensic)
         self.assertIn("continue-on-error: true", forensic)
+
+        unity_validation = workflow[workflow.index("unity-validation:"):]
+        self.assertIn('git lfs pull --include="Assets/**"', unity_validation)
+        self.assertNotIn('git lfs pull --include="AssetStaging/SourceAssets/**"', unity_validation)
+
         build_start = workflow.index("- name: Build Android development player")
         build_end = workflow.index("- name: Upload Android build", build_start)
         build_step = workflow[build_start:build_end]
