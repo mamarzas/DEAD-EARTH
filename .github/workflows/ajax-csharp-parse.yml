@@ -1,0 +1,90 @@
+name: Ajax C# syntax validation
+
+on:
+  push:
+    branches:
+      - feature/ajax-3d-pipeline-research-2026-12-28
+    paths:
+      - Assets/Editor/AjaxRiggedCandidateTools.cs
+      - Assets/Scripts/Characters/ActorAnatomyRig.cs
+      - .github/workflows/ajax-csharp-parse.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - Assets/Editor/AjaxRiggedCandidateTools.cs
+      - Assets/Scripts/Characters/ActorAnatomyRig.cs
+      - .github/workflows/ajax-csharp-parse.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ajax-csharp-parse
+  cancel-in-progress: true
+
+jobs:
+  syntax:
+    name: Parse Ajax Unity C# source with Roslyn
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source without downloading unrelated LFS assets
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          sparse-checkout: |
+            Assets/Editor/AjaxRiggedCandidateTools.cs
+            Assets/Scripts/Characters/ActorAnatomyRig.cs
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Parse changed Unity source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/AjaxCSharpSyntax
+          cd /tmp/AjaxCSharpSyntax
+          dotnet new console --framework net8.0 --no-restore
+          dotnet add package Microsoft.CodeAnalysis.CSharp --version 4.12.0
+          cat > Program.cs <<'CS'
+          using System;
+          using System.IO;
+          using System.Linq;
+          using Microsoft.CodeAnalysis;
+          using Microsoft.CodeAnalysis.CSharp;
+
+          var root = Environment.GetEnvironmentVariable("GITHUB_WORKSPACE")
+              ?? throw new InvalidOperationException("GITHUB_WORKSPACE is unavailable.");
+
+          var parseOptions = new CSharpParseOptions(LanguageVersion.Preview);
+          var hadErrors = false;
+          foreach (var relativePath in new[]
+          {
+              "Assets/Editor/AjaxRiggedCandidateTools.cs",
+              "Assets/Scripts/Characters/ActorAnatomyRig.cs"
+          })
+          {
+              var path = Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
+              if (!File.Exists(path))
+                  throw new FileNotFoundException("Required C# source was not checked out.", path);
+
+              var source = File.ReadAllText(path);
+              var tree = CSharpSyntaxTree.ParseText(source, parseOptions, path);
+              var errors = tree.GetDiagnostics()
+                  .Where(d => d.Severity == DiagnosticSeverity.Error)
+                  .ToArray();
+
+              Console.WriteLine(relativePath + ": " + errors.Length + " syntax error(s)");
+              foreach (var error in errors)
+                  Console.WriteLine(error.ToString());
+
+              hadErrors |= errors.Length > 0;
+          }
+
+          if (hadErrors)
+              Environment.Exit(1);
+          Console.WriteLine("Roslyn syntax parse passed. This is not a Unity semantic compile.");
+          CS
+          dotnet run --configuration Release
