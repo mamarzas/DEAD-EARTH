@@ -224,9 +224,15 @@ class RepositoryCleanupContractTests(unittest.TestCase):
                 self.assertIn("diff=lfs", line)
                 self.assertIn("merge=lfs", line)
 
-    def test_ci_checks_out_lfs_objects_and_only_authorizes_the_android_batch_build(self):
+    def test_ci_isolates_quarantined_lfs_and_only_authorizes_android_batch_build(self):
         workflow = (ROOT / ".github" / "workflows" / "unity-ci.yml").read_text(encoding="utf-8")
-        self.assertGreaterEqual(workflow.count("lfs: true"), 3)
+        # External source packages are quarantined and are not runtime dependencies.
+        self.assertNotIn("lfs: true", workflow)
+        self.assertGreaterEqual(workflow.count("lfs: false"), 3)
+        self.assertIn("lfs_pointer_inventory.py", workflow)
+        forensic = (ROOT / ".github" / "workflows" / "asset-forensic-audit.yml").read_text(encoding="utf-8")
+        self.assertIn('git lfs pull --include="AssetStaging/SourceAssets/**"', forensic)
+        self.assertIn("continue-on-error: true", forensic)
         build_start = workflow.index("- name: Build Android development player")
         build_end = workflow.index("- name: Upload Android build", build_start)
         build_step = workflow[build_start:build_end]
