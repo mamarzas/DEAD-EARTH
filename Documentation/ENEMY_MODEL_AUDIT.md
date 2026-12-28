@@ -1,61 +1,60 @@
-# DEAD-EARTH — Enemy Model and License Audit
+# DEAD-EARTH — Enemy Model, Character Roster and License Audit
 
-**Audit date:** 2026-12-26 (roster reconciled after the 2026-12-26 Chapter 01 encounter expansion)  
+**Evidence snapshot:** 2026-12-28  
+**Audited ref:** `main` at `7048224f40ee3e86c2d6ef436e599c29320c293a`  
 **Unity version:** 6000.7.1f1  
-**Scope:** the canonical Unity project at the repository root. `FieldPlayer/`, `IMPORT_EXTRACTED/`, nested historical project copies and archive files are not counted as active Unity runtime content.
+**Scope:** repository-root Unity project and its authored runtime data. Counts below are separate measures and must not be added together.
 
-## Findings
+## 1. Verified inventory
 
-### Repository structure and rights
+| Measure | Count | What it means | What it does not mean |
+|---|---:|---|---|
+| Chapter 01 enemy-presence entries | **50** | Spawn/patrol entries across mission 01-01, 01-02 and 01-03 | 50 unique enemy characters |
+| Chapter 01 enemy profile records | **50** | Authored identity/behavior profile records in `EnemyProfiles/Chapter01.json` | 50 unique meshes or prefabs |
+| Runtime model keys | **2** | `Sentry`, `Warden` | A broad unique character roster |
+| Runtime model families | **2** | Sentry and Warden families | Mobile payload variants as extra characters |
+| Character expansion catalogue entries | **34** | Authored design/archetype records | 34 generated, imported or accepted models |
+| BLACKTIDE / SURVIVORS / INFECTED catalogue split | **20 / 7 / 7** | Faction allocation in the design catalogue | Runtime faction population |
+| Catalogue asset states | **1 / 33** | One `candidate_exists_needs_review`, 33 `design_ready_model_not_generated` | Any approved production character |
 
-- `README.md` is present and identifies the root `Assets/`, `Packages/` and `ProjectSettings/` folders as the canonical Unity project.
-- No root-level `LICENSE`, `LICENCE` or `COPYING` file is present. GitHub also reports no repository license. The project therefore has **no detected repo-wide open-source license**. Do not assume the whole game can be copied, modified or redistributed just because selected third-party folders contain CC0 assets.
-- Existing asset-specific notices remain separate: `Assets/GameArt/CC0ShooterLibrary/README.md` declares CC0 1.0 for that collection, and `Documentation/ThirdPartyLicenses/ModKit-CC0-1.0.txt` records the ModKit source license. Those notices apply only to their identified assets, not to the full repository.
-- This audit intentionally does not add a root `LICENSE`; choosing a license for the original game code, story, art and other project content is an owner decision.
+The 50-presence count is derived from 17 entries in `Assets/Resources/Landing.json` plus 33 entries in the `01-02` and `01-03` mission layouts in `Assets/Resources/Campaign/MissionLayouts.json`. All three datasets currently use the same two runtime model keys. The profile file contains 50 records and uses only the Sentry/Warden portrait resources.
 
-### Active Chapter 01 enemy inventory
+## 2. Interpretation and production truth
 
-| Measure | Verified count | Meaning |
-|---|---:|---|
-| Runtime enemy spawn entries | 17 | Authored patrol-presence entries in `Assets/Resources/Landing.json`; not unique enemy characters |
-| Unique model keys used by those entries | 2 | `Sentry` and `Warden` |
-| Enemy prefabs | 2 | `Sentry.prefab` and `Warden.prefab` |
-| Enemy model payload files | 4 | `Sentry`, `SentryMobile`, `Warden` and `WardenMobile` `.bytes` payloads |
-| Distinct enemy character families | **2** | Mobile payloads are platform variants, not extra characters |
-| Missing model payloads referenced by Chapter 01 | 0 | Both runtime model keys resolve to existing payloads |
-| Target gap against 20 unique models | **18** | The current runtime roster does not meet the requested target |
+- Encounter density and profile authoring have expanded substantially: the first three Chapter 01 missions contain 50 authored enemy appearances and 50 profile records.
+- Character-model diversity has **not** expanded at the same rate. The active runtime roster remains two model families.
+- The 34-entry character catalogue is valuable authored production data: identity, faction, role, visual direction, narrative fields and generation prompts. It is not a model inventory.
+- One catalogue entry is labelled as having an existing candidate that still needs review. The other 33 explicitly say the model has not been generated. No candidate is automatically accepted because a reference ID or prompt exists.
+- A profile, spawn entry, archetype record, external model candidate, imported source mesh, Unity prefab and device-approved character are distinct production states. Report each separately.
 
-The 17 patrol-presence entries still use only two model keys, `Sentry` and `Warden`; the expansion added encounter placements and gating, not seven new enemy character families. The repository also contains 43 custom `.bytes` model payloads in `Assets/Resources/Models/`. These are not 43 enemy characters. The additional standard model files in the canonical Unity `Assets/` tree are environment-oriented assets; they must not be added to the enemy-character count.
+## 3. Model acceptance gate
 
-### Existing 20-model intake is not a completed import
+A new enemy family may be counted as runtime-integrated only after all applicable evidence is present:
 
-`.github/workflows/acquire-enemy-assets.yml` describes an intake of 20 CC0 GLB source models (16 creature/enemy candidates and four humanoid/robot bases). However, `Assets/ThirdParty/EnemyLibrary/Source/` is absent from the current tree, so those files are **not staged in the repository and are not part of the Unity project**. The workflow must be run separately to create a review branch and pull request.
+1. Source asset exists in the repository or an approved immutable source location.
+2. Creator, exact source URL, license/version, attribution and redistribution rights are recorded.
+3. Mesh topology, scale, orientation, normals, UVs, material maps and texture budgets are reviewed.
+4. Humanoid/Generic rig mapping, skin weights, bind pose and animation clips are verified in Unity.
+5. Import settings, LODs, colliders, materials and mobile compression are configured.
+6. A stable prefab and runtime model key resolve through the project's actual loading path.
+7. Chapter 01 scene/encounter behavior is exercised in Unity PlayMode.
+8. Android device visual, animation, memory and performance checks are recorded.
 
-The existing source selection is explicitly stylized/low-poly. It can support prototypes, but it does not satisfy the grounded semi-realistic visual target by itself. Do not report those 20 candidates as imported, rigged, animated, wired to prefabs, or production-ready.
+Until then, retain the asset in its current candidate/design state and do not increase the runtime character count.
 
-### Runtime compatibility gate
+## 4. Repository rights
 
-The current `FieldModels` runtime path reads a project-specific GLB-derived `.bytes` payload. A new `.glb` or `.fbx` file placed in a folder is not automatically a working enemy character. Before a new character can be counted as integrated, it needs a verified import path, skeleton/skin-weight inspection, scale and orientation checks, working animation clips, a tested prefab, and a Chapter 01 runtime check. Keep original source files and their license records separate from converted Unity payloads.
+- No root-level `LICENSE`, `LICENCE` or `COPYING` file is present in the audited tree; GitHub reports no repository license. The project therefore has no detected repository-wide open-source license.
+- Third-party notices such as `Assets/GameArt/CC0ShooterLibrary/README.md` and `Documentation/ThirdPartyLicenses/ModKit-CC0-1.0.txt` apply only to the assets they identify. They do not license the entire game, story, code or art.
+- Do not add a root project license without the owner's explicit licensing decision.
+- For each future asset, record the exact asset page, creator, source URL, format, license identifier/version, attribution, download date, local path and SHA-256.
 
-## Source and license guidance
+## 5. Automation and limitations
 
-These are references for future **character animation and environment materials**, not a record of files imported by this audit:
+`scripts/audit_enemy_assets.py` is a static repository/data audit. It can count files, spawn entries, runtime keys, profile records and unresolved references. It does not import models, inspect rig quality, validate animation, prove prefab behavior, run Unity scenes or measure Android performance.
 
-- **Adobe Mixamo:** Adobe's FAQ says Mixamo characters and animations can be used royalty-free in personal, commercial and non-profit projects, including games. Confirm the current Adobe terms for the actual downloaded item before accepting it into the project: https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html
-- **Poly Haven:** its asset license page states that its HDRIs, textures and 3D models are CC0 1.0: https://polyhaven.com/license
-- **ambientCG:** its license page states that downloadable assets are CC0 1.0, including commercial use: https://docs.ambientcg.com/license/
+The current CI workflow invokes the audit with a five-presence threshold and a twenty-archetype catalogue target. These are separate policy thresholds; they do not change the observed runtime model-family count. The current main CI run (52195627283) failed during Git LFS checkout before the audit executed. The last successful static run inspected for this snapshot is 52058627177 on commit `60757dc52d55`; it is historical evidence, not a pass for current main.
 
-For every future asset, record the exact asset page, original creator, source URL, file format, license identifier/version, attribution text (if required), download date, local path and SHA-256 checksum. A site-wide license statement is not a substitute for checking the specific pack's notices and provenance.
+## 6. Next production priority
 
-## Automation added with this audit
-
-`scripts/audit_enemy_assets.py` reports runtime spawn count, unique model keys, enemy prefabs, enemy payload files, format counts, unresolved runtime references, root-level license presence and whether the documented third-party intake has actually been staged. It scopes its scan to the canonical `Assets/` tree and does not count the exporter mirror or historical copies.
-
-The audit treats the target of 20 as a reportable production gap rather than a CI failure. Use `--fail-below-target` only when the project owner deliberately wants the pipeline to block until that roster exists. Unit tests verify that mobile payloads and repeated spawn entries are not miscounted as distinct enemy characters.
-
-## Verification boundary
-
-- Static audit logic: covered by Python unit tests.
-- Repository inventory: manually cross-checked against the Git tree, `Landing.json`, enemy prefab paths and current license files on 2026-12-20.
-- Unity import, rigging, animation, scene execution, Android packaging, visual quality and device performance: **not verified by this audit**. The repository's existing Unity CI readiness gates remain authoritative for those checks.
-- No existing gameplay asset or prefab was deleted or overwritten.
+The highest-value gap is not adding more spawn placements or profile records. It is converting the authored 34-character catalogue into a small, technically diverse, licensed and visually approved set of actual runtime character families, then validating rigs, animation, materials, prefabs and Android budgets. A smaller accepted roster is preferable to inflating counts with ungenerated designs.
