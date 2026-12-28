@@ -1,61 +1,111 @@
-# DEAD-EARTH — Integrated remediation baseline
+# DEAD-EARTH — Integrated remediation and acceptance status
 
-**Audit date:** 2026-12-28  
-**Baseline ref:** `main` at `15134df08dfc5cd297affd42e7a76525e047892a`  
+**Updated:** 2026-12-28  
+**Canonical repository:** `mamarzas/DEAD-EARTH`  
 **Canonical project:** repository-root Unity project  
-**Pinned editor:** Unity 6000.7.1f1
+**Pinned editor:** Unity 6000.7.1f1  
+**Remediation branch:** `fix/ci-lfs-isolation-2026-12-28`  
+**Pull request:** #136 — Decouple Unity CI from quarantined Git LFS assets  
+**Audited base commit:** `15134df08dfc5cd297affd42e7a76525e047892a`  
+**Latest statically validated PR head:** `23e77e1671ade27cf12fb7d6ba9cca62aaac7dd2`
 
-This record separates fixes that can be delivered in repository automation from work that needs original binary payloads, the Unity Editor, or physical Android hardware. A source change is not treated as an editor/device acceptance pass.
+This record separates repository/source fixes from Unity Editor, binary-source and physical-device acceptance. A static pass, a source file, a design record or a generated scene file is not treated as runtime acceptance.
 
-## 1. Confirmed root-cause found
+## 1. Confirmed root causes
 
-The latest main-branch Unity CI run (`52203677962`, 2026-12-28) did not reach any project validator or C# parsing. Both the repository-audit and Roslyn jobs stopped inside `actions/checkout` because the runner attempted to hydrate 29 external source packages under `AssetStaging/SourceAssets`. Git LFS returned HTTP 404 for the referenced object IDs. Those packages are explicitly a non-runtime quarantine and must not be required to compile or test the canonical Unity project.
+### Runtime CI was incorrectly coupled to quarantined LFS intake
 
-The CI workflow incorrectly coupled two independent concerns:
+The main-branch CI run `52203677962` stopped during checkout before running repository tests or C# parsing. GitHub Actions attempted to hydrate 29 external source packages under `AssetStaging/SourceAssets`; the Git LFS endpoint returned HTTP 404 for the referenced objects.
 
-- runtime/repository validation, which depends on the tracked root Unity project;
-- forensic inspection of external quarantined source packages, which depends on the missing LFS payloads.
+That directory is explicitly a non-runtime quarantine. Its packages must not be a prerequisite for compiling or validating the canonical Unity project. The four runtime enemy payloads and other canonical model bytes under `Assets/Resources/Models/` are tracked Git blobs, not those external LFS objects.
 
-## 2. Remediation implemented in this change
+### Mission target behavior still depended on parallel array positions
 
-1. **Decouple project CI from intake LFS.** Unity CI checks out the repository without hydrating quarantined intake objects. The runtime model payloads under `Assets/Resources/Models/*.bytes` are ordinary tracked Git blobs, not pointers, so they remain available to the project jobs.
-2. **Add an explicit LFS boundary validator.** `Tools/AssetForensics/lfs_pointer_inventory.py` enumerates Git LFS pointers, validates their pointer metadata, and fails if any pointer appears outside `AssetStaging/SourceAssets/`. It never rewrites or fabricates content.
-3. **Make forensic failures diagnosable.** The forensic workflow inventories pointer IDs before attempting one explicit hydration. If GitHub cannot supply those objects, it retains the inventory artifact and reports the failure after artifact upload instead of dying in the checkout action's opaque retry loop.
-4. **Add regression coverage.** Standard-library unit tests cover valid and malformed pointers, quarantine enforcement, hydrated payloads and the strict hydrated mode.
+`QuietLanding` used an active target index to select a parallel GameObject list. The runtime contract validator already required mission-specific logic to be driven by stable objective IDs. The source and test assumptions were inconsistent, and the index-based model binding was fragile when mission data is reordered or expanded.
 
-## 3. Current content/production boundary
+### Production gates were reported separately from source completion
 
-| Domain | Repository evidence | Remaining acceptance |
+The root project has source systems and authored data, but the pinned Unity-generated package lock and project settings are absent. Therefore the gated Unity/Android workflow cannot execute. This is a genuine project reproducibility/acceptance blocker, not a reason to synthesize those files by hand.
+
+## 2. Changes implemented on the remediation branch
+
+1. **Separated runtime CI from quarantined LFS.** The Unity/repository workflow checks out with LFS hydration disabled. The root Unity runtime and tracked model payloads remain available to static validation and Roslyn parsing.
+2. **Added an LFS quarantine-boundary validator.** `Tools/AssetForensics/lfs_pointer_inventory.py` validates pointer syntax and enforces that LFS pointer files remain under `AssetStaging/SourceAssets/`. It is read-only and never fabricates, rewrites or removes payloads.
+3. **Made forensic intake failures diagnosable.** The separate asset-forensic workflow inventories pointer IDs before trying one explicit hydration. If the original objects are still missing, it preserves the inventory report as an artifact and fails explicitly after the report upload. It does not silently convert missing assets into success.
+4. **Added regression coverage.** Standard-library tests cover valid and malformed LFS pointers, quarantine enforcement and hydrated-payload checks. CI assertions now verify the runtime/LFS separation rather than requiring the old, unsafe `lfs: true` checkout behavior.
+5. **Refactored mission target lookup to stable IDs.** `QuietLanding` now maps objective IDs to their spawned GameObjects, resolves the active objective by the canonical `CampaignMission.objectiveIds` order, and builds objective visibility from the campaign's stable IDs. Range checks, relay distance and interaction focus use ID lookups rather than matching entries in two parallel arrays.
+6. **Updated the Red Bay regression contract.** Tests now assert ground-resolved player spawning and stable-ID objective lookup rather than stale positional assumptions.
+7. **Documented the boundary and release gates.** The README links this report; no release-readiness claim is inferred from source presence.
+
+## 3. Verification actually completed
+
+GitHub Actions run [52222172232](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52222172232), on PR head `23e77e1671ade27cf12fb7d6ba9cca62aaac7dd2`, completed with:
+
+| Check | Result | Interpretation |
 |---|---|---|
-| Unity runtime baseline | Root project, runtime scripts and tracked model payloads exist | Editor import, compile, EditMode and PlayMode |
-| Red Bay | Builders, authored world data, material and navigation code exist | Run builder in Unity, review geometry/materials/navigation and profile Android |
-| Campaign | 5 chapters / 15 mission records and 15 registered scene files | Only Chapter 01 is the wired playable chapter; later mission scenes are template-derived blockouts |
-| Enemy models | 50 encounter entries/profile records in the first three Chapter 01 missions | Runtime still uses only Sentry and Warden model families; new characters need source, rig, animation, prefab and runtime QA |
-| Character catalogue | 34 authored designs | One candidate needs review; 33 are not generated models |
-| World Memory | Echo Trace discovery slice writes provenance-linked player observation data | Actor perception/memory, evidence inference, decay, regional consequences and full incident wiring remain incomplete |
-| Audio | Runtime audio systems, manifests and installation tooling exist | Payload availability, complete install, listening/mix QA and device spatialization checks |
-| Asset intake | 29 LFS source package pointers are quarantined | Restore original objects and verify SHA-256; do not replace with approximations |
-| Unity project reproducibility | `Packages/manifest.json` and editor version pin exist | `Packages/packages-lock.json` and `ProjectSettings/ProjectSettings.asset` must be generated by pinned Unity |
-| Android | Build workflow and configuration source exist | Unity license, ARM64 IL2CPP build and named physical-device validation |
+| LFS pointer quarantine inventory | PASS | No LFS pointers were found outside the allowed quarantine |
+| Causal World Memory reference tests | PASS | Static/reference-model checks only |
+| Enemy asset audit tests | PASS | Authored inventory and repository contracts pass |
+| Route graph / Tools tests | PASS | Includes the new LFS-pointer and stable-ID regression tests |
+| 50 Chapter 01 enemy-presence/profile audit | PASS | Authored data is internally consistent; it does not mean 50 unique models |
+| 34-character design catalogue audit | PASS | Catalogue consistency only; it does not mean models are generated |
+| Campaign director script validation | PASS | Authored campaign data and dialogue contracts pass |
+| Audio manifest / loot catalogue validation | PASS | Manifest and catalogue contracts pass; does not prove listening QA |
+| Physiological audio contract validation | PASS | 16 pinned asset definitions and runtime keys are consistent; actual Unity Resources installation is separate |
+| Cinematic asset manifest validation | PASS | Specifications are valid; listed not-generated/not-imported assets remain unproduced |
+| 15 mission scene/layout validation | PASS | Scene files, registrations, layouts and IDs pass static validation; not proof of final playable levels |
+| Campaign world-scale validation | PASS | Authored world profiles and coordinate mappings pass static validation |
+| Unity structure/GUID audit | PASS | 500 metadata files, 500 unique GUIDs, zero duplicate GUIDs, zero missing core metadata, 16 build-scene entries and zero unresolved script GUIDs |
+| Repository invariant/readiness validation | PASS | Static checks pass; readiness outputs still report Unity and Android as not ready |
+| Roslyn C# syntax validation | PASS | Syntax parsing only; not Unity semantic compilation |
+| Unity EditMode/PlayMode and Android build job | SKIPPED | Missing Editor-generated project files and corresponding runner prerequisites |
 
-## 4. Hard blockers not safely solvable from repository text alone
+The structural audit also reports **48 importable payload files without `.meta` files**. These must be imported by Unity 6000.7.1f1 so that Unity generates metadata, then reviewed and committed. The static audit does not invent GUIDs.
 
-- **LFS source recovery:** an HTTP 404 means the stored payload is absent at the referenced LFS object endpoint. A pointer or its hash does not contain the binary. Restore the exact original payloads from the authoritative source/backup, verify them against `AssetStaging/SHA256SUMS.txt`, then rerun the forensic workflow. Do not delete the quarantine or invent replacement binaries to make CI green.
-- **Unity project generation:** lock files and serialized editor settings must be generated by Unity 6000.7.1f1. Hand-authoring these files would create false reproducibility.
-- **Editor acceptance:** Unity compilation, scene generation, EditMode/PlayMode tests and visual inspection require the pinned Unity Editor and a configured license.
-- **Android acceptance:** ARM64 IL2CPP, lifecycle, save/load, input, audio, thermal, memory and frame-time checks require actual builds on representative devices.
-- **Production assets:** missing enemy variants, final environments, animation, cinematics and recorded audio require approved production sources and content review; design prompts are not integrated assets.
+## 4. Asset source recovery — new verification
 
-## 5. Required order after this CI repair
+The canonical physiological-audio source archive referenced by the project manifest and existing Unity installer is reachable from its declared source. I downloaded it in an isolated tool environment and independently checked all 16 WAV files against the repository's pinned SHA-256 manifest.
 
-1. Merge the CI/LFS-isolation change only after its pull-request workflows execute and the pointer-boundary tests pass.
-2. Recover the exact 29 LFS objects, verify SHA-256 and complete the asset forensic audit.
-3. Open the root project in Unity 6000.7.1f1, resolve packages, generate and commit the package lock and project settings.
-4. Execute clean Editor import/compilation, EditMode and PlayMode test suites; retain logs and test artifacts.
-5. Execute the Red Bay builder and structural audit in Unity, then play through all three Chapter 01 mission beats.
-6. Build ARM64 IL2CPP and profile at least one minimum-supported and one mid-tier Android device.
-7. Promote only licensed, reviewed, rigged, optimized assets into `Assets/`; complete final mission, audio, animation and cinematic QA before any release-ready claim.
+Verified:
+- archive download: HTTP 200; 9,873,948 bytes;
+- 16 of 16 expected WAV payloads found;
+- all 16 SHA-256 values match the checked-in manifest;
+- all 16 are mono, 48 kHz, signed 24-bit PCM;
+- all durations match the manifest;
+- heartbeat loops preserve the authored 12-beat timing at 75, 105, 135 and 165 BPM.
 
-## 6. Truthful completion rule
+**Important boundary:** this validates the original source archive and payloads, not their installation in the Unity project. The existing menu command `DEAD-EARTH → Audio → Install Physiological Audio Pack v1` performs checksum-guarded download, import and post-import validation inside Unity. The static CI report still shows the runtime payload at **0/16 installed** because the Editor installer has not run in this project checkout. Listening QA and Android playback/spatialization checks also remain open.
 
-This change fixes the CI coupling that prevented static code checks from running when non-runtime LFS intake objects were missing. It does **not** restore those binaries, generate Unity editor files, build the world, generate missing characters, or prove gameplay/device acceptance. Those remain explicit gates until corresponding artifacts and logs exist.
+## 5. Remaining blockers and content production
+
+| Domain | Verified repository state | Work still required |
+|---|---|---|
+| Git LFS intake | 29 package pointers remain in `AssetStaging/SourceAssets/`; the referenced objects previously returned HTTP 404 | Recover the exact original payloads from their authoritative source/backup, verify against `AssetStaging/SHA256SUMS.txt`, rerun the forensic audit. Do not generate substitutes or delete the quarantine |
+| Unity reproducibility | `Packages/manifest.json` and editor version pin exist | Open with Unity 6000.7.1f1; resolve packages and commit Editor-generated `Packages/packages-lock.json` and `ProjectSettings/ProjectSettings.asset` |
+| Unity import metadata | 48 importable payloads lack `.meta` | Let the pinned Editor create metadata; inspect GUID stability and commit the generated files |
+| Unity runtime QA | CI currently only proves static invariants and C# syntax | Clean import, semantic compilation, EditMode, PlayMode, scene generation and test-result artifacts from Unity Editor |
+| Red Bay world | Builders, terrain profiles, PBR generation, weather, sector streaming and navigation code exist | Execute the Chapter 01 world installer in Unity; inspect terrain, coast, foliage, buildings, collisions and baked NavMesh; play all three Chapter 01 missions |
+| Enemy models | 50 encounter entries and 50 profiles; two runtime families: Sentry and Warden | Production target audit expects five shared model families: three more are absent. The 34-entry character catalogue remains design data; 33 models are not generated and one candidate needs review. Each new model requires provenance, licence, rig, animation, prefab and device QA |
+| Campaign environments | 5 chapters / 15 mission records; 15 mission scenes registered | Only Chapter 01 is the wired playable chapter; later scene files are template-derived blockouts/data-driven layouts, not fourteen finished bespoke environments |
+| World Memory | First Echo Trace discovery slice records a bounded event and provenance-linked player observation | Actor perception and memory, evidence-family inference, competing hypotheses, uncertainty decay, regional consequences and full medical-incident wiring |
+| Main audio | Audio event manifest and runtime routing exist; static validator reports 129 files present and 8 Editor-generated files pending | Generate/import the eight manifest-driven assets through the approved Editor pipeline, then perform listening, mix, transition, spatialization and device QA |
+| Physiological audio | Exact 16-file source archive and checksums independently verified; installer exists | Run the Unity Editor installer; validate imported Resources, state transitions and playback on target devices |
+| Cinematic / animation | Cinematic asset manifest is structurally valid | The ten scoped cinematic asset specifications remain marked not generated/imported; author, stage and validate the actual assets |
+| Android | Build configuration and workflow source exist | Configure Unity license and prerequisites; build ARM64 IL2CPP; test lifecycle, save/load, input, audio, thermal behavior, memory and frame times on physical devices |
+
+## 6. Required execution order
+
+1. Keep the CI/LFS separation change isolated in PR #136 until the Unity-side semantic compile and affected PlayMode tests can be run on the pinned Editor.
+2. Restore the exact 29 external LFS objects and verify their SHA-256 manifest; keep intake quarantined until each individual package passes provenance, licence and technical review.
+3. Open the root project in Unity 6000.7.1f1, resolve packages, generate the package lock and project settings, and allow Unity to generate missing asset metadata.
+4. Run the existing physiological-audio installer and approved audio asset-generation/install steps; retain their reports and perform listening QA.
+5. Execute the Red Bay Editor builder, inspect its generated audit, then run all three Chapter 01 missions in Play Mode.
+6. Run clean semantic compilation, all EditMode/PlayMode suites and capture logs/artifacts on the exact PR commit.
+7. Build Android ARM64 IL2CPP and profile at least one minimum-supported and one mid-tier physical device.
+8. Only after these gates pass, promote reviewed/licensed character and environment assets, finish later-chapter environments, cinematic/animation work and final production QA.
+
+## 7. Completion rule
+
+The PR has repaired the CI/LFS coupling and made the repository's static validation pass. It also removes fragile positional objective-to-model binding from `QuietLanding`. The 16 physiological audio masters are now confirmed recoverable and checksum-correct.
+
+This does **not** mean all project work is complete. The original LFS intake objects have not been restored, the 16 physiological WAVs have not yet been installed by Unity, the 48 missing metadata files remain for Editor import, the package lock and project settings are absent, and Unity/Android runtime acceptance has not run. Later campaign content, additional enemy models, the complete World Memory simulation and cinematic asset production remain open. No “AAA complete”, “release-ready” or “Android-ready” claim is justified until the corresponding Editor and device evidence exists.
