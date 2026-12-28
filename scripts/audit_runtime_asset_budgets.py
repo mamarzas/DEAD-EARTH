@@ -311,6 +311,71 @@ def audit_texture_sources() -> list[dict[str, Any]]:
     return results
 
 
+def audit_outpost_source_assets() -> dict[str, Any]:
+    layout_path = ROOT / "Assets/Resources/Environment/RedBay/OutpostLayout.json"
+    model_root = ROOT / "Assets/Resources/Environment/RedBay/Models"
+    layout = json.loads(layout_path.read_text(encoding="utf-8"))
+    placements = layout.get("placements") or []
+    counts: dict[str, int] = {}
+    for placement in placements:
+        asset = str((placement or {}).get("asset") or "")
+        if not asset:
+            raise AssetAuditError("Red Bay outpost layout contains an empty asset placement")
+        counts[asset] = counts.get(asset, 0) + 1
+
+    missing_sources = [
+        name for name in sorted(counts)
+        if not (model_root / (name + ".fbx")).is_file()
+    ]
+    if missing_sources:
+        raise AssetAuditError("Missing canonical Red Bay FBX sources: " + ", ".join(missing_sources))
+
+    missing_meta = [
+        name for name in sorted(counts)
+        if not (model_root / (name + ".fbx.meta")).is_file()
+    ]
+    fbx_bytes = sum((model_root / (name + ".fbx")).stat().st_size for name in counts)
+    landing = (ROOT / "Assets/Scripts/World/LandingIsland.cs").read_text(encoding="utf-8")
+    gpu_instancing = "enableInstancing = true" in landing
+    collider_per_filter = "collider.sharedMesh = mesh" in landing and "OutpostColliderCount == OutpostMeshCount" in landing
+    approach_gating = "z >= 72f && z <= 204f" in landing
+    if not gpu_instancing or not collider_per_filter or not approach_gating:
+        raise AssetAuditError("Red Bay outpost instancing/collider/activation contract changed unexpectedly")
+
+    return {
+        "placement_count": len(placements),
+        "unique_fbx_count": len(counts),
+        "placement_counts": counts,
+        "fbx_source_bytes": fbx_bytes,
+        "missing_fbx_meta": missing_meta,
+        "gpu_instancing_enabled": gpu_instancing,
+        "mesh_collider_per_filter": collider_per_filter,
+        "approach_activation_window_z_m": [72, 204],
+    }
+
+
+def scan_direct_texture_resource_references() -> dict[str, list[str]]:
+    texture_names = ("Grit", "Trail", "Fibre", "Weave", "Roughness")
+    references: dict[str, list[str]] = {name: [] for name in texture_names}
+    text_extensions = {
+        ".cs", ".shader", ".cginc", ".compute", ".mat", ".asset",
+        ".prefab", ".unity", ".json", ".asmdef",
+    }
+    assets_root = ROOT / "Assets"
+    for source_path in assets_root.rglob("*"):
+        if not source_path.is_file() or source_path.suffix.lower() not in text_extensions:
+            continue
+        try:
+            source = source_path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        relative = str(source_path.relative_to(ROOT)).replace("\\\\", "/")
+        for name in texture_names:
+            if "Textures/" + name in source or "Textures\\\\" + name in source:
+                references[name].append(relative)
+    return references
+
+
 def run_audit() -> dict[str, Any]:
     if not MODEL_ROOT.is_dir():
         raise AssetAuditError(f"Canonical model folder is missing: {MODEL_ROOT}")
@@ -354,6 +419,8 @@ def run_audit() -> dict[str, Any]:
     textures = audit_texture_sources()
     if not textures:
         raise AssetAuditError("No canonical Resources art/texture sources were found")
+    outpost = audit_outpost_source_assets()
+    texture_references = scan_direct_texture_resource_references()
     texture_index = {item["path"]: item for item in textures}
     ui_paths = [item["path"] for item in textures if "/Art/" in item["path"]]
     tiled_paths = [
@@ -381,6 +448,8 @@ def run_audit() -> dict[str, Any]:
         "texture_rgba8_estimate_mib": sum(item["estimated_rgba8_mib"] for item in textures),
         "ui_texture_count": len(ui_paths),
         "tiled_texture_count": len(tiled_paths),
+        "texture_resource_references": texture_references,
+        "outpost": outpost,
         "ajax_runtime_asset_blocker": ajax_runtime_asset_blocker,
     }
 
@@ -428,6 +497,28 @@ def render_markdown(result: dict[str, Any]) -> str:
         f"- Tiled runtime surface maps: **{result['tiled_texture_count']}** (mipmaps retained to control minification shimmer).",
         "",
         "No image was downscaled or recompressed. The estimate is not a GPU capture: exact Android allocations depend on the imported texture format, platform override, mip allocation and driver.",
+        "",
+        "## Red Bay modular outpost objects",
+        "",
+        f"- Unique authored FBX source models: **{result['outpost']['unique_fbx_count']}**",
+        f"- Authored placements: **{result['outpost']['placement_count']}**",
+        f"- Total FBX source payload: **{result['outpost']['fbx_source_bytes'] / 1048576:.2f} MiB**",
+        f"- Source files without committed FBX importer metadata: **{len(result['outpost']['missing_fbx_meta'])}**",
+        f"- Shared materials enable GPU instancing: **{result['outpost']['gpu_instancing_enabled']}**",
+        f"- Outpost only active across the approach window Z={result['outpost']['approach_activation_window_z_m'][0]}..{result['outpost']['approach_activation_window_z_m'][1]} m: **True**",
+        "",
+        "The layout contains repeated modular geometry (including 30 floor placements). The current runtime applies shared instancing-enabled materials and disables the whole outpost outside its approach window. Each imported mesh filter also owns collision and NavMesh responsibilities. Do not merge meshes/colliders or alter FBX readability/compression without first validating those responsibilities in Unity.",
+        "",
+        "## Direct references to small runtime texture set",
+        "",
+        "| Texture | Direct source references |",
+        "|---|---:|",
+        *[
+            f"| {name} | {len(paths)} |"
+            for name, paths in sorted(result["texture_resource_references"].items())
+        ],
+        "",
+        "A zero count means no direct literal resource-path reference was found in the scanned Unity source/serialized text files; it is a candidate for a dependency audit, not permission to delete the texture.",
         "",
         "## Protected protagonist asset",
         "",
