@@ -43,9 +43,9 @@ A higher state must not be inferred from a lower one.
 - Latest main run: [52203677962 — failed](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52203677962).
 - Failure occurred during Git LFS checkout: referenced LFS objects returned HTTP 404. No repository tests or Roslyn syntax validation ran on this head.
 - Last successful static main run inspected: [52058627177](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52058627177), commit `60757dc52d55` (2026-12-27). Repository/static checks and Roslyn parsing passed; Unity/Android validation was skipped.
-- On remediation PR #136, run [52222814749](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52222814749) passed all 22 repository-audit steps and all 7 Roslyn steps on the PR branch. The Unity/Android job was skipped; this is branch evidence, not a pass on main.
+- On remediation PR #136, run [52224217303](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52224217303) passed all 23 repository-audit steps and all 7 Roslyn steps on the PR branch. Unity/Android was not run because the workflow gates that job behind a manual `workflow_dispatch` input (`run_unity_validation=true`); a configured `UNITY_LICENSE` is also required. This is branch evidence, not a pass on main.
 - The PR isolates the 29 quarantined LFS pointers from runtime CI by selectively hydrating `Assets/**`; until merge, the main-branch workflow still attempts blanket LFS checkout.
-- Current `Packages/packages-lock.json` and `ProjectSettings/ProjectSettings.asset` are absent.
+- Current `Packages/packages-lock.json` and `ProjectSettings/ProjectSettings.asset` are absent. The manual Unity workflow has not yet been dispatched, so Editor bootstrap, semantic compilation, EditMode/PlayMode and Android build remain unverified.
 
 ## Release-claim guardrails
 
