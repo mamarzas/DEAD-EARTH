@@ -43,7 +43,7 @@
 - Last successful main static run inspected: [52058627177](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52058627177), on commit `60757dc52d55` (2026-12-27). Repository/static validation and Roslyn syntax parsing passed; the Unity/Android job was skipped.
 - A previous successful run is historical evidence only. It does not make the current main head green.
 - Remediation PR #136 has a passing static repository audit and Roslyn syntax check on its branch (run 52222814749); Unity/Android remains skipped and the changes are not yet on main.
-- Unity EditMode/PlayMode and Android packaging were not executed in the last successful run. A skipped job is not a pass.
+- Unity EditMode/PlayMode and Android packaging were not executed in the static run. The `unity-validation` job is intentionally manual-only (`workflow_dispatch` with `run_unity_validation=true`) and additionally needs a configured `UNITY_LICENSE`; ordinary push/PR runs skip it. The Editor can attempt to bootstrap the missing lock/settings when the manual job is run, but no such run has yet been recorded.
 
 ## 4. Hard verification blockers
 
@@ -71,9 +71,9 @@
 1. Apply the CI/LFS separation from PR #136, then obtain a clean checkout of the exact main commit.
 2. Restore the authoritative external LFS payloads; keep them quarantined pending provenance/licence review.
 3. Run the repository validators and Roslyn syntax gate; record exact commit and results.
-4. Resolve the project in Unity `6000.7.1f1`; commit generated lock/settings files and Editor-generated metadata.
+4. Configure the `UNITY_LICENSE` secret and manually dispatch Unity CI with `run_unity_validation=true` on Unity `6000.7.1f1`; allow Package Manager/Editor to bootstrap missing lock/settings files, then retain generated settings and metadata.
 5. Run clean Editor import, semantic compilation, EditMode and PlayMode tests.
-6. Build Android ARM64 IL2CPP and retain reproducible build logs.
+6. After tests pass, build Android ARM64 IL2CPP and retain reproducible build logs.
 7. Validate the first release milestone as a complete Chapter 01 vertical slice on representative devices.
 8. Complete asset provenance, mission content, visual/audio review and performance budgets before release claims.
 
