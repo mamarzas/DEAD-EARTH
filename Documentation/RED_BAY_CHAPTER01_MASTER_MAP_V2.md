@@ -373,7 +373,7 @@ The open-world builder now preflights and installs the existing authored Chapter
 | Echo Trace recorder | (2,176) |
 | River cave mouth | (0,224) |
 
-The annex's NavMesh input includes explicit floor/threshold/cage walkable surfaces and wall/cage obstacle proxies. The cave's source meshes are registered as non-walkable NavMesh obstacles without adding a solid envelope collider over its opening. These are authored inputs to the upcoming bake, not proof that the final agent polygons or collision traversal already pass.
+The annex's NavMesh input includes explicit floor/threshold/cage walkable surfaces and wall/cage obstacle proxies. The cave's source meshes and measured side-pier/overhead-spandrel volumes are registered as non-walkable NavMesh inputs without adding a solid envelope collider over its opening. The authored portal-clearance target is 6.4 m wide × 4.1 m high. The annex's barred window is explicitly sealed in its AI navigation proxy. These are authored inputs to the upcoming bake, not proof that the final agent polygons or collision traversal already pass.
 
 ### Canon and acceptance gates
 
