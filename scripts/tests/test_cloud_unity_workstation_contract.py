@@ -142,7 +142,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         free_doc = (ROOT / "Documentation" / "FREE_CLOUD_COMPUTE_ASSESSMENT.md").read_text(encoding="utf-8")
         self.assertIn("Lightning AI Free Studio", free_doc)
         self.assertIn("Lightning Free Studio را Unity Editor Desktop یا محیط قابل‌بازی فرض نمی‌کنیم", free_doc)
-        self.assertIn("4 hours", free_doc)
+        self.assertIn("هر 4 ساعت Restart", free_doc)
 
     def test_runbook_bootstrap_hash_matches_committed_script_bytes(self):
         source = (ROOT / "Documentation" / "CLOUD_UNITY_WORKSTATION.md").read_text(encoding="utf-8")
