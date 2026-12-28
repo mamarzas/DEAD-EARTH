@@ -54,15 +54,14 @@ class WebReleaseContractTests(unittest.TestCase):
         self.assertNotIn("Task.Run(", web_branch)
         self.assertIn("Task.Run(", save)
 
-    def test_browser_idbfs_sync_is_bound_to_the_unity_persistent_save_path(self):
-        bridge = source("Assets/Plugins/WebGL/DE_IndexedDbSync.jslib")
+    def test_unity_6000_7_automatically_persists_browser_saves_and_settings(self):
+        template = source("Assets/WebGLTemplates/DeadEarth/index.html")
         save = source("Assets/Scripts/Save/AdventureSaveSystem.cs")
         settings = source("Assets/Scripts/Settings/GameSettingsService.cs")
-        self.assertIn("FS.syncfs(false", bridge)
-        self.assertIn('DllImport("__Internal")', save)
-        self.assertIn("DeadEarthWebStorageBridge.SyncPersistentData()", settings)
+        self.assertIn("autoSyncPersistentDataPath: true", template)
         self.assertIn("Application.persistentDataPath", save)
         self.assertIn("Application.persistentDataPath", settings)
+        self.assertNotIn("Task.Run(", save[save.index("#if UNITY_WEBGL && !UNITY_EDITOR"):save.index("#else", save.index("#if UNITY_WEBGL && !UNITY_EDITOR"))])
 
     def test_webgl_supports_browser_keyboard_mouse_and_simultaneous_touch(self):
         inputs = source("Assets/Scripts/Input/MobileInputService.cs")
