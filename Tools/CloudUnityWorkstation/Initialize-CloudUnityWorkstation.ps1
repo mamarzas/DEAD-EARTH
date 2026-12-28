@@ -157,7 +157,7 @@ $VersionText = Get-Content $VersionFile -Raw
 if ($VersionText -notmatch '(?m)^m_EditorVersion:\s*(\S+)' -or $Matches[1] -ne $UnityVersion) { throw "Project Editor must be exactly $UnityVersion." }
 $Manifest = Get-Content $ManifestFile -Raw | ConvertFrom-Json
 if ($Manifest.dependencies.'com.unity.render-pipelines.universal' -ne $UrpVersion) { throw "Project URP must remain exactly $UrpVersion." }
-$Unhydrated = @(Get-ChildItem (Join-Path $ProjectRoot 'Assets') -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in @('.bytes', '.fbx', '.glb') } | Where-Object { Test-LfsPointer $_.FullName })
+$Unhydrated = @(Get-ChildItem (Join-Path $ProjectRoot 'Assets') -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Length -lt 1024 } | Where-Object { Test-LfsPointer $_.FullName })
 if ($Unhydrated.Count -gt 0) { throw "LFS assets remain pointer files: $($Unhydrated[0].FullName). Stop before opening Unity." }
 
 $Installed = (& unity editors --installed --json 2>&1 | Out-String)
