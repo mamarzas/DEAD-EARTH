@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from audit_runtime_asset_budgets import (  # noqa: E402
     AssetAuditError,
     EXPECTED_MOBILE,
+    GENERATED_MOBILE_EXPECTED,
     NO_MOBILE_EXPECTED,
     compare_mobile_pair,
     parse_custom_glb,
@@ -63,14 +64,22 @@ class RuntimeAssetBudgetTests(unittest.TestCase):
                 self.assertEqual(full.animation_channel_signature, mobile.animation_channel_signature)
                 self.assertGreater(metrics["vertex_reduction_percent"], 0)
 
-    def test_unreduced_families_are_retained_and_use_runtime_full_detail_fallback(self):
+    def test_generated_mobile_variants_reduce_geometry_and_storage_budgets(self):
+        self.assertEqual(set(self.audit["generated_mobile_families"]), GENERATED_MOBILE_EXPECTED)
+        for family in GENERATED_MOBILE_EXPECTED:
+            with self.subTest(family=family):
+                pair = self.audit["mobile_pairs"][family]
+                self.assertGreater(pair["vertex_reduction_percent"], 35.0)
+                self.assertGreater(pair["storage_savings_percent"], 30.0)
+                self.assertEqual(pair["animation_clips"], 18)
+                self.assertEqual(pair["animation_channels"], 216)
+                self.assertTrue((ROOT / "Assets/Resources/Models" / (family + "Mobile.bytes.meta")).is_file())
+
+    def test_optional_low_and_medium_tiers_still_use_safe_full_detail_fallback(self):
         self.assertEqual(set(self.audit["missing_mobile_fallback_families"]), NO_MOBILE_EXPECTED)
         source = (ROOT / "Assets/Scripts/World/FieldModels.cs").read_text(encoding="utf-8")
         self.assertIn("LoadLegacyModelPayload(name, out resolvedPayloadName)", source)
         self.assertIn('OptionalQualitySuffixes = { "Mobile", "Low", "Medium" }', source)
-        for family in NO_MOBILE_EXPECTED:
-            with self.subTest(family=family):
-                self.assertTrue((ROOT / "Assets/Resources/Models" / (family + ".bytes")).is_file())
 
     def test_ui_art_and_tiled_surface_maps_keep_opposite_mipmap_policies(self):
         textures = self.audit["textures"]
