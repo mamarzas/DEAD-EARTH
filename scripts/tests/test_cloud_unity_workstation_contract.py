@@ -141,7 +141,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
             self.assertNotIn(forbidden, source)
         free_doc = (ROOT / "Documentation" / "FREE_CLOUD_COMPUTE_ASSESSMENT.md").read_text(encoding="utf-8")
         self.assertIn("Lightning AI Free Studio", free_doc)
-        self.assertIn("not a Unity Editor Desktop", free_doc)
+        self.assertIn("Lightning Free Studio را Unity Editor Desktop یا محیط قابل‌بازی فرض نمی‌کنیم", free_doc)
         self.assertIn("4 hours", free_doc)
 
     def test_runbook_bootstrap_hash_matches_committed_script_bytes(self):
