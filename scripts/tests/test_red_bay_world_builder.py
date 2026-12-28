@@ -161,7 +161,7 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         validator = (ROOT / "scripts" / "validate_repo.py").read_text(encoding="utf-8")
         self.assertIn('"index >= 0 && index < objects.Count"', validator)
         self.assertIn('quiet_landing.replace(', validator)
-        self.assertIn(r'\\bindex\\s*(?:==|>=|<=)', validator)
+        self.assertIn(r'\bindex\s*(?:==|>=|<=)', validator)
         self.assertIn("stable objective IDs, not array positions", validator)
 
     def test_player_entry_anchor_resolves_the_authored_start_to_walkable_ground(self):
