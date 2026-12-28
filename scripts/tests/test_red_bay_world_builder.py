@@ -179,6 +179,19 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("CampaignContent.Missions", quiet_landing)
         self.assertNotRegex(quiet_landing, r"\\bindex\\s*(?:==|>=|<=)")
 
+        spawn_loop_start = quiet_landing.index("foreach (var p in level.targets)")
+        spawn_loop = quiet_landing[spawn_loop_start:quiet_landing.index("SpawnFieldMedkitPickup();", spawn_loop_start)]
+        spawn_call = spawn_loop.index("island.Models.Spawn(modelKey,transform)")
+        for guard in (
+            "if (p == null)",
+            "if (string.IsNullOrWhiteSpace(p.id))",
+            "if (objectiveObjects.ContainsKey(p.id))",
+            "if (string.IsNullOrWhiteSpace(p.model))",
+        ):
+            self.assertLess(spawn_loop.index(guard), spawn_call)
+        self.assertIn("if (!item)", spawn_loop)
+        self.assertIn("The duplicate model was not spawned.", spawn_loop)
+
     def test_west_cove_is_reachable_from_the_chapter_route(self):
         self.assertIn("new Vector2(-9f, 91f), new Vector2(-155f, 125f)", self.builder)
         self.assertIn("new Vector2(-155f, 125f), new Vector2(-350f, 150f)", self.builder)
