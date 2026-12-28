@@ -104,6 +104,29 @@ namespace DeadEarth.EditorTools
             new ArchitecturePlacement { id="WaterPumpHouse", x=160f, z=510f, yaw=0f, width=9.4f, depth=7.8f, enterable=false }
         };
 
+        static readonly Vector2[] WesternForestFlankRoute =
+        {
+            new Vector2(-30f,105f), new Vector2(-52f,130f),
+            new Vector2(-45f,158f), new Vector2(-18f,180f)
+        };
+        static readonly Vector2[] EasternUtilityFlankRoute =
+        {
+            new Vector2(18f,105f), new Vector2(38f,126f),
+            new Vector2(42f,153f), new Vector2(22f,178f)
+        };
+        const float WesternFlankTrailWidth = 2.2f;
+        const float EasternFlankTrailWidth = 3.2f;
+        const string HeroPrefabRoot = "Assets/Generated/RedBayChapter01Source/Prefabs";
+        const string HeroAssetRootName = "Red Bay | Chapter 01 Hero Assets";
+        static readonly string[] HeroAssetIds =
+        {
+            "DE_RB_HoldingAnnex", "DE_RB_RiverCaveMouth", "DE_RB_EchoTraceRecorder"
+        };
+        static readonly Vector2[] HeroAssetAnchors =
+        {
+            new Vector2(8f,164f), new Vector2(0f,224f), new Vector2(2f,176f)
+        };
+
         static readonly PropPlacement[] PropPlacements =
         {
             new PropPlacement { id="CaspianFishCrate", x=-370f, z=138f, yaw=22f },
@@ -157,6 +180,8 @@ namespace DeadEarth.EditorTools
 
         private static void BuildInternal()
         {
+            // Fail before removing the previous world if a required hero source asset cannot be prepared.
+            RedBayChapter01SourceModelPipeline.EnsureWorldPrefabsBuilt();
             GameObject previousWorld = GameObject.Find("RED BAY | 1 km Open World");
             if (previousWorld) UnityEngine.Object.DestroyImmediate(previousWorld);
 
@@ -213,6 +238,7 @@ namespace DeadEarth.EditorTools
             AddTerrainTrees(data, terrain);
             AddTerrainDetails(data);
             AddWaterAndRoutes(root.transform, data);
+            AddOptionalFlankRoutes(root.transform, data);
             AddLandmarks(root.transform, data);
             AddStormWeather(root.transform);
             RedBayEnvironmentalFrameworkBuilder.Install(root.transform, terrainObject.GetComponent<Terrain>());
@@ -223,6 +249,7 @@ namespace DeadEarth.EditorTools
             additionalNavSources.AddRange(AddWorldArchitecture(root.transform, data, terrainNavExclusions));
             additionalNavSources.AddRange(AddPropPackDressing(root.transform, data));
             additionalNavSources.AddRange(AddCommunicationsOutpost(root.transform, data));
+            additionalNavSources.AddRange(AddChapter01HeroAssets(root.transform, data, terrainNavExclusions));
             additionalNavSources.AddRange(AddLandmarkNavigationSources(root.transform, terrainNavExclusions));
 
             Mesh navMeshSource = BuildNavigationSource(data, terrainNavExclusions);
@@ -784,7 +811,9 @@ namespace DeadEarth.EditorTools
             Vector2 point = new Vector2(x,z);
             if (Mathf.Abs(x - RiverCenterX(z)) < 34f && z >= 292f) return false;
 
-            // Preserve the landing corridor and the three navigable forest/ridge routes.
+            // Preserve the landing corridor, existing ridge spines and both new outpost flanks.
+            if (IsNearPolyline(new Vector2(x,z), WesternForestFlankRoute, 6.0f) ||
+                IsNearPolyline(new Vector2(x,z), EasternUtilityFlankRoute, 7.0f)) return false;
             if (RouteInfluence(x,z,new Vector2(0f,-15f),new Vector2(0f,288f),20f) > .05f) return false;
             if (RouteInfluence(x,z,new Vector2(0f,288f),new Vector2(115f,465f),14f) > .05f) return false;
             if (RouteInfluence(x,z,new Vector2(115f,465f),new Vector2(285f,670f),12f) > .05f) return false;
@@ -801,6 +830,21 @@ namespace DeadEarth.EditorTools
             if (Vector2.Distance(point,new Vector2(90f,455f)) < 28f) return false;
             if (Vector2.Distance(point,new Vector2(405f,850f)) < 30f) return false;
             return true;
+        }
+
+        static bool IsNearPolyline(Vector2 point, Vector2[] route, float radius)
+        {
+            if (route == null || route.Length < 2) return false;
+            float radiusSquared = radius * radius;
+            for (int i = 0; i < route.Length - 1; i++)
+            {
+                Vector2 a = route[i];
+                Vector2 ab = route[i + 1] - a;
+                float t = Mathf.Clamp01(Vector2.Dot(point - a, ab) / Mathf.Max(.0001f, ab.sqrMagnitude));
+                if ((point - (a + ab * t)).sqrMagnitude <= radiusSquared)
+                    return true;
+            }
+            return false;
         }
 
         static GameObject CreateTreePrefab(int variant)
@@ -1131,6 +1175,111 @@ namespace DeadEarth.EditorTools
             CreateTrail(root, data, road, new Vector2(290f, 670f), new Vector2(365f, 825f), 3.5f);
         }
 
+        /// <summary>
+        /// Builds two optional, physically traversable approaches around the outpost.
+        /// Route C is a narrow wet forest/drainage path; Route D is a wider, exposed
+        /// service track. Both remain optional and do not create or move objectives.
+        /// </summary>
+        static void AddOptionalFlankRoutes(Transform worldRoot, TerrainData data)
+        {
+            Material forestSoil = CreateMaterial(
+                "Wet Hyrcanian Footpath", new Color(.17f,.17f,.12f), .015f);
+            Material utilityGravel = CreateMaterial(
+                "Quarantine Utility Gravel", new Color(.25f,.24f,.20f), .035f);
+            Material timber = RedBayRealismAssetBuilder.GetSurfaceMaterial("WeatheredTimber") ??
+                CreateMaterial("Weathered Timber", new Color(.31f,.22f,.13f), .02f);
+            Material concrete = RedBayRealismAssetBuilder.GetSurfaceMaterial("SaltConcrete") ??
+                CreateMaterial("Salt Stained Concrete", new Color(.31f,.33f,.31f), .12f);
+            Material steel = RedBayRealismAssetBuilder.GetSurfaceMaterial("OxideSteel") ??
+                CreateMaterial("Oxidized Steel", new Color(.19f,.13f,.09f), .62f);
+
+            var routesRoot = new GameObject("Red Bay | Optional Flank Routes");
+            routesRoot.transform.SetParent(worldRoot, false);
+            var west = new GameObject("ROUTE C | Western Forest Flank");
+            west.transform.SetParent(routesRoot.transform, false);
+            var east = new GameObject("ROUTE D | Eastern Utility Flank");
+            east.transform.SetParent(routesRoot.transform, false);
+
+            CreatePolylineTrail(west.transform, data, forestSoil,
+                WesternForestFlankRoute, WesternFlankTrailWidth, "Western forest footpath");
+            CreatePolylineTrail(east.transform, data, utilityGravel,
+                EasternUtilityFlankRoute, EasternFlankTrailWidth, "Eastern service track");
+
+            AddFlankRouteDressing(west.transform, east.transform, data, timber, concrete, steel);
+        }
+
+        static void CreatePolylineTrail(Transform parent, TerrainData data, Material material,
+            Vector2[] points, float width, string label)
+        {
+            if (points == null || points.Length < 2)
+                throw new ArgumentException("A flank route needs at least two authored points.", nameof(points));
+            for (int i = 0; i < points.Length - 1; i++)
+            {
+                if (Vector2.Distance(points[i], points[i + 1]) < 1f)
+                    throw new InvalidOperationException("Flank route contains a degenerate segment: " + label);
+                CreateTrail(parent, data, material, points[i], points[i + 1], width,
+                    label + " | Segment " + (i + 1).ToString("00"));
+            }
+        }
+
+        /// <summary>
+        /// Route C gains natural drainage cues and a worn survey marker; Route D
+        /// exposes the generator's service infrastructure. These are visual-only
+        /// props, kept clear of the actual 2.2 m / 3.2 m traversal surfaces.
+        /// </summary>
+        static void AddFlankRouteDressing(Transform west, Transform east, TerrainData data,
+            Material timber, Material concrete, Material steel)
+        {
+            Vector3 markerGround = TerrainPoint(data, -54f, 140f);
+            var marker = new GameObject("Route C | Weathered Ranger Survey Marker");
+            marker.transform.SetParent(west, false);
+            marker.transform.localPosition = markerGround;
+            AddVisualPrimitive(marker.transform, PrimitiveType.Cube, "Marker post",
+                new Vector3(-2.2f,.78f,0f), new Vector3(.13f,1.56f,.13f),
+                Quaternion.identity, timber);
+            AddVisualPrimitive(marker.transform, PrimitiveType.Cube, "Faded direction board",
+                new Vector3(-2.2f,1.36f,.02f), new Vector3(.82f,.20f,.065f),
+                Quaternion.Euler(0f,-18f,0f), steel);
+            AddVisualPrimitive(marker.transform, PrimitiveType.Cube, "Concrete marker footing",
+                new Vector3(-2.2f,.10f,0f), new Vector3(.48f,.20f,.48f),
+                Quaternion.identity, concrete);
+
+            Vector3 drainGround = TerrainPoint(data, -45f, 158f);
+            var drain = new GameObject("Route C | Washed Drainage Sluice");
+            drain.transform.SetParent(west, false);
+            drain.transform.localPosition = drainGround;
+            AddVisualPrimitive(drain.transform, PrimitiveType.Cube, "Broken stone headwall",
+                new Vector3(-2.4f,.22f,0f), new Vector3(2.8f,.44f,.42f),
+                Quaternion.Euler(0f,14f,0f), concrete);
+            AddVisualPrimitive(drain.transform, PrimitiveType.Cylinder, "Exposed culvert barrel",
+                new Vector3(-2.4f,.22f,.35f), new Vector3(.38f,2.1f,.38f),
+                Quaternion.Euler(90f,0f,0f), steel);
+
+            Vector3 cabinetGround = TerrainPoint(data, 45f, 146f);
+            var cabinet = new GameObject("Route D | Generator Service Junction");
+            cabinet.transform.SetParent(east, false);
+            cabinet.transform.localPosition = cabinetGround;
+            AddVisualPrimitive(cabinet.transform, PrimitiveType.Cube, "Weatherproof junction cabinet",
+                new Vector3(4.0f,.88f,0f), new Vector3(.82f,1.76f,.58f),
+                Quaternion.Euler(0f,8f,0f), steel);
+            AddVisualPrimitive(cabinet.transform, PrimitiveType.Cube, "Inspection panel",
+                new Vector3(3.57f,.98f,-.305f), new Vector3(.46f,.58f,.035f),
+                Quaternion.Euler(0f,8f,0f), concrete);
+
+            Vector3 poleAGround = TerrainPoint(data, 34f, 130f);
+            Vector3 poleBGround = TerrainPoint(data, 48f, 158f);
+            Vector3 poleA = poleAGround + Vector3.up * 4.2f;
+            Vector3 poleB = poleBGround + Vector3.up * 4.2f;
+            AddVisualPrimitive(east, PrimitiveType.Cylinder, "Utility pole A",
+                poleAGround + Vector3.up * 2.1f, new Vector3(.16f,4.2f,.16f),
+                Quaternion.identity, timber);
+            AddVisualPrimitive(east, PrimitiveType.Cylinder, "Utility pole B",
+                poleBGround + Vector3.up * 2.1f, new Vector3(.16f,4.2f,.16f),
+                Quaternion.identity, timber);
+            AddVisualCableSegment(east, "Sag-free service cable A-B",
+                poleA, poleB, .035f, steel);
+        }
+
         static Material CreateWaterMaterial()
         {
             const string path = Materials + "/Caspian_Water.mat";
@@ -1289,9 +1438,10 @@ namespace DeadEarth.EditorTools
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static void CreateTrail(Transform root, TerrainData data, Material material, Vector2 a, Vector2 b, float width)
+        static void CreateTrail(Transform root, TerrainData data, Material material,
+            Vector2 a, Vector2 b, float width, string label = null)
         {
-            const int steps = 80;
+            int steps = Mathf.Clamp(Mathf.CeilToInt(Vector2.Distance(a, b) / 1.15f), 24, 96);
             var vertices = new Vector3[(steps + 1) * 2];
             var triangles = new int[steps * 6];
             Vector2 direction = (b - a).normalized;
@@ -1312,15 +1462,17 @@ namespace DeadEarth.EditorTools
                 triangles[t] = p0; triangles[t+1] = p0+1; triangles[t+2] = p1;
                 triangles[t+3] = p0+1; triangles[t+4] = p1+1; triangles[t+5] = p1;
             }
-            var mesh = new Mesh { name = "Red Bay | packed earth trail" };
+            var mesh = new Mesh { name = "Red Bay | " + (label ?? "packed earth trail"); };
             mesh.vertices = vertices; mesh.triangles = triangles;
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
-            var go = new GameObject("Trail | " + a + " to " + b);
+            var go = new GameObject("Trail | " + (label ?? (a + " to " + b)));
             go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterial = material;
             var collider = go.AddComponent<MeshCollider>();
             collider.sharedMesh = mesh;
+            GameObjectUtility.SetStaticEditorFlags(go,
+                StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
         }
 
         static void AddLandmarks(Transform root, TerrainData data)
@@ -1450,6 +1602,35 @@ namespace DeadEarth.EditorTools
             return new Vector3(x, TerrainY + data.GetInterpolatedHeight(u, v), z);
         }
 
+        static GameObject AddVisualPrimitive(Transform parent, PrimitiveType type, string name,
+            Vector3 position, Vector3 scale, Quaternion rotation, Material material)
+        {
+            GameObject go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.transform.localRotation = rotation;
+            go.transform.localScale = scale;
+            Collider collider = go.GetComponent<Collider>();
+            if (collider) UnityEngine.Object.DestroyImmediate(collider);
+            MeshRenderer renderer = go.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            GameObjectUtility.SetStaticEditorFlags(go,
+                StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+            return go;
+        }
+
+        static void AddVisualCableSegment(Transform parent, string name, Vector3 start,
+            Vector3 end, float diameter, Material material)
+        {
+            Vector3 delta = end - start;
+            if (delta.sqrMagnitude < .0001f)
+                throw new ArgumentException("Cable endpoints must be distinct.", nameof(end));
+            AddVisualPrimitive(parent, PrimitiveType.Cube, name, (start + end) * .5f,
+                new Vector3(diameter, diameter, delta.magnitude),
+                Quaternion.LookRotation(delta.normalized, Vector3.up), material);
+        }
+
         static void AddPrimitive(Transform parent, PrimitiveType type, string name,
             Vector3 position, Vector3 scale, Material material)
         {
@@ -1557,6 +1738,129 @@ namespace DeadEarth.EditorTools
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        static List<NavMeshBuildSource> AddChapter01HeroAssets(Transform worldRoot, TerrainData data,
+            List<Bounds> terrainExclusions)
+        {
+            var sources = new List<NavMeshBuildSource>();
+            var group = new GameObject(HeroAssetRootName);
+            group.transform.SetParent(worldRoot, false);
+
+            for (int i = 0; i < HeroAssetIds.Length; i++)
+            {
+                string id = HeroAssetIds[i];
+                string prefabPath = HeroPrefabRoot + "/" + id + "_PF.prefab";
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+                if (!prefab)
+                    throw new InvalidOperationException(
+                        "Required Chapter 01 hero prefab is missing after source preflight: " + prefabPath);
+
+                GameObject instance = PrefabUtility.InstantiatePrefab(
+                    prefab, SceneManager.GetActiveScene()) as GameObject;
+                if (!instance)
+                    throw new InvalidOperationException("Could not instantiate Chapter 01 hero prefab: " + prefabPath);
+
+                instance.name = id;
+                instance.transform.SetParent(group.transform, false);
+                Vector2 anchor = HeroAssetAnchors[i];
+                Vector3 ground = TerrainPoint(data, anchor.x, anchor.y);
+                instance.transform.localPosition = ground + Vector3.up * .015f;
+                instance.transform.localRotation = Quaternion.identity;
+                instance.transform.localScale = Vector3.one;
+                instance.isStatic = id != "DE_RB_EchoTraceRecorder";
+
+                if (id == "DE_RB_HoldingAnnex")
+                    AddHoldingAnnexNavigationSources(instance.transform, terrainExclusions, sources);
+                else if (id == "DE_RB_RiverCaveMouth")
+                    AddCaveNavigationSources(instance.transform, sources);
+            }
+
+            RedBayChapter01SourceModelPipeline.CleanupLegacySceneInstancesIfOwned(worldRoot);
+            Debug.Log("[Red Bay Hero Integration] Installed the holding annex, river cave arch and Echo Trace recorder as children of the 1 km world root. Annex floor/wall navigation proxies and cave rock obstacles were registered.");
+            return sources;
+        }
+
+        static void AddHoldingAnnexNavigationSources(Transform annex,
+            List<Bounds> terrainExclusions, List<NavMeshBuildSource> sources)
+        {
+            // The annex OBJ source is authored in metres: a 16.2 x 12.3 m shell/cage.
+            // Remove the hidden Terrain under its footprint, then provide explicit
+            // walkable floor/threshold/cage surfaces and wall volumes for the bake.
+            terrainExclusions.Add(new Bounds(
+                new Vector3(annex.position.x + 2.2f, 0f, annex.position.z),
+                new Vector3(21.4f, Height + 100f, 13.2f)));
+
+            AddNavMeshBoxSource(sources, annex, new Vector3(0f,.27f,0f),
+                new Vector3(14.9f,.10f,9.0f), 0);
+            AddNavMeshBoxSource(sources, annex, new Vector3(4.55f,.12f,-5.18f),
+                new Vector3(1.70f,.24f,.78f), 0);
+            AddNavMeshBoxSource(sources, annex, new Vector3(10.2f,.08f,0f),
+                new Vector3(4.4f,.16f,5.25f), 0);
+
+            const float wallY = 2.27f;
+            const float wallHeight = 3.9f;
+            const float wallThickness = .34f;
+            AddNavMeshBoxSource(sources, annex, new Vector3(0f,wallY,4.82f),
+                new Vector3(16f,wallHeight,wallThickness), 1);
+            AddNavMeshBoxSource(sources, annex, new Vector3(-7.82f,wallY,0f),
+                new Vector3(wallThickness,wallHeight,9.65f), 1);
+            AddNavMeshBoxSource(sources, annex, new Vector3(7.82f,wallY,0f),
+                new Vector3(wallThickness,wallHeight,9.65f), 1);
+            AddNavMeshBoxSource(sources, annex, new Vector3(-6.49f,wallY,-4.82f),
+                new Vector3(3.02f,wallHeight,wallThickness), 1);
+            AddNavMeshBoxSource(sources, annex, new Vector3(.15f,wallY,-4.82f),
+                new Vector3(7.55f,wallHeight,wallThickness), 1);
+            AddNavMeshBoxSource(sources, annex, new Vector3(6.59f,wallY,-4.82f),
+                new Vector3(2.82f,wallHeight,wallThickness), 1);
+            AddNavMeshBoxSource(sources, annex, new Vector3(0f,4.22f,0f),
+                new Vector3(16.25f,.28f,10.25f), 1);
+
+            // The attached cage keeps a 1.64 m gate opening in its annex-facing side.
+            AddNavMeshBoxSource(sources, annex, new Vector3(12.5f,1.55f,0f),
+                new Vector3(.10f,3.10f,5.4f), 1);
+            AddNavMeshBoxSource(sources, annex, new Vector3(10.25f,1.55f,-2.7f),
+                new Vector3(4.5f,3.10f,.08f), 1);
+            AddNavMeshBoxSource(sources, annex, new Vector3(10.25f,1.55f,2.7f),
+                new Vector3(4.5f,3.10f,.08f), 1);
+            AddNavMeshBoxSource(sources, annex, new Vector3(8f,1.55f,-1.76f),
+                new Vector3(.10f,3.10f,1.88f), 1);
+            AddNavMeshBoxSource(sources, annex, new Vector3(8f,1.55f,1.76f),
+                new Vector3(.10f,3.10f,1.88f), 1);
+        }
+
+        static void AddCaveNavigationSources(Transform cave, List<NavMeshBuildSource> sources)
+        {
+            int registered = 0;
+            foreach (MeshFilter filter in cave.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!filter || !filter.sharedMesh ||
+                    filter.gameObject.name.StartsWith("LOD1", StringComparison.Ordinal))
+                    continue;
+                sources.Add(new NavMeshBuildSource
+                {
+                    shape = NavMeshBuildSourceShape.Mesh,
+                    sourceObject = filter.sharedMesh,
+                    transform = filter.transform.localToWorldMatrix,
+                    area = 1
+                });
+                registered++;
+            }
+            if (registered == 0)
+                throw new InvalidOperationException("River cave source prefab has no LOD0 mesh for navigation obstacle baking.");
+        }
+
+        static void AddNavMeshBoxSource(List<NavMeshBuildSource> sources, Transform origin,
+            Vector3 localCenter, Vector3 size, int area)
+        {
+            sources.Add(new NavMeshBuildSource
+            {
+                shape = NavMeshBuildSourceShape.Box,
+                size = size,
+                transform = origin.localToWorldMatrix *
+                    Matrix4x4.TRS(localCenter, Quaternion.identity, Vector3.one),
+                area = area
+            });
         }
 
         static List<NavMeshBuildSource> AddWorldArchitecture(
