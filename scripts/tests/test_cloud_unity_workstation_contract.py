@@ -122,6 +122,28 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         self.assertIn("git", boundary)
         self.assertIn("lfs", boundary)
 
+    def test_lightning_free_studio_bootstrap_is_branch_scoped_and_static_only(self):
+        source = (TOOLS / "Initialize-Lightning-FreeStudio.sh").read_text(encoding="utf-8")
+        for required in (
+            "feature/cloud-unity-workstation-2026-12-28",
+            "mamarzas/DEAD-EARTH.git",
+            "GIT_LFS_SKIP_SMUDGE=1",
+            "validate_runtime_lfs_boundary.py",
+            "python3 -m unittest discover -s scripts/tests",
+            "python3 -m unittest discover -s Tools/tests",
+            "validate_campaign_mission_scenes.py",
+            "validate_repo.py",
+            "git diff --check",
+            "git status --porcelain",
+        ):
+            self.assertIn(required, source)
+        for forbidden in ("git reset", "git clean", "git checkout", "git switch", "git commit", "git push", "noVNC", "ngrok"):
+            self.assertNotIn(forbidden, source)
+        free_doc = (ROOT / "Documentation" / "FREE_CLOUD_COMPUTE_ASSESSMENT.md").read_text(encoding="utf-8")
+        self.assertIn("Lightning AI Free Studio", free_doc)
+        self.assertIn("not a Unity Editor Desktop", free_doc)
+        self.assertIn("4 hours", free_doc)
+
     def test_runbook_bootstrap_hash_matches_committed_script_bytes(self):
         source = (ROOT / "Documentation" / "CLOUD_UNITY_WORKSTATION.md").read_text(encoding="utf-8")
         script = (TOOLS / "Initialize-CloudUnityWorkstation.ps1").read_bytes()
