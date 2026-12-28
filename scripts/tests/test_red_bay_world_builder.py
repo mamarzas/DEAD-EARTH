@@ -170,6 +170,15 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("const float caveStartHeight = 1.05f;", resolver)
         self.assertIn("const float caveGrade = .021875f;", resolver)
 
+    def test_mission_objective_targets_are_resolved_by_stable_ids(self):
+        quiet_landing = (ROOT / "Assets" / "Scripts" / "Story" / "QuietLanding.cs").read_text(encoding="utf-8")
+        self.assertIn("Dictionary<string, GameObject> objectiveObjects", quiet_landing)
+        self.assertIn("objectiveObjects.Add(p.id, item)", quiet_landing)
+        self.assertIn("FindObjectiveObject(Target.id)", quiet_landing)
+        self.assertIn("visibleObjectiveIds.Contains(target.id)", quiet_landing)
+        self.assertIn("CampaignContent.Missions", quiet_landing)
+        self.assertNotRegex(quiet_landing, r"\\bindex\\s*(?:==|>=|<=)")
+
     def test_west_cove_is_reachable_from_the_chapter_route(self):
         self.assertIn("new Vector2(-9f, 91f), new Vector2(-155f, 125f)", self.builder)
         self.assertIn("new Vector2(-155f, 125f), new Vector2(-350f, 150f)", self.builder)
