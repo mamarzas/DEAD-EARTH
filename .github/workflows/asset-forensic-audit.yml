@@ -1,0 +1,78 @@
+name: DEAD-EARTH Asset Forensic Audit
+
+on:
+  push:
+    branches:
+      - audit/asset-forensics-2026-12-27
+      - forensics/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dead-earth-asset-forensics
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout source assets and resolve Git LFS
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+          fetch-depth: 1
+
+      - name: Verify LFS objects are hydrated
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs pull
+          python - <<'PY'
+          from pathlib import Path
+          import re, sys
+          bad=[]
+          for p in Path("AssetStaging/SourceAssets").iterdir():
+              if not p.is_file():
+                  continue
+              data=p.read_bytes()[:200]
+              if data.startswith(b"version https://git-lfs.github.com/spec/v1"):
+                  bad.append(str(p))
+          if bad:
+              print("Unresolved Git LFS pointers:", *bad, sep="\n")
+              sys.exit(1)
+          print("All top-level AssetStaging/SourceAssets files are hydrated.")
+          PY
+
+      - name: Install inspection dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install Pillow
+          python -m pip install usd-core || echo "usd-core unavailable; USDZ container inventory will still be produced."
+
+      - name: Extract and inspect every bounded ZIP package, GLB and USDZ
+        run: |
+          python Tools/AssetForensics/asset_forensic_audit.py --source AssetStaging/SourceAssets --checksums AssetStaging/SHA256SUMS.txt --out audit-output
+
+      - name: Install Blender, Assimp and archive inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender assimp-utils unar libegl1 libgl1-mesa-dri
+
+      - name: Validate preview pipeline syntax
+        run: python -m py_compile Tools/AssetForensics/asset_forensic_audit.py Tools/AssetForensics/render_asset_model_previews.py
+
+      - name: Render source model previews without modifying the source assets
+        run: |
+          python Tools/AssetForensics/render_asset_model_previews.py --source AssetStaging/SourceAssets --out audit-output/previews
+
+      - name: Upload forensic report bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dead-earth-asset-forensic-audit-2026-12-27
+          path: audit-output/
+          if-no-files-found: warn
+          retention-days: 7
