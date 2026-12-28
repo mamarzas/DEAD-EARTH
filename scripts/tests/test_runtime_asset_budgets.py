@@ -95,6 +95,17 @@ class RuntimeAssetBudgetTests(unittest.TestCase):
         # not repaired by fabricating GUIDs or changing imported source geometry.
         self.assertEqual(len(outpost["missing_fbx_meta"]), 17)
 
+    def test_weapon_glb_sources_are_resolved_by_the_native_import_pipeline(self):
+        weapons = self.audit["weapon_imports"]
+        self.assertEqual(weapons["count"], 4)
+        self.assertEqual(weapons["gltfast_version"], "6.21.0")
+        self.assertTrue(weapons["runtime_resources_lookup"])
+        self.assertEqual(len(weapons["missing_meta"]), 4)
+        for item in weapons["assets"]:
+            with self.subTest(weapon=item["name"]):
+                self.assertGreater(item["source_bytes"], 10_000)
+                self.assertFalse(item["meta_present"])
+
     def test_unreferenced_surface_texture_candidates_are_not_deleted(self):
         references = self.audit["texture_resource_references"]
         self.assertEqual(set(references), {"Grit", "Trail", "Fibre", "Weave", "Roughness"})
