@@ -71,7 +71,7 @@ Codex CLI + Official Unity Agent Plugin
 
 Unity در مسیر رسمی جدید خود، Unity CLI به‌همراه Package با نام com.unity.pipeline را برای کنترل Editor ارائه می‌کند. این مسیر جایگزین روش قدیمی MCP داخل AI Assistant شده است. CLI، Codex و Editor را روی همان Shadow PC نصب و اجرا می‌کنیم تا ارتباط با Pipeline محلی باقی بماند.
 
-نکتهٔ امنیتی حیاتی: فقط Pipeline با نسخهٔ 0.8.0 یا بالاتر قابل‌قبول است و آدرس‌های آن باید Loopback باشند. Bootstrap مقدار pipelineServer.endpoints را در پاسخ Unity CLI بررسی می‌کند و فقط 127.0.0.1، localhost یا ::1 را می‌پذیرد. هیچ Pipeline Port را به Public Internet، LAN، Reverse Proxy، Vercel، Railway Tunnel یا SSH Forwarding متصل نکن.
+نکتهٔ امنیتی حیاتی: فقط Pipeline با نسخهٔ 0.8.0 یا بالاتر قابل‌قبول است و آدرس‌های آن باید Loopback باشند. Do not expose Pipeline ports to the Internet or a reverse proxy. Bootstrap مقدار pipelineServer.endpoints را در پاسخ Unity CLI بررسی می‌کند و فقط 127.0.0.1، localhost یا ::1 را می‌پذیرد. هیچ Pipeline Port را به Public Internet، LAN، Reverse Proxy، Vercel، Railway Tunnel یا SSH Forwarding متصل نکن.
 
 Unity CLI به‌خودی‌خود رایگان است و از مجوز Unity Editor جداست. مالک حساب باید شخصاً Sign-in، فعال‌سازی License و پذیرش Unity Editor Software Terms را در Session خودش انجام دهد. Codex CLI نیز با حساب ChatGPT کاربر Sign-in می‌شود. Secret، License File و Token نباید وارد Git یا Chat شوند.
 
@@ -110,11 +110,7 @@ Unblock-File -LiteralPath $bootstrap
 
 ### SHA-256 اسکریپت Bootstrap
 
-Initialize-CloudUnityWorkstation.ps1:
-
-c3c379e19a392c4cbec360ab8e55292ff60f9e860e7379a494507d264c5f10f0
-
-این Hash دقیقاً باید با Get-FileHash روی فایل دانلودشده برابر باشد.
+Initialize-CloudUnityWorkstation.ps1: `c3c379e19a392c4cbec360ab8e55292ff60f9e860e7379a494507d264c5f10f0` (SHA-256). این Hash دقیقاً باید با Get-FileHash روی فایل دانلودشده برابر باشد.
 
 ## فرمان‌های بررسی پس از نصب
 
