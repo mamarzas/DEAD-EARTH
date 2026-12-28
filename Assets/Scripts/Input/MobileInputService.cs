@@ -56,8 +56,16 @@ namespace DeadEarth.Input
             Instance = this;
             hasApplicationFocus = Application.isFocused;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // HTML controls own browser keyboard events; the canvas receives keys after focus.
+            UnityEngine.WebGLInput.captureAllKeyboardInput = false;
+#endif
             // Do not let the platform collapse simultaneous HUD touches into one pointer.
-            if (Application.isMobilePlatform)
+            bool touchCapable = Application.isMobilePlatform;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            touchCapable |= UnityEngine.Input.touchSupported;
+#endif
+            if (touchCapable)
                 UnityEngine.Input.multiTouchEnabled = true;
         }
 
@@ -71,7 +79,7 @@ namespace DeadEarth.Input
                 return;
             }
 
-#if UNITY_EDITOR || UNITY_STANDALONE
+#if UNITY_EDITOR || UNITY_STANDALONE || UNITY_WEBGL
             if (!uiOwnsMove)
                 Move = Vector2.ClampMagnitude(new Vector2(
                     UnityEngine.Input.GetAxisRaw("Horizontal"),
@@ -96,7 +104,11 @@ namespace DeadEarth.Input
 
             // FieldUI routes mobile touches through EventSystem-backed FieldPad controls.
             // Raw touch zones are only a fallback for scenes without routed UI controls.
-            if (!RoutedTouch && Application.isMobilePlatform)
+            bool touchCapable = Application.isMobilePlatform;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            touchCapable |= UnityEngine.Input.touchSupported;
+#endif
+            if (!RoutedTouch && touchCapable)
                 ReadTouches();
         }
 
