@@ -119,8 +119,9 @@ try {
     if (-not [bool]$AutoTick) { Invoke-Unity -Arguments @('command', 'editor', 'set_auto_tick', '--project-path', $ProjectRoot, '--enabled', 'true') | Out-Null }
     Invoke-Unity -Arguments @('command', 'editor.playmode', 'start', '--project-path', $ProjectRoot) | Out-Null
     Invoke-Unity -Arguments @('wait', 'ready', '--project-path', $ProjectRoot, '--timeout', '120') | Out-Null
-    # Unity's supported status surface exposes frameCount and playerLoopTicking
-    # for Play Mode. Poll two independent snapshots; do not misuse detached-job APIs.
+    # Unity's supported status surface exposes Time.frameCount as frameCount
+    # and playerLoopTicking for Play Mode. Poll two independent snapshots;
+    # do not misuse detached-job APIs.
     $Deadline = (Get-Date).AddSeconds($FrameAdvanceTimeoutSeconds)
     $PreviousFrameCount = $null
     $FrameAdvanced = $false
