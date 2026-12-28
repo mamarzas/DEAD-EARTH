@@ -21,9 +21,23 @@ section() {
 
 command -v git >/dev/null 2>&1 || fail "Git is required in the Lightning Studio."
 command -v python3 >/dev/null 2>&1 || fail "Python 3 is required in the Lightning Studio."
-command -v git-lfs >/dev/null 2>&1 || {
-  git lfs version >/dev/null 2>&1 || fail "Git LFS is missing. Install it through the Studio package manager, then rerun."
-}
+
+# Install Git LFS from the Studio's Ubuntu package manager when missing.
+# Lightning persists apt-installed system packages across Studio restarts.
+if ! command -v git-lfs >/dev/null 2>&1 && ! git lfs version >/dev/null 2>&1; then
+  command -v apt-get >/dev/null 2>&1 || fail "Git LFS is missing and apt-get is unavailable; install git-lfs in the Studio image."
+  if [[ "${EUID}" -eq 0 ]]; then
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -y
+    apt-get install -y git-lfs
+  elif command -v sudo >/dev/null 2>&1 && sudo -n true >/dev/null 2>&1; then
+    sudo DEBIAN_FRONTEND=noninteractive apt-get update -y
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y git-lfs
+  else
+    fail "Git LFS is missing and this Studio user cannot install system packages. Install git-lfs through Studio package setup, then rerun."
+  fi
+fi
+git lfs version >/dev/null 2>&1 || fail "Git LFS installation did not succeed."
 
 [[ "$(uname -s)" == "Linux" ]] || fail "This bootstrap is only for a Linux cloud Studio."
 [[ "$(uname -m)" == "x86_64" ]] || fail "Expected x86_64; found $(uname -m)."
