@@ -113,7 +113,7 @@ def main() -> None:
     rigged = inspect_glb(MODELS / "AjaxRigged.glb")
     if rigged["skins"] < 1 or rigged["jointCount"] < 10:
         raise ValueError("Rigged candidate has no credible humanoid skin/skeleton structure.")
-    if rigged["animations"] < 1:
+    if len(rigged["animations"]) < 1:
         raise ValueError("Rigged candidate contains no animation clip.")
     if rigged["materials"] < 1 or rigged["images"] < 1:
         raise ValueError("Rigged candidate appears to be missing textured materials.")
