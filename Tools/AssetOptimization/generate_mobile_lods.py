@@ -394,7 +394,11 @@ def write_unity_meta(asset_path):
     guid=hashlib.sha256(('DEAD-EARTH::'+relative).encode('utf-8')).hexdigest()[:32]
     if meta_path.exists():
         existing=meta_path.read_text(encoding='utf-8')
-        match=re.search(r'^guid:\\s*([0-9a-f]{32})\\s*
+        guid_line=next((line for line in existing.splitlines() if line.startswith('guid:')), '')
+        existing_guid=guid_line.split(':',1)[1].strip() if ':' in guid_line else ''
+        if existing_guid != guid:
+            raise ValueError(f'Existing Unity GUID does not match this canonical generated asset: {meta_path}')
+        return guid
     content=(
         'fileFormatVersion: 2\n'
         f'guid: {guid}\n'
