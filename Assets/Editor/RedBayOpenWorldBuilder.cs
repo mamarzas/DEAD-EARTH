@@ -1462,7 +1462,7 @@ namespace DeadEarth.EditorTools
                 triangles[t] = p0; triangles[t+1] = p0+1; triangles[t+2] = p1;
                 triangles[t+3] = p0+1; triangles[t+4] = p1+1; triangles[t+5] = p1;
             }
-            var mesh = new Mesh { name = "Red Bay | " + (label ?? "packed earth trail"); };
+            var mesh = new Mesh { name = "Red Bay | " + (label ?? "packed earth trail") };
             mesh.vertices = vertices; mesh.triangles = triangles;
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
             var go = new GameObject("Trail | " + (label ?? (a + " to " + b)));
@@ -1784,19 +1784,20 @@ namespace DeadEarth.EditorTools
         static void AddHoldingAnnexNavigationSources(Transform annex,
             List<Bounds> terrainExclusions, List<NavMeshBuildSource> sources)
         {
-            // The annex OBJ source is authored in metres: a 16.2 x 12.3 m shell/cage.
-            // Remove the hidden Terrain under its footprint, then provide explicit
-            // walkable floor/threshold/cage surfaces and wall volumes for the bake.
+            // Measured OBJ bounds: X [-8.1,+8.1], Z [-7.37,+5.1].
+            // The detention cage projects from the south facade along -Z, not +X.
+            // Keep the full authored footprint out of the Terrain NavMesh and supply
+            // explicit floor/threshold/cage surfaces plus bounded wall volumes.
             terrainExclusions.Add(new Bounds(
-                new Vector3(annex.position.x + 2.2f, 0f, annex.position.z),
-                new Vector3(21.4f, Height + 100f, 13.2f)));
+                new Vector3(annex.position.x, 0f, annex.position.z - 1.1f),
+                new Vector3(16.6f, Height + 100f, 12.8f)));
 
             AddNavMeshBoxSource(sources, annex, new Vector3(0f,.27f,0f),
                 new Vector3(14.9f,.10f,9.0f), 0);
             AddNavMeshBoxSource(sources, annex, new Vector3(4.55f,.12f,-5.18f),
                 new Vector3(1.70f,.24f,.78f), 0);
-            AddNavMeshBoxSource(sources, annex, new Vector3(10.2f,.08f,0f),
-                new Vector3(4.4f,.16f,5.25f), 0);
+            AddNavMeshBoxSource(sources, annex, new Vector3(5.9f,.13f,-6.18f),
+                new Vector3(3.25f,.12f,2.20f), 0);
 
             const float wallY = 2.27f;
             const float wallHeight = 3.9f;
@@ -1816,17 +1817,13 @@ namespace DeadEarth.EditorTools
             AddNavMeshBoxSource(sources, annex, new Vector3(0f,4.22f,0f),
                 new Vector3(16.25f,.28f,10.25f), 1);
 
-            // The attached cage keeps a 1.64 m gate opening in its annex-facing side.
-            AddNavMeshBoxSource(sources, annex, new Vector3(12.5f,1.55f,0f),
-                new Vector3(.10f,3.10f,5.4f), 1);
-            AddNavMeshBoxSource(sources, annex, new Vector3(10.25f,1.55f,-2.7f),
-                new Vector3(4.5f,3.10f,.08f), 1);
-            AddNavMeshBoxSource(sources, annex, new Vector3(10.25f,1.55f,2.7f),
-                new Vector3(4.5f,3.10f,.08f), 1);
-            AddNavMeshBoxSource(sources, annex, new Vector3(8f,1.55f,-1.76f),
-                new Vector3(.10f,3.10f,1.88f), 1);
-            AddNavMeshBoxSource(sources, annex, new Vector3(8f,1.55f,1.76f),
-                new Vector3(.10f,3.10f,1.88f), 1);
+            // The measured attached cage occupies X ~= 4.2..7.6 and Z ~= -7.37..-5.
+            AddNavMeshBoxSource(sources, annex, new Vector3(4.2f,1.67f,-6.18f),
+                new Vector3(.08f,3.08f,2.38f), 1);
+            AddNavMeshBoxSource(sources, annex, new Vector3(7.6f,1.67f,-6.18f),
+                new Vector3(.08f,3.08f,2.38f), 1);
+            AddNavMeshBoxSource(sources, annex, new Vector3(5.9f,1.67f,-7.37f),
+                new Vector3(3.4f,3.08f,.08f), 1);
         }
 
         static void AddCaveNavigationSources(Transform cave, List<NavMeshBuildSource> sources)
