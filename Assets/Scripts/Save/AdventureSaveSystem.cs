@@ -312,7 +312,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
 #if UNITY_WEBGL && !UNITY_EDITOR
             // WebAssembly does not support managed C# worker threads. Keep the same
             // atomic temp/backup file policy, write synchronously on the main thread,
-            // then ask the browser IDBFS bridge to persist the virtual filesystem.
+            // Unity's autoSyncPersistentDataPath Web template option persists browser writes.
             try
             {
                 WriteSavePayload(payload, savePath, recoverFromBackup);
