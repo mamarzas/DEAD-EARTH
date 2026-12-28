@@ -41,6 +41,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
             "com.unity.pipeline", "pipelineServer", "127.0.0.1", "0.8.0",
             "@('login')", "@('login', 'status')", "'Unity.CLI'", "'wait', 'ready'",
             "LicenseAndTermsConfirmed", "type YES to continue",
+            "'status', '--until-ready'",
         ):
             self.assertIn(required, source)
 
