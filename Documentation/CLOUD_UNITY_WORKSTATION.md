@@ -16,8 +16,21 @@
 - بازی یک Third-Person Survival Thriller تک‌نفره و آفلاین برای Android است.
 - اولین معیار اجرای واقعی، Chapter 01 playable vertical slice است؛ آماده‌سازی Workstation به‌تنهایی به معنای قابل‌بازی بودن کل بازی نیست.
 - Documentation/UNITY_EDITOR_AI_BRIDGE.md یک Bridge موجود با Bearer Token و اتصال Loopback روی 127.0.0.1:43821 را توصیف می‌کند. آن Bridge فقط خواندنی است و Play Mode را کنترل نمی‌کند. آن را حفظ می‌کنیم و جایگزینش نمی‌کنیم.
-- آخرین اجرای CI بررسی‌شده روی main در مرحلهٔ Checkout شکست خورده بود؛ C# و Unity build پس از آن اجرا نشدند. این نتیجه نه سلامت کد را اثبات می‌کند و نه خرابی آن را.
+- CI اولیه به دلیل دریافت Git LFS objectهای خراب 404 از مسیر AssetStaging شکست می‌خورد. در Branch این PR، LFS از Checkoutهای Unity CI حذف شده، مرز Assets/Runtime در برابر AssetStaging/Quarantine enforce می‌شود و آزمون‌های Repository + Roslyn موفق هستند. Unity Editor tests و Android build هنوز به دلیل نبود Editor-generated package lock/project settings و مجوز فعال‌شده، gate شده‌اند.
 
+## Free-first compute route
+
+**Do not pay for Shadow before exhausting the free engineering path.** The current recommended starting point is documented in [FREE_CLOUD_COMPUTE_ASSESSMENT.md](FREE_CLOUD_COMPUTE_ASSESSMENT.md).
+
+- Use GitHub Actions for the public repository's source audits, Python contracts, LFS boundary, and Roslyn syntax checks. Standard GitHub-hosted runners on public repositories are free.
+- Use one Lightning AI Free CPU Studio (browser VS Code/Jupyter/Terminal, 4 CPU cores, 16 GB RAM, 4-hour restart cadence) for mobile-accessible cloud source work. Run Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh from its terminal.
+- The free Lightning CPU Studio is not a GPU desktop and is not approved as the Unity Editor/Play Mode host. Unity 6000.7 Desktop Editor does not support container/emulation environments; Headless Editor in the official Docker image is a separate, non-interactive workflow requiring Unity license and Editor image setup.
+- Do not use free Colab RDP/SSH or public tunnel scripts: Google's free managed Colab runtime expressly disallows remote desktops/SSH. Treat Kaggle as a notebook GPU, not as a persistent VNC VPS.
+- Only if a real Unity desktop becomes essential and a temporary budget is acceptable, evaluate a Google Cloud trial VM (new customers, $300/90 days, quota and payment-method checks) before the paid Shadow fallback.
+
+The free compute assessment is the authoritative matrix of service limits, costs, risks, and currently tested alternatives. No Lightning account or VM has been created from ChatGPT; the account owner must start the free Studio through the browser interface.
+
+## 
 ## Workstation پیشنهادی
 
 **انتخاب پیشنهادی اول: Shadow PC Pro — Expert Pro در منطقهٔ اروپا.**
