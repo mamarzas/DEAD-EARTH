@@ -74,7 +74,7 @@ Unity در مسیر رسمی جدید خود، Unity CLI به‌همراه Packa
 
 نکتهٔ امنیتی حیاتی: فقط Pipeline با نسخهٔ 0.8.0 یا بالاتر قابل‌قبول است و آدرس‌های آن باید Loopback باشند. Do not expose Pipeline ports to the Internet or a reverse proxy. Bootstrap مقدار pipelineServer.endpoints را در پاسخ Unity CLI بررسی می‌کند و فقط 127.0.0.1، localhost یا ::1 را می‌پذیرد. هیچ Pipeline Port را به Public Internet، LAN، Reverse Proxy، Vercel، Railway Tunnel یا SSH Forwarding متصل نکن.
 
-Unity CLI به‌خودی‌خود رایگان است و از مجوز Unity Editor جداست. مالک حساب باید شخصاً Sign-in، فعال‌سازی License و پذیرش Unity Editor Software Terms را در Session خودش انجام دهد. Codex CLI نیز با حساب ChatGPT کاربر Sign-in می‌شود. Secret، License File و Token نباید وارد Git یا Chat شوند.
+Unity CLI در مستند رسمی فعلی هنوز Experimental علامت‌گذاری شده است؛ بنابراین نصب آن را به یک Workstation و Branch ایزوله محدود می‌کنیم، نسخهٔ دقیقش را در workstation-report.json ثبت می‌کنیم و هر تغییر CLI را پیش از مأموریت Runtime بررسی می‌کنیم. نصب Winget از MSIX استفاده می‌کند و طبق مستند Unity می‌تواند در پس‌زمینه به‌روزرسانی شود؛ پیش از هر اجرای حساس، نسخه را با `unity --version` کنترل کن. Unity CLI به‌خودی‌خود رایگان است و از مجوز Unity Editor جداست. مالک حساب باید شخصاً Sign-in، فعال‌سازی License و پذیرش Unity Editor Software Terms را در Session خودش انجام دهد. Codex CLI نیز با حساب ChatGPT کاربر Sign-in می‌شود. Secret، License File و Token نباید وارد Git یا Chat شوند.
 
 ## فایل‌های پیاده‌سازی این Branch
 
@@ -120,6 +120,7 @@ Initialize-CloudUnityWorkstation.ps1: `dca9464cbe27e7030481dd354c62fb0c3e98d6877
 
 ~~~powershell
 unity --version
+# version is also recorded in %LOCALAPPDATA%\\DEAD-EARTH\\CloudUnityWorkstation\\workstation-report.json
 unity editors --installed
 unity auth status
 unity preflight --format json
@@ -175,6 +176,7 @@ Testهای Static اسکریپت، تست PowerShell Parser، Unity Build، Runt
 ## منابع رسمی
 
 - Unity CLI: https://docs.unity.com/en-us/unity-cli/use-unity-cli
+- Unity CLI experimental status / update behavior: https://docs.unity.com/en-us/unity-cli/use-unity-cli
 - Unity CLI command reference: https://docs.unity.com/en-us/unity-cli/reference/editor-project-commands
 - Unity CLI preflight schema: https://docs.unity.com/en-us/unity-cli/reference/cli-config-diagnostics-commands
 - Unity Plugin for Codex: https://docs.unity.com/en-us/ai/unity-plugin/codex
