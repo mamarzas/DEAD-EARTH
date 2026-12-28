@@ -18,6 +18,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
             "mamarzas/DEAD-EARTH", "6000.7.1f1",
             "ProjectSettings\\ProjectVersion.txt", "GIT_LFS_SKIP_SMUDGE",
             "'lfs', 'fetch'", "--include=Assets/**", "AssetStaging",
+            "Where-Object { $_.Length -lt 1024 }",
         ):
             self.assertIn(required, source)
         for forbidden in ("git reset --hard", "git clean -xfd", "git push"):
