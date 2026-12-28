@@ -88,3 +88,63 @@ An external Agent or scheduled prompt may propose a mission, but it is not an au
 ## 8. Current map-first execution guidance
 
 The repository's existing world roadmap and map documentation remain authoritative for scope and architecture. In particular, do not bypass the documented Route Graph/scene traversal separation, coordinate-space rules, 24 m sector streaming, canonical campaign IDs, or the Chapter 01 quality milestone. A map mission should target a small, testable spatial/gameplay vertical slice and should not promote Chapter 02 blockout or other design-only content to playable status without actual scene/runtime integration and acceptance evidence.
+
+
+## 9. Full production execution framework
+
+This section expands the discipline gates required for substantial content and feature missions. It does not override existing project architecture, canon, platform targets or the authoritative world roadmap.
+
+### 9.1 World and map production gates
+
+Treat a map as a connected spatial/gameplay product, not a collection of meshes. Plan and validate:
+
+- **Macro composition:** playable boundary, district/sector topology, entry and extraction, primary/secondary loops, dead ends, shortcuts, vertical layers, landmarks, pacing curve and readable navigation hierarchy.
+- **Micro composition:** cover type and spacing, combat envelopes, choke points, flank/recovery routes, objective interaction clearance, traversal affordances, spawn/extraction safety, enemy staging and player regroup areas.
+- **Interiors and exteriors:** entrances/exits, thresholds, door states, room connectivity, occlusion, floor/ceiling clearance, stair/ladders, roof access, underground links and transition/loading behavior.
+- **Traversal correctness:** collision volumes, slope/step limits from project controller constraints, NavMesh connectivity and links, jump/fall handling, stuck recovery, one-way drops and reachable objective checks. Validate route connectivity as a graph; every required objective must be reachable from valid insertion states, and extraction must be reachable after required state transitions.
+- **AI compatibility:** nav coverage, patrol anchors, perception/sound propagation, line-of-sight breaks, cover usability, crowd bottlenecks, spawn exclusion volumes and deterministic fallback behavior.
+- **World coherence:** environmental storytelling, material/weather continuity, damage/degradation logic, faction traces and prop placement must reinforce approved lore without adding unauthorized canon.
+- **Runtime integration:** canonical scene/build registration, sector streaming, address/resource resolution, objective/event bindings, save state, lighting probes, audio zones and mission progression must use existing authoritative owners.
+- **Performance:** measure or estimate only with explicit provenance. Track sector resident memory, mesh/texture budgets, draw calls, overdraw, shadow casters, physics contacts, AI agents, loading/streaming spikes and thermal risk against the project's actual Android baseline. Do not invent universal numeric budgets.
+
+A map deliverable must state its maturity honestly: concept, blockout, art pass, traversal-integrated, gameplay-integrated, QA-validated or release-ready. Advancing a maturity state requires evidence for its gates.
+
+### 9.2 AI, encounter and gameplay gates
+
+Every encounter addition must define player intent, enemy roles, approach/readability, escalation, counterplay, fail/recovery states and exit conditions. Verify that AI perception is limited to valid sensory inputs/reports, navigation is feasible, tactical decisions are role-aware and stable, and spawn logic cannot create unavoidable damage or immediate detection. Test edge cases: unreachable targets, lost line of sight, blocked routes, despawn/stream boundaries, simultaneous triggers, death/reload and save restoration. Keep authored enemy appearances distinct from unique model families and runtime archetypes.
+
+### 9.3 Character, animation and interaction gates
+
+Character work must preserve approved identity, proportions, equipment and visual canon. Validate rig hierarchy, bind pose, retargeting, root-motion ownership, locomotion transitions, hit reactions, weapon/hand alignment, interaction reach, foot contact and animation-event safety. Human rendering must use physically plausible skin response and natural microvariation where appropriate; pores, SSS, roughness variation and imperfections must remain consistent with lighting and platform budgets rather than being post-process decoration. Gameplay interactions require explicit state ownership, interruption rules, input feedback, animation synchronization and failure recovery.
+
+### 9.4 Environment art, materials and asset gates
+
+For each imported/generated asset record source and rights, intended use, dimensions, real-world scale, coordinate orientation, pivot, topology, UVs, texture formats/resolutions, shader compatibility, material instances, collision policy, LODs, occlusion behavior, import settings and runtime loading path. Validate visual quality under project lighting and at target camera distances. Preserve Unity GUIDs and metadata. Generated or third-party assets remain quarantined until provenance, license and technical checks pass. No asset is considered integrated until a real scene/prefab/runtime consumer references it and automated reference checks pass.
+
+### 9.5 Audio production gates
+
+Define the event owner and trigger/stop lifecycle; duration and transition behavior; frequency-spectrum role; loudness/dynamic range; layer relationships; 2D/3D spatialization; distance attenuation; occlusion/obstruction; reverb zones; mixer routing/ducking; concurrency/voice limits; pooling; fallback; and offline resource resolution. Check loop seams, clipping, masking, phase issues where relevant, and transitions across streaming boundaries. Validate event IDs and manifest-to-resource resolution. A source file or authored cue without runtime event wiring is not complete.
+
+### 9.6 VFX, lighting and weather gates
+
+Specify effect origin, local/world space, six-direction extent, scale, velocity, intensity, duration, timing, particle bounds, collision response, environmental interaction, lighting/emission response, transparency/overdraw, pooling and shutdown conditions. Validate visibility and readability in day/night and relevant weather states, camera exposure, shadow behavior, fog/volumetrics and mobile GPU cost. VFX must communicate gameplay state and must not obscure critical threats or objectives. Lighting and weather changes must respect baked/realtime ownership and streaming.
+
+### 9.7 UI, accessibility and feedback gates
+
+Every new mechanic or objective needs legible state feedback through the project's existing UI architecture. Check safe areas, aspect ratios, touch targets, text scaling/localization, contrast, color-independent cues, subtitle/audio settings, pause/resume, low-performance behavior and error/recovery messaging. Do not introduce a parallel HUD or input owner.
+
+### 9.8 Narrative and environmental storytelling gates
+
+Narrative additions must be checked against the campaign bible, chronology, character knowledge, faction motivations, mission objectives, choices and endings. Preserve mystery and information provenance; do not grant characters knowledge they could not possess. Environmental clues must have a deliberate discovery path, spatial placement and optionality policy. Any canon-changing beat requires explicit approval; otherwise write compatible non-canonical or ambient detail and label it accordingly.
+
+### 9.9 Production planning and dependency control
+
+Select work using a transparent priority model: player impact, critical-path value, risk reduction, dependency readiness, effort and validation feasibility. Break large work into independently reviewable vertical slices. Each task records an owner, parent/child dependencies, touched systems/assets, acceptance tests, rollback boundary and evidence. Before parallelizing, identify shared files, scene ownership, stable IDs, asset GUIDs and integration bottlenecks; serialize conflicting edits. Agents may propose and specialize, but the canonical repository and approved decisions remain the sole source of truth.
+
+### 9.10 Quantitative acceptance and evidence
+
+Use measurable criteria where the project exposes reliable data: route graph reachability, traversal time ranges, sightline distributions, cover availability, spawn-to-player minimum distance, NavMesh coverage, audio attenuation curves, resident memory, draw calls, frame-time percentiles and load/stream latency. Define units, sample conditions, hardware, scene state and measurement method. If the project lacks a baseline, first establish one; do not fabricate target numbers. Separate static/source validation, automated tests/CI, Unity import/compile, EditMode, PlayMode, Android build and physical-device profiling. Record exact commit and results for each gate.
+
+### 9.11 Definition of production-ready content
+
+A content item is production-ready only when its approved purpose and ownership are clear; provenance and compatibility are verified; it is integrated into the canonical pipeline and a real player-facing flow; all relevant edge cases have acceptance tests; measurable performance fits the verified platform budget; and evidence is recorded. A visually convincing render, isolated prefab, data file, generator output or design document alone does not satisfy this definition.
