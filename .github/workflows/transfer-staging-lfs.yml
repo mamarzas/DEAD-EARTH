@@ -68,6 +68,7 @@ jobs:
           set -euo pipefail
           SOURCE_URL="https://x-access-token:${SOURCE_REPO_TOKEN}@github.com/mamarzas/DEAD-EARTH-ASSET-STAGING.git"
           git remote set-url origin "${SOURCE_URL}"
+          git lfs install --local
 
           # Fetch every LFS object reachable from every fetched source ref.
           git lfs fetch --all origin
