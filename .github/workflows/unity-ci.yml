@@ -103,7 +103,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: false # Runtime project is self-contained; external intake packages stay quarantined.
+          lfs: false # Hydrate canonical runtime assets explicitly; leave external quarantine untouched.
+      - name: Hydrate canonical Unity runtime assets only
+        shell: bash
+        run: |
+          git lfs version
+          git lfs install --local
+          git lfs pull --include="Assets/**"
       - name: Explain missing Unity license
         if: ${{ env.UNITY_LICENSE == '' }}
         run: echo "::notice::Unity validation was not run because UNITY_LICENSE is not configured."
