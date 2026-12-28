@@ -39,6 +39,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
             "'pipeline', 'install'", "'marketplace', 'add', 'Unity-Technologies/unity-agent-plugin'",
             "'add', 'unity@unity-agent-plugin'", "unity preflight --format json", "'license'", "'terms'",
             "com.unity.pipeline", "pipelineServer", "127.0.0.1", "0.8.0",
+            "unity --version", "unityCliVersion",
             "@('login')", "@('login', 'status')", "'Unity.CLI'", "'wait', 'ready'",
             "LicenseAndTermsConfirmed", "type YES to continue",
             "'status', '--until-ready'",
