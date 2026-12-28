@@ -110,13 +110,13 @@ def inspect_glb(path: Path) -> dict:
         valid_root = isinstance(root_index, int) and 0 <= root_index < len(nodes)
         ancestor_sets = [
             {entry["index"] for entry in joint["parentChain"]}
-            for joint in joint_reports if joint["parentChain"]
+            for joint in joints if joint["parentChain"]
         ]
         inferred_root_index = next(
-            (entry["index"] for entry in joint_reports[0]["parentChain"]
+            (entry["index"] for entry in joints[0]["parentChain"]
              if ancestor_sets and all(entry["index"] in ancestor_set for ancestor_set in ancestor_sets)),
             None
-        ) if joint_reports else None
+        ) if joints else None
         skin_reports.append({
             "skinIndex": skin_index, "name": skin.get("name", f"skin_{skin_index}"),
             "skeletonRootIndex": root_index,
@@ -143,6 +143,7 @@ def inspect_glb(path: Path) -> dict:
                     with Image.open(io.BytesIO(binary_chunk[start:end])) as decoded:
                         item["decodedFormat"] = decoded.format
                         item["dimensionsPx"] = [decoded.width, decoded.height]
+                        item["embeddedBytes"] = end - start
                 except Exception as exc:
                     item["decodeError"] = str(exc)
         image_reports.append(item)
