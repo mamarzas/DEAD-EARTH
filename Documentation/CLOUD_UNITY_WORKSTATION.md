@@ -100,7 +100,7 @@ Unblock-File -LiteralPath $bootstrap
 & $bootstrap -InstallAndroidModule -InstallPipeline -InstallCodex
 ~~~
 
-4. Bootstrap فقط شاخهٔ feature/cloud-unity-workstation-2026-12-28 را Clone می‌کند؛ LFS Fetch را فقط به Assets/** محدود می‌کند تا AssetStaging قرنطینه‌شده وارد Project نشود؛ LFS Pointerهای باقی‌مانده در فایل‌های Runtime را بررسی می‌کند؛ نسخه‌های Unity 6000.7.1f1 و URP 17.7.0 را کنترل می‌کند؛ Editor و Android Build Support را نصب می‌کند؛ سپس Unity Sign-in و Preflight را انجام می‌دهد. اگر Unity Account، License فعال یا Editor Terms تأییدشده نباشد، متوقف می‌شود و از کاربر می‌خواهد این مراحل را شخصاً در Unity Hub تکمیل کند؛ هیچ مجوز یا Terms خودکار پذیرفته نمی‌شود.
+4. Bootstrap فقط شاخهٔ feature/cloud-unity-workstation-2026-12-28 را Clone می‌کند؛ LFS Fetch را فقط به Assets/** محدود می‌کند تا AssetStaging قرنطینه‌شده وارد Project نشود؛ LFS Pointerهای باقی‌مانده را در تمام فایل‌های کوچک زیر Assets/** بررسی می‌کند؛ بررسی به پسوند خاصی محدود نیست؛ نسخه‌های Unity 6000.7.1f1 و URP 17.7.0 را کنترل می‌کند؛ Editor و Android Build Support را نصب می‌کند؛ سپس Unity Sign-in و Preflight را انجام می‌دهد. اگر Unity Account، License فعال یا Editor Terms تأییدشده نباشد، متوقف می‌شود و از کاربر می‌خواهد این مراحل را شخصاً در Unity Hub تکمیل کند؛ هیچ مجوز یا Terms خودکار پذیرفته نمی‌شود.
 5. سپس Project را باز می‌کند، منتظر Ready شدن Editor می‌ماند، Unity Pipeline را نصب می‌کند و در خروجی pipeline editors --json مسیر و Endpoint را بررسی می‌کند. پس از تأیید Loopback، Codex CLI و Unity Agent Plugin را نصب می‌کند و Sign-in تعاملی ChatGPT را درخواست می‌کند.
 6. Import اولیه می‌تواند زمان‌بر باشد. اگر Unity Safe Mode، Compile Error، Package Upgrade Prompt، Modal Dialog یا درخواست Upgrade پروژه نشان داد، ادامه نده؛ ابتدا وضعیت را بررسی کن. فقط برای خاموش کردن Promptها Unity، URP، Package یا Render Setting را ارتقا نده.
 7. پس از Import، git status --short و git diff -- Packages/manifest.json Packages/packages-lock.json را بررسی کن. نصب Pipeline ممکن است Manifest و Lock را در Worktree محلی تغییر دهد. فقط پس از Import پاک و بازبینی Diff دربارهٔ Commit در همین Branch تصمیم بگیر. Bootstrap هیچ Commit، Push، Reset، Clean یا Branch Switch انجام نمی‌دهد و پس از تغییرات Pipeline نباید دوباره اجرا شود؛ چون برای جلوگیری از نابودکردن تغییرات، Worktree کثیف را رد می‌کند.
@@ -132,7 +132,7 @@ unity command console get --project-path C:\DEAD-EARTH --tail 50 --level error
 
 ## LFS و ریسک Checkout
 
-آخرین CI بررسی‌شده روی main در مرحلهٔ Checkout شکست خورد و مراحل پایین‌دستی را Skip کرد. برای تکرار نکردن Checkout بزرگ، Bootstrap هنگام Clone، LFS Smudge را موقتاً غیرفعال می‌کند؛ سپس فقط Assets/** را Fetch و Checkout می‌کند. در نهایت فایل‌های .bytes، .fbx و .glb زیر Assets/ را برای Pointer متنی بررسی می‌کند و در صورت باقی‌ماندن Pointer اجازهٔ بازکردن Unity را نمی‌دهد.
+آخرین CI بررسی‌شده روی main در مرحلهٔ Checkout شکست خورد و مراحل پایین‌دستی را Skip کرد. برای تکرار نکردن Checkout بزرگ، Bootstrap هنگام Clone، LFS Smudge را موقتاً غیرفعال می‌کند؛ سپس فقط Assets/** را Fetch و Checkout می‌کند. در نهایت همهٔ فایل‌های کوچک‌تر از 1 KiB را در تمام Assets/ برای امضای دقیق Git LFS Pointer بررسی می‌کند؛ بنابراین PNG، WAV، FBX، GLB، فایل Scene و هر Asset دیگر از قلم نمی‌افتد. در صورت باقی‌ماندن Pointer اجازهٔ بازکردن Unity را نمی‌دهد.
 
 AssetStaging، SourceIntake و پوشه‌های Intake منبع Runtime نیستند و نباید با گسترش LFS Include وارد Project شوند. Root Assets payload و GUIDهای .meta مرجع Runtime هستند و باید در محل خود حفظ شوند.
 
