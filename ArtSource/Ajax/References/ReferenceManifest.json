@@ -82,7 +82,17 @@
               "componentType": 5126,
               "normalized": false,
               "bufferView": 1,
-              "byteOffset": 0
+              "byteOffset": 0,
+              "min": [
+                -0.11519982665777206,
+                -0.5,
+                -0.22453784942626953
+              ],
+              "max": [
+                0.11519982665777206,
+                0.5,
+                0.22453784942626953
+              ]
             },
             "NORMAL": {
               "index": 3,
@@ -91,7 +101,17 @@
               "componentType": 5126,
               "normalized": false,
               "bufferView": 3,
-              "byteOffset": 0
+              "byteOffset": 0,
+              "min": [
+                -0.9999889731407166,
+                -0.9999975562095642,
+                -0.9999962449073792
+              ],
+              "max": [
+                0.999992311000824,
+                0.9999959468841553,
+                0.9999995231628418
+              ]
             },
             "TANGENT": {
               "index": 4,
@@ -100,7 +120,19 @@
               "componentType": 5120,
               "normalized": true,
               "bufferView": 7,
-              "byteOffset": 0
+              "byteOffset": 0,
+              "min": [
+                -127,
+                -127,
+                -127,
+                127
+              ],
+              "max": [
+                127,
+                127,
+                127,
+                127
+              ]
             },
             "TEXCOORD_0": {
               "index": 2,
@@ -109,7 +141,15 @@
               "componentType": 5126,
               "normalized": false,
               "bufferView": 2,
-              "byteOffset": 0
+              "byteOffset": 0,
+              "min": [
+                0.0,
+                0.0
+              ],
+              "max": [
+                1.0,
+                1.0
+              ]
             }
           },
           "indexAccessor": {
@@ -119,7 +159,13 @@
             "componentType": 5125,
             "normalized": false,
             "bufferView": 0,
-            "byteOffset": 0
+            "byteOffset": 0,
+            "min": [
+              0.0
+            ],
+            "max": [
+              155475.0
+            ]
           }
         }
       ],
@@ -158,7 +204,8 @@
           "dimensionsPx": [
             4096,
             4096
-          ]
+          ],
+          "embeddedBytes": 3157137
         },
         {
           "imageIndex": 1,
@@ -170,7 +217,8 @@
           "dimensionsPx": [
             4096,
             4096
-          ]
+          ],
+          "embeddedBytes": 1877929
         },
         {
           "imageIndex": 2,
@@ -182,7 +230,8 @@
           "dimensionsPx": [
             4096,
             4096
-          ]
+          ],
+          "embeddedBytes": 12842413
         }
       ],
       "extensionsUsed": [
@@ -209,6 +258,8 @@
           "name": "Armature",
           "skeletonRootIndex": null,
           "skeletonRootName": null,
+          "inferredCommonJointRootIndex": 23,
+          "inferredCommonJointRootName": "Hips",
           "jointCount": 24,
           "joints": [
             {
@@ -3282,7 +3333,9 @@
             "componentType": 5126,
             "normalized": false,
             "bufferView": 10,
-            "byteOffset": 0
+            "byteOffset": 0,
+            "min": null,
+            "max": null
           }
         }
       ],
@@ -3350,7 +3403,17 @@
               "componentType": 5126,
               "normalized": false,
               "bufferView": 0,
-              "byteOffset": 0
+              "byteOffset": 0,
+              "min": [
+                -0.1961056888103485,
+                0,
+                -0.38400858640670776
+              ],
+              "max": [
+                0.19610564410686493,
+                1.7100002765655518,
+                0.384008526802063
+              ]
             },
             "NORMAL": {
               "index": 1,
@@ -3359,7 +3422,9 @@
               "componentType": 5126,
               "normalized": false,
               "bufferView": 1,
-              "byteOffset": 0
+              "byteOffset": 0,
+              "min": null,
+              "max": null
             },
             "TEXCOORD_0": {
               "index": 2,
@@ -3368,7 +3433,9 @@
               "componentType": 5126,
               "normalized": false,
               "bufferView": 2,
-              "byteOffset": 0
+              "byteOffset": 0,
+              "min": null,
+              "max": null
             },
             "TANGENT": {
               "index": 3,
@@ -3377,7 +3444,9 @@
               "componentType": 5126,
               "normalized": false,
               "bufferView": 3,
-              "byteOffset": 0
+              "byteOffset": 0,
+              "min": null,
+              "max": null
             },
             "JOINTS_0": {
               "index": 4,
@@ -3386,7 +3455,9 @@
               "componentType": 5121,
               "normalized": false,
               "bufferView": 4,
-              "byteOffset": 0
+              "byteOffset": 0,
+              "min": null,
+              "max": null
             },
             "WEIGHTS_0": {
               "index": 5,
@@ -3395,7 +3466,9 @@
               "componentType": 5126,
               "normalized": false,
               "bufferView": 5,
-              "byteOffset": 0
+              "byteOffset": 0,
+              "min": null,
+              "max": null
             }
           },
           "indexAccessor": {
@@ -3405,7 +3478,9 @@
             "componentType": 5125,
             "normalized": false,
             "bufferView": 6,
-            "byteOffset": 0
+            "byteOffset": 0,
+            "min": null,
+            "max": null
           }
         }
       ],
@@ -3449,7 +3524,8 @@
           "dimensionsPx": [
             4096,
             4096
-          ]
+          ],
+          "embeddedBytes": 12842413
         },
         {
           "imageIndex": 1,
@@ -3461,7 +3537,8 @@
           "dimensionsPx": [
             4096,
             4096
-          ]
+          ],
+          "embeddedBytes": 3157137
         },
         {
           "imageIndex": 2,
@@ -3473,7 +3550,8 @@
           "dimensionsPx": [
             4096,
             4096
-          ]
+          ],
+          "embeddedBytes": 1877929
         }
       ],
       "extensionsUsed": [],
