@@ -309,6 +309,26 @@ public sealed class AdventureSaveSystem : MonoBehaviour
             bool recoverFromBackup = usingBackup;
             long snapshotRevision = saveRevision;
             latestQueuedSaveRevision = snapshotRevision;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // WebAssembly does not support managed C# worker threads. Keep the same
+            // atomic temp/backup file policy, write synchronously on the main thread,
+            // then ask the browser IDBFS bridge to persist the virtual filesystem.
+            try
+            {
+                WriteSavePayload(payload, savePath, recoverFromBackup);
+                lastSaveFileWriteSucceeded = true;
+                hasPendingSaveWrite = false;
+                usingBackup = false;
+                if (latestQueuedSaveRevision == saveRevision)
+                    saveDirty = false;
+                DeadEarthWebStorageBridge.SyncPersistentData();
+            }
+            catch (Exception exception)
+            {
+                lastSaveFileWriteSucceeded = false;
+                Debug.LogError("Browser save failed; the previous save or backup was preserved where possible. " + exception);
+            }
+#else
             Task previousWrite = pendingSaveWrite;
 
             hasPendingSaveWrite = true;
@@ -332,6 +352,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
                         pendingSaveWriteError = exception.ToString();
                 }
             });
+#endif
         }
         catch (Exception exception)
         {
@@ -647,6 +668,7 @@ public sealed class AdventureSaveSystem : MonoBehaviour
                 Debug.LogWarning("Save cleanup failed for " + paths[i] + ": " + e.Message);
             }
         }
+        DeadEarthWebStorageBridge.SyncPersistentData();
         if (allDeleted)
         {
             Instance.Current = new AdventureSaveData();
@@ -668,6 +690,17 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         if (paused) FlushPendingSave();
     }
 
+    void OnApplicationFocus(bool hasFocus)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        if (!hasFocus)
+        {
+            FlushPendingSave();
+            DeadEarthWebStorageBridge.SyncPersistentData();
+        }
+#endif
+    }
+
     void OnApplicationQuit()
     {
         applicationPaused = true;
@@ -685,5 +718,35 @@ public sealed class AdventureSaveSystem : MonoBehaviour
         if (Instance != this) return;
         FlushPendingSave();
         Instance = null;
+    }
+}
+
+/// <summary>
+/// Flushes Unity's WebGL IDBFS-backed persistentDataPath into browser IndexedDB.
+/// No-op on native platforms; called only after save/settings mutations or page suspension.
+/// </summary>
+public static class DeadEarthWebStorageBridge
+{
+#if UNITY_WEBGL && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("__Internal")]
+    private static extern void DE_SyncPersistentData();
+#endif
+
+    private static bool warningLogged;
+
+    public static void SyncPersistentData()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        try
+        {
+            DE_SyncPersistentData();
+        }
+        catch (Exception exception)
+        {
+            if (warningLogged) return;
+            warningLogged = true;
+            Debug.LogWarning("Browser persistent storage sync could not be requested: " + exception.Message);
+        }
+#endif
     }
 }
