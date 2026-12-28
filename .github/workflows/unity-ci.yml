@@ -30,7 +30,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          # Bootstrap PR only: run static repository checks while this PR restores the missing LFS payloads.
+          lfs: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'ops/migrate-lfs-objects-2026-12-28') }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -74,7 +75,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          # Bootstrap PR only: run static repository checks while this PR restores the missing LFS payloads.
+          lfs: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'ops/migrate-lfs-objects-2026-12-28') }}
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -95,7 +97,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          # Bootstrap PR only: run static repository checks while this PR restores the missing LFS payloads.
+          lfs: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'ops/migrate-lfs-objects-2026-12-28') }}
       - name: Explain missing Unity license
         if: ${{ env.UNITY_LICENSE == '' }}
         run: echo "::notice::Unity validation was not run because UNITY_LICENSE is not configured."
