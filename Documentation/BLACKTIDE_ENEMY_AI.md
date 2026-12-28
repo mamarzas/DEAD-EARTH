@@ -1,6 +1,6 @@
 # BLACKTIDE — Chapter 01 Living Enemy Intelligence
 
-**Status:** implemented in the review branch; repository-level static checks and regression tests are being added. Unity compilation, Play Mode, NavMesh and Android/device validation remain intentionally deferred.  
+**Status:** the existing deterministic squad AI is source-integrated in the canonical project. BAI-01 belief-driven investigation/search is source-implemented on feature/blacktide-adaptive-belief-search-v1; its EditMode tests are authored but not executed. Unity compilation, Play Mode, NavMesh and Android/device validation remain unverified.  
 **Target:** Unity 6000.7.1f1, URP, Android, offline single-player.  
 **Canonical scope:** Chapter 01 missions 01-01, 01-02 and 01-03. The design preserves the existing Dead Earth / Red Bay / Eldraski narrative and does not add the previously improvised Harlan/Neda plot as canon.
 
@@ -142,3 +142,20 @@ Do not run these during the asset-production phase:
 - visual QA and animation deformation review inside Unity.
 
 Those are final integration gates. Repository JSON/Python static validation is allowed now. No claim of Unity-verified or device-verified behavior is made.
+
+
+## BAI-01 — belief-driven investigation and search
+
+The implementation extends the existing EnemyCombatBrain; it does not add a second enemy brain, runtime LLM, cloud dependency or save owner.
+
+- EnemyBeliefState maintains a bounded 2D XZ Gaussian belief, damped horizontal velocity, confidence and uncertainty.
+- Visual, audio, damage, same-squad and command-relay observations enter with channel-specific measurement noise and confidence decay.
+- Prediction is capped to 1.25 seconds; positional variance grows while confidence decays.
+- A 95% radial uncertainty estimate drives deterministic radial-quantile search points. The existing NavMesh.SamplePosition, CalculatePath and PathComplete gates remain authoritative.
+- Direct visual contact still owns precise aiming and firing. Belief estimates are used for investigation and search after visual contact is lost.
+- Belief is transient and resets on target reassignment / return to patrol; no save schema change is introduced.
+
+Detailed equations, sensor assumptions, runtime flow, mobile budgets and acceptance criteria:
+[Documentation/BLACKTIDE_ADAPTIVE_INTELLIGENCE_V1_FA.md](BLACKTIDE_ADAPTIVE_INTELLIGENCE_V1_FA.md).
+
+**Validation boundary:** source and EditMode tests are present on the feature branch. Tests have not been run in Unity. PlayMode, NavMesh, Android IL2CPP, device performance and sensory fairness remain open gates.
