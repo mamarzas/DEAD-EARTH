@@ -25,15 +25,18 @@ jobs:
           lfs: false
           fetch-depth: 1
 
-      - name: Inventory quarantined LFS pointers
-        run: |
-          mkdir -p audit-output
-          python Tools/AssetForensics/lfs_pointer_inventory.py --root . --json-out audit-output/lfs_pointer_inventory.json
-
       - name: Install Git LFS client
         run: |
           git lfs version
           git lfs install --local
+
+      - name: Hydrate canonical Unity runtime assets only
+        run: git lfs pull --include="Assets/**"
+
+      - name: Inventory quarantined LFS pointers
+        run: |
+          mkdir -p audit-output
+          python Tools/AssetForensics/lfs_pointer_inventory.py --root . --json-out audit-output/lfs_pointer_inventory.json
 
       - name: Hydrate quarantined source packages
         id: hydrate
