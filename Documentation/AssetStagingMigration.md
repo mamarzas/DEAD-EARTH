@@ -53,3 +53,23 @@ Nothing in `AssetStaging/SourceAssets/` has been promoted into the active Unity 
 Destination validation run `52195315092` on `audit/asset-forensics-2026-12-27` failed during checkout, before the manifest audit could start. Git LFS returned HTTP 404 (`Object does not exist on the server`) for the referenced source OIDs. This confirms that the target repository currently has the pointer files but **does not have the 29 binary LFS objects**. The second branch's validation run was also started separately; it cannot remedy missing LFS storage by itself.
 
 The original private source repository must therefore remain intact. Do not delete, archive, empty, or otherwise retire it until all 29 payloads have been transferred into the target repository's LFS store and a fresh destination run proves 29/29 hydration and SHA-256 matches. A Git blob-SHA match verifies only the pointer text, not the underlying LFS object.
+
+
+## Required LFS payload transfer
+
+Run the following from a machine where Git and Git LFS are installed and you are authenticated to both repositories. This transfers the binary LFS objects only; it does not push or rewrite Git branches:
+
+```bash
+git clone https://github.com/mamarzas/DEAD-EARTH-ASSET-STAGING.git
+cd DEAD-EARTH-ASSET-STAGING
+git lfs fetch --all origin
+git remote add destination https://github.com/mamarzas/DEAD-EARTH.git
+git lfs push --all --dry-run destination
+git lfs push --all destination
+```
+
+Do **not** run `git push --mirror` or force-push any refs to the destination. After the LFS transfer completes, rerun `DEAD-EARTH Asset Forensic Audit` on the destination branch `forensics/fix-blender5-rar-pipeline-2026-12-27`. Proceed with source repository retirement only after the run passes checkout, LFS hydration, 29/29 SHA-256 checks, archive audit and preview generation.
+
+## Repository deletion capability
+
+The connected GitHub toolset used for this migration supports repository reads, Git object writes, branch creation and PR creation, but exposes no repository-delete operation. The source repository has intentionally been left untouched. Once the LFS transfer and destination audit are successful, an administrator must delete it through GitHub: repository **Settings → General → Danger Zone → Delete this repository**. This deletion step was not performed by this migration.
