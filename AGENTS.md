@@ -56,3 +56,13 @@ Read `Documentation/MISSION_EXECUTION_STANDARD_FA.md` before selecting or execut
 - Validate at the strongest level actually available: deterministic/static tests, repository validators, CI, Unity import/compile/EditMode/PlayMode, build, and device profiling as applicable. Clearly identify unavailable gates; never substitute a source inspection for an executed test.
 - Update the shared project status/knowledge base with exact commit, changed paths, player-facing effect, test evidence, unverified boundaries, and next concrete implementation step.
 - Do not close a mission as complete if it only produced analysis, a design brief, a TODO list, or an unexecuted generator. Do not merge directly to `main`; use a focused branch and PR.
+
+## Production execution framework — mandatory extensions
+
+The mission standard also requires discipline-specific production gates, not just generic implementation:
+- **World/map production:** deliver traversable, navigable and encounter-ready spaces. Evaluate macro/micro layout, interiors/exteriors, verticality, landmarks, alternate routes, cover, sightlines, spawn safety, objective space, AI navigation/perception, lighting, audio zones, streaming and measured mobile cost. Distinguish visual dressing, blockout, integrated playable space and validated release-ready content.
+- **Content lifecycle:** every model, material, texture, animation, audio cue and VFX must have provenance/licensing, technical validation, an identified runtime consumer, import configuration, integration and cleanup/rollback plan. No orphan assets.
+- **Gameplay vertical slice:** authored content must connect through trigger/input/AI, authoritative state, feedback, consequences, persistence where applicable, and regression coverage.
+- **Discipline gates:** apply the detailed world, AI, animation, audio, VFX, lighting, environment-art, UI/accessibility and narrative gates in the mission execution framework. Use quantitative targets only when supported by project budgets or measured baselines; label assumptions.
+- **Production control:** prioritize by player impact, critical-path dependencies, risk and effort; track ownership, blockers, dependencies, duplicate-work conflicts and acceptance evidence. Agent proposals are not execution authority.
+- **Release evidence:** report source-level, automated CI, Unity Editor, PlayMode, Android build and device profiling as separate gates. Never imply one proves another.
