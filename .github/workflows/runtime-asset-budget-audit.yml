@@ -44,6 +44,25 @@ jobs:
         with:
           lfs: false
 
+      - name: Materialize only the six generated Mobile model LFS payloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install
+          git lfs pull --include="Assets/Resources/Models/BlazeMobile.bytes,Assets/Resources/Models/CrowMobile.bytes,Assets/Resources/Models/CypherMobile.bytes,Assets/Resources/Models/MarloweMobile.bytes,Assets/Resources/Models/MedixMobile.bytes,Assets/Resources/Models/ShadowMobile.bytes"
+          python - <<'PY'
+          import pathlib, struct
+          root = pathlib.Path("Assets/Resources/Models")
+          for family in ("Blaze", "Crow", "Cypher", "Marlowe", "Medix", "Shadow"):
+              path = root / (family + "Mobile.bytes")
+              payload = path.read_bytes()
+              if len(payload) < 12:
+                  raise SystemExit(f"LFS payload not materialized: {path}")
+              magic, version, total = struct.unpack_from("<III", payload, 0)
+              if (magic, version, total) != (0x46546C67, 2, len(payload)):
+                  raise SystemExit(f"Invalid generated GLB v2 payload: {path}")
+          PY
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
