@@ -116,7 +116,7 @@ class RedBayMapExpansionTests(unittest.TestCase):
     def test_flank_routes_are_collision_backed_and_adaptively_sampled(self):
         self.assertIn("CreatePolylineTrail(west.transform", self.world_builder)
         self.assertIn("CreatePolylineTrail(east.transform", self.world_builder)
-        self.assertIn("new MeshCollider()", self.world_builder)
+        self.assertIn("AddComponent<MeshCollider>()", self.world_builder)
         self.assertIn("collider.sharedMesh = mesh", self.world_builder)
         self.assertIn("Mathf.CeilToInt(Vector2.Distance(a, b) / 1.15f)", self.world_builder)
         self.assertIn("Mathf.Clamp(Mathf.CeilToInt", self.world_builder)
@@ -155,7 +155,7 @@ class RedBayMapExpansionTests(unittest.TestCase):
             with self.subTest(landmark=landmark_id):
                 landmark = next(x for x in self.map_data["landmarks"] if x["id"] == landmark_id)
                 self.assertIn("unity_generation", landmark["state"])
-        self.assertIn("Holding Annex source geometry", self.audit)
+        self.assertIn("Eldraski holding annex source geometry", self.audit)
         self.assertIn("River cave mouth source geometry", self.audit)
         self.assertIn("Echo Trace recorder source geometry", self.audit)
 
@@ -167,7 +167,7 @@ class RedBayMapExpansionTests(unittest.TestCase):
         integration_contract = self.map_data["world_build_additions"]["integration_contract"]
         self.assertTrue(integration_contract["no_new_campaign_missions"])
         self.assertTrue(integration_contract["no_objective_id_or_coordinate_changes"])
-        self.assertFalse(integration_contract["no_runtime_route_graph_activation"])
+        self.assertTrue(integration_contract["no_runtime_route_graph_activation"])
 
     def test_candidate_route_graphs_remain_runtime_disabled(self):
         for mission in ("0101", "0102", "0103"):
