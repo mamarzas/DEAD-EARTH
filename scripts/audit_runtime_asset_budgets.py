@@ -369,9 +369,9 @@ def scan_direct_texture_resource_references() -> dict[str, list[str]]:
             source = source_path.read_text(encoding="utf-8", errors="ignore")
         except OSError:
             continue
-        relative = str(source_path.relative_to(ROOT)).replace("\\\\", "/")
+        relative = source_path.relative_to(ROOT).as_posix()
         for name in texture_names:
-            if "Textures/" + name in source or "Textures\\\\" + name in source:
+            if re.search(r"Textures[\\/]+" + re.escape(name) + r"(?=[/\\.\"\']|$)", source):
                 references[name].append(relative)
     return references
 
