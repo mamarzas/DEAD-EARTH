@@ -44,6 +44,15 @@ The authored campaign catalog contains 5 chapters and 15 missions, 6 meaningful 
 
 The Red Bay chapter now has a 1 km open-world authoring pipeline with a 1,025 x 1,025 heightmap, five terrain layers, 1,450 broadleaf tree instances, a Caspian coast, five landmark zones, a trail network and a pre-baked terrain NavMesh. Run **DEAD-EARTH > World > Assemble Red Bay Open World (1 km)** in Unity 6000.7.1f1. See [Documentation/RED_BAY_OPEN_WORLD.md](Documentation/RED_BAY_OPEN_WORLD.md) and [Documentation/RED_BAY_WORLD_PRODUCTION_SPEC.md](Documentation/RED_BAY_WORLD_PRODUCTION_SPEC.md). The world builder remains an Editor-time step; Unity PlayMode and Android performance validation are still required.
 
+
+## Red Bay environmental realism and offline AI
+
+The feature branch `feature/red-bay-environment-ai-framework` adds an integrated Red Bay environmental presentation stack and a deterministic offline Environmental Utility AI. The AI selects local weather patterns from the active biome, world time, wetness and public CampaignDirector events. Its bounded acoustic memory separately drives local environmental-disturbance and wildlife-activity presentation; it also drives rain/fog/wetness/wind, biome particles, foliage response, color grading and fair atmospheric enemy sight attenuation. It does not use a remote model, network service, hidden mission state or a second campaign/save owner.
+
+The repository now also includes a guarded Unity 6 URP bootstrapper: it creates/assigns the missing Universal Renderer and URP Pipeline assets when the project has no active pipeline, enables HDR/depth/SRP batching/main and soft shadows, and refuses to replace a different render pipeline. Run **DEAD-EARTH > Rendering > Create + Assign URP Project Pipeline** before world generation when prompted. The Editor world builder also installs a procedural RGBAHalf overcast sky cubemap, URP grading/ACES/motion profile, near-field throttled planar sea reflection, local light shafts, three depth-clipped 8-step raymarched fog volumes and biome-local particle emitters. Character import now has an opt-in URP SkinSSS path: deterministic shared pore-normal/tone/roughness/blemish maps, explicit skin-material variants, and actor climate binding through MaterialPropertyBlocks. The environmental AI also supplies biome temperature and surface wetness to actor physiology. Existing procedural PBR generation remains the material source of truth for seamless base/normal/mask/AO maps.
+
+See [the Persian Environmental AI and Rendering Framework specification](Documentation/RED_BAY_ENVIRONMENTAL_AI_FRAMEWORK_FA.md). Run **DEAD-EARTH > World > Build + Install Red Bay into Chapter 01** in Unity 6000.7.1f1 to generate/install the assets and scene. Code-level and static contracts have been added; Unity compilation, scene generation, Play Mode, visual review and Android profiling remain required and are not claimed as completed.
+
 Chapter 01 runtime data is generated from `Assets/Resources/Landing.json` and currently describes 1,703 props, 13 objective targets, 17 patrol presences and 15 world sectors.
 
 ## Field console UI

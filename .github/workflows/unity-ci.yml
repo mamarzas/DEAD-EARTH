@@ -3,7 +3,7 @@ name: Unity CI
 on:
   pull_request:
   push:
-    branches: [main, feature/blacktide-living-enemy-system]
+    branches: [main, feature/blacktide-living-enemy-system, feature/red-bay-environment-ai-framework]
   workflow_dispatch:
     inputs:
       run_unity_validation:

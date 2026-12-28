@@ -74,6 +74,15 @@ namespace DeadEarth.EditorTools
                 {
                     instance = UnityEngine.Object.Instantiate(source);
                     instance.name = entry.id;
+
+                    // Only explicitly named skin/flesh/epidermis slots are upgraded.
+                    // Gear, cloth, hair, eyes and all other source materials remain as imported.
+                    int skinMaterialsUpgraded =
+                        CharacterSkinSurfaceAssetBuilder.ApplyRecognizedSkinMaterials(instance);
+                    if (skinMaterialsUpgraded > 0)
+                        Debug.Log("[SKIN SSS] " + entry.id + ": " +
+                            skinMaterialsUpgraded + " explicit skin material slot(s) use generated URP SSS variants.");
+
                     GameObject savedPrefab = PrefabUtility.SaveAsPrefabAsset(instance, entry.prefabPath);
                     if (savedPrefab == null)
                         throw new InvalidOperationException("Unity did not create the prefab asset.");

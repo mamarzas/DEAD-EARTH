@@ -7,6 +7,7 @@ Shader "DeadEarth/RedBay/AnimatedWater"
         _WaveFrequency ("Wave Frequency", Float) = 0.035
         _WaveSpeed ("Wave Speed", Float) = 0.8
         _FresnelPower ("Fresnel Power", Float) = 3.2
+        _ReflectionFactor ("Local Reflection Factor", Range(0,1)) = 1.0
     }
 
     SubShader
@@ -32,12 +33,19 @@ Shader "DeadEarth/RedBay/AnimatedWater"
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+            TEXTURE2D(_DE_RedBayReflectionTexture);
+            SAMPLER(sampler_DE_RedBayReflectionTexture);
+            float4x4 _DE_RedBayReflectionVP;
+            float _DE_RedBayReflectionStrength;
+            float _DE_RedBayReflectionYFlip;
+
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor;
                 float _WaveAmplitude;
                 float _WaveFrequency;
                 float _WaveSpeed;
                 float _FresnelPower;
+                float _ReflectionFactor;
             CBUFFER_END
 
             struct Attributes
@@ -50,6 +58,7 @@ Shader "DeadEarth/RedBay/AnimatedWater"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
+                float4 reflectionCS : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input)
@@ -68,6 +77,7 @@ Shader "DeadEarth/RedBay/AnimatedWater"
                 output.positionWS = positionWS;
                 output.positionCS = TransformWorldToHClip(positionWS);
                 output.normalWS = normalize(float3(-slopeX, 1.0, -slopeZ));
+                output.reflectionCS = mul(_DE_RedBayReflectionVP, float4(positionWS, 1.0));
                 return output;
             }
 
@@ -79,6 +89,23 @@ Shader "DeadEarth/RedBay/AnimatedWater"
                                     max(0.5, _FresnelPower));
                 float3 waterColor = lerp(_BaseColor.rgb, _BaseColor.rgb * 1.55,
                                          fresnel * 0.55);
+
+                float reflectionW = max(0.0001, input.reflectionCS.w);
+                float2 reflectionUv = input.reflectionCS.xy / reflectionW * 0.5 + 0.5;
+                if (_DE_RedBayReflectionYFlip > 0.5)
+                    reflectionUv.y = 1.0 - reflectionUv.y;
+                reflectionUv = saturate(reflectionUv);
+                half3 reflectedColor = SAMPLE_TEXTURE2D(
+                    _DE_RedBayReflectionTexture,
+                    sampler_DE_RedBayReflectionTexture,
+                    reflectionUv).rgb;
+
+                float reflectionWeight = saturate(
+                    _DE_RedBayReflectionStrength *
+                    _ReflectionFactor *
+                    (0.24 + fresnel * 0.76));
+                waterColor = lerp(waterColor, reflectedColor * _BaseColor.rgb * 5.0,
+                                  reflectionWeight);
                 return half4(waterColor, saturate(_BaseColor.a + fresnel * 0.1));
             }
             ENDHLSL

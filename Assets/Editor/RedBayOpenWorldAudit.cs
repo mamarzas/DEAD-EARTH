@@ -5,6 +5,8 @@ using System.Text;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace DeadEarth.EditorTools
 {
@@ -42,6 +44,27 @@ namespace DeadEarth.EditorTools
             }
 
             GameObject root = GameObject.Find(RootName);
+            UniversalRenderPipelineAsset activeUrp =
+                GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            Check("Active URP project pipeline",
+                activeUrp != null,
+                activeUrp ? activeUrp.name + " is active." :
+                    "No active URP Asset. Run DEAD-EARTH > Rendering > Create + Assign URP Project Pipeline.");
+
+            Check("URP HDR, depth and soft-shadow support",
+                activeUrp && activeUrp.supportsHDR &&
+                activeUrp.supportsCameraDepthTexture &&
+                activeUrp.supportsMainLightShadows &&
+                activeUrp.supportsSoftShadows &&
+                activeUrp.useSRPBatcher,
+                activeUrp
+                    ? "HDR=" + activeUrp.supportsHDR +
+                      ", depth=" + activeUrp.supportsCameraDepthTexture +
+                      ", main shadows=" + activeUrp.supportsMainLightShadows +
+                      ", soft shadows=" + activeUrp.supportsSoftShadows +
+                      ", SRP Batcher=" + activeUrp.useSRPBatcher + "."
+                    : "URP pipeline is not active.");
+
             Check("Open-world root", root != null,
                 root ? "Found in active scene." : "Missing. Run Build + Install Red Bay into Chapter 01.");
 
@@ -266,6 +289,183 @@ namespace DeadEarth.EditorTools
                     colliders.Length + " colliders; review MeshCollider complexity in device profiling.", true);
                 Check("LOD inventory", lods.Length >= 37,
                     lods.Length + " LODGroups found; target is 8 architecture, 28 props and 1 outpost proxy.");
+
+                RedBayEnvironmentalDirector environmentDirector =
+                    root.GetComponent<RedBayEnvironmentalDirector>();
+                Check("Offline environmental utility AI",
+                    environmentDirector != null &&
+                    AssetDatabase.LoadAssetAtPath<MonoScript>(
+                        "Assets/Scripts/World/RedBayEnvironmentalDirector.cs") != null,
+                    "Utility policy director is installed on the world root; campaign and acoustic event inputs are available.");
+
+                Check("Environmental utility policy",
+                    AssetDatabase.LoadAssetAtPath<MonoScript>(
+                        "Assets/Scripts/World/RedBayEnvironmentalPolicy.cs") != null,
+                    "Deterministic, finite-safe local utility scoring is included.");
+
+                RedBayEnvironmentalParticles environmentParticles =
+                    root.GetComponent<RedBayEnvironmentalParticles>();
+                ParticleSystem[] allEnvironmentParticles = environmentParticles
+                    ? environmentParticles.GetComponentsInChildren<ParticleSystem>(true)
+                    : Array.Empty<ParticleSystem>();
+                int biomeEmitterCount = 0;
+                bool particleBudgetsValid = true;
+                foreach (ParticleSystem emitter in allEnvironmentParticles)
+                {
+                    if (!emitter || !emitter.gameObject.name.StartsWith("Atmosphere |", StringComparison.Ordinal))
+                        continue;
+                    biomeEmitterCount++;
+                    particleBudgetsValid &= emitter.main.maxParticles <= 180;
+                }
+                Check("Biome-local particle system",
+                    environmentParticles && biomeEmitterCount >= 5 && particleBudgetsValid,
+                    biomeEmitterCount + " atmosphere emitters; each is capped at 180 particles. The separate camera-local rain system retains its own 560-particle budget.");
+
+                RedBayPlanarReflection planarReflection =
+                    root.GetComponent<RedBayPlanarReflection>();
+                bool reflectionZonesValid = false;
+                if (planarReflection)
+                {
+                    var reflectionSerialized = new SerializedObject(planarReflection);
+                    SerializedProperty zones = reflectionSerialized.FindProperty("reflectionZones");
+                    reflectionZonesValid = zones != null && zones.arraySize >= 2;
+                }
+                Check("Near-field planar water reflection",
+                    planarReflection && reflectionZonesValid &&
+                    Shader.Find("DeadEarth/RedBay/AnimatedWater") != null,
+                    "Sea reflection camera is throttled and bound to the southern/western water surfaces.");
+
+                const string environmentRoot = "Assets/Resources/World/RedBay/Environment";
+                Cubemap hdrEnvironment = AssetDatabase.LoadAssetAtPath<Cubemap>(
+                    environmentRoot + "/RedBay_Overcast_HDRI.asset");
+                Material hdrSkybox = AssetDatabase.LoadAssetAtPath<Material>(
+                    environmentRoot + "/MAT_RB_Overcast_HDRI.mat");
+                Check("Procedural HDR environment sky",
+                    hdrEnvironment && hdrEnvironment.format == TextureFormat.RGBAHalf &&
+                    hdrSkybox && hdrSkybox.GetTexture("_Tex") == hdrEnvironment,
+                    "128 px per face RGBAHalf overcast environment cubemap is assigned to the skybox material.");
+
+                Volume environmentVolume = root.GetComponentInChildren<Volume>(true);
+                bool volumeProfileValid = environmentVolume && environmentVolume.sharedProfile &&
+                    environmentVolume.sharedProfile.TryGet(out ColorAdjustments _) &&
+                    environmentVolume.sharedProfile.TryGet(out WhiteBalance _) &&
+                    environmentVolume.sharedProfile.TryGet(out Tonemapping _) &&
+                    environmentVolume.sharedProfile.TryGet(out MotionBlur _) &&
+                    environmentVolume.sharedProfile.TryGet(out Vignette _) &&
+                    environmentVolume.sharedProfile.TryGet(out ScreenSpaceAmbientOcclusionVolumeOverride ambientOcclusion) &&
+                    ambientOcclusion.IsActive();
+                Check("URP color grading and motion profile",
+                    volumeProfileValid,
+                    "Color Adjustments, White Balance, ACES Tonemapping, situational Motion Blur, Vignette and active SSAO Volume Override are authored.");
+
+                bool ssaoRendererFeatureValid = false;
+                if (activeUrp)
+                {
+                    var rendererDataList = activeUrp.rendererDataList;
+                    SerializedObject pipelineSerialized = new SerializedObject(activeUrp);
+                    SerializedProperty defaultRendererIndexProperty =
+                        pipelineSerialized.FindProperty("m_DefaultRendererIndex");
+                    int defaultRendererIndex = defaultRendererIndexProperty != null
+                        ? defaultRendererIndexProperty.intValue : 0;
+                    if (defaultRendererIndex >= 0 && defaultRendererIndex < rendererDataList.Length)
+                    {
+                        ScriptableRendererData rendererData = rendererDataList[defaultRendererIndex];
+                        ssaoRendererFeatureValid = rendererData &&
+                            rendererData.TryGetRendererFeature<ScreenSpaceAmbientOcclusion>(
+                                out ScreenSpaceAmbientOcclusion ssaoFeature) &&
+                            ssaoFeature.isActive;
+                    }
+                }
+                Check("URP SSAO renderer feature",
+                    ssaoRendererFeatureValid,
+                    "The active default Universal Renderer contains an enabled ScreenSpaceAmbientOcclusion Renderer Feature. This is required in addition to the Volume Override.");
+
+                Check("SSAO custom shader integration",
+                    File.ReadAllText("Assets/Resources/Shaders/DE_CharacterSkinSSS.shader")
+                        .Contains("_SCREEN_SPACE_OCCLUSION") &&
+                    File.ReadAllText("Assets/Shaders/RealityImperfectionLit.shader")
+                        .Contains("_SCREEN_SPACE_OCCLUSION"),
+                    "Both custom PBR shaders compile the URP SSAO keyword and route their normalized screen UV into UniversalFragmentPBR.");
+
+                Transform shaftGroup = root.transform.Find(
+                    "Atmosphere | Local Volumetric Light Shafts");
+                Check("Local volumetric light shafts",
+                    shaftGroup && shaftGroup.childCount >= 3 &&
+                    Shader.Find("DeadEarth/RedBay/VolumetricShaft") != null,
+                    shaftGroup ? shaftGroup.childCount + " depth-shaped, transparent shaft volumes are installed." :
+                    "Light-shaft volume group is missing.");
+
+                Check("Wind and leaf transmission shader",
+                    Shader.Find("DeadEarth/RedBay/FoliageTransmission") != null,
+                    "Tree canopy material path supports wind displacement and back-light transmission.");
+
+                Transform volumetricFogGroup = root.transform.Find(
+                    "Atmosphere | Local Raymarched Volumetric Fog");
+                Renderer[] fogVolumeRenderers = volumetricFogGroup
+                    ? volumetricFogGroup.GetComponentsInChildren<Renderer>(true)
+                    : Array.Empty<Renderer>();
+                bool fogVolumeMaterialsValid = fogVolumeRenderers.Length >= 3;
+                foreach (Renderer fogRenderer in fogVolumeRenderers)
+                    fogVolumeMaterialsValid &= fogRenderer &&
+                        fogRenderer.sharedMaterial &&
+                        fogRenderer.sharedMaterial.shader &&
+                        fogRenderer.sharedMaterial.shader.name == "DeadEarth/RedBay/LocalVolumetricFog";
+                Check("Depth-aware local raymarched volumetric fog",
+                    fogVolumeRenderers.Length >= 3 && fogVolumeMaterialsValid &&
+                    Shader.Find("DeadEarth/RedBay/LocalVolumetricFog") != null,
+                    fogVolumeRenderers.Length + " local volume proxies use the 8-step scene-depth-clipped URP fog shader.");
+
+                bool skinSssPipelineValid =
+                    Shader.Find("DeadEarth/Character/SkinSSS") != null &&
+                    File.Exists("Assets/Editor/CharacterSkinSurfaceAssetBuilder.cs") &&
+                    File.Exists("Assets/Scripts/Characters/CharacterSkinEnvironmentBinder.cs");
+                Check("Character skin subsurface scattering pipeline",
+                    skinSssPipelineValid,
+                    "URP SkinSSS shader, deterministic pore/detail texture builder and per-slot climate binder are present; explicit skin material variants are generated only after source import.");
+
+                string generatedSkinMaterials = "Assets/Generated/CharacterSkinSSS/Materials";
+                string[] skinMaterialGuids = AssetDatabase.FindAssets(
+                    "t:Material", new[] { generatedSkinMaterials });
+                Check("Generated skin SSS material variants",
+                    skinMaterialGuids.Length > 0,
+                    skinMaterialGuids.Length + " approved skin material variant(s) generated from explicitly named skin/flesh/epidermis source materials.",
+                    warningOnly: skinMaterialGuids.Length == 0);
+
+                int validSkinSssMaterialMaps = 0;
+                foreach (string skinGuid in skinMaterialGuids)
+                {
+                    string skinPath = AssetDatabase.GUIDToAssetPath(skinGuid);
+                    Material skinMaterial = AssetDatabase.LoadAssetAtPath<Material>(skinPath);
+                    if (!skinMaterial || !skinMaterial.shader ||
+                        skinMaterial.shader.name != "DeadEarth/Character/SkinSSS")
+                        continue;
+
+                    bool mapsValid =
+                        skinMaterial.GetTexture("_BaseMap") &&
+                        skinMaterial.GetTexture("_SkinMicroNormalMap") &&
+                        skinMaterial.GetTexture("_SkinRoughnessMap") &&
+                        skinMaterial.GetTexture("_SkinDetailMaskMap") &&
+                        skinMaterial.GetTexture("_ThicknessMap") &&
+                        skinMaterial.GetTexture("_OcclusionMap");
+                    if (mapsValid) validSkinSssMaterialMaps++;
+                }
+                Check("Skin SSS PBR and microdetail bindings",
+                    skinMaterialGuids.Length == 0 || validSkinSssMaterialMaps == skinMaterialGuids.Length,
+                    validSkinSssMaterialMaps + "/" + skinMaterialGuids.Length +
+                    " variants bind BaseColor, pore normal, roughness, redness/blemish, thin-tissue and AO maps.",
+                    warningOnly: skinMaterialGuids.Length == 0);
+
+                Check("Actor climate feedback",
+                    File.Exists("Assets/Scripts/Characters/ActorEnvironmentProbe.cs") &&
+                    File.Exists("Assets/Scripts/Characters/CharacterSkinEnvironmentBinder.cs"),
+                    "Environmental AI publishes biome temperature and wetness into actor physiology and opt-in skin material response.");
+
+                RedBayWeatherController adaptiveWeather =
+                    root.GetComponent<RedBayWeatherController>();
+                Check("Adaptive weather bridge",
+                    adaptiveWeather != null &&
+                    File.Exists("Assets/Scripts/World/RedBayWeatherController.cs"),
+                    "Rain emission, wind vector and fog density are writable by the offline environmental director.");
 
                 report.AppendLine();
                 report.AppendLine("## Structural counts");

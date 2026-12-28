@@ -139,6 +139,8 @@ namespace DeadEarth.EditorTools
         [MenuItem("DEAD-EARTH/World/Assemble Red Bay Open World (1 km)")]
         public static void Build()
         {
+            if (!DeadEarthUrpProjectBootstrapper.EnsureProjectPipelineForBuild())
+                return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
             if (!EditorDestructiveOperationGuard.Confirm(
@@ -213,6 +215,7 @@ namespace DeadEarth.EditorTools
             AddWaterAndRoutes(root.transform, data);
             AddLandmarks(root.transform, data);
             AddStormWeather(root.transform);
+            RedBayEnvironmentalFrameworkBuilder.Install(root.transform, terrainObject.GetComponent<Terrain>());
             ShoreLandingArtPassBuilder.Build(root.transform);
 
             var terrainNavExclusions = new List<Bounds>();
@@ -253,6 +256,8 @@ namespace DeadEarth.EditorTools
             const string chapterScenePath = "Assets/Scenes/Chapter01.unity";
             if (!File.Exists(chapterScenePath))
                 throw new FileNotFoundException("Chapter 01 scene is missing.", chapterScenePath);
+            if (!DeadEarthUrpProjectBootstrapper.EnsureProjectPipelineForBuild())
+                return;
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
             if (!EditorDestructiveOperationGuard.Confirm(
@@ -816,6 +821,23 @@ namespace DeadEarth.EditorTools
                 new Color(.10f,.19f,.075f)
             };
             Material leaves = CreateMaterial("Hyrcanian Leaves " + suffix, leafColors[variant], .02f);
+            Shader foliageShader = Shader.Find("DeadEarth/RedBay/FoliageTransmission");
+            if (foliageShader)
+            {
+                // Preserve material asset identity while adding wind response and
+                // back-light transmission to the authored broadleaf canopy.
+                leaves.shader = foliageShader;
+                leaves.SetColor("_BaseColor", leafColors[variant]);
+                leaves.SetColor("_TranslucencyColor",
+                    Color.Lerp(leafColors[variant], new Color(.56f,.62f,.30f), .38f));
+                leaves.SetFloat("_TranslucencyStrength", variant == 2 ? .56f : .44f);
+                leaves.SetFloat("_TransmissionPower", 2.2f);
+                leaves.SetFloat("_WindStrength", variant == 1 ? .085f : .12f);
+                leaves.SetFloat("_WindFrequency", .18f);
+                leaves.SetFloat("_WindSpeed", 1.15f);
+                leaves.enableInstancing = true;
+                EditorUtility.SetDirty(leaves);
+            }
 
             Mesh structure = BuildTreeStructureMesh(variant);
             Mesh canopy = BuildTreeCanopyMesh(variant);

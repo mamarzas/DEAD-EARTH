@@ -20,7 +20,54 @@ namespace DeadEarth.World
         private FogMode previousFogMode;
         private Color previousFogColor;
         private float previousFogDensity;
+
         private bool capturedRenderSettings;
+        private float adaptiveRainIntensity = 0.74f;
+        private float adaptiveWindSpeed = 0.42f;
+        private Vector2 adaptiveWindDirection = new Vector2(0.8f, 0.6f);
+
+        /// <summary>
+        /// Receives the authoritative offline environmental-AI output. This updates
+        /// the existing local rain emitter and global fog without allocating materials
+        /// or running a second per-particle simulation over the whole map.
+        /// </summary>
+        public void SetAdaptiveState(
+            float rain01,
+            float fogDensity,
+            Color fogColor,
+            float windSpeed01,
+            Vector2 windDirection)
+        {
+            adaptiveRainIntensity = Safe01(rain01);
+            adaptiveWindSpeed = Safe01(windSpeed01);
+            baseFogDensity = Mathf.Clamp(IsFinite(fogDensity) ? fogDensity : 0.0048f,
+                0.001f, 0.02f);
+            stormFogColor = fogColor;
+
+            if (windDirection.sqrMagnitude > 0.0001f)
+                adaptiveWindDirection = windDirection.normalized;
+
+            if (!rain)
+                return;
+
+            var emission = rain.emission;
+            emission.rateOverTime = new ParticleSystem.MinMaxCurve(
+                Mathf.Lerp(0f, 420f, adaptiveRainIntensity));
+
+            var velocity = rain.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.x = new ParticleSystem.MinMaxCurve(
+                adaptiveWindDirection.x * adaptiveWindSpeed * 4.5f);
+            velocity.y = new ParticleSystem.MinMaxCurve(-Mathf.Lerp(14f, 19f, adaptiveRainIntensity));
+            velocity.z = new ParticleSystem.MinMaxCurve(
+                adaptiveWindDirection.y * adaptiveWindSpeed * 4.5f);
+        }
+
+        private static float Safe01(float value) =>
+            !IsFinite(value) ? 0f : Mathf.Clamp01(value);
+
+        private static bool IsFinite(float value) =>
+            !float.IsNaN(value) && !float.IsInfinity(value);
 
         private void OnEnable()
         {
@@ -54,10 +101,14 @@ namespace DeadEarth.World
                     rain.Play();
             }
 
-            // A restrained, slow fog drift gives the coast atmosphere without a
-            // per-pixel post effect or a full-map weather simulation.
-            float drift = Mathf.Sin(Time.time * 0.075f) * 0.00035f;
-            RenderSettings.fogDensity = Mathf.Clamp(baseFogDensity + drift, 0.001f, 0.02f);
+            // The environmental director is the sole authority for fog density.
+            // Do not add a second sine-wave weather oscillator here: even a small
+            // independent drift causes the rendered fog to disagree with the AI's
+            // visibility calculation and enemy sight attenuation.
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = stormFogColor;
+            RenderSettings.fogDensity = Mathf.Clamp(baseFogDensity, 0.001f, 0.02f);
         }
 
         private void OnDisable()
