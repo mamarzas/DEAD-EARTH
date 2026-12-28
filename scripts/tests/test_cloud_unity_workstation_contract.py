@@ -108,7 +108,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
     def test_runbook_bootstrap_hash_matches_committed_script_bytes(self):
         source = (ROOT / "Documentation" / "CLOUD_UNITY_WORKSTATION.md").read_text(encoding="utf-8")
         script = (TOOLS / "Initialize-CloudUnityWorkstation.ps1").read_bytes()
-        match = re.search(r"Initialize-CloudUnityWorkstation\.ps1`:\s*`([0-9a-f]{64})`", source)
+        match = re.search(r"Initialize-CloudUnityWorkstation\.ps1:\s*`([0-9a-f]{64})`", source)
         self.assertIsNotNone(match, "Runbook must pin the exact bootstrap SHA-256")
         self.assertEqual(match.group(1), hashlib.sha256(script).hexdigest())
 
