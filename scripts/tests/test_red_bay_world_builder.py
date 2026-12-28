@@ -163,7 +163,7 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn(spawn, quiet_landing)
 
         resolver_start = quiet_landing.index("Vector3 ResolveGroundPosition(Vector3 candidate)")
-        resolver_end = quiet_landing.index("\\n        void SpawnAdaptiveFieldSupplies()", resolver_start)
+        resolver_end = quiet_landing.index("void SpawnAdaptiveFieldSupplies()", resolver_start)
         resolver = quiet_landing[resolver_start:resolver_end]
         self.assertIn("Physics.Raycast(candidate + Vector3.up * 3f, Vector3.down", resolver)
         self.assertIn("return ground.point + Vector3.up * .02f;", resolver)
