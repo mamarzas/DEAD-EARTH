@@ -7,7 +7,7 @@
 **Remediation branch:** `fix/ci-lfs-isolation-2026-12-28`  
 **Pull request:** #136 — Decouple Unity CI from quarantined Git LFS assets  
 **Audited base commit:** `15134df08dfc5cd297affd42e7a76525e047892a`  
-**Latest statically validated PR head:** `b27a23a8b0cd3053c6f04524ad98b7bcf549d2b2`
+**Latest statically validated PR head:** `65ceb28ea516937817d500229d5370755353bfc6`
 
 This record separates repository/source fixes from Unity Editor, binary-source and physical-device acceptance. A static pass, a source file, a design record or a generated scene file is not treated as runtime acceptance.
 
