@@ -29,6 +29,14 @@ namespace DeadEarth.Characters
         private MultiAimConstraint upperChestAim;
         private MultiAimConstraint neckAim;
         private MultiAimConstraint headAim;
+        private MultiPositionConstraint pelvisBalance;
+        private Transform pelvisBalanceTarget;
+        private Transform pelvisBone;
+        private ActorHumanoidContactIK contactIK;
+        private ThirdPersonExplorer movement;
+        private Vector3 previousPlanarVelocity;
+        private Vector3 filteredPelvisOffset;
+        private bool hasPlanarVelocitySample;
         private Transform aimTarget;
         private ActorEmbodiment embodiment;
         private float torsoWeight;
@@ -36,6 +44,7 @@ namespace DeadEarth.Characters
         public bool IsReady =>
             rigBuilder && fullBodyRig && rigBuilder.enabled && rigBuilder.graph.IsValid() &&
             leftFoot && rightFoot && leftHand && rightHand &&
+            pelvisBalance && pelvisBalance.IsValid() &&
             leftFoot.IsValid() && rightFoot.IsValid() &&
             leftHand.IsValid() && rightHand.IsValid();
 
@@ -44,6 +53,8 @@ namespace DeadEarth.Characters
             animator = GetComponent<Animator>();
             rigBuilder = GetComponent<RigBuilder>();
             embodiment = GetComponentInParent<ActorEmbodiment>();
+            contactIK = GetComponent<ActorHumanoidContactIK>();
+            movement = GetComponentInParent<ThirdPersonExplorer>();
             ResolveRigReferences();
         }
 
@@ -60,10 +71,19 @@ namespace DeadEarth.Characters
                 rigBuilder = GetComponent<RigBuilder>();
             if (!embodiment)
                 embodiment = GetComponentInParent<ActorEmbodiment>();
+            if (!contactIK)
+                contactIK = GetComponent<ActorHumanoidContactIK>();
+            if (!movement)
+                movement = GetComponentInParent<ThirdPersonExplorer>();
 
             Transform targets = transform.Find("DE_RuntimeRigTargets");
             if (targets)
+            {
                 aimTarget = targets.Find("AimTarget");
+                pelvisBalanceTarget = targets.Find("PelvisBalanceTarget");
+            }
+            if (animator)
+                pelvisBone = animator.GetBoneTransform(HumanBodyBones.Hips);
 
             Transform rigRoot = transform.Find("DE_RuntimeFullBodyRig/Rig_FullBody");
             if (!rigRoot)
@@ -75,6 +95,8 @@ namespace DeadEarth.Characters
                     rigRoot.GetComponentsInChildren<TwoBoneIKConstraint>(true);
                 MultiAimConstraint[] aims =
                     rigRoot.GetComponentsInChildren<MultiAimConstraint>(true);
+                MultiPositionConstraint[] positions =
+                    rigRoot.GetComponentsInChildren<MultiPositionConstraint>(true);
 
                 for (int i = 0; i < limbs.Length; i++)
                 {
@@ -84,6 +106,10 @@ namespace DeadEarth.Characters
                     else if (key == "IK_LeftHand") leftHand = limbs[i];
                     else if (key == "IK_RightHand") rightHand = limbs[i];
                 }
+
+                for (int i = 0; i < positions.Length; i++)
+                    if (positions[i].gameObject.name == "Balance_Hips")
+                        pelvisBalance = positions[i];
 
                 for (int i = 0; i < aims.Length; i++)
                 {
@@ -212,6 +238,91 @@ namespace DeadEarth.Characters
             SetAimWeight(upperChestAim, torsoWeight * 0.34f);
             SetAimWeight(neckAim, torsoWeight * 0.48f);
             SetAimWeight(headAim, torsoWeight * 0.62f);
+            UpdatePelvisBalance(action);
+        }
+
+        /// <summary>
+        /// Small, bounded pelvis translation driven by the current planted-foot support
+        /// center and measured planar acceleration. It is not a rigid-body balance
+        /// simulation: the actor root remains owned by ThirdPersonExplorer, while the
+        /// downstream foot IK constraints restore the authored ground contacts.
+        /// </summary>
+        private void UpdatePelvisBalance(ActorAction action)
+        {
+            if (!pelvisBalance || !pelvisBalance.IsValid() ||
+                !pelvisBalanceTarget || !pelvisBone)
+                return;
+
+            bool airborne = action == ActorAction.Jump ||
+                action == ActorAction.Fall || action == ActorAction.Dead;
+            bool grounded = embodiment && embodiment.IsGrounded && !airborne;
+            if (!grounded)
+            {
+                filteredPelvisOffset = Vector3.MoveTowards(
+                    filteredPelvisOffset, Vector3.zero,
+                    Mathf.Max(0f, Time.deltaTime) * 0.35f);
+                pelvisBalance.weight = 0f;
+                pelvisBalanceTarget.position = pelvisBone.position + filteredPelvisOffset;
+                return;
+            }
+
+            Vector3 desiredWorldOffset = Vector3.zero;
+            if (contactIK)
+            {
+                bool leftLocked = contactIK.HasLeftFootLock;
+                bool rightLocked = contactIK.HasRightFootLock;
+                Vector3 supportCenter = Vector3.zero;
+                int supportCount = 0;
+                if (leftLocked)
+                {
+                    supportCenter += contactIK.LeftFootLockedWorldPosition;
+                    supportCount++;
+                }
+                if (rightLocked)
+                {
+                    supportCenter += contactIK.RightFootLockedWorldPosition;
+                    supportCount++;
+                }
+
+                if (supportCount > 0)
+                {
+                    supportCenter /= supportCount;
+                    Vector3 horizontalError = Vector3.ProjectOnPlane(
+                        supportCenter - pelvisBone.position, Vector3.up);
+                    float gain = supportCount == 2 ? 0.055f : 0.025f;
+                    desiredWorldOffset += Vector3.ClampMagnitude(
+                        horizontalError * gain, 0.022f);
+                }
+            }
+
+            if (movement)
+            {
+                Vector3 currentVelocity = movement.PlanarVelocity;
+                float dt = Mathf.Max(Time.deltaTime, 0.0001f);
+                if (hasPlanarVelocitySample)
+                {
+                    Vector3 acceleration = (currentVelocity - previousPlanarVelocity) / dt;
+                    Vector3 localAcceleration = transform.InverseTransformDirection(acceleration);
+                    localAcceleration.y = 0f;
+                    Vector3 counterLean = transform.TransformDirection(
+                        new Vector3(-localAcceleration.x, 0f, -localAcceleration.z) * 0.00055f);
+                    desiredWorldOffset += Vector3.ClampMagnitude(counterLean, 0.014f);
+                }
+                previousPlanarVelocity = currentVelocity;
+                hasPlanarVelocitySample = true;
+            }
+
+            desiredWorldOffset = Vector3.ClampMagnitude(
+                Vector3.ProjectOnPlane(desiredWorldOffset, Vector3.up), 0.032f);
+            float response = 1f - Mathf.Exp(-8f * Mathf.Max(0f, Time.deltaTime));
+            Vector3 targetOffset = Vector3.Lerp(
+                filteredPelvisOffset, desiredWorldOffset, response);
+            filteredPelvisOffset = targetOffset;
+
+            pelvisBalanceTarget.position = pelvisBone.position + targetOffset;
+            pelvisBalance.weight = action == ActorAction.Reload ||
+                action == ActorAction.Aim || action == ActorAction.Fire
+                ? 0.22f : 0.34f;
         }
 
         private static void SetAimWeight(MultiAimConstraint constraint, float weight)
@@ -257,6 +368,10 @@ namespace DeadEarth.Characters
             SetAimWeight(neckAim, 0f);
             SetAimWeight(headAim, 0f);
             torsoWeight = 0f;
+            filteredPelvisOffset = Vector3.zero;
+            hasPlanarVelocitySample = false;
+            if (pelvisBalance)
+                pelvisBalance.weight = 0f;
             if (rigBuilder && rigBuilder.enabled)
                 rigBuilder.SyncLayers();
         }
