@@ -468,6 +468,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--allow-unverified-estimator", action="store_true", help="Allow a non-production preview only; result is labelled NOT_PRODUCTION_CLEARED.")
     parser.add_argument("--skip-calibration", action="store_true", help="Use an already calibrated camera setup; calibration files remain mandatory.")
     parser.add_argument("--skip-kinematics", action="store_true", help="Skip OpenSim inverse kinematics; no BVH export is implied.")
+    parser.add_argument("--opensim-model", help="Relative .osim model path for explicit BVH export.")
+    parser.add_argument("--opensim-motion", help="Relative .mot/.sto motion path for explicit BVH export.")
+    parser.add_argument("--export-bvh", help="Output path under DEAD_EARTH_MOCAP/RetargetSource/ for validated BVH export.")
     args = parser.parse_args(argv)
 
     try:
@@ -485,12 +488,26 @@ def main(argv: list[str] | None = None) -> int:
             "inputAudit": audited,
             "execution": None,
         }
+        export_values = (args.opensim_model, args.opensim_motion, args.export_bvh)
+        if any(export_values) and not all(export_values):
+            raise MocapValidationError(
+                "--opensim-model, --opensim-motion and --export-bvh must be supplied together."
+            )
+        report_dir = take_root / "DEAD_EARTH_MOCAP"
+        if args.export_bvh and not args.run and report_dir.exists():
+            raise MocapValidationError(
+                "Refusing to reuse an existing DEAD_EARTH_MOCAP directory; use a new processing take."
+            )
         if args.run:
             report["execution"] = run_pose2sim(
                 take_root, audited, args.pose2sim_python,
                 args.skip_calibration, args.skip_kinematics,
             )
-        report_dir = take_root / "DEAD_EARTH_MOCAP"
+        if args.export_bvh:
+            report["bvhExport"] = export_opensim_bvh(
+                take_root, args.pose2sim_python,
+                args.opensim_model, args.opensim_motion, args.export_bvh,
+            )
         report_path = report_dir / "provenance_report.json"
         _write_json_new(report_path, report)
         print(json.dumps({
@@ -499,6 +516,7 @@ def main(argv: list[str] | None = None) -> int:
             "report": str(report_path),
             "executed": bool(args.run),
             "outputs": len(report["execution"]["outputs"]) if report["execution"] else 0,
+            "bvhFrames": report["bvhExport"]["frameCount"] if report.get("bvhExport") else 0,
         }, indent=2))
         return 0
     except (MocapValidationError, OSError, subprocess.SubprocessError) as error:
