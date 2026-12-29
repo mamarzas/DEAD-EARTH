@@ -224,14 +224,17 @@ class RepositoryCleanupContractTests(unittest.TestCase):
                 self.assertIn("diff=lfs", line)
                 self.assertIn("merge=lfs", line)
 
-    def test_ci_checks_out_lfs_objects_and_only_authorizes_the_android_batch_build(self):
+    def test_ci_keeps_source_lfs_quarantined_and_only_hydrates_approved_ajax_candidates(self):
         workflow = (ROOT / ".github" / "workflows" / "unity-ci.yml").read_text(encoding="utf-8")
-        # LFS payloads used by the project are hydrated explicitly; quarantined legacy
-        # source-package archives are excluded so their missing objects cannot block CI.
+        # Repository/Roslyn audits never download binary payloads. The gated Unity
+        # job hydrates only the two documented Ajax source-stage GLBs.
         self.assertEqual(workflow.count("lfs: false"), 3)
         self.assertEqual(
-            workflow.count('git lfs fetch --exclude="AssetStaging/SourceAssets/**" origin HEAD'), 3)
-        self.assertEqual(workflow.count("git lfs checkout"), 3)
+            workflow.count('git lfs fetch --include="Assets/ArtSource/Characters/Ajax/**" origin HEAD'), 1)
+        self.assertEqual(
+            workflow.count("git lfs checkout Assets/ArtSource/Characters/Ajax/AjaxReference.glb Assets/ArtSource/Characters/Ajax/AjaxRigged.glb"), 1)
+        self.assertNotIn('git lfs fetch --exclude="AssetStaging/SourceAssets/**"', workflow)
+        self.assertNotIn("--include=Assets/**", workflow)
         self.assertNotIn("ops/keep-lfs-bootstrap-until-transfer", workflow)
         self.assertIn("github.ref != 'refs/heads/main'", workflow)
         build_start = workflow.index("- name: Build Android development player")
