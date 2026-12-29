@@ -34,7 +34,7 @@ namespace DeadEarth.Characters
         private float torsoWeight;
 
         public bool IsReady =>
-            rigBuilder && fullBodyRig && rigBuilder.enabled &&
+            rigBuilder && fullBodyRig && rigBuilder.enabled && rigBuilder.graph.IsValid() &&
             leftFoot && rightFoot && leftHand && rightHand &&
             leftFoot.IsValid() && rightFoot.IsValid() &&
             leftHand.IsValid() && rightHand.IsValid();
