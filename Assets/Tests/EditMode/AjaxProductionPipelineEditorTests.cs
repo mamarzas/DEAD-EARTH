@@ -4,6 +4,7 @@ using DeadEarth.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Animations.Rigging;
 
 namespace DeadEarth.Tests
 {
@@ -25,6 +26,10 @@ namespace DeadEarth.Tests
             public bool avatarHuman;
             public bool rightHandResolved;
             public int controllerStateCount;
+            public bool animationRiggingBuilt;
+            public int rigLayerCount;
+            public int twoBoneConstraintCount;
+            public int multiAimConstraintCount;
             public bool activePlayerPrefabUnchanged;
         }
 
@@ -68,6 +73,20 @@ namespace DeadEarth.Tests
             Assert.IsFalse(animator.applyRootMotion);
             Assert.IsNotNull(animator.GetBoneTransform(HumanBodyBones.RightHand));
 
+            RigBuilder rigBuilder = animator.GetComponent<RigBuilder>();
+            ActorAnimationRiggingRuntime rigRuntime =
+                animator.GetComponent<ActorAnimationRiggingRuntime>();
+            Assert.IsNotNull(rigBuilder);
+            Assert.IsNotNull(rigRuntime);
+            Assert.IsTrue(rigRuntime.enabled);
+            TwoBoneIKConstraint[] limbs =
+                animator.GetComponentsInChildren<TwoBoneIKConstraint>(true);
+            MultiAimConstraint[] aims =
+                animator.GetComponentsInChildren<MultiAimConstraint>(true);
+            Assert.AreEqual(4, Array.FindAll(limbs, item => item && item.IsValid()).Length);
+            Assert.GreaterOrEqual(Array.FindAll(aims, item => item && item.IsValid()).Length, 2);
+            Assert.GreaterOrEqual(rigBuilder.layers.Count, 1);
+
             RuntimeAnimatorController controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
                 "Assets/Animations/AjaxProduction.controller");
             Assert.IsNotNull(controller);
@@ -87,10 +106,14 @@ namespace DeadEarth.Tests
             PipelineReport report = JsonUtility.FromJson<PipelineReport>(
                 File.ReadAllText(ReportPath));
             Assert.IsNotNull(report);
-            Assert.AreEqual("CANDIDATE_EDITOR_IMPORT_AND_CONTROLLER_VALIDATED", report.status);
+            Assert.AreEqual("CANDIDATE_EDITOR_IMPORT_CONTROLLER_AND_RIGGING_VALIDATED", report.status);
             Assert.IsTrue(report.avatarValid);
             Assert.IsTrue(report.avatarHuman);
             Assert.IsTrue(report.rightHandResolved);
+            Assert.IsTrue(report.animationRiggingBuilt);
+            Assert.GreaterOrEqual(report.rigLayerCount, 1);
+            Assert.AreEqual(4, report.twoBoneConstraintCount);
+            Assert.GreaterOrEqual(report.multiAimConstraintCount, 2);
             Assert.GreaterOrEqual(report.controllerStateCount, 17);
             Assert.IsTrue(report.activePlayerPrefabUnchanged,
                 "The active Ajax prefab must remain byte-identical after candidate generation.");
