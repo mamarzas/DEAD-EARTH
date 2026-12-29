@@ -16,14 +16,16 @@ from scripts.materialize_physiological_audio_pack import materialize_archive
 ARCHIVE_ROOT = "DEAD_EARTH_Physiological_Audio_v1_Package/"
 
 
-def pcm24_silence(duration_seconds: float) -> bytes:
+def pcm24_silence(duration_seconds: float, salt: int = 1) -> bytes:
     frames = round(duration_seconds * 48000)
+    marker = int(salt).to_bytes(3, "little", signed=True)
+    samples = b"\x00\x00\x00" + marker * max(0, frames - 2) + b"\x00\x00\x00"
     buffer = io.BytesIO()
     with wave.open(buffer, "wb") as wav:
         wav.setnchannels(1)
         wav.setsampwidth(3)
         wav.setframerate(48000)
-        wav.writeframes(b"\x00\x00\x00" * frames)
+        wav.writeframes(samples)
     return buffer.getvalue()
 
 
@@ -54,9 +56,9 @@ def build_archive(contract: dict, tamper_name: str | None = None,
     installer_hashes: list[str] = []
     runtime_keys: list[str] = []
 
-    for clip in test_contract["assets"]:
+    for index, clip in enumerate(test_contract["assets"]):
         duration = float(clip["durationSeconds"])
-        data = pcm16_silence(duration) if clip["name"] == bad_format_name else pcm24_silence(duration)
+        data = pcm16_silence(duration) if clip["name"] == bad_format_name else pcm24_silence(duration, index + 1)
         if clip["name"] == tamper_name:
             data = data[:-1] + bytes([data[-1] ^ 0x01])
         digest = hashlib.sha256(data).hexdigest()
