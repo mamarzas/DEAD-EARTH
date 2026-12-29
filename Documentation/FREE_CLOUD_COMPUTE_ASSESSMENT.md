@@ -78,7 +78,7 @@ bash "$HOME/Initialize-Lightning-FreeStudio.sh"
 
 اگر پیش از آن خودت Checkout را ساخته‌ای، اسکریپت همان مسیر را از متغیر `DEAD_EARTH_ROOT` می‌گیرد و به Branch دیگری Switch نمی‌کند.
 
-4. فایل‌ها در Studio Home (`~` / `/teamspace/studios/this_studio`) نگهداری و پس از Sleep/Restart بازیابی می‌شوند؛ خود پردازش‌ها بازیابی نمی‌شوند. بعد از هر Restart یا Wake باید فرمان را دوباره اجرا کنی. Studio رایگان در صورت Idle نیز پس از timeout انتخابی 2 یا 10 دقیقه به Sleep می‌رود.
+4. فایل‌ها در Studio Home (`~` / `/teamspace/studios/this_studio`) نگهداری و پس از Sleep/Restart بازیابی می‌شوند؛ خود پردازش‌ها بازیابی نمی‌شوند. بعد از هر Restart یا Wake باید فرمان را دوباره اجرا کنی. Studio رایگان در حالت Idle به‌طور پیش‌فرض پس از 10 دقیقه به Sleep می‌رود؛ پس از بیدارشدن باید پردازش‌ها را دوباره راه‌اندازی کرد.
 5. این Studio به main Push نمی‌کند، هیچ تغییر Git را پاک نمی‌کند و هیچ Unity GUI یا Play Mode را ادعا نمی‌کند.
 
 ### محدودیت Unity و شرط اجرای واقعی
