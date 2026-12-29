@@ -1,0 +1,134 @@
+name: Physiological Audio Pack v1
+
+on:
+  push:
+    branches: [feature/physiological-audio-pack-v1-materialization]
+    paths:
+      - "Documentation/Production/DEAD_EARTH_PHYSIOLOGICAL_AUDIO_PACK_V1.json"
+      - "Assets/Editor/PhysiologicalAudioPackInstaller.cs"
+      - "Assets/Scripts/Audio/NeuroBodyAudio.cs"
+      - "scripts/materialize_physiological_audio_pack.py"
+      - "scripts/tests/test_physiological_audio_materializer.py"
+      - ".github/workflows/physiological-audio-pack.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "Documentation/Production/DEAD_EARTH_PHYSIOLOGICAL_AUDIO_PACK_V1.json"
+      - "Assets/Editor/PhysiologicalAudioPackInstaller.cs"
+      - "Assets/Scripts/Audio/NeuroBodyAudio.cs"
+      - "scripts/materialize_physiological_audio_pack.py"
+      - "scripts/tests/test_physiological_audio_materializer.py"
+      - ".github/workflows/physiological-audio-pack.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: physiological-audio-v1-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify-and-materialize:
+    name: Verify source archive and import 16 physiology WAVs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout exact branch without quarantined LFS payloads
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run test-first materializer safety suite
+        run: python -m unittest scripts.tests.test_physiological_audio_materializer -v
+
+      - name: Download and materialize the canonical checksum-pinned archive
+        run: |
+          mkdir -p .ci-artifacts
+          python scripts/materialize_physiological_audio_pack.py \
+            --project-root . \
+            --report .ci-artifacts/physiological-audio-materialization.json
+
+      - name: Validate installed 16/16 PCM24 runtime payload
+        run: python scripts/validate_physiological_audio_pack.py
+
+      - name: Run complete repository Python regression suite
+        run: python -m unittest discover -s scripts/tests -p "test_*.py" -v
+
+      - name: Run causal memory and route graph regression suites
+        run: |
+          python -m unittest discover -s Tools/CausalWorldMemory -p "test_*.py" -v
+          python -m unittest discover -s Tools/tests -p "test_*.py" -v
+
+      - name: Validate project invariants and readiness
+        run: |
+          python scripts/validate_runtime_lfs_boundary.py
+          python scripts/validate_campaign_director_scripts.py
+          python scripts/validate_audio_loot_design.py
+          python scripts/validate_campaign_mission_scenes.py
+          python scripts/validate_campaign_world_scale.py
+          python scripts/audit_unity_structure.py
+          python scripts/validate_repo.py
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Run Roslyn C# syntax gate
+        run: dotnet run --configuration Release --project Tools/CSharpSyntaxGate/CSharpSyntaxGate.csproj -- .
+
+      - name: Verify exactly sixteen unique runtime WAV resources
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          contract = json.loads(Path("Documentation/Production/DEAD_EARTH_PHYSIOLOGICAL_AUDIO_PACK_V1.json").read_text())
+          paths = [Path(asset["resourcePath"]) for asset in contract["assets"]]
+          assert len(paths) == 16 and len(set(paths)) == 16
+          assert all(path.is_file() for path in paths)
+          assert all(not path.with_suffix(".ogg").exists() for path in paths)
+          print("PASS: 16 unique WAV resources exist; no OGG duplicate keys.")
+          PY
+          git diff --check
+
+      - name: Upload source verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEAD-EARTH-physiological-audio-v1-materialization
+          path: .ci-artifacts/physiological-audio-materialization.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit only the 16 whitelisted runtime WAV assets
+        if: github.event_name == 'push' && github.ref == 'refs/heads/feature/physiological-audio-pack-v1-materialization'
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python - <<'PY' > "$RUNNER_TEMP/physiological-audio-targets.txt"
+          import json
+          from pathlib import Path
+          contract = json.loads(Path("Documentation/Production/DEAD_EARTH_PHYSIOLOGICAL_AUDIO_PACK_V1.json").read_text())
+          for asset in contract["assets"]:
+              print(asset["resourcePath"])
+          PY
+          test "$(wc -l < "$RUNNER_TEMP/physiological-audio-targets.txt")" -eq 16
+          xargs -d '\n' git add -- < "$RUNNER_TEMP/physiological-audio-targets.txt"
+          git diff --cached --check
+          rm -rf .ci-artifacts
+          if git diff --cached --quiet; then
+            echo "All sixteen runtime WAVs are already current; no binary commit needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "assets: import checksum-pinned physiological audio pack v1"
+          git push origin HEAD:feature/physiological-audio-pack-v1-materialization
