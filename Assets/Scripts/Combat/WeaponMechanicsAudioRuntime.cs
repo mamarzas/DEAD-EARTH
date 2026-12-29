@@ -364,7 +364,10 @@ namespace DeadEarth.Combat
                 if (cue.Voice && cue.Clip && !cue.Voice.isPlaying &&
                     cue.TargetDspTime > now)
                     NaisTemporalAudioScheduler.Cancel(cue.Voice, cue.Clip, weaponRoot);
-                cues[i] = default;
+                cue.Voice = null;
+                cue.Scheduled = false;
+                cue.TargetDspTime = 0d;
+                cues[i] = cue;
             }
         }
 
