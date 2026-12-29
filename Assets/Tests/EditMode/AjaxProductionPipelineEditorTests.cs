@@ -31,6 +31,7 @@ namespace DeadEarth.Tests
             public int rigLayerCount;
             public int twoBoneConstraintCount;
             public int multiAimConstraintCount;
+            public int pelvisBalanceConstraintCount;
             public bool motionMatchingBuilt;
             public int motionMatchingClipCount;
             public int motionMatchingSampleCount;
@@ -87,8 +88,11 @@ namespace DeadEarth.Tests
                 animator.GetComponentsInChildren<TwoBoneIKConstraint>(true);
             MultiAimConstraint[] aims =
                 animator.GetComponentsInChildren<MultiAimConstraint>(true);
+            MultiPositionConstraint[] pelvis =
+                animator.GetComponentsInChildren<MultiPositionConstraint>(true);
             Assert.AreEqual(4, Array.FindAll(limbs, item => item && item.IsValid()).Length);
             Assert.GreaterOrEqual(Array.FindAll(aims, item => item && item.IsValid()).Length, 2);
+            Assert.AreEqual(1, Array.FindAll(pelvis, item => item && item.IsValid()).Length);
             Assert.GreaterOrEqual(rigBuilder.layers.Count, 1);
 
             ActorMotionMatchingRuntime motionMatching =
@@ -135,6 +139,7 @@ namespace DeadEarth.Tests
             Assert.GreaterOrEqual(report.rigLayerCount, 1);
             Assert.AreEqual(4, report.twoBoneConstraintCount);
             Assert.GreaterOrEqual(report.multiAimConstraintCount, 2);
+            Assert.AreEqual(1, report.pelvisBalanceConstraintCount);
             Assert.IsTrue(report.motionMatchingBuilt);
             Assert.GreaterOrEqual(report.motionMatchingClipCount, 3);
             Assert.GreaterOrEqual(report.motionMatchingSampleCount, report.motionMatchingClipCount * 2);
