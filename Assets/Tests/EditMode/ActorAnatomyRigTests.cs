@@ -24,6 +24,8 @@ namespace DeadEarth.Tests
             Add("Chest", "Spine");
             Add("Neck", "Chest");
             Add("Head", "Neck");
+            Add("LeftEye", "Head");
+            Add("RightEye", "Head");
 
             Add("LeftUpperArm", "Chest");
             Add("LeftForeArm", "LeftUpperArm");
@@ -47,6 +49,8 @@ namespace DeadEarth.Tests
 
             Assert.AreEqual(ActorSpecies.Human, rig.Species);
             Assert.IsNotNull(rig.Get(ActorBone.Head));
+            Assert.IsNotNull(rig.Get(ActorBone.LeftEye));
+            Assert.IsNotNull(rig.Get(ActorBone.RightEye));
             Assert.IsNotNull(rig.Get(ActorBone.LeftLowerArm));
             Assert.IsNotNull(rig.Get(ActorBone.RightFoot));
             Assert.AreEqual(1f, rig.Completeness, 0.0001f);
@@ -160,6 +164,24 @@ namespace DeadEarth.Tests
             Assert.AreSame(root.transform, trace.EmbodiedFocusTarget);
             Assert.Greater(pickup.EmbodiedDuration, 0f);
             Assert.Greater(trace.EmbodiedDuration, pickup.EmbodiedDuration);
+        }
+
+        [Test]
+        public void AjaxGenericFallbackUsesVerifiedSpine02ToSpine01SemanticOrder()
+        {
+            root = new GameObject("AjaxRigged");
+            Add("Hips");
+            Add("Spine02", "Hips");
+            Add("Spine01", "Spine02");
+            Add("Spine", "Spine01");
+            Add("neck", "Spine");
+            Add("Head", "neck");
+
+            ActorAnatomyRig rig = ActorAnatomyRig.Build(
+                root.transform, null, ActorSpecies.Human, "AjaxRigged");
+
+            Assert.AreEqual("Spine02", rig.Get(ActorBone.Spine).name);
+            Assert.AreEqual("Spine01", rig.Get(ActorBone.Chest).name);
         }
 
         private Transform Add(string name, string parentName = null)

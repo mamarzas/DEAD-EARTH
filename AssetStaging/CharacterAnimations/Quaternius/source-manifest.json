@@ -1,0 +1,30 @@
+{
+  "schema": "dead-earth.ajax-animation-source.v1",
+  "characterConsumer": "Ajax",
+  "sourcePack": "Quaternius Universal Animation Library [Standard]",
+  "sourceRepository": "https://github.com/WaviestSun/atelier-packs",
+  "sourceRelease": "characters-1",
+  "originalPublisher": "Quaternius",
+  "originalSource": "https://quaternius.itch.io/universal-animation-library",
+  "license": "CC0-1.0",
+  "licenseEvidence": [
+    "AssetStaging/CharacterAnimations/Quaternius/LICENSE.txt",
+    "AssetStaging/CharacterAnimations/Quaternius/UPSTREAM_README_EVIDENCE.md"
+  ],
+  "archiveUrl": "https://github.com/WaviestSun/atelier-packs/releases/download/characters-1/Universal-Animation-Library-Standard.zip",
+  "archiveSha256": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724",
+  "archiveBytes": 15904933,
+  "asset": "AssetStaging/CharacterAnimations/Quaternius/UAL1_Standard.fbx",
+  "assetSha256": "21b32d912da3cb93426d974fb945e86f5b2e86970acd2ce89905e0fbf9f1dcc2",
+  "assetBytes": 23754684,
+  "expectedAnimationTracks": 43,
+  "rootMotionVariant": false,
+  "status": "STAGED_QUARANTINED_NOT_IMPORTED_NOT_RUNTIME",
+  "restrictions": [
+    "Use the FBX only as an animation source; never use its mannequin mesh as Ajax.",
+    "Import with Unity Humanoid Create From This Model, then retarget to the approved Ajax Humanoid Avatar.",
+    "Do not replace, remesh, retopologize, decimate or modify Ajax source geometry or appearance.",
+    "Do not promote the controller until animation, weapon alignment, visual and Android QA pass."
+  ],
+  "acquiredAtUtc": "2026-12-29T04:59:00.021326+00:00"
+}

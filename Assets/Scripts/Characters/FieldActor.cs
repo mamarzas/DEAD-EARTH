@@ -163,6 +163,8 @@ namespace DeadEarth.Characters
                 source = modelName + "Mobile";
             }
             GameObject visual = models.Spawn(source, transform);
+            if (IsAjaxCharacter(modelName))
+                AjaxVisualQualityProfile.Apply(visual, qualityLevel);
             animatorRig = visual.GetComponentInChildren<Animator>(true);
             rig = animatorRig ? null : visual.GetComponentInChildren<Animation>(true);
             skeletonRoot = animatorRig ? animatorRig.transform :
@@ -233,20 +235,42 @@ namespace DeadEarth.Characters
         string ResolveAnimatorState(string requested)
         {
             if (!animatorRig || !animatorRig.runtimeAnimatorController) return null;
+
+            // The currently staged CC0 library contains dedicated pistol handling, not a
+            // verified rifle stance. Never drive the primary rifle with pistol pose clips.
+            bool sidearmEquipped = !save.rifleEquipped;
             string[] candidates = requested switch
             {
-                "Run" or "Stalk" or "Strafe" => new[] { "Run", "Walk", "Idle" },
-                "Pickup" => new[] { "Pickup", "Use", "Interact", "Idle" },
+                "Run" => new[] { "Run", "Walk", "Idle" },
+                "Sprint" => new[] { "Sprint", "Run", "Walk", "Idle" },
+                "Stalk" => new[] { "Stalk", "Crouch", "Walk", "Idle" },
+                "Strafe" => new[] { "Strafe", "Walk", "Idle" },
+                "Pickup" => new[] { "Pickup", "Use", "Idle" },
                 "Listen" or "Search" => new[] { "Listen", "Search", "Idle", "Walk" },
-                "Swap" or "Land" => new[] { "Land", "Idle" },
-                "Fire" => new[] { "Fire", "Aim", "Idle" },
-                "Reload" => new[] { "Reload", "Idle" },
+                "Swap" => new[] { "Equip", "Idle" },
+                "Land" => new[] { "Land", "Idle" },
+                "Fire" => sidearmEquipped
+                    ? new[] { "Fire", "Aim", "Idle" }
+                    : new[] { "Idle", "Walk" },
+                "Aim" => sidearmEquipped
+                    ? new[] { "Aim", "Idle", "Walk" }
+                    : new[] { "Idle", "Walk" },
+                "Reload" => sidearmEquipped
+                    ? new[] { "Reload", "Idle" }
+                    : new[] { "Idle" },
                 "Low" => new[] { "Crouch", "Low", "Idle" },
+                "Fall" => new[] { "Fall", "Death", "Idle" },
                 _ => new[] { requested, "Idle", "Walk" }
             };
             foreach (string candidate in candidates)
                 if (animatorRig.HasState(0, Animator.StringToHash(candidate))) return candidate;
             return null;
+        }
+
+        static bool IsAjaxCharacter(string name)
+        {
+            return string.Equals(name, "Ajax", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(name, "AjaxRigged", StringComparison.OrdinalIgnoreCase);
         }
 
         static string VisualName(WeaponDefinition definition) =>
@@ -296,7 +320,7 @@ namespace DeadEarth.Characters
             embodiment.Bind(skeletonRoot,body,null,movement,Health,modelName,actorSpecies);
             if (!GetComponent<NeuroBodyAudio>()) gameObject.AddComponent<NeuroBodyAudio>();
             embodiment.SetLookTarget(view.transform);
-            if (string.Equals(modelName, "Ajax", StringComparison.OrdinalIgnoreCase))
+            if (IsAjaxCharacter(modelName))
                 embodiment.SetNarrativeTone(0.16f, 0.82f);
             Probe=gameObject.AddComponent<InteractionProbe>();Probe.SetView(view);
             Weapon=gameObject.AddComponent<WeaponController>();
@@ -619,6 +643,8 @@ namespace DeadEarth.Characters
                 bus.FxAt(save.rifleEquipped ? "Rifle" : "Pistol",
                     Weapon.AudioOriginPosition, 60f, transform);
             fireUntil = Time.time + .16f;
+            if (embodiment)
+                embodiment.TriggerAction(ActorAction.Fire, 0.13f);
             Snapshot();
         }
 
@@ -692,7 +718,7 @@ namespace DeadEarth.Characters
                 else if(crouched)next=moving?"Stalk":"Low";
                 else if(!moving&&Time.time<fireUntil)next="Fire";
                 else if(control.AimHeld||control.FireHeld)next=moving?"Strafe":"Aim";
-                else if(moving)next=control.SprintHeld?"Run":"Walk";
+                else if(moving)next=control.SprintHeld?(animatorRig?"Sprint":"Run"):"Walk";
             }
             else if(Brain)
             {
@@ -708,13 +734,15 @@ namespace DeadEarth.Characters
             if(embodiment)
             {
                 ActorAction action = next switch {
-                    "Run" => ActorAction.Run,
+                    "Run" or "Sprint" => ActorAction.Run,
                     "Walk" or "Strafe" => ActorAction.Walk,
                     "Stalk" or "Low" => ActorAction.Crouch,
-                    "Aim" => ActorAction.Alert,
+                    "Aim" => ActorAction.Aim,
                     "Listen" => ActorAction.Listen,
                     "Search" => ActorAction.Search,
-                    "Fire" or "Reload" or "Swap" => ActorAction.Idle,
+                    "Fire" => ActorAction.Fire,
+                    "Reload" => ActorAction.Reload,
+                    "Swap" => ActorAction.Swap,
                     "Pickup" => ActorAction.Pickup,
                     "Use" => ActorAction.Interact,
                     "Jump" => ActorAction.Jump,
@@ -723,6 +751,12 @@ namespace DeadEarth.Characters
                     "Fall" => ActorAction.Dead,
                     _ => ActorAction.Idle
                 };
+                MobileInputService actionInput = MobileInputService.Instance;
+                if (body && actionInput && actionInput.AimHeld &&
+                    (!Weapon || !Weapon.IsReloading))
+                    action = ActorAction.Aim;
+                embodiment.SetWeaponReloadProgress(
+                    Weapon && Weapon.IsReloading ? Weapon.ReloadProgress : 0f);
                 if (Brain)
                 {
                     float awareness = Brain.Alerted ? 0.88f :
@@ -733,7 +767,7 @@ namespace DeadEarth.Characters
                     embodiment.SetNarrativeTone(awareness,
                         Brain.Alerted ? 0.68f : 0.22f);
                 }
-                else if (body && string.Equals(modelName, "Ajax", StringComparison.OrdinalIgnoreCase))
+                else if (body && IsAjaxCharacter(modelName))
                 {
                     // Ajax gets a restrained, player-driven neuromotor undertone:
                     // exertion and accumulated injury affect posture, not mesh shape.
@@ -769,7 +803,7 @@ namespace DeadEarth.Characters
                     state.speed=Mathf.Clamp(state.length*speed/(stride*2f),.52f,1.6f);
                 }
                 if(next=="Reload"&&Weapon.CurrentWeapon)
-                    state.speed=state.length/Mathf.Max(.1f,Weapon.CurrentWeapon.ReloadSeconds);
+                    state.speed=state.length/Weapon.ReloadDurationSeconds;
                 if(playing==animationName)return;
                 state.time=0f;
                 rig.CrossFade(animationName,next=="Fire"||next=="Land"?.05f:.14f);
@@ -778,14 +812,34 @@ namespace DeadEarth.Characters
             else if (animatorRig && animatorRig.runtimeAnimatorController)
             {
                 string animatorState = ResolveAnimatorState(next);
-                if (!string.IsNullOrEmpty(animatorState) && playing != animatorState)
+                if (!string.IsNullOrEmpty(animatorState))
                 {
-                    animatorRig.speed = next=="Walk" || next=="Run" || next=="Stalk" || next=="Strafe"
-                        ? Mathf.Clamp(speed / (next=="Run" ? 4.8f : 2.2f), .65f, 1.35f)
-                        : 1f;
-                    animatorRig.CrossFadeInFixedTime(animatorState,
-                        next=="Fire"||next=="Land"?.05f:.14f);
-                    playing = animatorState;
+                    // Update playback rate every frame, not only on state entry. Otherwise
+                    // a character that accelerates after starting to walk keeps the old
+                    // cadence until another Animator state transition occurs.
+                    if (CharacterAnimationTuning.IsLocomotionState(animatorState))
+                    {
+                        animatorRig.speed = CharacterAnimationTuning.CalculatePlaybackRate(
+                            speed, CharacterAnimationTuning.ReferenceSpeedForState(animatorState));
+                    }
+                    else if (animatorState == "Reload" && Weapon && Weapon.IsReloading)
+                    {
+                        AnimatorStateInfo currentState = animatorRig.GetCurrentAnimatorStateInfo(0);
+                        animatorRig.speed = currentState.IsName(animatorState)
+                            ? Mathf.Clamp(currentState.length / Weapon.ReloadDurationSeconds, 0.55f, 1.65f)
+                            : 1f;
+                    }
+                    else
+                    {
+                        animatorRig.speed = 1f;
+                    }
+
+                    if (playing != animatorState)
+                    {
+                        animatorRig.CrossFadeInFixedTime(animatorState,
+                            next=="Fire"||next=="Land"?.05f:.14f);
+                        playing = animatorState;
+                    }
                 }
             }
         }

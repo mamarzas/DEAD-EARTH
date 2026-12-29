@@ -1,0 +1,99 @@
+using System;
+using System.IO;
+using DeadEarth.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace DeadEarth.Tests
+{
+    /// <summary>
+    /// Runs the real Ajax GLB + CC0 FBX import pipeline in a licensed Unity batch
+    /// Editor. It is intentionally ignored in interactive/local Editor test runs.
+    /// </summary>
+    [NonParallelizable]
+    public sealed class AjaxProductionPipelineEditorTests
+    {
+        private const string ReportPath =
+            "Assets/Generated/CharacterQA/AjaxProductionPipelineReport.json";
+
+        [Serializable]
+        private sealed class PipelineReport
+        {
+            public string status;
+            public bool avatarValid;
+            public bool avatarHuman;
+            public bool rightHandResolved;
+            public int controllerStateCount;
+            public bool activePlayerPrefabUnchanged;
+        }
+
+        [Test]
+        public void BuildsHumanoidCandidateAndCC0ControllerWithoutChangingLiveAjax()
+        {
+            if (!Application.isBatchMode)
+                Assert.Ignore("The full asset-generation integration test runs only in an isolated licensed Unity batch Editor.");
+
+            string previousAuthorization =
+                Environment.GetEnvironmentVariable("DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS");
+
+            try
+            {
+                Environment.SetEnvironmentVariable(
+                    "DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS", "1");
+
+                AjaxProductionPipelineTools.BuildAndValidateBatch();
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable(
+                    "DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS", previousAuthorization);
+            }
+
+            AssetDatabase.Refresh();
+
+            GameObject sourcePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Resources/Models/Imported/Characters/AjaxRigged.prefab");
+            Assert.IsNotNull(sourcePrefab, "AjaxRigged imported source prefab was not created.");
+            Assert.AreSame(
+                sourcePrefab,
+                Resources.Load<GameObject>("Models/Imported/Characters/AjaxRigged"),
+                "AjaxRigged must resolve through the existing FieldModels Resources lookup.");
+
+            Animator animator = sourcePrefab.GetComponentInChildren<Animator>(true);
+            Assert.IsNotNull(animator);
+            Assert.IsNotNull(animator.avatar);
+            Assert.IsTrue(animator.avatar.isValid);
+            Assert.IsTrue(animator.avatar.isHuman);
+            Assert.IsFalse(animator.applyRootMotion);
+            Assert.IsNotNull(animator.GetBoneTransform(HumanBodyBones.RightHand));
+
+            RuntimeAnimatorController controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
+                "Assets/Animations/AjaxProduction.controller");
+            Assert.IsNotNull(controller);
+            Assert.AreSame(controller, animator.runtimeAnimatorController);
+
+            GameObject playerCandidate = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Prefabs/Player/Candidates/AjaxRiggedCandidate.prefab");
+            Assert.IsNotNull(playerCandidate);
+
+            var actor = playerCandidate.GetComponent<DeadEarth.Characters.FieldActor>();
+            Assert.IsNotNull(actor);
+            SerializedProperty modelName = new SerializedObject(actor).FindProperty("modelName");
+            Assert.IsNotNull(modelName);
+            Assert.AreEqual("AjaxRigged", modelName.stringValue);
+
+            Assert.IsTrue(File.Exists(ReportPath), "Production pipeline report was not emitted.");
+            PipelineReport report = JsonUtility.FromJson<PipelineReport>(
+                File.ReadAllText(ReportPath));
+            Assert.IsNotNull(report);
+            Assert.AreEqual("CANDIDATE_EDITOR_IMPORT_AND_CONTROLLER_VALIDATED", report.status);
+            Assert.IsTrue(report.avatarValid);
+            Assert.IsTrue(report.avatarHuman);
+            Assert.IsTrue(report.rightHandResolved);
+            Assert.GreaterOrEqual(report.controllerStateCount, 17);
+            Assert.IsTrue(report.activePlayerPrefabUnchanged,
+                "The active Ajax prefab must remain byte-identical after candidate generation.");
+        }
+    }
+}

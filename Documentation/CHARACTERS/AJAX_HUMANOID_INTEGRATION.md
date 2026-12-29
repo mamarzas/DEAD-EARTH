@@ -42,7 +42,7 @@ In Unity Editor:
 2. Select that imported GLB asset.
 3. Run **DEAD-EARTH → Characters → Build Ajax Rigged Candidate From Selected Model**.
 4. The Editor tool requires a valid Animator. If the GLB importer did not provide a valid Avatar, it tries to build a Generic Avatar. It never labels Generic as Humanoid.
-5. It calls ActorAnatomyRig.Build, using the actual Spine02 alias for chest, and requires at least 90% of the 17 core anatomy slots plus a resolvable right hand.
+5. It validates the exact Ajax spine hierarchy from the committed GLB parent chains: Hips → Spine02 → Spine01 → Spine → neck. Humanoid mapping assigns Spine=Spine02, Chest=Spine01 and UpperChest=Spine. The Generic fallback applies the same Ajax-only semantic correction in ActorAnatomyRig; it does not change alias behavior for other actors. The builder requires at least 90% of the 17 core anatomy slots plus a resolvable right hand.
 6. It verifies all SkinnedMeshRenderers have a mesh, bone array, bind poses, POSITION/NORMAL/UV0 attributes and material slots. It validates every vertex has at least one valid bone influence, each bone index is in range, and the sum of weights is within 0.03 of 1.
 7. It measures the instantiated skinned bounds and refuses to save if world-space height is outside 1.35–2.15 m.
 8. It extracts the imported Walk clip and creates a separate constant rest-pose Idle clip. It creates an AnimatorController with Idle default and Walk state. Root motion is disabled pending movement-owner QA.

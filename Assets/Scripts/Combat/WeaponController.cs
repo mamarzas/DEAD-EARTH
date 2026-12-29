@@ -38,6 +38,8 @@ namespace DeadEarth.Combat
         private bool triggerWasHeld;
         private float survivalFatigue;
         private bool reloading;
+        private float reloadStartedAt;
+        private float reloadDurationSeconds;
         private Coroutine reloadRoutine;
         private Quaternion recoilBaseRotation;
         private Vector2 recoilOffset;
@@ -50,6 +52,10 @@ namespace DeadEarth.Combat
         public int MagazineAmmo => magazineAmmo;
         public int ReserveAmmo => reserveAmmo;
         public bool IsReloading => reloading;
+        public float ReloadDurationSeconds => Mathf.Max(0.01f, reloadDurationSeconds);
+        public float ReloadProgress => reloading
+            ? Mathf.Clamp01((Time.time - reloadStartedAt) / Mathf.Max(0.01f, reloadDurationSeconds))
+            : 0f;
         public bool IsAiming { get; private set; }
         public WeaponDefinition CurrentWeapon => weapon;
         public Vector3 AudioOriginPosition => muzzle
@@ -112,6 +118,8 @@ namespace DeadEarth.Combat
             if (reloadRoutine != null) StopCoroutine(reloadRoutine);
             reloadRoutine = null;
             reloading = false;
+            reloadStartedAt = 0f;
+            reloadDurationSeconds = 0f;
             weapon = definition;
             if (cameraOverride) aimCamera = cameraOverride;
             magazineAmmo = weapon ? weapon.MagazineSize : 0;
@@ -205,7 +213,9 @@ namespace DeadEarth.Combat
             float reloadPenalty = bodyState.RightArmInjury * 0.55f +
                 bodyState.LeftArmInjury * 0.28f + bodyState.MuscleFatigue * 0.14f +
                 survivalFatigue * 0.24f;
-            yield return new WaitForSeconds(weapon.ReloadSeconds * (1f + reloadPenalty));
+            reloadDurationSeconds = Mathf.Max(0.01f, weapon.ReloadSeconds * (1f + reloadPenalty));
+            reloadStartedAt = Time.time;
+            yield return new WaitForSeconds(reloadDurationSeconds);
 
             if (!weapon) { reloading = false; reloadRoutine = null; yield break; }
             int loaded = Mathf.Min(weapon.MagazineSize - magazineAmmo, reserveAmmo);
@@ -229,8 +239,12 @@ namespace DeadEarth.Combat
             float injurySpread = bodyState.RightArmInjury * 2.4f +
                 bodyState.LeftArmInjury * 0.75f + bodyState.MuscleFatigue * 0.55f +
                 bodyState.Stress * 0.22f + survivalFatigue * 1.25f;
-            float spread = (IsAiming ? weapon.AimSpread : weapon.HipSpread) +
-                currentSpreadBloom + injurySpread;
+            float baseSpread = IsAiming ? weapon.AimSpread : weapon.HipSpread;
+            float neuromotorSpread = ownerEmbodiment
+                ? WeaponAccuracyTuning.ApplyAimStability(
+                    baseSpread, ownerEmbodiment.AimStability, IsAiming)
+                : baseSpread;
+            float spread = neuromotorSpread + currentSpreadBloom + injurySpread;
             Vector3 origin = aimCamera.transform.position;
             Quaternion spreadRotation = Quaternion.Euler(UnityEngine.Random.Range(-spread, spread),
                 UnityEngine.Random.Range(-spread, spread), 0f);
@@ -379,6 +393,8 @@ namespace DeadEarth.Combat
             if (reloadRoutine != null) StopCoroutine(reloadRoutine);
             reloadRoutine = null;
             reloading = false;
+            reloadStartedAt = 0f;
+            reloadDurationSeconds = 0f;
             triggerWasHeld = false;
             if (tracer) tracer.enabled = false;
             if (reloadAudio && reloadAudio.isPlaying) reloadAudio.Stop();

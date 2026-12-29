@@ -102,7 +102,9 @@ jobs:
     name: Gated Unity tests and Android build
     runs-on: ubuntu-latest
     needs: repository-audit
-    if: ${{ always() && needs.repository-audit.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.run_unity_validation == true && github.ref != 'refs/heads/main' }}
+    if: ${{ always() && needs.repository-audit.result == 'success' && github.ref != 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.run_unity_validation == true) || (github.event_name == 'pull_request' && github.head_ref == 'feature/ajax-production-animation-2026-12-29')) }}
+    permissions:
+      contents: write
     env:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -111,9 +113,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # Legacy source-package archives are excluded from the build; all project LFS payloads are hydrated explicitly below.
+          # Use the actual feature branch, not the synthetic PR merge ref, for deterministic Editor asset generation.
+          ref: ${{ github.head_ref || github.ref_name }}
           lfs: false
       - name: Hydrate project LFS payloads outside legacy source archive quarantine
+        if: ${{ env.UNITY_LICENSE != '' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -146,6 +150,67 @@ jobs:
           path: artifacts
           if-no-files-found: warn
           retention-days: 7
+      - name: Upload validated Ajax candidate assets
+        if: ${{ success() && env.UNITY_LICENSE != '' && github.event_name == 'pull_request' && github.head_ref == 'feature/ajax-production-animation-2026-12-29' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEAD-EARTH-Ajax-production-candidate
+          path: |
+            Assets/ArtSource/Animations/Quaternius/
+            Assets/Resources/Models/Imported/Characters/AjaxRigged.prefab*
+            Assets/Prefabs/Player/Candidates/AjaxRiggedCandidate.prefab*
+            Assets/Animations/AjaxRigged*
+            Assets/Animations/AjaxProduction*
+            Assets/Generated/CharacterQA/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Persist the first successful Ajax Editor-generated assets to the feature branch
+        if: ${{ success() && env.UNITY_LICENSE != '' && github.event_name == 'pull_request' && github.head_ref == 'feature/ajax-production-animation-2026-12-29' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_BRANCH: ${{ github.head_ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git cat-file -e "HEAD:Assets/Animations/AjaxProduction.controller" 2>/dev/null; then
+            echo "Validated Ajax production assets are already committed; no generated-file rewrite is needed."
+            exit 0
+          fi
+
+          git lfs install --local
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          candidates=(
+            "Assets/ArtSource/Animations.meta"
+            "Assets/ArtSource/Animations/Quaternius.meta"
+            "Assets/Resources/Models/Imported/Characters/AjaxRigged.prefab"
+            "Assets/Resources/Models/Imported/Characters/AjaxRigged.prefab.meta"
+            "Assets/Prefabs/Player/Candidates/AjaxRiggedCandidate.prefab"
+            "Assets/Prefabs/Player/Candidates/AjaxRiggedCandidate.prefab.meta"
+            "Assets/Generated/CharacterQA.meta"
+          )
+          for pattern in \
+            Assets/ArtSource/Animations/Quaternius/* \
+            Assets/Animations/AjaxRigged* \
+            Assets/Animations/AjaxProduction* \
+            Assets/Generated/CharacterQA/*; do
+            for file in $pattern; do candidates+=("$file"); done
+          done
+
+          for file in "${candidates[@]}"; do
+            if [[ -f "$file" ]]; then
+              git add -f -- "$file"
+            fi
+          done
+
+          if git diff --cached --quiet; then
+            echo "Unity validated the Ajax pipeline, but no new generated files need committing."
+            exit 0
+          fi
+
+          git commit -m "build: add validated Ajax Humanoid candidate and animation controller"
+          git push origin "HEAD:refs/heads/$TARGET_BRANCH"
       - name: Build Android development player
         if: ${{ success() && env.UNITY_LICENSE != '' }}
         uses: game-ci/unity-builder@v4
@@ -169,3 +234,9 @@ jobs:
           path: build
           if-no-files-found: error
           retention-days: 7
+      - name: Block Ajax candidate promotion when licensed Editor QA was not executed
+        if: ${{ success() && env.UNITY_LICENSE == '' && github.event_name == 'pull_request' && github.head_ref == 'feature/ajax-production-animation-2026-12-29' }}
+        shell: bash
+        run: |
+          echo "::error::Ajax production validation is BLOCKED: UNITY_LICENSE is not configured. Source audits and Roslyn syntax are not a substitute for Unity 6000.7.1f1 import, EditMode/PlayMode tests, or Android IL2CPP."
+          exit 1

@@ -1,0 +1,97 @@
+name: Ajax Production Animation and Visual Validation
+
+on:
+  push:
+    branches:
+      - feature/ajax-production-animation-2026-12-29
+    paths:
+      - "Assets/Scripts/Characters/CharacterAnimationTuning.cs"
+      - "Assets/Scripts/Characters/AjaxVisualQualityProfile.cs"
+      - "Assets/Scripts/Characters/ActorEmbodiment.cs"
+      - "Assets/Scripts/Characters/ActorNeuroMotorSystem.cs"
+      - "Assets/Tests/EditMode/ActorNeuroMotorSystemTests.cs"
+      - "Assets/Tests/EditMode/WeaponAccuracyTuningTests.cs"
+      - "scripts/tests/test_ajax_neuromotor_contract.py"
+      - "Assets/Scripts/Characters/FieldActor.cs"
+      - "Assets/Scripts/Combat/WeaponController.cs"
+      - "Assets/Scripts/Combat/WeaponAccuracyTuning.cs"
+      - "Assets/Editor/AjaxRiggedCandidateTools.cs"
+      - "Assets/Editor/AjaxAnimationLibraryTools.cs"
+      - "Assets/Editor/AjaxProductionPipelineTools.cs"
+      - "Assets/Tests/EditMode/CharacterAnimationTuningTests.cs"
+      - "Assets/Tests/EditMode/AjaxVisualQualityProfileTests.cs"
+      - "Assets/Tests/EditMode/AjaxProductionPipelineEditorTests.cs"
+      - "Tools/AjaxPipeline.Validation/**"
+      - "Tools/AjaxPipeline/acquire_quaternius_animation_library.py"
+      - "scripts/tests/test_ajax_production_animation_contract.py"
+      - ".github/workflows/ajax-production-animation-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "Assets/Scripts/Characters/CharacterAnimationTuning.cs"
+      - "Assets/Scripts/Characters/AjaxVisualQualityProfile.cs"
+      - "Assets/Scripts/Characters/ActorEmbodiment.cs"
+      - "Assets/Scripts/Characters/ActorNeuroMotorSystem.cs"
+      - "Assets/Tests/EditMode/ActorNeuroMotorSystemTests.cs"
+      - "scripts/tests/test_ajax_neuromotor_contract.py"
+      - "Assets/Scripts/Characters/FieldActor.cs"
+      - "Assets/Scripts/Combat/WeaponController.cs"
+      - "Assets/Editor/AjaxRiggedCandidateTools.cs"
+      - "Assets/Editor/AjaxAnimationLibraryTools.cs"
+      - "Assets/Editor/AjaxProductionPipelineTools.cs"
+      - "Assets/Tests/EditMode/CharacterAnimationTuningTests.cs"
+      - "Assets/Tests/EditMode/AjaxVisualQualityProfileTests.cs"
+      - "Assets/Tests/EditMode/AjaxProductionPipelineEditorTests.cs"
+      - "Tools/AjaxPipeline.Validation/**"
+      - "Tools/AjaxPipeline/acquire_quaternius_animation_library.py"
+      - "scripts/tests/test_ajax_production_animation_contract.py"
+      - ".github/workflows/ajax-production-animation-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ajax-production-animation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-contracts:
+    name: Python source and integration contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile pipeline tools
+        run: python -m compileall -q Tools/AjaxPipeline scripts/tests/test_ajax_production_animation_contract.py scripts/tests/test_ajax_neuromotor_contract.py
+      - name: Run Ajax production integration contracts
+        run: python scripts/tests/test_ajax_production_animation_contract.py -v && python scripts/tests/test_ajax_neuromotor_contract.py -v
+
+  deterministic-math:
+    name: Animation playback-rate mathematics
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build and execute the exact production tuning class
+        run: dotnet run --project Tools/AjaxPipeline.Validation/AjaxPipeline.Validation.csproj --configuration Release
+
+  roslyn-syntax:
+    name: Roslyn syntax validation of Unity and tool sources
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Parse all Assets and Tools C# sources
+        run: dotnet run --project Tools/CSharpSyntaxGate/CSharpSyntaxGate.csproj --configuration Release -- .

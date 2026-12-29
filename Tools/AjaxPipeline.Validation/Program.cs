@@ -1,0 +1,451 @@
+using DeadEarth.Characters;
+using DeadEarth.Combat;
+using UnityEngine;
+
+static void Require(bool condition, string message)
+{
+    if (!condition)
+        throw new InvalidOperationException(message);
+}
+
+static void Near(float actual, float expected, string message, float tolerance = 0.0001f)
+{
+    Require(MathF.Abs(actual - expected) <= tolerance,
+        $"{message}: expected {expected}, got {actual}");
+}
+
+Near(CharacterAnimationTuning.CalculatePlaybackRate(2.2f, 2.2f), 1f,
+    "Nominal walk cadence");
+Near(CharacterAnimationTuning.CalculatePlaybackRate(1.1f, 2.2f, 0.1f, 2f), 0.5f,
+    "Half-speed cadence");
+Near(CharacterAnimationTuning.CalculatePlaybackRate(3.3f, 2.2f, 0.1f, 2f), 1.5f,
+    "One-and-a-half-speed cadence");
+Near(CharacterAnimationTuning.CalculatePlaybackRate(0f, 2.2f),
+    CharacterAnimationTuning.MinimumPlaybackRate, "Minimum cadence clamp");
+Near(CharacterAnimationTuning.CalculatePlaybackRate(100f, 2.2f),
+    CharacterAnimationTuning.MaximumPlaybackRate, "Maximum cadence clamp");
+Near(CharacterAnimationTuning.CalculatePlaybackRate(float.NaN, 2.2f), 1f,
+    "NaN neutral fallback");
+Near(CharacterAnimationTuning.CalculatePlaybackRate(2.2f, float.PositiveInfinity), 1f,
+    "Infinity neutral fallback");
+Near(CharacterAnimationTuning.CalculatePlaybackRate(2.2f, 0f), 1f,
+    "Zero reference neutral fallback");
+
+Require(CharacterAnimationTuning.IsLocomotionState("Walk"), "Walk state detection");
+Require(CharacterAnimationTuning.IsLocomotionState("Run"), "Run state detection");
+Require(CharacterAnimationTuning.IsLocomotionState("Stalk"), "Stalk state detection");
+Require(!CharacterAnimationTuning.IsLocomotionState("Aim"), "Aim is not locomotion");
+Require(!CharacterAnimationTuning.IsLocomotionState("Reload"), "Reload is not locomotion");
+
+Near(CharacterAnimationTuning.ReferenceSpeedForState("Walk"), 2.2f,
+    "Walk reference speed");
+Near(CharacterAnimationTuning.ReferenceSpeedForState("Run"), 3.8f,
+    "Run reference speed");
+Near(CharacterAnimationTuning.ReferenceSpeedForState("Sprint"), 5.0f,
+    "Sprint reference speed");
+Near(CharacterAnimationTuning.ReferenceSpeedForState("Stalk"), 1.35f,
+    "Crouched reference speed");
+
+
+var restedPhysiology = new ActorPhysiologyModel();
+var restedMotorController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput restedMotor = restedMotorController.Step(
+    1f / 60f, 1.1f, 4.5f, Vector3.zero, Vector3.zero, 0f,
+    true, ActorAction.Run, 0f, restedPhysiology.Snapshot, 0.1f, 1f, 0f);
+
+var fatiguedPhysiology = new ActorPhysiologyModel();
+for (int i = 0; i < 1200; i++)
+    fatiguedPhysiology.Step(0.1f, 1f, 0f, 0.2f, 18f, 0f, 0f);
+var fatiguedController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput fatiguedMotor = fatiguedController.Step(
+    1f / 60f, 1.1f, 4.5f, Vector3.zero, Vector3.zero, 0f,
+    true, ActorAction.Run, 0f, fatiguedPhysiology.Snapshot, 0.1f, 1f, 0f);
+Require(fatiguedPhysiology.Snapshot.MuscleFatigue > restedPhysiology.Snapshot.MuscleFatigue,
+    "Sustained exertion must accumulate fatigue");
+Require(fatiguedMotor.MotorForceCapacity < restedMotor.MotorForceCapacity,
+    "Fatigue must reduce available motor force capacity");
+
+var healthyArmPhysiology = new ActorPhysiologyModel();
+var injuredArmPhysiology = new ActorPhysiologyModel();
+injuredArmPhysiology.AddLocalizedInjury(ActorInjuryRegion.RightArm, 0.8f);
+var healthyArmController = new ActorNeuroMotorSystem();
+var injuredArmController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput healthyArm = healthyArmController.Step(
+    1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero, 0f,
+    true, ActorAction.Idle, 0f, healthyArmPhysiology.Snapshot, 0f, 0f, 0f);
+ActorNeuroMotorOutput injuredArm = injuredArmController.Step(
+    1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero, 0f,
+    true, ActorAction.Idle, 0f, injuredArmPhysiology.Snapshot, 0f, 0f, 0f);
+Require(injuredArm.ProtectiveGuardRight > healthyArm.ProtectiveGuardRight,
+    "Right-arm injury must raise ipsilateral protective guarding");
+Near(injuredArm.ProtectiveGuardLeft, healthyArm.ProtectiveGuardLeft,
+    "Uninjured left arm must not inherit right-arm guarding");
+
+var reflexController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput reflexOutput = default;
+for (int i = 0; i < 12; i++)
+    reflexOutput = reflexController.Step(
+        0.0167f, 0f, 1.2f, new Vector3(0.1f, 0f, 0f),
+        new Vector3(4f, 0f, 0f), 0f, true, ActorAction.Walk,
+        0f, restedPhysiology.Snapshot, 0.1f, i * 0.0167f, 0f);
+Require(reflexOutput.VestibularCounterRoll < 0f,
+    "Rightward lateral acceleration must produce opposing counter-roll");
+
+var deterministicA = new ActorNeuroMotorSystem();
+var deterministicB = new ActorNeuroMotorSystem();
+var deterministicPhysiology = new ActorPhysiologyModel();
+deterministicPhysiology.AddStressImpulse(0.4f);
+ActorNeuroMotorOutput outputA = default;
+ActorNeuroMotorOutput outputB = default;
+for (int i = 0; i < 120; i++)
+{
+    float time = i / 60f;
+    outputA = deterministicA.Step(1f / 60f, time * 3.2f, 3.4f,
+        new Vector3(0.12f, 0f, 2.8f), new Vector3(0.6f, 0f, 0.25f),
+        0f, true, ActorAction.Run, 0.15f, deterministicPhysiology.Snapshot,
+        0.25f, time, 0.4f);
+    outputB = deterministicB.Step(1f / 60f, time * 3.2f, 3.4f,
+        new Vector3(0.12f, 0f, 2.8f), new Vector3(0.6f, 0f, 0.25f),
+        0f, true, ActorAction.Run, 0.15f, deterministicPhysiology.Snapshot,
+        0.25f, time, 0.4f);
+}
+Near(outputA.LeftHipDrive, outputB.LeftHipDrive, "Deterministic left hip drive", 0.000001f);
+Near(outputA.AxialBrace, outputB.AxialBrace, "Deterministic axial brace", 0.000001f);
+Near(outputA.VestibularCounterRoll, outputB.VestibularCounterRoll,
+    "Deterministic vestibular response", 0.000001f);
+Near(outputA.TremorOscillation, outputB.TremorOscillation,
+    "Deterministic tremor phase", 0.000001f);
+
+var malformedController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput malformedOutput = malformedController.Step(
+    float.NaN, float.NaN, float.PositiveInfinity,
+    new Vector3(float.NaN, 0f, float.PositiveInfinity),
+    new Vector3(10000f, 0f, float.NegativeInfinity),
+    float.NegativeInfinity, false, ActorAction.Hit, float.NaN,
+    restedPhysiology.Snapshot, float.PositiveInfinity, float.NaN, float.NaN);
+float[] malformedValues =
+{
+    malformedOutput.LeftHipDrive, malformedOutput.RightHipDrive,
+    malformedOutput.LeftKneeFlexion, malformedOutput.RightKneeFlexion,
+    malformedOutput.LeftAnkleStiffness, malformedOutput.RightAnkleStiffness,
+    malformedOutput.AxialBrace, malformedOutput.VestibularCounterRoll,
+    malformedOutput.NeckStabilization, malformedOutput.LeftShoulderStabilization,
+    malformedOutput.RightShoulderStabilization, malformedOutput.ProtectiveGuardLeft,
+    malformedOutput.ProtectiveGuardRight, malformedOutput.GripActivation,
+    malformedOutput.CoContraction, malformedOutput.SlowMotorUnitRecruitment,
+    malformedOutput.FastMotorUnitRecruitment, malformedOutput.MotorForceCapacity,
+    malformedOutput.TremorAmplitude, malformedOutput.TremorOscillation,
+    malformedOutput.RespiratoryCoupling,
+    malformedOutput.EyeCounterYawDegrees,
+    malformedOutput.EyeCounterPitchDegrees,
+    malformedOutput.HeadCounterYawDegrees,
+    malformedOutput.HeadCounterPitchDegrees,
+    malformedOutput.LandingAbsorption,
+    malformedOutput.SlipRisk,
+    malformedOutput.AnticipatoryLeanPitchDegrees,
+    malformedOutput.AnticipatoryLeanRollDegrees,
+    malformedOutput.AimStability,
+    malformedOutput.SupportHandGrip,
+    malformedOutput.ReloadDexterity,
+    malformedOutput.WeaponRecoilPitchDegrees,
+    malformedOutput.WeaponRecoilYawDegrees
+};
+foreach (float value in malformedValues)
+    Require(!float.IsNaN(value) && !float.IsInfinity(value),
+        "Malformed inputs must never produce non-finite motor outputs");
+
+var leftHalfCycle = new ActorNeuroMotorSystem();
+var rightHalfCycle = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput leftPhase = default;
+ActorNeuroMotorOutput rightPhase = default;
+for (int i = 0; i < 12; i++)
+{
+    float time = i / 60f;
+    leftPhase = leftHalfCycle.Step(1f / 60f, MathF.PI * 0.5f, 3f,
+        Vector3.zero, Vector3.zero, 0f, true, ActorAction.Run,
+        0f, restedPhysiology.Snapshot, 0f, time, 0f);
+    rightPhase = rightHalfCycle.Step(1f / 60f, MathF.PI * 1.5f, 3f,
+        Vector3.zero, Vector3.zero, 0f, true, ActorAction.Run,
+        0f, restedPhysiology.Snapshot, 0f, time, 0f);
+}
+Require(leftPhase.LeftHipDrive > leftPhase.RightHipDrive,
+    "Left half-cycle must recruit the left hip more strongly");
+Require(rightPhase.RightHipDrive > rightPhase.LeftHipDrive,
+    "Right half-cycle must recruit the right hip more strongly");
+
+
+var idleActionController = new ActorNeuroMotorSystem();
+var jumpActionController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput idleActionOutput = idleActionController.Step(
+    1f / 60f, 0f, 0.2f, Vector3.zero, Vector3.zero, 0f,
+    true, ActorAction.Idle, 0f, restedPhysiology.Snapshot, 0f, 0f, 0f);
+ActorNeuroMotorOutput jumpActionOutput = jumpActionController.Step(
+    1f / 60f, 0f, 0.2f, Vector3.zero, Vector3.zero, 0f,
+    true, ActorAction.Jump, 0f, restedPhysiology.Snapshot, 0f, 0f, 0f);
+Require(jumpActionOutput.FastMotorUnitRecruitment > idleActionOutput.FastMotorUnitRecruitment,
+    "Jump must recruit additional fast motor units");
+
+var idleCarryController = new ActorNeuroMotorSystem();
+var carryController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput idleCarryOutput = default;
+ActorNeuroMotorOutput carryOutput = default;
+for (int i = 0; i < 20; i++)
+{
+    float time = i / 60f;
+    idleCarryOutput = idleCarryController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, 0f, true, ActorAction.Idle,
+        0f, restedPhysiology.Snapshot, 0f, time, 0f);
+    carryOutput = carryController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, 0f, true, ActorAction.Carry,
+        0f, restedPhysiology.Snapshot, 0f, time, 0f);
+}
+Require(carryOutput.GripActivation > idleCarryOutput.GripActivation,
+    "Carry must recruit grip flexors");
+Require(carryOutput.AxialBrace > idleCarryOutput.AxialBrace,
+    "Carry must raise axial bracing");
+
+var walkLandingController = new ActorNeuroMotorSystem();
+var landingController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput walkOutput = default;
+ActorNeuroMotorOutput landOutput = default;
+for (int i = 0; i < 20; i++)
+{
+    float time = i / 60f;
+    walkOutput = walkLandingController.Step(1f / 60f, 0f, 1.2f,
+        Vector3.zero, Vector3.zero, -2f, true, ActorAction.Walk,
+        0f, restedPhysiology.Snapshot, 0f, time, 0f);
+    landOutput = landingController.Step(1f / 60f, 0f, 1.2f,
+        Vector3.zero, Vector3.zero, -2f, true, ActorAction.Land,
+        0f, restedPhysiology.Snapshot, 0f, time, 0f);
+}
+Require(landOutput.CoContraction > walkOutput.CoContraction,
+    "Landing must trigger protective co-contraction");
+Require(landOutput.LeftAnkleStiffness > walkOutput.LeftAnkleStiffness,
+    "Landing must stiffen ankle support");
+
+var idlePrecisionController = new ActorNeuroMotorSystem();
+var inspectController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput idlePrecisionOutput = idlePrecisionController.Step(
+    1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero, 0f,
+    true, ActorAction.Idle, 0f, restedPhysiology.Snapshot, 0f, 0.7f, 0f);
+ActorNeuroMotorOutput inspectOutput = inspectController.Step(
+    1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero, 0f,
+    true, ActorAction.Inspect, 0f, restedPhysiology.Snapshot, 0f, 0.7f, 0f);
+Require(MathF.Abs(inspectOutput.RespiratoryCoupling) <
+    MathF.Abs(idlePrecisionOutput.RespiratoryCoupling),
+    "Precision inspection must reduce breathing-induced pose displacement");
+Require(inspectOutput.NeckStabilization > idlePrecisionOutput.NeckStabilization,
+    "Precision inspection must recruit neck stabilization");
+
+
+var gazeController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput gazeOutput = default;
+for (int i = 0; i < 30; i++)
+    gazeOutput = gazeController.Step(
+        1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+        new Vector3(15f, 120f, 0f), 0f, true, ActorAction.Alert,
+        0f, restedPhysiology.Snapshot, 0f, i / 60f, 0f, 1f);
+Require(gazeOutput.EyeCounterYawDegrees < -6f,
+    "Vestibulo-ocular yaw must oppose actor turn");
+Require(gazeOutput.EyeCounterPitchDegrees < -0.5f,
+    "Vestibulo-ocular pitch must oppose actor pitch");
+Require(gazeOutput.HeadCounterYawDegrees < 0f,
+    "Head stabilization must oppose actor yaw");
+
+var predictiveLandingController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput fallingOutput = default;
+for (int i = 0; i < 24; i++)
+    fallingOutput = predictiveLandingController.Step(
+        1f / 60f, 0f, 2f, Vector3.zero, Vector3.zero,
+        Vector3.zero, -5.2f, false, ActorAction.Fall, 0f,
+        restedPhysiology.Snapshot, 0.2f, i / 60f, 0f, 0.4f);
+Require(fallingOutput.LandingAbsorption > 0.55f,
+    "Descending actors must pre-activate landing absorption");
+Require(fallingOutput.LeftKneeFlexion > 0.15f,
+    "Predicted landing must increase knee flexion");
+Require(fallingOutput.CoContraction > 0.1f,
+    "Predicted landing must brace antagonist muscles");
+
+var dryFootPhysiology = new ActorPhysiologyModel();
+var wetFootPhysiology = new ActorPhysiologyModel();
+dryFootPhysiology.Step(0.0167f, 0.4f, 0f, 0f, 18f, 0f, 0f);
+wetFootPhysiology.Step(0.0167f, 0.4f, 0f, 0f, 18f, 1f, 0f);
+var dryFootController = new ActorNeuroMotorSystem();
+var wetFootController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput dryFoot = default;
+ActorNeuroMotorOutput wetFoot = default;
+for (int i = 0; i < 30; i++)
+{
+    float time = i / 60f;
+    dryFoot = dryFootController.Step(1f / 60f, 0.7f, 3f,
+        new Vector3(2f, 0f, 0f), new Vector3(8f, 0f, 0f),
+        Vector3.zero, 0f, true, ActorAction.Run, 0f,
+        dryFootPhysiology.Snapshot, 0f, time, 0f, 0f);
+    wetFoot = wetFootController.Step(1f / 60f, 0.7f, 3f,
+        new Vector3(2f, 0f, 0f), new Vector3(8f, 0f, 0f),
+        Vector3.zero, 0f, true, ActorAction.Run, 0f,
+        wetFootPhysiology.Snapshot, 0f, time, 0f, 0f);
+}
+Require(wetFoot.SlipRisk > dryFoot.SlipRisk + 0.2f,
+    "Wet lateral movement must raise slip risk");
+Require(wetFoot.CoContraction > dryFoot.CoContraction,
+    "Slip risk must recruit protective co-contraction");
+Require(wetFoot.LeftAnkleStiffness > dryFoot.LeftAnkleStiffness,
+    "Slip risk must recruit ankle stabilization");
+
+var leanController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput leanOutput = leanController.Step(
+    1f / 60f, 0f, 1f, new Vector3(0.3f, 0f, 0f),
+    new Vector3(6f, 0f, 0f), Vector3.zero, 0f,
+    true, ActorAction.Run, 0f, restedPhysiology.Snapshot,
+    0f, 0f, 0f, 0f);
+Require(leanOutput.AnticipatoryLeanRollDegrees < 0f,
+    "Trunk roll must oppose lateral acceleration");
+
+var aimController = new ActorNeuroMotorSystem();
+var idleAimController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput aimOutput = default;
+ActorNeuroMotorOutput idleAimOutput = default;
+for (int i = 0; i < 24; i++)
+{
+    float time = i / 60f;
+    aimOutput = aimController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+        ActorAction.Aim, 0f, restedPhysiology.Snapshot, 0f, time, 0f, 1f);
+    idleAimOutput = idleAimController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+        ActorAction.Idle, 0f, restedPhysiology.Snapshot, 0f, time, 0f, 1f);
+}
+Require(aimOutput.AimStability > idleAimOutput.AimStability + 0.2f,
+    "Aim must raise motor stabilization");
+Require(aimOutput.SupportHandGrip > idleAimOutput.SupportHandGrip + 0.2f,
+    "Aim must recruit the support-hand grip");
+Require(MathF.Abs(aimOutput.RespiratoryCoupling) < MathF.Abs(idleAimOutput.RespiratoryCoupling),
+    "Aim must reduce breathing-induced sightline movement");
+
+var injuredReloadPhysiology = new ActorPhysiologyModel();
+injuredReloadPhysiology.AddLocalizedInjury(ActorInjuryRegion.RightArm, 0.8f);
+for (int i = 0; i < 600; i++)
+    injuredReloadPhysiology.Step(0.1f, 1f, 0f, 0.2f, 18f, 0f, 0f);
+var restedReloadController = new ActorNeuroMotorSystem();
+var injuredReloadController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput restedReload = default;
+ActorNeuroMotorOutput injuredReload = default;
+for (int i = 0; i < 24; i++)
+{
+    float time = i / 60f;
+    restedReload = restedReloadController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+        ActorAction.Reload, 0f, restedPhysiology.Snapshot, 0f, time, 0f, 0f);
+    injuredReload = injuredReloadController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+        ActorAction.Reload, 0f, injuredReloadPhysiology.Snapshot, 0f, time, 0f, 0f);
+}
+Require(restedReload.ReloadDexterity > injuredReload.ReloadDexterity,
+    "Arm injury and fatigue must reduce reload manual dexterity");
+Require(restedReload.SupportHandGrip > 0.1f,
+    "Reload must recruit the support-hand grip");
+
+var firingController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput firingOutput = default;
+for (int i = 0; i < 8; i++)
+    firingOutput = firingController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+        ActorAction.Fire, 0f, restedPhysiology.Snapshot, 0f,
+        i / 60f, 0.31f, 1f);
+Require(firingOutput.WeaponRecoilPitchDegrees < -1.5f,
+    "Firing must produce a quick neuromuscular recoil pulse");
+ActorNeuroMotorOutput recoveredFire = default;
+for (int i = 0; i < 90; i++)
+    recoveredFire = firingController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+        ActorAction.Idle, 0f, restedPhysiology.Snapshot, 0f,
+        1f + i / 60f, 0.31f, 1f);
+Near(recoveredFire.WeaponRecoilPitchDegrees, 0f,
+    "Weapon recoil must return to baseline", 0.1f);
+
+
+Near(WeaponAccuracyTuning.ApplyAimStability(3f, 1f, true), 2.34f,
+    "Full neuromotor aim stability spread");
+Near(WeaponAccuracyTuning.ApplyAimStability(3f, 0f, true), 3.36f,
+    "Unstable aim spread");
+Near(WeaponAccuracyTuning.ApplyAimStability(3f, 0.5f, true), 2.85f,
+    "Midpoint aim spread");
+Near(WeaponAccuracyTuning.ApplyAimStability(3f, 1f, false), 3f,
+    "Hip-fire spread stays independent of aim stabilisation");
+Near(WeaponAccuracyTuning.ApplyAimStability(3f, float.NaN, true), 3.36f,
+    "Invalid aim-stability input falls back to unstable hold");
+Near(WeaponAccuracyTuning.ApplyAimStability(float.NaN, 1f, true), 0f,
+    "Non-finite base spread fails closed");
+Require(
+    WeaponAccuracyTuning.ApplyAimStability(4f, 0.2f, true) >
+    WeaponAccuracyTuning.ApplyAimStability(4f, 0.5f, true),
+    "Aim spread must decrease monotonically as neuromotor stability improves");
+Require(
+    WeaponAccuracyTuning.ApplyAimStability(4f, 0.5f, true) >
+    WeaponAccuracyTuning.ApplyAimStability(4f, 0.8f, true),
+    "Aim spread must continue decreasing with improved stability");
+
+
+var steadyAimController = new ActorNeuroMotorSystem();
+var movementAimController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput steadyAimOutput = default;
+ActorNeuroMotorOutput movementAimOutput = default;
+for (int i = 0; i < 30; i++)
+{
+    float time = i / 60f;
+    steadyAimOutput = steadyAimController.Step(
+        1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+        Vector3.zero, 0f, true, ActorAction.Aim, 0f,
+        restedPhysiology.Snapshot, 0f, time, 0f, 1f);
+    movementAimOutput = movementAimController.Step(
+        1f / 60f, 0f, 4.8f,
+        new Vector3(2.4f, 0f, 0f), new Vector3(2f, 0f, 0f),
+        Vector3.zero, -1.4f, false, ActorAction.Aim, 0f,
+        restedPhysiology.Snapshot, 0f, time, 0f, 1f);
+}
+Require(steadyAimOutput.AimStability > movementAimOutput.AimStability + 0.12f,
+    "Aim stability must degrade under high speed, lateral movement and airborne motion");
+
+var firingStabilityController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput stableBeforeShot = default;
+for (int i = 0; i < 60; i++)
+    stableBeforeShot = firingStabilityController.Step(
+        1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+        Vector3.zero, 0f, true, ActorAction.Aim, 0f,
+        restedPhysiology.Snapshot, 0f, i / 60f, 0f, 1f);
+ActorNeuroMotorOutput stabilityDuringFire = firingStabilityController.Step(
+    1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+    Vector3.zero, 0f, true, ActorAction.Fire, 0f,
+    restedPhysiology.Snapshot, 0f, 1f, 0f, 1f);
+Require(stabilityDuringFire.AimStability < stableBeforeShot.AimStability,
+    "Firing must disturb previously stable aim");
+Require(stabilityDuringFire.WeaponRecoilPitchDegrees < -1f,
+    "Firing must produce a recoil impulse");
+ActorNeuroMotorOutput restoredStability = default;
+for (int i = 0; i < 90; i++)
+    restoredStability = firingStabilityController.Step(
+        1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+        Vector3.zero, 0f, true, ActorAction.Aim, 0f,
+        restedPhysiology.Snapshot, 0f, 1.02f + i / 60f, 0f, 1f);
+Require(restoredStability.AimStability > stableBeforeShot.AimStability - 0.03f,
+    "Aim control must recover after the recoil transient");
+
+var allocationController = new ActorNeuroMotorSystem();
+for (int i = 0; i < 1000; i++)
+    allocationController.Step(1f / 60f, i * 0.05f, 3f, Vector3.zero,
+        Vector3.right, 0f, true, ActorAction.Run, 0.2f,
+        restedPhysiology.Snapshot, 0.2f, i / 60f, 0.1f);
+long allocationsBefore = GC.GetAllocatedBytesForCurrentThread();
+for (int i = 0; i < 5000; i++)
+    allocationController.Step(1f / 60f, i * 0.05f, 3f, Vector3.zero,
+        Vector3.right, 0f, true, ActorAction.Run, 0.2f,
+        restedPhysiology.Snapshot, 0.2f, i / 60f, 0.1f);
+long allocationsAfter = GC.GetAllocatedBytesForCurrentThread();
+Require(allocationsAfter == allocationsBefore,
+    $"Neuromotor Step allocated {allocationsAfter - allocationsBefore} bytes over 5000 frames");
+
+Console.WriteLine("Ajax animation tuning: 17 deterministic contracts passed.");
+Console.WriteLine("Ajax neuro-musculoskeletal controller: 20 behavioral contracts passed; 5000-step allocation check passed.");
+Console.WriteLine("Weapon aim-accuracy transfer: 8 deterministic math contracts passed.");
+

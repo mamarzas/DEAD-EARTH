@@ -1,0 +1,168 @@
+import json
+import pathlib
+import unittest
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+TUNING = ROOT / "Assets/Scripts/Characters/CharacterAnimationTuning.cs"
+FIELD_ACTOR = ROOT / "Assets/Scripts/Characters/FieldActor.cs"
+RIG_BUILDER = ROOT / "Assets/Editor/AjaxRiggedCandidateTools.cs"
+ANATOMY_RIG = ROOT / "Assets/Scripts/Characters/ActorAnatomyRig.cs"
+AJAX_STRUCTURE = ROOT / "ArtSource/Ajax/AjaxAssetIntakeValidation.json"
+VISUAL_QUALITY = ROOT / "Assets/Scripts/Characters/AjaxVisualQualityProfile.cs"
+VISUAL_TESTS = ROOT / "Assets/Tests/EditMode/AjaxVisualQualityProfileTests.cs"
+EDITOR_PIPELINE_TESTS = ROOT / "Assets/Tests/EditMode/AjaxProductionPipelineEditorTests.cs"
+EMBODIMENT = ROOT / "Assets/Scripts/Characters/ActorEmbodiment.cs"
+ANIMATION_BUILDER = ROOT / "Assets/Editor/AjaxAnimationLibraryTools.cs"
+PIPELINE_ORCHESTRATOR = ROOT / "Assets/Editor/AjaxProductionPipelineTools.cs"
+ACQUIRE = ROOT / "Tools/AjaxPipeline/acquire_quaternius_animation_library.py"
+
+
+class AjaxProductionAnimationContractTests(unittest.TestCase):
+    def test_animation_tuning_is_pure_bounded_and_formula_driven(self):
+        source = TUNING.read_text(encoding="utf-8")
+        self.assertIn("referenceSpeedMetersPerSecond", source)
+        self.assertIn("groundSpeedMetersPerSecond)", source)
+        self.assertIn("MinimumPlaybackRate", source)
+        self.assertIn("MaximumPlaybackRate", source)
+        self.assertIn("float.IsNaN", source)
+        self.assertIn("float.IsInfinity", source)
+        self.assertNotIn("UnityEngine", source)
+
+    def test_animator_playback_speed_is_updated_outside_state_entry_guard(self):
+        source = FIELD_ACTOR.read_text(encoding="utf-8")
+        rate = source.index("CharacterAnimationTuning.CalculatePlaybackRate")
+        stateChange = source.index("if (playing != animatorState)", rate)
+        self.assertLess(rate, stateChange)
+        self.assertIn("sidearmEquipped", source)
+        self.assertIn("sidearmEquipped", source)  # weapon-specific pose selection
+
+    def test_committed_ajax_glb_parent_chains_match_humanoid_spine_map(self):
+        report = json.loads(AJAX_STRUCTURE.read_text(encoding="utf-8"))
+        joints = report["riggedCandidate"]["skinDetails"][0]["joints"]
+        by_name = {joint["name"]: joint for joint in joints}
+
+        def chain_to_hips(name):
+            return [entry["name"] for entry in by_name[name]["parentChain"]]
+
+        self.assertEqual(["Spine02", "Hips", "Armature"], chain_to_hips("Spine02"))
+        self.assertEqual(["Spine01", "Spine02", "Hips", "Armature"], chain_to_hips("Spine01"))
+        self.assertEqual(["Spine", "Spine01", "Spine02", "Hips", "Armature"], chain_to_hips("Spine"))
+        self.assertEqual(["neck", "Spine", "Spine01", "Spine02", "Hips", "Armature"], chain_to_hips("neck"))
+
+    def test_ajax_generic_fallback_corrects_verified_spine_chain(self):
+        source = ANATOMY_RIG.read_text(encoding="utf-8")
+        self.assertIn('candidate.name == "Spine02"', source)
+        self.assertIn('candidate.name == "Spine01"', source)
+        self.assertIn("MapAjaxGenericSpineChain(hierarchy)", source)
+        self.assertIn('string.Equals(identity, "AjaxRigged"', source)
+
+    def test_ajax_humanoid_avatar_is_built_before_generic_fallback(self):
+        source = RIG_BUILDER.read_text(encoding="utf-8")
+        human = source.index("BuildAjaxHumanoidAvatar(animator)")
+        generic = source.index("AvatarBuilder.BuildGenericAvatar", human)
+        self.assertLess(human, generic)
+        self.assertIn("avatar.isHuman", source)
+        self.assertIn('Map("Hips", "Hips")', source)
+        self.assertIn('Map("Spine", "Spine02")', source)
+        self.assertIn('Map("Chest", "Spine01")', source)
+        self.assertIn('Map("UpperChest", "Spine")', source)
+        self.assertIn('Map("RightHand", "RightHand")', source)
+
+    def test_cc0_animation_importer_uses_humanoid_and_preserves_no_root_motion(self):
+        source = ANIMATION_BUILDER.read_text(encoding="utf-8")
+        self.assertIn("ModelImporterAnimationType.Human", source)
+        self.assertIn("ModelImporterAvatarSetup.CreateFromThisModel", source)
+        self.assertIn("animator.applyRootMotion = false", source)
+        self.assertIn("Assets/Resources/Models/Imported/Characters/AjaxRigged.prefab", source)
+        self.assertIn("source-manifest.json", source)
+        self.assertIn("ComputeSha256(StagedFbxPath)", source)
+        self.assertIn("upstreamEvidence.IndexOf(\"CC0 1.0\"", source)
+        self.assertIn('Path.GetDirectoryName(StagedFbxPath)', source)
+        self.assertIn('"CC0 1.0 Universal"', source)
+        self.assertIn("ExpectedArchiveSha256", source)
+        self.assertIn("AjaxRiggedPrefabPath", source)
+        self.assertNotIn('LoadPrefabContents("Assets/Prefabs/Player/Ajax.prefab")', source)
+
+    def test_rigged_ajax_candidate_keeps_the_ajax_runtime_identity_profile(self):
+        source = FIELD_ACTOR.read_text(encoding="utf-8")
+        self.assertIn('string.Equals(name, "AjaxRigged"', source)
+        self.assertIn("AjaxVisualQualityProfile.Apply(visual, qualityLevel)", source)
+        self.assertIn("IsAjaxCharacter(modelName)", source)
+
+    def test_ajax_visual_sampling_has_balanced_and_high_anisotropy_tiers(self):
+        source = VISUAL_QUALITY.read_text(encoding="utf-8")
+        self.assertIn("LowAnisotropy = 2", source)
+        self.assertIn("BalancedAnisotropy = 4", source)
+        self.assertIn("HighAnisotropy = 8", source)
+        self.assertIn("FilterMode.Trilinear", source)
+        self.assertIn("SkinQuality.Auto", source)
+        self.assertIn("sharedMaterials", source)
+
+    def test_unity6_visual_quality_editmode_tests_preserve_global_sampling_settings(self):
+        source = VISUAL_TESTS.read_text(encoding="utf-8")
+        self.assertIn("QualitySettings.globalTextureMipmapLimit", source)
+        self.assertIn("QualitySettings.anisotropicFiltering", source)
+        self.assertIn("AnisotropicFiltering.Enable", source)
+        self.assertIn("HighQualityUsesTrilinearAndEightTimesAnisotropy", source)
+        self.assertIn("MissingVisualRootIsSafe", source)
+
+    def test_procedural_gait_is_reduced_when_authored_humanoid_locomotion_exists(self):
+        source = EMBODIMENT.read_text(encoding="utf-8")
+        self.assertIn("authoredLocomotionOverlayWeight = 0.18f", source)
+        self.assertIn('animator.HasState(0, Animator.StringToHash("Walk"))', source)
+        self.assertIn("speed01 * locomotionOverlay", source)
+
+    def test_single_command_pipeline_is_fail_closed_and_preserves_live_ajax(self):
+        source = PIPELINE_ORCHESTRATOR.read_text(encoding="utf-8")
+        self.assertIn("BuildAndValidateBatch", source)
+        self.assertIn("AjaxRiggedCandidateTools.LastBuildSucceeded", source)
+        self.assertIn("AjaxAnimationLibraryTools.LastBuildSucceeded", source)
+        self.assertIn("DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS", source)
+        self.assertIn("ActivePlayerPrefabPath", source)
+        self.assertIn('Resources.Load<GameObject>(', source)
+        self.assertIn('"Models/Imported/Characters/AjaxRigged"', source)
+        self.assertIn("activePrefabBefore", source)
+        self.assertIn("activePrefabAfter", source)
+        self.assertIn("activePlayerPrefabUnchanged = true", source)
+        self.assertIn("animator.avatar.isHuman", source)
+        self.assertIn('modelName.stringValue != "AjaxRigged"', source)
+        self.assertIn('"CANDIDATE_EDITOR_IMPORT_AND_CONTROLLER_VALIDATED"', source)
+
+    def test_licensed_editor_integration_test_builds_real_candidate_pipeline(self):
+        source = EDITOR_PIPELINE_TESTS.read_text(encoding="utf-8")
+        self.assertIn("Application.isBatchMode", source)
+        self.assertIn("AjaxProductionPipelineTools.BuildAndValidateBatch()", source)
+        self.assertIn("animator.avatar.isHuman", source)
+        self.assertIn("AjaxProduction.controller", source)
+        self.assertIn("activePlayerPrefabUnchanged", source)
+        self.assertIn("DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS", source)
+
+    def test_jump_airborne_and_pistol_aim_use_semantically_correct_clips(self):
+        source = ANIMATION_BUILDER.read_text(encoding="utf-8")
+        self.assertIn('RequireClip(clips, "Jump_Start")', source)
+        self.assertIn('RequireClip(clips, "Jump_Loop")', source)
+        self.assertIn('RequireClip(clips, "Jump_Land")', source)
+        self.assertIn('RequireClip(clips, "Pistol_Aim_Neutral")', source)
+        self.assertIn('AddState(machine, "Jump", jumpStart)', source)
+        self.assertIn('AddState(machine, "Fall", jumpLoop)', source)
+        self.assertNotIn('AddState(machine, "Fall", death)', source)
+
+    def test_fbx_clip_name_resolution_handles_armature_and_baselayer_takes(self):
+        source = ANIMATION_BUILDER.read_text(encoding="utf-8")
+        self.assertIn("SemanticClipName", source)
+        self.assertIn("importedName.Split('|')", source)
+        self.assertIn('segment, "baselayer"', source)
+        self.assertIn("OrderBy(clip => SemanticClipName(clip.name).Length)", source)
+
+    def test_acquisition_is_hash_pinned_cc0_and_quarantined(self):
+        source = ACQUIRE.read_text(encoding="utf-8")
+        self.assertIn("cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724", source)
+        self.assertIn("CC0", source)
+        self.assertIn("UPSTREAM_README_EVIDENCE.md", source)
+        self.assertIn("AssetStaging/CharacterAnimations/Quaternius", source)
+        self.assertIn("STAGED_QUARANTINED_NOT_IMPORTED_NOT_RUNTIME", source)
+
+
+if __name__ == "__main__":
+    unittest.main()
