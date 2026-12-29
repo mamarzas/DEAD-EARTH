@@ -262,20 +262,22 @@ namespace DeadEarth.Characters
                 return;
 
             MotionMatchingClipRecord clip = database.Clips[match.ClipIndex];
-            int stateHash = Animator.StringToHash(clip.stateName);
+            string fullStatePath = animator.GetLayerName(0) + "." + clip.stateName;
+            int stateHash = Animator.StringToHash(fullStatePath);
+            int shortStateHash = Animator.StringToHash(clip.stateName);
             if (!animator.HasState(0, stateHash))
                 return;
 
             AnimatorStateInfo current = animator.GetCurrentAnimatorStateInfo(0);
             bool currentMatches = current.fullPathHash == stateHash ||
-                current.shortNameHash == stateHash;
+                current.shortNameHash == shortStateHash;
             bool nextMatches = false;
             AnimatorStateInfo next = default;
             if (animator.IsInTransition(0))
             {
                 next = animator.GetNextAnimatorStateInfo(0);
                 nextMatches = next.fullPathHash == stateHash ||
-                    next.shortNameHash == stateHash;
+                    next.shortNameHash == shortStateHash;
             }
 
             float targetNormalizedTime = Mathf.Repeat(
