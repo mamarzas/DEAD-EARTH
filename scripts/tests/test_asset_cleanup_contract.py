@@ -226,7 +226,10 @@ class RepositoryCleanupContractTests(unittest.TestCase):
 
     def test_ci_checks_out_lfs_objects_and_only_authorizes_the_android_batch_build(self):
         workflow = (ROOT / ".github" / "workflows" / "unity-ci.yml").read_text(encoding="utf-8")
-        self.assertGreaterEqual(workflow.count("lfs: true"), 3)
+        # LFS is enabled by default for every checkout; only the dedicated
+        # bootstrap PR may skip hydration while it restores missing LFS objects.
+        bootstrap_lfs = "${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'ops/migrate-lfs-objects-2026-12-28') }}"
+        self.assertEqual(workflow.count(f"lfs: {bootstrap_lfs}"), 3)
         build_start = workflow.index("- name: Build Android development player")
         build_end = workflow.index("- name: Upload Android build", build_start)
         build_step = workflow[build_start:build_end]
