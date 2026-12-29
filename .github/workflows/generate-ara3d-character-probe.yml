@@ -78,20 +78,19 @@ jobs:
             NAME="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["params"]["name"])' "$RECIPE")"
             FACE_SEED="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["newFace"])' "$RECIPE")"
             PARAMS="/tmp/ara3d-params/$NAME.params.json"
-            OUT="/tmp/ara3d-exports/$ARCHETYPE"
             test -s "$PARAMS"
-            mkdir -p "$OUT"
-            echo "::group::Ara3D $ARCHETYPE ($NAME)"
-            npx --yes "ara3d@${ARA3D_VERSION}" export \
-              --params "$PARAMS" \
-              --new-face "$FACE_SEED" \
-              --formats glb,fbx \
-              --animations idle,walk,run,shooter,jump \
-              --detail high \
-              --out "$OUT"
-            test -s "$OUT/$NAME.glb"
-            test -s "$OUT/$NAME.fbx"
-            echo "::endgroup::"
+            for DETAIL in high medium; do
+              OUT="/tmp/ara3d-exports/$ARCHETYPE/$DETAIL"
+              GENERATED_NAME="${NAME}_face${FACE_SEED}"
+              mkdir -p "$OUT"
+              echo "::group::Ara3D $ARCHETYPE ($NAME) — $DETAIL"
+              npx --yes "ara3d@${ARA3D_VERSION}" export --params "$PARAMS" --new-face "$FACE_SEED" --formats glb,fbx --animations idle,walk,run,shooter,jump --detail "$DETAIL" --out "$OUT"
+              test -s "$OUT/$GENERATED_NAME.glb"
+              test -s "$OUT/$GENERATED_NAME.fbx"
+              mv "$OUT/$GENERATED_NAME.glb" "$OUT/$NAME.glb"
+              mv "$OUT/$GENERATED_NAME.fbx" "$OUT/$NAME.fbx"
+              echo "::endgroup::"
+            done
           done
 
       - name: Stage source files, exact license notices and provenance
@@ -109,8 +108,11 @@ jobs:
             NAME="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["params"]["name"])' "$RECIPE")"
             DEST="$ARA_ROOT/$ARCHETYPE"
             mkdir -p "$DEST"
-            cp "/tmp/ara3d-exports/$ARCHETYPE/$NAME.glb" "$DEST/"
-            cp "/tmp/ara3d-exports/$ARCHETYPE/$NAME.fbx" "$DEST/"
+            cp "/tmp/ara3d-exports/$ARCHETYPE/medium/$NAME.glb" "$DEST/"
+            cp "/tmp/ara3d-exports/$ARCHETYPE/medium/$NAME.fbx" "$DEST/"
+            mkdir -p "$DEST/HighSource"
+            cp "/tmp/ara3d-exports/$ARCHETYPE/high/$NAME.glb" "$DEST/HighSource/"
+            cp "/tmp/ara3d-exports/$ARCHETYPE/high/$NAME.fbx" "$DEST/HighSource/"
             cp "$RECIPE" "$DEST/recipe.ara-character.json"
             cp "/tmp/ara3d-params/$NAME.params.json" "$DEST/cli.params.json"
           done
@@ -162,6 +164,8 @@ jobs:
             "rig": "game / 65-bone Mixamo-compatible / Unity Humanoid",
             "restPose": "T",
             "animations": ["idle", "walk", "run", "shooter", "jump"],
+            "mobileCandidateDetail": "medium (~30k triangles target)",
+            "highSourceDetail": "high (~120k-160k triangles reference/bake source only)",
             "weaponEmbedded": false,
             "sourceStagingOnly": true,
             "productionApproval": false,
