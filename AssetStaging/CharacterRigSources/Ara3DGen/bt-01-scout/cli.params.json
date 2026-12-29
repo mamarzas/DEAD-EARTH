@@ -1,0 +1,97 @@
+{
+  "name": "BT_Scout",
+  "seed": 1,
+  "gender": 1,
+  "age": 0.530769,
+  "muscle": 0.68,
+  "weight": 0.48,
+  "height": 0.5,
+  "proportions": 0.52,
+  "attractiveness": 0.5,
+  "makeup": 0,
+  "lipstick": "auto",
+  "eyeMakeup": "soft",
+  "browShave": "none",
+  "african": 0.24,
+  "asian": 0.24,
+  "caucasian": 0.52,
+  "breastSize": 0.5,
+  "breastFirmness": 0.5,
+  "modifiers": {},
+  "skin": "auto",
+  "skinTint": "#ffffff",
+  "eyes": "brown",
+  "eyebrows": "eyebrow003",
+  "eyelashes": "eyelashes01",
+  "hair": "buzz",
+  "hairTint": "#ffffff",
+  "hairColor": "#211b17",
+  "hairSides": "auto",
+  "hairline": "natural",
+  "facialHair": "stubble",
+  "beardColor": "#211b17",
+  "tattoos": [],
+  "tattooInk": "#1c2128",
+  "earrings": "none",
+  "earringMetal": "gold",
+  "outfit": "none",
+  "top": "fatigue_shirt",
+  "jacket": "none",
+  "bottom": "fatigue_pants",
+  "underwear": true,
+  "accessories": [
+    "tactical_vest",
+    "helmet",
+    "belt"
+  ],
+  "garmentStyles": {
+    "fatigue_shirt": {
+      "pattern": "solid",
+      "color": "#3a4141",
+      "color2": "#3a4141"
+    },
+    "fatigue_pants": {
+      "pattern": "camo",
+      "color": "#394235",
+      "color2": "#65644d"
+    },
+    "tactical_vest": {
+      "pattern": "solid",
+      "color": "#626b4c",
+      "color2": "#404a35"
+    },
+    "helmet": {
+      "pattern": "solid",
+      "color": "#343a2f",
+      "color2": "#586044"
+    },
+    "belt": {
+      "pattern": "leather",
+      "color": "#282823"
+    }
+  },
+  "shoes": "combat_boots",
+  "hat": "none",
+  "outfitTint": "#ffffff",
+  "outfitPattern": "as-made",
+  "detail": "high",
+  "rig": "game",
+  "faceBones": true,
+  "restPose": "T",
+  "animations": true,
+  "weapon": "none",
+  "carry": "backpack",
+  "vehicle": "none",
+  "vehicleStyle": {
+    "color": "#8a5535",
+    "accentColor": "#c7b293",
+    "seatColor": "#292827",
+    "finish": "satin",
+    "variant": "classic"
+  },
+  "expression": "neutral",
+  "faceShapes": true,
+  "speechShapes": true,
+  "teeth": "teeth_base",
+  "tongue": true
+}

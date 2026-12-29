@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "generator": "Ara 3D Gen CLI",
+  "generatorVersion": "0.34.0",
+  "sourceCommit": "82fbaaa689d6b94fea5c05fda8edea6372c523be",
+  "generatorCodeLicense": "MIT",
+  "characterDataLicense": "CC0-1.0",
+  "targetPipeline": "Unity 6000.7.1f1 / URP 17.7.0 / Android",
+  "rig": "game / 65-bone Mixamo-compatible / Unity Humanoid",
+  "restPose": "T",
+  "animations": ["idle", "walk", "run", "shooter", "jump"],
+  "mobileCandidateDetail": "medium (~30k triangles target)",
+  "highSourceDetail": "high (~120k-160k triangles reference/bake source only)",
+  "weaponEmbedded": false,
+  "sourceStagingOnly": true,
+  "productionApproval": false,
+  "ajaxModified": false,
+  "runtimeChanged": false
+}

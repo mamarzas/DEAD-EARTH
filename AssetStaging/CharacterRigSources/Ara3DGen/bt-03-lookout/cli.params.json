@@ -1,0 +1,91 @@
+{
+  "name": "BT_Lookout",
+  "seed": 1,
+  "gender": 1,
+  "age": 0.638462,
+  "muscle": 0.62,
+  "weight": 0.52,
+  "height": 0.5,
+  "proportions": 0.48,
+  "attractiveness": 0.5,
+  "makeup": 0,
+  "lipstick": "auto",
+  "eyeMakeup": "soft",
+  "browShave": "none",
+  "african": 0.16,
+  "asian": 0.22,
+  "caucasian": 0.62,
+  "breastSize": 0.5,
+  "breastFirmness": 0.5,
+  "modifiers": {},
+  "skin": "auto",
+  "skinTint": "#ffffff",
+  "eyes": "grey",
+  "eyebrows": "eyebrow003",
+  "eyelashes": "eyelashes01",
+  "hair": "short02",
+  "hairTint": "#332c27",
+  "hairColor": "#2a1e16",
+  "hairSides": "auto",
+  "hairline": "natural",
+  "facialHair": "mustache_stubble",
+  "beardColor": "#4a4039",
+  "tattoos": [],
+  "tattooInk": "#1c2128",
+  "earrings": "none",
+  "earringMetal": "gold",
+  "outfit": "none",
+  "top": "techwear_jacket",
+  "jacket": "none",
+  "bottom": "fatigue_pants",
+  "underwear": true,
+  "accessories": [
+    "earpiece",
+    "belt",
+    "gloves"
+  ],
+  "garmentStyles": {
+    "techwear_jacket": {
+      "pattern": "techwear",
+      "color": "#30363a",
+      "color2": "#262b2f"
+    },
+    "fatigue_pants": {
+      "pattern": "solid",
+      "color": "#41463a",
+      "color2": "#41463a"
+    },
+    "belt": {
+      "pattern": "leather",
+      "color": "#252622"
+    },
+    "gloves": {
+      "pattern": "leather",
+      "color": "#292a28"
+    }
+  },
+  "shoes": "combat_boots",
+  "hat": "none",
+  "outfitTint": "#ffffff",
+  "outfitPattern": "as-made",
+  "detail": "high",
+  "rig": "game",
+  "faceBones": true,
+  "restPose": "T",
+  "animations": true,
+  "weapon": "none",
+  "carry": "backpack",
+  "vehicle": "none",
+  "vehicleStyle": {
+    "color": "#8a5535",
+    "accentColor": "#c7b293",
+    "seatColor": "#292827",
+    "finish": "satin",
+    "variant": "classic"
+  },
+  "expression": "neutral",
+  "faceShapes": true,
+  "speechShapes": true,
+  "teeth": "teeth_base",
+  "tongue": true
+}

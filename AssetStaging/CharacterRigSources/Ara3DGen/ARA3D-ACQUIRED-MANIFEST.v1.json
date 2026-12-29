@@ -1,0 +1,1953 @@
+{
+  "schemaVersion": 1,
+  "manifestId": "dead-earth-ara3d-human-candidate-batch-v1",
+  "generator": {
+    "name": "Ara 3D Gen CLI",
+    "npmPackage": "ara3d",
+    "version": "0.34.0",
+    "codeLicense": "MIT",
+    "characterDataLicense": "CC0-1.0 MakeHuman-derived data",
+    "sourceRepository": "https://github.com/olatunde85/3d-gen",
+    "sourceCommit": "82fbaaa689d6b94fea5c05fda8edea6372c523be",
+    "rig": "game / 65-bone Mixamo-compatible / Unity Humanoid",
+    "animationGroups": [
+      "walk",
+      "run",
+      "idle",
+      "shooter",
+      "jump"
+    ],
+    "rootMotion": false
+  },
+  "project": "DEAD-EARTH",
+  "targetPipeline": "Unity 6000.7.1f1 / URP 17.7.0 / Android",
+  "acceptedStaticBudgets": {
+    "maxBones": 90,
+    "targetTrianglesPerLod0": 45000,
+    "runtimeHardLimitTriangles": 60000,
+    "sourceIntakeHardLimitTriangles": 90000,
+    "maxHighSourceTriangles": 250000,
+    "targetMaterialSlotsForRuntime": 4,
+    "hardLimitMaterialSlotsForRuntime": 8,
+    "maxMaterialSlotsForSourceIntake": 32,
+    "maxTextureDimension": 2048
+  },
+  "candidateCount": 4,
+  "productionApprovedCount": 0,
+  "assets": [
+    {
+      "archetypeId": "bt-01-scout",
+      "faction": "BLACKTIDE",
+      "role": "Scout",
+      "baseModelKey": "BT_Scout",
+      "preset": "The Soldier",
+      "sourceRecipe": "recipe.ara-character.json",
+      "glb": {
+        "path": "bt-01-scout/BT_Scout.glb",
+        "bytes": 10843904,
+        "sha256": "6f9aa466f6b57fc66e771782ca3262b6241363bbc78d60e3f7a54b35ef222af2",
+        "metrics": {
+          "path": "/home/runner/work/DEAD-EARTH/DEAD-EARTH/AssetStaging/CharacterRigSources/Ara3DGen/bt-01-scout/BT_Scout.glb",
+          "sha256": "6f9aa466f6b57fc66e771782ca3262b6241363bbc78d60e3f7a54b35ef222af2",
+          "bytes": 10843904,
+          "glbVersion": 2,
+          "vertexCount": 716289,
+          "triangleCount": 51294,
+          "nodeCount": 71,
+          "skinCount": 1,
+          "skinJointCounts": [
+            69
+          ],
+          "maxSkinJointCount": 69,
+          "skinnedPrimitiveCount": 23,
+          "skinnedNodeCount": 1,
+          "animationCount": 34,
+          "materialCount": 23,
+          "imageCount": 24,
+          "textureCount": 24,
+          "extraInfluenceSetCount": 0,
+          "malformedWeightPairCount": 0,
+          "structuralErrors": [],
+          "warnings": [],
+          "meetsStaticRigGate": true,
+          "productionApproved": false,
+          "chunkTypes": [
+            "0x4e4f534a"
+          ]
+        },
+        "materialNames": [
+          "Skin",
+          "Mouth",
+          "Skin details",
+          "Eyes",
+          "Eyebrows",
+          "Eyelashes",
+          "Teeth",
+          "Tongue",
+          "Shoes",
+          "Fatigue pants",
+          "Fatigue pants",
+          "Fatigue shirt",
+          "Tactical vest",
+          "Tactical vest",
+          "Helmet",
+          "Chin strap",
+          "Belt",
+          "Buckle",
+          "Backpack",
+          "Backpack buckles",
+          "Backpack straps",
+          "Boot shafts",
+          "Buzz cut"
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "width": 2048,
+            "height": 2048,
+            "format": "JPEG",
+            "mimeType": "image/jpeg"
+          },
+          {
+            "index": 1,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 2,
+            "width": 2048,
+            "height": 2048,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 3,
+            "width": 1024,
+            "height": 1024,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 4,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 5,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 6,
+            "width": 2048,
+            "height": 2048,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 7,
+            "width": 1024,
+            "height": 1024,
+            "format": "JPEG",
+            "mimeType": "image/jpeg"
+          },
+          {
+            "index": 8,
+            "width": 1024,
+            "height": 1024,
+            "format": "JPEG",
+            "mimeType": "image/jpeg"
+          },
+          {
+            "index": 9,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 10,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 11,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 12,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 13,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 14,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 15,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 16,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 17,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 18,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 19,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 20,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 21,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 22,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 23,
+            "width": 64,
+            "height": 64,
+            "format": "PNG",
+            "mimeType": "image/png"
+          }
+        ]
+      },
+      "fbx": {
+        "path": "bt-01-scout/BT_Scout.fbx",
+        "bytes": 15109500,
+        "sha256": "a09a6d128e4148064c299fa7a6f6463586eb45e85d1d7e64f2956be3d8a03730",
+        "binarySignature": "PASS"
+      },
+      "highSource": {
+        "status": "reference_and_bake_source_only_not_mobile_runtime",
+        "glb": {
+          "path": "bt-01-scout/HighSource/BT_Scout.glb",
+          "bytes": 18021804,
+          "sha256": "e03e6dc93a5d67041b51d0c92d109295ac82c686bde5a89f978f005f105377c1",
+          "metrics": {
+            "path": "/home/runner/work/DEAD-EARTH/DEAD-EARTH/AssetStaging/CharacterRigSources/Ara3DGen/bt-01-scout/HighSource/BT_Scout.glb",
+            "sha256": "e03e6dc93a5d67041b51d0c92d109295ac82c686bde5a89f978f005f105377c1",
+            "bytes": 18021804,
+            "glbVersion": 2,
+            "vertexCount": 2039042,
+            "triangleCount": 162002,
+            "nodeCount": 71,
+            "skinCount": 1,
+            "skinJointCounts": [
+              69
+            ],
+            "maxSkinJointCount": 69,
+            "skinnedPrimitiveCount": 23,
+            "skinnedNodeCount": 1,
+            "animationCount": 34,
+            "materialCount": 23,
+            "imageCount": 24,
+            "textureCount": 24,
+            "extraInfluenceSetCount": 0,
+            "malformedWeightPairCount": 0,
+            "structuralErrors": [],
+            "warnings": [],
+            "meetsStaticRigGate": true,
+            "productionApproved": false,
+            "chunkTypes": [
+              "0x4e4f534a"
+            ]
+          },
+          "materialNames": [
+            "Skin",
+            "Mouth",
+            "Skin details",
+            "Eyes",
+            "Eyebrows",
+            "Eyelashes",
+            "Teeth",
+            "Tongue",
+            "Shoes",
+            "Fatigue pants",
+            "Fatigue pants",
+            "Fatigue shirt",
+            "Tactical vest",
+            "Tactical vest",
+            "Helmet",
+            "Chin strap",
+            "Belt",
+            "Buckle",
+            "Backpack",
+            "Backpack buckles",
+            "Backpack straps",
+            "Boot shafts",
+            "Buzz cut"
+          ],
+          "textures": [
+            {
+              "index": 0,
+              "width": 2048,
+              "height": 2048,
+              "format": "JPEG",
+              "mimeType": "image/jpeg"
+            },
+            {
+              "index": 1,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 2,
+              "width": 2048,
+              "height": 2048,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 3,
+              "width": 1024,
+              "height": 1024,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 4,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 5,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 6,
+              "width": 2048,
+              "height": 2048,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 7,
+              "width": 1024,
+              "height": 1024,
+              "format": "JPEG",
+              "mimeType": "image/jpeg"
+            },
+            {
+              "index": 8,
+              "width": 1024,
+              "height": 1024,
+              "format": "JPEG",
+              "mimeType": "image/jpeg"
+            },
+            {
+              "index": 9,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 10,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 11,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 12,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 13,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 14,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 15,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 16,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 17,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 18,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 19,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 20,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 21,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 22,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 23,
+              "width": 64,
+              "height": 64,
+              "format": "PNG",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "fbx": {
+          "path": "bt-01-scout/HighSource/BT_Scout.fbx",
+          "bytes": 21071500,
+          "sha256": "b0efa6c28a2b2eb9bd4ca6bfbaf3cb197f134ad2e1ef7b471b8e899550466708",
+          "binarySignature": "PASS"
+        }
+      },
+      "mobileBudgetReview": {
+        "targetTriangles": 45000,
+        "runtimeHardLimitTriangles": 60000,
+        "sourceIntakeHardLimitTriangles": 90000,
+        "measuredTriangles": 51294,
+        "targetMaterials": 4,
+        "runtimeHardLimitMaterials": 8,
+        "sourceIntakeHardLimitMaterials": 32,
+        "measuredMaterials": 23,
+        "triangleStatus": "within_runtime_hard_limit_but_requires_lod_device_profile",
+        "materialStatus": "source_only_requires_material_atlas_or_section_merge_before_runtime",
+        "requiresRetopology": false,
+        "requiresMaterialAtlas": true
+      },
+      "status": "quarantined_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "archetypeId": "bt-02-rifleman",
+      "faction": "BLACKTIDE",
+      "role": "Rifleman",
+      "baseModelKey": "BT_Rifleman",
+      "preset": "The Soldier",
+      "sourceRecipe": "recipe.ara-character.json",
+      "glb": {
+        "path": "bt-02-rifleman/BT_Rifleman.glb",
+        "bytes": 10506004,
+        "sha256": "163eb1f24ffc2f727bda9f6b4a12e5268d2a6f2afab3052afbeca3409abcb28f",
+        "metrics": {
+          "path": "/home/runner/work/DEAD-EARTH/DEAD-EARTH/AssetStaging/CharacterRigSources/Ara3DGen/bt-02-rifleman/BT_Rifleman.glb",
+          "sha256": "163eb1f24ffc2f727bda9f6b4a12e5268d2a6f2afab3052afbeca3409abcb28f",
+          "bytes": 10506004,
+          "glbVersion": 2,
+          "vertexCount": 673348,
+          "triangleCount": 49924,
+          "nodeCount": 71,
+          "skinCount": 1,
+          "skinJointCounts": [
+            69
+          ],
+          "maxSkinJointCount": 69,
+          "skinnedPrimitiveCount": 23,
+          "skinnedNodeCount": 1,
+          "animationCount": 34,
+          "materialCount": 23,
+          "imageCount": 25,
+          "textureCount": 25,
+          "extraInfluenceSetCount": 0,
+          "malformedWeightPairCount": 0,
+          "structuralErrors": [],
+          "warnings": [],
+          "meetsStaticRigGate": true,
+          "productionApproved": false,
+          "chunkTypes": [
+            "0x4e4f534a"
+          ]
+        },
+        "materialNames": [
+          "Skin",
+          "Mouth",
+          "Skin details",
+          "Eyes",
+          "Eyebrows",
+          "Eyelashes",
+          "Teeth",
+          "Tongue",
+          "Shoes",
+          "Fatigue pants",
+          "Fatigue pants",
+          "Fatigue shirt",
+          "Tactical vest",
+          "Tactical vest",
+          "Helmet",
+          "Chin strap",
+          "Belt",
+          "Buckle",
+          "Backpack",
+          "Backpack buckles",
+          "Backpack straps",
+          "Boot shafts",
+          "Braids"
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "width": 2048,
+            "height": 2048,
+            "format": "JPEG",
+            "mimeType": "image/jpeg"
+          },
+          {
+            "index": 1,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 2,
+            "width": 2048,
+            "height": 2048,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 3,
+            "width": 1024,
+            "height": 1024,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 4,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 5,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 6,
+            "width": 2048,
+            "height": 2048,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 7,
+            "width": 1024,
+            "height": 1024,
+            "format": "JPEG",
+            "mimeType": "image/jpeg"
+          },
+          {
+            "index": 8,
+            "width": 1024,
+            "height": 1024,
+            "format": "JPEG",
+            "mimeType": "image/jpeg"
+          },
+          {
+            "index": 9,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 10,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 11,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 12,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 13,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 14,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 15,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 16,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 17,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 18,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 19,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 20,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 21,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 22,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 23,
+            "width": 128,
+            "height": 128,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 24,
+            "width": 128,
+            "height": 128,
+            "format": "PNG",
+            "mimeType": "image/png"
+          }
+        ]
+      },
+      "fbx": {
+        "path": "bt-02-rifleman/BT_Rifleman.fbx",
+        "bytes": 14978204,
+        "sha256": "c36cac346fa638c32d817f74f1207d5afae828a74e12e45299996a8169dcdebe",
+        "binarySignature": "PASS"
+      },
+      "highSource": {
+        "status": "reference_and_bake_source_only_not_mobile_runtime",
+        "glb": {
+          "path": "bt-02-rifleman/HighSource/BT_Rifleman.glb",
+          "bytes": 16724124,
+          "sha256": "4d81cbf7e7729f04716587ad50cc13338f5d562adc6458f4b51cbfa687d2a037",
+          "metrics": {
+            "path": "/home/runner/work/DEAD-EARTH/DEAD-EARTH/AssetStaging/CharacterRigSources/Ara3DGen/bt-02-rifleman/HighSource/BT_Rifleman.glb",
+            "sha256": "4d81cbf7e7729f04716587ad50cc13338f5d562adc6458f4b51cbfa687d2a037",
+            "bytes": 16724124,
+            "glbVersion": 2,
+            "vertexCount": 1900513,
+            "triangleCount": 152456,
+            "nodeCount": 71,
+            "skinCount": 1,
+            "skinJointCounts": [
+              69
+            ],
+            "maxSkinJointCount": 69,
+            "skinnedPrimitiveCount": 23,
+            "skinnedNodeCount": 1,
+            "animationCount": 34,
+            "materialCount": 23,
+            "imageCount": 25,
+            "textureCount": 25,
+            "extraInfluenceSetCount": 0,
+            "malformedWeightPairCount": 0,
+            "structuralErrors": [],
+            "warnings": [],
+            "meetsStaticRigGate": true,
+            "productionApproved": false,
+            "chunkTypes": [
+              "0x4e4f534a"
+            ]
+          },
+          "materialNames": [
+            "Skin",
+            "Mouth",
+            "Skin details",
+            "Eyes",
+            "Eyebrows",
+            "Eyelashes",
+            "Teeth",
+            "Tongue",
+            "Shoes",
+            "Fatigue pants",
+            "Fatigue pants",
+            "Fatigue shirt",
+            "Tactical vest",
+            "Tactical vest",
+            "Helmet",
+            "Chin strap",
+            "Belt",
+            "Buckle",
+            "Backpack",
+            "Backpack buckles",
+            "Backpack straps",
+            "Boot shafts",
+            "Braids"
+          ],
+          "textures": [
+            {
+              "index": 0,
+              "width": 2048,
+              "height": 2048,
+              "format": "JPEG",
+              "mimeType": "image/jpeg"
+            },
+            {
+              "index": 1,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 2,
+              "width": 2048,
+              "height": 2048,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 3,
+              "width": 1024,
+              "height": 1024,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 4,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 5,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 6,
+              "width": 2048,
+              "height": 2048,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 7,
+              "width": 1024,
+              "height": 1024,
+              "format": "JPEG",
+              "mimeType": "image/jpeg"
+            },
+            {
+              "index": 8,
+              "width": 1024,
+              "height": 1024,
+              "format": "JPEG",
+              "mimeType": "image/jpeg"
+            },
+            {
+              "index": 9,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 10,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 11,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 12,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 13,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 14,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 15,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 16,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 17,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 18,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 19,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 20,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 21,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 22,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 23,
+              "width": 128,
+              "height": 128,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 24,
+              "width": 128,
+              "height": 128,
+              "format": "PNG",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "fbx": {
+          "path": "bt-02-rifleman/HighSource/BT_Rifleman.fbx",
+          "bytes": 19885276,
+          "sha256": "063ee59f7b3bbad2e32f897ca5dd6c1381e11b15c94fb4f4c97a07c00a1a3d8a",
+          "binarySignature": "PASS"
+        }
+      },
+      "mobileBudgetReview": {
+        "targetTriangles": 45000,
+        "runtimeHardLimitTriangles": 60000,
+        "sourceIntakeHardLimitTriangles": 90000,
+        "measuredTriangles": 49924,
+        "targetMaterials": 4,
+        "runtimeHardLimitMaterials": 8,
+        "sourceIntakeHardLimitMaterials": 32,
+        "measuredMaterials": 23,
+        "triangleStatus": "within_runtime_hard_limit_but_requires_lod_device_profile",
+        "materialStatus": "source_only_requires_material_atlas_or_section_merge_before_runtime",
+        "requiresRetopology": false,
+        "requiresMaterialAtlas": true
+      },
+      "status": "quarantined_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "archetypeId": "bt-03-lookout",
+      "faction": "BLACKTIDE",
+      "role": "Lookout",
+      "baseModelKey": "BT_Lookout",
+      "preset": "The Soldier",
+      "sourceRecipe": "recipe.ara-character.json",
+      "glb": {
+        "path": "bt-03-lookout/BT_Lookout.glb",
+        "bytes": 13357240,
+        "sha256": "0c43a06dbd0a676bfbe84ca59dd3984dd60b4740e4f6e1cf53272384f371c75f",
+        "metrics": {
+          "path": "/home/runner/work/DEAD-EARTH/DEAD-EARTH/AssetStaging/CharacterRigSources/Ara3DGen/bt-03-lookout/BT_Lookout.glb",
+          "sha256": "0c43a06dbd0a676bfbe84ca59dd3984dd60b4740e4f6e1cf53272384f371c75f",
+          "bytes": 13357240,
+          "glbVersion": 2,
+          "vertexCount": 844767,
+          "triangleCount": 55678,
+          "nodeCount": 71,
+          "skinCount": 1,
+          "skinJointCounts": [
+            69
+          ],
+          "maxSkinJointCount": 69,
+          "skinnedPrimitiveCount": 23,
+          "skinnedNodeCount": 1,
+          "animationCount": 34,
+          "materialCount": 23,
+          "imageCount": 23,
+          "textureCount": 23,
+          "extraInfluenceSetCount": 0,
+          "malformedWeightPairCount": 0,
+          "structuralErrors": [],
+          "warnings": [],
+          "meetsStaticRigGate": true,
+          "productionApproved": false,
+          "chunkTypes": [
+            "0x4e4f534a"
+          ]
+        },
+        "materialNames": [
+          "Skin",
+          "Mouth",
+          "Skin details",
+          "Eyes",
+          "Eyebrows",
+          "Eyelashes",
+          "Teeth",
+          "Tongue",
+          "Shoes",
+          "Fatigue pants",
+          "Fatigue pants",
+          "Techwear jacket",
+          "Earpiece",
+          "Earpiece tube",
+          "Belt",
+          "Buckle",
+          "Gloves",
+          "Backpack",
+          "Backpack buckles",
+          "Backpack straps",
+          "Boot shafts",
+          "Hair",
+          "Beard"
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "width": 2048,
+            "height": 2048,
+            "format": "JPEG",
+            "mimeType": "image/jpeg"
+          },
+          {
+            "index": 1,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 2,
+            "width": 2048,
+            "height": 2048,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 3,
+            "width": 1024,
+            "height": 1024,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 4,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 5,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 6,
+            "width": 2048,
+            "height": 2048,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 7,
+            "width": 1024,
+            "height": 1024,
+            "format": "JPEG",
+            "mimeType": "image/jpeg"
+          },
+          {
+            "index": 8,
+            "width": 1024,
+            "height": 1024,
+            "format": "JPEG",
+            "mimeType": "image/jpeg"
+          },
+          {
+            "index": 9,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 10,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 11,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 12,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 13,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 14,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 15,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 16,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 17,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 18,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 19,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 20,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 21,
+            "width": 1024,
+            "height": 1024,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 22,
+            "width": 64,
+            "height": 64,
+            "format": "PNG",
+            "mimeType": "image/png"
+          }
+        ]
+      },
+      "fbx": {
+        "path": "bt-03-lookout/BT_Lookout.fbx",
+        "bytes": 15484604,
+        "sha256": "1bf113dcecfbacfe205f01214c56b3606e77421b76962a2417f06a5f60d3e627",
+        "binarySignature": "PASS"
+      },
+      "highSource": {
+        "status": "reference_and_bake_source_only_not_mobile_runtime",
+        "glb": {
+          "path": "bt-03-lookout/HighSource/BT_Lookout.glb",
+          "bytes": 19940888,
+          "sha256": "69f236d11ebd77fa9b70440674e0373e420ac1eb1d02e563c2eceeab9a8aeea9",
+          "metrics": {
+            "path": "/home/runner/work/DEAD-EARTH/DEAD-EARTH/AssetStaging/CharacterRigSources/Ara3DGen/bt-03-lookout/HighSource/BT_Lookout.glb",
+            "sha256": "69f236d11ebd77fa9b70440674e0373e420ac1eb1d02e563c2eceeab9a8aeea9",
+            "bytes": 19940888,
+            "glbVersion": 2,
+            "vertexCount": 1988120,
+            "triangleCount": 151864,
+            "nodeCount": 71,
+            "skinCount": 1,
+            "skinJointCounts": [
+              69
+            ],
+            "maxSkinJointCount": 69,
+            "skinnedPrimitiveCount": 23,
+            "skinnedNodeCount": 1,
+            "animationCount": 34,
+            "materialCount": 23,
+            "imageCount": 23,
+            "textureCount": 23,
+            "extraInfluenceSetCount": 0,
+            "malformedWeightPairCount": 0,
+            "structuralErrors": [],
+            "warnings": [],
+            "meetsStaticRigGate": true,
+            "productionApproved": false,
+            "chunkTypes": [
+              "0x4e4f534a"
+            ]
+          },
+          "materialNames": [
+            "Skin",
+            "Mouth",
+            "Skin details",
+            "Eyes",
+            "Eyebrows",
+            "Eyelashes",
+            "Teeth",
+            "Tongue",
+            "Shoes",
+            "Fatigue pants",
+            "Fatigue pants",
+            "Techwear jacket",
+            "Earpiece",
+            "Earpiece tube",
+            "Belt",
+            "Buckle",
+            "Gloves",
+            "Backpack",
+            "Backpack buckles",
+            "Backpack straps",
+            "Boot shafts",
+            "Hair",
+            "Beard"
+          ],
+          "textures": [
+            {
+              "index": 0,
+              "width": 2048,
+              "height": 2048,
+              "format": "JPEG",
+              "mimeType": "image/jpeg"
+            },
+            {
+              "index": 1,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 2,
+              "width": 2048,
+              "height": 2048,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 3,
+              "width": 1024,
+              "height": 1024,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 4,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 5,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 6,
+              "width": 2048,
+              "height": 2048,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 7,
+              "width": 1024,
+              "height": 1024,
+              "format": "JPEG",
+              "mimeType": "image/jpeg"
+            },
+            {
+              "index": 8,
+              "width": 1024,
+              "height": 1024,
+              "format": "JPEG",
+              "mimeType": "image/jpeg"
+            },
+            {
+              "index": 9,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 10,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 11,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 12,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 13,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 14,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 15,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 16,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 17,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 18,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 19,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 20,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 21,
+              "width": 1024,
+              "height": 1024,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 22,
+              "width": 64,
+              "height": 64,
+              "format": "PNG",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "fbx": {
+          "path": "bt-03-lookout/HighSource/BT_Lookout.fbx",
+          "bytes": 20955516,
+          "sha256": "fe8c88cae602721eed86f8ed1af2d246ca68f04eb09b3dd8eff95ef85198760f",
+          "binarySignature": "PASS"
+        }
+      },
+      "mobileBudgetReview": {
+        "targetTriangles": 45000,
+        "runtimeHardLimitTriangles": 60000,
+        "sourceIntakeHardLimitTriangles": 90000,
+        "measuredTriangles": 55678,
+        "targetMaterials": 4,
+        "runtimeHardLimitMaterials": 8,
+        "sourceIntakeHardLimitMaterials": 32,
+        "measuredMaterials": 23,
+        "triangleStatus": "within_runtime_hard_limit_but_requires_lod_device_profile",
+        "materialStatus": "source_only_requires_material_atlas_or_section_merge_before_runtime",
+        "requiresRetopology": false,
+        "requiresMaterialAtlas": true
+      },
+      "status": "quarantined_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "archetypeId": "sv-07-radio-amateur",
+      "faction": "SURVIVORS",
+      "role": "Radio Amateur",
+      "baseModelKey": "SV_RadioAmateur",
+      "preset": "The Wasteland Survivor",
+      "sourceRecipe": "recipe.ara-character.json",
+      "glb": {
+        "path": "sv-07-radio-amateur/SV_RadioAmateur.glb",
+        "bytes": 10207156,
+        "sha256": "93263b4781e753f299a3a294a872debca6e3d3cc91e4b4f4587826c1b22b0d78",
+        "metrics": {
+          "path": "/home/runner/work/DEAD-EARTH/DEAD-EARTH/AssetStaging/CharacterRigSources/Ara3DGen/sv-07-radio-amateur/SV_RadioAmateur.glb",
+          "sha256": "93263b4781e753f299a3a294a872debca6e3d3cc91e4b4f4587826c1b22b0d78",
+          "bytes": 10207156,
+          "glbVersion": 2,
+          "vertexCount": 738582,
+          "triangleCount": 76454,
+          "nodeCount": 71,
+          "skinCount": 1,
+          "skinJointCounts": [
+            69
+          ],
+          "maxSkinJointCount": 69,
+          "skinnedPrimitiveCount": 17,
+          "skinnedNodeCount": 1,
+          "animationCount": 34,
+          "materialCount": 17,
+          "imageCount": 19,
+          "textureCount": 19,
+          "extraInfluenceSetCount": 0,
+          "malformedWeightPairCount": 0,
+          "structuralErrors": [],
+          "warnings": [],
+          "meetsStaticRigGate": true,
+          "productionApproved": false,
+          "chunkTypes": [
+            "0x4e4f534a"
+          ]
+        },
+        "materialNames": [
+          "Skin",
+          "Mouth",
+          "Skin details",
+          "Eyes",
+          "Eyebrows",
+          "Eyelashes",
+          "Teeth",
+          "Tongue",
+          "Shoes",
+          "Tattered pants",
+          "Tattered shirt",
+          "Backpack",
+          "Backpack buckles",
+          "Backpack straps",
+          "Boot shafts",
+          "Braids",
+          "Silver"
+        ],
+        "textures": [
+          {
+            "index": 0,
+            "width": 2048,
+            "height": 2048,
+            "format": "JPEG",
+            "mimeType": "image/jpeg"
+          },
+          {
+            "index": 1,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 2,
+            "width": 2048,
+            "height": 2048,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 3,
+            "width": 1024,
+            "height": 1024,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 4,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 5,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 6,
+            "width": 2048,
+            "height": 2048,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 7,
+            "width": 1024,
+            "height": 1024,
+            "format": "JPEG",
+            "mimeType": "image/jpeg"
+          },
+          {
+            "index": 8,
+            "width": 1024,
+            "height": 1024,
+            "format": "JPEG",
+            "mimeType": "image/jpeg"
+          },
+          {
+            "index": 9,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 10,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 11,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 12,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 13,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 14,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 15,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 16,
+            "width": 512,
+            "height": 512,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 17,
+            "width": 128,
+            "height": 128,
+            "format": "PNG",
+            "mimeType": "image/png"
+          },
+          {
+            "index": 18,
+            "width": 128,
+            "height": 128,
+            "format": "PNG",
+            "mimeType": "image/png"
+          }
+        ]
+      },
+      "fbx": {
+        "path": "sv-07-radio-amateur/SV_RadioAmateur.fbx",
+        "bytes": 14365884,
+        "sha256": "2c320ce6b9dc6ffe30e15b90a16d5e050b9c05833fe0b49330bd743b77b6ad52",
+        "binarySignature": "PASS"
+      },
+      "highSource": {
+        "status": "reference_and_bake_source_only_not_mobile_runtime",
+        "glb": {
+          "path": "sv-07-radio-amateur/HighSource/SV_RadioAmateur.glb",
+          "bytes": 16812120,
+          "sha256": "c6e9b8a0a80807cb9b736b8f6085a6346c59a63621f95ea8a5494be815ad5596",
+          "metrics": {
+            "path": "/home/runner/work/DEAD-EARTH/DEAD-EARTH/AssetStaging/CharacterRigSources/Ara3DGen/sv-07-radio-amateur/HighSource/SV_RadioAmateur.glb",
+            "sha256": "c6e9b8a0a80807cb9b736b8f6085a6346c59a63621f95ea8a5494be815ad5596",
+            "bytes": 16812120,
+            "glbVersion": 2,
+            "vertexCount": 1691364,
+            "triangleCount": 184688,
+            "nodeCount": 71,
+            "skinCount": 1,
+            "skinJointCounts": [
+              69
+            ],
+            "maxSkinJointCount": 69,
+            "skinnedPrimitiveCount": 17,
+            "skinnedNodeCount": 1,
+            "animationCount": 34,
+            "materialCount": 17,
+            "imageCount": 19,
+            "textureCount": 19,
+            "extraInfluenceSetCount": 0,
+            "malformedWeightPairCount": 0,
+            "structuralErrors": [],
+            "warnings": [],
+            "meetsStaticRigGate": true,
+            "productionApproved": false,
+            "chunkTypes": [
+              "0x4e4f534a"
+            ]
+          },
+          "materialNames": [
+            "Skin",
+            "Mouth",
+            "Skin details",
+            "Eyes",
+            "Eyebrows",
+            "Eyelashes",
+            "Teeth",
+            "Tongue",
+            "Shoes",
+            "Tattered pants",
+            "Tattered shirt",
+            "Backpack",
+            "Backpack buckles",
+            "Backpack straps",
+            "Boot shafts",
+            "Braids",
+            "Silver"
+          ],
+          "textures": [
+            {
+              "index": 0,
+              "width": 2048,
+              "height": 2048,
+              "format": "JPEG",
+              "mimeType": "image/jpeg"
+            },
+            {
+              "index": 1,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 2,
+              "width": 2048,
+              "height": 2048,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 3,
+              "width": 1024,
+              "height": 1024,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 4,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 5,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 6,
+              "width": 2048,
+              "height": 2048,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 7,
+              "width": 1024,
+              "height": 1024,
+              "format": "JPEG",
+              "mimeType": "image/jpeg"
+            },
+            {
+              "index": 8,
+              "width": 1024,
+              "height": 1024,
+              "format": "JPEG",
+              "mimeType": "image/jpeg"
+            },
+            {
+              "index": 9,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 10,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 11,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 12,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 13,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 14,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 15,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 16,
+              "width": 512,
+              "height": 512,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 17,
+              "width": 128,
+              "height": 128,
+              "format": "PNG",
+              "mimeType": "image/png"
+            },
+            {
+              "index": 18,
+              "width": 128,
+              "height": 128,
+              "format": "PNG",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "fbx": {
+          "path": "sv-07-radio-amateur/HighSource/SV_RadioAmateur.fbx",
+          "bytes": 19434908,
+          "sha256": "7172893fcb75ab712693d0cb55107cc82b9bcf1dcc73d1b0436c5d2e755e38c2",
+          "binarySignature": "PASS"
+        }
+      },
+      "mobileBudgetReview": {
+        "targetTriangles": 45000,
+        "runtimeHardLimitTriangles": 60000,
+        "sourceIntakeHardLimitTriangles": 90000,
+        "measuredTriangles": 76454,
+        "targetMaterials": 4,
+        "runtimeHardLimitMaterials": 8,
+        "sourceIntakeHardLimitMaterials": 32,
+        "measuredMaterials": 17,
+        "triangleStatus": "source_only_requires_retopology_before_runtime",
+        "materialStatus": "source_only_requires_material_atlas_or_section_merge_before_runtime",
+        "requiresRetopology": true,
+        "requiresMaterialAtlas": true
+      },
+      "status": "quarantined_candidate_not_unity_imported",
+      "productionApproval": false
+    }
+  ],
+  "warnings": [
+    "Static GLB structure and binary FBX signatures are validated; Unity Humanoid mapping has not yet been imported.",
+    "No visual, facial likeness, deformation, weapon-grip, animator, LOD, Android, GPU or CPU acceptance is claimed.",
+    "The 45k triangle mobile target and 60k runtime hard limit are separate from the 90k source-intake ceiling; any candidate above 60k remains source-only until retopology and Android profiling pass.",
+    "Four material slots are the preferred mobile target and eight are the runtime hard ceiling; greater source material counts are permitted only in quarantined intake pending texture-atlas/material-section reduction.",
+    "Skin Enhancer/SSS, micro-pore inspection, natural imperfection review and skin-material calibration remain required in the Unity Editor.",
+    "These models are candidates for the named existing archetypes only; they do not amend lore, dialogue, AI behavior or canonical identity."
+  ]
+}
