@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Collections.Generic;
 using UnityEditor;
@@ -140,6 +141,44 @@ namespace DeadEarth.Editor
                 Debug.LogWarning("Could not edit activeInputHandler through AssetDatabase. Keep the project's legacy Input Manager enabled for FieldUI and MobileInputService.");
             }
             AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("DEAD-EARTH/Production/Build audited Red Bay Android development APK")]
+        public static void ProductionDevelopment()
+        {
+            if (!Application.isBatchMode)
+                throw new BuildFailedException("ProductionDevelopment is a CI-only entry point and must run in Unity batch mode.");
+
+            if (!string.Equals(
+                Environment.GetEnvironmentVariable("DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS"),
+                "1",
+                StringComparison.Ordinal))
+                throw new BuildFailedException(
+                    "Red Bay production generation requires the explicit DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS=1 authorization.");
+
+            const string auditPath = "Documentation/Reports/RED_BAY_WORLD_AUDIT.md";
+            DateTime buildStartedUtc = DateTime.UtcNow;
+
+            // This canonical builder regenerates the 1 km Chapter 01 world, original PBR
+            // textures/materials, architecture/prop prefabs, LODs, collider proxies and
+            // baked NavMesh. It also writes a structural audit report for this exact run.
+            RedBayOpenWorldBuilder.BuildAndInstallChapter01();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+            if (!File.Exists(auditPath) ||
+                File.GetLastWriteTimeUtc(auditPath) < buildStartedUtc.AddSeconds(-1))
+                throw new BuildFailedException(
+                    "Red Bay generation did not produce a fresh Editor audit report. " +
+                    "The world build may have been cancelled or the URP bootstrap may have failed.");
+
+            string audit = File.ReadAllText(auditPath);
+            if (!audit.Contains("- FAIL: 0"))
+                throw new BuildFailedException(
+                    "Red Bay structural production audit reported one or more failures. " +
+                    "Review " + auditPath + " before building Android.");
+
+            Debug.Log("[DEAD-EARTH] Red Bay generation and structural audit passed. Starting Android ARM64 IL2CPP development build.");
+            Build(false);
         }
 
         [MenuItem("DEAD-EARTH/Build development APK")]
