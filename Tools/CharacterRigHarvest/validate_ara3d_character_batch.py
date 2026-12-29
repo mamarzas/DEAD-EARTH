@@ -386,6 +386,12 @@ def main() -> int:
                 "materials": x["glb"]["metrics"]["materialCount"],
                 "materialStatus": x["mobileBudgetReview"]["materialStatus"],
                 "heightMetres": x["medium"]["metadata"]["heightMetres"],
+                "highSourceTriangles": x["highSource"]["glb"]["metrics"]["triangleCount"],
+                "highSourceMaterials": x["highSource"]["glb"]["metrics"]["materialCount"],
+                "highSourceHeightMetres": x["highSource"]["metadata"]["heightMetres"],
+                "faceSeed": x["medium"]["metadata"]["faceSeed"],
+                "faceMorphologyHash": x["medium"]["metadata"]["faceModifierSha256"],
+                "curatedClipCount": x["medium"]["metadata"]["clipCount"],
             }
             for x in manifest["assets"]
         ],
