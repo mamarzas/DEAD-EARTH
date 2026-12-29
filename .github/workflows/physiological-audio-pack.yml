@@ -12,6 +12,7 @@ on:
       - "Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json"
       - "scripts/materialize_physiological_audio_pack.py"
       - "scripts/materialize_red_bay_generated_sfx_pack.py"
+      - "scripts/inspect_red_bay_sfx_archive.py"
       - "scripts/tests/test_physiological_audio_materializer.py"
       - "scripts/tests/test_red_bay_sfx_materializer.py"
       - ".github/workflows/physiological-audio-pack.yml"
@@ -59,6 +60,9 @@ jobs:
 
       - name: Run test-first materializer safety suites
         run: python -m unittest scripts.tests.test_physiological_audio_materializer scripts.tests.test_red_bay_sfx_materializer -v
+
+      - name: Inspect immutable Red Bay source ZIP and report per-file hashes
+        run: python scripts/inspect_red_bay_sfx_archive.py
 
       - name: Download and materialize both canonical checksum-pinned audio archives
         run: |
