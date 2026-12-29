@@ -68,6 +68,21 @@ Game Rig: 65-bone, Mixamo-compatible, Unity Humanoid, with WeaponR socket.
 
 خروجی آزمایشی Ara برای Scout در Detail=Medium برابر 51,474 triangle و 23 material slot بود؛ Detail=High برابر 162,136 triangle. Medium زیر سقف Intake هندسهٔ 60,000 است، اما 6,474 triangle بالاتر از هدف 45k و 19 slot بالاتر از هدف 4 و 15 slot بالاتر از hard cap هشت‌تایی Runtime است. بنابراین این خروجی‌ها صرفاً Source Candidate هستند؛ پیش از Runtime به LOD/Retopology و Material Atlas/Section Merge نیاز دارند. HighSource فقط مرجع Bake/Retopology خواهد بود.
 
+### نتیجهٔ اندازه‌گیری اولیهٔ خروجی Medium
+
+در اجرای واقعی Generator و پیش از انتقال فایل‌ها به Branch ورودی، چهار مدل Medium ساخته و از نظر GLB structure، skin joint count، animation inventory، material slots و height اندازه‌گیری شدند. این داده‌ها از Runner همان اجرای تولیدی هستند؛ آن مرحله در نهایت به‌علت محدودیت Permission توکن برای Push Workflow به Branch جدید نرسید، بنابراین هنوز Binary read-back از Git LFS و Unity Import تأیید نشده است.
+
+| مدل | Triangle | Skin joints | Animation channels/clips | Material slots | قد اندازه‌گیری‌شده | وضعیت بودجه |
+|---|---:|---:|---:|---:|---:|---|
+| BT_Scout | 59,510 | 69 | 41 | 23 | 1.76457 m | زیر سقف 60k؛ بالاتر از هدف 45k و نیازمند کاهش متریال |
+| BT_Rifleman | 74,880 | 69 | 41 | 23 | 1.69017 m | Source-only؛ نیازمند Retopology و Atlas |
+| BT_Lookout | 55,682 | 69 | 41 | 23 | 1.76354 m | زیر سقف 60k؛ بالاتر از هدف 45k و نیازمند کاهش متریال |
+| SV_RadioAmateur | 76,466 | 69 | 41 | 17 | 1.64957 m | Source-only؛ نیازمند Retopology و Atlas |
+
+این‌ها خروجی اولیهٔ Generator هستند؛ هیچ‌کدام Runtime-approved نیستند. 69 joint از نظر شمارش زیر سقف 90 است، اما وزن‌دهی، Human Avatar mapping و deformation هنوز فقط پس از Import واقعی Unity قابل قبول است. 41 clip ثبت‌شده نیز باید از نظر semantics، loop, root motion، foot sliding و transitions در Animator آزمایش شوند.
+
+به‌روزرسانی Validator اکنون geometry و material budget را جداگانه اندازه می‌گیرد و برای HighSource هم آمار مستقل در Manifest ذخیره می‌کند؛ HighSource فقط Bake/Retopology master است. در اجرای بعدی، علاوه بر این جدول، HighSource triangle/material/texture metrics، SHA-256 metadata و تطابق face morphology hash بین Medium/High نیز در خروجی Runner ثبت خواهد شد.
+
 ### LOD پیشنهادی برای موبایل
 
 LODها باید از مش اصلی با حفظ silhouette، silhouette تجهیزات و deformation نواحی مفصل تولید و در Unity اندازه‌گیری شوند:
