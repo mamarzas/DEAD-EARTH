@@ -100,7 +100,7 @@ Information gain is never a substitute for:
 - Returning to patrol discards unresolved pending cues but retains learned per-kind outcomes for the same target/encounter.
 - Search miss evidence is added only after the configured search-point sequence is exhausted.
 - Pattern observations are sampled only on the existing perception cadence (currently about 9 Hz), not every rendered frame.
-- Each causal memory uses two small fixed arrays for five classes and a fixed six-entry cue buffer.
+- Each causal memory uses three small fixed arrays for five classes and a fixed six-entry pending-cue buffer.
 - Information gain evaluates only the small set of already generated tactical candidates; no scene-wide query, new raycast fan or allocation-heavy collection is introduced.
 - No new third-party dependency, online call, save field or player-facing UI is added.
 
