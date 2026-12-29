@@ -13,6 +13,9 @@ namespace DeadEarth.Characters
         public const int LowAnisotropy = 2;
         public const int BalancedAnisotropy = 4;
         public const int HighAnisotropy = 8;
+        private static bool warnedAnisotropyDisabled;
+        private static bool warnedAnisotropyForced;
+        private static bool warnedMissingMipmaps;
 
         public static void Apply(GameObject visualRoot, int qualityLevel)
         {
@@ -30,6 +33,23 @@ namespace DeadEarth.Characters
                 : FilterMode.Trilinear;
 
             bool cinematicSkinning = qualityLevel >= 2;
+            AnisotropicFiltering globalAnisotropy = QualitySettings.anisotropicFiltering;
+            if (globalAnisotropy == AnisotropicFiltering.Disable && !warnedAnisotropyDisabled)
+            {
+                Debug.LogWarning(
+                    "[Ajax Visual Quality] Global anisotropic filtering is Disabled. " +
+                    "Ajax per-texture 2x/4x/8x levels are stored but the GPU will not use them. " +
+                    "Set the project Quality level to Per Texture to enable this profile.");
+                warnedAnisotropyDisabled = true;
+            }
+            else if (globalAnisotropy == AnisotropicFiltering.ForceEnable && !warnedAnisotropyForced)
+            {
+                Debug.LogWarning(
+                    "[Ajax Visual Quality] Global anisotropic filtering is Forced On. " +
+                    "Unity overrides per-texture values from 1x to 9x; Ajax tier-specific anisotropy is not preserved.");
+                warnedAnisotropyForced = true;
+            }
+
             var processedTextures = new HashSet<int>();
 
             Renderer[] renderers = visualRoot.GetComponentsInChildren<Renderer>(true);
@@ -68,6 +88,13 @@ namespace DeadEarth.Characters
                         texture.filterMode = filter;
                         texture.anisoLevel = Mathf.Clamp(anisotropy, 1, 16);
                         texture.mipMapBias = 0f;
+                        if (texture.mipmapCount <= 1 && !warnedMissingMipmaps)
+                        {
+                            Debug.LogWarning(
+                                "[Ajax Visual Quality] At least one Ajax texture has no mip chain. " +
+                                "Trilinear filtering cannot provide cross-mip transitions until its importer generates mipmaps.");
+                            warnedMissingMipmaps = true;
+                        }
                     }
                 }
             }
