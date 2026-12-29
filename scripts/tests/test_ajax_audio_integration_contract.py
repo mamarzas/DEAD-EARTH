@@ -93,5 +93,19 @@ class AjaxNaisIntegrationContracts(unittest.TestCase):
         self.assertNotIn("float animatorSpeed = next==", animator_block)
 
 
+    def test_interrupted_reload_cancels_its_owned_dsp_voice(self):
+        weapon = source("Assets/Scripts/Combat/WeaponController.cs")
+        configure = weapon.split("public void Configure(", 1)[1].split("public bool AddReserveAmmo", 1)[0]
+        disable = weapon.split("private void OnDisable()", 1)[1]
+        self.assertIn("private AudioSource reloadAudioVoice;", weapon)
+        self.assertIn("private AudioClip reloadAudioClip;", weapon)
+        self.assertIn("private void CancelPendingReloadAudio()", weapon)
+        self.assertIn("NaisTemporalAudioScheduler.Cancel(reloadAudioVoice, reloadAudioClip, transform);", weapon)
+        self.assertIn("CancelPendingReloadAudio();", configure)
+        self.assertIn("CancelPendingReloadAudio();", disable)
+        self.assertIn("reloadAudioClip = voice ? voice.clip : null;", weapon)
+        self.assertIn("reloadAudioVoice = null;", weapon)
+
+
 if __name__ == "__main__":
     unittest.main()
