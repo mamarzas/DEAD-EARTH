@@ -11,7 +11,7 @@ The new runtime is attached to the weapon visual root during WeaponController.Bi
 
 Dedicated mechanical Foley is synthesized deterministically at runtime as short mono AudioClips at AudioSettings.outputSampleRate. It uses damped resonant modes, band-limited noise, short contact transients, a DC blocker and a bounded peak normalization. The generated clips are cached by stable weapon ID, cue kind and sample rate. They are original procedural game Foley, not claimed to be authentic field recordings.
  
-Firing uses the same real bolt/slide node. Each accepted shot applies a bounded impulse to a critically-damped second-order spring; the impulse displaces the assembly rearward and returns it to its authored rest pose without taking transform ownership from the Animator, hand IK, or the actor root. The spring kernel is analytic and frame-rate independent:
+Firing uses the same real bolt/slide node. Each accepted shot applies a bounded impulse to a critically-damped second-order spring with angular natural frequency \`ωₙ = 70 rad/s\` (≈11.14 Hz); the impulse displaces the assembly rearward and returns it to its authored rest pose without taking transform ownership from the Animator, hand IK, or the actor root. The spring kernel is analytic and frame-rate independent:
 
 ```
 x(t) = (x0 + (v0 + ωx0)t)e^(-ωt)
