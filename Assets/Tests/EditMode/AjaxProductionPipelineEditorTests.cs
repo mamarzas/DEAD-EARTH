@@ -91,8 +91,6 @@ namespace DeadEarth.Tests
                 animator.GetComponentsInChildren<MultiAimConstraint>(true);
             MultiPositionConstraint[] pelvis =
                 animator.GetComponentsInChildren<MultiPositionConstraint>(true);
-            MultiPositionConstraint[] pelvis =
-                animator.GetComponentsInChildren<MultiPositionConstraint>(true);
             Assert.AreEqual(4, Array.FindAll(limbs, item => item && item.IsValid()).Length);
             Assert.GreaterOrEqual(Array.FindAll(aims, item => item && item.IsValid()).Length, 2);
             Assert.AreEqual(1, Array.FindAll(pelvis, item => item && item.IsValid()).Length);
