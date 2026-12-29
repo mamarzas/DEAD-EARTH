@@ -11,6 +11,7 @@ namespace DeadEarth.Tests
         {
             Assert.AreEqual(2.2f, CharacterAnimationTuning.ReferenceSpeedForState("Walk"), 0.0001f);
             Assert.AreEqual(3.8f, CharacterAnimationTuning.ReferenceSpeedForState("Run"), 0.0001f);
+            Assert.AreEqual(5.0f, CharacterAnimationTuning.ReferenceSpeedForState("Sprint"), 0.0001f);
             Assert.AreEqual(1.35f, CharacterAnimationTuning.ReferenceSpeedForState("Stalk"), 0.0001f);
             Assert.AreEqual(2.2f, CharacterAnimationTuning.ReferenceSpeedForState("Listen"), 0.0001f);
         }
