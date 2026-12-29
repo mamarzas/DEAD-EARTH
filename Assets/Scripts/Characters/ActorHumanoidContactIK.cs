@@ -43,7 +43,7 @@ namespace DeadEarth.Characters
         {
             public bool hasLocalSample;
             public bool locked;
-            public Vector3 previousActorLocalPosition;
+            public Vector3 previousWorldPosition;
             public Vector3 lockedPosition;
             public Quaternion lockedRotation;
             public float weight;
@@ -122,14 +122,14 @@ namespace DeadEarth.Characters
                 return;
             }
 
-            Vector3 actorLocalFoot = actorRoot
-                ? actorRoot.InverseTransformPoint(foot.position)
-                : transform.InverseTransformPoint(foot.position);
+            // A planted foot is nearly stationary in world space even while the
+            // actor root advances. Actor-local velocity would invert this signal.
+            Vector3 currentWorldFootPosition = foot.position;
             float delta = Mathf.Max(Time.deltaTime, 0.0001f);
-            float localFootSpeed = state.hasLocalSample
-                ? Vector3.Distance(actorLocalFoot, state.previousActorLocalPosition) / delta
+            float worldFootSpeed = state.hasLocalSample
+                ? Vector3.Distance(currentWorldFootPosition, state.previousWorldPosition) / delta
                 : 0f;
-            state.previousActorLocalPosition = actorLocalFoot;
+            state.previousWorldPosition = currentWorldFootPosition;
             state.hasLocalSample = true;
 
             if (!TryFindGround(foot.position, out RaycastHit groundHit))
@@ -145,7 +145,7 @@ namespace DeadEarth.Characters
             Quaternion correctedRotation =
                 Quaternion.FromToRotation(foot.up, groundHit.normal) * foot.rotation;
 
-            if (!state.locked && localFootSpeed <= contactCaptureSpeed &&
+            if (!state.locked && worldFootSpeed <= contactCaptureSpeed &&
                 groundGap >= -0.08f && groundGap <= contactCaptureGap)
             {
                 state.locked = true;
@@ -160,7 +160,7 @@ namespace DeadEarth.Characters
                 bool overReach = legReach > 0.01f &&
                     Vector3.Distance(upper.position, state.lockedPosition) >
                     legReach * maximumLockReachScale;
-                bool liftOff = localFootSpeed >= contactReleaseSpeed &&
+                bool liftOff = worldFootSpeed >= contactReleaseSpeed &&
                     groundGap > contactCaptureGap * 0.72f;
                 if (overReach || liftOff)
                     state.locked = false;

@@ -66,6 +66,8 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("Physics.SphereCastNonAlloc", source)
         self.assertIn("HumanBodyBones.LeftFoot", source)
         self.assertIn("HumanBodyBones.RightFoot", source)
+        self.assertIn("previousWorldPosition", source)
+        self.assertIn("worldFootSpeed", source)
         self.assertIn("ActorInteractionIKTarget", source)
         self.assertIn("ActorWeaponGripTargets", source)
         self.assertIn("groundHits", source)

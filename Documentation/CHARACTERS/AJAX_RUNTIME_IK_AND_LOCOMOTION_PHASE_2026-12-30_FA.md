@@ -39,7 +39,7 @@ The BlendTree phase clock removes a second speed multiplier from this state; the
 - Valid Humanoid Avatar and a runtime Animator Controller are mandatory.
 - The solver runs at execution order 11000, after `ActorEmbodiment` (10000), so the procedural pose layer cannot overwrite final contacts.
 - Foot probes use a fixed-size `SphereCastNonAlloc` buffer; actor-owned colliders are ignored.
-- Contact capture uses foot velocity in actor-local space and a bounded ground gap; the stance target is locked in world space.
+- Contact capture uses measured world-space foot velocity and a bounded ground gap; a planted foot remains nearly stationary in world space while the actor root advances, and the stance target is locked in world space.
 - Each leg uses a law-of-cosines two-bone solve with measured upper/lower segment lengths and reach clamping.
 - The lock releases on lift-off, loss of grounding, invalid avatar state, or leg reach overrun.
 - Foot orientation follows the sampled surface normal, subject to a minimum walkable-normal threshold.
