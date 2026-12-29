@@ -72,3 +72,39 @@ MOSS یک مدل Text-to-Audio برای افکت‌های غیرگفتاری ا�
 7. جایگاه هر شیء با Red Bay/Quarantine Docks lore و mission requirement تطبیق داده شود.
 
 این PR فقط Gateهای منبع و GLB ایستا را اجرا می‌کند؛ هیچ مدل به prefab/scene/gameplay runtime ارتقا داده نمی‌شود.
+
+
+## یافتهٔ جدید پس از Materialization: سازگاری GLB با glTFast
+
+بعد از دریافت و اعتبارسنجی اولیه، فقط به «Khronos-valid» بسنده نشد. Manifest روی 18 منبع واقعی بررسی شد:
+
+- 18 از 18 مدل از EXT_texture_webp استفاده می‌کنند و 60 تصویر تعبیه‌شده در کل pack دارند.
+- همهٔ تصاویر 1024×1024 هستند؛ در منبع 157,020 triangle و مجموعاً 13,899,920 byte payload وجود دارد.
+- generator از KHR_materials_specular و wall-lamp از KHR_materials_emissive_strength استفاده می‌کنند.
+- دو مورد از سقف اولیهٔ 20,000 triangle عبور می‌کنند: metal-jerrycan با 20,022 و caged-ceiling-light با 22,893 triangle.
+- همهٔ 18 مدل Material Count زیر سقف 4 هستند.
+
+بررسی Feature Matrix رسمی glTFast نشان می‌دهد EXT_texture_webp در مسیر واردکنندهٔ فعلی پشتیبانی‌شده اعلام نشده و برای KHR_materials_specular نیز صرفاً وضعیت issue/info ثبت شده است. بنابراین وارد کردن مستقیم GLBها می‌توانست geometry را نمایش دهد اما textureها یا material semantics را ناقص کند.
+
+### ImporterPrep چیست؟
+
+ابزار جدید Tools/CommunityAssetIntake/transcode_polyhaven_webp_glbs.py یک نسخهٔ مشتق‌شده و جدا از فایل منبع می‌سازد:
+
+1. GLB 2.0 را parse می‌کند و JSON/BIN chunkها و حدود bufferViewها را بررسی می‌کند.
+2. WebPهای embedded را decode می‌کند و PNG تولید می‌کند؛ نمونه‌های pixel بعد از decode از نظر رنگ/alpha حفظ می‌شوند.
+3. تصویر PNG را به BIN اضافه می‌کند و bufferView جدید می‌سازد؛ فایل منبع به هیچ‌وجه overwrite نمی‌شود.
+4. منبع تصویر texture را از EXT_texture_webp به texture.source استاندارد glTF منتقل می‌کند و فقط همان extension را حذف می‌کند.
+5. سایر material extensionها را بدون حدس یا حذف حفظ می‌کند و در manifest گزارش می‌دهد.
+6. نسخهٔ مشتق‌شده را در AssetStaging/.../ImporterPrep نگه می‌دارد؛ هیچ‌کدام هنوز داخل Assets، Prefab، Scene یا Runtime Resources نیستند.
+
+Workflow همان Khronos validator پروژه را یک‌بار روی 18 منبع و یک‌بار روی 18 مشتق اجرا می‌کند و 36 گزارش مستقل ذخیره می‌کند. تست‌های تبدیل روی WebP واقعیِ fixture، alpha، pixel equality، سالم ماندن geometry bytes، جلوگیری از تغییر source، رد URI خارجی و حفظ material extensionها اجرا می‌شوند.
+
+### مواردی که عمداً هنوز باز هستند
+
+- تبدیل WebP به PNG صرفاً importer compatibility را هدف می‌گیرد؛ اندازهٔ GPU texture در runtime را کم نمی‌کند و ممکن است حجم بسته را افزایش دهد.
+- KHR_materials_specular و KHR_materials_emissive_strength بدون مدرک ریاضی و بصری حذف یا approximate نمی‌شوند.
+- دو مدل بالای بودجهٔ اولیه باید در Blender/Unity برای LOD یا simplification بررسی شوند.
+- حتی Khronos validation موفق نیز جای Unity 6000.7.1f1 import، مقیاس/محورها/pivot، PBR، color-space، normal-map، contact، collider، LOD و Android profiling را نمی‌گیرد.
+- تا پایان اجرای workflow و بررسی manifest مشتق‌شده، تعداد derivativeهای تولیدشده و وضعیت extensionهای باقی‌مانده را موفق فرض نکنید.
+
+مسیر انتخاب‌شده بنابراین دو لایه دارد: immutable source evidence و ImporterPrep derivatives. فقط پس از Unity import واقعی، Visual QA و Performance QA می‌توان موردی را از staging به production promotion داد.
