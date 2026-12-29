@@ -201,7 +201,7 @@ namespace DeadEarth.Tests.EditMode
 
                 Transform bolt = FindNode(instance.transform, "bolt", "boltcarrier", "slide");
                 Assert.IsNotNull(bolt);
-                Vector3 authoredRest = bolt.localPosition;
+                Vector3 authoredRestWorld = bolt.position;
 
                 runtime.TriggerShotMotionImpulse();
                 float peak = 0f;
@@ -214,7 +214,7 @@ namespace DeadEarth.Tests.EditMode
 
                 Assert.That(peak, Is.InRange(0.45f, 0.95f),
                     weaponId + " firing impulse must produce a visible bounded bolt stroke.");
-                Assert.That(Vector3.Distance(bolt.localPosition, authoredRest), Is.LessThan(0.0001f),
+                Assert.That(Vector3.Distance(bolt.position, authoredRestWorld), Is.LessThan(0.0001f),
                     weaponId + " bolt must return to its authored rest pose.");
                 Assert.That(runtime.FireBoltOffset, Is.LessThan(0.005f));
             }
