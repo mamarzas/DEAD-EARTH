@@ -231,7 +231,7 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("activePlayerPrefabUnchanged = true", source)
         self.assertIn("animator.avatar.isHuman", source)
         self.assertIn('modelName.stringValue != "AjaxRigged"', source)
-        self.assertIn('"CANDIDATE_EDITOR_IMPORT_AND_CONTROLLER_VALIDATED"', source)
+        self.assertIn('"CANDIDATE_EDITOR_IMPORT_CONTROLLER_AND_RIGGING_VALIDATED"', source)
 
     def test_licensed_editor_integration_test_builds_real_candidate_pipeline(self):
         source = EDITOR_PIPELINE_TESTS.read_text(encoding="utf-8")
