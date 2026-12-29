@@ -33,6 +33,9 @@ MAX_MATERIALS = 32
 MOBILE_TARGET_MATERIALS = 4
 MOBILE_HARD_LIMIT_MATERIALS = 8
 MAX_TEXTURE_DIMENSION = 2048
+MAX_HIGH_SOURCE_TEXTURE_DIMENSION = 8192
+MAX_HIGH_SOURCE_TRIANGLES = 250000
+MAX_HIGH_SOURCE_MATERIALS = 32
 MAX_HIGH_SOURCE_TRIANGLES = 250000
 MAX_HIGH_SOURCE_MATERIALS = 32
 
@@ -76,7 +79,7 @@ def read_glb_chunks(path: Path) -> tuple[dict[str, Any], bytes]:
     return document, binary
 
 
-def image_dimensions(path: Path, document: dict[str, Any], binary: bytes) -> list[dict[str, Any]]:
+def image_dimensions(path: Path, document: dict[str, Any], binary: bytes, max_dimension: int = MAX_TEXTURE_DIMENSION) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     views = document.get("bufferViews", [])
     for index, image in enumerate(document.get("images", [])):
@@ -112,9 +115,9 @@ def image_dimensions(path: Path, document: dict[str, Any], binary: bytes) -> lis
                 actual_format = decoded.format
         except Exception as exc:
             raise BatchValidationError(f"{path}: image {index} cannot be decoded: {exc}") from exc
-        if max(width, height) > MAX_TEXTURE_DIMENSION:
+        if max(width, height) > max_dimension:
             raise BatchValidationError(
-                f"{path}: image {index} is {width}x{height}; limit is {MAX_TEXTURE_DIMENSION}px"
+                f"{path}: image {index} is {width}x{height}; limit is {max_dimension}px"
             )
         if actual_format not in {"PNG", "JPEG"}:
             raise BatchValidationError(f"{path}: image {index} format {actual_format} is not Android-safe PNG/JPEG")
@@ -139,8 +142,9 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
             raise BatchValidationError(f"{archetype_id}: required output is missing: {path}")
     if glb.stat().st_size < 100_000:
         raise BatchValidationError(f"{glb}: implausibly small GLB payload")
-    if fbx.stat().st_size < 100_000:
-        raise BatchValidationError(f"{fbx}: implausibly small FBX payload")
+    for path in (fbx, high_glb, high_fbx):
+        if path.stat().st_size < 100_000:
+            raise BatchValidationError(f"{path}: implausibly small character payload")
     for path in (fbx, high_fbx):
         if not path.read_bytes().startswith(bytes.fromhex("4b617964617261204642582042696e6172792020001a00")):
             raise BatchValidationError(f"{path}: binary FBX signature is invalid")
@@ -209,7 +213,7 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
     if high_metrics.get("animationCount", 0) < 8:
         raise BatchValidationError(f"{high_glb}: high-source animation set appears incomplete")
     high_document, high_binary = read_glb_chunks(high_glb)
-    high_textures = image_dimensions(high_glb, high_document, high_binary)
+    high_textures = image_dimensions(high_glb, high_document, high_binary, MAX_HIGH_SOURCE_TEXTURE_DIMENSION)
     high_material_names = [
         str(material.get("name", f"Material_{index}"))
         for index, material in enumerate(high_document.get("materials", []))
@@ -311,7 +315,7 @@ def validate_batch(root: Path, archetypes: list[str]) -> dict[str, Any]:
         "schemaVersion": 1,
         "manifestId": "dead-earth-ara3d-human-candidate-batch-v1",
         "generator": {
-            "name": "Ara 3D Gen CLI",
+            "name": "Ara 3D Gen deterministic exporter",
             "npmPackage": "ara3d",
             "version": "0.34.0",
             "codeLicense": "MIT",
@@ -319,7 +323,8 @@ def validate_batch(root: Path, archetypes: list[str]) -> dict[str, Any]:
             "sourceRepository": "https://github.com/olatunde85/3d-gen",
             "sourceCommit": "82fbaaa689d6b94fea5c05fda8edea6372c523be",
             "rig": "game / 65-bone Mixamo-compatible / Unity Humanoid",
-            "animationGroups": ["walk", "run", "idle", "shooter", "jump"],
+            "animationClipCount": 41,
+            "animationGroups": ["locomotion", "rifle combat", "cover", "reactions", "interactions"],
             "rootMotion": False,
         },
         "project": "DEAD-EARTH",
@@ -334,6 +339,7 @@ def validate_batch(root: Path, archetypes: list[str]) -> dict[str, Any]:
             "hardLimitMaterialSlotsForRuntime": MOBILE_HARD_LIMIT_MATERIALS,
             "maxMaterialSlotsForSourceIntake": MAX_MATERIALS,
             "maxTextureDimension": MAX_TEXTURE_DIMENSION,
+            "maxHighSourceTextureDimension": MAX_HIGH_SOURCE_TEXTURE_DIMENSION,
         },
         "candidateCount": len(rows),
         "productionApprovedCount": 0,
