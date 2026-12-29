@@ -51,6 +51,17 @@ namespace DeadEarth.Characters
         private FootState leftFootState;
         private FootState rightFootState;
 
+        public MotionContactMask CurrentContactMask
+        {
+            get
+            {
+                MotionContactMask mask = MotionContactMask.None;
+                if (leftFootState.locked) mask |= MotionContactMask.LeftFoot;
+                if (rightFootState.locked) mask |= MotionContactMask.RightFoot;
+                return mask;
+            }
+        }
+
         private struct FootState
         {
             public bool hasLocalSample;
