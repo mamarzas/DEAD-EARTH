@@ -79,6 +79,15 @@ class Ara3DCharacterPipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             age_years_to_normalized(91)
 
+    def test_ara_eye_values_match_the_pinned_generator_enumeration(self):
+        valid_eyes = {
+            "blue", "bluegreen", "brown", "darkbrown", "blackbrown",
+            "brownlight", "deepblue", "green", "grey", "ice", "lightblue",
+        }
+        for path in sorted(RECIPE_DIR.glob("*.ara-character.json")):
+            recipe = json.loads(path.read_text(encoding="utf-8"))
+            self.assertIn(recipe["params"]["eyes"], valid_eyes, path.name)
+
     def test_cli_adapter_preserves_preset_and_overrides_only_declared_values(self):
         recipe = json.loads((RECIPE_DIR / "bt-02-rifleman.ara-character.json").read_text(encoding="utf-8"))
         params, _ = build_cli_params(recipe)
