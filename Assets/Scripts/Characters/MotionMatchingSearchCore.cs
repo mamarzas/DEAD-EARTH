@@ -208,6 +208,228 @@ namespace DeadEarth.Characters
             return true;
         }
 
+        /// <summary>
+        /// Two-stage bounded search for mobile runtime use. The first pass evaluates
+        /// a sparse pose/velocity subset plus full trajectory/contact/continuity and
+        /// retains only the best K sample indices in caller-owned scratch memory.
+        /// The second pass computes the exact full feature cost for that shortlist.
+        /// This avoids per-query allocations and bounds expensive full-pose evaluation.
+        /// </summary>
+        public static bool TryFindBestMatchCoarse(
+            ReadOnlySpan<float> queryPose,
+            ReadOnlySpan<float> queryVelocity,
+            ReadOnlySpan<float> queryTrajectory,
+            MotionContactMask queryContacts,
+            ReadOnlySpan<float> samplePose,
+            ReadOnlySpan<float> sampleVelocity,
+            ReadOnlySpan<float> sampleTrajectory,
+            ReadOnlySpan<MotionMatchingCandidate> candidates,
+            int poseDimension,
+            int velocityDimension,
+            int trajectoryDimension,
+            int requiredActionTag,
+            int currentClipIndex,
+            float currentTimeSeconds,
+            float minimumSameClipTimeSeparationSeconds,
+            in MotionMatchingWeights weights,
+            Span<int> shortlistIndices,
+            Span<float> shortlistCosts,
+            out MotionMatchingMatch match)
+        {
+            match = default;
+            int sampleCount = candidates.Length;
+            int shortlistCapacity = Math.Min(shortlistIndices.Length, shortlistCosts.Length);
+            if (sampleCount == 0 || shortlistCapacity == 0 || poseDimension <= 0 ||
+                velocityDimension < 0 || trajectoryDimension < 0 ||
+                queryPose.Length != poseDimension ||
+                queryVelocity.Length != velocityDimension ||
+                queryTrajectory.Length != trajectoryDimension ||
+                samplePose.Length != sampleCount * poseDimension ||
+                sampleVelocity.Length != sampleCount * velocityDimension ||
+                sampleTrajectory.Length != sampleCount * trajectoryDimension ||
+                !IsFinite(queryPose) || !IsFinite(queryVelocity) ||
+                !IsFinite(queryTrajectory))
+                return false;
+
+            float minimumSeparation = IsFinite(minimumSameClipTimeSeparationSeconds)
+                ? Math.Max(0f, minimumSameClipTimeSeparationSeconds)
+                : 0f;
+            int shortlistCount = 0;
+
+            for (int i = 0; i < sampleCount; i++)
+            {
+                MotionMatchingCandidate candidate = candidates[i];
+                if (!IsValidCandidate(candidate, requiredActionTag))
+                    continue;
+
+                if (!TryGetContinuityCost(
+                    candidate, currentClipIndex, currentTimeSeconds,
+                    minimumSeparation, out float continuityCost))
+                    continue;
+
+                int poseOffset = i * poseDimension;
+                int velocityOffset = i * velocityDimension;
+                int trajectoryOffset = i * trajectoryDimension;
+
+                float coarsePoseCost = MeanSquaredSparse(
+                    queryPose, samplePose.Slice(poseOffset, poseDimension), 12);
+                float coarseVelocityCost = velocityDimension == 0
+                    ? 0f
+                    : MeanSquaredSparse(
+                        queryVelocity,
+                        sampleVelocity.Slice(velocityOffset, velocityDimension), 8);
+                float trajectoryCost = trajectoryDimension == 0
+                    ? 0f
+                    : MeanSquared(
+                        queryTrajectory,
+                        sampleTrajectory.Slice(trajectoryOffset, trajectoryDimension));
+
+                if (!IsFinite(coarsePoseCost) || !IsFinite(coarseVelocityCost) ||
+                    !IsFinite(trajectoryCost))
+                    continue;
+
+                int contactDifference = CountBits(
+                    (byte)(candidate.Contacts ^ queryContacts));
+                float coarseCost = weights.Pose * coarsePoseCost +
+                    weights.Velocity * coarseVelocityCost +
+                    weights.Trajectory * trajectoryCost +
+                    weights.Contact * contactDifference +
+                    weights.Continuity * continuityCost;
+                if (!IsFinite(coarseCost))
+                    continue;
+
+                int insertionIndex = shortlistCount;
+                while (insertionIndex > 0 &&
+                    coarseCost < shortlistCosts[insertionIndex - 1] - CostTieEpsilon)
+                {
+                    if (insertionIndex < shortlistCapacity)
+                    {
+                        shortlistIndices[insertionIndex] = shortlistIndices[insertionIndex - 1];
+                        shortlistCosts[insertionIndex] = shortlistCosts[insertionIndex - 1];
+                    }
+                    insertionIndex--;
+                }
+
+                if (insertionIndex >= shortlistCapacity)
+                    continue;
+
+                shortlistIndices[insertionIndex] = i;
+                shortlistCosts[insertionIndex] = coarseCost;
+                if (shortlistCount < shortlistCapacity)
+                    shortlistCount++;
+            }
+
+            float bestCost = float.PositiveInfinity;
+            int bestIndex = -1;
+            for (int entry = 0; entry < shortlistCount; entry++)
+            {
+                int i = shortlistIndices[entry];
+                MotionMatchingCandidate candidate = candidates[i];
+                if (!TryGetContinuityCost(
+                    candidate, currentClipIndex, currentTimeSeconds,
+                    minimumSeparation, out float continuityCost))
+                    continue;
+
+                int poseOffset = i * poseDimension;
+                int velocityOffset = i * velocityDimension;
+                int trajectoryOffset = i * trajectoryDimension;
+
+                float poseCost = MeanSquared(
+                    queryPose, samplePose.Slice(poseOffset, poseDimension));
+                float velocityCost = velocityDimension == 0
+                    ? 0f
+                    : MeanSquared(
+                        queryVelocity, sampleVelocity.Slice(velocityOffset, velocityDimension));
+                float trajectoryCost = trajectoryDimension == 0
+                    ? 0f
+                    : MeanSquared(
+                        queryTrajectory, sampleTrajectory.Slice(
+                            trajectoryOffset, trajectoryDimension));
+
+                if (!IsFinite(poseCost) || !IsFinite(velocityCost) ||
+                    !IsFinite(trajectoryCost))
+                    continue;
+
+                int contactDifference = CountBits(
+                    (byte)(candidate.Contacts ^ queryContacts));
+                float cost = weights.Pose * poseCost +
+                    weights.Velocity * velocityCost +
+                    weights.Trajectory * trajectoryCost +
+                    weights.Contact * contactDifference +
+                    weights.Continuity * continuityCost;
+                if (IsFinite(cost) && cost < bestCost - CostTieEpsilon)
+                {
+                    bestCost = cost;
+                    bestIndex = i;
+                }
+            }
+
+            if (bestIndex < 0)
+                return false;
+
+            MotionMatchingCandidate best = candidates[bestIndex];
+            match = new MotionMatchingMatch(
+                bestIndex, best.ClipIndex, best.TimeSeconds, best.Contacts, bestCost);
+            return true;
+        }
+
+        private static bool IsValidCandidate(
+            in MotionMatchingCandidate candidate, int requiredActionTag)
+        {
+            return candidate.ClipIndex >= 0 &&
+                IsFinite(candidate.TimeSeconds) && candidate.TimeSeconds >= 0f &&
+                IsFinite(candidate.ClipDurationSeconds) &&
+                candidate.ClipDurationSeconds > 0f &&
+                candidate.TimeSeconds <= candidate.ClipDurationSeconds &&
+                (requiredActionTag < 0 || candidate.ActionTag == requiredActionTag);
+        }
+
+        private static bool TryGetContinuityCost(
+            in MotionMatchingCandidate candidate,
+            int currentClipIndex,
+            float currentTimeSeconds,
+            float minimumSeparation,
+            out float continuityCost)
+        {
+            continuityCost = 0f;
+            if (candidate.ClipIndex != currentClipIndex ||
+                !IsFinite(currentTimeSeconds) || currentTimeSeconds < 0f)
+                return true;
+
+            float delta = Math.Abs(candidate.TimeSeconds - currentTimeSeconds);
+            delta = Math.Min(delta, Math.Max(0f, candidate.ClipDurationSeconds - delta));
+            if (delta < minimumSeparation)
+                return false;
+
+            continuityCost = delta / candidate.ClipDurationSeconds;
+            return true;
+        }
+
+        private static float MeanSquaredSparse(
+            ReadOnlySpan<float> query,
+            ReadOnlySpan<float> sample,
+            int maximumDimensions)
+        {
+            if (query.Length != sample.Length || maximumDimensions <= 0)
+                return float.PositiveInfinity;
+
+            int stride = Math.Max(1, query.Length / maximumDimensions);
+            double total = 0d;
+            int count = 0;
+            for (int i = 0; i < query.Length; i += stride)
+            {
+                float a = query[i];
+                float b = sample[i];
+                if (!IsFinite(a) || !IsFinite(b))
+                    return float.PositiveInfinity;
+                double difference = (double)a - b;
+                total += difference * difference;
+                count++;
+            }
+
+            return count > 0 ? (float)(total / count) : 0f;
+        }
+
         private static float MeanSquared(ReadOnlySpan<float> query, ReadOnlySpan<float> sample)
         {
             double total = 0d;
