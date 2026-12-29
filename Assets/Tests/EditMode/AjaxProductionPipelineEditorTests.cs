@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using DeadEarth.Editor;
+using DeadEarth.Characters;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
