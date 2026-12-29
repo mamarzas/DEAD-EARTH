@@ -133,3 +133,18 @@ secret is absent rather than displaying a misleading green result while Editor
 tests are skipped. None of the source-only results is a substitute for Unity
 semantic compilation, Animator retarget playback, render comparison or Android
 device profiling.
+
+## Upstream tool and plugin evaluation
+
+This work uses existing project tools first; no second animation runtime or parallel GLB parser was introduced.
+
+| Tool / repository | Purpose | Decision for Ajax |
+|---|---|---|
+| Existing `com.unity.cloud.gltfast 6.21.0` | Native GLB skin/mesh/PBR import | Already installed; retained as the canonical Ajax importer. |
+| Quaternius Universal Animation Library Standard (UAL1) | Retargetable humanoid motion clips | Adopted as a CC0 animation source only. The pinned source archive and FBX hashes are checked before import. The Standard file contains 43 animation takes; only the 18 validated game states are mapped to Ajax. |
+| `needle-mirror/com.unity.animation.rigging` 1.4.1 | Animation C# Jobs, Two Bone IK, Multi-Aim, rig constraints | Reviewed, not yet added to the project. Its package targets Unity 6000.0 and adds a Burst dependency. It is the preferred next candidate for measured foot planting and weapon-hand IK, but adding it before the native Humanoid retarget and baseline PlayMode QA would add a second runtime deformation layer without verified ordering/performance. |
+| `Unity-Technologies/animation-rigging-advanced-character-interaction` | Official advanced rigging/interactions samples | Reviewed as an implementation reference, not copied wholesale; it is a sample project rather than a drop-in package for the project's FieldActor/ActorEmbodiment lifecycle. |
+| Existing `CharacterSkinSurfaceAssetBuilder` + `DeadEarth/Character/SkinSSS` | Tileable pores, micro-normal, natural redness/blemishes, roughness variation and thin-tissue SSS | Retained. Builder only targets explicitly named skin/flesh/epidermis slots. Ajax currently imports as one mixed material covering skin, clothing and equipment, so applying this shader to its single slot would corrupt camouflage, tactical gear and other surfaces. Material/ID separation or a verified skin mask is required before assigning Ajax SSS. |
+| Existing `RealityImperfectionLit` | Environment dirt, moss, wear and wetness response | Not assigned to Ajax; its intended domain is environmental surfaces and vegetation. |
+
+The Rigging package review is not a claim that IK is integrated. It remains a gated candidate for a later pass after the Editor-created Avatar and clip set are proven in Unity 6000.7.1f1.
