@@ -29,9 +29,12 @@ namespace DeadEarth.Editor
         private const float MinimumCharacterHeightMeters = 1.35f;
         private const float MaximumCharacterHeightMeters = 2.15f;
 
+        public static bool LastBuildSucceeded { get; private set; }
+
         [MenuItem("DEAD-EARTH/Characters/Build Ajax Rigged Candidate From Selected Model")]
         public static void BuildCandidate()
         {
+            LastBuildSucceeded = false;
             string modelPath = AssetDatabase.GetAssetPath(Selection.activeObject);
             if (string.IsNullOrEmpty(modelPath))
             {
@@ -281,6 +284,7 @@ namespace DeadEarth.Editor
 
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
+                LastBuildSucceeded = true;
 
                 string avatarKind = animator.avatar.isHuman ? "Humanoid" : "Generic";
                 Debug.Log("Ajax rigged candidate created without replacing the active prefab. " +
@@ -299,7 +303,8 @@ namespace DeadEarth.Editor
                     ", weaponMount=" + mount.name +
                     ". Verify all locked appearance details visually before promotion.");
 
-                EditorUtility.DisplayDialog("Ajax candidate created",
+                if (!Application.isBatchMode)
+                    EditorUtility.DisplayDialog("Ajax candidate created",
                     "A separate AjaxRiggedCandidate prefab was created. The active Ajax prefab and existing source assets remain unchanged.\n\n" +
                     "Avatar: " + avatarKind + "\n" +
                     "Core anatomy mapping: " + (anatomy.Completeness * 100f).ToString("0") + "%\n" +
@@ -314,8 +319,10 @@ namespace DeadEarth.Editor
             }
             catch (Exception exception)
             {
-                Debug.LogError("Ajax candidate build stopped safely: " + exception.Message);
-                EditorUtility.DisplayDialog("Ajax candidate not created", exception.Message, "OK");
+                LastBuildSucceeded = false;
+                Debug.LogError("Ajax candidate build stopped safely: " + exception);
+                if (!Application.isBatchMode)
+                    EditorUtility.DisplayDialog("Ajax candidate not created", exception.Message, "OK");
             }
             finally
             {
