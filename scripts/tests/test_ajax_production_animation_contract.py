@@ -133,6 +133,13 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("activePlayerPrefabUnchanged", source)
         self.assertIn("DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS", source)
 
+    def test_fbx_clip_name_resolution_handles_armature_and_baselayer_takes(self):
+        source = ANIMATION_BUILDER.read_text(encoding="utf-8")
+        self.assertIn("SemanticClipName", source)
+        self.assertIn("importedName.Split('|')", source)
+        self.assertIn('segment, "baselayer"', source)
+        self.assertIn("OrderBy(clip => SemanticClipName(clip.name).Length)", source)
+
     def test_acquisition_is_hash_pinned_cc0_and_quarantined(self):
         source = ACQUIRE.read_text(encoding="utf-8")
         self.assertIn("cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724", source)
