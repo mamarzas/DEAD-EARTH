@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using DeadEarth.Characters;
+using DeadEarth.EditorTools;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
