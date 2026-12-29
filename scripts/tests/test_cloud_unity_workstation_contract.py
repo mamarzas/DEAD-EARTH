@@ -153,6 +153,33 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         self.assertIn("GPU به VM اضافه نمی‌شود", free_doc)
         self.assertIn("Windows Server VM ساخته نمی‌شود", free_doc)
 
+
+    def test_lightning_unity_host_probe_is_read_only_and_fails_closed(self):
+        source = (TOOLS / "Probe-Lightning-Unity-Host.sh").read_text(encoding="utf-8")
+        for required in (
+            "/etc/os-release", '"24.04"', '"26.04"', "x86_64",
+            "/.dockerenv", "/run/.containerenv", "systemd-detect-virt",
+            "nvidia-smi --query-gpu=name,driver_version,memory.total",
+            "CPU_CORES", "RAM_KIB", "FREE_KIB", "Xorg", "gnome-session",
+            "x11vnc", "websockify", "lightning-unity-host-probe.json",
+            "candidate-not-validated", "NOT A QUALIFIED UNITY DESKTOP HOST",
+        ):
+            self.assertIn(required, source)
+        for forbidden in (
+            "apt-get install", "curl ", "wget ", "unity install",
+            "ngrok", "localhost.run", "git clone", "git push",
+        ):
+            self.assertNotIn(forbidden, source)
+        self.assertIn("container/emulation/compatibility layer", source.lower())
+
+    def test_lightning_ci_rehearses_the_real_bootstrap_without_lfs_or_paid_gpu(self):
+        workflow = (ROOT / ".github" / "workflows" / "cloud-unity-workstation-contract.yml").read_text(encoding="utf-8")
+        self.assertIn("lightning-free-bootstrap-rehearsal", workflow)
+        self.assertIn("DEAD_EARTH_ROOT:", workflow)
+        self.assertIn("bash Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh", workflow)
+        self.assertIn("lfs: false", workflow)
+        self.assertIn("Initialize-Lightning-FreeStudio.sh Tools/CloudUnityWorkstation/Probe-Lightning-Unity-Host.sh", workflow)
+
     def test_runbook_bootstrap_hash_matches_committed_script_bytes(self):
         source = (ROOT / "Documentation" / "CLOUD_UNITY_WORKSTATION.md").read_text(encoding="utf-8")
         script = (TOOLS / "Initialize-CloudUnityWorkstation.ps1").read_bytes()
