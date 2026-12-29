@@ -1002,6 +1002,9 @@ namespace DeadEarth.EditorTools
 
         static void AddTerrainDetails(TerrainData data)
         {
+            // At 512 samples over 1,024 m, each density cell represents 2 m x 2 m.
+            // Detail masks are ecological: broad forest-floor grass, moisture-biased ferns,
+            // and a narrow bank-only reed belt. Routes and steep ground remain clear.
             const int resolution = 512;
             data.SetDetailResolution(resolution, 16);
 
@@ -1016,6 +1019,12 @@ namespace DeadEarth.EditorTools
             AssetDatabase.ImportAsset(fernPath, ImportAssetOptions.ForceUpdate);
             ConfigureTextureImport(fernPath, false, true);
             Texture2D fernTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(fernPath);
+
+            string reedPath = Vegetation + "/DT_Caspian_River_Reed.png";
+            File.WriteAllBytes(reedPath, MakeReedDetailTexture().EncodeToPNG());
+            AssetDatabase.ImportAsset(reedPath, ImportAssetOptions.ForceUpdate);
+            ConfigureTextureImport(reedPath, false, true);
+            Texture2D reedTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(reedPath);
 
             data.detailPrototypes = new[]
             {
@@ -1037,9 +1046,21 @@ namespace DeadEarth.EditorTools
                     renderMode = DetailRenderMode.GrassBillboard,
                     healthyColor = new Color(.20f,.34f,.12f),
                     dryColor = new Color(.30f,.28f,.17f),
-                    minWidth = .75f, maxWidth = 1.45f,
-                    minHeight = .35f, maxHeight = .75f,
+                    minWidth = .80f, maxWidth = 1.55f,
+                    minHeight = .55f, maxHeight = 1.25f,
                     noiseSpread = .28f,
+                    usePrototypeMesh = false,
+                    useInstancing = true
+                },
+                new DetailPrototype
+                {
+                    prototypeTexture = reedTexture,
+                    renderMode = DetailRenderMode.GrassBillboard,
+                    healthyColor = new Color(.34f,.39f,.20f),
+                    dryColor = new Color(.46f,.38f,.24f),
+                    minWidth = .28f, maxWidth = .62f,
+                    minHeight = 1.10f, maxHeight = 2.05f,
+                    noiseSpread = .34f,
                     usePrototypeMesh = false,
                     useInstancing = true
                 }
@@ -1047,26 +1068,100 @@ namespace DeadEarth.EditorTools
 
             var grass = new int[resolution, resolution];
             var ferns = new int[resolution, resolution];
+            var reeds = new int[resolution, resolution];
             for (int z = 0; z < resolution; z++)
             for (int x = 0; x < resolution; x++)
             {
                 float wx = OriginX + (x + .5f) * Width / resolution;
                 float wz = OriginZ + (z + .5f) * Length / resolution;
-                float slope = data.GetSteepness(x / (float)(resolution - 1), z / (float)(resolution - 1));
-                float forest = Mathf.SmoothStep(-55f, 35f, wx) * (1f - Mathf.SmoothStep(395f, 465f, wx));
+                float slope = data.GetSteepness(
+                    x / (float)(resolution - 1),
+                    z / (float)(resolution - 1));
+
+                float forestX = Mathf.SmoothStep(-55f, 35f, wx) *
+                    (1f - Mathf.SmoothStep(395f, 465f, wx));
+                float forestZ = Mathf.SmoothStep(45f, 115f, wz) *
+                    (1f - Mathf.SmoothStep(850f, 950f, wz));
+                float forest = forestX * forestZ;
                 float slopeMask = 1f - Mathf.SmoothStep(26f, 42f, slope);
-                float riverMask = 1f - Mathf.SmoothStep(8f, 22f, Mathf.Abs(wx - RiverCenterX(wz)));
+
                 float route = Mathf.Max(
                     RouteInfluence(wx,wz,new Vector2(0f,-15f),new Vector2(0f,288f),17f),
                     RouteInfluence(wx,wz,new Vector2(0f,288f),new Vector2(-155f,355f),14f));
-                route = Mathf.Max(route, RouteInfluence(wx,wz,new Vector2(115f,465f),new Vector2(290f,670f),12f));
-                float patch = .45f + Noise(wx,wz,.032f,47f) * .55f;
-                grass[z,x] = Mathf.RoundToInt(4f * forest * slopeMask * riverMask * (1f-route) * patch);
-                ferns[z,x] = Mathf.RoundToInt(3f * forest * slopeMask * riverMask * (1f-route) *
-                    Noise(wx,wz,.018f,121f));
+                route = Mathf.Max(route,
+                    RouteInfluence(wx,wz,new Vector2(115f,465f),new Vector2(290f,670f),12f));
+
+                float riverDistance = Mathf.Abs(wx - RiverCenterX(wz));
+                float riparianMask = wz >= 292f
+                    ? 1f - Mathf.SmoothStep(14f, 86f, riverDistance)
+                    : 0f;
+                // Reeds occupy the exposed bank transition, never the active channel.
+                float riverBankMask = wz >= 292f
+                    ? Mathf.SmoothStep(7f, 18f, riverDistance) *
+                      (1f - Mathf.SmoothStep(70f, 105f, riverDistance))
+                    : 0f;
+
+                float forestFloor = forest * slopeMask * (1f - route);
+                float macroPatch = .45f + Noise(wx,wz,.032f,47f) * .55f;
+                float fernPatch = .35f + Noise(wx,wz,.018f,121f) * .65f;
+                float reedPatch = .25f + Noise(wx,wz,.041f,211f) * .75f;
+
+                // Grass is the continuous ground-cover layer. It must not be multiplied
+                // by river proximity: doing so previously left nearly all forest soil bare.
+                float grassDensity = 3.0f * forestFloor * macroPatch *
+                    (1f - riparianMask * .18f);
+                grass[z,x] = Mathf.RoundToInt(grassDensity);
+
+                // Ferns prefer moist soil but retain a low background population between
+                // streams so the forest floor is not visually empty away from the river.
+                float fernMoisture = .16f + .84f * riparianMask;
+                ferns[z,x] = Mathf.RoundToInt(
+                    2.6f * forestFloor * fernMoisture * fernPatch);
+
+                // Reeds are restricted to the riparian bank band and respect the same
+                // traversability mask as grass and ferns.
+                reeds[z,x] = Mathf.RoundToInt(
+                    2.2f * forestFloor * riverBankMask * reedPatch);
             }
+
             data.SetDetailLayer(0, 0, 0, grass);
             data.SetDetailLayer(0, 0, 1, ferns);
+            data.SetDetailLayer(0, 0, 2, reeds);
+        }
+
+        static Texture2D MakeReedDetailTexture()
+        {
+            const int width = 64, height = 128;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, true, false);
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                float t = y / (float)(height - 1);
+                float alpha = 0f;
+                for (int stalk = 0; stalk < 6; stalk++)
+                {
+                    float baseX = 12f + stalk * 7.6f;
+                    float lean = Mathf.Sin(stalk * 1.73f + t * 1.8f) * 3.4f;
+                    float center = baseX + lean * t;
+                    float halfWidth = Mathf.Lerp(1.15f, .34f, t);
+                    if (y > 5 && Mathf.Abs(x - center) <= halfWidth)
+                        alpha = 1f;
+
+                    float headX = center + Mathf.Sin(stalk * 2.1f) * 1.2f;
+                    float headY = 103f + Mathf.Cos(stalk * 1.4f) * 5f;
+                    float dx = (x - headX) / 2.1f;
+                    float dy = (y - headY) / 8.5f;
+                    float seedHead = 1f - dx * dx - dy * dy;
+                    if (seedHead > 0f && y > 92)
+                        alpha = Mathf.Max(alpha, seedHead);
+                }
+                pixels[y * width + x] = new Color32(
+                    255,255,255,(byte)Mathf.RoundToInt(Mathf.Clamp01(alpha) * 255f));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(true, false);
+            return texture;
         }
 
         static Texture2D MakeDetailTexture(bool fern)
@@ -1087,7 +1182,7 @@ namespace DeadEarth.EditorTools
                         float bend = Mathf.Sin(t * (2.1f + blade * .13f) + blade) * (3f + blade * .45f);
                         float center = start + bend - 17f * t;
                         float halfWidth = Mathf.Lerp(2.2f, .35f, t) * (.72f + .28f * Mathf.Sin(blade + t * 4f));
-                        if (y > 5 && Mathf.Abs(x - center) <= halfWidth) alpha = Mathf.Max(alpha, 1f);
+                        if (y > 5 && Mathf.Abs(x - center) <= halfWidth) alpha = Mathf.Max(alpha,1f);
                     }
                 }
                 else
