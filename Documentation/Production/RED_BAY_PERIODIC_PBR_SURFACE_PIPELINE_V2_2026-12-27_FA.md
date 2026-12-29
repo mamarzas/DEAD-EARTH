@@ -33,6 +33,9 @@ The 34-character roster remains subject to its separate GLB → Humanoid Rig →
 | TerracottaTile | Coastal and forest roofs | Warm ceramic variation, chipped micro-relief and low metallic response |
 | WetCanvas | Covers, field equipment and fabric surfaces | Fibre variation, absorbed-water darkening and roughness breakup |
 | SmokedGlass | Insulated windows and dark glazing | Low-amplitude relief, high smoothness and restrained tint variation |
+| WetCaspianSilt | Route C wet Hyrcanian footpath | High moisture response, fine sediment grain and low metallic response |
+| SaltCrustEfflorescence | Exposed hull and mast at The Salt Wreck | Pale salt crystallization on drying faces, suppressed under persistent dampness |
+| RiverBiofilmStone | Flooded River Crossing culvert | Moisture-biased olive biofilm, porous mineral relief and restrained gloss |
 
 The .mat asset paths remain under Assets/Generated/RedBayRealism/Materials. Their Unity GUIDs are retained. Before changing an existing material's map bindings, the editor build makes a one-time copy under Assets/Generated/RedBayRealism/LegacyMaterialBackups/. Existing V1 texture files are left untouched. New maps live under Assets/Generated/RedBayRealism/Textures/PBR_V2/.
 
@@ -63,7 +66,15 @@ Multi-octave detail uses integer-doubled periods and geometrically decreasing am
 
 The domain-warp fields are themselves periodic and are wrapped before resampling. Therefore, translating u or v by one full UV period returns the same mathematical field; the first/last texel neighbourhood does not contain a non-periodic Perlin seam.
 
-The normal map is derived from the generated height field with a wrapped central-difference stencil. AO is a bounded local-cavity estimate from a wrapped four-neighbour height stencil and pore field. This avoids baking global illumination, cast shadows, or a directional light into the albedo.
+The coastal extension adds two physically weighted coverage terms to the same periodic fields. Salt efflorescence is strongest on exposed/drying faces and suppressed by persistent dampness:
+
+    S(u,v) = S0 * smoothstep(a,b,0.57 B(u,v) + 0.43 W(u,v)) * (1 - 0.72 D(u,v))
+
+River biofilm is biased toward persistent moisture and medium-scale surface breakup:
+
+    F(u,v) = F0 * smoothstep(c,d,0.64 W(u,v) + 0.36 M(u,v))
+
+The terms are deterministic, use the existing wrapped octave fields, and are bounded by the style-profile weights. The normal map is derived from the resulting composite height field with a wrapped central-difference stencil. AO is a bounded local-cavity estimate from a wrapped four-neighbour height stencil and pore field. This avoids baking global illumination, cast shadows, or a directional light into the albedo.
 
 ## PBR channel contract
 
@@ -100,6 +111,8 @@ The maps remain sharp source textures. We do **not** Gaussian-blur or soften the
 Architecture maps use 1K source resolution, mipmaps, high-quality compression, trilinear filtering and anisotropy 8 for normal maps / 4 for colour and data maps. Terrain maps remain 512px with mipmaps, high-quality compression, trilinear filtering and the same anisotropy policy.
 
 No amount of mipmapping can repair bad UVs, stretched texels, incorrect tangent handedness, or a broken mesh normal. Those remain asset-import and visual-QA gates.
+
+The three new coastal/river material families are source-code additions to the existing Editor builder. Their 1K PNG maps and URP materials are generated on the next authorized Unity build; this PR has not run the Unity Editor, so generated artifacts and final image-space seam checks are not yet claimed as complete.
 
 ## Generation and integration
 
