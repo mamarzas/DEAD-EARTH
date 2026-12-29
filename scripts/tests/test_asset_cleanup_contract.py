@@ -227,9 +227,27 @@ class RepositoryCleanupContractTests(unittest.TestCase):
     def test_ci_checks_out_lfs_objects_and_only_authorizes_the_android_batch_build(self):
         workflow = (ROOT / ".github" / "workflows" / "unity-ci.yml").read_text(encoding="utf-8")
         # Main and the two transfer-ops PRs remain pointer-only until the canonical
-        # LFS store contains all 29 verified payloads. This is a temporary bootstrap guard.
+        # LFS store contains all 29 verified payloads. Runtime player validation keeps
+        # this shared bootstrap expression and still hydrates LFS for ordinary feature PRs.
         bootstrap_lfs = "${{ !(github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'ops/migrate-lfs-objects-2026-12-28' || github.event.pull_request.head.ref == 'ops/keep-lfs-bootstrap-until-transfer'))) }}"
-        self.assertEqual(workflow.count(f"lfs: {bootstrap_lfs}"), 3)
+        self.assertEqual(workflow.count(f"lfs: {bootstrap_lfs}"), 1)
+
+        # The BAI branch changes source-only C# and its audit can inspect LFS pointer
+        # files without attempting to hydrate currently missing external payloads.
+        source_audit_lfs = "${{ !(github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/blacktide-adaptive-intelligence-v2' || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'feature/blacktide-adaptive-intelligence-v2' || github.event.pull_request.head.ref == 'ops/migrate-lfs-objects-2026-12-28' || github.event.pull_request.head.ref == 'ops/keep-lfs-bootstrap-until-transfer'))) }}"
+        repository_audit = workflow[workflow.index("repository-audit:"):workflow.index("csharp-syntax:")]
+        self.assertIn(f"lfs: {source_audit_lfs}", repository_audit)
+        self.assertNotIn("DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS", repository_audit)
+
+        # Syntax parsing does not require imported binary assets.
+        syntax = workflow[workflow.index("csharp-syntax:"):workflow.index("unity-validation:")]
+        self.assertIn("Checkout source without LFS payloads", syntax)
+        self.assertIn("lfs: false", syntax)
+
+        # Unity validation remains a full project checkout, gated to the Android batch build.
+        unity_validation = workflow[workflow.index("unity-validation:"):]
+        self.assertIn(f"lfs: {bootstrap_lfs}", unity_validation)
+        self.assertNotIn("lfs: false", unity_validation)
         bootstrap_gate = "${{ !(github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'ops/migrate-lfs-objects-2026-12-28' || github.event.pull_request.head.ref == 'ops/keep-lfs-bootstrap-until-transfer'))) }}"
         self.assertIn(f"if: {bootstrap_gate}", workflow)
         self.assertIn("github.ref != 'refs/heads/main'", workflow)
@@ -237,8 +255,6 @@ class RepositoryCleanupContractTests(unittest.TestCase):
         build_end = workflow.index("- name: Upload Android build", build_start)
         build_step = workflow[build_start:build_end]
         self.assertIn('DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS: "1"', build_step)
-        repository_audit = workflow[workflow.index("repository-audit:"):workflow.index("csharp-syntax:")]
-        self.assertNotIn("DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS", repository_audit)
 
 
 
