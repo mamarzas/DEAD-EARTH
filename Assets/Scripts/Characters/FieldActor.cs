@@ -163,6 +163,8 @@ namespace DeadEarth.Characters
                 source = modelName + "Mobile";
             }
             GameObject visual = models.Spawn(source, transform);
+            if (string.Equals(modelName, "Ajax", StringComparison.OrdinalIgnoreCase))
+                AjaxVisualQualityProfile.Apply(visual, qualityLevel);
             animatorRig = visual.GetComponentInChildren<Animator>(true);
             rig = animatorRig ? null : visual.GetComponentInChildren<Animation>(true);
             skeletonRoot = animatorRig ? animatorRig.transform :
