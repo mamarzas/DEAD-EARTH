@@ -116,15 +116,15 @@ Authored EditMode coverage includes:
 - tactical scoring influence, feasibility preservation and non-finite information values;
 - a belief-search test confirming directional bias changes angle but not radial probability distance.
 
-The tests are authored, not yet executed in Unity.
+The 48 targeted EditMode test methods are authored across five fixtures (12 belief, 5 pattern, 6 information-utility, 7 causal-memory and 18 tactical-utility/search integration cases). They are authored, not yet executed in Unity.
 
 ## 9. Validation state and gates
 
 | Gate | State |
 |---|---|
 | Source integration and read-back | Implemented on feature branch; final commit read-back required |
-| Roslyn syntax CI | Pending after CI checkout adjustment |
-| Repository invariant audit | Previously blocked before test execution by missing Git LFS objects (HTTP 404) |
+| Roslyn syntax CI | Prior branch-head pass: 180 C# source files parsed; latest source/test revision requires a fresh rerun |
+| Repository invariant audit | Previous attempt blocked at LFS hydration (HTTP 404); this source-only AI branch now uses pointer-only checkout for static auditing, with a fresh run pending |
 | Unity 6000.7.1f1 compilation | Not run |
 | EditMode suite | Not run |
 | PlayMode / three Chapter 01 encounter scenarios | Not run |
