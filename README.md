@@ -8,9 +8,9 @@ The canonical game project is the Unity project at the repository root:
 - `Packages/`
 - `ProjectSettings/`
 
-The active Unity project is rooted here. The repository also contains a separate `AssetStaging/` quarantine for 29 externally sourced packages; it is not part of the Unity runtime and must never be overlaid onto `Assets/`. At the 2026-12-28 audit, the tracked LFS pointer files existed but their referenced objects returned HTTP 404 during CI checkout, so the staged binaries were not available to the runner. Do not treat intake presence as import, approval or runtime integration. Historical nested project snapshots remain out of scope. The root `Assets/Resources/Models/*.bytes` files are the canonical runtime model payloads.
+The active Unity project is rooted here. The repository also contains a separate `AssetStaging/` quarantine for 29 externally sourced packages; it is not part of the Unity runtime and must never be overlaid onto `Assets/`. Destination LFS transfer was closed by forensic run #4 (29/29 objects hydrated and SHA-256 verified, 382 extracted files, zero extraction errors, 29 diagnostic geometry previews). This is transit/source-integrity evidence only: no external package is approved for Unity Runtime or redistribution. See [the seven-gate production report](Documentation/Reports/ASSET_PROMOTION_GATE_REPORT_2026-12-29.md) and [the per-package intake manifest](Documentation/Production/ASSET_INTAKE_29_SKETCHFAB_2026-12-27.json). Historical nested project snapshots remain out of scope. The root `Assets/Resources/Models/*.bytes` files are the canonical runtime model payloads.
 
-The current evidence snapshot, CI boundary and release-claim rules are summarized in [Documentation/PROJECT_STATUS_2026-12-28.md](Documentation/PROJECT_STATUS_2026-12-28.md). The detailed readiness, architecture and asset-count audits are linked there.
+The 2026-12-28 status file is a historical snapshot. The latest asset intake, production-gate and Red Bay coastal PBR work is recorded in [the 2026-12-29 gate report](Documentation/Reports/ASSET_PROMOTION_GATE_REPORT_2026-12-29.md); release claims remain limited to the exact CI and Editor/device evidence recorded there.
 
 ## Recent repair baseline
 
