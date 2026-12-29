@@ -37,8 +37,8 @@ jobs:
           python-version: "3.12"
       - name: Run static safety contracts
         run: python -m unittest discover -s scripts/tests -p "test_cloud_unity_workstation_contract.py" -v
-      - name: Validate Lightning Linux bootstrap shell syntax
-        run: bash -n Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh
+      - name: Validate Lightning Linux shell scripts
+        run: bash -n Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh Tools/CloudUnityWorkstation/Probe-Lightning-Unity-Host.sh
       - name: Check whitespace errors
         run: git diff --check
 
@@ -67,3 +67,26 @@ jobs:
             }
             Write-Host "PowerShell syntax OK: $script"
           }
+
+
+  lightning-free-bootstrap-rehearsal:
+    name: Lightning Free Studio bootstrap rehearsal (CPU runner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout workflow source without quarantined LFS payloads
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Execute the exact branch-scoped Lightning bootstrap on a clean cloud runner
+        env:
+          DEAD_EARTH_ROOT: ${{ runner.temp }}/dead-earth-lightning-bootstrap-rehearsal
+        run: bash Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh
