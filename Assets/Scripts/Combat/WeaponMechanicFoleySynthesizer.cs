@@ -20,6 +20,8 @@ namespace DeadEarth.Combat
                 case WeaponMechanicCue.MagazineSeat: return 0.112f;
                 case WeaponMechanicCue.BoltRear: return 0.128f;
                 case WeaponMechanicCue.BoltReturn: return 0.092f;
+                case WeaponMechanicCue.BoltFireRear: return 0.052f;
+                case WeaponMechanicCue.BoltFireReturn: return 0.044f;
                 default: return 0.078f;
             }
         }
@@ -44,9 +46,14 @@ namespace DeadEarth.Combat
             float f1 = Clamp(baseHz + eventOffset, 110f, sampleRate * 0.20f);
             float f2 = Math.Min(sampleRate * 0.22f, f1 * 1.57f);
             float f3 = Math.Min(sampleRate * 0.24f, f1 * 2.31f);
-            float tau1 = cue == WeaponMechanicCue.MagazineRemove ? 0.052f : 0.031f;
-            float tau2 = cue == WeaponMechanicCue.MagazineSeat ? 0.026f : 0.019f;
-            float tau3 = 0.012f;
+            float tau1 = cue == WeaponMechanicCue.MagazineRemove ? 0.052f :
+                cue == WeaponMechanicCue.BoltFireRear ? 0.013f :
+                cue == WeaponMechanicCue.BoltFireReturn ? 0.010f : 0.031f;
+            float tau2 = cue == WeaponMechanicCue.MagazineSeat ? 0.026f :
+                cue == WeaponMechanicCue.BoltFireRear ? 0.008f :
+                cue == WeaponMechanicCue.BoltFireReturn ? 0.007f : 0.019f;
+            float tau3 = cue == WeaponMechanicCue.BoltFireRear ||
+                cue == WeaponMechanicCue.BoltFireReturn ? 0.005f : 0.012f;
             float noiseAlpha = Clamp01((float)(1d -
                 Math.Exp(-2d * Math.PI * 4200d / sampleRate)));
             float lowNoise = 0f;
@@ -71,6 +78,10 @@ namespace DeadEarth.Combat
                     ? highNoise * 0.18f * (float)Math.Exp(-t / 0.075f)
                     : cue == WeaponMechanicCue.MagazineSeat
                         ? (lowNoise * 0.12f + highNoise * 0.10f) * (float)Math.Exp(-t / 0.045f)
+                    : cue == WeaponMechanicCue.BoltFireRear
+                        ? highNoise * 0.16f * (float)Math.Exp(-t / 0.014f)
+                    : cue == WeaponMechanicCue.BoltFireReturn
+                        ? highNoise * 0.13f * (float)Math.Exp(-t / 0.011f)
                         : highNoise * 0.08f * (float)Math.Exp(-t / 0.018f);
 
                 float contact = ContactEnvelope(t, cue) *
@@ -112,6 +123,12 @@ namespace DeadEarth.Combat
                 case WeaponMechanicCue.BoltRear:
                     return 0.75f * first +
                         0.30f * (float)Math.Exp(-Math.Pow((time - 0.052d) / 0.003d, 2d));
+                case WeaponMechanicCue.BoltFireRear:
+                    return 0.90f * first +
+                        0.42f * (float)Math.Exp(-Math.Pow((time - 0.010d) / 0.0020d, 2d));
+                case WeaponMechanicCue.BoltFireReturn:
+                    return 0.82f * first +
+                        0.36f * (float)Math.Exp(-Math.Pow((time - 0.008d) / 0.0017d, 2d));
                 default:
                     return first;
             }
@@ -126,6 +143,8 @@ namespace DeadEarth.Combat
                 case WeaponMechanicCue.MagazineSeat: return 260f;
                 case WeaponMechanicCue.BoltRear: return 570f;
                 case WeaponMechanicCue.BoltReturn: return 760f;
+                case WeaponMechanicCue.BoltFireRear: return 920f;
+                case WeaponMechanicCue.BoltFireReturn: return 1180f;
                 default: return 0f;
             }
         }
