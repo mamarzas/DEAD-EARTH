@@ -62,6 +62,11 @@ namespace DeadEarth.Characters
             }
         }
 
+        public bool HasLeftFootLock => leftFootState.locked;
+        public bool HasRightFootLock => rightFootState.locked;
+        public Vector3 LeftFootLockedWorldPosition => leftFootState.lockedPosition;
+        public Vector3 RightFootLockedWorldPosition => rightFootState.lockedPosition;
+
         private struct FootState
         {
             public bool hasLocalSample;
