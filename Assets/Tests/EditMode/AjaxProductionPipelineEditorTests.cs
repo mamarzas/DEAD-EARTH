@@ -55,6 +55,10 @@ namespace DeadEarth.Tests
             GameObject sourcePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(
                 "Assets/Resources/Models/Imported/Characters/AjaxRigged.prefab");
             Assert.IsNotNull(sourcePrefab, "AjaxRigged imported source prefab was not created.");
+            Assert.AreSame(
+                sourcePrefab,
+                Resources.Load<GameObject>("Models/Imported/Characters/AjaxRigged"),
+                "AjaxRigged must resolve through the existing FieldModels Resources lookup.");
 
             Animator animator = sourcePrefab.GetComponentInChildren<Animator>(true);
             Assert.IsNotNull(animator);
