@@ -94,7 +94,11 @@ namespace DeadEarth.Tests
             ActorMotionMatchingRuntime motionMatching =
                 animator.GetComponent<ActorMotionMatchingRuntime>();
             Assert.IsNotNull(motionMatching);
-            Assert.IsTrue(motionMatching.IsDatabaseReady);
+            Assert.AreSame(
+                AssetDatabase.LoadAssetAtPath<MotionMatchingDatabase>(
+                    "Assets/Animations/MotionMatching/AjaxMotionMatchingDatabase.asset"),
+                motionMatching.Database,
+                "The candidate prefab must serialize its Motion Matching database reference.");
             MotionMatchingDatabase database =
                 AssetDatabase.LoadAssetAtPath<MotionMatchingDatabase>(
                     "Assets/Animations/MotionMatching/AjaxMotionMatchingDatabase.asset");
