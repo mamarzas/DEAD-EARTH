@@ -1,12 +1,13 @@
-import json
 import pathlib
-import re
+import unittest
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 TUNING = ROOT / "Assets/Scripts/Characters/CharacterAnimationTuning.cs"
 FIELD_ACTOR = ROOT / "Assets/Scripts/Characters/FieldActor.cs"
 RIG_BUILDER = ROOT / "Assets/Editor/AjaxRiggedCandidateTools.cs"
+VISUAL_QUALITY = ROOT / "Assets/Scripts/Characters/AjaxVisualQualityProfile.cs"
+EMBODIMENT = ROOT / "Assets/Scripts/Characters/ActorEmbodiment.cs"
 ANIMATION_BUILDER = ROOT / "Assets/Editor/AjaxAnimationLibraryTools.cs"
 ACQUIRE = ROOT / "Tools/AjaxPipeline/acquire_quaternius_animation_library.py"
 
@@ -45,7 +46,23 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("ModelImporterAvatarSetup.CreateFromThisModel", source)
         self.assertIn("animator.applyRootMotion = false", source)
         self.assertIn("Assets/Resources/Models/Imported/Characters/AjaxRigged.prefab", source)
-        self.assertNotIn("Assets/Prefabs/Player/Ajax.prefab", source)
+        self.assertIn("AjaxRiggedPrefabPath", source)
+        self.assertNotIn('LoadPrefabContents("Assets/Prefabs/Player/Ajax.prefab")', source)
+
+    def test_ajax_visual_sampling_has_balanced_and_high_anisotropy_tiers(self):
+        source = VISUAL_QUALITY.read_text(encoding="utf-8")
+        self.assertIn("LowAnisotropy = 2", source)
+        self.assertIn("BalancedAnisotropy = 4", source)
+        self.assertIn("HighAnisotropy = 8", source)
+        self.assertIn("FilterMode.Trilinear", source)
+        self.assertIn("SkinQuality.Auto", source)
+        self.assertIn("sharedMaterials", source)
+
+    def test_procedural_gait_is_reduced_when_authored_humanoid_locomotion_exists(self):
+        source = EMBODIMENT.read_text(encoding="utf-8")
+        self.assertIn("authoredLocomotionOverlayWeight = 0.18f", source)
+        self.assertIn('animator.HasState(0, Animator.StringToHash("Walk"))', source)
+        self.assertIn("speed01 * locomotionOverlay", source)
 
     def test_acquisition_is_hash_pinned_cc0_and_quarantined(self):
         source = ACQUIRE.read_text(encoding="utf-8")
