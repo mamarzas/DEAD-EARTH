@@ -68,14 +68,21 @@ if [[ -e "$PROJECT_ROOT" ]]; then
   [[ "$ORIGIN" =~ (^|[:/])mamarzas/DEAD-EARTH(\.git)?$ ]] || fail "Unexpected origin: $ORIGIN"
   CURRENT_BRANCH="$(git -C "$PROJECT_ROOT" branch --show-current)"
   [[ "$CURRENT_BRANCH" == "$REQUIRED_BRANCH" ]] || fail "Expected $REQUIRED_BRANCH; found $CURRENT_BRANCH. No branch switch will be attempted."
-  [[ -z "$(git -C "$PROJECT_ROOT" status --porcelain)" ]] || fail "Worktree is dirty. No files will be overwritten or cleaned."
 else
   mkdir -p "$(dirname "$PROJECT_ROOT")"
   GIT_LFS_SKIP_SMUDGE=1 git clone --single-branch --depth 1 --branch "$REQUIRED_BRANCH" "$REPOSITORY_URL" "$PROJECT_ROOT"
 fi
 
 cd "$PROJECT_ROOT"
-git lfs install --local >/dev/null
+# The repo intentionally contains 81 ordinary Git blobs with *.glb/*.fbx/*.bytes
+# extensions even though .gitattributes marks those extensions for LFS. Installing
+# Git LFS filters makes git status report them as "should have been pointers".
+# This read-only audit checkout therefore uses pass-through filters and never
+# smudges, cleans, fetches, migrates, or rewrites asset blobs.
+git config --local filter.lfs.process ""
+git config --local filter.lfs.clean cat
+git config --local filter.lfs.smudge cat
+git config --local filter.lfs.required false
 python3 scripts/validate_runtime_lfs_boundary.py
 
 readonly START_STATUS="$(git status --porcelain)"
