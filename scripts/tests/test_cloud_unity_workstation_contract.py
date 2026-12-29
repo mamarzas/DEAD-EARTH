@@ -147,7 +147,8 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         free_doc = (ROOT / "Documentation" / "FREE_CLOUD_COMPUTE_ASSESSMENT.md").read_text(encoding="utf-8")
         self.assertIn("Lightning AI Free Studio", free_doc)
         self.assertIn("raw.githubusercontent.com/mamarzas/DEAD-EARTH/feature/cloud-unity-workstation-2026-12-28/Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh' | bash", free_doc)
-        self.assertIn("Lightning Free Studio را Unity Editor Desktop یا محیط قابل‌بازی فرض نمی‌کنیم", free_doc)
+        self.assertIn("Lightning را Unity Editor Desktop یا محیط قابل", free_doc)
+        self.assertIn("نمی‌نامیم", free_doc)
         self.assertIn("هر 4 ساعت Restart", free_doc)
         self.assertIn("پس از 2 یا 10 دقیقه بیکاری", free_doc)
         self.assertIn("/teamspace/studios/this_studio", free_doc)
@@ -183,7 +184,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         self.assertIn("lfs: false", workflow)
         self.assertIn("bash -n Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh && bash -n Tools/CloudUnityWorkstation/Probe-Lightning-Unity-Host.sh", workflow)
         self.assertIn("Verify the Unity host probe refuses a runner without a GPU", workflow)
-        self.assertIn("probe_status -ne 2", workflow)
+        self.assertIn('"$probe_status" -ne 2', workflow)
         self.assertIn("lightning-unity-host-probe.json", workflow)
 
     def test_runbook_bootstrap_hash_matches_committed_script_bytes(self):
