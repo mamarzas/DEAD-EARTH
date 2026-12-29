@@ -208,3 +208,51 @@ class MobileRuntimeBudgetContracts(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_scenario_contains_a_sustained_high_alert_interdiction_wave(self):
+        data = json.loads(read("Assets/Resources/Encounters/QuarantineDocksEncounterLab.json"))
+        self.assertEqual(2, data["schemaVersion"])
+        self.assertEqual("qd-encounter-lab-v3", data["scenarioId"])
+        self.assertEqual(66.0, data["highAlertThreshold"])
+        self.assertEqual(3.0, data["highAlertHoldSeconds"])
+
+        waves = {wave["trigger"]: wave for wave in data["waves"]}
+        self.assertEqual({"on_start", "detainee_released", "high_alert"}, set(waves))
+        interdiction = waves["high_alert"]
+        self.assertEqual("wave-high-alert-interdiction", interdiction["id"])
+        self.assertEqual(2, len(interdiction["hostiles"]))
+
+        profiles = {profile["id"]: profile for profile in data["profiles"]}
+        self.assertEqual(8, len(profiles))
+        for hostile in interdiction["hostiles"]:
+            profile = profiles[hostile["profileId"]]
+            self.assertEqual("qd-perimeter", profile["squadId"])
+            self.assertEqual("quarantine-ops", profile["commandGroupId"])
+            self.assertFalse(profile["isCommander"])
+            self.assertIn(hostile["model"], ("Sentry", "Warden"))
+            for point_name in ("spawn", "patrolEnd"):
+                point = hostile[point_name]
+                self.assertTrue(all(isinstance(point[k], (int, float)) for k in ("x", "y", "z")))
+                self.assertLessEqual(abs(float(point["x"])), 110.0)
+                self.assertLessEqual(abs(float(point["z"])), 90.0)
+
+    def test_high_alert_interdiction_adds_only_two_new_enemy_identities(self):
+        data = json.loads(read("Assets/Resources/Encounters/QuarantineDocksEncounterLab.json"))
+        profiles = data["profiles"]
+        patrol_ids = [
+            hostile["patrolId"]
+            for wave in data["waves"]
+            for hostile in wave["hostiles"]
+        ]
+        profile_ids = [
+            hostile["profileId"]
+            for wave in data["waves"]
+            for hostile in wave["hostiles"]
+        ]
+        self.assertEqual(8, len(profiles))
+        self.assertEqual(8, len(set(profile["id"] for profile in profiles)))
+        self.assertEqual(8, len(patrol_ids))
+        self.assertEqual(8, len(set(patrol_ids)))
+        self.assertEqual(8, len(profile_ids))
+        self.assertEqual(8, len(set(profile_ids)))
+
