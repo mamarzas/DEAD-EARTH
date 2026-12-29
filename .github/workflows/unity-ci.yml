@@ -3,7 +3,11 @@ name: Unity CI
 on:
   pull_request:
   push:
-    branches: [main, feature/blacktide-living-enemy-system, feature/red-bay-environment-ai-framework]
+    branches:
+      - main
+      - feature/blacktide-living-enemy-system
+      - feature/red-bay-environment-ai-framework
+      - feature/physiological-audio-pack-v1-materialization
   workflow_dispatch:
     inputs:
       run_unity_validation:
@@ -102,7 +106,7 @@ jobs:
     name: Gated Unity tests and Android build
     runs-on: ubuntu-latest
     needs: repository-audit
-    if: ${{ always() && needs.repository-audit.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.run_unity_validation == true && github.ref != 'refs/heads/main' }}
+    if: ${{ always() && needs.repository-audit.result == 'success' && github.ref != 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.run_unity_validation == true) || (github.event_name == 'push' && github.ref == 'refs/heads/feature/physiological-audio-pack-v1-materialization') || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/physiological-audio-pack-v1-materialization' && github.event.pull_request.head.repo.full_name == github.repository)) }}
     env:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -120,14 +124,33 @@ jobs:
           git lfs install --local
           git lfs fetch --exclude="AssetStaging/SourceAssets/**" origin HEAD
           git lfs checkout
-      - name: Explain missing Unity license
-        if: ${{ env.UNITY_LICENSE == '' }}
-        run: echo "::notice::Unity validation was not run because UNITY_LICENSE is not configured."
+      - name: Check Unity Personal/Pro license secrets without exposing values
+        id: license-preflight
+        shell: bash
+        env:
+          CHECK_UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          CHECK_UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          CHECK_UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          set -Eeuo pipefail
+          if [[ -n "$CHECK_UNITY_LICENSE" && -n "$CHECK_UNITY_EMAIL" && -n "$CHECK_UNITY_PASSWORD" ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "Unity licensing secrets are present; GameCI Editor execution is enabled."
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Unity Editor was not launched. Configure repository Actions secrets UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD to enable GameCI test/build execution. Secret values are not printed."
+            {
+              echo "## Unity Editor execution: BLOCKED — license secret missing"
+              echo ""
+              echo "Repository checks and Roslyn syntax are separate from Unity Editor execution."
+              echo "No Unity Editor test or Android player build was launched because the required GameCI licensing secrets are not all configured."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Explain missing project prerequisites
         if: ${{ needs.repository-audit.outputs.unity_tests_ready != 'true' }}
         run: echo "::notice::The static readiness audit did not find Editor-generated lock/settings files. If UNITY_LICENSE is configured, Unity will still be launched so Package Manager and the Editor can attempt project bootstrap; review the resulting test/build logs before treating the project as ready."
       - name: Run Unity EditMode and PlayMode tests
-        if: ${{ env.UNITY_LICENSE != '' }}
+        if: ${{ steps.license-preflight.outputs.available == 'true' }}
         uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -139,7 +162,7 @@ jobs:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           testMode: all
       - name: Upload Unity test results
-        if: ${{ always() && env.UNITY_LICENSE != '' }}
+        if: ${{ always() && steps.license-preflight.outputs.available == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: DEAD-EARTH-Unity-test-results
@@ -147,7 +170,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Build Android development player
-        if: ${{ success() && env.UNITY_LICENSE != '' }}
+        if: ${{ success() && steps.license-preflight.outputs.available == 'true' }}
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -162,10 +185,23 @@ jobs:
           buildsPath: build
           buildName: DEAD-EARTH-Android
       - name: Upload Android build
-        if: ${{ success() && env.UNITY_LICENSE != '' }}
+        if: ${{ success() && steps.license-preflight.outputs.available == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: DEAD-EARTH-Android-development
           path: build
           if-no-files-found: error
           retention-days: 7
+
+      - name: Record Unity Editor execution result
+        if: ${{ always() }}
+        shell: bash
+        env:
+          LICENSE_AVAILABLE: ${{ steps.license-preflight.outputs.available }}
+          UNITY_TEST_STEP: ${{ steps.license-preflight.outcome }}
+        run: |
+          if [[ "$LICENSE_AVAILABLE" == "true" ]]; then
+            echo "Unity license preflight passed. Inspect the GameCI test and Android build steps above for their actual outcomes." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Status: BLOCKED — no Unity Editor binary was launched in this run because the Unity license secrets were unavailable." >> "$GITHUB_STEP_SUMMARY"
+          fi
