@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import importlib.metadata
 import json
+import math
 import os
 import re
 import subprocess
@@ -249,6 +250,122 @@ def validate_capture_manifest(
         "estimator": estimator,
         "coordinateConvention": expected_axes,
     }
+
+
+def validate_bvh(path: Path) -> dict[str, Any]:
+    """Validate BVH hierarchy, frame timing, channel counts and finite motion samples."""
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError) as error:
+        raise MocapValidationError(f"Cannot read exported BVH: {error}") from error
+    lines = [line.strip() for line in text.splitlines()]
+    try:
+        hierarchy_index = lines.index("HIERARCHY")
+        motion_index = lines.index("MOTION")
+    except ValueError as error:
+        raise MocapValidationError("BVH must contain HIERARCHY and MOTION sections.") from error
+    hierarchy_lines = lines[hierarchy_index + 1:motion_index]
+    if hierarchy_index >= motion_index or not any(line.startswith("ROOT ") for line in hierarchy_lines):
+        raise MocapValidationError("BVH hierarchy is malformed or has no ROOT joint.")
+    joint_count = sum(line.startswith("JOINT ") for line in hierarchy_lines)
+    channel_count = 0
+    for line in hierarchy_lines:
+        if line.startswith("CHANNELS "):
+            parts = line.split()
+            if len(parts) < 2:
+                raise MocapValidationError("BVH contains a malformed CHANNELS declaration.")
+            try:
+                declared = int(parts[1])
+            except ValueError as error:
+                raise MocapValidationError("BVH channel count is not an integer.") from error
+            if declared < 0 or len(parts) != declared + 2:
+                raise MocapValidationError("BVH CHANNELS declaration count does not match its channel names.")
+            channel_count += declared
+    if joint_count < 2 or channel_count <= 0:
+        raise MocapValidationError("BVH needs at least two child joints and one motion channel.")
+    motion_lines = lines[motion_index + 1:]
+    if len(motion_lines) < 3 or not motion_lines[0].startswith("Frames:") or not motion_lines[1].startswith("Frame Time:"):
+        raise MocapValidationError("BVH MOTION header must declare Frames and Frame Time.")
+    try:
+        frame_count = int(motion_lines[0].split(":", 1)[1].strip())
+        frame_time = float(motion_lines[1].split(":", 1)[1].strip())
+    except (ValueError, IndexError) as error:
+        raise MocapValidationError("BVH frame count/time metadata is malformed.") from error
+    if frame_count < 2 or not (frame_time > 0.0) or not math.isfinite(frame_time):
+        raise MocapValidationError("BVH frame count must be >=2 and Frame Time must be finite and positive.")
+    values: list[float] = []
+    for line in motion_lines[2:]:
+        for token in line.split():
+            try:
+                value = float(token)
+            except ValueError as error:
+                raise MocapValidationError(f"BVH motion sample is not numeric: {token}") from error
+            if not math.isfinite(value):
+                raise MocapValidationError("BVH contains NaN or infinite motion samples.")
+            values.append(value)
+    expected_values = frame_count * channel_count
+    if len(values) != expected_values:
+        raise MocapValidationError(
+            f"BVH sample count mismatch: expected {expected_values}, found {len(values)}."
+        )
+    return {
+        "path": str(path),
+        "bytes": path.stat().st_size,
+        "frameCount": frame_count,
+        "frameTimeSeconds": frame_time,
+        "frameRateHz": 1.0 / frame_time,
+        "jointCount": joint_count + 1,
+        "channelCount": channel_count,
+        "sampleValueCount": len(values),
+        "sha256": sha256_file(path),
+    }
+
+
+def export_opensim_bvh(
+    take_root: Path,
+    python_executable: Path,
+    model_value: str,
+    motion_value: str,
+    output_value: str,
+) -> dict[str, Any]:
+    root = take_root.resolve()
+    model_path = _relative_file(root, model_value, "OpenSim model")
+    motion_path = _relative_file(root, motion_value, "OpenSim motion")
+    if model_path.suffix.lower() != ".osim" or motion_path.suffix.lower() not in {".mot", ".sto"}:
+        raise MocapValidationError("OpenSim export requires a .osim model and a .mot or .sto motion file.")
+    output_relative = Path(output_value)
+    if output_relative.is_absolute() or ".." in output_relative.parts or output_relative.suffix.lower() != ".bvh":
+        raise MocapValidationError("BVH output must be a safe relative .bvh path within the take directory.")
+    if not output_relative.as_posix().startswith("DEAD_EARTH_MOCAP/RetargetSource/"):
+        raise MocapValidationError("BVH output must be under DEAD_EARTH_MOCAP/RetargetSource/.")
+    output_path = (root / output_relative).resolve()
+    if root not in output_path.parents:
+        raise MocapValidationError("BVH output escapes the take directory.")
+    if output_path.exists():
+        raise MocapValidationError(f"Refusing to overwrite an existing BVH: {output_relative}")
+    python = python_executable.resolve()
+    if not python.is_file():
+        raise MocapValidationError(f"Pose2Sim Python executable does not exist: {python}")
+    runner = (
+        "import sys; from Pose2Sim.Utilities.osim_to_bvh import export_to_bvh; "
+        "export_to_bvh(model_path=sys.argv[1], motion_path=sys.argv[2], output_path=sys.argv[3])"
+    )
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    completed = subprocess.run(
+        [str(python), "-c", runner, str(model_path), str(motion_path), str(output_path)],
+        cwd=root,
+        check=False,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+    )
+    (output_path.parent / "opensim_to_bvh.log").write_text(completed.stdout, encoding="utf-8")
+    if completed.returncode != 0:
+        raise MocapValidationError(
+            f"Pose2Sim OpenSim-to-BVH exporter exited with code {completed.returncode}; "
+            "inspect DEAD_EARTH_MOCAP/RetargetSource/opensim_to_bvh.log."
+        )
+    return validate_bvh(output_path)
 
 
 def _write_json_new(path: Path, data: dict[str, Any]) -> None:
