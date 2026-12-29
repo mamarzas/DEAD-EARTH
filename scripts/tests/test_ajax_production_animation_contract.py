@@ -187,6 +187,20 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn('EditorDestructiveOperationGuard.Confirm', source)
         self.assertNotIn('Assets/Prefabs/Player/Ajax.prefab', source)
 
+    def test_motion_matching_runtime_uses_preallocated_bounded_coarse_search(self):
+        core = (ROOT / "Assets/Scripts/Characters/MotionMatchingSearchCore.cs").read_text(encoding="utf-8")
+        runtime = MOTION_MATCHING_RUNTIME.read_text(encoding="utf-8")
+        self.assertIn("TryFindBestMatchCoarse(", core)
+        self.assertIn("Span<int> shortlistIndices", core)
+        self.assertIn("Span<float> shortlistCosts", core)
+        self.assertIn("MeanSquaredSparse(", core)
+        self.assertIn("int shortlistCapacity = Math.Min(shortlistIndices.Length, shortlistCosts.Length)", core)
+        self.assertIn("CandidateShortlistCapacity = 64", runtime)
+        self.assertIn("shortlistIndices = new int[shortlistCapacity]", runtime)
+        self.assertIn("shortlistCosts = new float[shortlistCapacity]", runtime)
+        self.assertIn("MotionMatchingSearchCore.TryFindBestMatchCoarse(", runtime)
+        self.assertNotIn("new int[CandidateShortlistCapacity]", runtime[runtime.index("private void Update()"):])
+
     def test_motion_matching_runtime_uses_action_contact_pose_and_trajectory(self):
         source = MOTION_MATCHING_RUNTIME.read_text(encoding="utf-8")
         contact = (ROOT / "Assets/Scripts/Characters/ActorHumanoidContactIK.cs").read_text(encoding="utf-8")
