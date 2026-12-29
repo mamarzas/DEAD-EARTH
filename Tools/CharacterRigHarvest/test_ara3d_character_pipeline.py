@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Contract tests for the pinned Ara3D batch adapter and candidate pipeline."""
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from prepare_ara3d_cli_params import age_years_to_normalized, build_cli_params
+from validate_ara3d_character_batch import EXPECTED
+
+ROOT = Path(__file__).parent
+RECIPE_DIR = ROOT / "recipes"
+
+class Ara3DCharacterPipelineTests(unittest.TestCase):
+    def test_four_canonical_recipes_are_complete_and_deterministic(self):
+        names = {
+            "bt-01-scout": ("BT_Scout", "The Soldier", "BLACKTIDE", "Scout", 3101),
+            "bt-02-rifleman": ("BT_Rifleman", "The Soldier", "BLACKTIDE", "Rifleman", 3102),
+            "bt-03-lookout": ("BT_Lookout", "The Soldier", "BLACKTIDE", "Lookout", 3103),
+            "sv-07-radio-amateur": ("SV_RadioAmateur", "The Wasteland Survivor", "SURVIVORS", "Radio Amateur", 7107),
+        }
+        seen_faces = set()
+        for archetype, (model, preset, faction, role, face_seed) in names.items():
+            path = RECIPE_DIR / f"{archetype}.ara-character.json"
+            recipe = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(recipe["preset"], preset)
+            self.assertEqual(recipe["newFace"], face_seed)
+            self.assertEqual(recipe["params"]["name"], model)
+            self.assertEqual(recipe["params"]["rig"], "game")
+            self.assertEqual(recipe["params"]["restPose"], "T")
+            self.assertTrue(recipe["params"]["faceBones"])
+            self.assertEqual(recipe["params"]["skin"], "auto")
+            self.assertEqual(recipe["params"]["weapon"], "none")
+            self.assertNotIn(face_seed, seen_faces)
+            seen_faces.add(face_seed)
+            params, actual_seed = build_cli_params(recipe)
+            self.assertEqual(actual_seed, face_seed)
+            self.assertEqual(params["name"], model)
+            self.assertEqual(params["rig"], "game")
+            self.assertEqual(params["restPose"], "T")
+            self.assertTrue(params["faceBones"])
+            self.assertTrue(params["animations"])
+            self.assertEqual(params["weapon"], "none")
+            self.assertEqual(params["carry"], "backpack")
+            self.assertGreaterEqual(params["age"], 0)
+            self.assertLessEqual(params["age"], 1)
+            self.assertEqual(faction, "BLACKTIDE" if archetype.startswith("bt-") else "SURVIVORS")
+            self.assertTrue(role)
+
+    def test_age_year_conversion_matches_upstream_domain(self):
+        self.assertAlmostEqual(age_years_to_normalized(25), 0.5)
+        self.assertAlmostEqual(age_years_to_normalized(90), 1.0)
+        self.assertAlmostEqual(age_years_to_normalized(1), 0.0)
+        with self.assertRaises(ValueError):
+            age_years_to_normalized(0)
+        with self.assertRaises(ValueError):
+            age_years_to_normalized(91)
+
+    def test_cli_adapter_preserves_preset_and_overrides_only_declared_values(self):
+        recipe = json.loads((RECIPE_DIR / "bt-02-rifleman.ara-character.json").read_text(encoding="utf-8"))
+        params, _ = build_cli_params(recipe)
+        self.assertEqual(params["gender"], 0)
+        self.assertEqual(params["hair"], "cornrows")
+        self.assertEqual(params["facialHair"], "none")
+        self.assertIn("tactical_vest", params["accessories"])
+        self.assertEqual(params["detail"], "high")
+        self.assertEqual(params["vehicle"], "none")
+
+    def test_batch_validator_only_accepts_named_project_archetypes(self):
+        self.assertEqual(set(EXPECTED), {
+            "bt-01-scout", "bt-02-rifleman", "bt-03-lookout", "sv-07-radio-amateur"
+        })
+        for archetype, record in EXPECTED.items():
+            self.assertEqual(record["model"], {
+                "bt-01-scout": "BT_Scout",
+                "bt-02-rifleman": "BT_Rifleman",
+                "bt-03-lookout": "BT_Lookout",
+                "sv-07-radio-amateur": "SV_RadioAmateur",
+            }[archetype])
+
+    def test_no_recipe_can_authorize_production_or_ajax_replacement(self):
+        for path in sorted(RECIPE_DIR.glob("*.ara-character.json")):
+            recipe = json.loads(path.read_text(encoding="utf-8"))
+            serialized = json.dumps(recipe).lower()
+            self.assertNotIn("ajax", serialized)
+            self.assertEqual(recipe["params"]["weapon"], "none")
+            self.assertEqual(recipe["params"]["rig"], "game")
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
