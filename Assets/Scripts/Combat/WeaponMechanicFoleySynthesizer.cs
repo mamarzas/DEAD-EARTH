@@ -96,28 +96,6 @@ namespace DeadEarth.Combat
             return samples;
         }
 
-        public static uint Fingerprint(float[] samples)
-        {
-            if (samples == null) return 0u;
-            uint hash = 2166136261u;
-            unchecked
-            {
-                for (int i = 0; i < samples.Length; i++)
-                {
-                    int bits = BitConverter.SingleToInt32Bits(samples[i]);
-                    hash ^= (byte)bits;
-                    hash *= 16777619u;
-                    hash ^= (byte)(bits >> 8);
-                    hash *= 16777619u;
-                    hash ^= (byte)(bits >> 16);
-                    hash *= 16777619u;
-                    hash ^= (byte)(bits >> 24);
-                    hash *= 16777619u;
-                }
-            }
-            return hash;
-        }
-
         private static float ContactEnvelope(float time, WeaponMechanicCue cue)
         {
             float first = (float)Math.Exp(-Math.Pow((time - 0.0015d) / 0.0012d, 2d));
