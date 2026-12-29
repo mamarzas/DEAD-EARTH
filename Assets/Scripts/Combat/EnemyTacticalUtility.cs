@@ -25,6 +25,9 @@ namespace DeadEarth.Combat
         public bool IsHeavy;
         public float CoverBias, FlankBias, AdvanceBias, RetreatBias;
         public float RiskTolerance;
+        public float CoverInformationGain;
+        public float FlankInformationGain;
+        public float AdvanceInformationGain;
     }
 
     public static class EnemyTacticalUtility
@@ -61,7 +64,8 @@ namespace DeadEarth.Combat
                            (context.Role == EnemySquadRole.Anchor ? 0.17f : 0f) -
                            (context.IsHeavy ? 0.10f : 0f) +
                            Bias(context.CoverBias) +
-                           (1f - riskTolerance) * 0.08f;
+                           (1f - riskTolerance) * 0.08f +
+                           InformationBonus(context.CoverInformationGain);
 
                 case EnemyTacticalAction.Flank:
                     if (!context.HasFlankOption ||
@@ -74,7 +78,8 @@ namespace DeadEarth.Combat
                            confidence * 0.12f -
                            (context.IsHeavy ? 0.10f : 0f) +
                            Bias(context.FlankBias) +
-                           riskTolerance * 0.18f;
+                           riskTolerance * 0.18f +
+                           InformationBonus(context.FlankInformationGain);
 
                 case EnemyTacticalAction.Advance:
                     if (distance <= preferredRange + 1.5f) return float.NegativeInfinity;
@@ -83,7 +88,8 @@ namespace DeadEarth.Combat
                            (context.IsHeavy ? 0.20f : 0f) -
                            (context.UnderFire ? 0.16f : 0f) +
                            Bias(context.AdvanceBias) +
-                           riskTolerance * 0.12f;
+                           riskTolerance * 0.12f +
+                           InformationBonus(context.AdvanceInformationGain);
 
                 case EnemyTacticalAction.Retreat:
                     // Retreat is a survival action, not a random alternative at healthy state.
@@ -152,6 +158,13 @@ namespace DeadEarth.Combat
         private static float NonNegative(float value, float fallback = 0f)
         {
             return IsFinite(value) ? Mathf.Max(0f, value) : fallback;
+        }
+
+        private static float InformationBonus(float value)
+        {
+            return IsFinite(value)
+                ? Mathf.Clamp(value, 0f, EnemyInformationUtility.MaximumInformationGainNats) * 0.18f
+                : 0f;
         }
 
         private static float Bias(float value)

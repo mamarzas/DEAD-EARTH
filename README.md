@@ -36,6 +36,11 @@ remain required before making performance or visual-quality claims.
 
 See [Documentation/ENEMY_MODEL_AUDIT.md](Documentation/ENEMY_MODEL_AUDIT.md) for the repository license review, verified character counts, approved source candidates and import gates. The current Chapter 01 data spans 3 mission datasets and contains 50 authored enemy-presence entries and 50 matching enemy profile records. Those entries still resolve to only 2 runtime model families (`Sentry` and `Warden`). Separately, the character-archetype catalogue contains 34 authored designs (20 BLACKTIDE, 7 SURVIVORS, 7 INFECTED): 1 entry is marked as an existing candidate needing review and 33 are marked model-not-generated. These are not 34 integrated character models. See the audit for exact counting rules and gates.
 
+
+## BLACKTIDE adaptive intelligence
+
+The existing offline enemy FSM, evidence memory and delayed squad coordination are extended on the feature branch with BAI-01–04: per-agent probabilistic belief/search, direct-visual player-pattern memory, expected-information-gain tactical viewpoints and actor-local causal acoustic calibration. The implementation and validation boundary are documented in [the Persian BAI-01–04 technical specification](Documentation/BLACKTIDE_ADAPTIVE_INTELLIGENCE_V2_FA.md), [the BAI-01 equations and sensor contract](Documentation/BLACKTIDE_ADAPTIVE_INTELLIGENCE_V1_FA.md) and [the enemy AI status](Documentation/BLACKTIDE_ENEMY_AI.md). Source integration and tests are present on a draft PR; Unity runtime, encounter and Android validation are not yet claimed.
+
 ## Import workflow safety
 
 Third-party source packages are quarantined under `AssetStaging/` or handled by explicitly reviewed manual intake workflows; neither route automatically imports assets into Unity. Archive extraction and wholesale project overlays remain prohibited. See [Documentation/WORKFLOW_SECURITY.md](Documentation/WORKFLOW_SECURITY.md) and [AssetStaging/README.md](AssetStaging/README.md) for the current policy.

@@ -295,6 +295,76 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void ExpectedInformationGainImprovesAFeasibleTacticalOption()
+        {
+            var context = new EnemyTacticalContext
+            {
+                Role = EnemySquadRole.Anchor,
+                Health01 = 0.8f,
+                DistanceToThreat = 12f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.8f,
+                HasVisualContact = true,
+                HasCoverOption = true,
+                CoverInformationGain = 0.1f
+            };
+
+            float lowInformation = EnemyTacticalUtility.Score(
+                EnemyTacticalAction.MoveToCover, context);
+            context.CoverInformationGain = 1.2f;
+            float highInformation = EnemyTacticalUtility.Score(
+                EnemyTacticalAction.MoveToCover, context);
+
+            Assert.Greater(highInformation, lowInformation);
+        }
+
+        [Test]
+        public void InformationGainCannotMakeAnUnavailableTacticalOptionFeasible()
+        {
+            var context = new EnemyTacticalContext
+            {
+                Role = EnemySquadRole.Flanker,
+                Health01 = 0.9f,
+                DistanceToThreat = 18f,
+                PreferredRange = 11.5f,
+                IntelConfidence = 0.9f,
+                HasVisualContact = true,
+                HasFlankOption = false,
+                FlankInformationGain = EnemyInformationUtility.MaximumInformationGainNats
+            };
+
+            Assert.IsTrue(float.IsNegativeInfinity(
+                EnemyTacticalUtility.Score(EnemyTacticalAction.Flank, context)));
+        }
+
+        [Test]
+        public void NonFiniteInformationGainContributesNoTacticalBonus()
+        {
+            var context = new EnemyTacticalContext
+            {
+                Role = EnemySquadRole.Anchor,
+                Health01 = 0.8f,
+                DistanceToThreat = 12f,
+                PreferredRange = 11.5f,
+                HasCoverOption = true,
+                CoverInformationGain = float.NaN
+            };
+
+            Assert.AreEqual(EnemyTacticalUtility.Score(
+                    EnemyTacticalAction.MoveToCover,
+                    new EnemyTacticalContext
+                    {
+                        Role = context.Role,
+                        Health01 = context.Health01,
+                        DistanceToThreat = context.DistanceToThreat,
+                        PreferredRange = context.PreferredRange,
+                        HasCoverOption = true
+                    }),
+                EnemyTacticalUtility.Score(EnemyTacticalAction.MoveToCover, context),
+                0.0001f);
+        }
+
+        [Test]
         public void PatrolRolesAreAssignedPerAuthoredGroupNotAcrossTheWholeIsland()
         {
             var coordinatorObject = new GameObject("Squad coordinator test");

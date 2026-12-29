@@ -1,6 +1,6 @@
 # BLACKTIDE — Chapter 01 Living Enemy Intelligence
 
-**Status:** implemented in the review branch; repository-level static checks and regression tests are being added. Unity compilation, Play Mode, NavMesh and Android/device validation remain intentionally deferred.  
+**Status:** the existing deterministic squad AI plus BAI-01–04 adaptive intelligence are source-integrated on feature/blacktide-adaptive-intelligence-v2 (draft PR #147). The 48 BAI-focused EditMode test methods are authored but not executed. Static Python contract suites and Roslyn syntax parsing pass; the repository readiness gate reports existing project blockers. Unity compilation, Play Mode, NavMesh and Android/device validation remain unverified.  
 **Target:** Unity 6000.7.1f1, URP, Android, offline single-player.  
 **Canonical scope:** Chapter 01 missions 01-01, 01-02 and 01-03. The design preserves the existing Dead Earth / Red Bay / Eldraski narrative and does not add the previously improvised Harlan/Neda plot as canon.
 
@@ -142,3 +142,47 @@ Do not run these during the asset-production phase:
 - visual QA and animation deformation review inside Unity.
 
 Those are final integration gates. Repository JSON/Python static validation is allowed now. No claim of Unity-verified or device-verified behavior is made.
+
+
+## BAI-01 — belief-driven investigation and search
+
+The implementation extends the existing EnemyCombatBrain; it does not add a second enemy brain, runtime LLM, cloud dependency or save owner.
+
+- EnemyBeliefState maintains a bounded 2D XZ Gaussian belief, damped horizontal velocity, confidence and uncertainty.
+- Visual, audio, damage, same-squad and command-relay observations enter with channel-specific measurement noise and confidence decay.
+- Prediction is capped to 1.25 seconds; positional variance grows while confidence decays.
+- A 95% radial uncertainty estimate drives deterministic radial-quantile search points. The existing NavMesh.SamplePosition, CalculatePath and PathComplete gates remain authoritative.
+- Direct visual contact still owns precise aiming and firing. Belief estimates are used for investigation and search after visual contact is lost.
+- Belief is transient and resets on target reassignment / return to patrol; no save schema change is introduced.
+
+Detailed equations, sensor assumptions, runtime flow, mobile budgets and acceptance criteria:
+[Documentation/BLACKTIDE_ADAPTIVE_INTELLIGENCE_V1_FA.md](BLACKTIDE_ADAPTIVE_INTELLIGENCE_V1_FA.md).
+
+**Validation boundary:** source and EditMode tests are present on the feature branch. Tests have not been run in Unity. PlayMode, NavMesh, Android IL2CPP, device performance and sensory fairness remain open gates.
+
+
+## BAI-02–04 — adaptive pattern, information and causal reasoning
+
+- **BAI-02 — Player Behavior Pattern Memory:** a per-enemy bounded Beta evidence model learns left/right turning tendency only from spaced direct-visual position samples. A qualified preference subtly biases the angular ordering of later search points; it cannot move the belief mean, alter uncertainty or bypass NavMesh.
+- **BAI-03 — Expected Information Gain:** cover-peek, flank and advance viewpoints receive a bounded `q × ln(1 + P/R)` nats estimate from the last-known belief. The score favors a feasible position expected to reduce uncertainty without authorizing fire or inventing a reachable action.
+- **BAI-04 — Causal Cue Calibration:** each enemy locally links heard acoustic cue classes to subsequent direct visual confirmation or a completed bounded search miss. The memory is transient, six-pending-cue bounded and never reads the global WorldMemoryLedger or campaign hidden state.
+
+Detailed equations, Bayesian priors, buffer limits, cue resolution windows, lifecycle and test gates:
+[Documentation/BLACKTIDE_ADAPTIVE_INTELLIGENCE_V2_FA.md](BLACKTIDE_ADAPTIVE_INTELLIGENCE_V2_FA.md).
+
+**Validation boundary:** source and regression tests are authored on the branch. They have not been executed in Unity. The last observed Unity CI run failed before tests/compilation because Git LFS objects referenced by the checkout returned HTTP 404. Unity EditMode/PlayMode, NavMesh, Android IL2CPP, sensory fairness and physical-device performance remain open gates.
+
+## Latest automated validation evidence
+
+Unity CI run #1642 on commit 763c65874142d20865f99fb5fea28167b958677b produced the following results:
+
+- **PASS:** 13 CausalWorldMemory reference-model tests.
+- **PASS:** 238 repository Python regression/contract tests.
+- **PASS:** 6 Route Graph contract tests.
+- **PASS:** enemy roster and profile mapping, 34-entry character catalogue, campaign director scripts, audio/loot catalogues, physiological audio contract, cinematic manifest, mission scene/layout data, world scale and Unity structure audits.
+- **PASS:** Roslyn syntax parser across 180 C# files.
+- **PASS with warnings:** Unity structure audit found 508 .meta files with 508 unique GUIDs and zero duplicates, but 48 imported payloads still require Unity-generated/reviewed metadata.
+- **BLOCKED:** the final repository-readiness gate detects a pre-existing QuietLanding requirement to use stable objective IDs instead of array positions, plus missing Editor-generated Packages/packages-lock.json and ProjectSettings/ProjectSettings.asset.
+- **NOT RUN:** Unity Editor semantic compilation, the 48 BAI EditMode tests, PlayMode encounter tests, NavMesh runtime QA, Android IL2CPP and device profiling.
+
+The CI source-only checkout intentionally skips external LFS hydration for this C#-only branch. The Unity player-validation job remains a full project/LFS checkout and was skipped because the repository-readiness job did not pass. These static results do not imply that binary asset payloads or Unity runtime behavior were verified.
