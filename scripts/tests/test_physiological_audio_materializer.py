@@ -97,7 +97,8 @@ def build_archive(contract: dict, tamper_name: str | None = None,
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore", UserWarning)
                 archive.writestr(payloads[0][0], payloads[0][1])
-    return output.getvalue(), test_contract, "\n".join(installer_hashes), "\n".join(runtime_keys)
+    installer_source = 'ArchiveRoot = "' + ARCHIVE_ROOT + '"\n' + "\n".join(installer_hashes)
+    return output.getvalue(), test_contract, installer_source, "\n".join(runtime_keys)
 
 
 def test_contract() -> dict:
