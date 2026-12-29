@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Audit full/mobile character payload pairs against the DEAD-EARTH runtime GLB contract."""
+"""Audit full/mobile character pairs against the exact custom GLB subset FieldModels.Read consumes."""
 from __future__ import annotations
 
 import argparse
 import json
 import math
+import re
 import struct
 import sys
 from dataclasses import dataclass
@@ -15,6 +16,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST = ROOT / "Documentation/Production/CharacterMobileTierAdmission.json"
 MODEL_ROOT = ROOT / "Assets/Resources/Models"
+LFS_POINTER_PREFIX = b"version https://git-lfs.github.com/spec/v1"
 
 
 class CharacterAdmissionError(RuntimeError):
@@ -24,215 +26,247 @@ class CharacterAdmissionError(RuntimeError):
 @dataclass(frozen=True)
 class ModelFacts:
     name: str
-    path: Path
     byte_size: int
     node_names: tuple[str, ...]
     node_children: tuple[tuple[int, ...], ...]
-    meshes: int
+    geometry_by_node: tuple[tuple[str, int], ...]
+    mesh_sections: int
     vertices: int
     animation_names: tuple[str, ...]
     animation_channel_signature: tuple[tuple[str, str, int], ...]
+    animation_value_signature: tuple[tuple[str, str, tuple[float, ...], tuple[float, ...]], ...]
 
 
 def _u32(data: bytes, offset: int) -> int:
     if offset < 0 or offset + 4 > len(data):
-        raise CharacterAdmissionError("Truncated GLB integer at byte " + str(offset))
+        raise CharacterAdmissionError("Truncated GLB header/chunk integer at byte " + str(offset))
     return struct.unpack_from("<I", data, offset)[0]
 
 
+def _read_floats(data: bytes, absolute_offset: int, length: int, label: str) -> tuple[float, ...]:
+    if length <= 0 or length % 4:
+        raise CharacterAdmissionError(label + ": bufferView length must be a positive float-aligned byte count.")
+    end = absolute_offset + length
+    if absolute_offset < 0 or end < absolute_offset or end > len(data):
+        raise CharacterAdmissionError(label + ": bufferView exceeds the hydrated BIN payload.")
+    values = tuple(item[0] for item in struct.iter_unpack("<f", data[absolute_offset:end]))
+    if any(not math.isfinite(value) for value in values):
+        raise CharacterAdmissionError(label + ": binary buffer contains NaN or infinity.")
+    return values
+
+
 def parse_custom_glb(path: Path) -> ModelFacts:
-    """Parse only the GLB 2.0 subset actually consumed by FieldModels.Read."""
+    """Parse only the version-2 custom subset accepted by FieldModels.Read."""
     try:
         data = path.read_bytes()
     except OSError as exc:
         raise CharacterAdmissionError(f"{path}: cannot read model payload: {exc}") from exc
 
-    if data.startswith(b"version https://git-lfs.github.com/spec/v1"):
+    if data.startswith(LFS_POINTER_PREFIX):
         raise CharacterAdmissionError(
             f"{path}: unresolved Git LFS pointer; hydrate LFS payloads before character admission."
         )
     if len(data) < 28 or data[:4] != b"glTF" or _u32(data, 4) != 2:
-        raise CharacterAdmissionError(f"{path}: expected a hydrated GLB 2.0 payload.")
-    declared_length = _u32(data, 8)
-    if declared_length != len(data):
-        raise CharacterAdmissionError(
-            f"{path}: GLB declared length {declared_length} does not match actual {len(data)}."
-        )
+        raise CharacterAdmissionError(f"{path}: expected a hydrated GLB version-2 payload.")
 
+    declared_length = _u32(data, 8)
+    if declared_length < 28 or declared_length > len(data):
+        raise CharacterAdmissionError(f"{path}: GLB declared length is outside the actual payload.")
     json_length = _u32(data, 12)
-    if json_length <= 0 or 20 + json_length + 8 > declared_length:
+    if json_length <= 0 or json_length > declared_length - 28:
         raise CharacterAdmissionError(f"{path}: invalid JSON chunk length.")
     if _u32(data, 16) != 0x4E4F534A:
-        raise CharacterAdmissionError(f"{path}: first GLB chunk is not JSON.")
+        raise CharacterAdmissionError(f"{path}: first chunk is not GLB JSON.")
+
     try:
-        document = json.loads(data[20:20 + json_length].decode("utf-8").rstrip(" \t\r\n\0"))
+        raw_json = data[20:20 + json_length].decode("utf-8").rstrip(" \t\r\n\0")
+        document = json.loads(raw_json)
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise CharacterAdmissionError(f"{path}: invalid GLB JSON chunk: {exc}") from exc
+        raise CharacterAdmissionError(f"{path}: invalid custom GLB JSON: {exc}") from exc
 
     binary_header = 20 + json_length
+    if binary_header > declared_length - 8:
+        raise CharacterAdmissionError(f"{path}: missing binary chunk header.")
     binary_length = _u32(data, binary_header)
     if _u32(data, binary_header + 4) != 0x004E4942:
-        raise CharacterAdmissionError(f"{path}: second GLB chunk is not BIN.")
+        raise CharacterAdmissionError(f"{path}: second chunk is not GLB BIN.")
     binary_start = binary_header + 8
     binary_end = binary_start + binary_length
-    if binary_end > declared_length:
-        raise CharacterAdmissionError(f"{path}: BIN chunk exceeds declared GLB length.")
+    if binary_length < 0 or binary_end < binary_start or binary_end > declared_length:
+        raise CharacterAdmissionError(f"{path}: BIN chunk exceeds declared GLB boundary.")
 
-    buffers = document.get("buffers") or []
-    views = document.get("bufferViews") or []
-    accessors = document.get("accessors") or []
-    meshes = document.get("meshes") or []
     nodes = document.get("nodes") or []
-    if not buffers or not views or not nodes or not meshes:
-        raise CharacterAdmissionError(f"{path}: model lacks buffers, bufferViews, nodes or meshes.")
-    buffer_bytes = int(buffers[0].get("byteLength", -1))
-    if buffer_bytes <= 0 or buffer_bytes > binary_length:
-        raise CharacterAdmissionError(f"{path}: invalid GLB buffer byteLength.")
+    meshes = document.get("meshes") or []
+    views = document.get("bufferViews") or []
+    animations = document.get("animations") or []
+    if not nodes or not meshes or not views:
+        raise CharacterAdmissionError(f"{path}: custom model must contain nodes, meshes and bufferViews.")
 
-    for index, view in enumerate(views):
-        offset = int(view.get("byteOffset", 0))
-        length = int(view.get("byteLength", 0))
-        if int(view.get("buffer", 0)) != 0 or offset < 0 or length <= 0:
-            raise CharacterAdmissionError(f"{path}: invalid bufferView {index}.")
-        if offset + length > buffer_bytes or offset + length > binary_length:
-            raise CharacterAdmissionError(f"{path}: bufferView {index} exceeds BIN bounds.")
-        if length % 4:
-            raise CharacterAdmissionError(f"{path}: bufferView {index} is not float-aligned.")
-        if view.get("byteStride") is not None:
-            raise CharacterAdmissionError(f"{path}: interleaved bufferView {index} is unsupported.")
+    decoded_views: dict[int, tuple[float, ...]] = {}
 
-    def vec3_float_accessor(accessor_index: int, owner: str) -> int:
-        if accessor_index < 0 or accessor_index >= len(accessors):
-            raise CharacterAdmissionError(f"{path}: {owner} references an invalid accessor.")
-        accessor = accessors[accessor_index]
-        if accessor.get("type") != "VEC3" or int(accessor.get("componentType", -1)) != 5126:
-            raise CharacterAdmissionError(f"{path}: {owner} must be a FLOAT VEC3 accessor.")
-        if int(accessor.get("byteOffset", 0)) != 0:
-            raise CharacterAdmissionError(f"{path}: {owner} has unsupported accessor byteOffset.")
-        view_index = int(accessor.get("bufferView", -1))
-        if view_index < 0 or view_index >= len(views):
-            raise CharacterAdmissionError(f"{path}: {owner} references invalid bufferView.")
-        count = int(accessor.get("count", 0))
-        if count <= 0 or int(views[view_index]["byteLength"]) != count * 3 * 4:
-            raise CharacterAdmissionError(f"{path}: {owner} accessor count/byteLength mismatch.")
-        return count
-
-    mesh_vertex_counts: list[int] = []
-    for mesh_index, mesh in enumerate(meshes):
-        primitives = mesh.get("primitives") or []
-        if len(primitives) != 1:
-            raise CharacterAdmissionError(
-                f"{path}: mesh {mesh_index} has {len(primitives)} primitives; FieldModels requires one."
-            )
-        primitive = primitives[0]
-        if int(primitive.get("mode", 4)) != 4:
-            raise CharacterAdmissionError(f"{path}: mesh {mesh_index} is not triangle-list geometry.")
-        attributes = primitive.get("attributes") or {}
-        if "POSITION" not in attributes or "COLOR_0" not in attributes:
-            raise CharacterAdmissionError(f"{path}: mesh {mesh_index} lacks POSITION or COLOR_0.")
-        positions = vec3_float_accessor(int(attributes["POSITION"]), f"mesh[{mesh_index}].POSITION")
-        colors = vec3_float_accessor(int(attributes["COLOR_0"]), f"mesh[{mesh_index}].COLOR_0")
-        if positions != colors or positions % 3:
-            raise CharacterAdmissionError(f"{path}: mesh {mesh_index} has inconsistent triangle buffers.")
-        mesh_vertex_counts.append(positions)
+    def buffer(view_index: int, label: str) -> tuple[float, ...]:
+        if not isinstance(view_index, int) or view_index < 0 or view_index >= len(views):
+            raise CharacterAdmissionError(label + ": references an invalid bufferView index.")
+        if view_index not in decoded_views:
+            view = views[view_index]
+            if not isinstance(view, dict):
+                raise CharacterAdmissionError(label + ": bufferView is not an object.")
+            offset = int(view.get("byteOffset", -1))
+            length = int(view.get("byteLength", -1))
+            absolute = binary_start + offset
+            if offset < 0 or length <= 0 or absolute + length > binary_end:
+                raise CharacterAdmissionError(label + ": bufferView lies outside BIN chunk.")
+            decoded_views[view_index] = _read_floats(data, absolute, length, label)
+        return decoded_views[view_index]
 
     node_names: list[str] = []
     node_children: list[tuple[int, ...]] = []
-    vertices = 0
-    mesh_references = 0
+    parent_indices = [-1] * len(nodes)
+    geometry: list[tuple[str, int]] = []
+    vertex_count = 0
+
     for node_index, node in enumerate(nodes):
-        name = str(node.get("name") or f"node_{node_index}")
-        node_names.append(name)
+        if not isinstance(node, dict):
+            raise CharacterAdmissionError(f"{path}: node {node_index} is not an object.")
+        node_name = str(node.get("name") or "")
+        if not node_name:
+            raise CharacterAdmissionError(f"{path}: node {node_index} has no stable name.")
+        translation = node.get("translation")
+        if translation is not None:
+            if len(translation) < 3 or any(not math.isfinite(float(value)) for value in translation[:3]):
+                raise CharacterAdmissionError(f"{path}: node {node_name} has invalid translation.")
+        node_names.append(node_name)
+
         children = tuple(int(child) for child in (node.get("children") or []))
         for child in children:
             if child < 0 or child >= len(nodes) or child == node_index:
-                raise CharacterAdmissionError(f"{path}: node {node_index} has invalid child {child}.")
+                raise CharacterAdmissionError(f"{path}: node {node_name} has invalid child index.")
+            if parent_indices[child] >= 0:
+                raise CharacterAdmissionError(f"{path}: child node has multiple parents.")
+            parent_indices[child] = node_index
         node_children.append(children)
-        mesh_index = node.get("mesh")
-        if mesh_index is not None:
-            mesh_index = int(mesh_index)
-            if mesh_index < 0 or mesh_index >= len(meshes):
-                raise CharacterAdmissionError(f"{path}: node {node_index} references invalid mesh.")
-            mesh_references += 1
-            vertices += mesh_vertex_counts[mesh_index]
+
+        mesh_index = int(node.get("mesh", -1))
+        if mesh_index < -1:
+            raise CharacterAdmissionError(f"{path}: node {node_name} has a negative mesh index.")
+        hierarchy_only = (
+            node_name in ("Mount", "Arms")
+            or mesh_index < 0
+            or (node_index == 0 and bool(children))
+        )
+        if not hierarchy_only:
+            if mesh_index >= len(meshes):
+                raise CharacterAdmissionError(f"{path}: node {node_name} references an unknown mesh.")
+            mesh = meshes[mesh_index]
+            primitives = (mesh or {}).get("primitives") or []
+            if not primitives or not isinstance(primitives[0], dict):
+                raise CharacterAdmissionError(f"{path}: mesh {mesh_index} has no primitive.")
+            attributes = primitives[0].get("attributes") or {}
+            if not isinstance(attributes, dict) or "POSITION" not in attributes or "COLOR_0" not in attributes:
+                raise CharacterAdmissionError(f"{path}: mesh {mesh_index} lacks POSITION/COLOR_0 views.")
+            positions = buffer(int(attributes["POSITION"]), node_name + ".POSITION")
+            colors = buffer(int(attributes["COLOR_0"]), node_name + ".COLOR_0")
+            if not positions or len(positions) % 9 or len(colors) != len(positions):
+                raise CharacterAdmissionError(f"{path}: mesh {mesh_index} has inconsistent unindexed triangle data.")
+            count = len(positions) // 3
+            geometry.append((node_name, count))
+            vertex_count += count
 
     if len(node_names) != len(set(node_names)):
         raise CharacterAdmissionError(f"{path}: duplicate node names make rig identity ambiguous.")
+    if parent_indices[0] >= 0:
+        raise CharacterAdmissionError(f"{path}: node zero must be the hierarchy root.")
+    for node_index in range(1, len(parent_indices)):
+        if parent_indices[node_index] < 0:
+            raise CharacterAdmissionError(f"{path}: hierarchy contains a disconnected node.")
+        cursor = node_index
+        for _ in range(len(parent_indices)):
+            parent = parent_indices[cursor]
+            if parent < 0:
+                break
+            cursor = parent
+        if cursor != 0:
+            raise CharacterAdmissionError(f"{path}: hierarchy does not terminate at node zero.")
 
     animation_names: list[str] = []
     channel_signature: list[tuple[str, str, int]] = []
-    for animation in document.get("animations") or []:
-        animation_name = str(animation.get("name") or "")
-        if not animation_name:
-            raise CharacterAdmissionError(f"{path}: animation is missing a stable clip name.")
-        animation_names.append(animation_name)
-        samplers = animation.get("samplers") or []
-        channels = animation.get("channels") or []
-        if not channels:
-            raise CharacterAdmissionError(f"{path}: animation {animation_name} has no channels.")
+    value_signature: list[tuple[str, str, tuple[float, ...], tuple[float, ...]]] = []
+    for animation_index, animation in enumerate(animations):
+        if not isinstance(animation, dict):
+            raise CharacterAdmissionError(f"{path}: animation {animation_index} is invalid.")
+        name = str(animation.get("name") or "")
+        if not name or name in animation_names:
+            raise CharacterAdmissionError(f"{path}: animation clip names must be non-empty and unique.")
+        animation_names.append(name)
+        channels = animation.get("channels")
+        samplers = animation.get("samplers")
+        if channels is None or samplers is None:
+            raise CharacterAdmissionError(f"{path}: animation {name} has no channels/samplers.")
         for channel in channels:
+            if not isinstance(channel, dict):
+                raise CharacterAdmissionError(f"{path}: animation {name} contains an invalid channel.")
             target = channel.get("target") or {}
             node_index = int(target.get("node", -1))
             path_name = str(target.get("path") or "")
             sampler_index = int(channel.get("sampler", -1))
             if node_index < 0 or node_index >= len(node_names):
-                raise CharacterAdmissionError(f"{path}: {animation_name} targets an invalid node.")
+                raise CharacterAdmissionError(f"{path}: animation {name} targets an invalid rig node.")
             if path_name not in ("translation", "rotation", "scale"):
-                raise CharacterAdmissionError(f"{path}: unsupported animation path {path_name}.")
+                raise CharacterAdmissionError(f"{path}: animation {name} has unsupported path {path_name}.")
             if sampler_index < 0 or sampler_index >= len(samplers):
-                raise CharacterAdmissionError(f"{path}: {animation_name} references an invalid sampler.")
+                raise CharacterAdmissionError(f"{path}: animation {name} uses an invalid sampler.")
             sampler = samplers[sampler_index]
-            input_index = int(sampler.get("input", -1))
-            output_index = int(sampler.get("output", -1))
-            if not (0 <= input_index < len(accessors) and 0 <= output_index < len(accessors)):
-                raise CharacterAdmissionError(f"{path}: {animation_name} sampler accessor is invalid.")
-            time_accessor = accessors[input_index]
-            value_accessor = accessors[output_index]
-            keys = int(time_accessor.get("count", 0))
-            expected_type = "VEC4" if path_name == "rotation" else "VEC3"
-            if (
-                keys <= 0
-                or time_accessor.get("type") != "SCALAR"
-                or int(time_accessor.get("componentType", -1)) != 5126
-                or value_accessor.get("type") != expected_type
-                or int(value_accessor.get("componentType", -1)) != 5126
-                or int(value_accessor.get("count", 0)) != keys
-            ):
-                raise CharacterAdmissionError(f"{path}: {animation_name} key/value contract mismatch.")
-            channel_signature.append((node_names[node_index], path_name, keys))
+            if not isinstance(sampler, dict):
+                raise CharacterAdmissionError(f"{path}: animation {name} has a null sampler.")
+            times = buffer(int(sampler.get("input", -1)), name + ".time")
+            values = buffer(int(sampler.get("output", -1)), name + ".value")
+            axes = 4 if path_name == "rotation" else 3
+            if not times or len(values) != len(times) * axes:
+                raise CharacterAdmissionError(f"{path}: animation {name} key/value arrays do not match.")
+            if any(times[index] < times[index - 1] for index in range(1, len(times))):
+                raise CharacterAdmissionError(f"{path}: animation {name} key times are not ordered.")
+            node_name = node_names[node_index]
+            channel_signature.append((name + "/" + node_name, path_name, len(times)))
+            value_signature.append((name + "/" + node_name, path_name, times, values))
 
     if not animation_names:
         raise CharacterAdmissionError(f"{path}: no animation clips are present.")
 
     return ModelFacts(
         name=path.stem,
-        path=path,
         byte_size=len(data),
         node_names=tuple(node_names),
         node_children=tuple(node_children),
-        meshes=mesh_references,
-        vertices=vertices,
+        geometry_by_node=tuple(geometry),
+        mesh_sections=len(geometry),
+        vertices=vertex_count,
         animation_names=tuple(animation_names),
-        animation_channel_signature=tuple(sorted(channel_signature)),
+        animation_channel_signature=tuple(channel_signature),
+        animation_value_signature=tuple(value_signature),
     )
 
 
 def compare_mobile_pair(full: ModelFacts, mobile: ModelFacts) -> dict[str, Any]:
-    """A mobile tier must preserve rig identity and all animation channels."""
+    """A mobile tier must preserve hierarchy and every sampled animation value."""
     if not full.node_names or not mobile.node_names:
         raise CharacterAdmissionError(f"{mobile.name}: empty hierarchy.")
-    if mobile.node_names[0] != full.node_names[0] + "Mobile":
-        raise CharacterAdmissionError(f"{mobile.name}: mobile root node name is not source root + Mobile.")
+    valid_root_names = (full.node_names[0], full.node_names[0] + "Mobile")
+    if mobile.node_names[0] not in valid_root_names:
+        raise CharacterAdmissionError(f"{mobile.name}: root identity changed unexpectedly.")
     if full.node_names[1:] != mobile.node_names[1:]:
         raise CharacterAdmissionError(f"{mobile.name}: non-root rig/bone node names changed.")
     if full.node_children != mobile.node_children:
         raise CharacterAdmissionError(f"{mobile.name}: node parent/child topology changed.")
-    if full.meshes != mobile.meshes:
+    if tuple(name for name, _ in full.geometry_by_node) != tuple(name for name, _ in mobile.geometry_by_node):
+        raise CharacterAdmissionError(f"{mobile.name}: rendered geometry is attached to different rig nodes.")
+    if full.mesh_sections != mobile.mesh_sections:
         raise CharacterAdmissionError(f"{mobile.name}: mesh section count changed.")
     if full.animation_names != mobile.animation_names:
         raise CharacterAdmissionError(f"{mobile.name}: animation clip names/order changed.")
     if full.animation_channel_signature != mobile.animation_channel_signature:
         raise CharacterAdmissionError(f"{mobile.name}: animation channel/key signature changed.")
+    if full.animation_value_signature != mobile.animation_value_signature:
+        raise CharacterAdmissionError(f"{mobile.name}: animation key times or values changed.")
     if full.vertices <= 0 or mobile.vertices <= 0 or mobile.vertices >= full.vertices:
         raise CharacterAdmissionError(f"{mobile.name}: mobile geometry did not reduce vertices.")
     if mobile.byte_size >= full.byte_size:
@@ -246,7 +280,7 @@ def compare_mobile_pair(full: ModelFacts, mobile: ModelFacts) -> dict[str, Any]:
         "sourceBytesMeasured": full.byte_size,
         "mobileBytesMeasured": mobile.byte_size,
         "byteReduction": 1.0 - mobile.byte_size / full.byte_size,
-        "meshSections": full.meshes,
+        "meshSections": full.mesh_sections,
         "animationClips": len(full.animation_names),
         "animationChannels": len(full.animation_channel_signature),
         "hierarchyParity": True,
@@ -271,11 +305,18 @@ def run_audit(root: Path = ROOT, manifest_path: Path = DEFAULT_MANIFEST) -> dict
         raise CharacterAdmissionError("Missing canonical full-detail character payload(s): " + ", ".join(missing))
 
     resolver_source = (root / "Assets/Scripts/World/FieldModels.cs").read_text(encoding="utf-8")
-    if "LoadLegacyModelPayload" not in resolver_source or 'OptionalQualitySuffixes = { "Mobile", "Low", "Medium" }' not in resolver_source:
-        raise CharacterAdmissionError("FieldModels optional Mobile suffix resolver contract is missing.")
+    if (
+        "ResolveMobileVariant" not in resolver_source
+        or "Application.isMobilePlatform" not in resolver_source
+        or "GameSettings.Current.qualityLevel" not in resolver_source
+        or 'Resources.Load<TextAsset>("Models/" + mobileName)' not in resolver_source
+        or "name = ResolveMobileVariant(name)" not in resolver_source
+    ):
+        raise CharacterAdmissionError("FieldModels mobile Performance-tier resolver contract is missing.")
 
     pair_reports = []
     seen = set()
+    seen_guids = set()
     for record in mobile_records:
         family = str(record.get("model") or "")
         if not family or family in seen:
@@ -287,12 +328,14 @@ def run_audit(root: Path = ROOT, manifest_path: Path = DEFAULT_MANIFEST) -> dict
         if not mobile_path.is_file() or not mobile_meta_path.is_file():
             raise CharacterAdmissionError(f"{family}: Mobile payload or .meta sidecar is missing.")
         meta = mobile_meta_path.read_text(encoding="utf-8")
-        if not __import__("re").search(r"(?m)^guid: [0-9a-f]{32}$", meta):
-            raise CharacterAdmissionError(f"{family}: Mobile sidecar has no stable GUID.")
+        guid_match = re.search(r"(?m)^guid: ([0-9a-f]{32})$", meta)
+        if not guid_match or guid_match.group(1) in seen_guids:
+            raise CharacterAdmissionError(f"{family}: Mobile sidecar GUID is missing or duplicated.")
+        seen_guids.add(guid_match.group(1))
+
         full_facts = parse_custom_glb(full_path)
         mobile_facts = parse_custom_glb(mobile_path)
         measured = compare_mobile_pair(full_facts, mobile_facts)
-
         expected = {
             "sourceVertices": measured["sourceVerticesMeasured"],
             "mobileVertices": measured["mobileVerticesMeasured"],
@@ -305,6 +348,8 @@ def run_audit(root: Path = ROOT, manifest_path: Path = DEFAULT_MANIFEST) -> dict
                 raise CharacterAdmissionError(
                     f"{family}: manifest {field}={declared} disagrees with hydrated payload {measured_value}."
                 )
+        if measured["meshSections"] != int(record.get("meshSections", -1)):
+            raise CharacterAdmissionError(f"{family}: mesh section count differs from the admission manifest.")
         if measured["vertexReduction"] < float(manifest["qualityGate"]["vertexReductionMinimum"]):
             raise CharacterAdmissionError(f"{family}: vertex reduction does not meet the Mobile gate.")
         if measured["byteReduction"] < float(manifest["qualityGate"]["payloadReductionMinimum"]):
@@ -318,11 +363,7 @@ def run_audit(root: Path = ROOT, manifest_path: Path = DEFAULT_MANIFEST) -> dict
     models_root = root / "Assets/Resources/Models"
     mobile_tier_count = len(list(models_root.glob("*Mobile.bytes")))
     existing_mobile_families = list(manifest.get("existingMobileTiers") or [])
-    resolver_valid = all(
-        (models_root / f"{family}Mobile.bytes").is_file()
-        for family in existing_mobile_families
-    )
-    if not resolver_valid:
+    if not all((models_root / f"{family}Mobile.bytes").is_file() for family in existing_mobile_families):
         raise CharacterAdmissionError("One or more pre-existing Mobile tiers in the manifest are missing.")
 
     return {
@@ -337,8 +378,8 @@ def run_audit(root: Path = ROOT, manifest_path: Path = DEFAULT_MANIFEST) -> dict
         "not_a_new_base_family": True,
         "mobilePairs": pair_reports,
         "limitations": [
-            "This audit verifies hydrated GLB structure and FieldModels resolution, not Unity Editor import or Avatar retargeting.",
-            "It does not recompute the upstream bidirectional geometric surface-distance metric.",
+            "This audit verifies hydrated custom GLB structure and FieldModels resolution, not Unity Editor import or Avatar retargeting.",
+            "It verifies animation buffer values; upstream bidirectional geometric surface-distance results are retained as source provenance.",
             "Target Android GPU, memory residency, thermal and sustained frame-time evidence is still required."
         ],
     }

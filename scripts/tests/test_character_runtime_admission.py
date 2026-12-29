@@ -1,16 +1,18 @@
 from __future__ import annotations
 
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from audit_character_runtime_admission import (
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from audit_character_runtime_admission import (  # noqa: E402
     CharacterAdmissionError,
     parse_custom_glb,
     run_audit,
 )
-
-ROOT = Path(__file__).resolve().parents[2]
 
 
 class CharacterRuntimeAdmissionTests(unittest.TestCase):
@@ -50,6 +52,14 @@ class CharacterRuntimeAdmissionTests(unittest.TestCase):
             )
             with self.assertRaises(CharacterAdmissionError):
                 parse_custom_glb(path)
+
+    def test_mobile_performance_tier_is_explicitly_selected_by_field_models(self):
+        source = (ROOT / "Assets/Scripts/World/FieldModels.cs").read_text(encoding="utf-8")
+        self.assertIn("ResolveMobileVariant", source)
+        self.assertIn("Application.isMobilePlatform", source)
+        self.assertIn("GameSettings.Current.qualityLevel", source)
+        self.assertIn('Resources.Load<TextAsset>("Models/" + mobileName)', source)
+        self.assertIn("name = ResolveMobileVariant(name)", source)
 
     def test_pair_audit_does_not_claim_unmeasured_runtime_certification(self):
         self.assertIn("Unity Editor import", " ".join(self.report["limitations"]))
