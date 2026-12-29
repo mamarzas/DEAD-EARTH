@@ -273,27 +273,11 @@ namespace DeadEarth.Characters
             bool currentMatches = current.fullPathHash == stateHash ||
                 current.shortNameHash == shortStateHash;
             bool nextMatches = false;
-            AnimatorStateInfo next = default;
             if (animator.IsInTransition(0))
             {
-                next = animator.GetNextAnimatorStateInfo(0);
+                AnimatorStateInfo next = animator.GetNextAnimatorStateInfo(0);
                 nextMatches = next.fullPathHash == stateHash ||
                     next.shortNameHash == shortStateHash;
-            }
-
-            float targetNormalizedTime = Mathf.Repeat(
-                match.TimeSeconds / Mathf.Max(0.01f, clip.durationSeconds), 1f);
-
-            if (!currentMatches && !nextMatches)
-            {
-                animator.CrossFadeInFixedTime(
-                    stateHash, TransitionSeconds, 0, targetNormalizedTime);
-            }
-            else if (currentMatches &&
-                Mathf.Abs(Mathf.Repeat(current.normalizedTime, 1f) - targetNormalizedTime) > 0.32f)
-            {
-                animator.CrossFadeInFixedTime(
-                    stateHash, TransitionSeconds * 0.5f, 0, targetNormalizedTime);
             }
 
             bool changingClip = currentClipIndex != match.ClipIndex;
@@ -308,6 +292,8 @@ namespace DeadEarth.Characters
 
             if (!currentMatches && !nextMatches)
             {
+                float targetNormalizedTime = Mathf.Repeat(
+                    match.TimeSeconds / Mathf.Max(0.01f, clip.durationSeconds), 1f);
                 animator.CrossFadeInFixedTime(
                     stateHash, TransitionSeconds, 0, targetNormalizedTime);
                 lastClipSwitchTime = Time.time;
