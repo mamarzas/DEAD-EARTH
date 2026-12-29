@@ -72,3 +72,17 @@ n=operatorname{normalize}(-partial h/partial u,;-partial h/partial v,;1)
 5. Android IL2CPP، ASTC، texture residency، draw calls، GPU/CPU frame time، peak memory و thermal profiling روی حداقل و میان‌رده واقعی.
 
 تا ثبت شواهد موارد فوق، این مأموریت «پیاده‌سازی منبع‌کدی + اعتبارسنجی ایستا» است، نه ارتقای نهایی Runtime یا Device-ready.
+
+
+## رجیستری روایی و نقشه‌ای ۲۹ بسته
+
+برای جلوگیری از تبدیل دارایی‌های خام به پراکندگی بی‌هدف در Map، رجیستری مستقل زیر اضافه شده است:
+
+- `Documentation/Production/ASSET_TO_LORE_MAP_PLACEMENT_2026-12-29_FA.md`: تصمیم روایی و پیشنهاد Level Design برای تک‌تک ۲۹ بسته.
+- `Documentation/Production/ASSET_TO_LORE_MAP_PLACEMENT_2026-12-29.json`: رجیستری ماشینی شامل تصمیم، Story Function، منطقه/Anchor، وضعیت حقوق، محدودیت فنی و وضعیت ارتقا.
+- `scripts/validate_asset_lore_map_registry.py`: کنترل پوشش دقیق ۲۹ نام فایل، کامل بودن اطلاعات، حفظ مرز Runtime و تطبیق مختصات Anchorها با Map Layout.
+- `scripts/tests/test_asset_lore_map_placement.py`: تست‌های قرارداد رجیستری.
+
+در رجیستری برای هر دارایی، استفاده از منبع، مشتق‌سازی و ارتقا به Runtime فعلاً صریحاً مسدود است. Anchorهای ثبت‌شده فقط نقاط مرجع نقشه هستند، نه Transform نهایی. این تغییر هیچ Mission/Objective/Save/Patrol ID یا مختصات Canon را تغییر نمی‌دهد.
+
+اجرای این validator در Unity CI به‌صورت مستقل اضافه شده است. این آزمون، صحت داده طراحی را کنترل می‌کند؛ مجوز، کیفیت هنری، Unity Import یا اجرای بازی را تأیید نمی‌کند.
