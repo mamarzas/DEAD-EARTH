@@ -10,6 +10,7 @@ namespace DeadEarth.Characters
     {
         public const float WalkReferenceSpeed = 2.2f;
         public const float RunReferenceSpeed = 3.8f;
+        public const float SprintReferenceSpeed = 5.0f;
         public const float CrouchReferenceSpeed = 1.35f;
         public const float MinimumPlaybackRate = 0.55f;
         public const float MaximumPlaybackRate = 1.55f;
@@ -20,8 +21,10 @@ namespace DeadEarth.Characters
         /// </summary>
         public static float ReferenceSpeedForState(string state)
         {
-            if (string.Equals(state, "Run", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(state, "Sprint", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(state, "Sprint", StringComparison.OrdinalIgnoreCase))
+                return SprintReferenceSpeed;
+
+            if (string.Equals(state, "Run", StringComparison.OrdinalIgnoreCase))
                 return RunReferenceSpeed;
 
             if (string.Equals(state, "Stalk", StringComparison.OrdinalIgnoreCase) ||
