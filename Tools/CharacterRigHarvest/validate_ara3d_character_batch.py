@@ -28,10 +28,12 @@ EXPECTED = {
 MAX_BONES = 90
 MOBILE_TARGET_TRIANGLES = 45000
 MAX_TRIANGLES = 60000
-MAX_MATERIALS = 4
+MAX_MATERIALS = 32
+MOBILE_TARGET_MATERIALS = 4
+MOBILE_HARD_LIMIT_MATERIALS = 8
 MAX_TEXTURE_DIMENSION = 2048
 MAX_HIGH_SOURCE_TRIANGLES = 250000
-MAX_HIGH_SOURCE_MATERIALS = 16
+MAX_HIGH_SOURCE_MATERIALS = 32
 
 
 class BatchValidationError(RuntimeError):
@@ -163,6 +165,10 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
         raise BatchValidationError(f"{glb}: shooter/locomotion animation set appears incomplete")
     document, binary = read_glb_chunks(glb)
     textures = image_dimensions(glb, document, binary)
+    material_names = [
+        str(material.get("name", f"Material_{index}"))
+        for index, material in enumerate(document.get("materials", []))
+    ]
     high_metrics = inspect_glb(high_glb, max_bones=MAX_BONES, max_triangles=MAX_HIGH_SOURCE_TRIANGLES, max_materials=MAX_HIGH_SOURCE_MATERIALS)
     if not high_metrics.get("meetsStaticRigGate"):
         raise BatchValidationError(f"{high_glb}: high-source rig structure failed: {high_metrics.get('structuralErrors')}")
@@ -172,6 +178,10 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
         raise BatchValidationError(f"{high_glb}: high-source animation set appears incomplete")
     high_document, high_binary = read_glb_chunks(high_glb)
     high_textures = image_dimensions(high_glb, high_document, high_binary)
+    high_material_names = [
+        str(material.get("name", f"Material_{index}"))
+        for index, material in enumerate(high_document.get("materials", []))
+    ]
     return {
         "archetypeId": archetype_id,
         "faction": expected["faction"],
@@ -184,6 +194,7 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
             "bytes": glb.stat().st_size,
             "sha256": sha256(glb),
             "metrics": metrics,
+            "materialNames": material_names,
             "textures": textures,
         },
         "fbx": {
@@ -199,6 +210,7 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
                 "bytes": high_glb.stat().st_size,
                 "sha256": sha256(high_glb),
                 "metrics": high_metrics,
+                "materialNames": high_material_names,
                 "textures": high_textures,
             },
             "fbx": {
@@ -212,10 +224,18 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
             "targetTriangles": MOBILE_TARGET_TRIANGLES,
             "hardLimitTriangles": MAX_TRIANGLES,
             "measuredTriangles": metrics.get("triangleCount", 0),
-            "status": (
+            "targetMaterials": MOBILE_TARGET_MATERIALS,
+            "hardLimitMaterials": MOBILE_HARD_LIMIT_MATERIALS,
+            "measuredMaterials": metrics.get("materialCount", 0),
+            "triangleStatus": (
                 "within_target"
                 if metrics.get("triangleCount", 0) <= MOBILE_TARGET_TRIANGLES
-                else "within_hard_limit_but_requires_lod_or_retopology_and_device_profile"
+                else "within_intake_limit_but_requires_lod_or_retopology_and_device_profile"
+            ),
+            "materialStatus": (
+                "within_runtime_target"
+                if metrics.get("materialCount", 0) <= MOBILE_TARGET_MATERIALS
+                else "source_only_requires_material_atlas_or_section_merge_before_runtime"
             ),
         },
         "status": "quarantined_candidate_not_unity_imported",
@@ -251,7 +271,9 @@ def validate_batch(root: Path, archetypes: list[str]) -> dict[str, Any]:
             "targetTrianglesPerLod0": MOBILE_TARGET_TRIANGLES,
             "hardLimitTrianglesPerCandidate": MAX_TRIANGLES,
             "maxHighSourceTriangles": MAX_HIGH_SOURCE_TRIANGLES,
-            "maxMaterialSlots": MAX_MATERIALS,
+            "targetMaterialSlotsForRuntime": MOBILE_TARGET_MATERIALS,
+            "hardLimitMaterialSlotsForRuntime": MOBILE_HARD_LIMIT_MATERIALS,
+            "maxMaterialSlotsForSourceIntake": MAX_MATERIALS,
             "maxTextureDimension": MAX_TEXTURE_DIMENSION,
         },
         "candidateCount": len(rows),
@@ -261,6 +283,7 @@ def validate_batch(root: Path, archetypes: list[str]) -> dict[str, Any]:
             "Static GLB structure and binary FBX signatures are validated; Unity Humanoid mapping has not yet been imported.",
             "No visual, facial likeness, deformation, weapon-grip, animator, LOD, Android, GPU or CPU acceptance is claimed.",
             "The 45k triangle mobile target is preferred; up to 60k is an intake hard ceiling only and requires measured LOD/retopology/device profiling before any Runtime approval.",
+            "Four material slots are the preferred mobile target and eight are the runtime hard ceiling; greater source material counts are permitted only in quarantined intake pending texture-atlas/material-section reduction.",
             "Skin Enhancer/SSS, micro-pore inspection, natural imperfection review and skin-material calibration remain required in the Unity Editor.",
             "These models are candidates for the named existing archetypes only; they do not amend lore, dialogue, AI behavior or canonical identity."
         ],
