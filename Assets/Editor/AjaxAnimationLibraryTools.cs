@@ -259,13 +259,6 @@ namespace DeadEarth.Editor
                 AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
             AnimatorStateMachine machine = controller.layers[0].stateMachine;
 
-            AnimatorControllerLayer[] layers = controller.layers;
-            if (layers.Length > 0)
-            {
-                layers[0].iKPass = true;
-                controller.layers = layers;
-            }
-
             controller.AddParameter("GroundSpeed", AnimatorControllerParameterType.Float);
             controller.AddParameter("LocomotionPhase", AnimatorControllerParameterType.Float);
 
@@ -276,7 +269,6 @@ namespace DeadEarth.Editor
                 blendParameter = "GroundSpeed",
                 useAutomaticThresholds = false
             };
-            locomotion.AddChild(idle, 0f);
             locomotion.AddChild(walk, CharacterAnimationTuning.WalkReferenceSpeed);
             locomotion.AddChild(run, CharacterAnimationTuning.RunReferenceSpeed);
             locomotion.AddChild(sprint, CharacterAnimationTuning.SprintReferenceSpeed);

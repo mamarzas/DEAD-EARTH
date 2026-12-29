@@ -35,6 +35,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     private float coyoteTimeRemaining;
     private float footstepTimer;
     private float locomotionPhase;
+    private float measuredGroundSpeed;
     private Vector3 planarVelocity;
     private Vector3 desiredVelocity;
     private bool aiming;
@@ -48,6 +49,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     public bool IsCrouching => crouch;
     public bool IsGrounded => controller && controller.isGrounded;
     public float LocomotionPhase => locomotionPhase;
+    public float MeasuredGroundSpeed => measuredGroundSpeed;
     public float FootstepNoiseRadius => crouch ? 2f : sprinting ? sprintNoiseRadius : walkingNoiseRadius;
     public float Stride
     {
@@ -158,7 +160,12 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         }
 
         bool wasGrounded = grounded;
+        Vector3 movementStart = transform.position;
         controller.Move((planarVelocity + Vector3.up * verticalSpeed) * Time.deltaTime);
+        Vector3 actualPlanarDisplacement = Vector3.ProjectOnPlane(
+            transform.position - movementStart, Vector3.up);
+        measuredGroundSpeed = actualPlanarDisplacement.magnitude /
+            Mathf.Max(Time.deltaTime, 0.0001f);
         if (!wasGrounded && controller.isGrounded)
         {
             Landed?.Invoke();
@@ -167,12 +174,12 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
 
         if (controller.isGrounded)
             locomotionPhase = CharacterAnimationTuning.AdvanceGaitPhase(
-                locomotionPhase, GroundSpeed, Stride, Time.deltaTime);
+                locomotionPhase, measuredGroundSpeed, Stride, Time.deltaTime);
 
-        if (controller.isGrounded && inputDirection.sqrMagnitude > 0.05f)
+        if (controller.isGrounded && measuredGroundSpeed > 0.05f)
         {
             footstepTimer += Time.deltaTime;
-            float kinematicStepTime = Stride / Mathf.Max(GroundSpeed, 0.25f);
+            float kinematicStepTime = Stride / Mathf.Max(measuredGroundSpeed, 0.25f);
             float cadenceSeconds = Mathf.Clamp(
                 kinematicStepTime, footstepInterval * 0.65f, footstepInterval * 1.35f);
             if (footstepTimer >= cadenceSeconds)
@@ -244,6 +251,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         coyoteTimeRemaining = 0f;
         footstepTimer = 0f;
         locomotionPhase = 0f;
+        measuredGroundSpeed = 0f;
         MoveInput = Vector2.zero;
     }
 }

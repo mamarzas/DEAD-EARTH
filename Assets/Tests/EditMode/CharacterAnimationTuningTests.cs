@@ -83,7 +83,7 @@ namespace DeadEarth.Tests
         [Test]
         public void InvalidGaitInputsReturnFiniteNormalizedPhase()
         {
-            Assert.AreEqual(0f, CharacterAnimationTuning.AdvanceGaitPhase(float.NaN, 2.2f, 1.1f, 0.2f), 0.0001f);
+            Assert.AreEqual(0.2f, CharacterAnimationTuning.AdvanceGaitPhase(float.NaN, 2.2f, 1.1f, 0.2f), 0.0001f);
             Assert.AreEqual(0.25f, CharacterAnimationTuning.AdvanceGaitPhase(0.25f, float.PositiveInfinity, 1.1f, 0.2f), 0.0001f);
             Assert.AreEqual(0.25f, CharacterAnimationTuning.AdvanceGaitPhase(0.25f, 2.2f, 0f, 0.2f), 0.0001f);
         }

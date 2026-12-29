@@ -944,7 +944,10 @@ namespace DeadEarth.Characters
                         float phase = movement
                             ? movement.LocomotionPhase
                             : embodiment ? embodiment.GaitPhaseNormalized : 0f;
-                        animatorRig.SetFloat(GroundSpeedParameter, Mathf.Max(0f, speed));
+                        float blendSpeed = movement
+                            ? movement.MeasuredGroundSpeed
+                            : speed;
+                        animatorRig.SetFloat(GroundSpeedParameter, Mathf.Max(0f, blendSpeed));
                         animatorRig.SetFloat(LocomotionPhaseParameter, Mathf.Clamp01(phase));
                     }
 

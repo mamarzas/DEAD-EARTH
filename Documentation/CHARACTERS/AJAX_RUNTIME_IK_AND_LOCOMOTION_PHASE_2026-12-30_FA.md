@@ -12,14 +12,15 @@ This implementation extends the existing Ajax/NAIS animation path. It does not c
 
 ## Phase-driven locomotion
 
-The candidate controller gains a 1D `GroundSpeed` BlendTree:
+The candidate controller keeps `Idle` as its own looping state and gains a 1D `GroundSpeed` BlendTree for moving gait:
 
 | Child | Threshold (m/s) |
 | --- | ---: |
-| Idle | 0.0 |
 | Walk | 2.2 |
 | Run | 3.8 |
 | Sprint | 5.0 |
+
+The separate Idle state is intentional: a frozen gait phase must never freeze the character's breathing/idle loop.
 
 The state uses the normalized `LocomotionPhase` time parameter. For player-controlled movement the phase is integrated from measured horizontal speed and the active stride calibration:
 
@@ -36,8 +37,10 @@ The BlendTree phase clock removes a second speed multiplier from this state; the
 `ActorHumanoidContactIK` is attached to the candidate Animator object, where Unity invokes `OnAnimatorIK`. The candidate controller's base layer enables IK Pass.
 
 - Valid Humanoid Avatar and a runtime Animator Controller are mandatory.
+- The solver runs at execution order 11000, after `ActorEmbodiment` (10000), so the procedural pose layer cannot overwrite final contacts.
 - Foot probes use a fixed-size `SphereCastNonAlloc` buffer; actor-owned colliders are ignored.
-- Contact capture uses foot-local velocity and a bounded ground gap; the stance target is locked in world space.
+- Contact capture uses foot velocity in actor-local space and a bounded ground gap; the stance target is locked in world space.
+- Each leg uses a law-of-cosines two-bone solve with measured upper/lower segment lengths and reach clamping.
 - The lock releases on lift-off, loss of grounding, invalid avatar state, or leg reach overrun.
 - Foot orientation follows the sampled surface normal, subject to a minimum walkable-normal threshold.
 - Jump/Fall/Dead actions release grounded locks.
@@ -53,7 +56,7 @@ These components intentionally contain no guessed offsets. Until a prop or weapo
 
 ## Not part of this change
 
-- No third-party Animation Rigging package was added. Unity 6000.7 exposes native Humanoid Animator IK, which avoids introducing a second unverified rig runtime or a package-lock change.
+- No third-party Animation Rigging package was added. The candidate uses a bounded in-house two-bone solver after the existing procedural pose layer, avoiding an unverified second runtime rig package or package-lock change.
 - No monocular video inference model or ML weights were bundled. Commercial-use licensing for pose-estimation source code, checkpoints and training data must be checked independently. The selected capture tool must produce metrically scaled, timestamped motion and preserve source provenance before any take can enter the game.
 - No Full-Body IK / Marionette-equivalent solver was claimed.
 - No interaction or weapon anchor transforms were invented or authored by script.
