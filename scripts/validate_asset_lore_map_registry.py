@@ -99,8 +99,8 @@ def validate() -> list[str]:
             raise RegistryError(f"Story treatment is missing or too short for {filename}")
         if not isinstance(item["constraints"], list) or not item["constraints"]:
             raise RegistryError(f"Production constraints are missing for {filename}")
-        if item.get("runtimePromotionAllowed", False) is not False:
-            raise RegistryError(f"Per-asset runtime promotion must remain false: {filename}")
+        if item.get("sourceUseAllowedNow") is not False or item.get("derivativeAllowedNow") is not False or item.get("runtimePromotionAllowed") is not False:
+            raise RegistryError(f"Every package must remain blocked from source use, derivatives and runtime: {filename}")
 
         map_data = item.get("map")
         if not isinstance(map_data, dict) or "region" not in map_data or "anchor" not in map_data or not map_data.get("placement"):
@@ -128,17 +128,10 @@ def validate() -> list[str]:
             raise RegistryError(f"Anchor outside canonical Chapter 01 terrain bounds: {filename}")
         anchors_checked += 1
 
-    # Rights and technical evidence must remain traceable to the exact source
-    # package; the placement registry is intentionally a decision sidecar.
+    # Rights and technical evidence remain traceable to the exact package record.
     for filename, manifest_item in manifest_by_file.items():
-        placement_item = next(item for item in registry_assets if item["file"] == filename)
         if not manifest_item.get("sha256") or not manifest_item.get("license", {}).get("status"):
             raise RegistryError(f"Canonical source manifest lacks identity/rights evidence: {filename}")
-        if placement_item["decision"].startswith("QUARANTINE") and not any(
-            term in placement_item["implementation"].lower()
-            for term in ("no source", "no import", "no derivative", "no use")
-        ):
-            raise RegistryError(f"Quarantined source has ambiguous implementation policy: {filename}")
 
     return [
         "PASS: the placement registry covers exactly the 29 canonical source packages, once each.",
