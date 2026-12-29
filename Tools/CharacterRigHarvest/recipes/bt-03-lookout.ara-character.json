@@ -1,0 +1,63 @@
+{
+  "$schema": "https://ara3dgen.com/schemas/character.v1.json",
+  "kind": "ara-character",
+  "version": 1,
+  "preset": "The Soldier",
+  "newFace": 3103,
+  "params": {
+    "name": "BT_Lookout",
+    "ageYears": 43,
+    "muscle": 0.62,
+    "weight": 0.52,
+    "height": 0.62,
+    "proportions": 0.48,
+    "african": 0.16,
+    "asian": 0.22,
+    "caucasian": 0.62,
+    "eyes": "grey",
+    "hair": "short02",
+    "hairTint": "#332c27",
+    "facialHair": "mustache_stubble",
+    "beardColor": "#4a4039",
+    "skin": "auto",
+    "skinTint": "#ffffff",
+    "outfit": "none",
+    "top": "techwear_jacket",
+    "jacket": "none",
+    "bottom": "fatigue_pants",
+    "shoes": "combat_boots",
+    "accessories": [
+      "earpiece",
+      "belt",
+      "gloves"
+    ],
+    "hat": "none",
+    "rig": "game",
+    "faceBones": true,
+    "restPose": "T",
+    "animations": true,
+    "detail": "high",
+    "vehicle": "none",
+    "carry": "backpack",
+    "garmentStyles": {
+      "techwear_jacket": {
+        "pattern": "techwear",
+        "color": "#30363a",
+        "color2": "#262b2f"
+      },
+      "fatigue_pants": {
+        "pattern": "solid",
+        "color": "#41463a",
+        "color2": "#41463a"
+      },
+      "belt": {
+        "pattern": "leather",
+        "color": "#252622"
+      },
+      "gloves": {
+        "pattern": "leather",
+        "color": "#292a28"
+      }
+    }
+  }
+}
