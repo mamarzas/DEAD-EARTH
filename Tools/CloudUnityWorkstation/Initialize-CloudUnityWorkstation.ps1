@@ -149,8 +149,8 @@ else {
 }
 
 Invoke-Native -File 'git' -Arguments @('-C', $ProjectRoot, 'lfs', 'install', '--local')
-Invoke-Native -File 'git' -Arguments @('-C', $ProjectRoot, 'lfs', 'fetch', 'origin', $RepositoryBranch, '--include=Assets/**')
-Invoke-Native -File 'git' -Arguments @('-C', $ProjectRoot, 'lfs', 'checkout')
+Invoke-Native -File 'git' -Arguments @('-C', $ProjectRoot, 'lfs', 'fetch', 'origin', $RepositoryBranch, '--include=Assets/ArtSource/Characters/Ajax/**')
+Invoke-Native -File 'git' -Arguments @('-C', $ProjectRoot, 'lfs', 'checkout', '--', 'Assets/ArtSource/Characters/Ajax/AjaxReference.glb', 'Assets/ArtSource/Characters/Ajax/AjaxRigged.glb')
 
 $VersionFile = Join-Path $ProjectRoot 'ProjectSettings\ProjectVersion.txt'
 $ManifestFile = Join-Path $ProjectRoot 'Packages\manifest.json'
