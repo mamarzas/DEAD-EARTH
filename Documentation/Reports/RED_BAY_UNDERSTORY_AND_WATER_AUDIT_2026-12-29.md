@@ -76,6 +76,19 @@ The live 3D authoring project was updated from revision 62 to **revision 63** us
 
 The scene edit retained both source meshes and their material assignments. Only the incorrect object scales were normalized.
 
+## 3D authoring scene — material and foliage measurements
+
+The live 3D Jutsu authoring project was queried again after the water correction (revision 63):
+
+- **123 materials** in the project; 116 use Principled BSDF and 7 are volume materials.
+- **24 materials** reference image textures; those references resolve to three unique **768 × 768** atlas images: base colour (BC), packed ORM and normal.
+- **105 materials** also contain procedural texture nodes (Noise, colour ramps, vector operations and bump/normal processing). Therefore, the other materials must not be labelled “untextured”: much of their surface response is procedurally generated.
+- **18 materials** have neither image-texture nor procedural-texture nodes; this set includes the seven fog/volume materials and small utility/legacy materials. They are not 18 missing hero-material texture sets.
+- The authoring scene contains **1,238 tree mesh objects** and **380 fern mesh objects**. Their object centres occupy **258 / 441** 50 m × 50 m audit cells (**58.5%** combined occupancy). This is an instance-centre distribution metric only: it is not a pixel-based vegetation coverage estimate and does not include the four large procedural canopy-fill meshes, fallen-log/root systems, all trail dressing or Terrain Detail layers.
+- The authoring project is a large editable source scene (about **153.9 MB** Blend and **104.8 MB** current GLB export). It is not the final Android runtime package.
+
+This measurement gives a more precise material diagnosis: the source scene already has substantial procedural surface work, but its reusable image-texture set is only three 768 px atlases. Close camera-facing hero surfaces need a separate 1K–2K material/UV review (or detail decals and trim-sheet strategy); a blanket resolution increase across all terrain and foliage would be unjustified without Android memory and GPU measurements. The Unity world builder separately specifies five 512 px TerrainLayer sets and seven shared 1K building-surface families; those Unity-generated assets are not proof that the 3D authoring project's 768 px atlases have already been replaced or imported into the runtime.
+
 ## Current asset-quality inventory and remaining gaps
 
 The source inventory currently declares:
