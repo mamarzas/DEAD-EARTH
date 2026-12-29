@@ -97,6 +97,8 @@ def _validate_contract(manifest: dict[str, Any], builder_source: str) -> list[di
             _fail(f"Unity Editor fallback builder no longer declares {fallback}.")
     if "private static void WriteMusic(string fileName,bool pressure)" not in builder_source:
         _fail("Canonical Unity procedural music method signature changed.")
+    if "t-(duration-9f)" not in builder_source:
+        _fail("Unity score builder must fade OUT over the final nine seconds; reversed fade logic is not accepted.")
     if "SampleRate=48000" not in builder_source and "SampleRate = 48000" not in builder_source:
         _fail("Unity score builder sample rate is no longer 48 kHz.")
     return [by_id[CUES[name]["id"]] for name in CUES]
