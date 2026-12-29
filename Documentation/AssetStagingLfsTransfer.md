@@ -6,31 +6,51 @@ Transfer the 29 original source packages from the private `mamarzas/DEAD-EARTH-A
 
 The expected package total is **1,642,106,429 bytes**. The workflow does not push Git branches, rewrite commit history, delete source files, or import any package into the Unity runtime.
 
-## One-time credential setup
+## Verified transfer record — 2026-12-29
 
-In the canonical repository, open **Settings → Secrets and variables → Actions → New repository secret**.
+The 29 source packages were transferred from the private staging repository using the authorized GitHub Codespaces route. The transfer task fetched the source LFS payloads, pushed only the LFS objects to the canonical destination, independently fetched the destination payloads, and completed its SHA-256 manifest validation.
 
-Create:
+Verified transfer evidence:
 
-- **Name:** `STAGING_REPO_TOKEN`
-- **Value:** a GitHub fine-grained personal access token restricted to the single private repository `mamarzas/DEAD-EARTH-ASSET-STAGING`, with **Contents: Read-only** permission.
+- **29/29** Git LFS objects received and hydrated at the destination.
+- Exact aggregate payload size: **1,642,106,429 bytes**.
+- **29/29 SHA-256** checks passed against `AssetStaging/SHA256SUMS.txt` after re-fetching from the canonical destination.
+- No Git branches, tags, refs, or commit history were pushed or rewritten by the transfer.
+- The private source repository was left unchanged.
+- The transfer script retained its diagnostics in the Codespace at `/tmp/dead-earth-lfs-transfer.jgX98P`.
 
-Use a short expiration suitable for this one-time transfer. Do not put the token in source files, workflow inputs, issue comments, or chat messages. The destination write is performed by the workflow's repository-scoped `GITHUB_TOKEN`, which is limited to `mamarzas/DEAD-EARTH`.
+The transfer script attempted to dispatch the forensic workflow automatically, but GitHub returned HTTP 403 for the Codespaces integration's workflow-dispatch request. The workflow was subsequently dispatched manually from the authenticated GitHub Actions UI.
 
-## Execute
+### Forensic audit execution
 
-After this workflow is merged into `main` and the repository secret exists:
+The first post-transfer dispatch, run **#3** ([52429881080](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52429881080)), remained queued. The workflow uses the concurrency group `dead-earth-asset-forensics` with `cancel-in-progress: false`, so overlapping forensic runs are serialized rather than cancelling each other.
 
-1. Open **Actions → Transfer DEAD-EARTH source LFS objects**.
-2. Select **Run workflow** on branch `main`.
+A second run, **#4** ([52431329154](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52431329154)), was dispatched on `main` at commit `b7afc2c2b3a7f058f898027ccec967ffdaa1c02f`. At the latest recorded checkpoint:
 
-The workflow fetches all LFS objects reachable from the source refs, verifies the source manifest, pushes the LFS payloads to the canonical destination, fetches them back from the destination LFS endpoint, verifies all 29 destination SHA-256 checksums, and dispatches the canonical **DEAD-EARTH Asset Forensic Audit** workflow.
+- Full-LFS checkout of the source packages: **passed**.
+- Explicit check that the source payloads are hydrated and no top-level LFS pointer text remains: **passed**.
+- Bounded package extraction and inspection: **passed**.
+- Preview pipeline syntax validation: **passed**.
+- Model preview rendering: **in progress**.
+- Final forensic report artifact: **not yet available**.
 
-## Temporary CI bootstrap guard
+The audit is therefore not accepted yet. Recheck the run and its artifact before closing the migration or retiring the private staging repository.
 
-Until the LFS transfer and follow-up forensic audit meet the acceptance criteria below, Unity CI on `main` intentionally checks out Git LFS pointer files without hydrating missing payloads. The repository-readiness gate and gated Unity runtime validation are temporarily suppressed on `main`; source-level Python audits and Roslyn syntax validation remain enabled. This prevents the known-missing LFS payloads from breaking every push while the transfer is pending.
+## Current Unity CI and LFS separation
 
-This is not a production-readiness pass. After the transfer succeeds and the forensic audit confirms all 29 payloads, a follow-up PR must remove the temporary `main` bootstrap conditions, restore normal LFS hydration and re-enable the readiness/Unity gates. Do not close the migration effort before that cleanup PR is merged and a fresh `main` CI run confirms LFS hydration.
+The repository has deliberately separated runtime content from the legacy source-asset quarantine. Standard Unity CI checks out the Git tree without hydrating every LFS path, then explicitly hydrates the project assets while excluding:
+
+`AssetStaging/SourceAssets/**`
+
+The current workflow's hydration command is:
+
+`git lfs fetch --exclude="AssetStaging/SourceAssets/**" origin HEAD`
+
+followed by `git lfs checkout`. This is intentional: the source packages are raw intake material, not approved Unity runtime assets. Normal CI must continue validating and hydrating project/runtime content without automatically importing or unpacking quarantined source packages into the playable project.
+
+The dedicated **DEAD-EARTH Asset Forensic Audit** workflow uses a full-LFS checkout for the quarantined source packages and validates them separately. Do not remove the exclusion from regular Unity CI merely to make the source-asset audit run.
+
+A successful repository readiness/static CI run does not mean these source packages have been imported into Unity, assigned reviewed Editor-generated `.meta` files, converted to runtime assets, or approved for production. Asset acceptance remains a separate gate.
 
 ## Acceptance criteria
 
