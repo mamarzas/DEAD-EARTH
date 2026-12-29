@@ -120,14 +120,15 @@ jobs:
             --recipes Tools/CharacterRigHarvest/recipes \
             --out /tmp/ara3d-params
 
-      - name: Export pinned Ara3D models and animation sets
+      - name: Export pinned Ara3D models with deterministic faces and curated game clips
         shell: bash
         run: |
           set -euo pipefail
           export ARA3D_TELEMETRY=0
           export CI=1
           mkdir -p /tmp/ara3d-exports
-          for RECIPE in Tools/CharacterRigHarvest/recipes/*.ara-character.json; do
+          cd "$ARA3D_ROOT"
+          for RECIPE in "$GITHUB_WORKSPACE"/Tools/CharacterRigHarvest/recipes/*.ara-character.json; do
             ARCHETYPE="$(basename "$RECIPE" .ara-character.json)"
             NAME="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["params"]["name"])' "$RECIPE")"
             FACE_SEED="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["newFace"])' "$RECIPE")"
@@ -135,14 +136,12 @@ jobs:
             test -s "$PARAMS"
             for DETAIL in high medium; do
               OUT="/tmp/ara3d-exports/$ARCHETYPE/$DETAIL"
-              GENERATED_NAME="${NAME}_face${FACE_SEED}"
               mkdir -p "$OUT"
               echo "::group::Ara3D $ARCHETYPE ($NAME) — $DETAIL"
-              npx --yes "ara3d@${ARA3D_VERSION}" export --params "$PARAMS" --new-face "$FACE_SEED" --formats glb,fbx --animations idle,walk,run,shooter,jump --detail "$DETAIL" --out "$OUT"
-              test -s "$OUT/$GENERATED_NAME.glb"
-              test -s "$OUT/$GENERATED_NAME.fbx"
-              mv "$OUT/$GENERATED_NAME.glb" "$OUT/$NAME.glb"
-              mv "$OUT/$GENERATED_NAME.fbx" "$OUT/$NAME.fbx"
+              npm exec -- tsx scripts/dead-earth-export.ts --params "$PARAMS" --new-face "$FACE_SEED" --detail "$DETAIL" --out "$OUT"
+              test -s "$OUT/$NAME.glb"
+              test -s "$OUT/$NAME.fbx"
+              test -s "$OUT/ARA3D-EXPORT-METADATA.json"
               echo "::endgroup::"
             done
           done
