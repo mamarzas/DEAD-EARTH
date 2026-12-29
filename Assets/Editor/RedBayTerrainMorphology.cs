@@ -160,21 +160,32 @@ namespace DeadEarth.EditorTools
             foreach (var hill in value.landforms.hills)
             {
                 ValidateEnvelope(hill, hill == null ? "null hill" : hill.id, sourcePath);
-                if (hill.sigma_x_m <= 0f || hill.sigma_z_m <= 0f || hill.amplitude_m < 0f)
-                    throw new InvalidDataException("Invalid hill dimensions: " + hill.id);
+                if (!Finite(hill.x_center_m) || !Finite(hill.z_center_m) ||
+                    !Finite(hill.sigma_x_m) || !Finite(hill.sigma_z_m) ||
+                    !Finite(hill.amplitude_m) || hill.sigma_x_m <= 0f ||
+                    hill.sigma_z_m <= 0f || hill.amplitude_m < 0f)
+                    throw new InvalidDataException("Invalid hill dimensions or coefficients: " + hill.id);
             }
             foreach (var ridge in value.landforms.ridges)
             {
                 ValidateEnvelope(ridge, ridge == null ? "null ridge" : ridge.id, sourcePath);
-                if (ridge.core_sigma_m <= 0f || ridge.shoulder_sigma_m <= 0f ||
+                if (!Finite(ridge.x_intercept_m) || !Finite(ridge.z_reference_m) ||
+                    !Finite(ridge.x_slope_per_m) || !Finite(ridge.sine_amplitude_m) ||
+                    !Finite(ridge.sine_frequency_per_m) || !Finite(ridge.phase_rad) ||
+                    !Finite(ridge.core_amplitude_m) || !Finite(ridge.core_sigma_m) ||
+                    !Finite(ridge.shoulder_amplitude_m) || !Finite(ridge.shoulder_sigma_m) ||
+                    ridge.core_sigma_m <= 0f || ridge.shoulder_sigma_m <= 0f ||
                     ridge.core_amplitude_m < 0f || ridge.shoulder_amplitude_m < 0f)
-                    throw new InvalidDataException("Invalid ridge dimensions: " + ridge.id);
+                    throw new InvalidDataException("Invalid ridge dimensions or coefficients: " + ridge.id);
             }
             foreach (var gully in value.landforms.gullies)
             {
                 ValidateEnvelope(gully, gully == null ? "null gully" : gully.id, sourcePath);
-                if (gully.width_m <= 0f || gully.depth_m < 0f)
-                    throw new InvalidDataException("Invalid gully dimensions: " + gully.id);
+                if (!Finite(gully.x_intercept_m) || !Finite(gully.z_reference_m) ||
+                    !Finite(gully.x_slope_per_m) || !Finite(gully.sine_amplitude_m) ||
+                    !Finite(gully.sine_frequency_per_m) || !Finite(gully.width_m) ||
+                    !Finite(gully.depth_m) || gully.width_m <= 0f || gully.depth_m < 0f)
+                    throw new InvalidDataException("Invalid gully dimensions or coefficients: " + gully.id);
             }
         }
 
@@ -185,9 +196,9 @@ namespace DeadEarth.EditorTools
                 throw new InvalidDataException("Route profile needs at least two points: " + routeName);
             for (int i = 0; i < points.Length; i++)
             {
-                if (!Finite(points[i].z_m) || !Finite(points[i].height_m) ||
+                if (points[i] == null || !Finite(points[i].z_m) || !Finite(points[i].height_m) ||
                     (i > 0 && points[i].z_m <= points[i - 1].z_m))
-                    throw new InvalidDataException("Route profile has invalid or non-increasing Z values: " + routeName);
+                    throw new InvalidDataException("Route profile has null, invalid or non-increasing points: " + routeName);
             }
         }
 
