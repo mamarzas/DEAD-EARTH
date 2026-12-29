@@ -49,6 +49,35 @@ Source branch: `feature/ajax-production-animation-2026-12-29`
    procedural balance, breathing, impact, injury, carried-load and narrative
    secondary motion rather than running two full locomotion cycles at once.
 
+## Ajax Animator state map
+
+| Ajax state | Quaternius UAL1 source take | Playback contract |
+|---|---|---|
+| Idle | `Idle_Loop` | Loop |
+| Walk | `Walk_Loop` | Loop |
+| Run | `Jog_Fwd_Loop` | Loop |
+| Sprint | `Sprint_Loop` | Loop |
+| Stalk | `Crouch_Fwd_Loop` | Loop |
+| Crouch / Low | `Crouch_Idle_Loop` | Loop; shared crouched idle |
+| Jump | `Jump_Start` | One-shot takeoff |
+| Fall | `Jump_Loop` | Loop while airborne |
+| Land | `Jump_Land` | One-shot landing |
+| Aim | `Pistol_Aim_Neutral` | Loop/hold |
+| Fire | `Pistol_Shoot` | One-shot |
+| Reload | `Pistol_Reload` | One-shot |
+| Hit | `Hit_Chest` | One-shot |
+| Death | `Death01` | One-shot |
+| Pickup | `PickUp_Table` | One-shot |
+| Use | `Interact` | One-shot |
+| Roll | `Roll` | One-shot |
+
+The FBX importer can expose take labels such as `Armature|Walk_Loop|baselayer`.
+The retarget tool strips the exporter prefix and terminal `baselayer` token
+before deterministic name matching. It intentionally does not choose an
+arbitrary `Pistol_Aim_Up` or `Pistol_Aim_Down` clip for normal aiming. There
+is no verified rifle stance in this UAL1 clip set, so primary-rifle aim/fire/
+reload remain neutral fallbacks until a rifle-authored set is integrated.
+
 ## Calibrated equations
 
 ### Animator cadence
