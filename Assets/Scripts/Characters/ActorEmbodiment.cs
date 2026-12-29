@@ -46,6 +46,7 @@ namespace DeadEarth.Characters
         [SerializeField, Range(0f, 20f)] private float accelerationLean = 8f;
         [SerializeField, Range(0f, 30f)] private float crouchBend = 22f;
         [SerializeField, Range(0f, 1f)] private float secondaryMotion = 0.55f;
+        [SerializeField, Range(0f, 1f)] private float authoredLocomotionOverlayWeight = 0.18f;
 
         [Header("Action pose tuning")]
         [SerializeField, Range(0f, 12f)] private float focusPosture = 5f;
@@ -526,7 +527,15 @@ namespace DeadEarth.Characters
             speed01 *= 1f - bodyState.MuscleFatigue * 0.12f;
             speed01 *= 1f - deathWeight;
             float runWeight = effectiveAction == ActorAction.Run ? 1f : Mathf.InverseLerp(2.4f, referenceRunSpeed, speed);
-            float legSwing = Mathf.Lerp(walkLegSwing, runLegSwing, runWeight) * speed01;
+            bool authoredLocomotion = animator && animator.runtimeAnimatorController &&
+                (animator.HasState(0, Animator.StringToHash("Walk")) ||
+                 animator.HasState(0, Animator.StringToHash("Run")));
+            float locomotionOverlay = authoredLocomotion ? authoredLocomotionOverlayWeight : 1f;
+            // Do not play a second full gait over the retargeted humanoid clips.
+            // Retain a restrained procedural secondary-motion layer for balance,
+            // breathing, impact, injury, load and narrative posture.
+            float legSwing = Mathf.Lerp(walkLegSwing, runLegSwing, runWeight) *
+                speed01 * locomotionOverlay;
             float gaitRate = Mathf.Lerp(1.35f, 3.6f, speed01) * Mathf.Lerp(0.9f, 1.15f, runWeight);
             if (speed > 0.07f && grounded)
                 gaitPhase = Mathf.Repeat(gaitPhase + deltaTime * gaitRate * Mathf.PI * 2f, Mathf.PI * 2f);
