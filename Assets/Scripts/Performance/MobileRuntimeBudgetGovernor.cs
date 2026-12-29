@@ -94,6 +94,7 @@ namespace DeadEarth.Performance
         private GraphicsPreset baselineGraphicsPreset;
         private int baselineTargetFrameRate;
 
+        public static bool PreferMobileCharacterTiers { get; private set; }
         public bool FrameTimingAvailable => frameTimingAvailable;
         public int ThermalStatus => thermalStatus;
         public int CurrentTier => currentTier;
@@ -349,6 +350,11 @@ namespace DeadEarth.Performance
             QualitySettings.shadows = clamped >= 3
                 ? ShadowQuality.Disable
                 : baselineShadowQuality;
+            GameSettingsService service = GameSettingsService.Instance;
+            bool performancePreset = service
+                ? service.Current.graphicsPreset == GraphicsPreset.Performance
+                : baselineGraphicsPreset == GraphicsPreset.Performance;
+            PreferMobileCharacterTiers = Application.isMobilePlatform && (clamped > 0 || performancePreset);
         }
 
         private void RestoreBaseline()
@@ -359,6 +365,8 @@ namespace DeadEarth.Performance
             QualitySettings.shadowDistance = baselineShadowDistance;
             QualitySettings.shadows = baselineShadowQuality;
             currentTier = 0;
+            PreferMobileCharacterTiers = Application.isMobilePlatform &&
+                baselineGraphicsPreset == GraphicsPreset.Performance;
         }
 
         private void SaveReport()

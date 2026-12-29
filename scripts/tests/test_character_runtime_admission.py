@@ -58,6 +58,7 @@ class CharacterRuntimeAdmissionTests(unittest.TestCase):
         self.assertIn("ResolveMobileVariant", source)
         self.assertIn("Application.isMobilePlatform", source)
         self.assertIn("GameSettings.Current.qualityLevel", source)
+        self.assertIn("MobileRuntimeBudgetGovernor.PreferMobileCharacterTiers", source)
         self.assertIn('Resources.Load<TextAsset>("Models/" + mobileName)', source)
         self.assertIn("name = ResolveMobileVariant(name)", source)
 
