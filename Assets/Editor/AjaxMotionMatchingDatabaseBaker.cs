@@ -203,6 +203,11 @@ namespace DeadEarth.Editor
                     List<Vector3> rightFootPositions = new List<Vector3>(item.SampleCount);
                     List<float[]> clipPoseRows = new List<float[]>(item.SampleCount);
 
+                    // Rebind between independent clips so unanimated muscle channels
+                    // cannot inherit the previous take's last sampled pose.
+                    sampleAnimator.Rebind();
+                    sampleAnimator.Update(0f);
+
                     PlayableGraph sampleGraph = PlayableGraph.Create(
                         "DE_AjaxMotionMatchingBake_" + item.Clip.name);
                     try
