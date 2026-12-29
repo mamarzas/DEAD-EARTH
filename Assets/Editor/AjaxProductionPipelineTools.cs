@@ -173,7 +173,7 @@ namespace DeadEarth.Editor
                 throw new InvalidOperationException(
                     "Ajax Motion Matching database failed validation: " + motionMatchingError);
             if (!motionMatchingDatabase.MatchesRig(animator) ||
-                !motionMatchingRuntime.IsDatabaseReady)
+                motionMatchingRuntime.Database != motionMatchingDatabase)
                 throw new InvalidOperationException(
                     "Ajax Motion Matching rig signature or runtime initialization is invalid.");
             TwoBoneIKConstraint[] limbConstraints =
@@ -256,7 +256,8 @@ namespace DeadEarth.Editor
                 rigLayerCount = rigBuilder.layers.Count,
                 twoBoneConstraintCount = validLimbConstraints,
                 multiAimConstraintCount = validAimConstraints,
-                motionMatchingBuilt = motionMatchingRuntime != null && motionMatchingRuntime.IsDatabaseReady,
+                motionMatchingBuilt = motionMatchingRuntime != null &&
+                    motionMatchingRuntime.Database == motionMatchingDatabase,
                 motionMatchingClipCount = motionMatchingDatabase.Clips.Length,
                 motionMatchingSampleCount = motionMatchingDatabase.Samples.Length,
                 activePlayerPrefabSha256Before = activePrefabBefore,
