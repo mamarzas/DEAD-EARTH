@@ -110,6 +110,8 @@ class Chapter01ScoreCueMaterializerTests(unittest.TestCase):
             self.assertEqual(entry["transitionSeconds"], 9)
         self.assertIn("Mathf.Clamp01((t-(duration-9f))/9f)", self.builder_source)
         self.assertNotIn("Mathf.Clamp01((duration-t)/9f)", self.builder_source)
+        self.assertIn("if (i == 0 || i == frames - 1)", self.builder_source)
+        self.assertIn("if i == 0 or i == FRAME_COUNT - 1:", Path(__file__).resolve().parents[1].joinpath("materialize_chapter01_score_cues.py").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
