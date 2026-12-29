@@ -64,3 +64,8 @@ The integration checks are run as part of the repository-wide Python test discov
 
 
 The reload marker predictor was further hardened for non-looping action clips: if the 2% phase has already elapsed, the cue is scheduled at the earliest safe DSP slot rather than one full clip cycle later. The rate conversion accounts for scaled-time versus Animator UnscaledTime modes, so the cue remains phase-aligned when Time.timeScale changes. EditMode coverage now tests before-marker, already-passed, completed-clip, zero-rate, reverse-rate and non-finite cases.
+
+
+## Executable NAIS temporal-math validation
+
+A .NET 8 validation runner now compiles the exact production `Assets/Scripts/Audio/NaisTemporalMath.cs` file by linked source reference, using only small test-only `Mathf` stubs under `Tools/NaisAudio.Validation`. It executes quantization, finite-input rejection, forward/reverse loop-phase prediction, single-wrap detection, one-shot no-wrap behavior and malformed-clock cases. This adds deterministic executable coverage without adding any runtime package or replacing Unity's own EditMode/PlayMode validation. The Ajax deterministic-math workflow runs both the existing Ajax controller harness and this NAIS temporal-math harness.

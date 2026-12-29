@@ -114,6 +114,17 @@ class NaisSpatialTemporalAudioContracts(unittest.TestCase):
         self.assertIn("RecordFootContactRejected()", sampler)
         self.assertIn("RecordFootContactBufferSaturated()", sampler)
 
+
+    def test_temporal_math_validation_executes_the_exact_production_source(self):
+        project = source("Tools/NaisAudio.Validation/NaisAudio.Validation.csproj")
+        runner = source("Tools/NaisAudio.Validation/Program.cs")
+        workflow = source(".github/workflows/ajax-production-animation-validation.yml")
+        self.assertIn("../../Assets/Scripts/Audio/NaisTemporalMath.cs", project)
+        self.assertIn("TryPredictOneShotMarkerDspTime_DoesNotWrapWhenTheMarkerHasPassed", source("Assets/Tests/EditMode/NaisTemporalMathTests.cs"))
+        self.assertIn("TryPredictOneShotMarkerDspTime", runner)
+        self.assertIn("NAIS temporal math validation", runner)
+        self.assertIn("Tools/NaisAudio.Validation/NaisAudio.Validation.csproj", workflow)
+
     def test_existing_ai_and_physiology_owners_are_preserved(self):
         brain = source("Assets/Scripts/Combat/EnemyCombatBrain.cs")
         perception = source("Assets/Scripts/Characters/PerceptionNoiseBus.cs")

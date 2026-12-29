@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/ajax-production-animation-2026-12-29
+      - integration/ajax-audio-2026-12-30
     paths:
       - "Assets/Scripts/Characters/CharacterAnimationTuning.cs"
       - "Assets/Scripts/Characters/AjaxVisualQualityProfile.cs"
@@ -13,6 +14,10 @@ on:
       - "Assets/Tests/EditMode/WeaponAccuracyTuningTests.cs"
       - "scripts/tests/test_ajax_neuromotor_contract.py"
       - "scripts/tests/test_ajax_audio_integration_contract.py"
+      - "Assets/Scripts/Audio/NaisTemporalMath.cs"
+      - "Assets/Tests/EditMode/NaisTemporalMathTests.cs"
+      - "scripts/tests/test_nais_spatial_temporal_audio.py"
+      - "Tools/NaisAudio.Validation/**"
       - "Assets/Scripts/Characters/FieldActor.cs"
       - "Assets/Scripts/Combat/WeaponController.cs"
       - "Assets/Scripts/Combat/WeaponAccuracyTuning.cs"
@@ -36,6 +41,10 @@ on:
       - "Assets/Tests/EditMode/ActorNeuroMotorSystemTests.cs"
       - "scripts/tests/test_ajax_neuromotor_contract.py"
       - "scripts/tests/test_ajax_audio_integration_contract.py"
+      - "Assets/Scripts/Audio/NaisTemporalMath.cs"
+      - "Assets/Tests/EditMode/NaisTemporalMathTests.cs"
+      - "scripts/tests/test_nais_spatial_temporal_audio.py"
+      - "Tools/NaisAudio.Validation/**"
       - "Assets/Scripts/Characters/FieldActor.cs"
       - "Assets/Scripts/Combat/WeaponController.cs"
       - "Assets/Editor/AjaxRiggedCandidateTools.cs"
@@ -68,9 +77,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile pipeline tools
-        run: python -m compileall -q Tools/AjaxPipeline scripts/tests/test_ajax_production_animation_contract.py scripts/tests/test_ajax_neuromotor_contract.py scripts/tests/test_ajax_audio_integration_contract.py
+        run: python -m compileall -q Tools/AjaxPipeline scripts/tests/test_ajax_production_animation_contract.py scripts/tests/test_ajax_neuromotor_contract.py scripts/tests/test_ajax_audio_integration_contract.py scripts/tests/test_nais_spatial_temporal_audio.py
       - name: Run Ajax production integration contracts
-        run: python scripts/tests/test_ajax_production_animation_contract.py -v && python scripts/tests/test_ajax_neuromotor_contract.py -v && python scripts/tests/test_ajax_audio_integration_contract.py -v
+        run: python scripts/tests/test_ajax_production_animation_contract.py -v && python scripts/tests/test_ajax_neuromotor_contract.py -v && python scripts/tests/test_ajax_audio_integration_contract.py -v && python scripts/tests/test_nais_spatial_temporal_audio.py -v
 
   deterministic-math:
     name: Animation playback-rate mathematics
@@ -83,7 +92,7 @@ jobs:
         with:
           dotnet-version: "8.0.x"
       - name: Build and execute the exact production tuning class
-        run: dotnet run --project Tools/AjaxPipeline.Validation/AjaxPipeline.Validation.csproj --configuration Release
+        run: dotnet run --project Tools/AjaxPipeline.Validation/AjaxPipeline.Validation.csproj --configuration Release && dotnet run --project Tools/NaisAudio.Validation/NaisAudio.Validation.csproj --configuration Release
 
   roslyn-syntax:
     name: Roslyn syntax validation of Unity and tool sources
