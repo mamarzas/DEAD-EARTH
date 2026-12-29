@@ -5,6 +5,7 @@
     "memory": "16gb",
     "storage": "32gb"
   },
+  "postCreateCommand": "bash Tools/CloudUnityWorkstation/Initialize-Codespaces-FreeCPU.sh",
   "customizations": {
     "codespaces": {
       "openFiles": [
