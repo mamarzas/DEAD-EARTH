@@ -59,12 +59,14 @@ Game Rig: 65-bone, Mixamo-compatible, Unity Humanoid, with WeaponR socket.
 |---|---:|
 | Humanoid skin joints | حداکثر 90 |
 | Skin influences per vertex | حداکثر 4 |
-| LOD0 geometry | حداکثر 45,000 triangle |
+| LOD0 geometry | هدف 45,000؛ سقف موقت Intake برابر 60,000 triangle |
 | Material slots | حداکثر 4 |
 | Character texture dimension | حداکثر 2048 px |
 | Visible character concurrency | بر اساس قرارداد فعلی بازی، حداکثر 8 نزدیک/قابل‌مشاهده |
 | Rig rest pose | T-pose |
 | Unit scale | متر، قد طبیعی حدود 1.65–1.90 m پس از import calibration |
+
+خروجی آزمایشی Ara برای Scout در Detail=Medium برابر 51,474 triangle بود. این مقدار زیر سقف Intake جدید 60,000 است، اما 6,474 triangle از هدف 45k بالاتر می‌رود؛ بنابراین وضعیت آن فقط Candidate و نیازمند LOD/Retopology و Android profiling است و مجوز Runtime نیست.
 
 ### LOD پیشنهادی برای موبایل
 
