@@ -561,6 +561,13 @@ namespace DeadEarth.EditorTools
                     float side=.018f*Mathf.Sin(2*Mathf.PI*5f*t/duration+1.1f);
                     float left=Mathf.Clamp((sample+side)*.72f,-.95f,.95f);
                     float right=Mathf.Clamp((sample-side)*.72f,-.95f,.95f);
+                    // SmoothStep approaches zero asymptotically. Quantized PCM needs
+                    // explicit boundary silence to guarantee click-safe file edges.
+                    if (i == 0 || i == frames - 1)
+                    {
+                        left = 0f;
+                        right = 0f;
+                    }
                     writer.Write((short)(left*32767f));
                     writer.Write((short)(right*32767f));
                 }
