@@ -936,11 +936,10 @@ namespace DeadEarth.Characters
                 string animatorState = ResolveAnimatorState(next);
                 if (!string.IsNullOrEmpty(animatorState))
                 {
-                string animatorState = ResolveAnimatorState(next);
-                if (!string.IsNullOrEmpty(animatorState))
-                {
                     if (CharacterAnimationTuning.IsLocomotionState(animatorState))
                     {
+                        // Keep the Ajax cadence controller live while NAIS adds foot-contact
+                        // and DSP timing; never freeze locomotion rate at state-entry time.
                         animatorRig.speed = CharacterAnimationTuning.CalculatePlaybackRate(
                             speed, CharacterAnimationTuning.ReferenceSpeedForState(animatorState));
                     }
@@ -957,6 +956,7 @@ namespace DeadEarth.Characters
                     {
                         animatorRig.speed = 1f;
                     }
+
                     if (playing != animatorState)
                     {
                         animatorRig.CrossFadeInFixedTime(animatorState,
@@ -964,6 +964,10 @@ namespace DeadEarth.Characters
                         playing = animatorState;
                     }
                 }
+
+                // Reload animation, weapon transaction and Foley all consume the same
+                // injury-adjusted duration. If no authored Reload state exists, the cue
+                // safely falls back to the earliest scheduler-owned DSP slot.
                 if (next == "Reload" && Weapon && reloadCuePending && !Weapon.ReloadAudioStarted)
                 {
                     double targetDspTime = AudioSettings.dspTime;
@@ -972,33 +976,20 @@ namespace DeadEarth.Characters
                         AnimatorStateInfo audioState = animatorRig.IsInTransition(0)
                             ? animatorRig.GetNextAnimatorStateInfo(0)
                             : animatorRig.GetCurrentAnimatorStateInfo(0);
-                        if (audioState.length > 0.001f && animatorRig.speed > 0.001f)
+                        if (audioState.IsName(animatorState) &&
+                            audioState.length > 0.001f && animatorRig.speed > 0.001f)
+                        {
                             NaisTemporalMath.TryPredictMarkerDspTime(
-                                audioState.normalizedTime, animatorRig.speed / audioState.length,
-                                0.02f, AudioSettings.dspTime, out targetDspTime);
+                                audioState.normalizedTime,
+                                animatorRig.speed / audioState.length,
+                                0.02f,
+                                AudioSettings.dspTime,
+                                out targetDspTime);
+                        }
                     }
+
                     if (!Weapon.StartReloadAudio(targetDspTime) && bus != null)
                         bus.FxAt("Reload", transform.position, 20f, transform);
-                    reloadCuePending = false;
-                }
-                }
-                float animatorSpeed = next=="Walk" || next=="Run" || next=="Stalk" || next=="Strafe"
-                    ? Mathf.Clamp(speed / (next=="Run" ? 4.8f : 2.2f), .65f, 1.35f) : 1f;
-                AnimatorStateInfo reloadState = animatorRig.IsInTransition(0)
-                    ? animatorRig.GetNextAnimatorStateInfo(0) : animatorRig.GetCurrentAnimatorStateInfo(0);
-                if(next=="Reload" && string.Equals(animatorState,"Reload",StringComparison.OrdinalIgnoreCase) &&
-                    Weapon && Weapon.IsReloading && Weapon.ReloadDurationSeconds>0.01f && reloadState.length>0.01f)
-                    animatorSpeed = reloadState.length/Weapon.ReloadDurationSeconds;
-                animatorRig.speed = Mathf.Clamp(animatorSpeed,0.1f,3f);
-                if(next=="Reload" && Weapon && reloadCuePending && !Weapon.ReloadAudioStarted)
-                {
-                    double targetDspTime=AudioSettings.dspTime;
-                    if(string.Equals(animatorState,"Reload",StringComparison.OrdinalIgnoreCase) &&
-                        reloadState.length>0.001f && animatorSpeed>0.001f)
-                        NaisTemporalMath.TryPredictMarkerDspTime(reloadState.normalizedTime,
-                            animatorSpeed/reloadState.length,0.02f,AudioSettings.dspTime,out targetDspTime);
-                    if(!Weapon.StartReloadAudio(targetDspTime) && bus!=null)
-                        bus.FxAt("Reload",transform.position,20f,transform);
                     reloadCuePending = false;
                 }
             }
