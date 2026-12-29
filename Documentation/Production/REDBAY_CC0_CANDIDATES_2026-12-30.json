@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "title": "Red Bay CC0 external asset candidates",
+  "generatedDate": "2026-12-30",
+  "canonicalMap": "Documentation/RED_BAY_CHAPTER01_MASTER_MAP_V2.md",
+  "campaignConstraints": {
+    "chapter": "01",
+    "worldFootprintMeters": [
+      1024,
+      1024
+    ],
+    "biomeSequence": [
+      "Caspian coast",
+      "Hyrcanian temperate broadleaf forest",
+      "Flooded Valley",
+      "communications ridge"
+    ],
+    "preserveMissionObjectiveIds": true,
+    "androidFirst": true,
+    "runtimePromotionRequires": [
+      "downloaded source bytes",
+      "SHA-256",
+      "license/provenance record",
+      "DCC inspection",
+      "scale/orientation/UV/material review",
+      "Unity import and stable .meta GUIDs",
+      "LOD/collision optimization",
+      "runtime consumer and scene integration",
+      "PlayMode and Android validation"
+    ]
+  },
+  "assets": [
+    {
+      "id": "tevy-grey-alder",
+      "name": "Grey Alder",
+      "publisher": "Tevy public model catalogue",
+      "sourcePage": "https://tevy.dev/models/grey-alder/",
+      "directAssetPattern": "https://tevy.dev/models/grey-alder/v1/lod{0|1|2}.glb",
+      "license": {
+        "spdx": "CC0-1.0",
+        "evidenceUrl": "https://tevy.dev/models/grey-alder/"
+      },
+      "format": "GLB",
+      "dimensionsMeters": {
+        "x": 10.424,
+        "y": 11.081,
+        "z": 8.613
+      },
+      "lods": [
+        {
+          "level": 0,
+          "triangles": 29144,
+          "approxBytes": 1400000
+        },
+        {
+          "level": 1,
+          "triangles": 7770,
+          "approxBytes": 542000
+        },
+        {
+          "level": 2,
+          "triangles": 1980,
+          "approxBytes": 137000
+        }
+      ],
+      "tags": [
+        "broadleaf",
+        "alder",
+        "temperate forest",
+        "wind response"
+      ],
+      "intendedUse": "Primary candidate for a Hyrcanian broadleaf canopy cluster, only after species/silhouette review against the project's alder reference.",
+      "integrationTarget": "Assets/ArtSource/RedBay/CC0/Vegetation/GreyAlder/",
+      "status": "DISCOVERED_NOT_DOWNLOADED",
+      "downloaded": false,
+      "imported": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "tevy-european-beech",
+      "name": "European Beech",
+      "publisher": "Tevy public model catalogue",
+      "sourcePage": "https://tevy.dev/models/european-beech/",
+      "directAssetPattern": "https://tevy.dev/models/european-beech/v1/lod{0|1|2}.glb",
+      "license": {
+        "spdx": "CC0-1.0",
+        "evidenceUrl": "https://tevy.dev/models/european-beech/"
+      },
+      "format": "GLB",
+      "dimensionsMeters": {
+        "x": 16.66,
+        "y": 25.01,
+        "z": 18.31
+      },
+      "lods": [
+        {
+          "level": 0,
+          "triangles": 38648,
+          "approxBytes": 3300000
+        },
+        {
+          "level": 1,
+          "triangles": 17674,
+          "approxBytes": 1100000
+        },
+        {
+          "level": 2,
+          "triangles": 5708,
+          "approxBytes": 440000
+        }
+      ],
+      "tags": [
+        "broadleaf",
+        "temperate canopy",
+        "wind response"
+      ],
+      "intendedUse": "Secondary canopy silhouette reference only; do not treat European Beech as an exact substitute for Persian ironwood/hornbeam/alder.",
+      "integrationTarget": "Assets/ArtSource/RedBay/CC0/Vegetation/EuropeanBeech/",
+      "status": "DISCOVERED_NOT_DOWNLOADED",
+      "downloaded": false,
+      "imported": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "tevy-harts-tongue-fern",
+      "name": "Hart's-Tongue Fern",
+      "publisher": "Tevy public model catalogue",
+      "sourcePage": "https://tevy.dev/models/harts-tongue-fern/",
+      "directAssetPattern": "https://tevy.dev/models/harts-tongue-fern/v1/lod{0|1|2}.glb",
+      "license": {
+        "spdx": "CC0-1.0",
+        "evidenceUrl": "https://tevy.dev/models/harts-tongue-fern/"
+      },
+      "format": "GLB",
+      "dimensionsMeters": {
+        "x": 0.74,
+        "y": 0.33,
+        "z": 0.79
+      },
+      "lods": [
+        {
+          "level": 0,
+          "triangles": 35440,
+          "approxBytes": 3400000
+        },
+        {
+          "level": 1,
+          "triangles": 7040,
+          "approxBytes": 614000
+        },
+        {
+          "level": 2,
+          "triangles": 1200,
+          "approxBytes": 167000
+        }
+      ],
+      "tags": [
+        "fern",
+        "understory",
+        "wind response"
+      ],
+      "intendedUse": "Close-range wet forest understory candidate; batch/instance and down-res/LOD before Android promotion.",
+      "integrationTarget": "Assets/ArtSource/RedBay/CC0/Vegetation/HartsTongueFern/",
+      "status": "DISCOVERED_NOT_DOWNLOADED",
+      "downloaded": false,
+      "imported": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "tevy-flat-bottomed-boat",
+      "name": "Flat-Bottomed Boat",
+      "publisher": "Tevy public model catalogue",
+      "sourcePage": "https://tevy.dev/models/flat-bottomed-boat/",
+      "directAssetPattern": "https://tevy.dev/models/flat-bottomed-boat/v1/lod{0|1|2}.glb",
+      "license": {
+        "spdx": "CC0-1.0",
+        "evidenceUrl": "https://tevy.dev/models/flat-bottomed-boat/"
+      },
+      "format": "GLB",
+      "dimensionsMeters": {
+        "x": 1.25,
+        "y": 0.45,
+        "z": 3.57
+      },
+      "lods": [
+        {
+          "level": 0,
+          "triangles": 650,
+          "approxBytes": 851000
+        },
+        {
+          "level": 1,
+          "triangles": 566,
+          "approxBytes": 268000
+        },
+        {
+          "level": 2,
+          "triangles": 44,
+          "approxBytes": 82000
+        }
+      ],
+      "tags": [
+        "boat",
+        "fishing",
+        "coastal props"
+      ],
+      "intendedUse": "Background/shore dressing candidate at Fisherman's Cove; too low-poly to replace the bespoke fishing-skiff hero asset.",
+      "integrationTarget": "Assets/ArtSource/RedBay/CC0/Props/FlatBottomedBoat/",
+      "status": "DISCOVERED_NOT_DOWNLOADED",
+      "downloaded": false,
+      "imported": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "tevy-radio-mast-camp",
+      "name": "Radio Mast Camp",
+      "publisher": "Tevy public model catalogue",
+      "sourcePage": "https://tevy.dev/models/radio-mast-camp/",
+      "directAssetPattern": "https://tevy.dev/models/radio-mast-camp/v1/lod{0|1|2}.glb",
+      "license": {
+        "spdx": "CC0-1.0",
+        "evidenceUrl": "https://tevy.dev/models/radio-mast-camp/"
+      },
+      "format": "GLB",
+      "dimensionsMeters": {
+        "x": 12.57,
+        "y": 16.71,
+        "z": 10.89
+      },
+      "lods": [
+        {
+          "level": 0,
+          "triangles": 15086,
+          "approxBytes": 1800000
+        },
+        {
+          "level": 1,
+          "triangles": 7591,
+          "approxBytes": 1000000
+        },
+        {
+          "level": 2,
+          "triangles": 5066,
+          "approxBytes": 190000
+        }
+      ],
+      "tags": [
+        "radio mast",
+        "generator",
+        "cables",
+        "field camp",
+        "industrial"
+      ],
+      "intendedUse": "Candidate for a distant or secondary communications outpost silhouette; inspect duplicate generator/cable content before merging with the authored outpost.",
+      "integrationTarget": "Assets/ArtSource/RedBay/CC0/Industrial/RadioMastCamp/",
+      "status": "DISCOVERED_NOT_DOWNLOADED",
+      "downloaded": false,
+      "imported": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "polyhaven-low-tide-rocks",
+      "name": "Low Tide Rocks",
+      "publisher": "Poly Haven",
+      "sourcePage": "https://polyhaven.com/a/low_tide_rocks",
+      "license": {
+        "spdx": "CC0-1.0",
+        "evidenceUrl": "https://polyhaven.com/license"
+      },
+      "format": "PBR texture set",
+      "tilePhysicalSizeMeters": 2.2,
+      "sourceResolutionPixels": 8192,
+      "textureMaps": [
+        "Diffuse/BaseColor",
+        "Normal DirectX",
+        "Normal OpenGL",
+        "Roughness",
+        "Displacement",
+        "AO",
+        "ARM"
+      ],
+      "tags": [
+        "coast",
+        "wet sand",
+        "pebbles",
+        "rock",
+        "shoreline"
+      ],
+      "intendedUse": "High-quality coastal transition source for the southern landing shelf and Fisherman's Cove; downsample to 1K–2K Android variants and compare against existing PBR layers.",
+      "integrationTarget": "Assets/ArtSource/RedBay/CC0/Textures/LowTideRocks/",
+      "status": "DISCOVERED_NOT_DOWNLOADED",
+      "downloaded": false,
+      "imported": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "ambientcg-gravel027",
+      "name": "Gravel 027",
+      "publisher": "ambientCG",
+      "sourcePage": "https://ambientcg.com/view?id=Gravel027",
+      "license": {
+        "spdx": "CC0-1.0",
+        "evidenceUrl": "https://ambientcg.com/license"
+      },
+      "format": "PBR texture set",
+      "tilePhysicalSizeMeters": 1.5,
+      "availableDownloadVariants": [
+        "1K JPG",
+        "2K JPG",
+        "4K JPG"
+      ],
+      "textureMaps": [
+        "Color/BaseColor",
+        "Normal",
+        "Roughness",
+        "Displacement",
+        "Ambient Occlusion"
+      ],
+      "tags": [
+        "pebbles",
+        "gravel",
+        "coastal path",
+        "riverbank"
+      ],
+      "intendedUse": "Optional secondary riverbank/shore pebble source; prefer 1K/2K import variants for Android and test tiling against the in-house periodic generator.",
+      "integrationTarget": "Assets/ArtSource/RedBay/CC0/Textures/Gravel027/",
+      "status": "DISCOVERED_NOT_DOWNLOADED",
+      "downloaded": false,
+      "imported": false,
+      "runtimePromotionAllowed": false
+    }
+  ]
+}
