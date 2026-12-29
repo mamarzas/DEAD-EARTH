@@ -4,6 +4,7 @@ import json
 import pathlib
 import tempfile
 import unittest
+from unittest import mock
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -158,6 +159,23 @@ class MocapPipelineContracts(unittest.TestCase):
             MOCAP._write_json_new(report, {"new": True})
         self.assertEqual(json.loads(report.read_text(encoding="utf-8")), {"existing": True})
 
+
+    def test_pose2sim_version_is_probed_in_the_external_python_environment(self):
+        completed = mock.Mock(returncode=0, stdout="3.2.1\\n", stderr="")
+        with mock.patch.object(MOCAP.subprocess, "run", return_value=completed) as run:
+            version = MOCAP.probe_pose2sim_version(pathlib.Path(sys.executable))
+        self.assertEqual(version, "3.2.1")
+        command = run.call_args.args[0]
+        self.assertEqual(command[0], str(pathlib.Path(sys.executable).resolve()))
+        self.assertIn("importlib.metadata.version('pose2sim')", command[2])
+
+    def test_external_pose2sim_version_probe_fails_to_unknown(self):
+        completed = mock.Mock(returncode=1, stdout="", stderr="package not found")
+        with mock.patch.object(MOCAP.subprocess, "run", return_value=completed):
+            self.assertEqual(
+                MOCAP.probe_pose2sim_version(pathlib.Path(sys.executable)),
+                "unknown",
+            )
 
     def test_bvh_validator_checks_exact_frame_channel_sample_cardinality(self):
         bvh = self.root / "sample.bvh"
