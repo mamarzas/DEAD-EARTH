@@ -50,6 +50,10 @@ namespace DeadEarth.Characters
             embodiment = GetComponentInParent<ActorEmbodiment>();
             movement = GetComponentInParent<ThirdPersonExplorer>();
             contactIk = GetComponent<ActorHumanoidContactIK>();
+        }
+
+        private void OnEnable()
+        {
             InitializeDatabase();
         }
 
@@ -65,12 +69,18 @@ namespace DeadEarth.Characters
             if (!contactIk)
                 contactIk = GetComponent<ActorHumanoidContactIK>();
             if (!database || !animator || !animator.avatar ||
-                !animator.avatar.isValid || !animator.avatar.isHuman ||
-                !database.Validate(out string error))
+                !animator.avatar.isValid || !animator.avatar.isHuman)
+                return;
+            if (!database.Validate(out string error))
             {
-                if (database)
-                    Debug.LogWarning("[Motion Matching] Database rejected: " +
-                        (database.Validate(out error) ? "unknown error" : error), this);
+                Debug.LogWarning("[Motion Matching] Database rejected: " + error, this);
+                return;
+            }
+            if (!database.MatchesRig(animator))
+            {
+                Debug.LogWarning(
+                    "[Motion Matching] Baked rig signature does not match the live Animator Avatar map.",
+                    this);
                 return;
             }
 
