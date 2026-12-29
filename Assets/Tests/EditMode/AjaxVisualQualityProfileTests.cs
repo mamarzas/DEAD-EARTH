@@ -81,6 +81,27 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void SamplingProfileDoesNotAlterSourcePixelsOrMaterialColour()
+        {
+            Color sourcePixel = new Color(0.31f, 0.42f, 0.53f, 1f);
+            texture.SetPixel(0, 0, sourcePixel);
+            texture.Apply(false, false);
+            Color materialColour = material.HasProperty("_Color")
+                ? material.GetColor("_Color")
+                : Color.white;
+
+            AjaxVisualQualityProfile.Apply(root, 2);
+
+            Color sampledPixel = texture.GetPixel(0, 0);
+            Assert.AreEqual(sourcePixel.r, sampledPixel.r, 0.0001f);
+            Assert.AreEqual(sourcePixel.g, sampledPixel.g, 0.0001f);
+            Assert.AreEqual(sourcePixel.b, sampledPixel.b, 0.0001f);
+            if (material.HasProperty("_Color"))
+                Assert.AreEqual(materialColour, material.GetColor("_Color"));
+            Assert.AreSame(texture, material.GetTexture("_MainTex"));
+        }
+
+        [Test]
         public void SkinningPolicyPreservesAutomaticInfluenceQualityAndDisablesOffscreenUpdates()
         {
             SkinnedMeshRenderer skinned = root.AddComponent<SkinnedMeshRenderer>();
