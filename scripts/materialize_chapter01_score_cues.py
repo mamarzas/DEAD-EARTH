@@ -49,6 +49,20 @@ CUES = {
 }
 KNOCK_AT = [1.2, 1.42, 1.73]
 
+# A single unittest process validates several idempotence/collision cases against
+# the same deterministic two-cue source. Cache the generated 48-second byte arrays
+# once per process; this preserves checksum validation while avoiding repeated
+# millions-of-frames trigonometric synthesis in every test case.
+_SCORE_BYTES_CACHE: dict[str, bytes] = {}
+
+
+def _expected_score_bytes(cue_name: str, definition: dict[str, Any]) -> bytes:
+    payload = _SCORE_BYTES_CACHE.get(cue_name)
+    if payload is None:
+        payload = _synthesize(cue_name, definition)
+        _SCORE_BYTES_CACHE[cue_name] = payload
+    return payload
+
 
 def _fail(message: str) -> None:
     raise ValueError(message)
@@ -207,7 +221,7 @@ def materialize(*, project_root: Path, manifest: dict[str, Any], builder_source:
             if not wav_path.is_file():
                 _fail(f"Existing score destination is not a regular file: {wav_path}")
             # Existing files are only accepted when their deterministic generator hash matches.
-            generated = _synthesize(cue_name, definition)
+            generated = _expected_score_bytes(cue_name, definition)
             if _sha(wav_path.read_bytes()) != _sha(generated):
                 _fail(f"Refusing to overwrite unknown/artist-authored score WAV: {wav_path}")
             current.append(cue_name)
@@ -219,7 +233,7 @@ def materialize(*, project_root: Path, manifest: dict[str, Any], builder_source:
     try:
         staged = []
         for cue_name, definition in pending:
-            payload = _synthesize(cue_name, definition)
+            payload = _expected_score_bytes(cue_name, definition)
             if len(payload) > MAX_WAV_BYTES:
                 _fail(f"Generated score WAV exceeds 16 MiB: {cue_name}")
             stage = stage_root / f"{cue_name}.wav"
