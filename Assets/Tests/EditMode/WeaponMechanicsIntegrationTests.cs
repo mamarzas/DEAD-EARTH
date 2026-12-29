@@ -107,7 +107,7 @@ namespace DeadEarth.Tests.EditMode
                 if (bolt)
                     Assert.That(Vector3.Distance(bolt.localPosition, boltRest), Is.LessThan(0.00001f));
 
-                InvokePose(runtime, 0.82f);
+                InvokePose(runtime, 0.855f);
                 Assert.Greater(Vector3.Distance(bolt.localPosition, boltRest), 0.007f,
                     weaponId + " bolt/slide must translate during the rearward phase.");
                 if (handle)
@@ -115,6 +115,12 @@ namespace DeadEarth.Tests.EditMode
                         weaponId + " charging handle must follow the bolt travel.");
 
                 InvokePose(runtime, 0.95f);
+                if (mag) Assert.That(Vector3.Distance(mag.localPosition, magRest), Is.LessThan(0.00001f));
+                if (bolt) Assert.That(Vector3.Distance(bolt.localPosition, boltRest), Is.LessThan(0.00001f));
+                if (handle) Assert.That(Vector3.Distance(handle.localPosition, handleRest), Is.LessThan(0.00001f));
+
+                InvokePose(runtime, 0.855f);
+                runtime.CancelAndReset();
                 if (mag) Assert.That(Vector3.Distance(mag.localPosition, magRest), Is.LessThan(0.00001f));
                 if (bolt) Assert.That(Vector3.Distance(bolt.localPosition, boltRest), Is.LessThan(0.00001f));
                 if (handle) Assert.That(Vector3.Distance(handle.localPosition, handleRest), Is.LessThan(0.00001f));

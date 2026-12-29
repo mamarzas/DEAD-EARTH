@@ -68,6 +68,9 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
         self.assertIn("safeTargetDspTime - predicted", runtime)
         self.assertIn("WorldTravel(magazine)", runtime)
         self.assertIn("WorldTravel(bolt)", runtime)
+        self.assertIn("MaximumScheduleLookaheadSeconds = 0.25d", runtime)
+        self.assertIn("RetryAfterDspTime", runtime)
+        self.assertIn("private void OnDisable()", runtime)
 
     def test_reload_timeline_is_shared_and_centisecond_duration_is_preserved(self):
         weapon = read("Assets/Scripts/Combat/WeaponController.cs")
@@ -76,6 +79,9 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
         self.assertIn("WeaponMechanicsTimelineMath.MagazineOffset(phase)", runtime)
         self.assertIn("WeaponMechanicsTimelineMath.BoltOffset(phase)", runtime)
         self.assertIn("ReportAnimationProgress", runtime)
+        self.assertIn("BoltRearwardAndReturnSegmentsAreMonotonic", read("Assets/Tests/EditMode/WeaponMechanicsTimelineTests.cs"))
+        self.assertIn("ImportedWeaponPrefabBindsOnlyItsRealMechanicalNodes", read("Assets/Tests/EditMode/WeaponMechanicsIntegrationTests.cs"))
+        self.assertIn("EveryWeaponAndCueProducesFiniteBoundedSampleRateAwareAudio", read("Assets/Tests/EditMode/WeaponMechanicsIntegrationTests.cs"))
 
     def test_no_second_audio_engine_or_unreviewed_runtime_package_is_added(self):
         packages = read("Packages/manifest.json")

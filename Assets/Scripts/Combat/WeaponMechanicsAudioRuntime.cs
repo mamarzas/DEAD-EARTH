@@ -28,6 +28,7 @@ namespace DeadEarth.Combat
             public AudioClip Clip;
             public AudioSource Voice;
             public double TargetDspTime;
+            public double RetryAfterDspTime;
             public bool Scheduled;
         }
 
@@ -228,6 +229,7 @@ namespace DeadEarth.Combat
             {
                 cues[i].Voice = null;
                 cues[i].TargetDspTime = 0d;
+                cues[i].RetryAfterDspTime = 0d;
                 cues[i].Scheduled = false;
             }
             ApplyPhase(0f);
@@ -286,6 +288,12 @@ namespace DeadEarth.Combat
             for (int i = 0; i < cues.Length; i++)
             {
                 CueState cue = cues[i];
+                if (!cue.Scheduled && dspTime < cue.RetryAfterDspTime)
+                {
+                    cues[i] = cue;
+                    continue;
+                }
+
                 double predicted = phase >= cue.Phase
                     ? dspTime
                     : dspTime + (cue.Phase - phase) / Math.Max(0.0001f, phaseRate);
@@ -300,6 +308,7 @@ namespace DeadEarth.Combat
                         NaisTemporalAudioScheduler.Cancel(cue.Voice, cue.Clip, weaponRoot);
                         NaisAudioTelemetry.RecordWeaponMechanicCueReplanned();
                         cue.Voice = null;
+                        cue.RetryAfterDspTime = 0d;
                         cue.Scheduled = false;
                     }
                     else
@@ -343,11 +352,13 @@ namespace DeadEarth.Combat
                         NaisAudioTelemetry.RecordWeaponMechanicCueLate(totalAudioDelaySeconds);
                     cue.Voice = voice;
                     cue.TargetDspTime = safeTargetDspTime;
+                    cue.RetryAfterDspTime = 0d;
                     cue.Scheduled = true;
                 }
                 else
                 {
                     NaisAudioTelemetry.RecordWeaponMechanicCueScheduleRejected();
+                    cue.RetryAfterDspTime = dspTime + Math.Max(0.025d, leadSeconds);
                 }
                 cues[i] = cue;
             }
@@ -395,6 +406,7 @@ namespace DeadEarth.Combat
                 cue.Voice = null;
                 cue.Scheduled = false;
                 cue.TargetDspTime = 0d;
+                cue.RetryAfterDspTime = 0d;
                 cues[i] = cue;
             }
         }
@@ -409,6 +421,7 @@ namespace DeadEarth.Combat
                 cue.Voice = null;
                 cue.Scheduled = false;
                 cue.TargetDspTime = 0d;
+                cue.RetryAfterDspTime = 0d;
                 cues[i] = cue;
             }
         }
@@ -426,6 +439,11 @@ namespace DeadEarth.Combat
 
         private static bool IsFinite(double value) =>
             !double.IsNaN(value) && !double.IsInfinity(value);
+
+        private void OnDisable()
+        {
+            CancelAndReset();
+        }
 
         private void OnDestroy()
         {

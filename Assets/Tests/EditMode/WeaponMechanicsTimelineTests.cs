@@ -45,6 +45,50 @@ namespace DeadEarth.Tests.EditMode
         }
 
         [Test]
+        public void MagazineEjectAndReturnSegmentsAreMonotonic()
+        {
+            float previous = 0f;
+            for (int i = 0; i <= 1000; i++)
+            {
+                float phase = 0.13f + 0.12f * i / 1000f;
+                float value = WeaponMechanicsTimelineMath.MagazineOffset(phase);
+                Assert.That(value + 0.000001f, Is.GreaterThanOrEqualTo(previous));
+                previous = value;
+            }
+
+            previous = 1f;
+            for (int i = 0; i <= 1000; i++)
+            {
+                float phase = 0.58f + 0.12f * i / 1000f;
+                float value = WeaponMechanicsTimelineMath.MagazineOffset(phase);
+                Assert.That(value, Is.LessThanOrEqualTo(previous + 0.000001f));
+                previous = value;
+            }
+        }
+
+        [Test]
+        public void BoltRearwardAndReturnSegmentsAreMonotonic()
+        {
+            float previous = 0f;
+            for (int i = 0; i <= 1000; i++)
+            {
+                float phase = 0.78f + 0.075f * i / 1000f;
+                float value = WeaponMechanicsTimelineMath.BoltOffset(phase);
+                Assert.That(value + 0.000001f, Is.GreaterThanOrEqualTo(previous));
+                previous = value;
+            }
+
+            previous = 1f;
+            for (int i = 0; i <= 1000; i++)
+            {
+                float phase = 0.88f + 0.07f * i / 1000f;
+                float value = WeaponMechanicsTimelineMath.BoltOffset(phase);
+                Assert.That(value, Is.LessThanOrEqualTo(previous + 0.000001f));
+                previous = value;
+            }
+        }
+
+        [Test]
         public void TimelineInterpolationIsMonotonicAndFinite()
         {
             float previous = 0f;
