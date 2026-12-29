@@ -26,6 +26,12 @@ After this workflow is merged into `main` and the repository secret exists:
 
 The workflow fetches all LFS objects reachable from the source refs, verifies the source manifest, pushes the LFS payloads to the canonical destination, fetches them back from the destination LFS endpoint, verifies all 29 destination SHA-256 checksums, and dispatches the canonical **DEAD-EARTH Asset Forensic Audit** workflow.
 
+## Temporary CI bootstrap guard
+
+Until the LFS transfer and follow-up forensic audit meet the acceptance criteria below, Unity CI on `main` intentionally checks out Git LFS pointer files without hydrating missing payloads. The repository-readiness gate and gated Unity runtime validation are temporarily suppressed on `main`; source-level Python audits and Roslyn syntax validation remain enabled. This prevents the known-missing LFS payloads from breaking every push while the transfer is pending.
+
+This is not a production-readiness pass. After the transfer succeeds and the forensic audit confirms all 29 payloads, a follow-up PR must remove the temporary `main` bootstrap conditions, restore normal LFS hydration and re-enable the readiness/Unity gates. Do not close the migration effort before that cleanup PR is merged and a fresh `main` CI run confirms LFS hydration.
+
 ## Acceptance criteria
 
 Do not retire the private source repository until all of these are true:
