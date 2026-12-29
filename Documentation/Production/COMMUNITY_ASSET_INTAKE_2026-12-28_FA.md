@@ -32,6 +32,20 @@
 - محدودیت: کل مخزن حدود 4.1GB است؛ کل آن دریافت نشود. فقط چند مدل منتخب همراه با Textureهای متناظر برداشته شود. Textureهای TGA بزرگ باید در Pipeline به حداکثر رزولوشن موردنیاز، atlas و فرمت فشردهٔ پلتفرم تبدیل شوند.
 - وضعیت: `DISCOVERED_LICENSED_NOT_FETCHED`. هنوز FBX در Unity 6000.7.1f1 وارد و تست نشده است.
 
+### P0 — Rocketbox optimized GLB release (performance candidate; Unity compatibility blocked)
+- Converter repository: https://github.com/ch-bas/rocketbox-threejs
+- Converter code license: MIT؛ منبع مدل‌ها همچنان Microsoft Rocketbox با مجوز MIT است. هنگام استفاده باید هر دو NOTICE/CREDITS و Copyright داخل Asset حفظ شوند.
+- Release بررسی‌شده: `v0.3.0`، تاریخ انتشار 2026-12-24، commit `e90d84a620e9b12c1ffd77ad77fed8bf0d0ec0a6`.
+- نتیجهٔ گزارش سازنده: هر 115 آواتار تبدیل شده‌اند؛ 25 کلیپ مشترک برای دو Skeleton با حجم مجموع حدود 1.7 MiB موجود است.
+- اندازهٔ آرشیوها: `low` حدود 38 MiB، `mid` حدود 102.4 MiB، `full` حدود 117.6 MiB و `high` حدود 331.3 MiB. نسخهٔ `low` برای Crowd موبایل جذاب است؛ نسخهٔ `mid` برای NPCهای دور/میانی قابل ارزیابی است. این اعداد، حجم بسته‌ها هستند و جای اندازه‌گیری حافظهٔ GPU/CPU در Android را نمی‌گیرند.
+- SHA-256 رسمی Release:
+  - `rocketbox-threejs-low.zip`: `e7cf6ef569bda64f103b7ea032a7c9f5e650cbe448faf0b6bedf832efb9c44c8`
+  - `rocketbox-threejs-mid.zip`: `8c439c2edc230d625e754d7a4c3e6b621f603515d426d1410111dd0d4c6bb59f`
+  - `rocketbox-threejs-animations.zip`: `7a7393b4a99b693ed82b77b6f24e0bed4c73ed591253f4b87b5b5aaf144e1d63`
+- **مانع سازگاری قطعی برای Import مستقیم:** GLBهای این Release از `EXT_texture_webp`، `EXT_meshopt_compression` و `KHR_mesh_quantization` استفاده می‌کنند. جدول قابلیت‌های glTFast نشان می‌دهد Meshopt و Quantization پشتیبانی دارند، اما `EXT_texture_webp` پشتیبانی نمی‌شود. افزونهٔ نمونهٔ WebP هم به ساخت و نگهداری Native `libwebp` برای پلتفرم‌های هدف نیاز دارد و همراه پکیج اصلی ارائه نشده است.
+- تصمیم فنی: فعلاً این GLBها را مستقیماً در پروژه وارد نمی‌کنیم و Package manifest را تغییر نمی‌دهیم. منبع خام FBX/TGA از Microsoft برای Probe اول انتخاب شده چون Unity Native FBX/TGA importer مسیر قابل پیش‌بینی‌تری دارد. Release به‌عنوان مسیر بهینه‌سازی ثانویه نگه داشته می‌شود؛ پذیرش آن منوط به Decode/تبدیل WebP به PNG یا KTX2 سازگار، حفظ Morph Targets/Animation، و تست در glTFast 6.21.0 است.
+- وضعیت: `DISCOVERED_MIT_RELEASED_BLOCKED_EXT_TEXTURE_WEBP`.
+
 ### P0 — Ara 3D Gen
 - منبع: https://github.com/olatunde85/3d-gen
 - مستندات CLI: https://github.com/olatunde85/3d-gen/blob/main/docs/cli.md
