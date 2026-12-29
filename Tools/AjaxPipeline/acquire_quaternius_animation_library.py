@@ -100,7 +100,7 @@ def main() -> None:
         (TARGET_ROOT / README_NAME).write_text(readme_text, encoding="utf-8", newline="\n")
 
         (TARGET_ROOT / "UPSTREAM_README_EVIDENCE.md").write_text(
-            upstream_evidence, encoding="utf-8", newline="\\n"
+            upstream_evidence, encoding="utf-8", newline="\n"
         )
 
         manifest = {
