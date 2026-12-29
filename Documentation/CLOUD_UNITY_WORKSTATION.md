@@ -41,7 +41,7 @@ The free compute assessment is the authoritative matrix of service limits, costs
 - مسیر بازکردن در مرورگر: [DEAD-EARTH Codespace](https://github.com/codespaces/ubiquitous-doodle-r4xg7975g7r93xqpr?editor=web)
 - GitHub Free personal quota: ماهانه 120 core-hour و 15 GB-month storage. ماشین 4-core به‌ازای هر ساعت فعالیت 4 core-hour مصرف می‌کند. Codespace هنگام بیکاری پس از 30 دقیقه Stop می‌شود؛ storage تا زمان حذف همچنان باقی می‌ماند. قبل از پایان کار Stop یا Delete شود.
 - این Codespace GPU ندارد و جایگزین Desktop Unity Editor نیست. برای مرور سورس، اجرای Python/Roslyn و تست‌های CPU مناسب است؛ Game View، رندر GPU، Play Mode گرافیکی، Android device QA یا performance profiling را اثبات نمی‌کند.
-- Dev Container پیش‌فرض فقط محیط توسعه و افزونه‌های پایه را باز می‌کند. هیچ LFS transfer، clone خصوصی، upload، push یا تغییر Asset را خودکار اجرا نمی‌کند. انتقال 29 بستهٔ قرنطینه‌شده باید فقط از مسیر مجزای مستندشده و پس از audit مستقل انجام شود.
+- Dev Container مسیر CPU-only را با 4 core / 16 GB RAM / 32 GB disk تنظیم می‌کند و اسکریپت `Initialize-Codespaces-FreeCPU.sh` را اجرا می‌کند: LFS را فقط در حالت skip-smudge تنظیم می‌کند، مرز Runtime را ممیزی می‌کند، تست‌های Python/Route و Roslyn را اجرا می‌کند و گزارش را خارج از Repository نگه می‌دارد. هیچ LFS fetch/push، clone خصوصی، upload، commit یا تغییر Asset اجرا نمی‌شود. انتقال 29 بستهٔ قرنطینه‌شده فقط از مسیر جداگانه و با درخواست صریح انجام می‌شود.
 
 Unity Editor روی Linux به محیط Desktop سازگار و GPU پشتیبانی‌شده نیاز دارد؛ برای Headless Editor نیز License معتبر و سازگاری Runtime باید جداگانه اثبات شود. Codespaces فعلی را به‌عنوان محیط CPU/headless-experiment ثبت می‌کنیم، نه یک Workstation کامل Production.
 
