@@ -167,6 +167,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
             "CPU_CORES", "RAM_KIB", "FREE_KIB", "Xorg", "gnome-session",
             "x11vnc", "websockify", "lightning-unity-host-probe.json",
             "candidate-not-validated", "NOT A QUALIFIED UNITY DESKTOP HOST",
+            'export PROBE_FAILURES="$FAILURES" PROBE_WARNINGS="$WARNINGS"',
         ):
             self.assertIn(required, source)
         for forbidden in (
