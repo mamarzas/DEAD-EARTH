@@ -50,6 +50,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     public bool IsGrounded => controller && controller.isGrounded;
     public float LocomotionPhase => locomotionPhase;
     public float MeasuredGroundSpeed => measuredGroundSpeed;
+    public Vector3 PlanarVelocity => planarVelocity;
     public float FootstepNoiseRadius => crouch ? 2f : sprinting ? sprintNoiseRadius : walkingNoiseRadius;
     public float Stride
     {
