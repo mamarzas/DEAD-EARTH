@@ -163,7 +163,7 @@ namespace DeadEarth.Characters
                 source = modelName + "Mobile";
             }
             GameObject visual = models.Spawn(source, transform);
-            if (string.Equals(modelName, "Ajax", StringComparison.OrdinalIgnoreCase))
+            if (IsAjaxCharacter(modelName))
                 AjaxVisualQualityProfile.Apply(visual, qualityLevel);
             animatorRig = visual.GetComponentInChildren<Animator>(true);
             rig = animatorRig ? null : visual.GetComponentInChildren<Animation>(true);
@@ -267,6 +267,12 @@ namespace DeadEarth.Characters
             return null;
         }
 
+        static bool IsAjaxCharacter(string name)
+        {
+            return string.Equals(name, "Ajax", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(name, "AjaxRigged", StringComparison.OrdinalIgnoreCase);
+        }
+
         static string VisualName(WeaponDefinition definition) =>
             definition && !string.IsNullOrWhiteSpace(definition.VisualModelName)
                 ? definition.VisualModelName : definition ? definition.Id : string.Empty;
@@ -314,7 +320,7 @@ namespace DeadEarth.Characters
             embodiment.Bind(skeletonRoot,body,null,movement,Health,modelName,actorSpecies);
             if (!GetComponent<NeuroBodyAudio>()) gameObject.AddComponent<NeuroBodyAudio>();
             embodiment.SetLookTarget(view.transform);
-            if (string.Equals(modelName, "Ajax", StringComparison.OrdinalIgnoreCase))
+            if (IsAjaxCharacter(modelName))
                 embodiment.SetNarrativeTone(0.16f, 0.82f);
             Probe=gameObject.AddComponent<InteractionProbe>();Probe.SetView(view);
             Weapon=gameObject.AddComponent<WeaponController>();
@@ -751,7 +757,7 @@ namespace DeadEarth.Characters
                     embodiment.SetNarrativeTone(awareness,
                         Brain.Alerted ? 0.68f : 0.22f);
                 }
-                else if (body && string.Equals(modelName, "Ajax", StringComparison.OrdinalIgnoreCase))
+                else if (body && IsAjaxCharacter(modelName))
                 {
                     // Ajax gets a restrained, player-driven neuromotor undertone:
                     // exertion and accumulated injury affect posture, not mesh shape.
