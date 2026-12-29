@@ -180,8 +180,10 @@ namespace DeadEarth.EditorTools
 
         private static void BuildInternal()
         {
-            // Fail before removing the previous world if a required hero source asset cannot be prepared.
+            // Fail before removing the previous world if a required source asset or
+            // the versioned mathematical terrain profile cannot be prepared.
             RedBayChapter01SourceModelPipeline.EnsureWorldPrefabsBuilt();
+            RedBayTerrainMorphology.ReloadAndValidate();
             GameObject previousWorld = GameObject.Find("RED BAY | 1 km Open World");
             if (previousWorld) UnityEngine.Object.DestroyImmediate(previousWorld);
 
@@ -551,32 +553,75 @@ namespace DeadEarth.EditorTools
             float east = Mathf.SmoothStep(-95f, 410f, wx);
             float h = 3.5f + east * (8f + broad * 86f + detail * 16f + ridge * 42f);
 
+            // Structured Hyrcanian foothills, a curved Black Ridge spine and incised
+            // tributary gullies add coherent geomorphology on top of the existing
+            // deterministic macro field. Parameters live in the versioned JSON profile.
+            h += RedBayTerrainMorphology.EvaluateLandformRelief(wx, wz);
+
             float riverDistance = Mathf.Abs(wx - RiverCenterX(wz));
             h -= (1f - Mathf.SmoothStep(9f, 62f, riverDistance)) * 18f;
 
             float coast = 1f - Mathf.SmoothStep(-430f, -300f, wx);
             h = Mathf.Lerp(h, 2.2f + detail * 1.8f, coast * .92f);
 
-            // The Chapter 01 insertion is on the southern shore, not 300 m inland.
-            // Match the southern beach edge to the 1.75 m sea plane while keeping the
-            // opening service route safely above water after TerrainY is applied.
+            // The Chapter 01 insertion is on the southern shore. Match the southern
+            // beach edge to the 1.75 m sea plane (2.05 m TerrainData-local elevation).
             float southCoast = 1f - Mathf.SmoothStep(-60f, 55f, wz);
             h = Mathf.Lerp(h, 2.05f + detail * .55f, southCoast * .92f);
 
-            float route = Mathf.Max(
-                RouteInfluence(wx, wz, new Vector2(0f, -15f), new Vector2(0f, 288f), 19f),
-                RouteInfluence(wx, wz, new Vector2(0f, 250f), new Vector2(-155f, 355f), 15f));
-            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(-155f, 355f), new Vector2(-350f, 150f), 14f));
-            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(-9f, 91f), new Vector2(-155f, 125f), 13f));
-            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(-155f, 125f), new Vector2(-350f, 150f), 12f));
-            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(0f, 288f), new Vector2(115f, 465f), 16f));
-            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(115f, 465f), new Vector2(290f, 670f), 13f));
-            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 12f));
-            float routeHeight = Mathf.Lerp(2.35f, 30f, Mathf.InverseLerp(288f, 825f, wz));
+            // Each authored route receives its own vertical profile. This removes the
+            // former 2.35 m constant-height shelf across the entire 300 m mission spine,
+            // while preserving distinct elevations for the western cove and both flanks.
+            float mainRoute = RouteInfluence(
+                wx, wz, new Vector2(0f, -15f), new Vector2(0f, 288f), 19f);
+
+            float westCoveRoute = Mathf.Max(
+                RouteInfluence(wx, wz, new Vector2(0f, 250f), new Vector2(-155f, 355f), 15f),
+                RouteInfluence(wx, wz, new Vector2(-155f, 355f), new Vector2(-350f, 150f), 14f));
+            westCoveRoute = Mathf.Max(westCoveRoute,
+                RouteInfluence(wx, wz, new Vector2(-9f, 91f), new Vector2(-155f, 125f), 13f));
+            westCoveRoute = Mathf.Max(westCoveRoute,
+                RouteInfluence(wx, wz, new Vector2(-155f, 125f), new Vector2(-350f, 150f), 12f));
+
+            float westFlankRoute = Mathf.Max(
+                RouteInfluence(wx, wz, WesternForestFlankRoute[0], WesternForestFlankRoute[1], 13f),
+                RouteInfluence(wx, wz, WesternForestFlankRoute[1], WesternForestFlankRoute[2], 13f));
+            westFlankRoute = Mathf.Max(westFlankRoute,
+                RouteInfluence(wx, wz, WesternForestFlankRoute[2], WesternForestFlankRoute[3], 13f));
+
+            float eastFlankRoute = Mathf.Max(
+                RouteInfluence(wx, wz, EasternUtilityFlankRoute[0], EasternUtilityFlankRoute[1], 13f),
+                RouteInfluence(wx, wz, EasternUtilityFlankRoute[1], EasternUtilityFlankRoute[2], 13f));
+            eastFlankRoute = Mathf.Max(eastFlankRoute,
+                RouteInfluence(wx, wz, EasternUtilityFlankRoute[2], EasternUtilityFlankRoute[3], 13f));
+
+            float northRoute = Mathf.Max(
+                RouteInfluence(wx, wz, new Vector2(0f, 288f), new Vector2(115f, 465f), 16f),
+                RouteInfluence(wx, wz, new Vector2(115f, 465f), new Vector2(290f, 670f), 13f));
+            northRoute = Mathf.Max(northRoute,
+                RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 12f));
+
+            float route = Mathf.Max(mainRoute, westCoveRoute);
+            route = Mathf.Max(route, westFlankRoute);
+            route = Mathf.Max(route, eastFlankRoute);
+            route = Mathf.Max(route, northRoute);
+
+            float profileWeight = mainRoute + westCoveRoute + westFlankRoute + eastFlankRoute + northRoute;
+            float profileHeightSum =
+                mainRoute * RedBayTerrainMorphology.SampleMainMissionGrade(wz) +
+                westCoveRoute * RedBayTerrainMorphology.SampleWestCoveGrade(wz) +
+                westFlankRoute * RedBayTerrainMorphology.SampleWesternFlankGrade(wz) +
+                eastFlankRoute * RedBayTerrainMorphology.SampleEasternFlankGrade(wz) +
+                northRoute * RedBayTerrainMorphology.SampleNorthRidgeGrade(wz);
+            float routeHeight = profileWeight > .0001f
+                ? profileHeightSum / profileWeight
+                : RedBayTerrainMorphology.SampleMainMissionGrade(wz);
             h = Mathf.Lerp(h, routeHeight, route);
 
             float saddle = RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 28f);
-            h = Mathf.Lerp(h, Mathf.Min(h, routeHeight + 1.5f), saddle * .45f);
+            h = Mathf.Lerp(h,
+                Mathf.Min(h, RedBayTerrainMorphology.SampleNorthRidgeGrade(wz) + 1.5f),
+                saddle * .45f);
             return h;
         }
 
