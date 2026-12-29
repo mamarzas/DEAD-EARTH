@@ -86,7 +86,7 @@ def validate():
         raise ValueError("\n".join(errors))
     return [
         f"PASS: {actual_total} deterministic supplemental placements across {len(used)} CC0 asset families.",
-        "PASS: every placement stays inside the 1,024 m map, every authored route buffer, POI exclusion radii and river-channel clearance.",
+        "PASS: every placement stays inside the 1,024 m map, every authored route corridor, POI exclusion radii and river-channel clearance.",
         f"PASS: peer-spacing floor of {minimum_spacing:.1f}m; placement pairs do not overlap at the authored pivots.",
         "PASS: three intentionally review-only candidates are not silently promoted into gameplay.",
         "LIMIT: terrain-slope fit, source pivots and existing tree collision clearance are rechecked in Unity Editor at install time."
