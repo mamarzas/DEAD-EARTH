@@ -205,8 +205,15 @@ namespace DeadEarth.EditorTools
                                 Vector2.Distance(new Vector2(worldX, worldZ), new Vector2(90f, 455f)));
                             float pumpClearance = Mathf.SmoothStep(8f, 15f,
                                 Vector2.Distance(new Vector2(worldX, worldZ), new Vector2(160f, 510f)));
+                            Vector2 samplePoint = new Vector2(worldX, worldZ);
+                            float routeMask = Mathf.Max(
+                                RouteInfluence(samplePoint, new Vector2(0f, -15f), new Vector2(0f, 288f), 17f),
+                                RouteInfluence(samplePoint, new Vector2(0f, 288f), new Vector2(-155f, 355f), 14f));
+                            routeMask = Mathf.Max(routeMask,
+                                RouteInfluence(samplePoint, new Vector2(115f, 465f), new Vector2(290f, 670f), 12f));
                             if (forestX < .65f || floodplainZ < .85f || wetlandBank < .85f ||
-                                crossingClearance < .85f || pumpClearance < .85f || steepness >= 18f)
+                                crossingClearance < .85f || pumpClearance < .85f ||
+                                routeMask >= .15f || steepness >= 18f)
                                 continue;
                             
                             eligibleWetlandCells++;
@@ -650,6 +657,15 @@ namespace DeadEarth.EditorTools
             else Debug.Log("Red Bay production audit: " + pass + " PASS, " + warn + " WARN, " + fail + " FAIL. See " + ReportPath);
             return report.ToString();
         }
+        static float RouteInfluence(Vector2 point, Vector2 start, Vector2 end, float width)
+        {
+            Vector2 segment = end - start;
+            float t = Mathf.Clamp01(Vector2.Dot(point - start, segment) /
+                Mathf.Max(.001f, segment.sqrMagnitude));
+            float distance = Vector2.Distance(point, start + segment * t);
+            return 1f - Mathf.SmoothStep(width * .55f, width * 1.55f, distance);
+        }
+
         static bool ValidTextureImport(Texture texture, bool normalMap, bool linearData)
         {
             if (!texture) return false;
