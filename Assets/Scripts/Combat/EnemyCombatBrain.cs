@@ -133,6 +133,8 @@ namespace DeadEarth.Combat
         private Vector3 estimatedTargetVelocity;
         private float lastDirectObservationAt = -1f;
         private Vector3 activeDestination;
+        private Vector3 activeSearchDestination;
+        private bool hasActiveSearchDestination;
         private Vector3 lastProgressPosition;
 
         public bool Telegraphing => windingUp;
@@ -868,6 +870,7 @@ namespace DeadEarth.Combat
             state = BrainState.Search;
             searchStartedAt = Time.time;
             searchPointIndex = 0;
+            hasActiveSearchDestination = false;
             CancelWindup();
             if (!SetSearchDestination()) ReturnToPatrol();
         }
@@ -883,10 +886,18 @@ namespace DeadEarth.Combat
                 return;
             }
 
-            if (agent.pathPending) return;
-            if (agent.hasPath && agent.remainingDistance > agent.stoppingDistance + 0.25f)
+            if (!hasActiveSearchDestination ||
+                !EnemySearchProgressRules.HasReachedDestination(
+                    agent.pathPending,
+                    agent.hasPath,
+                    transform.position,
+                    activeSearchDestination,
+                    agent.remainingDistance,
+                    agent.stoppingDistance,
+                    agent.radius))
                 return;
 
+            hasActiveSearchDestination = false;
             searchPointIndex++;
             if (searchPointIndex >= searchPointCount)
             {
@@ -911,6 +922,7 @@ namespace DeadEarth.Combat
 
         private bool SetSearchDestination()
         {
+            hasActiveSearchDestination = false;
             if (!agent || !agent.enabled || !agent.isOnNavMesh) return false;
 
             // Use belief radial probability quantiles when evidence exists. Keep the
@@ -929,7 +941,7 @@ namespace DeadEarth.Combat
                 float radius = Mathf.Lerp(1.1f, searchRadius,
                     (searchPointIndex + 1f) / Mathf.Max(1f, searchPointCount));
                 candidate = lastKnownPosition +
-                    new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle));
+                    new Vector3(Mathf.Cos(angle) * radius, 0f, Mathf.Sin(angle) * radius);
             }
 
             if (!NavMesh.SamplePosition(candidate, out NavMeshHit sample, searchRadius, NavMesh.AllAreas))
@@ -939,7 +951,11 @@ namespace DeadEarth.Combat
                 return false;
 
             agent.isStopped = false;
-            agent.SetDestination(sample.position);
+            if (!agent.SetDestination(sample.position))
+                return false;
+
+            activeSearchDestination = sample.position;
+            hasActiveSearchDestination = true;
             nextRepath = Time.time + repathInterval;
             return true;
         }
@@ -998,6 +1014,7 @@ namespace DeadEarth.Combat
         private void ReturnToPatrol()
         {
             state = BrainState.Patrol;
+            hasActiveSearchDestination = false;
             routinePaused = false;
             awareness = 0f;
             lastKnownConfidence = 0f;
