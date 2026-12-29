@@ -142,7 +142,12 @@ float[] malformedValues =
     malformedOutput.LandingAbsorption,
     malformedOutput.SlipRisk,
     malformedOutput.AnticipatoryLeanPitchDegrees,
-    malformedOutput.AnticipatoryLeanRollDegrees
+    malformedOutput.AnticipatoryLeanRollDegrees,
+    malformedOutput.AimStability,
+    malformedOutput.SupportHandGrip,
+    malformedOutput.ReloadDexterity,
+    malformedOutput.WeaponRecoilPitchDegrees,
+    malformedOutput.WeaponRecoilYawDegrees
 };
 foreach (float value in malformedValues)
     Require(!float.IsNaN(value) && !float.IsInfinity(value),

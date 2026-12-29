@@ -11,7 +11,8 @@ namespace DeadEarth.Characters
     {
         Idle, Walk, Run, Crouch, Sit, Alert,
         Interact, Pickup, Carry, Jump, Fall, Land, Hit, Dead,
-        Listen, Inspect, Search, Signal, Escort, Reflect
+        Listen, Inspect, Search, Signal, Escort, Reflect,
+        Aim, Fire, Reload, Swap
     }
 
     /// <summary>Optional contract for world interactions that should trigger authored body language.</summary>
@@ -102,6 +103,11 @@ namespace DeadEarth.Characters
         private float signalWeight;
         private float escortWeight;
         private float reflectWeight;
+        private float aimWeight;
+        private float fireWeight;
+        private float reloadWeight;
+        private float swapWeight;
+        private float weaponReloadProgress;
         private float idlePhase;
         private float airWeight;
         private float deathWeight;
@@ -335,6 +341,17 @@ namespace DeadEarth.Characters
             ambientTemperatureC = Mathf.Clamp(ambientTemperature, -40f, 55f);
             surfaceWetness = Mathf.Clamp01(wetness);
             carriedLoad = Mathf.Clamp01(load);
+        }
+
+        /// <summary>
+        /// Sets the actual normalized progress of the WeaponController reload transaction.
+        /// This lets hand and forearm submotions follow the injury-adjusted reload duration.
+        /// </summary>
+        public void SetWeaponReloadProgress(float normalizedProgress)
+        {
+            weaponReloadProgress = Mathf.Clamp01(
+                float.IsNaN(normalizedProgress) || float.IsInfinity(normalizedProgress)
+                    ? 0f : normalizedProgress);
         }
 
         /// <summary>Injects a short stress response, for example from a nearby blast or threat cue.</summary>
@@ -657,6 +674,7 @@ namespace DeadEarth.Characters
             // and search use local head sweeps rather than staring through cover.
             bool hasVisualFocus = HasTemporaryLookTarget || lookTarget;
             float focusTarget = effectiveAction == ActorAction.Alert ||
+                effectiveAction == ActorAction.Aim ||
                 (effectiveAction == ActorAction.Escort && hasVisualFocus) ||
                 (effectiveAction == ActorAction.Inspect && HasTemporaryLookTarget) ||
                 (effectiveAction == ActorAction.Signal && hasVisualFocus) ? 1f : 0f;
@@ -669,6 +687,10 @@ namespace DeadEarth.Characters
             float signalTarget = effectiveAction == ActorAction.Signal ? 1f : 0f;
             float escortTarget = effectiveAction == ActorAction.Escort ? 1f : 0f;
             float reflectTarget = effectiveAction == ActorAction.Reflect ? 1f : 0f;
+            float aimTarget = effectiveAction == ActorAction.Aim ? 1f : 0f;
+            float fireTarget = effectiveAction == ActorAction.Fire ? 1f : 0f;
+            float reloadTarget = effectiveAction == ActorAction.Reload ? 1f : 0f;
+            float swapTarget = effectiveAction == ActorAction.Swap ? 1f : 0f;
             float airTarget = !grounded || effectiveAction == ActorAction.Jump || effectiveAction == ActorAction.Fall ? 1f : 0f;
             float deathTarget = effectiveAction == ActorAction.Dead ? 1f : 0f;
 
@@ -686,6 +708,10 @@ namespace DeadEarth.Characters
             signalWeight = Mathf.Lerp(signalWeight, signalTarget, blend);
             escortWeight = Mathf.Lerp(escortWeight, escortTarget, blend);
             reflectWeight = Mathf.Lerp(reflectWeight, reflectTarget, blend);
+            aimWeight = Mathf.Lerp(aimWeight, aimTarget, blend);
+            fireWeight = Mathf.Lerp(fireWeight, fireTarget, blend);
+            reloadWeight = Mathf.Lerp(reloadWeight, reloadTarget, blend);
+            swapWeight = Mathf.Lerp(swapWeight, swapTarget, blend);
             airWeight = Mathf.Lerp(airWeight, airTarget, blend);
             deathWeight = Mathf.Lerp(deathWeight, deathTarget, blend);
         }
@@ -754,8 +780,22 @@ namespace DeadEarth.Characters
             float inspect = inspectWeight;
             float signal = signalWeight;
             float reflect = reflectWeight;
+            bool authoredAimPose = animator && animator.runtimeAnimatorController &&
+                animator.HasState(0, Animator.StringToHash("Aim"));
+            bool authoredReloadPose = animator && animator.runtimeAnimatorController &&
+                animator.HasState(0, Animator.StringToHash("Reload"));
+            float aimPose = aimWeight * 18f * (authoredAimPose ? 0.18f : 1f);
+            float reloadPose = reloadWeight * (authoredReloadPose ? 0.16f : 1f);
+            float reloadReach = reloadPose *
+                Mathf.Clamp01(1f - Mathf.Abs(weaponReloadProgress - 0.18f) / 0.22f);
+            float reloadInsert = reloadPose *
+                Mathf.Clamp01(1f - Mathf.Abs(weaponReloadProgress - 0.60f) / 0.27f);
+            float reloadBolt = reloadPose *
+                Mathf.Clamp01(1f - Mathf.Abs(weaponReloadProgress - 0.84f) / 0.17f);
+            float swapPose = swapWeight * 0.65f;
             float armSwing = legSwing * (armCounterSwing / 24f) * speed01 *
-                (1f - motor.CoContraction * 0.18f);
+                (1f - motor.CoContraction * 0.18f) *
+                (1f - motor.AimStability * 0.78f);
             float idleStillness = Mathf.Clamp01(1f - speed01 * 1.6f);
             float breathingRadiansPerSecond = bodyState.BreathingRatePerMinute *
                 (Mathf.PI * 2f / 60f);
@@ -770,10 +810,14 @@ namespace DeadEarth.Characters
                     reflect * 2.5f + idleBreath + narrativeTension * 1.35f -
                     narrativeConfidence * 0.75f + bodyState.TorsoInjury * 3.2f -
                     bodyState.CarriedLoad * 0.45f -
-                    recoil * pitchRecoil * 8f - ascent * 2f + deathWeight * 4f,
-                    lateralRecoil * 4f, -side * 1.5f - sway * 0.35f + coldShiver +
-                    motor.RespiratoryCoupling + motor.TremorOscillation *
-                    motor.TremorAmplitude * 0.20f +
+                    recoil * pitchRecoil * 8f - ascent * 2f +
+                    motor.WeaponRecoilPitchDegrees * 0.22f - fireWeight * 1.6f +
+                    deathWeight * 4f,
+                    lateralRecoil * 4f + motor.WeaponRecoilYawDegrees,
+                    -side * 1.5f - sway * 0.35f + coldShiver +
+                    motor.RespiratoryCoupling +
+                    motor.TremorOscillation * motor.TremorAmplitude *
+                    (1f - motor.AimStability * 0.72f) * 0.20f +
                     (1f - bodyState.Balance) * Mathf.Sin(Time.time * 1.7f + idlePhase) * 1.8f));
             ApplyHeadPose(recoil, lateralRecoil, motor);
 
@@ -802,27 +846,39 @@ namespace DeadEarth.Characters
             Apply(ActorBone.LeftUpperArm,
                 new Vector3(-gait * armSwing - interact * 0.45f - carry -
                     airWeight * (3f + ascent * 8f) + descent * 3f -
-                    leftListen + inspect * 8f - reflect * 2f,
+                    leftListen + inspect * 8f - reflect * 2f -
+                    aimPose * 0.62f - reloadReach * 7f - reloadInsert * 12f -
+                    swapPose * 5f,
                     0f, -carry * 0.35f - infectedHang + leftArmHit -
                     listen * 7f + narrativeTension * 1.15f + coldShiver + leftArmInjury * 4f -
                     motor.LeftShoulderStabilization * 1.6f +
-                    motor.TremorOscillation * motor.TremorAmplitude * 0.45f));
+                    motor.TremorOscillation * motor.TremorAmplitude *
+                    (1f - motor.AimStability * 0.72f) * 0.45f));
             Apply(ActorBone.RightUpperArm,
                 new Vector3(gait * armSwing - interact - carry -
                     airWeight * (3f + ascent * 8f) + descent * 3f -
-                    rightInspect - rightSignal - reflect * 2f,
+                    rightInspect - rightSignal - reflect * 2f -
+                    aimPose * 0.78f + reloadBolt * 3f - swapPose * 6f - fireWeight * 1.6f,
                     0f, carry * 0.35f + infectedHang + rightArmHit +
                     signal * 9f + narrativeTension * 1.15f - coldShiver - rightArmInjury * 4f -
                     motor.RightShoulderStabilization * 1.6f -
-                    motor.TremorOscillation * motor.TremorAmplitude * 0.45f));
+                    motor.WeaponRecoilPitchDegrees * 0.30f -
+                    motor.TremorOscillation * motor.TremorAmplitude *
+                    (1f - motor.AimStability * 0.72f) * 0.45f));
             Apply(ActorBone.LeftLowerArm,
                 new Vector3(interactWeight * 18f + carryWeight * 20f +
                     listen * 18f + inspect * 14f + narrativeTension * 1.6f + leftArmInjury * 13f +
-                    motor.GripActivation * 2.2f + motor.ProtectiveGuardLeft * 2.5f, 0f, 0f));
+                    aimPose * 0.92f + reloadReach * 18f + reloadInsert * 26f +
+                    swapPose * 10f + motor.ReloadDexterity * reloadPose * 3.5f +
+                    motor.GripActivation * 2.2f + motor.SupportHandGrip * 2.5f +
+                    motor.ProtectiveGuardLeft * 2.5f, 0f, 0f));
             Apply(ActorBone.RightLowerArm,
                 new Vector3(interactWeight * 26f + carryWeight * 20f +
                     inspect * 16f - signal * 8f + narrativeTension * 1.6f + rightArmInjury * 13f +
-                    motor.GripActivation * 2.2f + motor.ProtectiveGuardRight * 2.5f, 0f, 0f));
+                    aimPose * 0.72f + reloadInsert * 9f + reloadBolt * 18f +
+                    swapPose * 9f + motor.ReloadDexterity * reloadPose * 2.0f +
+                    motor.GripActivation * 2.2f + motor.SupportHandGrip * 1.2f +
+                    motor.ProtectiveGuardRight * 2.5f, 0f, 0f));
 
             float crouchLeg = crouch * crouchBend;
             float neuralHipDifferential = motor.LeftHipDrive - motor.RightHipDrive;
@@ -992,6 +1048,8 @@ namespace DeadEarth.Characters
             grip = Mathf.Max(grip, narrativeTension * 0.12f);
             grip = Mathf.Max(grip, bodyState.Stress * 0.10f + bodyState.Adrenaline * 0.08f);
             grip = Mathf.Max(grip, motor.GripActivation);
+            grip = Mathf.Max(grip, motor.SupportHandGrip);
+            grip = Mathf.Max(grip, motor.ReloadDexterity * reloadWeight * 0.22f);
             if (grip <= 0.001f)
             {
                 foreach (KeyValuePair<Transform, FingerChannel> pair in fingerChannels)
@@ -1057,6 +1115,7 @@ namespace DeadEarth.Characters
             RestoreAllChannels();
             neuroMotor.Reset();
             lastNeuroMotor = default;
+            weaponReloadProgress = 0f;
             localAngularVelocityDegreesPerSecond = Vector3.zero;
             hasRotationSample = false;
         }

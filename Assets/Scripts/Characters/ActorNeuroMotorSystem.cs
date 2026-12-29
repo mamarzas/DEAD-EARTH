@@ -37,6 +37,11 @@ namespace DeadEarth.Characters
         public float SlipRisk { get; internal set; }
         public float AnticipatoryLeanPitchDegrees { get; internal set; }
         public float AnticipatoryLeanRollDegrees { get; internal set; }
+        public float AimStability { get; internal set; }
+        public float SupportHandGrip { get; internal set; }
+        public float ReloadDexterity { get; internal set; }
+        public float WeaponRecoilPitchDegrees { get; internal set; }
+        public float WeaponRecoilYawDegrees { get; internal set; }
     }
 
     /// <summary>
@@ -81,6 +86,10 @@ namespace DeadEarth.Characters
         private float slipRiskState;
         private float anticipatoryPitchState;
         private float anticipatoryRollState;
+        private float aimStabilityState;
+        private float supportHandGripState;
+        private float reloadDexterityState;
+        private float firePulseState;
 
         public ActorNeuroMotorOutput Step(
             float deltaTime,
@@ -169,13 +178,18 @@ namespace DeadEarth.Characters
                 headCounterPitchState, headPitchTarget, dt, PosturalTimeConstant);
 
             bool jumpAction = action == ActorAction.Jump;
+            bool aimAction = action == ActorAction.Aim;
+            bool fireAction = action == ActorAction.Fire;
+            bool reloadAction = action == ActorAction.Reload;
+            bool swapAction = action == ActorAction.Swap;
             bool carryAction = action == ActorAction.Carry;
             bool pickupAction = action == ActorAction.Pickup || action == ActorAction.Interact;
             bool impactAction = action == ActorAction.Hit || action == ActorAction.Fall ||
                 action == ActorAction.Land || action == ActorAction.Dead;
             bool landingAction = action == ActorAction.Fall || action == ActorAction.Land;
-            bool precisionAction = action == ActorAction.Listen || action == ActorAction.Inspect ||
-                action == ActorAction.Search || action == ActorAction.Signal;
+            bool precisionAction = aimAction || action == ActorAction.Listen ||
+                action == ActorAction.Inspect || action == ActorAction.Search ||
+                action == ActorAction.Signal;
 
             float actionGuard = action == ActorAction.Hit || action == ActorAction.Fall ||
                 action == ActorAction.Land ? 0.22f :
@@ -268,7 +282,8 @@ namespace DeadEarth.Characters
             float coContractionTarget = Clamp01(0.06f + threat01 * 0.18f +
                 balanceDeficit * 0.22f + load * 0.12f +
                 overallInjury * 0.16f + torsoInjury * 0.12f +
-                (carryAction ? 0.12f : 0f) + (impactAction ? 0.26f : 0f) +
+                (carryAction ? 0.12f : 0f) + (aimAction ? 0.08f : 0f) +
+                (fireAction ? 0.16f : 0f) + (impactAction ? 0.26f : 0f) +
                 landingAbsorptionState * 0.30f + slipRiskState * 0.30f +
                 (1f - (grounded ? 1f : 0.78f)) * 0.12f);
             coContractionState = Follow(
@@ -279,6 +294,35 @@ namespace DeadEarth.Characters
                 (precisionAction ? 0.18f : 0f));
             neckState = Follow(neckState, neckTarget, dt, StretchReflexTimeConstant);
 
+            float aimTarget = aimAction
+                ? Clamp01(0.94f - fatigue * 0.30f -
+                    Mathf.Max(leftArmInjury, rightArmInjury) * 0.62f -
+                    stress * 0.12f - cardiacLoad * 0.08f)
+                : 0f;
+            aimStabilityState = Follow(
+                aimStabilityState, aimTarget, dt, 0.13f);
+
+            float reloadTarget = reloadAction
+                ? Clamp01(0.98f - fatigue * 0.28f -
+                    rightArmInjury * 0.52f - leftArmInjury * 0.34f -
+                    stress * 0.10f)
+                : 0f;
+            reloadDexterityState = Follow(
+                reloadDexterityState, reloadTarget, dt, 0.17f);
+
+            float supportGripTarget = aimAction ? 0.68f :
+                reloadAction ? 0.38f :
+                carryAction ? 0.62f :
+                pickupAction ? 0.40f :
+                swapAction ? 0.28f :
+                action == ActorAction.Signal ? 0.22f : 0f;
+            supportHandGripState = Follow(
+                supportHandGripState, supportGripTarget, dt, VoluntaryTimeConstant);
+
+            float recoilTarget = fireAction ? 1f : 0f;
+            firePulseState = Follow(firePulseState, recoilTarget, dt,
+                fireAction ? 0.022f : 0.095f);
+
             // Keep regional guarding lateralized; systemic injury is handled by axial bracing.
             float leftGuardTarget = Clamp01(leftArmInjury * 0.78f + threat01 * 0.08f);
             float rightGuardTarget = Clamp01(rightArmInjury * 0.78f + threat01 * 0.08f);
@@ -286,7 +330,8 @@ namespace DeadEarth.Characters
             rightGuardState = Follow(rightGuardState, rightGuardTarget, dt, PosturalTimeConstant);
 
             float shoulderBase = Clamp01(axialBraceState * 0.58f +
-                load * 0.13f + threat01 * 0.07f);
+                load * 0.13f + threat01 * 0.07f +
+                aimStabilityState * 0.28f + (reloadAction ? 0.10f : 0f));
             float leftShoulderTarget = Clamp01(shoulderBase + leftGuardState * 0.25f);
             float rightShoulderTarget = Clamp01(shoulderBase + rightGuardState * 0.25f);
             leftShoulderState = Follow(
@@ -298,6 +343,8 @@ namespace DeadEarth.Characters
                 Mathf.Max(Clamp01(gripIntent),
                     stress * 0.08f + adrenaline * 0.05f + load * 0.18f),
                 carryAction ? 0.62f : pickupAction ? 0.40f :
+                    aimAction ? 0.48f : reloadAction ? 0.42f :
+                    swapAction ? 0.26f :
                     action == ActorAction.Signal ? 0.22f : 0f));
             gripState = Follow(gripState, gripTarget, dt, VoluntaryTimeConstant);
 
@@ -332,7 +379,7 @@ namespace DeadEarth.Characters
                 FiniteOr(actorPhaseOffset, 0f));
             float respiratoryPhase = FiniteOr(timeSeconds, 0f) *
                 (breathingRate / 60f) * TwoPi + FiniteOr(actorPhaseOffset, 0f);
-            float respiratoryScale = precisionAction ? 0.45f : 1f;
+            float respiratoryScale = aimAction ? 0.34f : precisionAction ? 0.45f : 1f;
             respiratoryScale *= 1f - torsoInjury * 0.55f;
             float respiratoryCoupling = Mathf.Sin(respiratoryPhase) *
                 0.12f * respiratoryScale;
@@ -367,7 +414,15 @@ namespace DeadEarth.Characters
                 LandingAbsorption = Clamp01(landingAbsorptionState),
                 SlipRisk = Clamp01(slipRiskState),
                 AnticipatoryLeanPitchDegrees = Mathf.Clamp(anticipatoryPitchState, -8f, 8f),
-                AnticipatoryLeanRollDegrees = Mathf.Clamp(anticipatoryRollState, -8f, 8f)
+                AnticipatoryLeanRollDegrees = Mathf.Clamp(anticipatoryRollState, -8f, 8f),
+                AimStability = Clamp01(aimStabilityState),
+                SupportHandGrip = Clamp01(supportHandGripState),
+                ReloadDexterity = Clamp01(reloadDexterityState),
+                WeaponRecoilPitchDegrees = -3.2f * Clamp01(firePulseState),
+                WeaponRecoilYawDegrees = Mathf.Sin(
+                    FiniteOr(actorPhaseOffset, 0f) * 11f +
+                    FiniteOr(gaitPhaseRadians, 0f) * 0.17f) *
+                    0.8f * Clamp01(firePulseState)
             };
             return output;
         }
@@ -398,6 +453,10 @@ namespace DeadEarth.Characters
             slipRiskState = 0f;
             anticipatoryPitchState = 0f;
             anticipatoryRollState = 0f;
+            aimStabilityState = 0f;
+            supportHandGripState = 0f;
+            reloadDexterityState = 0f;
+            firePulseState = 0f;
         }
 
         private static float Follow(float current, float target, float deltaTime, float timeConstant)

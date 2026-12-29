@@ -643,6 +643,8 @@ namespace DeadEarth.Characters
                 bus.FxAt(save.rifleEquipped ? "Rifle" : "Pistol",
                     Weapon.AudioOriginPosition, 60f, transform);
             fireUntil = Time.time + .16f;
+            if (embodiment)
+                embodiment.TriggerAction(ActorAction.Fire, 0.13f);
             Snapshot();
         }
 
@@ -735,10 +737,12 @@ namespace DeadEarth.Characters
                     "Run" or "Sprint" => ActorAction.Run,
                     "Walk" or "Strafe" => ActorAction.Walk,
                     "Stalk" or "Low" => ActorAction.Crouch,
-                    "Aim" => ActorAction.Alert,
+                    "Aim" => ActorAction.Aim,
                     "Listen" => ActorAction.Listen,
                     "Search" => ActorAction.Search,
-                    "Fire" or "Reload" or "Swap" => ActorAction.Idle,
+                    "Fire" => ActorAction.Fire,
+                    "Reload" => ActorAction.Reload,
+                    "Swap" => ActorAction.Swap,
                     "Pickup" => ActorAction.Pickup,
                     "Use" => ActorAction.Interact,
                     "Jump" => ActorAction.Jump,
@@ -747,6 +751,12 @@ namespace DeadEarth.Characters
                     "Fall" => ActorAction.Dead,
                     _ => ActorAction.Idle
                 };
+                MobileInputService actionInput = MobileInputService.Instance;
+                if (body && actionInput && actionInput.AimHeld &&
+                    (!Weapon || !Weapon.IsReloading))
+                    action = ActorAction.Aim;
+                embodiment.SetWeaponReloadProgress(
+                    Weapon && Weapon.IsReloading ? Weapon.ReloadProgress : 0f);
                 if (Brain)
                 {
                     float awareness = Brain.Alerted ? 0.88f :
@@ -793,7 +803,7 @@ namespace DeadEarth.Characters
                     state.speed=Mathf.Clamp(state.length*speed/(stride*2f),.52f,1.6f);
                 }
                 if(next=="Reload"&&Weapon.CurrentWeapon)
-                    state.speed=state.length/Mathf.Max(.1f,Weapon.CurrentWeapon.ReloadSeconds);
+                    state.speed=state.length/Weapon.ReloadDurationSeconds;
                 if(playing==animationName)return;
                 state.time=0f;
                 rig.CrossFade(animationName,next=="Fire"||next=="Land"?.05f:.14f);
@@ -807,10 +817,22 @@ namespace DeadEarth.Characters
                     // Update playback rate every frame, not only on state entry. Otherwise
                     // a character that accelerates after starting to walk keeps the old
                     // cadence until another Animator state transition occurs.
-                    animatorRig.speed = CharacterAnimationTuning.IsLocomotionState(animatorState)
-                        ? CharacterAnimationTuning.CalculatePlaybackRate(
-                            speed, CharacterAnimationTuning.ReferenceSpeedForState(animatorState))
-                        : 1f;
+                    if (CharacterAnimationTuning.IsLocomotionState(animatorState))
+                    {
+                        animatorRig.speed = CharacterAnimationTuning.CalculatePlaybackRate(
+                            speed, CharacterAnimationTuning.ReferenceSpeedForState(animatorState));
+                    }
+                    else if (animatorState == "Reload" && Weapon && Weapon.IsReloading)
+                    {
+                        AnimatorStateInfo currentState = animatorRig.GetCurrentAnimatorStateInfo(0);
+                        animatorRig.speed = currentState.IsName(animatorState)
+                            ? Mathf.Clamp(currentState.length / Weapon.ReloadDurationSeconds, 0.55f, 1.65f)
+                            : 1f;
+                    }
+                    else
+                    {
+                        animatorRig.speed = 1f;
+                    }
 
                     if (playing != animatorState)
                     {

@@ -58,6 +58,7 @@ namespace DeadEarth.Characters
     {
         Idle, Walk, Run, Crouch, Sit, Alert,
         Interact, Pickup, Carry, Jump, Fall, Land, Hit, Dead,
-        Listen, Inspect, Search, Signal, Escort, Reflect
+        Listen, Inspect, Search, Signal, Escort, Reflect,
+        Aim, Fire, Reload, Swap
     }
 }

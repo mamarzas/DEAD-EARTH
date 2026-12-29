@@ -27,6 +27,7 @@ The controller computes:
 - 45 ms stretch/vestibular correction, 115 ms postural stabilization and 165 ms voluntary grip response.
 - Protective co-contraction and regional guarding from balance deficit, load, threat and injury.
 - Action-specific motor programs: jump increases fast-unit recruitment; carry increases grip and axial bracing; impact/landing increases co-contraction and ankle support; inspection/listening/search/signal stabilizes the neck and damps breathing-driven pose motion.
+- Weapon-state motor programs: Aim drives sightline stabilization, support-hand grip and respiratory damping; Reload reduces manual dexterity when the arms are injured or fatigued; Fire creates a fast attack / slower release recoil pulse that is layered into the chest and weapon arm.
 - Wet-surface lateral response and ankle support, plus cardiac-load and torso-injury modulation of bracing, tremor and respiratory coupling.
 - Predictive pre-impact landing absorption while the actor is descending, with feed-forward knee flexion, ankle stiffness and antagonist co-contraction.
 - Slip-risk estimation from normalized lateral velocity/acceleration, wetness, carried load and balance reserve. The signal increases protective co-contraction and ankle stabilization but never modifies the authoritative movement root.
@@ -47,4 +48,6 @@ The update uses scalar math, a fixed number of state variables, no per-frame hea
 
 ## Validation gates
 
-The authored EditMode suite checks output bounds under malformed/extreme inputs, fatigue-dependent force capacity, unilateral injury guarding, opposing vestibular correction, deterministic repeated signal histories, alternating hip recruitment, task-specific jump/carry/landing/precision behavior, VOR counter-rotation, predictive landing absorption, wet lateral slip response, anticipatory trunk counter-lean and reset behavior. Python source contracts and Roslyn syntax are CI gates. Unity EditMode/PlayMode, Humanoid deformation, Animator interaction, visual review and Android profiling remain required before production approval.
+The weapon reload clock is calculated from the same injury/fatigue-adjusted duration used by the WeaponController coroutine. `FieldActor` forwards normalized progress to `ActorEmbodiment`, which phases support-hand reach, magazine transfer and bolt/settle submotions against that real duration; both Legacy Animation and Animator playback rates use the same adjusted reload duration.
+
+The authored EditMode suite checks output bounds under malformed/extreme inputs, fatigue-dependent force capacity, unilateral injury guarding, opposing vestibular correction, deterministic repeated signal histories, alternating hip recruitment, task-specific jump/carry/landing/precision behavior, VOR counter-rotation, predictive landing absorption, wet lateral slip response, anticipatory trunk counter-lean, aim steadiness, reload dexterity, firing recoil recovery and reset behavior. Python source contracts and Roslyn syntax are CI gates. Unity EditMode/PlayMode, Humanoid deformation, Animator interaction, visual review and Android profiling remain required before production approval.

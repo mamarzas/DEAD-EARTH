@@ -47,6 +47,11 @@ namespace DeadEarth.Tests
             Assert.That(output.SlipRisk, Is.InRange(0f, 1f));
             Assert.That(output.AnticipatoryLeanPitchDegrees, Is.InRange(-8f, 8f));
             Assert.That(output.AnticipatoryLeanRollDegrees, Is.InRange(-8f, 8f));
+            Assert.That(output.AimStability, Is.InRange(0f, 1f));
+            Assert.That(output.SupportHandGrip, Is.InRange(0f, 1f));
+            Assert.That(output.ReloadDexterity, Is.InRange(0f, 1f));
+            Assert.That(output.WeaponRecoilPitchDegrees, Is.InRange(-3.2f, 0f));
+            Assert.That(output.WeaponRecoilYawDegrees, Is.InRange(-0.8f, 0.8f));
             Assert.That(output.MotorForceCapacity, Is.InRange(0f, 1f));
         }
 
