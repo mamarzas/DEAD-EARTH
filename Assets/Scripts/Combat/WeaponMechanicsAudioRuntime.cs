@@ -453,10 +453,58 @@ namespace DeadEarth.Combat
         public void CompleteReload()
         {
             if (!reloadActive) return;
-            CancelFutureVoices();
+
+            // At a normal completion all mechanical markers have crossed. Preserve cues
+            // already reserved on the DSP clock; submit only genuinely missed/rejected
+            // markers rather than cancelling valid voices that are still inside the DSP lead.
+            ScheduleMissedCuesAtCompletion(AudioSettings.dspTime);
             reloadActive = false;
             hasExternalProgress = false;
             ApplyRestPose();
+        }
+
+        private void ScheduleMissedCuesAtCompletion(double dspTime)
+        {
+            double leadSeconds = NaisTemporalAudioScheduler.MinimumLeadSeconds;
+            double targetDspTime = dspTime + leadSeconds;
+            for (int i = 0; i < cues.Length; i++)
+            {
+                CueState cue = cues[i];
+                if (cue.Scheduled || cue.Voice || !cue.Clip)
+                {
+                    cues[i] = cue;
+                    continue;
+                }
+
+                AudioSource voice = NaisTemporalAudioScheduler.ScheduleClip3D(
+                    cue.Clip,
+                    weaponRoot ? weaponRoot.position : transform.position,
+                    AudioBusId.PLAYER_FOLEY,
+                    CueVolume(cue.Kind),
+                    0.20f,
+                    11.5f,
+                    AudioSoundProfile.Interaction,
+                    weaponRoot,
+                    1f,
+                    dspTime);
+
+                if (voice)
+                {
+                    NaisAudioTelemetry.RecordWeaponMechanicCueScheduled();
+                    NaisAudioTelemetry.RecordWeaponMechanicCueLate(
+                        Math.Max(0d, targetDspTime - dspTime));
+                    cue.Voice = voice;
+                    cue.TargetDspTime = targetDspTime;
+                    cue.RetryAfterDspTime = 0d;
+                    cue.Scheduled = true;
+                }
+                else
+                {
+                    NaisAudioTelemetry.RecordWeaponMechanicCueScheduleRejected();
+                }
+
+                cues[i] = cue;
+            }
         }
 
         public void CancelAndReset()
@@ -466,23 +514,6 @@ namespace DeadEarth.Combat
             hasExternalProgress = false;
             reloadDuration = 0f;
             ApplyRestPose();
-        }
-
-        private void CancelFutureVoices()
-        {
-            double now = AudioSettings.dspTime;
-            for (int i = 0; i < cues.Length; i++)
-            {
-                CueState cue = cues[i];
-                if (cue.Voice && cue.Clip && !cue.Voice.isPlaying &&
-                    cue.TargetDspTime > now)
-                    NaisTemporalAudioScheduler.Cancel(cue.Voice, cue.Clip, weaponRoot);
-                cue.Voice = null;
-                cue.Scheduled = false;
-                cue.TargetDspTime = 0d;
-                cue.RetryAfterDspTime = 0d;
-                cues[i] = cue;
-            }
         }
 
         private void CancelPendingVoices()
