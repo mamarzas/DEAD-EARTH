@@ -1,0 +1,61 @@
+name: Ajax CC0 Animation Library Intake
+
+on:
+  push:
+    branches:
+      - feature/ajax-production-animation-2026-12-29
+    paths:
+      - ".github/workflows/ajax-animation-library-intake.yml"
+      - "Tools/AjaxPipeline/acquire_quaternius_animation_library.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  acquire-and-stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout the dedicated feature branch without unrelated LFS hydration
+        uses: actions/checkout@v4
+        with:
+          ref: feature/ajax-production-animation-2026-12-29
+          lfs: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify the CC0 archive, binary FBX and source licence
+        run: python Tools/AjaxPipeline/acquire_quaternius_animation_library.py
+
+      - name: Commit only the quarantined source, licence and provenance manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add AssetStaging/CharacterAnimations/Quaternius
+          if git diff --cached --quiet; then
+            echo "Pinned CC0 animation source is already current."
+            exit 0
+          fi
+          git commit -m "assets: stage pinned Quaternius CC0 animation source"
+          git push origin HEAD:feature/ajax-production-animation-2026-12-29
+
+      - name: Verify the staged LFS pointer and provenance record
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          root = pathlib.Path("AssetStaging/CharacterAnimations/Quaternius")
+          pointer = root / "UAL1_Standard.fbx"
+          manifest = json.loads((root / "source-manifest.json").read_text())
+          assert pointer.exists(), pointer
+          assert manifest["license"] == "CC0-1.0"
+          assert manifest["status"] == "STAGED_QUARANTINED_NOT_IMPORTED_NOT_RUNTIME"
+          print("Quaternius CC0 source manifest verified.")
+          PY
