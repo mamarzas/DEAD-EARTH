@@ -42,7 +42,7 @@ namespace DeadEarth.EditorTools
             public Gully[] gullies;
         }
 
-        [Serializable] public sealed class Envelope
+        [Serializable] public class Envelope
         {
             public float z_start_m;
             public float z_full_start_m;
