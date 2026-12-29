@@ -16,10 +16,11 @@ internal static class Program
         try
         {
             ValidateTimeline();
+            ValidateCriticalDampedSpring();
             ValidateProceduralAudio();
             Console.WriteLine("PASS: production weapon-mechanics math and deterministic Foley.");
-            Console.WriteLine("Timeline: 100,001 full-phase positions for magazine/bolt, 80,000 segment monotonicity samples, and 100,001 SmoothStep samples passed.");
-            Console.WriteLine("Audio: 120 weapon/cue/sample-rate combinations; deterministic, finite, bounded PCM passed.");
+            Console.WriteLine("Timeline: 100,001 full-phase positions, segment monotonicity and analytic critical-damping spring stability passed.");
+            Console.WriteLine("Audio: 168 weapon/cue/sample-rate combinations; deterministic, finite, bounded PCM passed.");
             return 0;
         }
         catch (Exception exception)
@@ -92,6 +93,44 @@ internal static class Program
             Require(monotonic, label + " is not monotonic at phase " + phase);
             previous = current;
         }
+    }
+
+    private static void ValidateCriticalDampedSpring()
+    {
+        float offset = 0f;
+        float velocity = 120f;
+        float peak = 0f;
+        for (int i = 0; i < 240; i++)
+        {
+            WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
+                offset, velocity, 0f, 1f / 240f, 70f,
+                out offset, out velocity);
+            RequireFiniteRange(offset, 0f, 1f, "shot-cycle bolt displacement");
+            Require(!float.IsNaN(velocity) && !float.IsInfinity(velocity),
+                "shot-cycle spring velocity must remain finite");
+            peak = Math.Max(peak, offset);
+        }
+        Require(peak > 0.45f && peak < 0.95f,
+            "shot-cycle bolt must visibly travel within the bounded mechanical stroke: " + peak);
+        Require(offset < 0.005f && Math.Abs(velocity) < 0.05f,
+            "shot-cycle bolt must settle back to the authored rest pose");
+
+        float sway = 0.8f;
+        float swayVelocity = -1.4f;
+        for (int i = 0; i < 120; i++)
+        {
+            WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
+                sway, swayVelocity, 0.15f, 1f / 120f, 15f,
+                out sway, out swayVelocity);
+        }
+        Require(Math.Abs(sway - 0.15f) < 0.002f && Math.Abs(swayVelocity) < 0.02f,
+            "weapon sway spring must settle to a changing local target");
+
+        WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
+            float.NaN, 0f, 0f, 0.01f, 70f,
+            out float invalidOffset, out float invalidVelocity);
+        Require(invalidOffset == 0f && invalidVelocity == 0f,
+            "non-finite spring input must fail closed");
     }
 
     private static void ValidateProceduralAudio()
