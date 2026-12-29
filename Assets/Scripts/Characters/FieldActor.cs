@@ -240,6 +240,7 @@ namespace DeadEarth.Characters
             string[] candidates = requested switch
             {
                 "Run" => new[] { "Run", "Walk", "Idle" },
+                "Sprint" => new[] { "Sprint", "Run", "Walk", "Idle" },
                 "Stalk" => new[] { "Stalk", "Crouch", "Walk", "Idle" },
                 "Strafe" => new[] { "Strafe", "Walk", "Idle" },
                 "Pickup" => new[] { "Pickup", "Use", "Idle" },
@@ -707,7 +708,7 @@ namespace DeadEarth.Characters
                 else if(crouched)next=moving?"Stalk":"Low";
                 else if(!moving&&Time.time<fireUntil)next="Fire";
                 else if(control.AimHeld||control.FireHeld)next=moving?"Strafe":"Aim";
-                else if(moving)next=control.SprintHeld?"Run":"Walk";
+                else if(moving)next=control.SprintHeld?(animatorRig?"Sprint":"Run"):"Walk";
             }
             else if(Brain)
             {
