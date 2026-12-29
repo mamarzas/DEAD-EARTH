@@ -234,3 +234,9 @@ jobs:
           path: build
           if-no-files-found: error
           retention-days: 7
+      - name: Block Ajax candidate promotion when licensed Editor QA was not executed
+        if: ${{ success() && env.UNITY_LICENSE == '' && github.event_name == 'pull_request' && github.head_ref == 'feature/ajax-production-animation-2026-12-29' }}
+        shell: bash
+        run: |
+          echo "::error::Ajax production validation is BLOCKED: UNITY_LICENSE is not configured. Source audits and Roslyn syntax are not a substitute for Unity 6000.7.1f1 import, EditMode/PlayMode tests, or Android IL2CPP."
+          exit 1
