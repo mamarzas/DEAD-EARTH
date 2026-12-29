@@ -152,7 +152,7 @@ The later Flooded Valley uses a distinct low wetland-sedge layer rather than inc
 
 and lateral distance `d=|x-x_r(z)|`, the sedge density mask is:
 
-`B_s(d)=S(18,30,d)\,[1-S(56,76,d)]`
+`B_s(d)=S(38,46,d)\,[1-S(56,76,d)]`
 
 `F_z(z)=S(315,355,z)\,[1-S(590,650,z)]`
 
@@ -162,7 +162,7 @@ and lateral distance `d=|x-x_r(z)|`, the sedge density mask is:
 
 `\rho_s(x,z)=2.0\,F_z(z)\,B_s(d)\,S_\theta(\theta)\,C(x,z)\,[0.40+0.60N(x,z)]`
 
-where `S(a,b,t)` is clamped cubic smoothstep, `R` is the existing route-influence mask, `r_c` and `r_p` are distances to the crossing and pump-house anchors, and `N\in[0,1]` is deterministic Perlin patch noise. The 512×512 terrain-detail grid gives 2 m cells. Density is integer-rounded to 0–2 GPU-instanced billboard clumps per cell. The near-channel reed band is narrowed to 9–38 m; sedge occupies the higher outer bank at 18–76 m. The overlapping transition is intentional, while the active water strip remains clear. A 9–18 m crossing clearance and 8–15 m pump-house clearance prevent the low plants from blocking the two later-world access footprints.
+where `S(a,b,t)` is clamped cubic smoothstep, `R` is the existing route-influence mask, `r_c` and `r_p` are distances to the crossing and pump-house anchors, and `N\in[0,1]` is deterministic Perlin patch noise. The 512×512 terrain-detail grid gives 2 m cells. Density is integer-rounded to 0–2 GPU-instanced billboard clumps per cell. The near-channel reed band occupies 9–38 m; sedge begins only beyond that band and ramps in from 38–46 m before occupying the higher outer bank through 56 m and fading out by 76 m. The two density masks have no overlap, and the active water strip remains clear. A 9–18 m crossing clearance and 8–15 m pump-house clearance prevent the low plants from blocking the two later-world access footprints.
 
 This is a low ground-cover layer, not a tree/prop multiplier. The Editor audit samples every fourth detail cell and requires at least 45% coverage among eligible low-slope outer-bank cells; it also retains the existing 55% forest-floor grass criterion and non-empty near-bank reed criterion.
 
