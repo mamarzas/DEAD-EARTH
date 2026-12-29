@@ -1,0 +1,58 @@
+{
+  "$schema": "https://ara3dgen.com/schemas/character.v1.json",
+  "kind": "ara-character",
+  "version": 1,
+  "preset": "The Soldier",
+  "newFace": 3101,
+  "params": {
+    "name": "BT_Scout",
+    "ageYears": 29,
+    "muscle": 0.68,
+    "weight": 0.48,
+    "height": 0.59,
+    "proportions": 0.52,
+    "african": 0.24,
+    "asian": 0.24,
+    "caucasian": 0.52,
+    "eyes": "brown",
+    "hair": "buzz",
+    "hairColor": "#211b17",
+    "facialHair": "stubble",
+    "beardColor": "#211b17",
+    "skin": "auto",
+    "skinTint": "#ffffff",
+    "rig": "game",
+    "faceBones": true,
+    "restPose": "T",
+    "animations": true,
+    "detail": "high",
+    "vehicle": "none",
+    "carry": "backpack",
+    "garmentStyles": {
+      "fatigue_shirt": {
+        "pattern": "solid",
+        "color": "#3a4141",
+        "color2": "#3a4141"
+      },
+      "fatigue_pants": {
+        "pattern": "camo",
+        "color": "#394235",
+        "color2": "#65644d"
+      },
+      "tactical_vest": {
+        "pattern": "solid",
+        "color": "#626b4c",
+        "color2": "#404a35"
+      },
+      "helmet": {
+        "pattern": "solid",
+        "color": "#343a2f",
+        "color2": "#586044"
+      },
+      "belt": {
+        "pattern": "leather",
+        "color": "#282823"
+      }
+    }
+  }
+}
