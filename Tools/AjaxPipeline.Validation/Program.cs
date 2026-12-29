@@ -115,6 +115,50 @@ Near(outputA.VestibularCounterRoll, outputB.VestibularCounterRoll,
 Near(outputA.TremorOscillation, outputB.TremorOscillation,
     "Deterministic tremor phase", 0.000001f);
 
+var malformedController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput malformedOutput = malformedController.Step(
+    float.NaN, float.NaN, float.PositiveInfinity,
+    new Vector3(float.NaN, 0f, float.PositiveInfinity),
+    new Vector3(10000f, 0f, float.NegativeInfinity),
+    float.NegativeInfinity, false, ActorAction.Hit, float.NaN,
+    restedPhysiology.Snapshot, float.PositiveInfinity, float.NaN, float.NaN);
+float[] malformedValues =
+{
+    malformedOutput.LeftHipDrive, malformedOutput.RightHipDrive,
+    malformedOutput.LeftKneeFlexion, malformedOutput.RightKneeFlexion,
+    malformedOutput.LeftAnkleStiffness, malformedOutput.RightAnkleStiffness,
+    malformedOutput.AxialBrace, malformedOutput.VestibularCounterRoll,
+    malformedOutput.NeckStabilization, malformedOutput.LeftShoulderStabilization,
+    malformedOutput.RightShoulderStabilization, malformedOutput.ProtectiveGuardLeft,
+    malformedOutput.ProtectiveGuardRight, malformedOutput.GripActivation,
+    malformedOutput.CoContraction, malformedOutput.SlowMotorUnitRecruitment,
+    malformedOutput.FastMotorUnitRecruitment, malformedOutput.MotorForceCapacity,
+    malformedOutput.TremorAmplitude, malformedOutput.TremorOscillation,
+    malformedOutput.RespiratoryCoupling
+};
+foreach (float value in malformedValues)
+    Require(!float.IsNaN(value) && !float.IsInfinity(value),
+        "Malformed inputs must never produce non-finite motor outputs");
+
+var leftHalfCycle = new ActorNeuroMotorSystem();
+var rightHalfCycle = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput leftPhase = default;
+ActorNeuroMotorOutput rightPhase = default;
+for (int i = 0; i < 12; i++)
+{
+    float time = i / 60f;
+    leftPhase = leftHalfCycle.Step(1f / 60f, MathF.PI * 0.5f, 3f,
+        Vector3.zero, Vector3.zero, 0f, true, ActorAction.Run,
+        0f, restedPhysiology.Snapshot, 0f, time, 0f);
+    rightPhase = rightHalfCycle.Step(1f / 60f, MathF.PI * 1.5f, 3f,
+        Vector3.zero, Vector3.zero, 0f, true, ActorAction.Run,
+        0f, restedPhysiology.Snapshot, 0f, time, 0f);
+}
+Require(leftPhase.LeftHipDrive > leftPhase.RightHipDrive,
+    "Left half-cycle must recruit the left hip more strongly");
+Require(rightPhase.RightHipDrive > rightPhase.LeftHipDrive,
+    "Right half-cycle must recruit the right hip more strongly");
+
 var allocationController = new ActorNeuroMotorSystem();
 for (int i = 0; i < 1000; i++)
     allocationController.Step(1f / 60f, i * 0.05f, 3f, Vector3.zero,
@@ -130,5 +174,5 @@ Require(allocationsAfter == allocationsBefore,
     $"Neuromotor Step allocated {allocationsAfter - allocationsBefore} bytes over 5000 frames");
 
 Console.WriteLine("Ajax animation tuning: 17 deterministic contracts passed.");
-Console.WriteLine("Ajax neuro-musculoskeletal controller: 6 behavioral contracts passed; 5000-step allocation check passed.");
+Console.WriteLine("Ajax neuro-musculoskeletal controller: 7 behavioral contracts passed; 5000-step allocation check passed.");
 

@@ -784,10 +784,11 @@ namespace DeadEarth.Characters
                     motor.GripActivation * 2.2f + motor.ProtectiveGuardRight * 2.5f, 0f, 0f));
 
             float crouchLeg = crouch * crouchBend;
+            float neuralHipDifferential = motor.LeftHipDrive - motor.RightHipDrive;
             float leftLeg = gait * legSwing * (1f - leftLegInjury * 0.34f) +
-                motor.LeftHipDrive * 1.8f;
-            float rightLeg = oppositeGait * legSwing * (1f - rightLegInjury * 0.34f) +
-                motor.RightHipDrive * 1.8f;
+                neuralHipDifferential * 1.8f;
+            float rightLeg = oppositeGait * legSwing * (1f - rightLegInjury * 0.34f) -
+                neuralHipDifferential * 1.8f;
             Apply(ActorBone.LeftThigh, new Vector3(leftLeg + crouchLeg + sitWeight * 18f +
                 leftLegHit + airWeight * (ascent * 5f - descent * 4f) + leftLegInjury * 3f, 0f, -side * 1.2f));
             Apply(ActorBone.RightThigh, new Vector3(rightLeg + crouchLeg + sitWeight * 18f +

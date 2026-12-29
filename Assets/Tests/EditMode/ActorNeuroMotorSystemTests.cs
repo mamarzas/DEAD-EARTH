@@ -135,6 +135,29 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void LocomotorHipDriveAlternatesAcrossOpposingHalfCycles()
+        {
+            var physiology = new ActorPhysiologyModel();
+            var leftSwing = new ActorNeuroMotorSystem();
+            var rightSwing = new ActorNeuroMotorSystem();
+            ActorNeuroMotorOutput left = default;
+            ActorNeuroMotorOutput right = default;
+
+            for (int i = 0; i < 12; i++)
+            {
+                left = leftSwing.Step(1f / 60f, Mathf.PI * 0.5f, 3f,
+                    Vector3.zero, Vector3.zero, 0f, true, ActorAction.Run,
+                    0f, physiology.Snapshot, 0f, i / 60f, 0f);
+                right = rightSwing.Step(1f / 60f, Mathf.PI * 1.5f, 3f,
+                    Vector3.zero, Vector3.zero, 0f, true, ActorAction.Run,
+                    0f, physiology.Snapshot, 0f, i / 60f, 0f);
+            }
+
+            Assert.Greater(left.LeftHipDrive, left.RightHipDrive);
+            Assert.Greater(right.RightHipDrive, right.LeftHipDrive);
+        }
+
+        [Test]
         public void ResetRemovesPreviousMotorState()
         {
             var controller = new ActorNeuroMotorSystem();
