@@ -220,10 +220,10 @@ namespace DeadEarth.Editor
                         float[] pose = CapturePose(
                             sampleAnimatorRoot, sampleAnimator, poseBones);
                         clipPoseRows.Add(pose);
-                        leftFootPositions.Add(sampleAnimator.GetBoneTransform(
-                            HumanBodyBones.LeftFoot).position);
-                        rightFootPositions.Add(sampleAnimator.GetBoneTransform(
-                            HumanBodyBones.RightFoot).position);
+                        leftFootPositions.Add(sampleAnimatorRoot.InverseTransformPoint(
+                            sampleAnimator.GetBoneTransform(HumanBodyBones.LeftFoot).position));
+                        rightFootPositions.Add(sampleAnimatorRoot.InverseTransformPoint(
+                            sampleAnimator.GetBoneTransform(HumanBodyBones.RightFoot).position));
 
                         Vector3 localDirection = item.Direction.normalized;
                         float[] trajectory = BuildTrajectory(
@@ -252,19 +252,15 @@ namespace DeadEarth.Editor
                             leftFootPositions[previous]) / elapsed;
                         Vector3 rightVelocity = (rightFootPositions[next] -
                             rightFootPositions[previous]) / elapsed;
-                        Vector3 leftRootLocal = sampleAnimatorRoot.InverseTransformPoint(
-                            leftFootPositions[sampleIndex]);
-                        Vector3 rightRootLocal = sampleAnimatorRoot.InverseTransformPoint(
-                            rightFootPositions[sampleIndex]);
+                        Vector3 leftRootLocal = leftFootPositions[sampleIndex];
+                        Vector3 rightRootLocal = rightFootPositions[sampleIndex];
 
-                        float leftMin = leftRootLocal.y;
-                        float rightMin = rightRootLocal.y;
+                        float leftMin = float.PositiveInfinity;
+                        float rightMin = float.PositiveInfinity;
                         for (int scan = 0; scan < item.SampleCount; scan++)
                         {
-                            leftMin = Mathf.Min(leftMin,
-                                sampleAnimatorRoot.InverseTransformPoint(leftFootPositions[scan]).y);
-                            rightMin = Mathf.Min(rightMin,
-                                sampleAnimatorRoot.InverseTransformPoint(rightFootPositions[scan]).y);
+                            leftMin = Mathf.Min(leftMin, leftFootPositions[scan].y);
+                            rightMin = Mathf.Min(rightMin, rightFootPositions[scan].y);
                         }
 
                         MotionContactMask contacts = MotionContactMask.None;
