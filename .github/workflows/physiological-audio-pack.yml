@@ -7,8 +7,13 @@ on:
       - "Documentation/Production/DEAD_EARTH_PHYSIOLOGICAL_AUDIO_PACK_V1.json"
       - "Assets/Editor/PhysiologicalAudioPackInstaller.cs"
       - "Assets/Scripts/Audio/NeuroBodyAudio.cs"
+      - "Documentation/Production/RED_BAY_GENERATED_SFX_PACK_V1.json"
+      - "Assets/Editor/RedBayGeneratedSfxInstaller.cs"
+      - "Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json"
       - "scripts/materialize_physiological_audio_pack.py"
+      - "scripts/materialize_red_bay_generated_sfx_pack.py"
       - "scripts/tests/test_physiological_audio_materializer.py"
+      - "scripts/tests/test_red_bay_sfx_materializer.py"
       - ".github/workflows/physiological-audio-pack.yml"
   pull_request:
     branches: [main]
@@ -16,8 +21,13 @@ on:
       - "Documentation/Production/DEAD_EARTH_PHYSIOLOGICAL_AUDIO_PACK_V1.json"
       - "Assets/Editor/PhysiologicalAudioPackInstaller.cs"
       - "Assets/Scripts/Audio/NeuroBodyAudio.cs"
+      - "Documentation/Production/RED_BAY_GENERATED_SFX_PACK_V1.json"
+      - "Assets/Editor/RedBayGeneratedSfxInstaller.cs"
+      - "Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json"
       - "scripts/materialize_physiological_audio_pack.py"
+      - "scripts/materialize_red_bay_generated_sfx_pack.py"
       - "scripts/tests/test_physiological_audio_materializer.py"
+      - "scripts/tests/test_red_bay_sfx_materializer.py"
       - ".github/workflows/physiological-audio-pack.yml"
   workflow_dispatch:
 
@@ -47,15 +57,18 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run test-first materializer safety suite
-        run: python -m unittest scripts.tests.test_physiological_audio_materializer -v
+      - name: Run test-first materializer safety suites
+        run: python -m unittest scripts.tests.test_physiological_audio_materializer scripts.tests.test_red_bay_sfx_materializer -v
 
-      - name: Download and materialize the canonical checksum-pinned archive
+      - name: Download and materialize both canonical checksum-pinned audio archives
         run: |
           mkdir -p .ci-artifacts
           python scripts/materialize_physiological_audio_pack.py \
             --project-root . \
             --report .ci-artifacts/physiological-audio-materialization.json
+          python scripts/materialize_red_bay_generated_sfx_pack.py \
+            --project-root . \
+            --report .ci-artifacts/red-bay-sfx-materialization.json
 
       - name: Validate installed 16/16 PCM24 runtime payload
         run: python scripts/validate_physiological_audio_pack.py
@@ -85,17 +98,21 @@ jobs:
       - name: Run Roslyn C# syntax gate
         run: dotnet run --configuration Release --project Tools/CSharpSyntaxGate/CSharpSyntaxGate.csproj -- .
 
-      - name: Verify exactly sixteen unique runtime WAV resources
+      - name: Verify all twenty-two unique runtime WAV resources
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
-          contract = json.loads(Path("Documentation/Production/DEAD_EARTH_PHYSIOLOGICAL_AUDIO_PACK_V1.json").read_text())
-          paths = [Path(asset["resourcePath"]) for asset in contract["assets"]]
-          assert len(paths) == 16 and len(set(paths)) == 16
+          physiological = json.loads(Path("Documentation/Production/DEAD_EARTH_PHYSIOLOGICAL_AUDIO_PACK_V1.json").read_text())
+          red_bay = json.loads(Path("Documentation/Production/RED_BAY_GENERATED_SFX_PACK_V1.json").read_text())
+          physiology_paths = [Path(asset["resourcePath"]) for asset in physiological["assets"]]
+          red_bay_paths = [Path("Assets/Resources/Audio") / (event["resourcesPath"] + ".wav") for event in red_bay["events"]]
+          paths = physiology_paths + red_bay_paths
+          assert len(physiology_paths) == 16 and len(red_bay_paths) == 6
+          assert len(paths) == 22 and len(set(paths)) == 22
           assert all(path.is_file() for path in paths)
           assert all(not path.with_suffix(".ogg").exists() for path in paths)
-          print("PASS: 16 unique WAV resources exist; no OGG duplicate keys.")
+          print("PASS: 16 physiological + 6 Red Bay SFX WAV resources exist; no OGG duplicate keys.")
           PY
           git diff --check
 
@@ -103,7 +120,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DEAD-EARTH-physiological-audio-v1-materialization
-          path: .ci-artifacts/physiological-audio-materialization.json
+          path: |
+            .ci-artifacts/physiological-audio-materialization.json
+            .ci-artifacts/red-bay-sfx-materialization.json
           if-no-files-found: error
           retention-days: 30
 
@@ -112,22 +131,25 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          python - <<'PY' > "$RUNNER_TEMP/physiological-audio-targets.txt"
+          python - <<'PY' > "$RUNNER_TEMP/chapter01-audio-targets.txt"
           import json
           from pathlib import Path
-          contract = json.loads(Path("Documentation/Production/DEAD_EARTH_PHYSIOLOGICAL_AUDIO_PACK_V1.json").read_text())
-          for asset in contract["assets"]:
+          physiological = json.loads(Path("Documentation/Production/DEAD_EARTH_PHYSIOLOGICAL_AUDIO_PACK_V1.json").read_text())
+          red_bay = json.loads(Path("Documentation/Production/RED_BAY_GENERATED_SFX_PACK_V1.json").read_text())
+          for asset in physiological["assets"]:
               print(asset["resourcePath"])
+          for event in red_bay["events"]:
+              print("Assets/Resources/Audio/" + event["resourcesPath"] + ".wav")
           PY
-          test "$(wc -l < "$RUNNER_TEMP/physiological-audio-targets.txt")" -eq 16
-          xargs -d '\n' git add -- < "$RUNNER_TEMP/physiological-audio-targets.txt"
+          test "$(wc -l < "$RUNNER_TEMP/chapter01-audio-targets.txt")" -eq 22
+          xargs -d '\n' git add -- < "$RUNNER_TEMP/chapter01-audio-targets.txt"
           git diff --cached --check
           rm -rf .ci-artifacts
           if git diff --cached --quiet; then
-            echo "All sixteen runtime WAVs are already current; no binary commit needed."
+            echo "All twenty-two Chapter 01 runtime WAVs are already current; no binary commit needed."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "assets: import checksum-pinned physiological audio pack v1"
+          git commit -m "assets: import checksum-pinned Chapter 01 audio packs"
           git push origin HEAD:feature/physiological-audio-pack-v1-materialization
