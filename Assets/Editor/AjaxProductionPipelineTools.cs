@@ -46,7 +46,6 @@ namespace DeadEarth.Editor
             public int twoBoneConstraintCount;
             public int multiAimConstraintCount;
             public int pelvisBalanceConstraintCount;
-            public int pelvisBalanceConstraintCount;
             public bool motionMatchingBuilt;
             public int motionMatchingClipCount;
             public int motionMatchingSampleCount;
