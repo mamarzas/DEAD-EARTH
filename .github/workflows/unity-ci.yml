@@ -137,6 +137,9 @@ jobs:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          # The licensed candidate pipeline is explicitly authorized to rebuild only
+          # its staged AjaxRigged outputs; the active Ajax player prefab stays protected.
+          DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS: "1"
         with:
           projectPath: .
           unityVersion: 6000.7.1f1
