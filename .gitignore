@@ -8,6 +8,9 @@
 [Mm]emoryCaptures/
 .vs/
 .idea/
+# .NET tooling outputs (e.g. the Roslyn syntax gate)
+Tools/CSharpSyntaxGate/bin/
+Tools/CSharpSyntaxGate/obj/
 *.csproj
 *.sln
 *.user
