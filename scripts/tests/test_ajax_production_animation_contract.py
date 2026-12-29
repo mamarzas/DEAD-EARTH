@@ -160,7 +160,7 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn('SampleRate = 30f', source)
         self.assertIn('Crouch', source)
         self.assertIn('Walk', source)
-        self.assertIn('Sprint', source)
+        self.assertIn('sprint', source)
         self.assertIn('DatabasePath', source)
         self.assertIn('EditorDestructiveOperationGuard.Confirm', source)
         self.assertNotIn('Assets/Prefabs/Player/Ajax.prefab', source)
