@@ -95,7 +95,7 @@ The generator does not alter Chapter 01, the campaign database, mission progress
 
 ## Mobile production checks still required
 
-The repository has not been opened in a local Unity Editor in this integration session. Therefore model import warnings, material appearance, weapon orientation, collisions, NavMesh baking, Android memory, and frame-time performance are **not yet verified**. On the first Unity open:
+The repository has not been opened in the pinned local Unity Editor in this integration session. The import action and static validators passed, but model importer settings, material appearance, weapon orientation, collisions, NavMesh baking, Android memory and frame-time performance are **not yet verified**. On the next licensed Unity Editor run:
 
 1. Let Package Manager resolve glTFast and let the Editor finish importing the GLBs.
 2. Inspect every imported weapon from the player's shoulder camera; tune scale, rotation, grip position, and muzzle transform before wiring it to a WeaponDefinition.
@@ -103,7 +103,7 @@ The repository has not been opened in a local Unity Editor in this integration s
 4. Add LODs or simplify oversized meshes, compress textures, add explicit colliders only where needed, then bake and test NavMesh.
 5. Build and profile on a representative Android device before enabling the environment kit in a shipped scene.
 
-No existing weapon stats, Chapter 01 placements, enemy behavior, or mission progression are changed by this art-import change.
+No existing weapon stats, Chapter 01 placements, enemy behavior, or mission progression are changed by this art-import change. Knife and grenade gameplay, collision, physics, throw/fuse/damage behaviour, VFX and audio are not implied by their imported visuals.
 
 ## Selected future map candidate — Abandoned City Street
 
