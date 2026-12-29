@@ -6,6 +6,7 @@ using DeadEarth.World;
 using DeadEarth.Progression;
 using DeadEarth.Survival;
 using DeadEarth.Inventory;
+using DeadEarth.Audio;
 using System;
 
 namespace DeadEarth.Characters
@@ -48,6 +49,7 @@ namespace DeadEarth.Characters
         float useUntil,hitUntil,landUntil,swapUntil,fireUntil,stepDistance,interactionUntil;
         bool interactionIsPickup;
         float footstepPan=.15f;
+        bool leftFootContactNext = true;
         ThirdPersonExplorer movement;
         GameObject ar,handgun;
         CharacterController body;
@@ -106,7 +108,6 @@ namespace DeadEarth.Characters
             if (Weapon)
             {
                 Weapon.Fired += OnWeaponFired;
-                Weapon.ReloadStarted += OnWeaponReloadStarted;
                 Weapon.ReloadFinished += Snapshot;
             }
             if (Brain) Brain.Shot += OnBrainShot;
@@ -135,7 +136,6 @@ namespace DeadEarth.Characters
             if (Weapon)
             {
                 Weapon.Fired -= OnWeaponFired;
-                Weapon.ReloadStarted -= OnWeaponReloadStarted;
                 Weapon.ReloadFinished -= Snapshot;
             }
             if (Brain) Brain.Shot -= OnBrainShot;
@@ -575,13 +575,32 @@ namespace DeadEarth.Characters
                 bus.FxAt(body ? "Hurt" : "Impact", impactPosition, 48f, transform);
         }
 
+        Vector3 ResolveFootContactPosition(bool left)
+        {
+            Transform foot = embodiment ? embodiment.GetFootBone(left) : null;
+            return foot ? foot.position : transform.position + Vector3.up * 0.08f;
+        }
+
+        void EmitFootfall(float speed, bool quiet, bool enemy, float pan)
+        {
+            bool left = leftFootContactNext;
+            leftFootContactNext = !leftFootContactNext;
+            Vector3 contact = ResolveFootContactPosition(left);
+            if (bus != null)
+                bus.Footfall(contact, speed, quiet, pan, enemy, transform);
+
+            float audibleRadius = enemy
+                ? Mathf.Lerp(2.5f, 13f, Mathf.Clamp01(speed / 4.8f))
+                : movement ? movement.FootstepNoiseRadius : quiet ? 2f : Mathf.Lerp(7f, 15f, Mathf.Clamp01(speed / 4.8f));
+            PerceptionNoiseBus.Emit(contact, audibleRadius, transform, AcousticStimulusKind.Footstep);
+        }
+
         void OnMovementStepped()
         {
-            if (!movement || bus == null) return;
+            if (!movement) return;
             footstepPan = -footstepPan;
             MobileInputService input = MobileInputService.Instance;
-            bus.Footfall(transform.position, movement.GroundSpeed,
-                input && input.Crouch, footstepPan, false, transform);
+            EmitFootfall(movement.GroundSpeed, input && input.Crouch, false, footstepPan);
         }
 
         void OnMovementJumped()
@@ -620,12 +639,6 @@ namespace DeadEarth.Characters
                     Weapon.AudioOriginPosition, 60f, transform);
             fireUntil = Time.time + .16f;
             Snapshot();
-        }
-
-        void OnWeaponReloadStarted()
-        {
-            if (Weapon && !Weapon.LastReloadAudioHandled && bus != null)
-                bus.FxAt("Reload", transform.position, 20f, transform);
         }
 
         void OnBrainShot(Vector3 position)
@@ -670,7 +683,7 @@ namespace DeadEarth.Characters
             if(agent&&Brain&&Brain.enabled&&speed>.1f&&Brain.PlayerDistance<11f)
             {
                 stepDistance+=speed*Time.deltaTime;
-                if(stepDistance>.88f){stepDistance=0f;bus.Footfall(transform.position,speed,false,Brain.Pan,true,transform);}
+                if(stepDistance>.88f){stepDistance=0f;EmitFootfall(speed,false,true,Brain.Pan);}
             }
             if(!Health.IsAlive)next="Fall";
             else if (Time.time<hitUntil)next="Hit";
@@ -768,24 +781,50 @@ namespace DeadEarth.Characters
                     float stride=movement?movement.Stride:.88f;
                     state.speed=Mathf.Clamp(state.length*speed/(stride*2f),.52f,1.6f);
                 }
-                if(next=="Reload"&&Weapon.CurrentWeapon)
-                    state.speed=state.length/Mathf.Max(.1f,Weapon.CurrentWeapon.ReloadSeconds);
-                if(playing==animationName)return;
-                state.time=0f;
-                rig.CrossFade(animationName,next=="Fire"||next=="Land"?.05f:.14f);
-                playing=animationName;
+                if(next=="Reload" && animationName=="Reload" && Weapon.CurrentWeapon)
+                    state.speed=state.length/Mathf.Max(.01f,Weapon.ReloadDurationSeconds);
+                if(playing!=animationName)
+                {
+                    state.time=0f;
+                    rig.CrossFade(animationName,next=="Fire"||next=="Land"?.05f:.14f);
+                    playing=animationName;
+                }
+                if(next=="Reload" && Weapon && !Weapon.ReloadAudioStarted)
+                {
+                    double targetDspTime=AudioSettings.dspTime;
+                    if(animationName=="Reload" && state.length>0.001f && state.speed>0.001f)
+                        NaisTemporalMath.TryPredictMarkerDspTime(state.time/state.length,
+                            state.speed/state.length,0.02f,AudioSettings.dspTime,out targetDspTime);
+                    if(!Weapon.StartReloadAudio(targetDspTime) && bus!=null)
+                        bus.FxAt("Reload",transform.position,20f,transform);
+                }
             }
             else if (animatorRig && animatorRig.runtimeAnimatorController)
             {
                 string animatorState = ResolveAnimatorState(next);
                 if (!string.IsNullOrEmpty(animatorState) && playing != animatorState)
                 {
-                    animatorRig.speed = next=="Walk" || next=="Run" || next=="Stalk" || next=="Strafe"
-                        ? Mathf.Clamp(speed / (next=="Run" ? 4.8f : 2.2f), .65f, 1.35f)
-                        : 1f;
                     animatorRig.CrossFadeInFixedTime(animatorState,
                         next=="Fire"||next=="Land"?.05f:.14f);
                     playing = animatorState;
+                }
+                float animatorSpeed = next=="Walk" || next=="Run" || next=="Stalk" || next=="Strafe"
+                    ? Mathf.Clamp(speed / (next=="Run" ? 4.8f : 2.2f), .65f, 1.35f) : 1f;
+                AnimatorStateInfo reloadState = animatorRig.IsInTransition(0)
+                    ? animatorRig.GetNextAnimatorStateInfo(0) : animatorRig.GetCurrentAnimatorStateInfo(0);
+                if(next=="Reload" && string.Equals(animatorState,"Reload",StringComparison.OrdinalIgnoreCase) &&
+                    Weapon && Weapon.IsReloading && Weapon.ReloadDurationSeconds>0.01f && reloadState.length>0.01f)
+                    animatorSpeed = reloadState.length/Weapon.ReloadDurationSeconds;
+                animatorRig.speed = Mathf.Clamp(animatorSpeed,0.1f,3f);
+                if(next=="Reload" && Weapon && !Weapon.ReloadAudioStarted)
+                {
+                    double targetDspTime=AudioSettings.dspTime;
+                    if(string.Equals(animatorState,"Reload",StringComparison.OrdinalIgnoreCase) &&
+                        reloadState.length>0.001f && animatorSpeed>0.001f)
+                        NaisTemporalMath.TryPredictMarkerDspTime(reloadState.normalizedTime,
+                            animatorSpeed/reloadState.length,0.02f,AudioSettings.dspTime,out targetDspTime);
+                    if(!Weapon.StartReloadAudio(targetDspTime) && bus!=null)
+                        bus.FxAt("Reload",transform.position,20f,transform);
                 }
             }
         }

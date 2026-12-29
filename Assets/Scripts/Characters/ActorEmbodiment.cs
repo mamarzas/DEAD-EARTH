@@ -215,6 +215,15 @@ namespace DeadEarth.Characters
         public float GroundSpeed => new Vector2(localPlanarVelocity.x, localPlanarVelocity.z).magnitude;
         public ActorPhysiologySnapshot Physiology => physiology.Snapshot;
 
+        public Transform GetFootBone(bool left)
+        {
+            if (anatomy == null) return null;
+            Transform foot = anatomy.Get(left ? ActorBone.LeftFoot : ActorBone.RightFoot);
+            if (!foot) foot = anatomy.Get(left ? ActorBone.FrontLeftFoot : ActorBone.FrontRightFoot);
+            if (!foot) foot = anatomy.Get(left ? ActorBone.HindLeftFoot : ActorBone.HindRightFoot);
+            return foot;
+        }
+
         private void Awake()
         {
             if (autoBindOnAwake && !isBound)

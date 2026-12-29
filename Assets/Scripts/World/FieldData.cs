@@ -153,8 +153,9 @@ namespace DeadEarth.World
 
         private static string ResolveFootSurface(Transform actor, Vector3 point)
         {
-            Vector3 origin = (actor ? actor.position : point) + Vector3.up * 0.55f;
-            if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 2.5f,
+            Vector3 origin = point + Vector3.up * 0.32f;
+            float rayDistance = actor ? 1.35f : 2.5f;
+            if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, rayDistance,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
                 string key = ((hit.collider.sharedMaterial ? hit.collider.sharedMaterial.name : "") + " " +

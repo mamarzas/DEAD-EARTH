@@ -44,6 +44,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     public bool IsAiming => aiming;
     public bool IsSprinting => sprinting;
     public bool IsCrouching => crouch;
+    public float FootstepNoiseRadius => crouch ? 2f : sprinting ? sprintNoiseRadius : walkingNoiseRadius;
     public float Stride => crouch ? 0.64f : sprinting && GroundSpeed > 2.35f ? 1.46f : GroundSpeed > 2.35f ? 1.09f : 0.78f;
     public event System.Action Stepped;
     public event System.Action Jumped;
@@ -156,9 +157,6 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
             {
                 footstepTimer = 0f;
                 Stepped?.Invoke();
-                CombatNoiseBus.Emit(transform.position,
-                    crouch ? 2f : sprinting ? sprintNoiseRadius : walkingNoiseRadius,
-                    gameObject, AcousticStimulusKind.Footstep);
             }
         }
         else
