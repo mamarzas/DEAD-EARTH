@@ -52,6 +52,12 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("AjaxRiggedPrefabPath", source)
         self.assertNotIn('LoadPrefabContents("Assets/Prefabs/Player/Ajax.prefab")', source)
 
+    def test_rigged_ajax_candidate_keeps_the_ajax_runtime_identity_profile(self):
+        source = FIELD_ACTOR.read_text(encoding="utf-8")
+        self.assertIn('string.Equals(name, "AjaxRigged"', source)
+        self.assertIn("AjaxVisualQualityProfile.Apply(visual, qualityLevel)", source)
+        self.assertIn("IsAjaxCharacter(modelName)", source)
+
     def test_ajax_visual_sampling_has_balanced_and_high_anisotropy_tiers(self):
         source = VISUAL_QUALITY.read_text(encoding="utf-8")
         self.assertIn("LowAnisotropy = 2", source)
