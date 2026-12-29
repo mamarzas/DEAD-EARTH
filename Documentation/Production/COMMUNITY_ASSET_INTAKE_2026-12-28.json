@@ -301,14 +301,28 @@
     "prefabIntegrationRun": false,
     "androidBuildRun": false,
     "runtimePerformanceVerified": false,
-    "note": "The pinned-source acquisition workflow has been hardened for a one-avatar, Git-LFS intake, but the workflow remains in a draft PR and has not been dispatched. No Rocketbox binary has yet been committed or imported; Unity/Blender validation and Android profiling remain pending."
+    "note": "The pinned-source acquisition workflow is prepared but not dispatched. No Rocketbox binary is in the repository. Targeted LFS hydration now passes; on run 1626 all 238 repository unit tests and Roslyn syntax parsing passed, but the final gate flagged a broad false-positive validator which has since been narrowed and awaits a new run. Unity Editor import, Prefab integration, Android build and device profiling remain pending."
   },
   "repoAudit": {
     "baselineCommit": "15134df08dfc5cd297affd42e7a76525e047892a",
     "existingAssetsThatMustNotBeDuplicated": [
       {
         "path": "Assets/ArtSource/Characters/ExternalUnreviewed/ArmyCharacter1/army_character_1.glb",
-        "status": "EXISTS_PROVENANCE_AND_RIG_REVIEW_PENDING"
+        "status": "EXISTS_STATIC_UNRIGGED_CC_BY_4_0_NOT_A_HUMANOID_BASE",
+        "details": {
+          "source": "Army Character 1 by Muhamad Mirza Arrafi (nazidefenseforceofficial)",
+          "license": "CC-BY-4.0",
+          "attributionRecordedAt": "Documentation/ThirdPartyLicenses/CC-BY-4.0-Attributions.md",
+          "sizeBytes": 2435692,
+          "geometry": {
+            "triangles": 9761,
+            "meshes": 7,
+            "materials": 7
+          },
+          "rigged": false,
+          "animated": false,
+          "disposition": "Keep as source-only static candidate; do not treat as enemy rig, Humanoid template or Ajax replacement."
+        }
       },
       {
         "path": "Assets/ArtSource/Weapons/Candidates/RocketsGun/rockets_gun.glb",
@@ -335,6 +349,32 @@
       "observedError": "Multiple Git LFS objects returned HTTP 404 Object does not exist on the server.",
       "testsExecuted": false,
       "interpretation": "The run stopped before repository tests, Roslyn validation or Unity build. The exact missing source-object mapping must be repaired or explicitly quarantined before a full LFS checkout can pass."
+    }
+  },
+  "ciValidation": {
+    "latestObservedRun": 52421223601,
+    "runNumber": 1626,
+    "headCommit": "1aad225b1f2044f67aed618c5f8601a52c706f6e",
+    "targetedLfsHydration": "PASS",
+    "roslynCSharpSyntax": "PASS",
+    "repositoryUnitTests": {
+      "count": 238,
+      "result": "PASS"
+    },
+    "intermediateRepositoryAudits": "PASS",
+    "finalRepositoryGate": {
+      "result": "FAIL",
+      "prePatchReason": "A broad regex treated the safe bounds-check on the object list index as positional mission routing even though the active target is selected from CampaignMission.objectiveIds and Director.IsObjectiveComplete.",
+      "followupCommit": "31e95f67ed7b3763cd55c18821cf0122141ffbd6",
+      "followupChange": "Validator now rejects numeric if/while/switch dispatch on index and requires canonical mission objectiveIds, Array.IndexOf(ids,v.id), and Director.IsObjectiveComplete(v.id). Awaiting next CI run."
+    },
+    "unityEditorAndAndroid": "NOT_RUN_MANUAL_GATE",
+    "structuralWarnings": {
+      "missingMetaPayloadCount": 48,
+      "duplicateGuidCount": 0,
+      "missingCoreMetaCount": 0,
+      "projectSettingsMissing": true,
+      "packagesLockMissing": true
     }
   }
 }
