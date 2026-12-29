@@ -132,7 +132,9 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
     high_glb = folder / "HighSource" / f"{expected['model']}.glb"
     high_fbx = folder / "HighSource" / f"{expected['model']}.fbx"
     recipe = folder / "recipe.ara-character.json"
-    for path in (glb, fbx, high_glb, high_fbx, recipe):
+    medium_metadata = folder / "ARA3D-MEDIUM-METADATA.json"
+    high_metadata = folder / "ARA3D-HIGH-METADATA.json"
+    for path in (glb, fbx, high_glb, high_fbx, recipe, medium_metadata, high_metadata):
         if not path.is_file():
             raise BatchValidationError(f"{archetype_id}: required output is missing: {path}")
     if glb.stat().st_size < 100_000:
@@ -143,6 +145,33 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
         if not path.read_bytes().startswith(bytes.fromhex("4b617964617261204642582042696e6172792020001a00")):
             raise BatchValidationError(f"{path}: binary FBX signature is invalid")
     recipe_doc = json.loads(recipe.read_text(encoding="utf-8"))
+    medium_meta_doc = json.loads(medium_metadata.read_text(encoding="utf-8"))
+    high_meta_doc = json.loads(high_metadata.read_text(encoding="utf-8"))
+    expected_face_seed = recipe_doc.get("newFace")
+    for metadata_doc, detail in ((medium_meta_doc, "medium"), (high_meta_doc, "high")):
+        if metadata_doc.get("name") != expected["model"] or metadata_doc.get("detail") != detail:
+            raise BatchValidationError(f"{archetype_id}: {detail} export metadata identity/detail mismatch")
+        if metadata_doc.get("faceSeed") != expected_face_seed:
+            raise BatchValidationError(f"{archetype_id}: {detail} export metadata face seed mismatch")
+        if metadata_doc.get("rigType") != "game" or metadata_doc.get("restPose") != "T":
+            raise BatchValidationError(f"{archetype_id}: {detail} export did not preserve the game T-pose rig")
+        if not isinstance(metadata_doc.get("faceModifierSha256"), str) or len(metadata_doc["faceModifierSha256"]) != 64:
+            raise BatchValidationError(f"{archetype_id}: {detail} face morphology hash is missing")
+        if metadata_doc.get("clipCount", 0) < 30 or len(metadata_doc.get("clips", [])) != metadata_doc.get("clipCount"):
+            raise BatchValidationError(f"{archetype_id}: {detail} curated animation set is incomplete")
+        if metadata_doc.get("weaponEmbedded") is not False:
+            raise BatchValidationError(f"{archetype_id}: third-party weapon geometry must not be embedded")
+    if medium_meta_doc["faceModifierSha256"] != high_meta_doc["faceModifierSha256"]:
+        raise BatchValidationError(f"{archetype_id}: high/medium exports do not share the same deterministic face")
+    for metadata_doc, paths in (
+        (medium_meta_doc, {"glb": glb, "fbx": fbx}),
+        (high_meta_doc, {"glb": high_glb, "fbx": high_fbx}),
+    ):
+        outputs = {Path(row["path"]).suffix.lstrip("."): row for row in metadata_doc.get("files", [])}
+        for suffix, path in paths.items():
+            row = outputs.get(suffix)
+            if not row or row.get("bytes") != path.stat().st_size or row.get("sha256") != sha256(path):
+                raise BatchValidationError(f"{archetype_id}: {metadata_doc['detail']} {suffix} export metadata hash/size mismatch")
     if recipe_doc.get("kind") != "ara-character" or recipe_doc.get("preset") != expected["preset"]:
         raise BatchValidationError(f"{recipe}: preset/schema differs from catalogued recipe")
     if recipe_doc.get("params", {}).get("name") != expected["model"]:
@@ -192,6 +221,16 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
         "baseModelKey": expected["model"],
         "preset": expected["preset"],
         "sourceRecipe": recipe.name,
+        "medium": {
+            "metadata": {
+                "path": medium_metadata.relative_to(root).as_posix(),
+                "sha256": sha256(medium_metadata),
+                "heightMetres": medium_meta_doc["heightMetres"],
+                "faceSeed": medium_meta_doc["faceSeed"],
+                "faceModifierSha256": medium_meta_doc["faceModifierSha256"],
+                "clipCount": medium_meta_doc["clipCount"],
+            },
+        },
         "glb": {
             "path": glb.relative_to(root).as_posix(),
             "bytes": glb.stat().st_size,
@@ -207,6 +246,14 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
             "binarySignature": "PASS",
         },
         "highSource": {
+            "metadata": {
+                "path": high_metadata.relative_to(root).as_posix(),
+                "sha256": sha256(high_metadata),
+                "heightMetres": high_meta_doc["heightMetres"],
+                "faceSeed": high_meta_doc["faceSeed"],
+                "faceModifierSha256": high_meta_doc["faceModifierSha256"],
+                "clipCount": high_meta_doc["clipCount"],
+            },
             "status": "reference_and_bake_source_only_not_mobile_runtime",
             "glb": {
                 "path": high_glb.relative_to(root).as_posix(),
@@ -329,9 +376,12 @@ def main() -> int:
             {
                 "archetypeId": x["archetypeId"],
                 "triangles": x["glb"]["metrics"]["triangleCount"],
+                "triangleStatus": x["mobileBudgetReview"]["triangleStatus"],
                 "bones": x["glb"]["metrics"]["maxSkinJointCount"],
                 "animations": x["glb"]["metrics"]["animationCount"],
                 "materials": x["glb"]["metrics"]["materialCount"],
+                "materialStatus": x["mobileBudgetReview"]["materialStatus"],
+                "heightMetres": x["medium"]["metadata"]["heightMetres"],
             }
             for x in manifest["assets"]
         ],
