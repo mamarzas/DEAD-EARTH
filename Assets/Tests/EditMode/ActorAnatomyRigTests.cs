@@ -162,6 +162,24 @@ namespace DeadEarth.Tests
             Assert.Greater(trace.EmbodiedDuration, pickup.EmbodiedDuration);
         }
 
+        [Test]
+        public void AjaxGenericFallbackUsesVerifiedSpine02ToSpine01SemanticOrder()
+        {
+            root = new GameObject("AjaxRigged");
+            Add("Hips");
+            Add("Spine02", "Hips");
+            Add("Spine01", "Spine02");
+            Add("Spine", "Spine01");
+            Add("neck", "Spine");
+            Add("Head", "neck");
+
+            ActorAnatomyRig rig = ActorAnatomyRig.Build(
+                root.transform, null, ActorSpecies.Human, "AjaxRigged");
+
+            Assert.AreEqual("Spine02", rig.Get(ActorBone.Spine).name);
+            Assert.AreEqual("Spine01", rig.Get(ActorBone.Chest).name);
+        }
+
         private Transform Add(string name, string parentName = null)
         {
             var node = new GameObject(name);
