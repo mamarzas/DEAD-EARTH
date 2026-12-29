@@ -120,6 +120,8 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("AjaxAnimationLibraryTools.LastBuildSucceeded", source)
         self.assertIn("DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS", source)
         self.assertIn("ActivePlayerPrefabPath", source)
+        self.assertIn('Resources.Load<GameObject>(', source)
+        self.assertIn('"Models/Imported/Characters/AjaxRigged"', source)
         self.assertIn("activePrefabBefore", source)
         self.assertIn("activePrefabAfter", source)
         self.assertIn("activePlayerPrefabUnchanged = true", source)
