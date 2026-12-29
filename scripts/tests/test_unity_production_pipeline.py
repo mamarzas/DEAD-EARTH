@@ -100,6 +100,11 @@ class UnityProductionPipelineTests(unittest.TestCase):
         self.assertIn("python scripts/audit_unity_structure.py", self.workflow)
         self.assertIn("python scripts/validate_repo.py --strict-production", self.workflow)
         self.assertIn("find Assets -type f -name '*.meta' -print0", self.workflow)
+        self.assertIn("Assets/Generated/RedBayRealism", self.workflow)
+        self.assertIn("Assets/Generated/RedBayPropPack", self.workflow)
+        self.assertIn("Assets/Generated/RedBayChapter01Source", self.workflow)
+        self.assertIn("Assets/Generated/RedBaySatellitePanelCandidate", self.workflow)
+        self.assertIn("Assets/Resources/World/RedBay", self.workflow)
         self.assertIn("Quarantined external source assets must never be promoted", self.workflow)
         self.assertIn("AssetStaging/SourceAssets", self.workflow)
 
