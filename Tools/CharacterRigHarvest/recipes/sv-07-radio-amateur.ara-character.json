@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ara3dgen.com/schemas/character.v1.json",
+  "kind": "ara-character",
+  "version": 1,
+  "preset": "The Wasteland Survivor",
+  "newFace": 7107,
+  "params": {
+    "name": "SV_RadioAmateur",
+    "gender": 0,
+    "ageYears": 29,
+    "muscle": 0.47,
+    "weight": 0.48,
+    "height": 0.55,
+    "proportions": 0.52,
+    "african": 0.22,
+    "asian": 0.48,
+    "caucasian": 0.3,
+    "eyes": "darkbrown",
+    "hair": "cornrows",
+    "hairTint": "#261c17",
+    "facialHair": "none",
+    "skin": "auto",
+    "skinTint": "#ffffff",
+    "outfit": "none",
+    "top": "tattered_shirt",
+    "bottom": "tattered_pants",
+    "shoes": "combat_boots",
+    "rig": "game",
+    "faceBones": true,
+    "restPose": "T",
+    "animations": true,
+    "detail": "high",
+    "vehicle": "none",
+    "carry": "backpack",
+    "garmentStyles": {
+      "tattered_shirt": {
+        "pattern": "solid",
+        "color": "#51403e",
+        "color2": "#51403e"
+      },
+      "tattered_pants": {
+        "pattern": "solid",
+        "color": "#3a4039",
+        "color2": "#3a4039"
+      }
+    },
+    "accessories": []
+  }
+}

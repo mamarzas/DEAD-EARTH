@@ -1,0 +1,58 @@
+{
+  "$schema": "https://ara3dgen.com/schemas/character.v1.json",
+  "kind": "ara-character",
+  "version": 1,
+  "preset": "The Soldier",
+  "newFace": 3102,
+  "params": {
+    "name": "BT_Rifleman",
+    "gender": 0,
+    "ageYears": 31,
+    "muscle": 0.69,
+    "weight": 0.52,
+    "height": 0.57,
+    "proportions": 0.54,
+    "african": 0.26,
+    "asian": 0.36,
+    "caucasian": 0.38,
+    "eyes": "brown",
+    "hair": "cornrows",
+    "hairTint": "#2a211b",
+    "facialHair": "none",
+    "skin": "auto",
+    "skinTint": "#ffffff",
+    "rig": "game",
+    "faceBones": true,
+    "restPose": "T",
+    "animations": true,
+    "detail": "high",
+    "vehicle": "none",
+    "carry": "backpack",
+    "garmentStyles": {
+      "fatigue_shirt": {
+        "pattern": "solid",
+        "color": "#414749",
+        "color2": "#414749"
+      },
+      "fatigue_pants": {
+        "pattern": "camo",
+        "color": "#48513b",
+        "color2": "#6c694f"
+      },
+      "tactical_vest": {
+        "pattern": "solid",
+        "color": "#65704b",
+        "color2": "#414b37"
+      },
+      "helmet": {
+        "pattern": "solid",
+        "color": "#38402f",
+        "color2": "#60684c"
+      },
+      "belt": {
+        "pattern": "leather",
+        "color": "#242622"
+      }
+    }
+  }
+}
