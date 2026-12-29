@@ -502,9 +502,15 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
         runtime = source("Assets/Scripts/DeadEarth.Runtime.asmdef")
         self.assertNotIn("DeadEarth.Editor", runtime)
 
+        # The loopback inspection bridge is deliberately nested under Assets/Editor,
+        # guarded by UNITY_EDITOR, and therefore belongs to the Editor-only assembly.
+        bridge = source("Assets/Editor/ChatGPTUnityBridge/UnityEditorBridge.cs")
+        self.assertIn("#if UNITY_EDITOR", bridge)
+        self.assertIn("using UnityEditor;", bridge)
+
         from pathlib import Path
         editor_cs = list((ROOT / "Assets" / "Editor").rglob("*.cs"))
-        self.assertEqual(33, len(editor_cs),
+        self.assertEqual(34, len(editor_cs),
             "Update this assertion when an Editor script is intentionally added or moved.")
 
     def test_hud_layout_rejects_non_finite_profile_and_playerprefs_values(self):
