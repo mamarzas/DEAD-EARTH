@@ -1,7 +1,6 @@
 import json
 import pathlib
 import unittest
-import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 TUNING = ROOT / "Assets/Scripts/Characters/CharacterAnimationTuning.cs"
@@ -71,6 +70,28 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("ActorInteractionIKTarget", source)
         self.assertIn("ActorWeaponGripTargets", source)
         self.assertIn("groundHits", source)
+
+    def test_humanoid_foot_goal_contract_and_arm_reach_are_explicit(self):
+        source = (ROOT / "Assets/Scripts/Characters/ActorHumanoidContactIK.cs").read_text(encoding="utf-8")
+        method_start = source.index("private void ApplyFoot(")
+        method_body_start = source.index("{", method_start)
+        method_end = source.index("private bool TryFindGround", method_body_start)
+        signature = source[method_start:method_body_start]
+        body = source[method_body_start:method_end]
+        self.assertIn("AvatarIKGoal goal", signature)
+        self.assertIn("AvatarIKHint hint", signature)
+        self.assertIn("SetGoal(goal, hint,", body)
+        self.assertIn("AvatarIKGoal.LeftFoot", source)
+        self.assertIn("AvatarIKGoal.RightFoot", source)
+        self.assertIn("AvatarIKHint.LeftKnee", source)
+        self.assertIn("AvatarIKHint.RightKnee", source)
+        self.assertIn("maximumArmReachScale", source)
+        self.assertIn("HumanBodyBones.LeftUpperArm", source)
+        self.assertIn("HumanBodyBones.RightUpperArm", source)
+        self.assertIn("float.IsNaN(reachRatio)", source)
+        self.assertIn("float.IsInfinity(reachRatio)", source)
+        self.assertIn("boundedWeight", source)
+        self.assertIn("actorRoot = embodiment ? embodiment.transform : transform.root", source)
 
     def test_field_actor_feeds_measured_speed_and_normalized_phase_to_ajax_tree(self):
         source = FIELD_ACTOR.read_text(encoding="utf-8")
