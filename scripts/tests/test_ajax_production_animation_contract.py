@@ -13,6 +13,9 @@ VISUAL_TESTS = ROOT / "Assets/Tests/EditMode/AjaxVisualQualityProfileTests.cs"
 EDITOR_PIPELINE_TESTS = ROOT / "Assets/Tests/EditMode/AjaxProductionPipelineEditorTests.cs"
 EMBODIMENT = ROOT / "Assets/Scripts/Characters/ActorEmbodiment.cs"
 ANIMATION_BUILDER = ROOT / "Assets/Editor/AjaxAnimationLibraryTools.cs"
+FULL_BODY_RIG_BUILDER = ROOT / "Assets/Editor/AjaxFullBodyRiggingTools.cs"
+RIGGING_RUNTIME = ROOT / "Assets/Scripts/Characters/ActorAnimationRiggingRuntime.cs"
+PACKAGE_MANIFEST = ROOT / "Packages/manifest.json"
 PIPELINE_ORCHESTRATOR = ROOT / "Assets/Editor/AjaxProductionPipelineTools.cs"
 ACQUIRE = ROOT / "Tools/AjaxPipeline/acquire_quaternius_animation_library.py"
 
@@ -92,6 +95,43 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("float.IsInfinity(reachRatio)", source)
         self.assertIn("boundedWeight", source)
         self.assertIn("actorRoot = embodiment ? embodiment.transform : transform.root", source)
+
+    def test_animation_rigging_package_matches_pinned_unity_editor(self):
+        manifest = json.loads(PACKAGE_MANIFEST.read_text(encoding="utf-8"))
+        self.assertEqual(
+            manifest["dependencies"]["com.unity.animation.rigging"], "6.7.0"
+        )
+        project_version = (ROOT / "ProjectSettings/ProjectVersion.txt").read_text(encoding="utf-8")
+        self.assertIn("6000.7.1f1", project_version)
+
+    def test_candidate_full_body_rig_builder_is_non_destructive_and_humanoid_only(self):
+        source = FULL_BODY_RIG_BUILDER.read_text(encoding="utf-8")
+        self.assertIn('CandidateSourcePrefabPath', source)
+        self.assertIn('Assets/Resources/Models/Imported/Characters/AjaxRigged.prefab', source)
+        self.assertIn('Assets/Prefabs/Player/Ajax.prefab', source)
+        self.assertIn('Build Layered Full Body Rig On Ajax Candidate', source)
+        self.assertIn('animator.avatar.isHuman', source)
+        self.assertIn('TwoBoneIKConstraint', source)
+        self.assertIn('MultiAimConstraint', source)
+        self.assertIn('new RigLayer(rig, true)', source)
+        self.assertIn('Animator.applyRootMotion', source)
+        self.assertIn('data.maintainOffset = true', source)
+        self.assertIn('constraint.IsValid()', source)
+        self.assertIn('DE_RuntimeFullBodyRig', source)
+        self.assertIn('DE_RuntimeRigTargets', source)
+
+    def test_animation_rigging_runtime_is_single_limb_solver_owner_when_ready(self):
+        runtime = RIGGING_RUNTIME.read_text(encoding="utf-8")
+        contact = (ROOT / "Assets/Scripts/Characters/ActorHumanoidContactIK.cs").read_text(encoding="utf-8")
+        self.assertIn('TwoBoneIKConstraint', runtime)
+        self.assertIn('RigBuilder.SyncLayers', runtime)
+        self.assertIn('TrySetGoal', runtime)
+        self.assertIn('MultiAimConstraint', runtime)
+        self.assertIn('ActorAction.Aim', runtime)
+        self.assertIn('SetPositionAndRotation', runtime)
+        self.assertIn('animationRiggingRuntime.TrySetGoal', contact)
+        self.assertIn('animationRiggingRuntime.SyncAfterHumanoidGoals()', contact)
+        self.assertIn('ResetLimbWeights()', contact)
 
     def test_field_actor_feeds_measured_speed_and_normalized_phase_to_ajax_tree(self):
         source = FIELD_ACTOR.read_text(encoding="utf-8")
