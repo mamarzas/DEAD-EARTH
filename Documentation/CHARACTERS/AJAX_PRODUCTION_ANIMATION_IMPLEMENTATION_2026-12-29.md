@@ -78,6 +78,33 @@ arbitrary `Pistol_Aim_Up` or `Pistol_Aim_Down` clip for normal aiming. There
 is no verified rifle stance in this UAL1 clip set, so primary-rifle aim/fire/
 reload remain neutral fallbacks until a rifle-authored set is integrated.
 
+## Visual identity, colour, sharpness and texture policy
+
+Ajax is a grounded contemporary military survivor, not a stylized colour-graded hero. The
+approved authored look remains the source of truth:
+
+- **Palette:** preserve the existing olive camouflage, dark/neutral tactical equipment,
+  natural skin pigmentation, tattoo ink and all asymmetrical markings. No global
+  `BaseColor` tint, forced saturation, mirrored colour correction or texture repaint is
+  applied by the runtime quality profile.
+- **Brightness/exposure:** remain owned by the project's physical URP lighting and
+  exposure policy. The Ajax profile does not raise albedo brightness to compensate for
+  an uncalibrated scene light; that would wash out skin, camo and equipment together.
+- **Sharpness:** use the imported 4K source maps with trilinear mip filtering and
+  per-texture anisotropy 4x/8x in Balanced/High tiers. `mipMapBias=0` is intentional:
+  a negative bias can make the 4K camo look sharper in a still frame while producing
+  temporal shimmer/aliasing during motion on Android.
+- **PBR detail:** base colour, tangent-space normal and packed ORM textures remain
+  intact. No lossy downscale, UV rewrite, remesh, texture bake or material-slot merge is
+  performed by this pipeline.
+- **Human skin:** the repository's existing SkinSSS shader supports pore micro-normal,
+  natural redness/blemish masks, roughness variation and thin-tissue backscatter. Its
+  environment binder already consumes wetness/temperature using MaterialPropertyBlocks.
+  Ajax is currently one mixed skin/cloth/equipment material, so assigning SkinSSS to
+  the whole slot would put subsurface scattering and skin microdetail on the uniform
+  and tactical gear. Ajax SSS remains blocked until a verified skin-region mask or
+  material separation exists.
+
 ## Calibrated equations
 
 ### Animator cadence
