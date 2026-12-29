@@ -1,15 +1,26 @@
 {
-  "name": "DEAD-EARTH LFS Transfer",
+  "name": "DEAD-EARTH Free Cloud Workstation (CPU-only)",
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  },
+  "postCreateCommand": "bash Tools/CloudUnityWorkstation/Initialize-Codespaces-FreeCPU.sh",
   "customizations": {
     "codespaces": {
-      "repositories": {
-        "mamarzas/DEAD-EARTH-ASSET-STAGING": {
-          "permissions": {
-            "contents": "read"
-          }
-        }
-      }
+      "openFiles": [
+        "AGENTS.md",
+        "Documentation/CLOUD_UNITY_WORKSTATION.md",
+        "Documentation/CLOUD_UNITY_AGENT_FIRST_RUN.md"
+      ]
+    },
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-dotnettools.csharp",
+        "github.vscode-pull-request-github",
+        "ms-vscode.powershell"
+      ]
     }
-  },
-  "postCreateCommand": "bash scripts/ops/transfer-staging-lfs-codespaces.sh"
+  }
 }

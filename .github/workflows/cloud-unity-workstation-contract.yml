@@ -1,0 +1,151 @@
+name: Cloud Unity Workstation Contract
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "Tools/CloudUnityWorkstation/**"
+      - "Documentation/FREE_CLOUD_COMPUTE_ASSESSMENT.md"
+      - "Documentation/CLOUD_UNITY_WORKSTATION.md"
+      - "Documentation/CLOUD_UNITY_AGENT_FIRST_RUN.md"
+      - "scripts/tests/test_cloud_unity_workstation_contract.py"
+      - ".github/workflows/cloud-unity-workstation-contract.yml"
+  push:
+    branches: [feature/cloud-unity-workstation-refresh-2026-12-29]
+    paths:
+      - "Tools/CloudUnityWorkstation/**"
+      - "Documentation/FREE_CLOUD_COMPUTE_ASSESSMENT.md"
+      - "Documentation/CLOUD_UNITY_WORKSTATION.md"
+      - "Documentation/CLOUD_UNITY_AGENT_FIRST_RUN.md"
+      - "scripts/tests/test_cloud_unity_workstation_contract.py"
+      - ".github/workflows/cloud-unity-workstation-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-contract:
+    name: Python workstation safety contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run static safety contracts
+        run: python -m unittest discover -s scripts/tests -p "test_cloud_unity_workstation_contract.py" -v
+      - name: Validate Lightning Linux shell scripts
+        run: bash -n Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh && bash -n Tools/CloudUnityWorkstation/Probe-Lightning-Unity-Host.sh
+      - name: Verify the Unity host probe refuses a runner without a GPU
+        shell: bash
+        run: |
+          set +e
+          bash Tools/CloudUnityWorkstation/Probe-Lightning-Unity-Host.sh
+          probe_status=$?
+          set -e
+          if [ "$probe_status" -ne 2 ]; then
+            echo "Expected no-GPU runner to fail closed with exit 2; got $probe_status"
+            exit 1
+          fi
+          test -s "$HOME/.local/state/dead-earth/lightning-unity-host-probe.json"
+          python3 -c "import json,pathlib; p=json.loads(pathlib.Path('$HOME/.local/state/dead-earth/lightning-unity-host-probe.json').read_text()); assert p['result']=='not-qualified' and p['blockers']; print('No-GPU host correctly rejected; report emitted.')"
+      - name: Check whitespace errors
+        run: git diff --check
+
+  powershell-parse:
+    name: PowerShell syntax validation
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Parse all workstation scripts
+        shell: pwsh
+        run: |
+          $scripts = @(
+            'Tools/CloudUnityWorkstation/Initialize-CloudUnityWorkstation.ps1',
+            'Tools/CloudUnityWorkstation/Start-PlayMode.ps1',
+            'Tools/CloudUnityWorkstation/Stop-PlayMode.ps1'
+          )
+          foreach ($script in $scripts) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $script), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error ("{0}: {1}" -f $script, $_.Message) }
+              throw "PowerShell parser reported syntax errors in $script"
+            }
+            Write-Host "PowerShell syntax OK: $script"
+          }
+
+
+  codespaces-bootstrap-rehearsal:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/cloud-unity-workstation-refresh-2026-12-29'
+    name: GitHub Codespaces CPU bootstrap rehearsal (clean runner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout the exact feature branch without LFS hydration
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+          lfs: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Verify Codespaces bootstrap shell syntax
+        run: bash -n Tools/CloudUnityWorkstation/Initialize-Codespaces-FreeCPU.sh
+      - name: Execute the exact Codespaces CPU bootstrap on a clean cloud runner
+        env:
+          XDG_STATE_HOME: ${{ runner.temp }}/dead-earth-codespaces-state
+        run: bash Tools/CloudUnityWorkstation/Initialize-Codespaces-FreeCPU.sh
+      - name: Validate the emitted Codespaces readiness report
+        env:
+          REPORT: ${{ runner.temp }}/dead-earth-codespaces-state/dead-earth/codespaces-workstation-report.json
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path(os.environ["REPORT"])
+          report = json.loads(path.read_text(encoding="utf-8"))
+          assert report["workspace"] == "DEAD-EARTH GitHub Codespaces Free CPU"
+          assert report["repository"] == "mamarzas/DEAD-EARTH"
+          assert report["branch"] == "feature/cloud-unity-workstation-refresh-2026-12-29"
+          assert report["unity_editor_installed"] is False
+          assert report["gpu_rendering_available"] is False
+          assert report["lfs_mode"].startswith("skip-smudge")
+          assert report["working_tree_clean"] is True, report["working_tree_status"]
+          assert report["working_tree_status"] == []
+          print(f"PASS: exact Codespaces bootstrap emitted a clean report at {path}")
+          print(json.dumps(report, indent=2))
+          PY
+
+  lightning-free-bootstrap-rehearsal:
+    name: Lightning Free Studio bootstrap rehearsal (CPU runner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout workflow source without quarantined LFS payloads
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Execute the exact branch-scoped Lightning bootstrap on a clean cloud runner
+        env:
+          DEAD_EARTH_ROOT: ${{ runner.temp }}/dead-earth-lightning-bootstrap-rehearsal
+        run: bash Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh

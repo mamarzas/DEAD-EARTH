@@ -32,13 +32,8 @@ jobs:
         with:
           # Legacy source-package archives are excluded from the build; all project LFS payloads are hydrated explicitly below.
           lfs: false
-      - name: Hydrate project LFS payloads outside legacy source archive quarantine
-        shell: bash
-        run: |
-          set -euo pipefail
-          git lfs install --local
-          git lfs fetch --exclude="AssetStaging/SourceAssets/**" origin HEAD
-          git lfs checkout
+      - name: Enforce Runtime vs quarantine Git LFS boundary
+        run: python scripts/validate_runtime_lfs_boundary.py
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -84,13 +79,6 @@ jobs:
         with:
           # Legacy source-package archives are excluded from the build; all project LFS payloads are hydrated explicitly below.
           lfs: false
-      - name: Hydrate project LFS payloads outside legacy source archive quarantine
-        shell: bash
-        run: |
-          set -euo pipefail
-          git lfs install --local
-          git lfs fetch --exclude="AssetStaging/SourceAssets/**" origin HEAD
-          git lfs checkout
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -113,13 +101,15 @@ jobs:
         with:
           # Legacy source-package archives are excluded from the build; all project LFS payloads are hydrated explicitly below.
           lfs: false
-      - name: Hydrate project LFS payloads outside legacy source archive quarantine
+      - name: Hydrate the two approved Ajax source-stage GLBs
         shell: bash
         run: |
           set -euo pipefail
           git lfs install --local
-          git lfs fetch --exclude="AssetStaging/SourceAssets/**" origin HEAD
-          git lfs checkout
+          git lfs fetch --include="Assets/ArtSource/Characters/Ajax/**" origin HEAD
+          git lfs checkout Assets/ArtSource/Characters/Ajax/AjaxReference.glb Assets/ArtSource/Characters/Ajax/AjaxRigged.glb
+      - name: Enforce Runtime vs quarantine Git LFS boundary
+        run: python scripts/validate_runtime_lfs_boundary.py
       - name: Explain missing Unity license
         if: ${{ env.UNITY_LICENSE == '' }}
         run: echo "::notice::Unity validation was not run because UNITY_LICENSE is not configured."
