@@ -102,7 +102,7 @@ class Ara3DCharacterPipelineTests(unittest.TestCase):
         field_actor = (PROJECT_ROOT / "Assets" / "Scripts" / "Characters" / "FieldActor.cs").read_text(encoding="utf-8")
         self.assertIn('key == "weaponr"', field_actor)
         self.assertIn("ResolveWeaponMount(skeletonRoot, animatorRig)", field_actor)
-        self.assertIn("Animator.GetBoneTransform(HumanBodyBones.RightHand)", field_actor)
+        self.assertIn("animator.GetBoneTransform(HumanBodyBones.RightHand)", field_actor)
 
     def test_batch_validator_only_accepts_named_project_archetypes(self):
         self.assertEqual(set(EXPECTED), {
