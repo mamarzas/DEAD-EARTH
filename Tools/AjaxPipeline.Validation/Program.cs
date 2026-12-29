@@ -450,7 +450,86 @@ long allocationsAfter = GC.GetAllocatedBytesForCurrentThread();
 Require(allocationsAfter == allocationsBefore,
     $"Neuromotor Step allocated {allocationsAfter - allocationsBefore} bytes over 5000 frames");
 
+
+var mmWeights = new MotionMatchingWeights(
+    pose: 1f, velocity: 0.5f, trajectory: 2f, contact: 8f, continuity: 0.25f);
+var mmCandidates = new[]
+{
+    new MotionMatchingCandidate(0, 1.00f, 2.00f, 1, MotionContactMask.LeftFoot),
+    new MotionMatchingCandidate(1, 0.50f, 2.00f, 1, MotionContactMask.LeftFoot),
+    new MotionMatchingCandidate(2, 0.60f, 2.00f, 1, MotionContactMask.RightFoot)
+};
+float[] mmQueryPose = { 0f, 0f };
+float[] mmQueryVelocity = { 1f, 0f };
+float[] mmQueryTrajectory = { 0.5f, 0.5f };
+float[] mmPoseFeatures =
+{
+    0.4f, 0.4f,
+    0f, 0f,
+    0f, 0f
+};
+float[] mmVelocityFeatures =
+{
+    1f, 0f,
+    1f, 0f,
+    1f, 0f
+};
+float[] mmTrajectoryFeatures =
+{
+    0.5f, 0.5f,
+    0.5f, 0.5f,
+    0.5f, 0.5f
+};
+Require(MotionMatchingSearchCore.TryFindBestMatch(
+    mmQueryPose, mmQueryVelocity, mmQueryTrajectory, MotionContactMask.LeftFoot,
+    mmPoseFeatures, mmVelocityFeatures, mmTrajectoryFeatures, mmCandidates,
+    2, 2, 2, 1, -1, 0f, 0.08f, mmWeights, out MotionMatchingMatch mmMatch),
+    "Motion matching must return a valid sample");
+Require(mmMatch.SampleIndex == 1 && mmMatch.ClipIndex == 1,
+    "Pose, trajectory and contact cost must select the matching locomotion sample");
+Require(mmMatch.Contacts == MotionContactMask.LeftFoot,
+    "Motion matching result must preserve the matched contact phase");
+Require(!MotionMatchingSearchCore.TryFindBestMatch(
+    mmQueryPose, mmQueryVelocity, mmQueryTrajectory, MotionContactMask.LeftFoot,
+    mmPoseFeatures, mmVelocityFeatures, mmTrajectoryFeatures, mmCandidates,
+    3, 2, 2, 1, -1, 0f, 0.08f, mmWeights, out _),
+    "Motion matching must fail closed on mismatched feature dimensions");
+
+var continuityCandidates = new[]
+{
+    new MotionMatchingCandidate(4, 1.02f, 2.00f, 7, MotionContactMask.LeftFoot),
+    new MotionMatchingCandidate(5, 0.42f, 2.00f, 7, MotionContactMask.LeftFoot)
+};
+float[] continuityFeatures = { 0f, 0f, 0f, 0f };
+Require(MotionMatchingSearchCore.TryFindBestMatch(
+    mmQueryPose, mmQueryVelocity, mmQueryTrajectory, MotionContactMask.LeftFoot,
+    continuityFeatures, new float[] { 1f, 0f, 1f, 0f },
+    new float[] { 0.5f, 0.5f, 0.5f, 0.5f },
+    continuityCandidates, 2, 2, 2, 7, 4, 1.00f, 0.08f,
+    mmWeights, out MotionMatchingMatch continuityMatch),
+    "Motion matching must find a non-adjacent same-action sample");
+Require(continuityMatch.SampleIndex == 1,
+    "Minimum same-clip temporal separation must reject near-identical self matches");
+
+var inertialOffset0 = 0f;
+var inertialVelocity0 = 0f;
+MotionMatchingInertialization.EvaluateCriticalDampedOffset(
+    0.35f, -0.8f, 0f, 0.18f, out inertialOffset0, out inertialVelocity0);
+Near(inertialOffset0, 0.35f, "Inertialization must preserve the initial pose offset");
+Near(inertialVelocity0, -0.8f, "Inertialization must preserve the initial pose velocity");
+MotionMatchingInertialization.EvaluateCriticalDampedOffset(
+    0.35f, -0.8f, 0.18f, 0.18f, out float inertialOffsetAtSettle, out float inertialVelocityAtSettle);
+Require(MathF.Abs(inertialOffsetAtSettle) < 0.011f,
+    "Critical damping must reduce pose offset to approximately one percent at settle time");
+Require(float.IsFinite(inertialOffsetAtSettle) && float.IsFinite(inertialVelocityAtSettle),
+    "Inertialization must remain finite at the settling boundary");
+MotionMatchingInertialization.EvaluateCriticalDampedOffset(
+    float.NaN, 0f, 0.1f, 0.18f, out float invalidInertialOffset, out float invalidInertialVelocity);
+Near(invalidInertialOffset, 0f, "Non-finite inertialization input must fail closed");
+Near(invalidInertialVelocity, 0f, "Non-finite inertialization velocity must fail closed");
+
 Console.WriteLine("Ajax animation tuning: 17 deterministic contracts passed.");
 Console.WriteLine("Ajax neuro-musculoskeletal controller: 20 behavioral contracts passed; 5000-step allocation check passed.");
 Console.WriteLine("Weapon aim-accuracy transfer: 8 deterministic math contracts passed.");
+Console.WriteLine("Motion matching search: deterministic pose/velocity/trajectory/contact contracts passed; critically-damped inertialization validated.");
 
