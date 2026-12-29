@@ -171,7 +171,7 @@ A second test samples the route-mask-weighted height target every 0.5 m along th
 | Western forest flank | 5.51% |
 | Eastern utility flank | 6.03% |
 
-These are analytical source-profile calculations, not measured Unity TerrainData or player-capsule grades. The Editor audit now resamples every canonical route polyline against the generated TerrainData at <=2 m spacing and fails the structural audit when a Terrain-only path grade exceeds 12%.
+These are analytical source-profile calculations, not measured Unity TerrainData or player-capsule grades. The Editor audit now resamples every canonical route polyline against the generated TerrainData at <=0.5 m spacing and fails the structural audit when a Terrain-only path grade exceeds 12%.
 
 ## 5. Versioned route and landform parameters
 
