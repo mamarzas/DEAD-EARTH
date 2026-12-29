@@ -74,8 +74,8 @@
       ],
       "intendedUse": "Primary candidate for a Hyrcanian broadleaf canopy cluster, only after species/silhouette review against the project's alder reference.",
       "integrationTarget": "Assets/ArtSource/RedBay/CC0/Vegetation/GreyAlder/",
-      "status": "DISCOVERED_NOT_DOWNLOADED",
-      "downloaded": false,
+      "status": "DOWNLOADED_SHA256_VERIFIED",
+      "downloaded": true,
       "imported": false,
       "runtimePromotionAllowed": false,
       "sourceIntegrity": {
@@ -101,7 +101,27 @@
             "url": "https://tevy.dev/models/grey-alder/v1/lod2.glb"
           }
         ]
-      }
+      },
+      "downloadedFiles": [
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Vegetation/GreyAlder/LOD0.glb",
+          "bytes": 1457660,
+          "sha256": "f671adcce0a062eda7e4abf54a35fda5ca426a6698d944d62059042ae284fbb4",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Vegetation/GreyAlder/LOD1.glb",
+          "bytes": 555484,
+          "sha256": "4a8b6b642fecb5b949791838caa4168b85105588260aec7d638fb534845f5903",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Vegetation/GreyAlder/LOD2.glb",
+          "bytes": 139808,
+          "sha256": "22410fa40b92158cb49cc7558e4114211626c02141ca3d4f58980093e0159422",
+          "state": "DOWNLOADED_VERIFIED"
+        }
+      ]
     },
     {
       "id": "tevy-european-beech",
@@ -146,8 +166,8 @@
       ],
       "intendedUse": "Secondary canopy silhouette reference only; do not treat European Beech as an exact substitute for Persian ironwood/hornbeam/alder.",
       "integrationTarget": "Assets/ArtSource/RedBay/CC0/Vegetation/EuropeanBeech/",
-      "status": "DISCOVERED_NOT_DOWNLOADED",
-      "downloaded": false,
+      "status": "DOWNLOADED_SHA256_VERIFIED",
+      "downloaded": true,
       "imported": false,
       "runtimePromotionAllowed": false,
       "sourceIntegrity": {
@@ -173,7 +193,27 @@
             "url": "https://tevy.dev/models/european-beech/v1/lod2.glb"
           }
         ]
-      }
+      },
+      "downloadedFiles": [
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Vegetation/EuropeanBeech/LOD0.glb",
+          "bytes": 3477372,
+          "sha256": "f0dc876f2eaebc9ee71777e3f459f9e0d4e5b70996e402db4b435d99d09fc526",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Vegetation/EuropeanBeech/LOD1.glb",
+          "bytes": 1139112,
+          "sha256": "20be1b2801f72cebeb3d5b91a5b275e7645de54d160771e881ea9061b8e726c3",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Vegetation/EuropeanBeech/LOD2.glb",
+          "bytes": 450368,
+          "sha256": "f52e44fc1de7bcd31c1eb6a2cdcd509e5fae18d7ab2162f89d1bdbe17eac5f00",
+          "state": "DOWNLOADED_VERIFIED"
+        }
+      ]
     },
     {
       "id": "tevy-harts-tongue-fern",
@@ -218,8 +258,8 @@
       ],
       "intendedUse": "Close-range wet forest understory candidate; batch/instance and down-res/LOD before Android promotion.",
       "integrationTarget": "Assets/ArtSource/RedBay/CC0/Vegetation/HartsTongueFern/",
-      "status": "DISCOVERED_NOT_DOWNLOADED",
-      "downloaded": false,
+      "status": "DOWNLOADED_SHA256_VERIFIED",
+      "downloaded": true,
       "imported": false,
       "runtimePromotionAllowed": false,
       "sourceIntegrity": {
@@ -245,7 +285,27 @@
             "url": "https://tevy.dev/models/harts-tongue-fern/v1/lod2.glb"
           }
         ]
-      }
+      },
+      "downloadedFiles": [
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Vegetation/HartsTongueFern/LOD0.glb",
+          "bytes": 3513656,
+          "sha256": "c1afac4d096aa94da0ff6cb903e813e88e65589b23c71212c9d13abf8a6e7457",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Vegetation/HartsTongueFern/LOD1.glb",
+          "bytes": 628712,
+          "sha256": "36d8a267ef5201892739c76273dd422e3a6722b7eeeb3561611927b2f1c5bbe2",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Vegetation/HartsTongueFern/LOD2.glb",
+          "bytes": 171088,
+          "sha256": "9d0b9cb0804ca61436e2ff873fe1b57c211927addab0f53590057c4b11916d0a",
+          "state": "DOWNLOADED_VERIFIED"
+        }
+      ]
     },
     {
       "id": "tevy-flat-bottomed-boat",
@@ -290,8 +350,8 @@
       ],
       "intendedUse": "Background/shore dressing candidate at Fisherman's Cove; too low-poly to replace the bespoke fishing-skiff hero asset.",
       "integrationTarget": "Assets/ArtSource/RedBay/CC0/Props/FlatBottomedBoat/",
-      "status": "DISCOVERED_NOT_DOWNLOADED",
-      "downloaded": false,
+      "status": "DOWNLOADED_SHA256_VERIFIED",
+      "downloaded": true,
       "imported": false,
       "runtimePromotionAllowed": false,
       "sourceIntegrity": {
@@ -317,7 +377,27 @@
             "url": "https://tevy.dev/models/flat-bottom-boat/v1/lod2.glb"
           }
         ]
-      }
+      },
+      "downloadedFiles": [
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Props/FlatBottomedBoat/LOD0.glb",
+          "bytes": 871124,
+          "sha256": "03cdbcf3beef64627ba8eb9bc25684199c33d46a64d99f3afba701ef7de8815d",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Props/FlatBottomedBoat/LOD1.glb",
+          "bytes": 274936,
+          "sha256": "d751782bcce976b3550d630f7a7bc5b93554256e812bbf9fb6345dbee96f75ed",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Props/FlatBottomedBoat/LOD2.glb",
+          "bytes": 84196,
+          "sha256": "fa050e18fb81b17f15219b5aa6cad2a1f118afee348f151a48445a25ff54f1b9",
+          "state": "DOWNLOADED_VERIFIED"
+        }
+      ]
     },
     {
       "id": "tevy-radio-mast-camp",
@@ -364,8 +444,8 @@
       ],
       "intendedUse": "Candidate for a distant or secondary communications outpost silhouette; inspect duplicate generator/cable content before merging with the authored outpost.",
       "integrationTarget": "Assets/ArtSource/RedBay/CC0/Industrial/RadioMastCamp/",
-      "status": "DISCOVERED_NOT_DOWNLOADED",
-      "downloaded": false,
+      "status": "DOWNLOADED_SHA256_VERIFIED",
+      "downloaded": true,
       "imported": false,
       "runtimePromotionAllowed": false,
       "sourceIntegrity": {
@@ -391,7 +471,27 @@
             "url": "https://tevy.dev/models/radio-mast-camp/v1/lod2.glb"
           }
         ]
-      }
+      },
+      "downloadedFiles": [
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Industrial/RadioMastCamp/LOD0.glb",
+          "bytes": 1916772,
+          "sha256": "ee24d0c2f9508832dd3e02a54cedc862a31b5e7672358035294fb5045e2ab462",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Industrial/RadioMastCamp/LOD1.glb",
+          "bytes": 1091180,
+          "sha256": "59f7e872cb00eaeb04e1bc48fce7cc37debb852624ffda33f571be998242c7ea",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Industrial/RadioMastCamp/LOD2.glb",
+          "bytes": 194396,
+          "sha256": "490a84278e492ba51c0a067adeb1d2e0368b8f178169d268d54f0e828786f355",
+          "state": "DOWNLOADED_VERIFIED"
+        }
+      ]
     },
     {
       "id": "polyhaven-low-tide-rocks",
@@ -532,10 +632,30 @@
       ],
       "intendedUse": "Macro-scale river margin and crossing approach rocks. Use only in authored dry/partially submerged bank pockets, with collision off unless a deliberate obstacle; avoid filling the active channel.",
       "integrationTarget": "Assets/ArtSource/RedBay/CC0/Geology/GraniteRiverBoulder/",
-      "status": "DISCOVERED_NOT_DOWNLOADED",
-      "downloaded": false,
+      "status": "DOWNLOADED_SHA256_VERIFIED",
+      "downloaded": true,
       "imported": false,
-      "runtimePromotionAllowed": false
+      "runtimePromotionAllowed": false,
+      "downloadedFiles": [
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Geology/GraniteRiverBoulder/LOD0.glb",
+          "bytes": 1547816,
+          "sha256": "c89c8e3f7721ee934f4a8cc32cf0c788a40f623cad375922276e162caead1282",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Geology/GraniteRiverBoulder/LOD1.glb",
+          "bytes": 374492,
+          "sha256": "6e47c436ae950c79450866c5c83aa167c507ea55d352788eab6fb8bae343c18c",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Geology/GraniteRiverBoulder/LOD2.glb",
+          "bytes": 114124,
+          "sha256": "1db319c4f738201d7bbbc6422e310a6761df3bc348df31bc61f92e532537f52a",
+          "state": "DOWNLOADED_VERIFIED"
+        }
+      ]
     },
     {
       "id": "tevy-greywacke-river-stone-veined",
@@ -605,10 +725,30 @@
       ],
       "intendedUse": "Mid-scale riverbank transition: the source has a wet lower half and visible waterline; use as an authored scatter variation around the river edge, never as random river-channel clutter.",
       "integrationTarget": "Assets/ArtSource/RedBay/CC0/Geology/GreywackeRiverStone/",
-      "status": "DISCOVERED_NOT_DOWNLOADED",
-      "downloaded": false,
+      "status": "DOWNLOADED_SHA256_VERIFIED",
+      "downloaded": true,
       "imported": false,
-      "runtimePromotionAllowed": false
+      "runtimePromotionAllowed": false,
+      "downloadedFiles": [
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Geology/GreywackeRiverStone/LOD0.glb",
+          "bytes": 395872,
+          "sha256": "01a984bdeca4abae44d71909b7dc4fe1b7e6ab701f060841ba56497cb16a1ceb",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Geology/GreywackeRiverStone/LOD1.glb",
+          "bytes": 177788,
+          "sha256": "55c1308ecc6a665d4ffe9bc39fe4a20ffdd544d4471d7b3fff5b0f35ab45e171",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Geology/GreywackeRiverStone/LOD2.glb",
+          "bytes": 65972,
+          "sha256": "6471be8a7c00071240aaa0153fb50da70410433eaf44fe27aef93443b3bddaed",
+          "state": "DOWNLOADED_VERIFIED"
+        }
+      ]
     },
     {
       "id": "tevy-fishing-landing-net",
@@ -678,10 +818,30 @@
       ],
       "intendedUse": "Small prop for Fisherman's Cove near nets/repair/storage but outside loot/interact anchors; LOD chain makes it cheap enough for clustered dressing.",
       "integrationTarget": "Assets/ArtSource/RedBay/CC0/Props/FishingLandingNet/",
-      "status": "DISCOVERED_NOT_DOWNLOADED",
-      "downloaded": false,
+      "status": "DOWNLOADED_SHA256_VERIFIED",
+      "downloaded": true,
       "imported": false,
-      "runtimePromotionAllowed": false
+      "runtimePromotionAllowed": false,
+      "downloadedFiles": [
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Props/FishingLandingNet/LOD0.glb",
+          "bytes": 64984,
+          "sha256": "7c88a800c86d4d2a2bc291d5ccfdda1a545ba80b6ed0efe504f959603777ca42",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Props/FishingLandingNet/LOD1.glb",
+          "bytes": 30340,
+          "sha256": "29b7688604e02fa554b409086982c44a14247425734449bb47404865f095659c",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Props/FishingLandingNet/LOD2.glb",
+          "bytes": 17472,
+          "sha256": "3d015212d4b8b4f8f7b4b5e6a08aa1a862b423f43dc5e13072ec45f964e91484",
+          "state": "DOWNLOADED_VERIFIED"
+        }
+      ]
     },
     {
       "id": "tevy-forest-track-barrier",
@@ -750,10 +910,30 @@
       ],
       "intendedUse": "Secondary closed checkpoint detail, only if the existing authored quarantine barrier is visually inadequate. Do not replace the authored mission/route collision or interact state.",
       "integrationTarget": "Assets/ArtSource/RedBay/CC0/Props/ForestTrackBarrier/",
-      "status": "DISCOVERED_NOT_DOWNLOADED",
-      "downloaded": false,
+      "status": "DOWNLOADED_SHA256_VERIFIED",
+      "downloaded": true,
       "imported": false,
-      "runtimePromotionAllowed": false
+      "runtimePromotionAllowed": false,
+      "downloadedFiles": [
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Props/ForestTrackBarrier/LOD0.glb",
+          "bytes": 573492,
+          "sha256": "39002c6fcadbe600fee2034303e87c586e4e526655cf3b06d00533d83d45d791",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Props/ForestTrackBarrier/LOD1.glb",
+          "bytes": 192180,
+          "sha256": "11bd6d199813764074b6cbad2a0a5c67c8d75665e92928b877a104e1b7874c0c",
+          "state": "DOWNLOADED_VERIFIED"
+        },
+        {
+          "path": "Assets/ArtSource/RedBay/CC0/Props/ForestTrackBarrier/LOD2.glb",
+          "bytes": 62576,
+          "sha256": "46eee3ba327f18eb4cc8038f09e60dce0464e98871abb416ab6317289efc6fe8",
+          "state": "DOWNLOADED_VERIFIED"
+        }
+      ]
     }
   ],
   "nonSelected": [
@@ -789,5 +969,13 @@
       "reason": "The 5 November 2026 announcement says the library is free on Fab, but this is not CC0. Individual Fab Standard License terms, Unreal-only packs/scenes, and repository redistribution boundaries must be checked before any candidate is promoted to Unity runtime.",
       "licenseStatus": "Fab Standard/custom license; not included in CC0 shortlist."
     }
-  ]
+  ],
+  "sourceIngest": {
+    "completedAtUtc": "2026-12-29T22:57:23.434496+00:00",
+    "method": "pinned HTTPS publisher URLs; exact byte-length and SHA-256 verification before placement",
+    "fileCount": 27,
+    "totalBytes": 19582972,
+    "unityImported": false,
+    "runtimePromotionAllowed": false
+  }
 }
