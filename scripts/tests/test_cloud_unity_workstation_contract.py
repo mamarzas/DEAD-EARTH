@@ -118,6 +118,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         self.assertGreaterEqual(workflow.count("lfs: false"), 3)
         self.assertGreaterEqual(workflow.count("validate_runtime_lfs_boundary.py"), 2)
         self.assertIn("AssetStaging/", boundary)
+        self.assertIn("ArtSource/", boundary)
         self.assertIn("Assets/", boundary)
         self.assertIn("git", boundary)
         self.assertIn("lfs", boundary)
