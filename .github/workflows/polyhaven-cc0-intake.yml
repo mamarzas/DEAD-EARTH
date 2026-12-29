@@ -21,7 +21,7 @@ concurrency:
 jobs:
   materialize-and-validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout without hydrating unrelated project LFS payloads
         uses: actions/checkout@v4
@@ -46,17 +46,28 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git-lfs
 
-      - name: Test pinned source materializer
+      - name: Test pinned source materializer and WebP importer-prep transform
         run: |
-          python -m py_compile Tools/CommunityAssetIntake/materialize_polyhaven_props.py Tools/CommunityAssetIntake/test_materialize_polyhaven_props.py
+          python -m py_compile \
+            Tools/CommunityAssetIntake/materialize_polyhaven_props.py \
+            Tools/CommunityAssetIntake/test_materialize_polyhaven_props.py \
+            Tools/CommunityAssetIntake/transcode_polyhaven_webp_glbs.py \
+            Tools/CommunityAssetIntake/test_transcode_polyhaven_webp_glbs.py
           python -m unittest discover -s Tools/CommunityAssetIntake -p "test_*.py" -v
 
       - name: Materialize only the 18 pinned CC0 models into quarantine
         run: python Tools/CommunityAssetIntake/materialize_polyhaven_props.py
 
-      - name: Validate GLB containers, embedded images, geometry and mobile budgets
+      - name: Validate source GLB containers, embedded images, geometry and mobile budgets
         run: |
-          python Tools/CommunityAssetIntake/validate_polyhaven_props.py --root AssetStaging/Community/PolyHaven-CC0-Props
+          python Tools/CommunityAssetIntake/validate_polyhaven_props.py \
+            --root AssetStaging/Community/PolyHaven-CC0-Props
+
+      - name: Create PNG-backed ImporterPrep derivatives without changing source
+        run: |
+          python Tools/CommunityAssetIntake/transcode_polyhaven_webp_glbs.py \
+            --source AssetStaging/Community/PolyHaven-CC0-Props \
+            --output AssetStaging/Community/PolyHaven-CC0-Props/ImporterPrep
 
       - name: Install the already-used Khronos validator outside the project
         shell: bash
@@ -66,61 +77,77 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/gltf-validator" --no-save gltf-validator@2.0.0-dev.3.10
           ln -s "$RUNNER_TEMP/gltf-validator/node_modules" Tools/AjaxPipeline/node_modules
 
-      - name: Run Khronos glTF validation on all 18 models
+      - name: Run Khronos glTF validation on 18 sources and 18 ImporterPrep derivatives
         shell: bash
         run: |
           set -euo pipefail
-          model_count="$(find AssetStaging/Community/PolyHaven-CC0-Props -type f -name model.glb | wc -l)"
-          if [ "$model_count" -ne 18 ]; then
-            echo "Expected exactly 18 candidate GLBs; found $model_count."
-            exit 1
-          fi
-          mkdir -p "$RUNNER_TEMP/gltf-reports"
-          for model in $(find AssetStaging/Community/PolyHaven-CC0-Props -type f -name model.glb -print | sort); do
-            node Tools/AjaxPipeline/validate_glb.mjs "$model"
-          done
-          while IFS= read -r report; do
-            asset_dir="$(dirname "$report")"
-            asset_id="$(basename "$asset_dir")"
-            mv "$report" "$RUNNER_TEMP/gltf-reports/$asset_id.gltf-validator.json"
-          done < <(find AssetStaging/Community/PolyHaven-CC0-Props -type f -name '*.gltf-validator.json' -print | sort)
-          rm -f Tools/AjaxPipeline/node_modules
-          report_count="$(find "$RUNNER_TEMP/gltf-reports" -type f -name '*.json' | wc -l)"
-          echo "Khronos reports produced: $report_count"
-          if [ "$report_count" -ne 18 ]; then
-            echo "Expected 18 Khronos reports; found $report_count."
+          source_root="AssetStaging/Community/PolyHaven-CC0-Props"
+          prep_root="$source_root/ImporterPrep"
+          source_count="$(find "$source_root" -mindepth 2 -maxdepth 2 -type f -name model.glb | wc -l)"
+          prep_count="$(find "$prep_root" -mindepth 2 -maxdepth 2 -type f -name model.glb | wc -l)"
+          if [ "$source_count" -ne 18 ] || [ "$prep_count" -ne 18 ]; then
+            echo "Expected 18 sources and 18 ImporterPrep derivatives; found $source_count and $prep_count."
             exit 1
           fi
 
-      - name: Verify LFS tracking, commit source-only candidates and report
+          for tier in Source ImporterPrep; do
+            if [ "$tier" = "Source" ]; then
+              scan_root="$source_root"
+            else
+              scan_root="$prep_root"
+            fi
+            report_root="$source_root/Validation/Khronos/$tier"
+            mkdir -p "$report_root"
+            while IFS= read -r -d '' model; do
+              node Tools/AjaxPipeline/validate_glb.mjs "$model"
+              asset_id="$(basename "$(dirname "$model")")"
+              mv "$model.gltf-validator.json" "$report_root/$asset_id.json"
+            done < <(find "$scan_root" -mindepth 2 -maxdepth 2 -type f -name model.glb -print0 | sort -z)
+          done
+
+          rm -f Tools/AjaxPipeline/node_modules
+          source_reports="$(find "$source_root/Validation/Khronos/Source" -type f -name '*.json' | wc -l)"
+          prep_reports="$(find "$source_root/Validation/Khronos/ImporterPrep" -type f -name '*.json' | wc -l)"
+          echo "Khronos reports: source=$source_reports ImporterPrep=$prep_reports"
+          if [ "$source_reports" -ne 18 ] || [ "$prep_reports" -ne 18 ]; then
+            echo "Expected 36 Khronos reports."
+            exit 1
+          fi
+
+      - name: Verify LFS tracking, commit source and prepared candidates
         shell: bash
         run: |
           set -euo pipefail
           git lfs install --local
-          attribute="$(git check-attr filter -- AssetStaging/Community/PolyHaven-CC0-Props/generator/model.glb | awk -F': ' '{print $NF}')"
-          if [ "$attribute" != "lfs" ]; then
-            echo "GLB payload is not covered by Git LFS (.gitattributes filter=$attribute)."
-            exit 1
-          fi
+          for model in \
+            AssetStaging/Community/PolyHaven-CC0-Props/generator/model.glb \
+            AssetStaging/Community/PolyHaven-CC0-Props/ImporterPrep/generator/model.glb; do
+            attribute="$(git check-attr filter -- "$model" | awk -F': ' '{print $NF}')"
+            if [ "$attribute" != "lfs" ]; then
+              echo "$model is not covered by Git LFS (filter=$attribute)."
+              exit 1
+            fi
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add AssetStaging/Community/PolyHaven-CC0-Props/
           git diff --cached --check
           if git diff --cached --quiet; then
-            echo "All pinned source candidates already exist; no source commit required."
+            echo "All pinned source candidates and importer-prep derivatives are already current."
             exit 0
           fi
-          git commit -m "assets: materialize 18 checksum-pinned Poly Haven CC0 props"
+          git commit -m "assets: prepare PNG-backed GLBs for Unity importer review"
           git lfs push origin HEAD
           git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
 
-      - name: Upload source and validator reports
+      - name: Upload source, derivatives, manifests and validator reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: dead-earth-polyhaven-cc0-intake
           path: |
+            AssetStaging/Community/PolyHaven-CC0-Props/**/*.glb
+            AssetStaging/Community/PolyHaven-CC0-Props/**/*.json
             AssetStaging/Community/PolyHaven-CC0-Props/*.json
-            $RUNNER_TEMP/gltf-reports/
           if-no-files-found: warn
           retention-days: 14
