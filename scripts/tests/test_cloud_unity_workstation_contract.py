@@ -225,12 +225,22 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         self.assertEqual(config["hostRequirements"]["cpus"], 4)
         self.assertEqual(config["hostRequirements"]["memory"], "16gb")
         self.assertEqual(config["hostRequirements"]["storage"], "32gb")
-        for key in ("postCreateCommand", "postStartCommand", "onCreateCommand", "updateContentCommand"):
+        self.assertEqual(
+            config["postCreateCommand"],
+            "bash Tools/CloudUnityWorkstation/Initialize-Codespaces-FreeCPU.sh",
+        )
+        for key in ("postStartCommand", "onCreateCommand", "updateContentCommand"):
             self.assertNotIn(key, config)
         serialized = json.dumps(config, sort_keys=True)
         self.assertNotIn("DEAD-EARTH-ASSET-STAGING", serialized)
         self.assertNotIn("transfer-staging-lfs-codespaces.sh", serialized)
         self.assertIn("Documentation/CLOUD_UNITY_WORKSTATION.md", serialized)
+
+        bootstrap = (TOOLS / "Initialize-Codespaces-FreeCPU.sh").read_text(encoding="utf-8")
+        self.assertIn("git lfs install --local --skip-smudge", bootstrap)
+        for forbidden in ("git lfs fetch", "git lfs push", "git push", "transfer-staging-lfs-codespaces.sh"):
+            self.assertNotIn(forbidden, bootstrap)
+
 
 
 if __name__ == "__main__":
