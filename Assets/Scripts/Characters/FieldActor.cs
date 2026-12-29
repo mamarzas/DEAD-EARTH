@@ -50,6 +50,7 @@ namespace DeadEarth.Characters
         bool interactionIsPickup;
         float footstepPan=.15f;
         bool leftFootContactNext = true;
+        bool reloadCuePending;
         ThirdPersonExplorer movement;
         GameObject ar,handgun;
         CharacterController body;
@@ -108,6 +109,7 @@ namespace DeadEarth.Characters
             if (Weapon)
             {
                 Weapon.Fired += OnWeaponFired;
+                Weapon.ReloadStarted += OnWeaponReloadStarted;
                 Weapon.ReloadFinished += Snapshot;
             }
             if (Brain) Brain.Shot += OnBrainShot;
@@ -136,6 +138,7 @@ namespace DeadEarth.Characters
             if (Weapon)
             {
                 Weapon.Fired -= OnWeaponFired;
+                Weapon.ReloadStarted -= OnWeaponReloadStarted;
                 Weapon.ReloadFinished -= Snapshot;
             }
             if (Brain) Brain.Shot -= OnBrainShot;
@@ -631,6 +634,12 @@ namespace DeadEarth.Characters
             if (embodiment) embodiment.TriggerAction(bodyAction, duration, focusTarget);
         }
 
+        void OnWeaponReloadStarted()
+        {
+            // Reload audio is deliberately delayed until the selected animation phase.
+            reloadCuePending = true;
+        }
+
         void OnWeaponFired()
         {
             if (!Weapon) return;
@@ -789,7 +798,7 @@ namespace DeadEarth.Characters
                     rig.CrossFade(animationName,next=="Fire"||next=="Land"?.05f:.14f);
                     playing=animationName;
                 }
-                if(next=="Reload" && Weapon && !Weapon.ReloadAudioStarted)
+                if(next=="Reload" && Weapon && reloadCuePending && !Weapon.ReloadAudioStarted)
                 {
                     double targetDspTime=AudioSettings.dspTime;
                     if(animationName=="Reload" && state.length>0.001f && state.speed>0.001f)
@@ -797,6 +806,7 @@ namespace DeadEarth.Characters
                             state.speed/state.length,0.02f,AudioSettings.dspTime,out targetDspTime);
                     if(!Weapon.StartReloadAudio(targetDspTime) && bus!=null)
                         bus.FxAt("Reload",transform.position,20f,transform);
+                    reloadCuePending = false;
                 }
             }
             else if (animatorRig && animatorRig.runtimeAnimatorController)
@@ -816,7 +826,7 @@ namespace DeadEarth.Characters
                     Weapon && Weapon.IsReloading && Weapon.ReloadDurationSeconds>0.01f && reloadState.length>0.01f)
                     animatorSpeed = reloadState.length/Weapon.ReloadDurationSeconds;
                 animatorRig.speed = Mathf.Clamp(animatorSpeed,0.1f,3f);
-                if(next=="Reload" && Weapon && !Weapon.ReloadAudioStarted)
+                if(next=="Reload" && Weapon && reloadCuePending && !Weapon.ReloadAudioStarted)
                 {
                     double targetDspTime=AudioSettings.dspTime;
                     if(string.Equals(animatorState,"Reload",StringComparison.OrdinalIgnoreCase) &&
@@ -825,6 +835,7 @@ namespace DeadEarth.Characters
                             animatorSpeed/reloadState.length,0.02f,AudioSettings.dspTime,out targetDspTime);
                     if(!Weapon.StartReloadAudio(targetDspTime) && bus!=null)
                         bus.FxAt("Reload",transform.position,20f,transform);
+                    reloadCuePending = false;
                 }
             }
         }
