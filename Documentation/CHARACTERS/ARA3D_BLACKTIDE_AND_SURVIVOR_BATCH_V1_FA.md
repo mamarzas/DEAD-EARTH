@@ -38,6 +38,10 @@ Source commit: 82fbaaa689d6b94fea5c05fda8edea6372c523be
 مدل داده: MakeHuman-derived CC0 1.0  
 Game Rig: 65-bone, Mixamo-compatible, Unity Humanoid, with WeaponR socket.
 
+برای هر Archetype دو سطح خروجی تولید می‌شود:
+- **Medium:** Candidate موبایل و نزدیک‌ترین سطح به Runtime؛ هدف حدود 30k triangle، تکسچر 1K، سقف 45k triangle و 4 material slots.
+- **HighSource:** منبع مرجع برای bake کردن جزئیات پوست/لباس، استخراج normal detail و retopology؛ هدف حدود 120k–160k triangle و تکسچر تا 2K. این فایل صراحتاً برای Android Runtime نیست و فقط در Source Intake می‌ماند.
+
 فرآیند هر Recipe:
 
 1. Recipe مخصوص Archetype خوانده می‌شود و به HumanParams کامل CLI تبدیل می‌گردد؛ سن سالانه به دامنهٔ normalized موردنیاز MakeHuman نگاشت می‌شود.
