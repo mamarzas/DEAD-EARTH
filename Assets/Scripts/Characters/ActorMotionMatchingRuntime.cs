@@ -15,6 +15,7 @@ namespace DeadEarth.Characters
         private const float SearchIntervalSeconds = 0.10f;
         private const float TransitionSeconds = 0.12f;
         private const float MinimumSearchSpeed = 0.12f;
+        private const float MinimumClipSwitchIntervalSeconds = 0.28f;
 
         [SerializeField] private MotionMatchingDatabase database;
         [SerializeField, Min(0f)] private float poseWeight = 1f;
@@ -39,7 +40,7 @@ namespace DeadEarth.Characters
         private bool hasPreviousRootRotation;
         private float nextSearchTime;
         private int currentClipIndex = -1;
-        private float currentClipTime;
+        private float lastClipSwitchTime = float.NegativeInfinity;
 
         public bool IsDatabaseReady { get; private set; }
         public int CurrentClipIndex => currentClipIndex;
@@ -293,6 +294,23 @@ namespace DeadEarth.Characters
             {
                 animator.CrossFadeInFixedTime(
                     stateHash, TransitionSeconds * 0.5f, 0, targetNormalizedTime);
+            }
+
+            bool changingClip = currentClipIndex != match.ClipIndex;
+            if (changingClip && currentClipIndex >= 0 &&
+                currentClipIndex < database.Clips.Length &&
+                database.Clips[currentClipIndex].actionTag == clip.actionTag &&
+                Time.time - lastClipSwitchTime < MinimumClipSwitchIntervalSeconds &&
+                !currentMatches && !nextMatches)
+            {
+                return;
+            }
+
+            if (!currentMatches && !nextMatches)
+            {
+                animator.CrossFadeInFixedTime(
+                    stateHash, TransitionSeconds, 0, targetNormalizedTime);
+                lastClipSwitchTime = Time.time;
             }
 
             currentClipIndex = match.ClipIndex;
