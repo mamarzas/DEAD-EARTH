@@ -169,15 +169,67 @@ namespace DeadEarth.Combat
             Renderer[] renderers = node.GetComponentsInChildren<Renderer>(true);
             if (renderers == null || renderers.Length == 0) return 0f;
 
-            Bounds combined = renderers[0].bounds;
-            for (int i = 1; i < renderers.Length; i++)
-                if (renderers[i]) combined.Encapsulate(renderers[i].bounds);
+            float minimum = float.PositiveInfinity;
+            float maximum = float.NegativeInfinity;
+            Vector3 axis = worldAxis.sqrMagnitude > 0.000001f
+                ? worldAxis.normalized
+                : Vector3.down;
 
-            Vector3 axis = new Vector3(
-                Mathf.Abs(worldAxis.x),
-                Mathf.Abs(worldAxis.y),
-                Mathf.Abs(worldAxis.z));
-            return 2f * Vector3.Dot(combined.extents, axis);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Renderer renderer = renderers[i];
+                if (!renderer) continue;
+
+                Bounds localBounds;
+                bool hasMeshBounds = false;
+                if (renderer is SkinnedMeshRenderer skinned)
+                {
+                    localBounds = skinned.localBounds;
+                    hasMeshBounds = true;
+                }
+                else
+                {
+                    MeshFilter filter = renderer.GetComponent<MeshFilter>();
+                    if (filter && filter.sharedMesh)
+                    {
+                        localBounds = filter.sharedMesh.bounds;
+                        hasMeshBounds = true;
+                    }
+                    else
+                    {
+                        localBounds = renderer.bounds;
+                    }
+                }
+
+                // Project the eight transformed mesh-local AABB corners onto the motion
+                // axis. This avoids the additional overestimate introduced by projecting a
+                // world-axis-aligned Renderer.bounds box for a rotated weapon.
+                for (int cornerIndex = 0; cornerIndex < 8; cornerIndex++)
+                {
+                    Vector3 corner;
+                    if (hasMeshBounds)
+                    {
+                        corner = new Vector3(
+                            (cornerIndex & 1) == 0 ? localBounds.min.x : localBounds.max.x,
+                            (cornerIndex & 2) == 0 ? localBounds.min.y : localBounds.max.y,
+                            (cornerIndex & 4) == 0 ? localBounds.min.z : localBounds.max.z);
+                        corner = renderer.transform.TransformPoint(corner);
+                    }
+                    else
+                    {
+                        corner = new Vector3(
+                            (cornerIndex & 1) == 0 ? localBounds.min.x : localBounds.max.x,
+                            (cornerIndex & 2) == 0 ? localBounds.min.y : localBounds.max.y,
+                            (cornerIndex & 4) == 0 ? localBounds.min.z : localBounds.max.z);
+                    }
+
+                    float projection = Vector3.Dot(corner, axis);
+                    minimum = Mathf.Min(minimum, projection);
+                    maximum = Mathf.Max(maximum, projection);
+                }
+            }
+
+            return minimum <= maximum ? Mathf.Max(0f, maximum - minimum) : 0f;
         }
 
         private void BuildCueTimeline()
@@ -451,209 +503,4 @@ namespace DeadEarth.Combat
         }
     }
 
-    public static class WeaponMechanicsTimelineMath
-    {
-        public static float SmoothStep01(float value)
-        {
-            float t = Mathf.Clamp01(value);
-            return t * t * (3f - 2f * t);
-        }
-
-        public static float MagazineOffset(float phase)
-        {
-            float p = Mathf.Clamp01(phase);
-            if (p < 0.13f) return 0f;
-            if (p < 0.25f) return SmoothStep01((p - 0.13f) / 0.12f);
-            if (p < 0.58f) return 1f;
-            if (p < 0.70f) return 1f - SmoothStep01((p - 0.58f) / 0.12f);
-            return 0f;
-        }
-
-        public static float BoltOffset(float phase)
-        {
-            float p = Mathf.Clamp01(phase);
-            if (p < 0.78f) return 0f;
-            if (p < 0.855f) return SmoothStep01((p - 0.78f) / 0.075f);
-            if (p < 0.88f) return 1f;
-            if (p < 0.95f) return 1f - SmoothStep01((p - 0.88f) / 0.07f);
-            return 0f;
-        }
-    }
-
-    public enum WeaponMechanicCue
-    {
-        MagazineLatch,
-        MagazineRemove,
-        MagazineSeat,
-        BoltRear,
-        BoltReturn
-    }
-
-    public static class WeaponMechanicsAudioBank
-    {
-        private static readonly Dictionary<string, AudioClip> Cache =
-            new Dictionary<string, AudioClip>(StringComparer.Ordinal);
-
-        public static AudioClip GetClip(string weaponId, WeaponMechanicCue cue)
-        {
-            if (string.IsNullOrWhiteSpace(weaponId)) return null;
-            int sampleRate = Mathf.Clamp(AudioSettings.outputSampleRate, 22050, 96000);
-            string key = weaponId + "_" + cue + "_" + sampleRate;
-            if (Cache.TryGetValue(key, out AudioClip cached) && cached) return cached;
-
-            AudioClip generated = Generate(weaponId, cue, sampleRate);
-            if (generated) Cache[key] = generated;
-            return generated;
-        }
-
-        private static AudioClip Generate(string weaponId, WeaponMechanicCue cue, int sampleRate)
-        {
-            float duration = Duration(cue);
-            int sampleCount = Mathf.Max(64, Mathf.CeilToInt(duration * sampleRate));
-            float[] samples = new float[sampleCount];
-            uint random = StableSeed(weaponId + ":" + cue);
-            float baseHz = WeaponResonance(weaponId);
-            float eventOffset = cue switch
-            {
-                WeaponMechanicCue.MagazineLatch => 430f,
-                WeaponMechanicCue.MagazineRemove => 120f,
-                WeaponMechanicCue.MagazineSeat => 260f,
-                WeaponMechanicCue.BoltRear => 570f,
-                WeaponMechanicCue.BoltReturn => 760f,
-                _ => 0f
-            };
-
-            float f1 = Mathf.Clamp(baseHz + eventOffset, 110f, sampleRate * 0.20f);
-            float f2 = Mathf.Min(sampleRate * 0.22f, f1 * 1.57f);
-            float f3 = Mathf.Min(sampleRate * 0.24f, f1 * 2.31f);
-            float tau1 = cue == WeaponMechanicCue.MagazineRemove ? 0.052f : 0.031f;
-            float tau2 = cue == WeaponMechanicCue.MagazineSeat ? 0.026f : 0.019f;
-            float tau3 = 0.012f;
-            float noiseAlpha = Mathf.Clamp01(1f - Mathf.Exp(-2f * Mathf.PI * 4200f / sampleRate));
-            float lowNoise = 0f;
-            float previousInput = 0f;
-            float previousOutput = 0f;
-            const float dcPole = 0.995f;
-            float peak = 0f;
-
-            for (int i = 0; i < sampleCount; i++)
-            {
-                float t = i / (float)sampleRate;
-                float noise = NextNoise(ref random);
-                lowNoise += noiseAlpha * (noise - lowNoise);
-                float highNoise = noise - lowNoise;
-
-                float modal =
-                    0.34f * Mathf.Sin(2f * Mathf.PI * f1 * t) * Mathf.Exp(-t / tau1) +
-                    0.20f * Mathf.Sin(2f * Mathf.PI * f2 * t + 0.31f) * Mathf.Exp(-t / tau2) +
-                    0.10f * Mathf.Sin(2f * Mathf.PI * f3 * t + 0.77f) * Mathf.Exp(-t / tau3);
-
-                float friction = cue == WeaponMechanicCue.MagazineRemove
-                    ? highNoise * 0.18f * Mathf.Exp(-t / 0.075f)
-                    : cue == WeaponMechanicCue.MagazineSeat
-                        ? (lowNoise * 0.12f + highNoise * 0.10f) * Mathf.Exp(-t / 0.045f)
-                        : highNoise * 0.08f * Mathf.Exp(-t / 0.018f);
-
-                float contact = ContactEnvelope(t, cue) *
-                    (0.62f * NextNoise(ref random) +
-                     0.38f * Mathf.Sin(2f * Mathf.PI * (f1 * 1.18f) * t));
-
-                float attack = Mathf.Clamp01(t / 0.00055f);
-                float tail = Mathf.Clamp01((duration - t) / 0.008f);
-                float signal = (modal + friction + contact) * attack * tail;
-
-                float output = signal - previousInput + dcPole * previousOutput;
-                previousInput = signal;
-                previousOutput = output;
-                samples[i] = output;
-                peak = Mathf.Max(peak, Mathf.Abs(output));
-            }
-
-            float normalization = peak > 0.00001f ? 0.70f / peak : 1f;
-            for (int i = 0; i < samples.Length; i++)
-                samples[i] = Mathf.Clamp(samples[i] * normalization, -0.70f, 0.70f);
-
-            AudioClip clip = AudioClip.Create(
-                "DE_Wpn_" + weaponId + "_" + cue,
-                sampleCount,
-                1,
-                sampleRate,
-                false);
-
-            if (!clip || !clip.SetData(samples, 0))
-            {
-                if (clip) UnityEngine.Object.Destroy(clip);
-                return null;
-            }
-            return clip;
-        }
-
-        private static float ContactEnvelope(float time, WeaponMechanicCue cue)
-        {
-            float first = Mathf.Exp(-Mathf.Pow((time - 0.0015f) / 0.0012f, 2f));
-            switch (cue)
-            {
-                case WeaponMechanicCue.MagazineLatch:
-                    return first;
-                case WeaponMechanicCue.MagazineRemove:
-                    return 0.34f * first +
-                        0.65f * Mathf.Exp(-Mathf.Pow((time - 0.048f) / 0.0045f, 2f));
-                case WeaponMechanicCue.MagazineSeat:
-                    return 0.50f * first +
-                        0.78f * Mathf.Exp(-Mathf.Pow((time - 0.033f) / 0.0028f, 2f));
-                case WeaponMechanicCue.BoltRear:
-                    return 0.75f * first +
-                        0.30f * Mathf.Exp(-Mathf.Pow((time - 0.052f) / 0.003f, 2f));
-                case WeaponMechanicCue.BoltReturn:
-                    return first;
-                default:
-                    return first;
-            }
-        }
-
-        private static float Duration(WeaponMechanicCue cue)
-        {
-            switch (cue)
-            {
-                case WeaponMechanicCue.MagazineRemove: return 0.155f;
-                case WeaponMechanicCue.MagazineSeat: return 0.112f;
-                case WeaponMechanicCue.BoltRear: return 0.128f;
-                case WeaponMechanicCue.BoltReturn: return 0.092f;
-                default: return 0.078f;
-            }
-        }
-
-        private static float WeaponResonance(string weaponId)
-        {
-            switch (weaponId)
-            {
-                case "K9": return 690f;
-                case "AR4": return 540f;
-                case "SentinelAR": return 625f;
-                case "ViperSMG": return 505f;
-                case "Breach12": return 410f;
-                case "Longwatch": return 585f;
-                default: return 560f;
-            }
-        }
-
-        private static uint StableSeed(string value)
-        {
-            uint hash = 2166136261u;
-            for (int i = 0; i < value.Length; i++)
-            {
-                hash ^= value[i];
-                hash *= 16777619u;
-            }
-            return hash == 0u ? 0x9E3779B9u : hash;
-        }
-
-        private static float NextNoise(ref uint state)
-        {
-            state ^= state << 13;
-            state ^= state >> 17;
-            state ^= state << 5;
-            return (state / 2147483648f) - 1f;
-        }
-    }
 }
