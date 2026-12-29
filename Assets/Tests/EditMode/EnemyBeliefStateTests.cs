@@ -149,6 +149,24 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void LearnedDirectionChangesOnlySearchAngleNotRadialProbability()
+        {
+            var baseline = new EnemyBeliefState();
+            var biased = new EnemyBeliefState();
+            baseline.Observe(Vector3.zero, 1f, 0.55f, 0f, 0.055f);
+            biased.Observe(Vector3.zero, 1f, 0.55f, 0f, 0.055f);
+
+            Assert.IsTrue(baseline.TryGetSearchPoint(2, 4, 5.5f, 81, out Vector3 plain));
+            Assert.IsTrue(biased.TryGetSearchPoint(
+                2, 4, 5.5f, 81, Vector2.up, 1f, out Vector3 directed));
+
+            float plainRadius = new Vector2(plain.x, plain.z).magnitude;
+            float directedRadius = new Vector2(directed.x, directed.z).magnitude;
+            Assert.AreEqual(plainRadius, directedRadius, 0.0001f);
+            Assert.AreNotEqual(plain, directed);
+        }
+
+        [Test]
         public void ResetClearsAllBeliefState()
         {
             var belief = new EnemyBeliefState();

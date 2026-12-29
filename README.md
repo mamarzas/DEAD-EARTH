@@ -38,7 +38,7 @@ See [Documentation/ENEMY_MODEL_AUDIT.md](Documentation/ENEMY_MODEL_AUDIT.md) for
 
 ## BLACKTIDE adaptive intelligence
 
-The existing offline enemy FSM, evidence memory and delayed squad coordination are being extended with BAI-01: a per-agent probabilistic belief state and uncertainty-aware deterministic search. The implementation and validation boundary are documented in [the Persian BAI-01 technical specification](Documentation/BLACKTIDE_ADAPTIVE_INTELLIGENCE_V1_FA.md) and [the enemy AI status](Documentation/BLACKTIDE_ENEMY_AI.md). The feature is being delivered on a branch/PR; Unity runtime and Android validation are not yet claimed.
+The existing offline enemy FSM, evidence memory and delayed squad coordination are extended on the feature branch with BAI-01–04: per-agent probabilistic belief/search, direct-visual player-pattern memory, expected-information-gain tactical viewpoints and actor-local causal acoustic calibration. The implementation and validation boundary are documented in [the Persian BAI-01–04 technical specification](Documentation/BLACKTIDE_ADAPTIVE_INTELLIGENCE_V2_FA.md), [the BAI-01 equations and sensor contract](Documentation/BLACKTIDE_ADAPTIVE_INTELLIGENCE_V1_FA.md) and [the enemy AI status](Documentation/BLACKTIDE_ENEMY_AI.md). Source integration and tests are present on a draft PR; Unity runtime, encounter and Android validation are not yet claimed.
 
 ## Import workflow safety
 

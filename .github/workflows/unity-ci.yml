@@ -71,10 +71,12 @@ jobs:
     name: C# syntax validation (Roslyn)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      # This job parses only C# source. Do not hydrate unrelated LFS payloads:
+      # missing external LFS objects must not prevent syntax diagnostics from running.
+      - name: Checkout source without LFS payloads
         uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:

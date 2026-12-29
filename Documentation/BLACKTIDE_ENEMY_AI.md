@@ -1,6 +1,6 @@
 # BLACKTIDE — Chapter 01 Living Enemy Intelligence
 
-**Status:** the existing deterministic squad AI is source-integrated in the canonical project. BAI-01 belief-driven investigation/search is source-implemented on feature/blacktide-adaptive-belief-search-v1; its EditMode tests are authored but not executed. Unity compilation, Play Mode, NavMesh and Android/device validation remain unverified.  
+**Status:** the existing deterministic squad AI plus BAI-01–04 adaptive intelligence are source-integrated on feature/blacktide-adaptive-belief-search-v1. New and existing EditMode tests are authored but not executed. Unity compilation, Play Mode, NavMesh and Android/device validation remain unverified.  
 **Target:** Unity 6000.7.1f1, URP, Android, offline single-player.  
 **Canonical scope:** Chapter 01 missions 01-01, 01-02 and 01-03. The design preserves the existing Dead Earth / Red Bay / Eldraski narrative and does not add the previously improvised Harlan/Neda plot as canon.
 
@@ -159,3 +159,15 @@ Detailed equations, sensor assumptions, runtime flow, mobile budgets and accepta
 [Documentation/BLACKTIDE_ADAPTIVE_INTELLIGENCE_V1_FA.md](BLACKTIDE_ADAPTIVE_INTELLIGENCE_V1_FA.md).
 
 **Validation boundary:** source and EditMode tests are present on the feature branch. Tests have not been run in Unity. PlayMode, NavMesh, Android IL2CPP, device performance and sensory fairness remain open gates.
+
+
+## BAI-02–04 — adaptive pattern, information and causal reasoning
+
+- **BAI-02 — Player Behavior Pattern Memory:** a per-enemy bounded Beta evidence model learns left/right turning tendency only from spaced direct-visual position samples. A qualified preference subtly biases the angular ordering of later search points; it cannot move the belief mean, alter uncertainty or bypass NavMesh.
+- **BAI-03 — Expected Information Gain:** cover-peek, flank and advance viewpoints receive a bounded `q × ln(1 + P/R)` nats estimate from the last-known belief. The score favors a feasible position expected to reduce uncertainty without authorizing fire or inventing a reachable action.
+- **BAI-04 — Causal Cue Calibration:** each enemy locally links heard acoustic cue classes to subsequent direct visual confirmation or a completed bounded search miss. The memory is transient, six-pending-cue bounded and never reads the global WorldMemoryLedger or campaign hidden state.
+
+Detailed equations, Bayesian priors, buffer limits, cue resolution windows, lifecycle and test gates:
+[Documentation/BLACKTIDE_ADAPTIVE_INTELLIGENCE_V2_FA.md](BLACKTIDE_ADAPTIVE_INTELLIGENCE_V2_FA.md).
+
+**Validation boundary:** source and regression tests are authored on the branch. They have not been executed in Unity. The last observed Unity CI run failed before tests/compilation because Git LFS objects referenced by the checkout returned HTTP 404. Unity EditMode/PlayMode, NavMesh, Android IL2CPP, sensory fairness and physical-device performance remain open gates.

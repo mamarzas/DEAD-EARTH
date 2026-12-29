@@ -88,6 +88,8 @@ namespace DeadEarth.Combat
         private float nextRoutineLodUpdateAt;
         private readonly EnemyAgentMemory agentMemory = new EnemyAgentMemory();
         private readonly EnemyBeliefState beliefState = new EnemyBeliefState();
+        private readonly EnemyPlayerPatternMemory playerPatternMemory = new EnemyPlayerPatternMemory();
+        private readonly EnemyCausalMemory causalMemory = new EnemyCausalMemory();
         private bool hasEvidenceMemory;
         private float configuredAgentSpeed = 1.72f;
         private float legInjuryUntil;
@@ -400,6 +402,8 @@ namespace DeadEarth.Combat
             {
                 Vector3 observedPosition = target.position;
                 beliefState.Observe(observedPosition, 1f, 0.55f, Time.time, 0.055f);
+                playerPatternMemory.ObserveDirectPosition(observedPosition, Time.time);
+                causalMemory.CorroborateVisual(observedPosition, Time.time);
                 agentMemory.Remember(EnemyEvidenceKind.Visual, observedPosition, 1f,
                     characterProfile != null ? characterProfile.id : string.Empty,
                     GetInstanceID(), Time.time, Time.time + memorySeconds);
@@ -664,7 +668,11 @@ namespace DeadEarth.Combat
             strength *= transmission;
 
             float confidence = Mathf.Clamp01(0.18f + strength * 0.72f);
+            confidence *= causalMemory.GetReliabilityScale(kind, Time.time);
             if (confidence < 0.22f) return;
+
+            causalMemory.ObserveCue(
+                kind, position, radius, Time.time, source ? source.GetInstanceID() : 0);
 
             float measurementStdDev = Mathf.Clamp(
                 2f + (1f - strength) * 3.2f + (1f - transmission) * 2.5f,
@@ -864,6 +872,8 @@ namespace DeadEarth.Combat
             if (EnemyCombatDecisionRules.ShouldFinishSearch(
                 Time.time - searchStartedAt >= searchDuration, CurrentMemoryConfidence()))
             {
+                // A timeout or decayed confidence is not proof that the whole search
+                // region was covered; only exhausting all authored points may train a miss.
                 ReturnToPatrol();
                 return;
             }
@@ -873,8 +883,25 @@ namespace DeadEarth.Combat
                 return;
 
             searchPointIndex++;
-            if (searchPointIndex >= searchPointCount || !SetSearchDestination())
+            if (searchPointIndex >= searchPointCount)
+            {
+                CompleteLocalSearch();
                 ReturnToPatrol();
+                return;
+            }
+
+            if (!SetSearchDestination())
+                ReturnToPatrol();
+        }
+
+        private void CompleteLocalSearch()
+        {
+            Vector3 center = beliefState.IsInitialized ? beliefState.Position : lastKnownPosition;
+            float coverageRadius = Mathf.Clamp(
+                searchRadius + beliefState.UncertaintyRadius95 * 0.20f,
+                searchRadius,
+                20f);
+            causalMemory.ResolveSearchMiss(center, coverageRadius, Time.time);
         }
 
         private bool SetSearchDestination()
@@ -883,9 +910,15 @@ namespace DeadEarth.Combat
 
             // Use belief radial probability quantiles when evidence exists. Keep the
             // previous deterministic spiral as a bounded fallback for legacy actors.
+            Vector2 preferredDirection = Vector2.zero;
+            float preferenceStrength = 0f;
+            playerPatternMemory.TryGetPreferredSearchDirection(
+                Time.time, out preferredDirection, out preferenceStrength);
+
             Vector3 candidate;
             if (!beliefState.TryGetSearchPoint(
-                    searchPointIndex, searchPointCount, searchRadius, ProfileStableSeed(), out candidate))
+                    searchPointIndex, searchPointCount, searchRadius, ProfileStableSeed(),
+                    preferredDirection, preferenceStrength, out candidate))
             {
                 float angle = searchPointIndex * 2.39996323f;
                 float radius = Mathf.Lerp(1.1f, searchRadius,
@@ -966,6 +999,7 @@ namespace DeadEarth.Combat
             estimatedTargetVelocity = Vector3.zero;
             lastDirectObservationAt = -1f;
             beliefState.Reset();
+            causalMemory.ClearPending();
             activeAction = EnemyTacticalAction.HoldAndFire;
             coverMode = peeking = false;
             CancelWindup();
@@ -1071,11 +1105,36 @@ namespace DeadEarth.Combat
             nextTacticalDecision = Time.time + tacticalThinkInterval;
 
             bool hasCover = TryFindCoverPosition(out Vector3 coverPosition, out Vector3 peekPosition);
+            Vector3 flankPosition = Vector3.zero;
             bool hasFlank = role == EnemySquadRole.Flanker &&
-                            TryFindFlankPosition(out Vector3 flankPosition);
+                            TryFindFlankPosition(out flankPosition);
             Vector3 retreatPosition = Vector3.zero;
             bool hasRetreat = health && health.Normalized < 0.35f &&
                               TryFindRetreatPosition(out retreatPosition);
+            Vector3 advancePosition = Vector3.zero;
+            bool hasAdvanceDestination = distanceToThreat > idealCombatRange + 1.5f &&
+                                         TryFindAdvancePosition(out advancePosition);
+
+            // These estimates use only the last-known belief and already evaluated
+            // candidate viewpoints. NavMesh/path feasibility remains a separate gate.
+            float coverInformationGain = hasCover
+                ? EnemyInformationUtility.ForViewpoint(
+                    peekPosition, lastKnownPosition, beliefState.VarianceM2,
+                    2.4f, sightRange, true)
+                : 0f;
+            float flankInformationGain = hasFlank
+                ? EnemyInformationUtility.ForViewpoint(
+                    flankPosition + Vector3.up * eyeHeight, lastKnownPosition,
+                    beliefState.VarianceM2, 2.4f, sightRange, true)
+                : 0f;
+            bool advanceCanObserveBelief = hasAdvanceDestination && IsClearShotFrom(
+                advancePosition + Vector3.up * eyeHeight,
+                lastKnownPosition + Vector3.up * 1.05f);
+            float advanceInformationGain = hasAdvanceDestination
+                ? EnemyInformationUtility.ForViewpoint(
+                    advancePosition + Vector3.up * eyeHeight, lastKnownPosition,
+                    beliefState.VarianceM2, 2.8f, sightRange, advanceCanObserveBelief)
+                : 0f;
 
             EnemyTacticalContext context = new EnemyTacticalContext
             {
@@ -1094,7 +1153,10 @@ namespace DeadEarth.Combat
                 FlankBias = characterProfile != null ? characterProfile.flankBias : 0f,
                 AdvanceBias = characterProfile != null ? characterProfile.advanceBias : 0f,
                 RetreatBias = characterProfile != null ? characterProfile.retreatBias : 0f,
-                RiskTolerance = characterProfile != null ? characterProfile.riskTolerance : 0.5f
+                RiskTolerance = characterProfile != null ? characterProfile.riskTolerance : 0.5f,
+                CoverInformationGain = coverInformationGain,
+                FlankInformationGain = flankInformationGain,
+                AdvanceInformationGain = advanceInformationGain
             };
 
             EnemyTacticalAction selected = EnemyTacticalUtility.Choose(context, activeAction);
@@ -1125,7 +1187,7 @@ namespace DeadEarth.Combat
                     break;
 
                 case EnemyTacticalAction.Advance:
-                    if (TryFindAdvancePosition(out Vector3 advancePosition))
+                    if (hasAdvanceDestination)
                         BeginTacticalMove(EnemyTacticalAction.Advance, advancePosition);
                     else
                         HoldPosition();
@@ -1511,6 +1573,8 @@ namespace DeadEarth.Combat
             estimatedTargetVelocity = Vector3.zero;
             lastDirectObservationAt = -1f;
             beliefState.Reset();
+            playerPatternMemory.Reset();
+            causalMemory.Reset();
             activeAction = EnemyTacticalAction.HoldAndFire;
         }
 

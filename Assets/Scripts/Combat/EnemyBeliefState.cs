@@ -179,6 +179,24 @@ namespace DeadEarth.Combat
             int stableSeed,
             out Vector3 searchPoint)
         {
+            return TryGetSearchPoint(
+                pointIndex, pointCount, maximumRadiusMeters, stableSeed,
+                Vector2.zero, 0f, out searchPoint);
+        }
+
+        /// <summary>
+        /// Optional learned direction biases only the angular phase of a search sample.
+        /// Belief mean, covariance, radius quantile and NavMesh feasibility are unchanged.
+        /// </summary>
+        public bool TryGetSearchPoint(
+            int pointIndex,
+            int pointCount,
+            float maximumRadiusMeters,
+            int stableSeed,
+            Vector2 preferredDirection,
+            float preferenceStrength,
+            out Vector3 searchPoint)
+        {
             searchPoint = default;
             if (!initialized || !IsFinite(maximumRadiusMeters) ||
                 maximumRadiusMeters <= 0f)
@@ -200,6 +218,16 @@ namespace DeadEarth.Combat
             int normalizedSeed = stableSeed & 0x7fffffff;
             float phase = (normalizedSeed % 1024) / 1024f * TwoPi;
             float angle = phase + boundedIndex * GoldenAngleRadians;
+            if (IsFinite(preferredDirection) && preferredDirection.sqrMagnitude > 0.0001f &&
+                IsFinite(preferenceStrength) && preferenceStrength > 0f)
+            {
+                float preferredAngle = Mathf.Atan2(preferredDirection.y, preferredDirection.x);
+                float blend = Mathf.Clamp01(preferenceStrength) * 0.22f;
+                angle = Mathf.LerpAngle(
+                    angle * Mathf.Rad2Deg,
+                    preferredAngle * Mathf.Rad2Deg,
+                    blend) * Mathf.Deg2Rad;
+            }
 
             searchPoint = Position + new Vector3(
                 Mathf.Cos(angle) * radius,
@@ -256,6 +284,9 @@ namespace DeadEarth.Combat
 
         private static bool IsFinite(Vector3 value) =>
             IsFinite(value.x) && IsFinite(value.y) && IsFinite(value.z);
+
+        private static bool IsFinite(Vector2 value) =>
+            IsFinite(value.x) && IsFinite(value.y);
 
         private static bool IsFinite(float value) =>
             !float.IsNaN(value) && !float.IsInfinity(value);
