@@ -117,8 +117,7 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("activePrefabBefore", source)
         self.assertIn("activePrefabAfter", source)
         self.assertIn("activePlayerPrefabUnchanged = true", source)
-        self.assertIn("Avatar.isHuman", source)
-        self.assertIn('FieldActor.modelName is not AjaxRigged', source) if False else None
+        self.assertIn("animator.avatar.isHuman", source)
         self.assertIn('modelName.stringValue != "AjaxRigged"', source)
         self.assertIn('"CANDIDATE_EDITOR_IMPORT_AND_CONTROLLER_VALIDATED"', source)
 
