@@ -82,6 +82,17 @@ class NaisSpatialTemporalAudioContracts(unittest.TestCase):
         self.assertIn('string manifestId = "sfx_" + legacyVariant.ToLowerInvariant();', director)
         self.assertIn("clip = LoadById(manifestId)", director)
 
+    def test_quadruped_contact_checks_all_four_paws_and_gait_uses_stride_speed(self):
+        embodiment = source("Assets/Scripts/Characters/ActorEmbodiment.cs")
+        actor = source("Assets/Scripts/Characters/FieldActor.cs")
+        movement = source("Assets/Scripts/Player/ThirdPersonExplorer.cs")
+        self.assertIn("GetMappedBone(ActorBone bone)", embodiment)
+        self.assertIn("embodiment.Species == ActorSpecies.Quadruped", actor)
+        for paw in ("FrontLeftFoot", "FrontRightFoot", "HindLeftFoot", "HindRightFoot"):
+            self.assertIn("ActorBone." + paw, actor)
+        self.assertIn("Stride / Mathf.Max(GroundSpeed, 0.25f)", movement)
+        self.assertIn("footstepTimer -= cadenceSeconds", movement)
+
     def test_existing_ai_and_physiology_owners_are_preserved(self):
         brain = source("Assets/Scripts/Combat/EnemyCombatBrain.cs")
         perception = source("Assets/Scripts/Characters/PerceptionNoiseBus.cs")

@@ -224,6 +224,11 @@ namespace DeadEarth.Characters
             return foot;
         }
 
+        public Transform GetMappedBone(ActorBone bone)
+        {
+            return anatomy != null ? anatomy.Get(bone) : null;
+        }
+
         private void Awake()
         {
             if (autoBindOnAwake && !isBound)

@@ -154,9 +154,12 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         if (controller.isGrounded && inputDirection.sqrMagnitude > 0.05f)
         {
             footstepTimer += Time.deltaTime;
-            if (footstepTimer >= footstepInterval * (sprinting && !crouch ? 0.65f : 1f))
+            float kinematicStepTime = Stride / Mathf.Max(GroundSpeed, 0.25f);
+            float cadenceSeconds = Mathf.Clamp(
+                kinematicStepTime, footstepInterval * 0.65f, footstepInterval * 1.35f);
+            if (footstepTimer >= cadenceSeconds)
             {
-                footstepTimer = 0f;
+                footstepTimer -= cadenceSeconds;
                 Stepped?.Invoke();
             }
         }

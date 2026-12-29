@@ -578,15 +578,38 @@ namespace DeadEarth.Characters
                 bus.FxAt(body ? "Hurt" : "Impact", impactPosition, 48f, transform);
         }
 
+        private void ConsiderQuadrupedFoot(
+            ActorBone bone, ref bool found, ref NaisFootContactSample best)
+        {
+            Transform foot = embodiment.GetMappedBone(bone);
+            if (!NaisFootContactSampler.TrySample(
+                transform, foot, ActorSpecies.Quadruped, out NaisFootContactSample candidate))
+                return;
+
+            if (!found || candidate.FootToSurfaceMeters < best.FootToSurfaceMeters)
+            {
+                best = candidate;
+                found = true;
+            }
+        }
+
         bool TryResolveFootContact(bool preferredLeft, out NaisFootContactSample sample)
         {
             sample = default;
             if (!embodiment) return false;
+
+            if (embodiment.Species == ActorSpecies.Quadruped)
+            {
+                bool found = false;
+                ConsiderQuadrupedFoot(ActorBone.FrontLeftFoot, ref found, ref sample);
+                ConsiderQuadrupedFoot(ActorBone.FrontRightFoot, ref found, ref sample);
+                ConsiderQuadrupedFoot(ActorBone.HindLeftFoot, ref found, ref sample);
+                ConsiderQuadrupedFoot(ActorBone.HindRightFoot, ref found, ref sample);
+                return found;
+            }
+
             Transform preferred = embodiment.GetFootBone(preferredLeft);
             Transform alternate = embodiment.GetFootBone(!preferredLeft);
-            bool hasMappedFoot = preferred || alternate;
-            if (!hasMappedFoot) return false;
-
             bool preferredValid = NaisFootContactSampler.TrySample(
                 transform, preferred, embodiment.Species, out NaisFootContactSample preferredSample);
             bool alternateValid = NaisFootContactSampler.TrySample(
