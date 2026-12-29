@@ -111,7 +111,7 @@ class QuarantineDocksEncounterLabContractTests(unittest.TestCase):
 
     def test_character_gap_report_distinguishes_profiles_roles_and_real_model_families(self):
         report = source("Documentation/Production/CHARACTER_INTEGRATION_GAP_2026-12-30.md")
-        self.assertIn("2 runtime enemy model families", report)
+        self.assertIn("2 active enemy combat runtime families", report)
         self.assertIn("50 enemy presences", report)
         self.assertIn("34 role/archetype definitions", report)
         self.assertIn("not a model count", report.lower())
