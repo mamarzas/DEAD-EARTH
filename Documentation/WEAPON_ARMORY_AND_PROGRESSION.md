@@ -27,10 +27,14 @@ asset appears in the catalogue after it is added to that Resources folder.
 5. Set `unlockAfterMissionId` to the stable mission ID from
    `CampaignContent.Missions`, for example `02-03`. Leave it blank only for a
    weapon intended to be available from the beginning of a new campaign.
-6. Add the matching converted model payload as
-   `Assets/Resources/Models/<ID>.bytes` with its Unity `.meta` file. The runtime
-   model loader uses the weapon ID as its model lookup key. When no converted model
-   is present, it displays a safe procedural stand-in rather than crashing.
+6. Set `visualModelName` to the stable model key and add the imported GLB
+   under `Assets/Resources/Models/Imported/Weapons/<visualModelName>.glb`. The current
+   campaign firearms use glTFast's Unity ScriptedImporter through the dedicated
+   `Resources` path. Legacy canonical `Assets/Resources/Models/*.bytes` assets remain
+   a separate content format and must not be overwritten with raw GLBs. Allow Unity
+   6000.7.1f1 to generate the GLB `.meta` file; never fabricate its GUID. Missing
+   optional visuals must remain an explicit, logged fallback, not an unreviewed
+   model substitution.
 7. Give the weapon balanced damage, fire rate, range, magazine, reload, recoil,
    spread and noise values. Weapon balance is independent of the menu unlock gate.
 
@@ -39,6 +43,31 @@ mission is completed, every weapon assigned to that mission ID is unlocked toget
 The unlock IDs and selected primary weapon are saved locally and survive app restarts.
 The armory catalogue is scrollable, so adding later-game weapons does not push them
 off-screen on landscape mobile devices.
+
+## Current visual catalogue and field equipment
+
+The six firearm visuals are mapped to stable project identities and do not rewrite
+weapon balance or progression:
+
+| Definition ID | Runtime GLB | Visual family |
+| --- | --- | --- |
+| `K9` | `Models/Imported/Weapons/K9` | SIG M17 |
+| `AR4` | `Models/Imported/Weapons/AR4` | M4A1 |
+| `SentinelAR` | `Models/Imported/Weapons/SentinelAR` | AK-12 |
+| `ViperSMG` | `Models/Imported/Weapons/ViperSMG` | SIG MPX |
+| `Breach12` | `Models/Imported/Weapons/Breach12` | Benelli M4 / M1014 |
+| `Longwatch` | `Models/Imported/Weapons/Longwatch` | M2010 ESR |
+
+The visual-only combat-item catalog currently contains `CombatKnife`, `FragGrenade`,
+`SmokeGrenade` and `FlashGrenade` under `Models/Imported/CombatItems`. This does
+not add inventory definitions, melee attack behaviour, grenade throwing/fuse/damage,
+smoke/flash VFX or related audio by itself. Each needs its own complete gameplay
+vertical slice before it is treated as a player-usable item.
+
+The canonical provenance record is
+[`WEAPON_ASSET_IMPORT_MANIFEST.json`](Production/WEAPON_ASSET_IMPORT_MANIFEST.json);
+the source selection, rights and validation boundary are documented in
+[`WEAPON_ASSET_SELECTION_2026-12-29.md`](Production/WEAPON_ASSET_SELECTION_2026-12-29.md).
 
 ## Menu design decisions
 
