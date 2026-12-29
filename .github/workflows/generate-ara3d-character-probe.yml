@@ -67,7 +67,7 @@ jobs:
           echo "ARA3D_ROOT=$ARA_ROOT" >> "$GITHUB_ENV"
           git clone --filter=blob:none --no-checkout https://github.com/olatunde85/3d-gen.git "$ARA_ROOT"
           git -C "$ARA_ROOT" sparse-checkout init --cone
-          git -C "$ARA_ROOT" sparse-checkout set package.json package-lock.json scripts/node-assets.ts scripts/build-assets.ts src
+          git -C "$ARA_ROOT" sparse-checkout set package.json package-lock.json scripts src
           git -C "$ARA_ROOT" fetch --depth 1 origin "$ARA3D_SOURCE_COMMIT"
           git -C "$ARA_ROOT" checkout --detach FETCH_HEAD
           test "$(git -C "$ARA_ROOT" rev-parse HEAD)" = "$ARA3D_SOURCE_COMMIT"
@@ -90,7 +90,11 @@ jobs:
 
           cd "$ARA_ROOT"
           npm ci --no-audit --no-fund
-          npm exec -- tsx scripts/build-assets.ts
+          npm run build-assets
+          npm run typecheck
+          npm run test:characters
+          npm run test:animations
+          npm run test:rigger
           test -s public/assets/catalog.json
           test -s public/assets/base.pack
           test -s public/assets/targets.pack
