@@ -606,16 +606,34 @@ namespace DeadEarth.EditorTools
             route = Mathf.Max(route, eastFlankRoute);
             route = Mathf.Max(route, northRoute);
 
-            float profileWeight = mainRoute + westCoveRoute + westFlankRoute + eastFlankRoute + northRoute;
-            float profileHeightSum =
-                mainRoute * RedBayTerrainMorphology.SampleMainMissionGrade(wz) +
-                westCoveRoute * RedBayTerrainMorphology.SampleWestCoveGrade(wz) +
-                westFlankRoute * RedBayTerrainMorphology.SampleWesternFlankGrade(wz) +
-                eastFlankRoute * RedBayTerrainMorphology.SampleEasternFlankGrade(wz) +
-                northRoute * RedBayTerrainMorphology.SampleNorthRidgeGrade(wz);
-            float routeHeight = profileWeight > .0001f
-                ? profileHeightSum / profileWeight
-                : RedBayTerrainMorphology.SampleMainMissionGrade(wz);
+            float profileWeight = 0f;
+            float profileHeightSum = 0f;
+            if (mainRoute > .0001f)
+            {
+                profileWeight += mainRoute;
+                profileHeightSum += mainRoute * RedBayTerrainMorphology.SampleMainMissionGrade(wz);
+            }
+            if (westCoveRoute > .0001f)
+            {
+                profileWeight += westCoveRoute;
+                profileHeightSum += westCoveRoute * RedBayTerrainMorphology.SampleWestCoveGrade(wz);
+            }
+            if (westFlankRoute > .0001f)
+            {
+                profileWeight += westFlankRoute;
+                profileHeightSum += westFlankRoute * RedBayTerrainMorphology.SampleWesternFlankGrade(wz);
+            }
+            if (eastFlankRoute > .0001f)
+            {
+                profileWeight += eastFlankRoute;
+                profileHeightSum += eastFlankRoute * RedBayTerrainMorphology.SampleEasternFlankGrade(wz);
+            }
+            if (northRoute > .0001f)
+            {
+                profileWeight += northRoute;
+                profileHeightSum += northRoute * RedBayTerrainMorphology.SampleNorthRidgeGrade(wz);
+            }
+            float routeHeight = profileWeight > .0001f ? profileHeightSum / profileWeight : h;
             h = Mathf.Lerp(h, routeHeight, route);
 
             float saddle = RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 28f);
