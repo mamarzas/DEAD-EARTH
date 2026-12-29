@@ -26,11 +26,31 @@ After this workflow is merged into `main` and the repository secret exists:
 
 The workflow fetches all LFS objects reachable from the source refs, verifies the source manifest, pushes the LFS payloads to the canonical destination, fetches them back from the destination LFS endpoint, verifies all 29 destination SHA-256 checksums, and dispatches the canonical **DEAD-EARTH Asset Forensic Audit** workflow.
 
-## Temporary CI bootstrap guard
+## Transfer execution record
 
-Until the LFS transfer and follow-up forensic audit meet the acceptance criteria below, Unity CI on `main` intentionally checks out Git LFS pointer files without hydrating missing payloads. The repository-readiness gate and gated Unity runtime validation are temporarily suppressed on `main`; source-level Python audits and Roslyn syntax validation remain enabled. This prevents the known-missing LFS payloads from breaking every push while the transfer is pending.
+The LFS payload transfer completed on **2026-12-29** through the canonical repository's authorized GitHub Codespace. The checked-in transfer task fetched the private source repository's 29 reachable LFS objects and then independently fetched and verified them against the canonical destination.
 
-This is not a production-readiness pass. After the transfer succeeds and the forensic audit confirms all 29 payloads, a follow-up PR must remove the temporary `main` bootstrap conditions, restore normal LFS hydration and re-enable the readiness/Unity gates. Do not close the migration effort before that cleanup PR is merged and a fresh `main` CI run confirms LFS hydration.
+Verified transfer evidence:
+
+- **29/29** Git LFS objects downloaded and hydrated.
+- Exact aggregate payload size: **1,642,106,429 bytes**.
+- **29/29 SHA-256** checks passed against the source manifest after destination hydration.
+- Git refs, branches, tags, and commit history were not pushed or rewritten by the transfer.
+- The private source repository and its files were left unchanged.
+- The transfer script retained diagnostics under `/tmp/dead-earth-lfs-transfer.jgX98P` in the Codespace.
+
+The transfer script could not dispatch the forensic workflow automatically because the Codespaces GitHub integration received HTTP 403 for the workflow-dispatch API. The workflow was then dispatched manually from GitHub Actions:
+
+- **Workflow:** DEAD-EARTH Asset Forensic Audit
+- **Run:** [52429881080](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52429881080)
+- **Branch / commit:** `main` / `1d130c69ae8b5e5702245a2279ca1761290d2276`
+- **Latest observed state while this runbook update was prepared:** queued; no audit job or artifact had yet been returned.
+
+The transfer itself is verified, but forensic extraction and model-preview generation are a separate acceptance gate. Do not delete the private staging repository or treat the raw packages as runtime-integrated Unity assets until that audit succeeds and its report/previews are reviewed.
+
+## CI restoration
+
+The temporary pointer-only bootstrap has been removed in the follow-up CI restoration branch. All three Unity CI checkout stages request full Git LFS hydration again; the repository readiness validator is enabled for normal CI events; and the manual Unity EditMode/PlayMode plus Android-build job remains explicitly opt-in through `workflow_dispatch.run_unity_validation`. This restores the original validation controls without claiming that Unity licensing, Editor-generated project prerequisites, runtime tests, or Android device validation have passed.
 
 ## Acceptance criteria
 
