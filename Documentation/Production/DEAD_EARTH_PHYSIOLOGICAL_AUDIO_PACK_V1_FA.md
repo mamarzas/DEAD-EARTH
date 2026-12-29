@@ -58,3 +58,19 @@ The runtime script sets the breathing and heartbeat AudioSources to looping beha
 The archive is publicly reachable and has been uploaded/confirmed. All 16 files were inspected programmatically for hashes, sample rate, channels, PCM24 subtype and duration; heartbeat loop edges were checked for exact zero-to-zero continuity. Loudness/true peak measurements were captured.
 
 Unity Editor compilation, import round-trip, actual Play Mode state transitions, subjective headphone/speaker listening, crossfade audibility, Android CPU/memory profiling and physical-device mix QA have **not** been executed here. These procedural assets are first-pass sound-design prototypes, not final actor-recorded or artist-approved recordings. Keep the PR in draft until the two Unity menu commands and gameplay listening QA pass.
+
+## وضعیت materialization در Repository — ۲۹ دسامبر ۲۰۲۶
+
+۱۶ WAV این بسته اکنون در مسیرهای دقیق PLAYER/BREATHING/ و PLAYER/HEARTBEAT/ قرار دارند. در اجرای نهایی CI، هر ۱۶ فایل موجود با checksum، mono PCM24، نرخ 48 kHz و مدت قراردادی تطبیق داشتند؛ گزارش idempotence نتیجهٔ installed=0, alreadyCurrent=16 را ثبت کرد.
+
+یک اصلاح ضروری در Unity Editor installer نیز انجام شد: اگر WAVها از قبل توسط materializer در Repository باشند، شاخهٔ «همهٔ فایل‌ها موجودند» اکنون ابتدا AssetDatabase.Refresh، سپس ConfigureImporters() و دوباره Refresh را اجرا می‌کند و بعد ValidateImportedAssets() را صدا می‌زند. بنابراین نصب اولیهٔ Editor نباید به‌خاطر وجود فایل‌های پیش‌ماده‌سازی‌شده، تنظیمات AudioImporter را رد کند.
+
+Workflow مشترک فصل اول در run موفق 52436135072 گزارش PASS ساخت. در همان اجرا، شش SFX بستهٔ Red Bay هم وارد شدند. audio_manifest.json اکنون 137 شناسه دارد؛ 135 فایل صوتی موجودند و دو فایل Editor-generated دیگر هنوز باقی‌اند.
+
+### مرز تأیید Unity
+
+WAVها در Git و Resources آماده‌اند، اما Unity Editor به این ChatGPT session متصل نیست. بنابراین Unity .meta، import واقعی AudioClip، تنظیمات AudioImporter، اجرای state transitionها و crossfadeها در Play Mode، listening QA و Android device mix/performance هنوز تأیید نشده‌اند.
+
+Audit ساختار پروژه در همین وضعیت 72 payload را برای تولید/بازبینی .meta توسط Unity Editor گزارش می‌کند. همچنین Packages/packages-lock.json و ProjectSettings/ProjectSettings.asset باید توسط Unity 6000.7.1f1 ساخته شوند؛ هیچ‌کدام نباید دستی جعل شوند. این دو مانع باعث می‌شوند Unity Tests و Android build هنوز Ready اعلام نشوند.
+
+این فایل‌ها و materializer فقط prototype source را وارد می‌کنند؛ تأیید نهایی هنری/شنیداری و جایگزینی با ضبط actor/performance نهایی، در صورت نیاز Lore و کارگردانی صوتی، همچنان QA جداگانه می‌خواهد.
