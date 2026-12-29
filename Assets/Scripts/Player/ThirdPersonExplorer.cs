@@ -1,6 +1,7 @@
 using UnityEngine;
 using DeadEarth.Input;
 using DeadEarth.Characters;
+using DeadEarth.Audio;
 
 [RequireComponent(typeof(CharacterController))]
 public sealed class ThirdPersonExplorer : MonoBehaviour
