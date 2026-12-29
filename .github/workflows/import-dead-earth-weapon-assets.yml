@@ -11,6 +11,7 @@ on:
       - "Assets/Scripts/World/FieldModels.cs"
       - "Assets/Resources/Weapons/*.asset"
       - "Assets/Tests/EditMode/WeaponCatalogueExpansionTests.cs"
+      - "scripts/tests/test_asset_cleanup_contract.py"
       - "Documentation/Production/WEAPON_ASSET_SELECTION_2026-12-29.md"
       - "Assets/Resources/ArtCredits/WeaponAssets.txt"
 
