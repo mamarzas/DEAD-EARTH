@@ -41,7 +41,6 @@ namespace DeadEarth.EditorTools
             public RoutePointXZ[] main_mission;
             public RoutePointXZ[] north_ridge;
             public RoutePointXZ[] west_cove;
-            public RoutePointXZ[] west_cove_return;
             public RoutePointXZ[] western_flank;
             public RoutePointXZ[] eastern_flank;
         }
@@ -175,7 +174,6 @@ namespace DeadEarth.EditorTools
             ValidateCenterline(value.route_centerlines.main_mission, "main_mission", sourcePath);
             ValidateCenterline(value.route_centerlines.north_ridge, "north_ridge", sourcePath);
             ValidateCenterline(value.route_centerlines.west_cove, "west_cove", sourcePath);
-            ValidateCenterline(value.route_centerlines.west_cove_return, "west_cove_return", sourcePath);
             ValidateCenterline(value.route_centerlines.western_flank, "western_flank", sourcePath);
             ValidateCenterline(value.route_centerlines.eastern_flank, "eastern_flank", sourcePath);
 
@@ -261,7 +259,6 @@ namespace DeadEarth.EditorTools
                 case "main_mission": return ToVector2(profile.route_centerlines.main_mission);
                 case "north_ridge": return ToVector2(profile.route_centerlines.north_ridge);
                 case "west_cove": return ToVector2(profile.route_centerlines.west_cove);
-                case "west_cove_return": return ToVector2(profile.route_centerlines.west_cove_return);
                 case "western_flank": return ToVector2(profile.route_centerlines.western_flank);
                 case "eastern_flank": return ToVector2(profile.route_centerlines.eastern_flank);
                 default: throw new ArgumentOutOfRangeException(nameof(routeName), routeName, "Unknown Red Bay route centerline.");
