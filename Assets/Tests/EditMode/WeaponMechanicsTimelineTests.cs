@@ -89,6 +89,24 @@ namespace DeadEarth.Tests.EditMode
         }
 
         [Test]
+        public void FireCueDspTargetsPreserveRelativeOffsetsAfterSafeLead()
+        {
+            double rear = WeaponMechanicsTimelineMath.FireCueDspTime(
+                100.0d, 100.0d, 0.050d, 0.006d);
+            double returning = WeaponMechanicsTimelineMath.FireCueDspTime(
+                100.0d, 100.0d, 0.050d, 0.038d);
+            Assert.That(rear, Is.EqualTo(100.056d).Within(0.0000001d));
+            Assert.That(returning, Is.EqualTo(100.088d).Within(0.0000001d));
+            Assert.That(returning - rear, Is.EqualTo(0.032d).Within(0.0000001d));
+
+            double futureSource = WeaponMechanicsTimelineMath.FireCueDspTime(
+                100.200d, 100.000d, 0.050d, 0.006d);
+            Assert.That(futureSource, Is.EqualTo(100.206d).Within(0.0000001d));
+            Assert.IsTrue(double.IsNaN(WeaponMechanicsTimelineMath.FireCueDspTime(
+                double.NaN, 100d, 0.05d, 0.006d)));
+        }
+
+        [Test]
         public void CriticalDampedSpringSettlesToTargetWithoutOvershoot()
         {
             float position = 0f;
