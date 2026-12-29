@@ -11,7 +11,7 @@ namespace DeadEarth.Combat
         private const double ExternalProgressTimeoutSeconds = 0.30d;
         private const double ScheduleReplanToleranceSeconds = 0.012d;
         private const double MaximumScheduleLookaheadSeconds = 0.25d;
-        private const float FireBoltSpringFrequency = 70f;
+        private const float FireBoltSpringAngularFrequencyRadiansPerSecond = 70f;
         private const int FireCueVoiceSlots = 12;
         private const double FireRearCueOffsetSeconds = 0.006d;
         private const double FireReturnCueOffsetSeconds = 0.038d;
@@ -385,7 +385,7 @@ namespace DeadEarth.Combat
 
             WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
                 fireBoltOffset, fireBoltVelocity, 0f, deltaTime,
-                FireBoltSpringFrequency, out fireBoltOffset, out fireBoltVelocity);
+                FireBoltSpringAngularFrequencyRadiansPerSecond, out fireBoltOffset, out fireBoltVelocity);
             fireBoltOffset = Mathf.Clamp01(fireBoltOffset);
             if (fireBoltOffset <= 0.00001f && fireBoltVelocity < 0f)
             {
