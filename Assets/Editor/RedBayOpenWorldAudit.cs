@@ -731,6 +731,56 @@ namespace DeadEarth.EditorTools
             report.AppendLine("- WARN: " + warn);
             report.AppendLine("- FAIL: " + fail);
             report.AppendLine();
+            // The CC0 install is audited separately from Terrain vegetation so legacy
+            // tree/detail population thresholds and mission IDs remain untouched.
+            int cc0PrefabFamilies = 0;
+            string[] cc0Ids =
+            {
+                "tevy-grey-alder", "tevy-european-beech", "tevy-harts-tongue-fern",
+                "tevy-flat-bottomed-boat", "tevy-radio-mast-camp",
+                "tevy-granite-river-boulder", "tevy-greywacke-river-stone-veined",
+                "tevy-fishing-landing-net", "tevy-forest-track-barrier"
+            };
+            foreach (string id in cc0Ids)
+            {
+                string path = "Assets/Generated/RedBayCC0/Prefabs/" + id + "_LOD.prefab";
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(path))
+                    cc0PrefabFamilies++;
+            }
+            Check("CC0 native source LOD prefabs", cc0PrefabFamilies == 9,
+                cc0PrefabFamilies + "/9 SHA-verified CC0 model families have generated native Unity LOD prefabs.");
+
+            Transform cc0Root = root ? root.transform.Find("RED BAY | CC0 Supplemental Assets") : null;
+            if (cc0Root)
+            {
+                int cc0Instances = cc0Root.childCount;
+                LODGroup[] cc0LodGroups = cc0Root.GetComponentsInChildren<LODGroup>(true);
+                Collider[] cc0Colliders = cc0Root.GetComponentsInChildren<Collider>(true);
+                bool lodChainsValid = cc0LodGroups.Length == 35;
+                foreach (LODGroup group in cc0LodGroups)
+                {
+                    LOD[] lods = group.GetLODs();
+                    lodChainsValid &= lods.Length == 4 &&
+                        lods[0].renderers != null && lods[0].renderers.Length > 0 &&
+                        lods[1].renderers != null && lods[1].renderers.Length > 0 &&
+                        lods[2].renderers != null && lods[2].renderers.Length > 0 &&
+                        lods[3].renderers != null && lods[3].renderers.Length == 0;
+                }
+                Check("CC0 supplemental scene instances", cc0Instances == 35,
+                    cc0Instances + "/35 authored visual-only source instances are installed.");
+                Check("CC0 three-LOD plus cull-tail groups", lodChainsValid,
+                    cc0LodGroups.Length + " LODGroups; each must contain LOD0/1/2 renderers and an empty cull tail.");
+                Check("CC0 collision isolation", cc0Colliders.Length == 0,
+                    cc0Colliders.Length + " colliders under the supplemental root; expected zero.");
+            }
+            else
+            {
+                Check("CC0 supplemental scene instances", false,
+                    "Missing generated CC0 root. Rebuild/install Red Bay after source SHA and Unity import checks.");
+                Check("CC0 three-LOD plus cull-tail groups", false, "No supplemental LOD groups found.");
+                Check("CC0 collision isolation", false, "No supplemental root available for collider inspection.");
+            }
+
             report.AppendLine("## Required manual release gates");
             report.AppendLine();
             report.AppendLine("1. Open Chapter01 in Unity and inspect the coast, terrain joins, landmarks and route readability in Scene and Game views.");

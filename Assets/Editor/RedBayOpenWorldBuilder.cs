@@ -171,6 +171,7 @@ namespace DeadEarth.EditorTools
                 Root,
                 "Assets/Generated/RedBayRealism",
                 "Assets/Generated/RedBayPropPack",
+                "Assets/Generated/RedBayCC0",
                 "Assets/Scenes/(currently open scene — generated world root)",
                 Root + "/RedBay_OpenWorld.prefab"))
                 return;
@@ -184,6 +185,8 @@ namespace DeadEarth.EditorTools
             // the versioned mathematical terrain profile cannot be prepared.
             RedBayChapter01SourceModelPipeline.EnsureWorldPrefabsBuilt();
             RedBayTerrainMorphology.ReloadAndValidate();
+            // Verify every CC0 source hash and generate LOD prefabs before the current world is touched.
+            RedBayCC0AssetPipeline.EnsurePrefabsBuilt();
             GameObject previousWorld = GameObject.Find("RED BAY | 1 km Open World");
             if (previousWorld) UnityEngine.Object.DestroyImmediate(previousWorld);
 
@@ -245,6 +248,7 @@ namespace DeadEarth.EditorTools
             AddStormWeather(root.transform);
             RedBayEnvironmentalFrameworkBuilder.Install(root.transform, terrainObject.GetComponent<Terrain>());
             ShoreLandingArtPassBuilder.Build(root.transform);
+            int supplementalCc0Count = RedBayCC0AssetPipeline.InstallIntoWorld(root.transform, terrain);
 
             var terrainNavExclusions = new List<Bounds>();
             var additionalNavSources = new List<NavMeshBuildSource>();
@@ -276,7 +280,7 @@ namespace DeadEarth.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Debug.Log("RED BAY assembled: continuous 1,024 x 1,024 m Terrain, five diffuse/normal/mask biome sets, three Hyrcanian tree silhouettes, instanced understory, 500-point biome dressing, eight story architecture prefabs, 12 LOD prop families, modular outpost, five landmarks, Caspian/river water and full-world baked NavMesh. Run the structural audit, Play Mode and Android profiling before release.");
+            Debug.Log("RED BAY assembled: continuous 1,024 x 1,024 m Terrain, five diffuse/normal/mask biome sets, three canonical Hyrcanian tree silhouettes, instanced understory, 500-point biome dressing, eight story architecture prefabs, 12 LOD prop families, modular outpost, five landmarks, Caspian/river water, " + supplementalCc0Count + " SHA-verified CC0 visual-only source instances with three LODs and full-world baked NavMesh. Run the structural audit, Game-view review, Play Mode and Android profiling before release.");
         }
 
         [MenuItem("DEAD-EARTH/World/Build + Install Red Bay into Chapter 01")]
@@ -298,6 +302,7 @@ namespace DeadEarth.EditorTools
                 Root,
                 "Assets/Generated/RedBayRealism",
                 "Assets/Generated/RedBayPropPack",
+                "Assets/Generated/RedBayCC0",
                 chapterScenePath,
                 Root + "/RedBay_OpenWorld.prefab"))
                 return;

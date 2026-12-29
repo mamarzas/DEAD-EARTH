@@ -1,0 +1,64 @@
+name: Red Bay CC0 source asset ingest
+
+on:
+  push:
+    branches:
+      - world/red-bay-production-completion-2026-12-30
+    paths:
+      - "scripts/ingest_redbay_cc0_assets.py"
+      - "scripts/validate_redbay_cc0_candidates.py"
+      - "Documentation/Production/REDBAY_CC0_CANDIDATES_2026-12-30.json"
+      - ".github/workflows/redbay-cc0-asset-ingest.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: redbay-cc0-ingest
+  cancel-in-progress: false
+
+jobs:
+  download-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout the feature branch without hydrating unrelated quarantined LFS payloads
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          lfs: false
+          fetch-depth: 0
+
+      - name: Configure Git LFS for newly-added source payloads only
+        run: |
+          git lfs install --local
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download every pinned GLB LOD and verify exact size and SHA-256
+        run: python scripts/ingest_redbay_cc0_assets.py --download
+
+      - name: Validate source registry and binary integrity
+        run: |
+          python scripts/validate_redbay_cc0_candidates.py
+          python scripts/validate_redbay_cc0_placements.py
+
+      - name: Commit verified source payloads into Git LFS on this feature branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git add Documentation/Production/REDBAY_CC0_CANDIDATES_2026-12-30.json
+          git add Documentation/Reports/REDBAY_CC0_SOURCE_INGEST_2026-12-30.md
+          git add Assets/ArtSource/RedBay/CC0
+          if git diff --cached --quiet; then
+            echo "All pinned source payloads are already committed and verified."
+            exit 0
+          fi
+          git commit -m "assets(red-bay): ingest SHA-verified CC0 model LODs"
+          git push origin "HEAD:${BRANCH}"

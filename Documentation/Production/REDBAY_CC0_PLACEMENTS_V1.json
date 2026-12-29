@@ -1,0 +1,488 @@
+{
+  "schemaVersion": 1,
+  "title": "Red Bay CC0 supplemental asset placement specification",
+  "map": "DEAD-EARTH / Red Bay Chapter 01",
+  "coordinateSystem": "World-root local metres; X east, Z north; Y is sampled from canonical TerrainData in Unity.",
+  "policy": {
+    "sourceLicense": "CC0-1.0",
+    "sourcePayloadMustBeSHA256Verified": true,
+    "visualOnly": true,
+    "addColliders": false,
+    "modifyMissionAnchors": false,
+    "modifySaveIds": false,
+    "modifyNavMesh": false,
+    "doNotReplaceCanonicalHyrcanianSpecies": true
+  },
+  "constraints": {
+    "bounds": {
+      "minX": -512,
+      "maxX": 512,
+      "minZ": -60,
+      "maxZ": 964
+    },
+    "routes": [
+      {
+        "id": "main-mission",
+        "clearanceM": 16,
+        "points": [
+          {
+            "x": 0,
+            "z": -15
+          },
+          {
+            "x": 0,
+            "z": 288
+          }
+        ]
+      },
+      {
+        "id": "north-ridge-lower",
+        "clearanceM": 16,
+        "points": [
+          {
+            "x": 0,
+            "z": 288
+          },
+          {
+            "x": 115,
+            "z": 465
+          }
+        ]
+      },
+      {
+        "id": "north-ridge-upper",
+        "clearanceM": 18,
+        "points": [
+          {
+            "x": 115,
+            "z": 465
+          },
+          {
+            "x": 290,
+            "z": 670
+          }
+        ]
+      },
+      {
+        "id": "radar-spur",
+        "clearanceM": 18,
+        "points": [
+          {
+            "x": 290,
+            "z": 670
+          },
+          {
+            "x": 365,
+            "z": 825
+          }
+        ]
+      },
+      {
+        "id": "western-flank",
+        "clearanceM": 10,
+        "points": [
+          {
+            "x": -30,
+            "z": 105
+          },
+          {
+            "x": -52,
+            "z": 130
+          },
+          {
+            "x": -45,
+            "z": 158
+          },
+          {
+            "x": -18,
+            "z": 180
+          }
+        ]
+      },
+      {
+        "id": "eastern-flank",
+        "clearanceM": 10,
+        "points": [
+          {
+            "x": 18,
+            "z": 105
+          },
+          {
+            "x": 38,
+            "z": 126
+          },
+          {
+            "x": 42,
+            "z": 153
+          },
+          {
+            "x": 22,
+            "z": 178
+          }
+        ]
+      }
+    ],
+    "pointsOfInterest": [
+      {
+        "id": "mission-compound",
+        "x": -10,
+        "z": 130,
+        "radiusM": 45
+      },
+      {
+        "id": "relay-service-hut",
+        "x": -35,
+        "z": 95,
+        "radiusM": 19
+      },
+      {
+        "id": "river-cave",
+        "x": -48,
+        "z": 260,
+        "radiusM": 19
+      },
+      {
+        "id": "quarantine-checkpoint",
+        "x": 42,
+        "z": 310,
+        "radiusM": 22
+      },
+      {
+        "id": "water-pump-house",
+        "x": 160,
+        "z": 510,
+        "radiusM": 22
+      },
+      {
+        "id": "ridge-watchtower",
+        "x": 285,
+        "z": 670,
+        "radiusM": 28
+      },
+      {
+        "id": "radar-station",
+        "x": 365,
+        "z": 825,
+        "radiusM": 34
+      },
+      {
+        "id": "river-crossing",
+        "x": 90,
+        "z": 455,
+        "radiusM": 28
+      },
+      {
+        "id": "coastal-warehouse",
+        "x": 405,
+        "z": 850,
+        "radiusM": 30
+      },
+      {
+        "id": "ranger-shelter",
+        "x": -190,
+        "z": 560,
+        "radiusM": 30
+      },
+      {
+        "id": "fishermans-cove",
+        "x": -350,
+        "z": 150,
+        "radiusM": 28
+      },
+      {
+        "id": "fishing-net-shed",
+        "x": -330,
+        "z": 180,
+        "radiusM": 14
+      }
+    ]
+  },
+  "placementSets": [
+    {
+      "assetId": "tevy-grey-alder",
+      "role": "supplemental_hyrcanian_broadleaf_canopy",
+      "minRiverDistanceM": 60,
+      "minExistingTreeClearanceM": 4.5,
+      "minPoiClearanceM": 18,
+      "count": 8,
+      "placements": [
+        {
+          "x": 62,
+          "z": 350,
+          "yaw": 12,
+          "scale": 0.82
+        },
+        {
+          "x": 260,
+          "z": 350,
+          "yaw": 104,
+          "scale": 0.86
+        },
+        {
+          "x": 330,
+          "z": 395,
+          "yaw": 228,
+          "scale": 0.8
+        },
+        {
+          "x": 35,
+          "z": 430,
+          "yaw": 302,
+          "scale": 0.84
+        },
+        {
+          "x": 365,
+          "z": 510,
+          "yaw": 56,
+          "scale": 0.82
+        },
+        {
+          "x": 320,
+          "z": 585,
+          "yaw": 180,
+          "scale": 0.88
+        },
+        {
+          "x": 220,
+          "z": 330,
+          "yaw": 265,
+          "scale": 0.78
+        },
+        {
+          "x": 300,
+          "z": 485,
+          "yaw": 148,
+          "scale": 0.84
+        }
+      ]
+    },
+    {
+      "assetId": "tevy-harts-tongue-fern",
+      "role": "damp_forest_understory",
+      "minRiverDistanceM": 38,
+      "minExistingTreeClearanceM": 2.5,
+      "minPoiClearanceM": 12,
+      "count": 8,
+      "placements": [
+        {
+          "x": 195,
+          "z": 350,
+          "yaw": 22,
+          "scale": 1.1
+        },
+        {
+          "x": 200,
+          "z": 385,
+          "yaw": 117,
+          "scale": 1.14
+        },
+        {
+          "x": 248,
+          "z": 425,
+          "yaw": 244,
+          "scale": 1.08
+        },
+        {
+          "x": 235,
+          "z": 455,
+          "yaw": 68,
+          "scale": 1.12
+        },
+        {
+          "x": 250,
+          "z": 500,
+          "yaw": 190,
+          "scale": 1.06
+        },
+        {
+          "x": 155,
+          "z": 575,
+          "yaw": 318,
+          "scale": 1.12
+        },
+        {
+          "x": 20,
+          "z": 600,
+          "yaw": 145,
+          "scale": 1.16
+        },
+        {
+          "x": 300,
+          "z": 560,
+          "yaw": 276,
+          "scale": 1.08
+        }
+      ]
+    },
+    {
+      "assetId": "tevy-granite-river-boulder",
+      "role": "outer_bank_macro_rock",
+      "minRiverDistanceM": 38,
+      "minExistingTreeClearanceM": 2,
+      "minPoiClearanceM": 18,
+      "count": 6,
+      "placements": [
+        {
+          "x": 215,
+          "z": 350,
+          "yaw": 15,
+          "scale": 1.08
+        },
+        {
+          "x": 95,
+          "z": 540,
+          "yaw": 126,
+          "scale": 0.94
+        },
+        {
+          "x": 110,
+          "z": 570,
+          "yaw": 244,
+          "scale": 1.12
+        },
+        {
+          "x": 118,
+          "z": 610,
+          "yaw": 75,
+          "scale": 1.04
+        },
+        {
+          "x": 10,
+          "z": 600,
+          "yaw": 210,
+          "scale": 0.9
+        },
+        {
+          "x": 135,
+          "z": 630,
+          "yaw": 320,
+          "scale": 1.16
+        }
+      ]
+    },
+    {
+      "assetId": "tevy-greywacke-river-stone-veined",
+      "role": "mid_scale_wet_bank_transition",
+      "minRiverDistanceM": 38,
+      "minExistingTreeClearanceM": 1.6,
+      "minPoiClearanceM": 18,
+      "count": 10,
+      "placements": [
+        {
+          "x": 220,
+          "z": 385,
+          "yaw": 32,
+          "scale": 1.08
+        },
+        {
+          "x": 215,
+          "z": 420,
+          "yaw": 162,
+          "scale": 1.14
+        },
+        {
+          "x": 220,
+          "z": 450,
+          "yaw": 286,
+          "scale": 1.02
+        },
+        {
+          "x": 110,
+          "z": 590,
+          "yaw": 74,
+          "scale": 0.94
+        },
+        {
+          "x": 150,
+          "z": 650,
+          "yaw": 194,
+          "scale": 1.16
+        },
+        {
+          "x": 20,
+          "z": 620,
+          "yaw": 310,
+          "scale": 0.98
+        },
+        {
+          "x": 15,
+          "z": 610,
+          "yaw": 118,
+          "scale": 1.04
+        },
+        {
+          "x": 130,
+          "z": 580,
+          "yaw": 250,
+          "scale": 1.1
+        },
+        {
+          "x": 35,
+          "z": 640,
+          "yaw": 43,
+          "scale": 0.92
+        },
+        {
+          "x": 10,
+          "z": 560,
+          "yaw": 223,
+          "scale": 1.12
+        }
+      ]
+    },
+    {
+      "assetId": "tevy-flat-bottomed-boat",
+      "role": "background_beached_fishing_boat",
+      "minRiverDistanceM": 0,
+      "minExistingTreeClearanceM": 0,
+      "minPoiClearanceM": 18,
+      "count": 1,
+      "placements": [
+        {
+          "x": -405,
+          "z": 180,
+          "yaw": 72,
+          "scale": 1
+        }
+      ]
+    },
+    {
+      "assetId": "tevy-fishing-landing-net",
+      "role": "cove_fishing_gear",
+      "minRiverDistanceM": 0,
+      "minExistingTreeClearanceM": 0,
+      "minPoiClearanceM": 12,
+      "count": 2,
+      "placements": [
+        {
+          "x": -300,
+          "z": 210,
+          "yaw": 18,
+          "scale": 1
+        },
+        {
+          "x": -355,
+          "z": 205,
+          "yaw": 284,
+          "scale": 1
+        }
+      ]
+    }
+  ],
+  "reviewOnly": [
+    {
+      "assetId": "tevy-european-beech",
+      "reason": "Keep as species/silhouette reference only; not a substitute for Persian ironwood, hornbeam or local alder."
+    },
+    {
+      "assetId": "tevy-radio-mast-camp",
+      "reason": "Inspect generated asset for duplicated generator/cable systems before adding to the authored communications outpost."
+    },
+    {
+      "assetId": "tevy-forest-track-barrier",
+      "reason": "Keep out of gameplay until the authored checkpoint barrier and mission collision have been visually reviewed."
+    }
+  ],
+  "expectedWorldInstances": 35,
+  "minimumSupplementalInstanceSpacingM": 4
+}
