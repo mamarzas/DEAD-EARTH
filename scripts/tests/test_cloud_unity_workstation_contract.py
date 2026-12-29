@@ -204,5 +204,15 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         self.assertEqual(match.group(1), hashlib.sha256(script).hexdigest())
 
 
+    def test_free_compute_assessment_does_not_promote_unverified_gpu_hours(self):
+        source = (ROOT / "Documentation" / "FREE_CLOUD_COMPUTE_ASSESSMENT.md").read_text(encoding="utf-8")
+        self.assertIn("موجودیِ همان حساب در Billing Dashboard", source)
+        self.assertIn("اعتبار تبلیغاتی", source)
+        self.assertIn("T4 16GB را 0.55 دلار", source)
+        self.assertIn("L4 24GB را 0.79 دلار", source)
+        self.assertNotIn("تا 80 ساعت اعتبار GPU رایگان", source)
+        self.assertNotIn("75 ساعت T4 16GB", source)
+
+
 if __name__ == "__main__":
     unittest.main()
