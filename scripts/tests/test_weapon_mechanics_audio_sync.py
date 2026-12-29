@@ -44,7 +44,7 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
         self.assertIn("if (magazine.IsValid)", runtime)
         self.assertIn("if (bolt.IsValid)", runtime)
         self.assertIn("no detachable-magazine node", runtime.lower())
-        self.assertIn("chargingHandle.IsChildOf(boltNode)", runtime)
+        self.assertIn("handleNode.IsChildOf(boltNode)", runtime)
         self.assertIn("boltNode.IsChildOf(handleNode)", runtime)
         self.assertIn("HasCompleteReloadSequence", runtime)
 
