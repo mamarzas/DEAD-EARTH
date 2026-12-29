@@ -233,15 +233,30 @@ namespace DeadEarth.Characters
         string ResolveAnimatorState(string requested)
         {
             if (!animatorRig || !animatorRig.runtimeAnimatorController) return null;
+
+            // The currently staged CC0 library contains dedicated pistol handling, not a
+            // verified rifle stance. Never drive the primary rifle with pistol pose clips.
+            bool sidearmEquipped = !save.rifleEquipped;
             string[] candidates = requested switch
             {
-                "Run" or "Stalk" or "Strafe" => new[] { "Run", "Walk", "Idle" },
-                "Pickup" => new[] { "Pickup", "Use", "Interact", "Idle" },
+                "Run" => new[] { "Run", "Walk", "Idle" },
+                "Stalk" => new[] { "Stalk", "Crouch", "Walk", "Idle" },
+                "Strafe" => new[] { "Strafe", "Walk", "Idle" },
+                "Pickup" => new[] { "Pickup", "Use", "Idle" },
                 "Listen" or "Search" => new[] { "Listen", "Search", "Idle", "Walk" },
-                "Swap" or "Land" => new[] { "Land", "Idle" },
-                "Fire" => new[] { "Fire", "Aim", "Idle" },
-                "Reload" => new[] { "Reload", "Idle" },
+                "Swap" => new[] { "Equip", "Idle" },
+                "Land" => new[] { "Land", "Idle" },
+                "Fire" => sidearmEquipped
+                    ? new[] { "Fire", "Aim", "Idle" }
+                    : new[] { "Idle", "Walk" },
+                "Aim" => sidearmEquipped
+                    ? new[] { "Aim", "Idle", "Walk" }
+                    : new[] { "Idle", "Walk" },
+                "Reload" => sidearmEquipped
+                    ? new[] { "Reload", "Idle" }
+                    : new[] { "Idle" },
                 "Low" => new[] { "Crouch", "Low", "Idle" },
+                "Fall" => new[] { "Fall", "Death", "Idle" },
                 _ => new[] { requested, "Idle", "Walk" }
             };
             foreach (string candidate in candidates)
@@ -778,14 +793,22 @@ namespace DeadEarth.Characters
             else if (animatorRig && animatorRig.runtimeAnimatorController)
             {
                 string animatorState = ResolveAnimatorState(next);
-                if (!string.IsNullOrEmpty(animatorState) && playing != animatorState)
+                if (!string.IsNullOrEmpty(animatorState))
                 {
-                    animatorRig.speed = next=="Walk" || next=="Run" || next=="Stalk" || next=="Strafe"
-                        ? Mathf.Clamp(speed / (next=="Run" ? 4.8f : 2.2f), .65f, 1.35f)
+                    // Update playback rate every frame, not only on state entry. Otherwise
+                    // a character that accelerates after starting to walk keeps the old
+                    // cadence until another Animator state transition occurs.
+                    animatorRig.speed = CharacterAnimationTuning.IsLocomotionState(animatorState)
+                        ? CharacterAnimationTuning.CalculatePlaybackRate(
+                            speed, CharacterAnimationTuning.ReferenceSpeedForState(animatorState))
                         : 1f;
-                    animatorRig.CrossFadeInFixedTime(animatorState,
-                        next=="Fire"||next=="Land"?.05f:.14f);
-                    playing = animatorState;
+
+                    if (playing != animatorState)
+                    {
+                        animatorRig.CrossFadeInFixedTime(animatorState,
+                            next=="Fire"||next=="Land"?.05f:.14f);
+                        playing = animatorState;
+                    }
                 }
             }
         }
