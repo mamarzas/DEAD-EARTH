@@ -42,16 +42,8 @@
         "pattern": "solid",
         "color": "#3a4039",
         "color2": "#3a4039"
-      },
-      "backpack": {
-        "pattern": "solid",
-        "color": "#464338",
-        "color2": "#242723"
-      },
-      "combat_boots": {
-        "pattern": "leather",
-        "color": "#292a28"
       }
-    }
+    },
+    "accessories": []
   }
 }
