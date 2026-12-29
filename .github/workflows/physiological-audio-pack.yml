@@ -19,23 +19,6 @@ on:
       - "scripts/tests/test_red_bay_sfx_materializer.py"
       - "scripts/tests/test_chapter01_score_cues.py"
       - ".github/workflows/physiological-audio-pack.yml"
-  pull_request:
-    branches: [main]
-    paths:
-      - "Documentation/Production/DEAD_EARTH_PHYSIOLOGICAL_AUDIO_PACK_V1.json"
-      - "Assets/Editor/PhysiologicalAudioPackInstaller.cs"
-      - "Assets/Scripts/Audio/NeuroBodyAudio.cs"
-      - "Documentation/Production/RED_BAY_GENERATED_SFX_PACK_V1.json"
-      - "Assets/Editor/RedBayGeneratedSfxInstaller.cs"
-      - "Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json"
-      - "scripts/materialize_physiological_audio_pack.py"
-      - "scripts/materialize_red_bay_generated_sfx_pack.py"
-      - "scripts/materialize_chapter01_score_cues.py"
-      - "Assets/Editor/DeadEarthAssetBatchBuilder.cs"
-      - "scripts/tests/test_physiological_audio_materializer.py"
-      - "scripts/tests/test_red_bay_sfx_materializer.py"
-      - "scripts/tests/test_chapter01_score_cues.py"
-      - ".github/workflows/physiological-audio-pack.yml"
   workflow_dispatch:
 
 permissions:
@@ -47,7 +30,7 @@ concurrency:
 
 jobs:
   verify-and-materialize:
-    name: Verify source archive and import 16 physiology WAVs
+    name: Verify source archive and materialize 24 Chapter 01 WAVs
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
