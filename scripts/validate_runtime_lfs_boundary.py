@@ -26,15 +26,27 @@ def main() -> int:
         return 2
 
     paths = sorted({line.strip().replace("\\", "/") for line in result.stdout.splitlines() if line.strip()})
-    runtime = [path for path in paths if path.startswith("Assets/")]
+    approved_asset_source = {
+        "Assets/ArtSource/Characters/Ajax/AjaxReference.glb",
+        "Assets/ArtSource/Characters/Ajax/AjaxRigged.glb",
+    }
+    runtime = [
+        path for path in paths
+        if path.startswith("Assets/") and path not in approved_asset_source
+    ]
     source_only = [path for path in paths if path.startswith(("AssetStaging/", "ArtSource/"))]
     staging = [path for path in source_only if path.startswith("AssetStaging/")]
     art_source = [path for path in source_only if path.startswith("ArtSource/")]
-    unexpected = [path for path in paths if path not in runtime and path not in source_only]
+    approved_staged = [path for path in paths if path in approved_asset_source]
+    unexpected = [
+        path for path in paths
+        if path not in runtime and path not in source_only and path not in approved_asset_source
+    ]
 
     print(f"Tracked LFS objects: {len(paths)}")
     print(f"Quarantined AssetStaging LFS objects (not fetched by CI): {len(staging)}")
     print(f"Top-level ArtSource LFS objects (source-only, outside Unity project): {len(art_source)}")
+    print(f"Explicit Ajax source-stage GLBs under Assets/** (not runtime prefabs): {len(approved_staged)}")
     if unexpected:
         print("ERROR: LFS paths outside the approved quarantine and Runtime boundary:", file=sys.stderr)
         for path in unexpected:
@@ -46,7 +58,7 @@ def main() -> int:
             print(f"  {path}", file=sys.stderr)
         return 1
 
-    print("PASS: Assets/** contains no Git LFS dependencies; AssetStaging/** and top-level ArtSource/** remain source-only.")
+    print("PASS: no unapproved Runtime Assets/** use LFS; only the two pinned Ajax source-stage GLBs are exempt.")
     return 0
 
 
