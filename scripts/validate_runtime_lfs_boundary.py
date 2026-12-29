@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Enforce DEAD-EARTH's Git LFS source/runtime boundary.
+"""Enforce DEAD-EARTH's explicit Git LFS source/runtime boundary.
 
-Top-level AssetStaging/** and ArtSource/** are source-only repositories outside
-the canonical Unity project. They may retain LFS pointers. No path under Assets/**
-may depend on LFS: Unity runtime/editor assets must be ordinary Git blobs, and
-CI must never fetch quarantined or source-only packages into the project.
+AssetStaging/** and top-level ArtSource/** are source-only roots outside the Unity
+project. Exactly two documented Ajax GLBs under Assets/ArtSource/Characters/Ajax/
+are also source-stage import candidates, not runtime prefabs. No other Assets/**
+path may use LFS; unknown LFS roots fail closed.
 """
 from __future__ import annotations
 
