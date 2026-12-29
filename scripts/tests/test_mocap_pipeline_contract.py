@@ -162,12 +162,12 @@ class MocapPipelineContracts(unittest.TestCase):
     def test_bvh_validator_checks_exact_frame_channel_sample_cardinality(self):
         bvh = self.root / "sample.bvh"
         bvh.write_text(
-            "HIERARCHY\\nROOT Hips\\n{\\n OFFSET 0 0 0\\n CHANNELS 6 Xposition Yposition Zposition Zrotation Xrotation Yrotation\\n"
-            " JOINT LeftFoot\\n {\\n  OFFSET 0 -1 0\\n  CHANNELS 3 Zrotation Xrotation Yrotation\\n }\\n"
-            " JOINT RightFoot\\n {\\n  OFFSET 0 -1 0\\n  CHANNELS 3 Zrotation Xrotation Yrotation\\n }\\n}\\n"
-            "MOTION\\nFrames: 2\\nFrame Time: 0.0166667\\n"
-            "0 0 0 0 0 0 0 0 0 0 0 0\\n"
-            "0 0 0 1 0 0 0 0 0 0 0 0\\n",
+            "HIERARCHY\nROOT Hips\n{\n OFFSET 0 0 0\n CHANNELS 6 Xposition Yposition Zposition Zrotation Xrotation Yrotation\n"
+            " JOINT LeftFoot\n {\n  OFFSET 0 -1 0\n  CHANNELS 3 Zrotation Xrotation Yrotation\n }\n"
+            " JOINT RightFoot\n {\n  OFFSET 0 -1 0\n  CHANNELS 3 Zrotation Xrotation Yrotation\n }\n}\n"
+            "MOTION\nFrames: 2\nFrame Time: 0.0166667\n"
+            "0 0 0 0 0 0 0 0 0 0 0 0\n"
+            "0 0 0 1 0 0 0 0 0 0 0 0\n",
             encoding="utf-8",
         )
         result = MOCAP.validate_bvh(bvh)
@@ -179,10 +179,10 @@ class MocapPipelineContracts(unittest.TestCase):
     def test_bvh_validator_rejects_truncated_frame_data(self):
         bvh = self.root / "truncated.bvh"
         bvh.write_text(
-            "HIERARCHY\\nROOT Hips\\n{\\n CHANNELS 1 Xposition\\n"
-            " JOINT LeftFoot\\n {\\n CHANNELS 1 Xrotation\\n }\\n"
-            " JOINT RightFoot\\n {\\n CHANNELS 1 Xrotation\\n }\\n}\\n"
-            "MOTION\\nFrames: 2\\nFrame Time: 0.0333333\\n0 0 0\\n",
+            "HIERARCHY\nROOT Hips\n{\n CHANNELS 1 Xposition\n"
+            " JOINT LeftFoot\n {\n CHANNELS 1 Xrotation\n }\n"
+            " JOINT RightFoot\n {\n CHANNELS 1 Xrotation\n }\n}\n"
+            "MOTION\nFrames: 2\nFrame Time: 0.0333333\n0 0 0\n",
             encoding="utf-8",
         )
         with self.assertRaisesRegex(MOCAP.MocapValidationError, "sample count mismatch"):
@@ -191,10 +191,10 @@ class MocapPipelineContracts(unittest.TestCase):
     def test_bvh_validator_rejects_nonfinite_motion_values(self):
         bvh = self.root / "nonfinite.bvh"
         bvh.write_text(
-            "HIERARCHY\\nROOT Hips\\n{\\n CHANNELS 1 Xposition\\n"
-            " JOINT LeftFoot\\n {\\n CHANNELS 1 Xrotation\\n }\\n"
-            " JOINT RightFoot\\n {\\n CHANNELS 1 Xrotation\\n }\\n}\\n"
-            "MOTION\\nFrames: 2\\nFrame Time: 0.0333333\\n0 0 0\\nNaN 0 0\\n",
+            "HIERARCHY\nROOT Hips\n{\n CHANNELS 1 Xposition\n"
+            " JOINT LeftFoot\n {\n CHANNELS 1 Xrotation\n }\n"
+            " JOINT RightFoot\n {\n CHANNELS 1 Xrotation\n }\n}\n"
+            "MOTION\nFrames: 2\nFrame Time: 0.0333333\n0 0 0\nNaN 0 0\n",
             encoding="utf-8",
         )
         with self.assertRaisesRegex(MOCAP.MocapValidationError, "NaN"):
