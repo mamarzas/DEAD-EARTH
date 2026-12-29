@@ -9,6 +9,7 @@ namespace DeadEarth.Tests
         private GameObject root;
         private Texture2D texture;
         private Material material;
+        private AnisotropicFiltering previousAnisotropicFiltering;
 
         [TearDown]
         public void TearDown()
@@ -19,11 +20,14 @@ namespace DeadEarth.Tests
                 Object.DestroyImmediate(material);
             if (texture)
                 Object.DestroyImmediate(texture);
+            QualitySettings.anisotropicFiltering = previousAnisotropicFiltering;
         }
 
         [SetUp]
         public void SetUp()
         {
+            previousAnisotropicFiltering = QualitySettings.anisotropicFiltering;
+            QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
             root = new GameObject("AjaxVisualQualityTest");
             texture = new Texture2D(16, 16, TextureFormat.RGBA32, true);
             Shader shader = Shader.Find("Unlit/Texture");
