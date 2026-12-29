@@ -511,6 +511,64 @@ Require(MotionMatchingSearchCore.TryFindBestMatch(
 Require(continuityMatch.SampleIndex == 1,
     "Minimum same-clip temporal separation must reject near-identical self matches");
 
+const int coarseSampleCount = 512;
+const int coarsePoseDimension = 24;
+const int coarseVelocityDimension = 24;
+const int coarseTrajectoryDimension = 9;
+const int expectedCoarseMatchIndex = 417;
+var coarseCandidates = new MotionMatchingCandidate[coarseSampleCount];
+var coarsePoseFeatures = new float[coarseSampleCount * coarsePoseDimension];
+var coarseVelocityFeatures = new float[coarseSampleCount * coarseVelocityDimension];
+var coarseTrajectoryFeatures = new float[coarseSampleCount * coarseTrajectoryDimension];
+for (int sample = 0; sample < coarseSampleCount; sample++)
+{
+    coarseCandidates[sample] = new MotionMatchingCandidate(
+        sample / 60, (sample % 60) / 30f, 2f, 1, MotionContactMask.LeftFoot);
+    float feature = sample == expectedCoarseMatchIndex
+        ? 0f : 0.25f + sample * 0.0001f;
+    for (int featureIndex = 0; featureIndex < coarsePoseDimension; featureIndex++)
+        coarsePoseFeatures[sample * coarsePoseDimension + featureIndex] = feature;
+    for (int featureIndex = 0; featureIndex < coarseVelocityDimension; featureIndex++)
+        coarseVelocityFeatures[sample * coarseVelocityDimension + featureIndex] = feature;
+    for (int featureIndex = 0; featureIndex < coarseTrajectoryDimension; featureIndex++)
+        coarseTrajectoryFeatures[sample * coarseTrajectoryDimension + featureIndex] = feature;
+}
+
+float[] coarseQueryPose = new float[coarsePoseDimension];
+float[] coarseQueryVelocity = new float[coarseVelocityDimension];
+float[] coarseQueryTrajectory = new float[coarseTrajectoryDimension];
+var coarseWeights = new MotionMatchingWeights(
+    pose: 1f, velocity: 0.5f, trajectory: 2f, contact: 8f, continuity: 0.25f);
+var coarseShortlistIndices = new int[64];
+var coarseShortlistCosts = new float[64];
+Require(MotionMatchingSearchCore.TryFindBestMatch(
+    coarseQueryPose, coarseQueryVelocity, coarseQueryTrajectory,
+    MotionContactMask.LeftFoot, coarsePoseFeatures, coarseVelocityFeatures,
+    coarseTrajectoryFeatures, coarseCandidates,
+    coarsePoseDimension, coarseVelocityDimension, coarseTrajectoryDimension,
+    1, -1, 0f, 0.08f, coarseWeights, out MotionMatchingMatch exhaustiveMotionMatch),
+    "Exhaustive motion matching must find the globally exact reference sample");
+Require(MotionMatchingSearchCore.TryFindBestMatchCoarse(
+    coarseQueryPose, coarseQueryVelocity, coarseQueryTrajectory,
+    MotionContactMask.LeftFoot, coarsePoseFeatures, coarseVelocityFeatures,
+    coarseTrajectoryFeatures, coarseCandidates,
+    coarsePoseDimension, coarseVelocityDimension, coarseTrajectoryDimension,
+    1, -1, 0f, 0.08f, coarseWeights,
+    coarseShortlistIndices, coarseShortlistCosts,
+    out MotionMatchingMatch coarseMotionMatch),
+    "Coarse-to-fine mobile motion matching must return a valid sample");
+Require(exhaustiveMotionMatch.SampleIndex == expectedCoarseMatchIndex &&
+    coarseMotionMatch.SampleIndex == exhaustiveMotionMatch.SampleIndex,
+    "The 64-entry sparse shortlist must preserve the exact best match in a 512-sample reference set");
+Require(!MotionMatchingSearchCore.TryFindBestMatchCoarse(
+    coarseQueryPose, coarseQueryVelocity, coarseQueryTrajectory,
+    MotionContactMask.LeftFoot, coarsePoseFeatures, coarseVelocityFeatures,
+    coarseTrajectoryFeatures, coarseCandidates,
+    coarsePoseDimension, coarseVelocityDimension, coarseTrajectoryDimension,
+    1, -1, 0f, 0.08f, coarseWeights,
+    Span<int>.Empty, Span<float>.Empty, out _),
+    "Coarse search must fail closed when scratch capacity is absent");
+
 var inertialOffset0 = 0f;
 var inertialVelocity0 = 0f;
 MotionMatchingInertialization.EvaluateCriticalDampedOffset(
@@ -531,5 +589,5 @@ Near(invalidInertialVelocity, 0f, "Non-finite inertialization velocity must fail
 Console.WriteLine("Ajax animation tuning: 17 deterministic contracts passed.");
 Console.WriteLine("Ajax neuro-musculoskeletal controller: 20 behavioral contracts passed; 5000-step allocation check passed.");
 Console.WriteLine("Weapon aim-accuracy transfer: 8 deterministic math contracts passed.");
-Console.WriteLine("Motion matching search: deterministic pose/velocity/trajectory/contact contracts passed; critically-damped inertialization validated.");
+Console.WriteLine("Motion matching search: exhaustive and 64-entry coarse-to-fine shortlist parity validated on 512 samples; critically-damped inertialization validated.");
 
