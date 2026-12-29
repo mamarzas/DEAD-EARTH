@@ -67,12 +67,12 @@ namespace DeadEarth.Tests
         [Test]
         public void SamplingProfileDoesNotModifyGlobalQualitySettings()
         {
-            int textureLimit = QualitySettings.masterTextureLimit;
+            int textureLimit = QualitySettings.globalTextureMipmapLimit;
             AnisotropicFiltering filtering = QualitySettings.anisotropicFiltering;
 
             AjaxVisualQualityProfile.Apply(root, 2);
 
-            Assert.AreEqual(textureLimit, QualitySettings.masterTextureLimit);
+            Assert.AreEqual(textureLimit, QualitySettings.globalTextureMipmapLimit);
             Assert.AreEqual(filtering, QualitySettings.anisotropicFiltering);
         }
 
