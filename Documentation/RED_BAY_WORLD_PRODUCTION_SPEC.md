@@ -192,7 +192,7 @@ Acceptance gates:
 4. Three tree prototypes and at least 2,500 tree instances are present.
 5. Four ecological detail prototypes are present: continuous forest-floor grass, moisture-biased ferns, near-channel reeds and low floodplain sedge.
 6. The Editor density audit verifies at least 55% low-slope forest-floor grass coverage and at least 45% eligible outer-bank floodplain sedge coverage; river channel, traversable routes, crossing and pump-house access remain clear.
-6. Full-world NavMesh asset is assigned and activated.
+7. Full-world NavMesh asset is assigned and activated.
 7. Player movement, enemy pathing, interactions and objective locations are checked in Play Mode.
 8. Coast, forest, river and landmarks are reviewed in Game view at all quality tiers.
 9. CPU, GPU, memory, draw calls, overdraw and texture residency are profiled on Android.
