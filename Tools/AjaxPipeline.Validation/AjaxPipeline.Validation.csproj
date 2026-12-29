@@ -8,5 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Assets/Scripts/Characters/CharacterAnimationTuning.cs" Link="CharacterAnimationTuning.cs" />
+    <Compile Include="../../Assets/Scripts/Characters/ActorPhysiologyModel.cs" Link="ActorPhysiologyModel.cs" />
+    <Compile Include="../../Assets/Scripts/Characters/ActorNeuroMotorSystem.cs" Link="ActorNeuroMotorSystem.cs" />
   </ItemGroup>
 </Project>
