@@ -85,7 +85,7 @@ def build_archive(contract: dict, tamper_name: str | None = None,
         })
 
     output = io.BytesIO()
-    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED) as archive:
         archive.writestr(ARCHIVE_ROOT + "manifest.json", json.dumps(manifest))
         for name, data in payloads:
             archive.writestr(name, data)
