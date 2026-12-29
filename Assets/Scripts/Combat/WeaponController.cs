@@ -42,6 +42,8 @@ namespace DeadEarth.Combat
         private float reloadDurationSeconds;
         private Coroutine reloadRoutine;
         private bool reloadAudioStarted;
+        private AudioSource reloadAudioVoice;
+        private AudioClip reloadAudioClip;
         private Quaternion recoilBaseRotation;
         private Vector2 recoilOffset;
         private Vector2 recoilVelocity;
@@ -117,11 +119,14 @@ namespace DeadEarth.Combat
 
         public void Configure(WeaponDefinition definition, Camera cameraOverride = null)
         {
+            CancelPendingReloadAudio();
             if (reloadRoutine != null) StopCoroutine(reloadRoutine);
             reloadRoutine = null;
             reloading = false;
             reloadStartedAt = 0f;
             reloadDurationSeconds = 0f;
+            reloadAudioStarted = false;
+            LastReloadAudioHandled = false;
             weapon = definition;
             if (cameraOverride) aimCamera = cameraOverride;
             magazineAmmo = weapon ? weapon.MagazineSize : 0;
@@ -226,6 +231,7 @@ namespace DeadEarth.Combat
             yield return new WaitForSeconds(reloadDurationSeconds);
             if (!weapon)
             {
+                CancelPendingReloadAudio();
                 reloading = false;
                 reloadStartedAt = 0f;
                 reloadDurationSeconds = 0f;
@@ -239,9 +245,19 @@ namespace DeadEarth.Combat
             reloadStartedAt = 0f;
             reloadDurationSeconds = 0f;
             reloadAudioStarted = false;
+            reloadAudioVoice = null;
+            reloadAudioClip = null;
             reloadRoutine = null;
             PublishAmmo();
             ReloadFinished?.Invoke();
+        }
+
+        private void CancelPendingReloadAudio()
+        {
+            if (reloadAudioVoice && reloadAudioClip)
+                NaisTemporalAudioScheduler.Cancel(reloadAudioVoice, reloadAudioClip, transform);
+            reloadAudioVoice = null;
+            reloadAudioClip = null;
         }
 
         public bool StartReloadAudio(double targetDspTime = double.NaN)
@@ -257,6 +273,8 @@ namespace DeadEarth.Combat
                     volume,0.3f,22f,AudioSoundProfile.Interaction,transform,pitch,targetDspTime)
                 : NaisTemporalAudioScheduler.ScheduleManifest3D("sfx_reload",position,AudioBusId.PLAYER_FOLEY,
                     volume,0.3f,22f,AudioSoundProfile.Interaction,transform,pitch,targetDspTime);
+            reloadAudioVoice = voice;
+            reloadAudioClip = voice ? voice.clip : null;
             LastReloadAudioHandled=voice!=null;
             return LastReloadAudioHandled;
         }
@@ -424,12 +442,14 @@ namespace DeadEarth.Combat
 
         private void OnDisable()
         {
+            CancelPendingReloadAudio();
             if (reloadRoutine != null) StopCoroutine(reloadRoutine);
             reloadRoutine = null;
             reloading = false;
             reloadStartedAt = 0f;
             reloadDurationSeconds = 0f;
             reloadAudioStarted = false;
+            LastReloadAudioHandled = false;
             triggerWasHeld = false;
             if (tracer) tracer.enabled = false;
             if (reloadAudio && reloadAudio.isPlaying) reloadAudio.Stop();
