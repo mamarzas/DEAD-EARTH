@@ -102,7 +102,7 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
     def test_animation_rigging_package_matches_pinned_unity_editor(self):
         manifest = json.loads(PACKAGE_MANIFEST.read_text(encoding="utf-8"))
         self.assertEqual(
-            manifest["dependencies"]["com.unity.animation.rigging"], "6.7.0"
+            manifest["dependencies"]["com.unity.animation.rigging"], "1.4.1"
         )
         project_version = (ROOT / "ProjectSettings/ProjectVersion.txt").read_text(encoding="utf-8")
         self.assertIn("6000.7.1f1", project_version)
