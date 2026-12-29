@@ -91,6 +91,15 @@ internal static class Program
         Require(!WeaponMechanicsTimelineMath.ShouldReplanScheduledCue(
                 now, 100.040d, lead, 100.080d, tolerance),
             "A cue exactly on the safe-lead boundary must not be replanned.");
+        Require(WeaponMechanicsTimelineMath.ShouldReplanScheduledCue(
+                now, 100.040003d, lead, 100.080d, tolerance),
+            "A cue beyond the 1us comparison guard and full safe lead must replan.");
+        Require(!WeaponMechanicsTimelineMath.ShouldReplanScheduledCue(
+                now, 100.120d, lead, 100.132d, tolerance),
+            "A marker shift exactly at 12ms must not replan despite floating-point representation.");
+        Require(WeaponMechanicsTimelineMath.ShouldReplanScheduledCue(
+                now, 100.120d, lead, 100.132002d, tolerance),
+            "A marker shift beyond the 12ms threshold plus numeric guard must replan.");
         Require(!WeaponMechanicsTimelineMath.ShouldReplanScheduledCue(
                 double.NaN, 100.120d, lead, 100.145d, tolerance),
             "Non-finite DSP input must never authorize a reschedule.");

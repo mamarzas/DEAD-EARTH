@@ -92,6 +92,9 @@ namespace DeadEarth.Tests.EditMode
         [TestCase(100d, 100.025d, 0.040d, 100.080d, 0.012d, false)]
         [TestCase(100d, 100.120d, 0.040d, 100.131d, 0.012d, false)]
         [TestCase(100d, 100.040d, 0.040d, 100.080d, 0.012d, false)]
+        [TestCase(100d, 100.040003d, 0.040d, 100.080d, 0.012d, true)]
+        [TestCase(100d, 100.120d, 0.040d, 100.132d, 0.012d, false)]
+        [TestCase(100d, 100.120d, 0.040d, 100.132002d, 0.012d, true)]
         public void ScheduledCueReplanningUsesAbsoluteDspDeadline(
             double now, double target, double lead, double predicted,
             double tolerance, bool expected)

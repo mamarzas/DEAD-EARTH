@@ -39,6 +39,8 @@ namespace DeadEarth.Combat
         /// the output device's scheduling lead. This deliberately does not inspect
         /// AudioSource.isPlaying: PlayScheduled voices can report active before onset.
         /// </summary>
+        private const double DspReplanComparisonEpsilonSeconds = 0.000001d;
+
         public static bool ShouldReplanScheduledCue(
             double currentDspTime,
             double targetDspTime,
@@ -56,8 +58,13 @@ namespace DeadEarth.Combat
             if (!IsFinite(remainingSeconds) || !IsFinite(targetShiftSeconds))
                 return false;
 
-            return remainingSeconds > Math.Max(0d, minimumLeadSeconds) &&
-                   targetShiftSeconds > Math.Max(0d, toleranceSeconds);
+            // Double precision subtraction around absolute DSP times can land a few
+            // sub-microseconds above an exact decimal boundary. Keep the 12ms drift
+            // and device-lead thresholds stable instead of churning reservations.
+            return remainingSeconds >
+                       Math.Max(0d, minimumLeadSeconds) + DspReplanComparisonEpsilonSeconds &&
+                   targetShiftSeconds >
+                       Math.Max(0d, toleranceSeconds) + DspReplanComparisonEpsilonSeconds;
         }
 
         private static bool IsFinite(double value) =>
