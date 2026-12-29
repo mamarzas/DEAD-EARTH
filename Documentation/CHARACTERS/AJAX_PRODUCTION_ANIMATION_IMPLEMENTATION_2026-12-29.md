@@ -125,5 +125,8 @@ The GitHub intake workflow successfully verified the CC0 archive SHA-256,
 source evidence, FBX signature, byte count, ZIP CRC, staged LFS upload and
 provenance manifest. That validates source acquisition only. The new
 deterministic math, source-contract and Roslyn jobs validate code contracts and
-C# syntax. None of those results is a substitute for Unity semantic compilation,
-Animator retarget playback, render comparison or Android device profiling.
+C# syntax. On this Ajax PR, the Unity CI now fails closed if the Unity license
+secret is absent rather than displaying a misleading green result while Editor
+tests are skipped. None of the source-only results is a substitute for Unity
+semantic compilation, Animator retarget playback, render comparison or Android
+device profiling.
