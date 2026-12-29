@@ -128,6 +128,28 @@ internal static class Program
             "weapon sway spring must settle to a changing local target");
 
         WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
+            0.35f, -0.8f, 0.10f, 0.20f, 16f,
+            out float oneStepPosition, out float oneStepVelocity);
+        float splitPosition = 0.35f;
+        float splitVelocity = -0.8f;
+        for (int i = 0; i < 20; i++)
+        {
+            WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
+                splitPosition, splitVelocity, 0.10f, 0.01f, 16f,
+                out splitPosition, out splitVelocity);
+        }
+        Require(Math.Abs(splitPosition - oneStepPosition) < 0.00001f &&
+            Math.Abs(splitVelocity - oneStepVelocity) < 0.0001f,
+            "Critical-damped spring must be invariant under exact time-step partitioning.");
+
+        WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
+            0.8f, 2f, 0.2f, 5f, 16f,
+            out float longFramePosition, out float longFrameVelocity);
+        Require(Math.Abs(longFramePosition - 0.2f) < 0.0001f &&
+            Math.Abs(longFrameVelocity) < 0.0001f,
+            "Critical-damped spring must settle safely across a long frame delta.");
+
+        WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
             float.NaN, 0f, 0f, 0.01f, 70f,
             out float invalidOffset, out float invalidVelocity);
         Require(invalidOffset == 0f && invalidVelocity == 0f,
