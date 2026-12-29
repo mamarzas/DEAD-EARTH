@@ -70,13 +70,38 @@ A camera focus target is projected forward rather than aiming at the camera's ow
 
 The staged Ajax source has a 24-joint Humanoid skeleton and no finger bones or blend shapes. The builder will not invent them. The constraints can only deform mapped bones that actually exist in the imported skeleton. Finger articulation, twist distribution, corrective shapes, pelvis/root balance under extreme reach and contact-aware climb traversal remain separate asset/runtime tasks.
 
-## Motion Matching and inertialization core
+## Motion Matching database, runtime search and inertialization
 
-`MotionMatchingSearchCore` is an allocation-free deterministic nearest-neighbour core over offline-baked feature arrays. It accepts normalized pose, velocity and trajectory channels, foot/hand contact masks, action tags, current clip/time and a minimum same-clip temporal separation. The cost is a weighted sum of mean-squared feature error, contact mismatch and continuity cost. It fails closed for invalid feature dimensions, non-finite data and invalid candidate timing.
+### Offline feature database
 
-`MotionMatchingInertialization` evaluates the analytic critically-damped response for one scalar offset/velocity channel. The configured angular rate is chosen so the residual is approximately 1% at the requested settling duration. The same scalar kernel can be applied to translation channels and quaternion-log rotation-vector channels by a future pose adapter.
+`AjaxMotionMatchingDatabaseBaker` samples the existing imported Quaternius source FBX against the staged AjaxRigged Humanoid Avatar. It writes `Assets/Animations/MotionMatching/AjaxMotionMatchingDatabase.asset` and adds `MM_*` states to the candidate `AjaxProduction.controller`. The active Ajax prefab and original source clips are outside the write set.
 
-This branch currently contains the deterministic search/inertialization core and executable .NET harness coverage. It does **not** yet contain the complete Unity Editor animation database baker, a production pose-feature extractor, candidate clip catalogue or a live runtime state-selection adapter bound to the Ajax Animator. The runtime player and real Ajax clip corpus remain outstanding.
+The current authored feature schema uses 20 candidate Humanoid landmarks when present, reduced only to joints actually mapped by the Avatar. Each sample stores root-relative position and rotation-vector channels (6 values per mapped landmark), finite-difference velocity channels, and three trajectory horizons (0.20, 0.40 and 0.60 seconds). Feature means and standard-deviation scales are stored with the database; query dimensions, finite values, positive scales, clip timing, action tags and the exact Avatar/bone-map signature are checked before runtime activation.
+
+The baker uses a 30 Hz fixed sampling grid and caps duration/sample count to bound authoring memory and processing cost. It selects imported Walk, Jog/Run, Sprint and Crouch locomotion loops by semantic clip-name tokens; it does not fabricate a clip when a token or imported take is missing. A candidate bake is rejected when fewer than three valid locomotion takes are found.
+
+Foot contacts in this first database revision are *heuristic*, estimated from the sampled clip's root-relative foot height and local foot velocity. They are useful for search continuity, but are not ground-truth labels. They must be reviewed against reference footage and corrected by the animation author before a high-fidelity locomotion set is promoted. The current trajectory channels are constant straight-line direction/speed templates derived from the clip's semantic name. They do not yet encode measured curved root trajectories or yaw-turn anticipation.
+
+### Runtime query and action routing
+
+`ActorMotionMatchingRuntime` is attached only to the staged Ajax candidate. It reads the live Avatar's mapped local pose, estimates pose velocity from finite differences, reads the actual camera-relative planar movement vector from `ThirdPersonExplorer.PlanarVelocity`, and includes the semantic left/right foot contact mask from `ActorHumanoidContactIK`. It searches at 10 Hz (0.10-second interval) with action-tag filtering, weighted pose/velocity/trajectory/contact costs, same-clip temporal separation and a clip-switch hysteresis window to reduce state chatter.
+
+The runtime uses the Animator's actual layer-qualified state path (for example `Base Layer.MM_Walk_Forward`) and `CrossFadeInFixedTime`; it never writes actor root translation. `ThirdPersonExplorer` remains the sole gameplay movement/root-translation owner. The database is rejected if its Avatar signature does not match the live mapped bone set.
+
+### Inertialization boundary
+
+`MotionMatchingInertialization` evaluates the analytic critically-damped response for one scalar offset/velocity channel. Its angular rate is selected so the residual is approximately 1% at the requested settling duration. The current live runtime still uses Animator fixed-time crossfades with clip-switch hysteresis; the analytic inertialization kernel is covered by the .NET deterministic harness but is **not yet applied to live per-bone translation/quaternion pose channels**. A proper Animation C# Job/Playable adapter, velocity capture and post-constraint ordering are still required before describing this as production inertialization.
+
+### Remaining animation-data gates
+
+The branch contains the database schema, editor bake path, runtime query adapter, state integration and source/.NET contracts. Unity 6000.7.1f1 has not yet executed the bake against the actual staged Ajax FBX/Avatar in this session. The following must pass before production use:
+
+- confirm imported clip selection and verify every state is reachable on the actual candidate AnimatorController;
+- compare contact masks to source video and manually correct heel/toe contact intervals;
+- verify the root-relative coordinate convention and feature variance against the imported FBX scale and Avatar;
+- test no state chatter or foot sliding under starts, stops, turns and direction changes;
+- add curved trajectory/yaw features and production inertialized pose-channel evaluation;
+- run Unity EditMode/PlayMode, Android IL2CPP and target-device profiling.
 
 ## Explicit interaction and weapon anchors
 
