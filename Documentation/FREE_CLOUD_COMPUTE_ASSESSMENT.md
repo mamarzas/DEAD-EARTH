@@ -87,6 +87,13 @@ Unity Editor 6000.7 Linux Desktop برای Ubuntu 24.04/26.04، x86_64، GNOME �
 
 Lightning Studio یک cloud development machine قابل تغییر بین CPU و GPU است و امکان اجرای پکیج‌های سیستم، Terminal و بازکردن web-app port را مستند می‌کند؛ ولی سیستم‌عامل/نحوه اجرای دقیق هر Studio باید روی خود حساب بررسی شود. Free Plan امکان ساخت Base Studio سفارشی را ندارد. به همین دلیل Branch فعلاً Probe را تحویل می‌دهد، نه ادعای نصب Unity. تا زمانی که Probe نشان ندهد میزبان واقعی، غیر Container و مطابق نسخهٔ پشتیبانی‌شده است، GNOME/noVNC یا Unity Editor نصب نکن. از Tunnelهای ناشناس Colab/Kaggle و از انتشار عمومی Unity Pipeline استفاده نکن.
 
+## GitHub Codespaces: مسیر موقت CPU-only — بررسی 29 دسامبر 2026
+
+- حساب شخصی GitHub Free در صفحه Billing مقدار 120 core-hour و 15 GB-month storage رایگان ماهانه دارد. Codespace چهار هسته‌ای به‌ازای هر ساعت فعال 4 core-hour مصرف می‌کند.
+- بررسی read-only حساب در 29 دسامبر نشان داد مصرف Codespaces تا آن لحظه با سهمیه رایگان پوشش داده شده بود، روش پرداختی ثبت نشده و Budget با سقف $0 usage اضافی را Block می‌کند. این حالت مانع صورتحساب می‌شود، اما پس از اتمام سهمیه، اجرای Codespace جدید/ادامه‌دار مسدود خواهد شد.
+- یک Codespace چهارهسته‌ای 16GB RAM / 32GB disk در US West روی Branch مربوط به PR #161 ساخته شده است. این یک محیط VS Code و CPU است؛ GPU یا Desktop Unity Editor را فراهم نمی‌کند.
+- هنگام اتمام کار Codespace را Stop کن؛ idle timeout پیش‌فرض 30 دقیقه است. Stop شدن compute را متوقف می‌کند اما storage را حذف نمی‌کند؛ بعد از اتمام مأموریت Delete لازم است تا storage مصرف نشود.
+
 ## اصلاح قیمت‌گذاری رسمی Lightning — بررسی 29 دسامبر 2026
 
 - Free شامل یک CPU Studio رایگان با پروفایل Default برابر 4 vCPU / 16GB RAM و Restart هر 4 ساعت است؛ 10GB فضای ذخیره‌سازی نخست رایگان است.
