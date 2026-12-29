@@ -6,6 +6,7 @@ class RedBayCc0CandidateRegistryTests(unittest.TestCase):
         messages = validate()
         self.assertTrue(any("unique IDs" in line for line in messages))
         self.assertTrue(any("blocked from runtime promotion" in line for line in messages))
+        self.assertTrue(any("CC0 candidates" in line for line in messages))
 
 if __name__ == "__main__":
     unittest.main()
