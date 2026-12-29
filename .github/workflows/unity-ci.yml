@@ -195,6 +195,8 @@ jobs:
           for path in \
             Assets/Generated/RedBayRealism \
             Assets/Generated/RedBayPropPack \
+            Assets/Generated/RedBayChapter01Source \
+            Assets/Generated/RedBaySatellitePanelCandidate \
             Assets/Resources/World/RedBay \
             Assets/Scenes/Chapter01.unity \
             Assets/Settings/Rendering \
