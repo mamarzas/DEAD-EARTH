@@ -31,6 +31,8 @@ namespace DeadEarth.Editor
             "Assets/Resources/Models/Imported/Characters/AjaxRigged.prefab";
         private const string ControllerPath = "Assets/Animations/AjaxProduction.controller";
 
+        public static bool LastBuildSucceeded { get; private set; }
+
         [Serializable]
         private sealed class AnimationSourceManifest
         {
@@ -44,6 +46,7 @@ namespace DeadEarth.Editor
         [MenuItem("DEAD-EARTH/Characters/Import + Build Ajax CC0 Animation Library")]
         public static void ImportAndBuild()
         {
+            LastBuildSucceeded = false;
             if (!File.Exists(StagedFbxPath) ||
                 !File.Exists(StagedManifestPath) ||
                 !File.Exists(StagedLicenseEvidencePath))
@@ -86,6 +89,7 @@ namespace DeadEarth.Editor
                 ApplyControllerToAjaxRigged(controller);
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
+                LastBuildSucceeded = true;
 
                 Debug.Log(
                     "[Ajax Animation] Candidate controller built. " +
