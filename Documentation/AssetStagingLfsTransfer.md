@@ -29,8 +29,10 @@ A second run, **#4** ([52431329154](https://github.com/mamarzas/DEAD-EARTH/actio
 
 - Full-LFS checkout of the source packages: **passed**.
 - Explicit check that the source payloads are hydrated and no top-level LFS pointer text remains: **passed**.
-- Bounded package extraction and inspection: **in progress**.
-- Model preview rendering and forensic report artifact: **not yet completed**.
+- Bounded package extraction and inspection: **passed**.
+- Preview pipeline syntax validation: **passed**.
+- Model preview rendering: **in progress**.
+- Final forensic report artifact: **not yet available**.
 
 The audit is therefore not accepted yet. Recheck the run and its artifact before closing the migration or retiring the private staging repository.
 
