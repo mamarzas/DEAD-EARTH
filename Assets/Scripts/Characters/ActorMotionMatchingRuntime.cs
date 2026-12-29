@@ -160,7 +160,10 @@ namespace DeadEarth.Characters
             // Query normalization is applied only after the history buffer is updated.
             System.Array.Copy(pose, previousPose, pose.Length);
             hasPreviousPose = true;
-            BuildTrajectory(speed, deltaTime);
+            Vector3 worldPlanarVelocity = movement
+                ? movement.PlanarVelocity
+                : transform.forward * speed;
+            BuildTrajectory(worldPlanarVelocity, deltaTime);
             database.NormalizeQuery(pose, velocity, trajectory);
 
             if (Time.time < nextSearchTime)
@@ -225,7 +228,7 @@ namespace DeadEarth.Characters
             }
         }
 
-        private void BuildTrajectory(float speed, float deltaTime)
+        private void BuildTrajectory(Vector3 worldPlanarVelocity, float deltaTime)
         {
             Transform root = animator.transform;
             float yawRate = 0f;
@@ -235,7 +238,8 @@ namespace DeadEarth.Characters
             previousRootRotation = root.rotation;
             hasPreviousRootRotation = true;
 
-            Vector3 localVelocity = root.InverseTransformDirection(root.forward * speed);
+            Vector3 localVelocity = root.InverseTransformDirection(worldPlanarVelocity);
+            localVelocity.y = 0f;
             const float h0 = 0.20f;
             const float h1 = 0.40f;
             const float h2 = 0.60f;
