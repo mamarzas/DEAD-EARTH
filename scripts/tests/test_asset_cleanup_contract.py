@@ -244,13 +244,18 @@ class RepositoryCleanupContractTests(unittest.TestCase):
         self.assertIn("Checkout source without LFS payloads", syntax)
         self.assertIn("lfs: false", syntax)
 
-        # Unity validation remains a full project checkout, gated to the Android batch build.
+        # Unity validation runs after static audits on PRs so a licensed Editor can
+        # bootstrap missing generated files; only the Android build gets the destructive-operation opt-in.
         unity_validation = workflow[workflow.index("unity-validation:"):]
         self.assertIn(f"lfs: {bootstrap_lfs}", unity_validation)
         self.assertNotIn("lfs: false", unity_validation)
-        bootstrap_gate = "${{ !(github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'ops/migrate-lfs-objects-2026-12-28' || github.event.pull_request.head.ref == 'ops/keep-lfs-bootstrap-until-transfer'))) }}"
-        self.assertIn(f"if: {bootstrap_gate}", workflow)
+        self.assertIn("needs: [repository-audit, production-readiness]", workflow)
+        self.assertIn("needs.production-readiness.result != 'cancelled'", workflow)
+        self.assertIn("github.event_name == 'pull_request'", workflow)
         self.assertIn("github.ref != 'refs/heads/main'", workflow)
+        self.assertIn("Upload Editor-generated project bootstrap files", workflow)
+        self.assertIn("Packages/packages-lock.json", workflow)
+        self.assertIn("ProjectSettings/ProjectSettings.asset", workflow)
         build_start = workflow.index("- name: Build Android development player")
         build_end = workflow.index("- name: Upload Android build", build_start)
         build_step = workflow[build_start:build_end]
