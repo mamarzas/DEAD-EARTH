@@ -16,3 +16,89 @@
 *.md text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+
+
+# Legacy binary payloads already committed as ordinary Git blobs (81 files).
+# Keep their current blob identity and clean checkout until a reviewed LFS migration.
+# New/replacement assets with new paths continue to use the extension-wide LFS rules above.
+Assets/ArtSource/Characters/ExternalUnreviewed/ArmyCharacter1/army_character_1.glb -filter -diff -merge -text
+Assets/ArtSource/RedBay/Generated/DE_RB_CaspianFishingSkiff_Hero_Tripo.glb -filter -diff -merge -text
+Assets/ArtSource/RedBay/Props/SatellitePanelComputer/gun_satellite_panel_computer.glb -filter -diff -merge -text
+Assets/ArtSource/Weapons/Candidates/RocketsGun/rockets_gun.glb -filter -diff -merge -text
+Assets/GameArt/CC0ShooterLibrary/Environment/Cover/k-building-barricade-doorway-a.glb -filter -diff -merge -text
+Assets/GameArt/CC0ShooterLibrary/Environment/Cover/k-building-barricade-window-a.glb -filter -diff -merge -text
+Assets/GameArt/CC0ShooterLibrary/Environment/Industrial/k-city-industrial-building-a.glb -filter -diff -merge -text
+Assets/GameArt/CC0ShooterLibrary/Environment/Industrial/k-city-industrial-building-e.glb -filter -diff -merge -text
+Assets/GameArt/CC0ShooterLibrary/Environment/Industrial/k-city-industrial-chimney-large.glb -filter -diff -merge -text
+Assets/GameArt/CC0ShooterLibrary/Environment/Industrial/k-city-industrial-detail-tank.glb -filter -diff -merge -text
+Assets/GameArt/CC0ShooterLibrary/Environment/Industrial/k-factory-box-large.glb -filter -diff -merge -text
+Assets/GameArt/CC0ShooterLibrary/Environment/Industrial/k-factory-catwalk-stairs.glb -filter -diff -merge -text
+Assets/GameArt/CC0ShooterLibrary/Environment/Industrial/k-factory-catwalk-straight.glb -filter -diff -merge -text
+Assets/GameArt/CC0ShooterLibrary/Environment/Roads/k-city-roads-construction-barrier.glb -filter -diff -merge -text
+Assets/GameArt/CC0ShooterLibrary/Environment/Roads/k-city-roads-road-intersection-barrier.glb -filter -diff -merge -text
+Assets/GameArt/CC0ShooterLibrary/Environment/Roads/k-city-roads-road-straight-barrier.glb -filter -diff -merge -text
+Assets/GameArt/CC0ShooterLibrary/Environment/Roads/k-city-roads-road-straight.glb -filter -diff -merge -text
+Assets/GameArt/CC0ShooterLibrary/Environment/Vehicles/k-car-ambulance.glb -filter -diff -merge -text
+Assets/GameArt/CC0ShooterLibrary/Environment/Vehicles/k-car-delivery-flat.glb -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Barrel_Dented.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Crate_Broken.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Floor_4m.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Pipe_2m.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Roof_Flat_4m.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Roof_Pitched_4m.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Rubble_Pile.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Stairs_4m.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Support_Column_3m.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Vent_Wall.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Wall_Arch_4m.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Wall_Corner_4m.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Wall_Damaged_4m.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Wall_Doorway_4m.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Wall_Reinforced_4m.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Wall_Straight_4m.fbx -filter -diff -merge -text
+Assets/Resources/Environment/RedBay/Models/SM_Wall_Window_4m.fbx -filter -diff -merge -text
+Assets/Resources/Models/AR4.bytes -filter -diff -merge -text
+Assets/Resources/Models/Airman.bytes -filter -diff -merge -text
+Assets/Resources/Models/AirmanMobile.bytes -filter -diff -merge -text
+Assets/Resources/Models/Bags.bytes -filter -diff -merge -text
+Assets/Resources/Models/Basalt.bytes -filter -diff -merge -text
+Assets/Resources/Models/Blaze.bytes -filter -diff -merge -text
+Assets/Resources/Models/Cabin.bytes -filter -diff -merge -text
+Assets/Resources/Models/Cache.bytes -filter -diff -merge -text
+Assets/Resources/Models/Crate.bytes -filter -diff -merge -text
+Assets/Resources/Models/Crow.bytes -filter -diff -merge -text
+Assets/Resources/Models/Cypher.bytes -filter -diff -merge -text
+Assets/Resources/Models/Debris.bytes -filter -diff -merge -text
+Assets/Resources/Models/Eldraski.bytes -filter -diff -merge -text
+Assets/Resources/Models/EldraskiMobile.bytes -filter -diff -merge -text
+Assets/Resources/Models/Fan.bytes -filter -diff -merge -text
+Assets/Resources/Models/Fern.bytes -filter -diff -merge -text
+Assets/Resources/Models/Flare.bytes -filter -diff -merge -text
+Assets/Resources/Models/Granite.bytes -filter -diff -merge -text
+Assets/Resources/Models/Imported/Weapons/q-guns50-assaultrifle2-1.glb -filter -diff -merge -text
+Assets/Resources/Models/Imported/Weapons/q-guns50-shotgun-1.glb -filter -diff -merge -text
+Assets/Resources/Models/Imported/Weapons/q-guns50-sniperrifle-1.glb -filter -diff -merge -text
+Assets/Resources/Models/Imported/Weapons/q-guns50-submachinegun-1.glb -filter -diff -merge -text
+Assets/Resources/Models/Jammer.bytes -filter -diff -merge -text
+Assets/Resources/Models/K9.bytes -filter -diff -merge -text
+Assets/Resources/Models/Kapok.bytes -filter -diff -merge -text
+Assets/Resources/Models/Map.bytes -filter -diff -merge -text
+Assets/Resources/Models/Marlowe.bytes -filter -diff -merge -text
+Assets/Resources/Models/Mast.bytes -filter -diff -merge -text
+Assets/Resources/Models/Medic.bytes -filter -diff -merge -text
+Assets/Resources/Models/Medix.bytes -filter -diff -merge -text
+Assets/Resources/Models/Palm.bytes -filter -diff -merge -text
+Assets/Resources/Models/Radio.bytes -filter -diff -merge -text
+Assets/Resources/Models/Reeds.bytes -filter -diff -merge -text
+Assets/Resources/Models/Reef.bytes -filter -diff -merge -text
+Assets/Resources/Models/Ridge.bytes -filter -diff -merge -text
+Assets/Resources/Models/Sentry.bytes -filter -diff -merge -text
+Assets/Resources/Models/SentryMobile.bytes -filter -diff -merge -text
+Assets/Resources/Models/Shadow.bytes -filter -diff -merge -text
+Assets/Resources/Models/Shelter.bytes -filter -diff -merge -text
+Assets/Resources/Models/Tracker.bytes -filter -diff -merge -text
+Assets/Resources/Models/Trunk.bytes -filter -diff -merge -text
+Assets/Resources/Models/Warden.bytes -filter -diff -merge -text
+Assets/Resources/Models/WardenMobile.bytes -filter -diff -merge -text
+Assets/Resources/Models/Watch.bytes -filter -diff -merge -text
+Assets/Resources/Models/Wreck.bytes -filter -diff -merge -text
