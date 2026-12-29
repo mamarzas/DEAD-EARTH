@@ -56,8 +56,8 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         get
         {
             float baseStride = crouch ? 0.64f :
-                sprinting && GroundSpeed > 2.35f ? 1.46f :
-                GroundSpeed > 2.35f ? 1.09f : 0.78f;
+                sprinting && MeasuredGroundSpeed > 2.35f ? 1.46f :
+                MeasuredGroundSpeed > 2.35f ? 1.09f : 0.78f;
             ActorPhysiologySnapshot physiology = embodiment ? embodiment.Physiology : default;
             return baseStride * (embodiment
                 ? NaisFootstepDynamics.EffectiveStrideScale(physiology) : 1f);

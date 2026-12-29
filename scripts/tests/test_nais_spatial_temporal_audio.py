@@ -90,7 +90,9 @@ class NaisSpatialTemporalAudioContracts(unittest.TestCase):
         self.assertIn("embodiment.Species == ActorSpecies.Quadruped", actor)
         for paw in ("FrontLeftFoot", "FrontRightFoot", "HindLeftFoot", "HindRightFoot"):
             self.assertIn("ActorBone." + paw, actor)
-        self.assertIn("Stride / Mathf.Max(GroundSpeed, 0.25f)", movement)
+        self.assertIn("Stride / Mathf.Max(measuredGroundSpeed, 0.25f)", movement)
+        self.assertIn("MeasuredGroundSpeed", movement)
+        self.assertIn("actualPlanarDisplacement", movement)
         self.assertIn("footstepTimer -= cadenceSeconds", movement)
 
     def test_physiology_modulates_stride_foley_and_hearing_with_bounded_energy_model(self):
