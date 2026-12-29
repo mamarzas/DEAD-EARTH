@@ -8,6 +8,9 @@ on:
       - "Assets/Scripts/Characters/CharacterAnimationTuning.cs"
       - "Assets/Scripts/Characters/AjaxVisualQualityProfile.cs"
       - "Assets/Scripts/Characters/ActorEmbodiment.cs"
+      - "Assets/Scripts/Characters/ActorNeuroMotorSystem.cs"
+      - "Assets/Tests/EditMode/ActorNeuroMotorSystemTests.cs"
+      - "scripts/tests/test_ajax_neuromotor_contract.py"
       - "Assets/Scripts/Characters/FieldActor.cs"
       - "Assets/Editor/AjaxRiggedCandidateTools.cs"
       - "Assets/Editor/AjaxAnimationLibraryTools.cs"
@@ -25,6 +28,9 @@ on:
       - "Assets/Scripts/Characters/CharacterAnimationTuning.cs"
       - "Assets/Scripts/Characters/AjaxVisualQualityProfile.cs"
       - "Assets/Scripts/Characters/ActorEmbodiment.cs"
+      - "Assets/Scripts/Characters/ActorNeuroMotorSystem.cs"
+      - "Assets/Tests/EditMode/ActorNeuroMotorSystemTests.cs"
+      - "scripts/tests/test_ajax_neuromotor_contract.py"
       - "Assets/Scripts/Characters/FieldActor.cs"
       - "Assets/Editor/AjaxRiggedCandidateTools.cs"
       - "Assets/Editor/AjaxAnimationLibraryTools.cs"
@@ -56,9 +62,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile pipeline tools
-        run: python -m compileall -q Tools/AjaxPipeline scripts/tests/test_ajax_production_animation_contract.py
+        run: python -m compileall -q Tools/AjaxPipeline scripts/tests/test_ajax_production_animation_contract.py scripts/tests/test_ajax_neuromotor_contract.py
       - name: Run Ajax production integration contracts
-        run: python scripts/tests/test_ajax_production_animation_contract.py -v
+        run: python scripts/tests/test_ajax_production_animation_contract.py -v && python scripts/tests/test_ajax_neuromotor_contract.py -v
 
   deterministic-math:
     name: Animation playback-rate mathematics
