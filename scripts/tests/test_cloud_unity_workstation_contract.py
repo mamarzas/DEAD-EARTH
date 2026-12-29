@@ -188,6 +188,12 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         self.assertIn('"$probe_status" -ne 2', workflow)
         self.assertIn("lightning-unity-host-probe.json", workflow)
 
+
+    def test_dotnet_roslyn_gate_outputs_are_ignored(self):
+        ignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+        self.assertIn("Tools/CSharpSyntaxGate/bin/", ignore)
+        self.assertIn("Tools/CSharpSyntaxGate/obj/", ignore)
+
     def test_runbook_bootstrap_hash_matches_committed_script_bytes(self):
         source = (ROOT / "Documentation" / "CLOUD_UNITY_WORKSTATION.md").read_text(encoding="utf-8")
         script = (TOOLS / "Initialize-CloudUnityWorkstation.ps1").read_bytes()
