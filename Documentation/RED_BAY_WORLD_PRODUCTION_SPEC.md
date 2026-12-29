@@ -118,6 +118,12 @@ The implementation contract and runtime boundaries are specified in [RED_BAY_ENV
 
 This is an offline **utility-based environmental game AI**, not a cloud LLM or a trained deep-learning model. It does not mutate campaign/save state, spawn encounters, reveal hidden player/objective state or bypass line-of-sight rules. The procedural HDR sky is a generated RGBAHalf cubemap rather than a photographed location HDRI. Light shafts remain a geometric approximation; the additional local fog volumes use an eight-step depth-clipped ray integration and still require visual and device validation. SkinSSS is a mobile single-scattering approximation, not a multi-layer diffusion profile.
 
+### 5C. Terrain morphology and route elevation
+
+The continuous 1,024 m Terrain uses the versioned profile Documentation/Production/RED_BAY_TERRAIN_MORPHOLOGY_V1.json as the single source for authored coefficients and route centerlines. RedBayTerrainMorphology evaluates anisotropic Gaussian foothills, curved ridge cores/shoulders and perpendicular-distance drainage incision, then blends monotone cubic-Hermite elevation profiles into the five canonical routes: main mission, west cove, western forest flank, eastern utility flank and north ridge. The numerical source reference is Tools/red_bay_terrain_reference.py; its tests assert objective-anchor preservation, bounded relief, gully clearance and a 12% maximum analytical route-grade target.
+
+The Editor audit samples the generated TerrainData along actual authored route polylines at no more than 0.5 m spacing and records a 65 × 65 Terrain-only slope distribution. These are source-authored acceptance checks, not evidence that TerrainData, route colliders or NavMesh have already passed in a licensed Unity Editor. The 12% bound describes the Terrain heightfield target; final walkable surfaces must still be measured after road/mesh blending and collider generation.
+
 ## 6. Mobile performance guardrails
 
 These are provisional engineering budgets, not measured performance claims. Final values must be calibrated on the minimum supported Android device.
