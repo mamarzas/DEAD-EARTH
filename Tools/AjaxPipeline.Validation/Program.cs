@@ -39,7 +39,9 @@ Near(CharacterAnimationTuning.ReferenceSpeedForState("Walk"), 2.2f,
     "Walk reference speed");
 Near(CharacterAnimationTuning.ReferenceSpeedForState("Run"), 3.8f,
     "Run reference speed");
+Near(CharacterAnimationTuning.ReferenceSpeedForState("Sprint"), 5.0f,
+    "Sprint reference speed");
 Near(CharacterAnimationTuning.ReferenceSpeedForState("Stalk"), 1.35f,
     "Crouched reference speed");
 
-Console.WriteLine("Ajax animation tuning: 16 deterministic contracts passed.");
+Console.WriteLine("Ajax animation tuning: 17 deterministic contracts passed.");
