@@ -19,7 +19,7 @@ import { buildHuman } from '../src/core/human';
 import { DEFAULT_PARAMS, newFace, type HumanParams } from '../src/core/params';
 import { CLIPS, clipById } from '../src/core/anim/clips';
 import { neededTargets } from '../src/core/morph';
-import { planExport, runExport } from '../src/export';
+import { DEFAULT_EXPORT, planExport, runExport } from '../src/export';
 
 const SELECTED_CLIPS = [
   'idle', 'crouch',
@@ -129,7 +129,7 @@ async function main() {
 
   const outputs: Array<{ name: string; path: string; bytes: number; sha256: string }> = [];
   for (const format of ['glb', 'fbx'] as const) {
-    const plan = planExport(character, { ...baseSettings, format });
+    const plan = planExport(character, { ...DEFAULT_EXPORT, ...baseSettings, format });
     if (plan.zipped || plan.files.length !== 1) {
       throw new Error(`Unexpected ${format} export plan: ${plan.files.length} files, zipped=${plan.zipped}`);
     }
@@ -142,7 +142,7 @@ async function main() {
     await mkdir(dirname(outPath), { recursive: true });
     await writeFile(outPath, result.data);
     const digest = createHash('sha256').update(result.data).digest('hex');
-    outputs.push({ name: result.name, path: outPath, bytes: result.data.byteLength, sha256: digest });
+    outputs.push({ name: result.name, path: `${params.name}.${format}`, bytes: result.data.byteLength, sha256: digest });
   }
 
   const metadata = {
