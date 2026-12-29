@@ -1,6 +1,7 @@
 using UnityEngine;
 using DeadEarth.Input;
 using DeadEarth.Characters;
+using DeadEarth.Audio;
 
 [RequireComponent(typeof(CharacterController))]
 public sealed class ThirdPersonExplorer : MonoBehaviour
@@ -33,6 +34,8 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     private float jumpBufferRemaining;
     private float coyoteTimeRemaining;
     private float footstepTimer;
+    private float locomotionPhase;
+    private float measuredGroundSpeed;
     private Vector3 planarVelocity;
     private Vector3 desiredVelocity;
     private bool aiming;
@@ -44,7 +47,23 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     public bool IsAiming => aiming;
     public bool IsSprinting => sprinting;
     public bool IsCrouching => crouch;
-    public float Stride => crouch ? 0.64f : sprinting && GroundSpeed > 2.35f ? 1.46f : GroundSpeed > 2.35f ? 1.09f : 0.78f;
+    public bool IsGrounded => controller && controller.isGrounded;
+    public float LocomotionPhase => locomotionPhase;
+    public float MeasuredGroundSpeed => measuredGroundSpeed;
+    public Vector3 PlanarVelocity => planarVelocity;
+    public float FootstepNoiseRadius => crouch ? 2f : sprinting ? sprintNoiseRadius : walkingNoiseRadius;
+    public float Stride
+    {
+        get
+        {
+            float baseStride = crouch ? 0.64f :
+                sprinting && MeasuredGroundSpeed > 2.35f ? 1.46f :
+                MeasuredGroundSpeed > 2.35f ? 1.09f : 0.78f;
+            ActorPhysiologySnapshot physiology = embodiment ? embodiment.Physiology : default;
+            return baseStride * (embodiment
+                ? NaisFootstepDynamics.EffectiveStrideScale(physiology) : 1f);
+        }
+    }
     public event System.Action Stepped;
     public event System.Action Jumped;
     public event System.Action Landed;
@@ -142,23 +161,32 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         }
 
         bool wasGrounded = grounded;
+        Vector3 movementStart = transform.position;
         controller.Move((planarVelocity + Vector3.up * verticalSpeed) * Time.deltaTime);
+        Vector3 actualPlanarDisplacement = Vector3.ProjectOnPlane(
+            transform.position - movementStart, Vector3.up);
+        measuredGroundSpeed = actualPlanarDisplacement.magnitude /
+            Mathf.Max(Time.deltaTime, 0.0001f);
         if (!wasGrounded && controller.isGrounded)
         {
             Landed?.Invoke();
             CombatNoiseBus.Emit(transform.position, verticalSpeed < -8f ? 13f : 8f, gameObject, AcousticStimulusKind.Landing);
         }
 
-        if (controller.isGrounded && inputDirection.sqrMagnitude > 0.05f)
+        if (controller.isGrounded)
+            locomotionPhase = CharacterAnimationTuning.AdvanceGaitPhase(
+                locomotionPhase, measuredGroundSpeed, Stride, Time.deltaTime);
+
+        if (controller.isGrounded && measuredGroundSpeed > 0.05f)
         {
             footstepTimer += Time.deltaTime;
-            if (footstepTimer >= footstepInterval * (sprinting && !crouch ? 0.65f : 1f))
+            float kinematicStepTime = Stride / Mathf.Max(measuredGroundSpeed, 0.25f);
+            float cadenceSeconds = Mathf.Clamp(
+                kinematicStepTime, footstepInterval * 0.65f, footstepInterval * 1.35f);
+            if (footstepTimer >= cadenceSeconds)
             {
-                footstepTimer = 0f;
+                footstepTimer -= cadenceSeconds;
                 Stepped?.Invoke();
-                CombatNoiseBus.Emit(transform.position,
-                    crouch ? 2f : sprinting ? sprintNoiseRadius : walkingNoiseRadius,
-                    gameObject, AcousticStimulusKind.Footstep);
             }
         }
         else
@@ -223,6 +251,8 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         jumpBufferRemaining = 0f;
         coyoteTimeRemaining = 0f;
         footstepTimer = 0f;
+        locomotionPhase = 0f;
+        measuredGroundSpeed = 0f;
         MoveInput = Vector2.zero;
     }
 }

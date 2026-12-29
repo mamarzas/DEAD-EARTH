@@ -15,6 +15,7 @@
     "com.unity.modules.ui": "1.0.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.cloud.gltfast": "6.21.0",
-    "com.unity.meshopt.decompress": "0.3.0-exp.1"
+    "com.unity.meshopt.decompress": "0.3.0-exp.1",
+    "com.unity.animation.rigging": "1.4.1"
   }
 }

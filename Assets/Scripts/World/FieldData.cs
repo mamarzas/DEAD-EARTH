@@ -43,6 +43,7 @@ namespace DeadEarth.World
         readonly AudioSource[] movement=new AudioSource[4];
         readonly Dictionary<string,AudioClip> cache=new Dictionary<string,AudioClip>();
         int footVoice, captionSerial;
+        private static readonly RaycastHit[] FootSurfaceHits = new RaycastHit[16];
         readonly RadioBook book;
         public string Caption { get; private set; }
         public string CaptionBody { get; private set; }
@@ -123,9 +124,14 @@ namespace DeadEarth.World
             if (director && director.PlayLegacySfx3D(name, position, maxDistance, sourceRoot)) return;
             Fx(name);
         }
-        public void Footfall(Vector3 point,float speed,bool quiet,float pan,bool enemy=false,Transform actor=null)
+        public void Footfall(
+            Vector3 point, float speed, bool quiet, float pan, bool enemy = false,
+            Transform actor = null, string resolvedSurface = null, float surfaceLoudnessScale = 1f)
         {
-            string surface = ResolveFootSurface(actor, point);
+            float loudnessScale = Mathf.Clamp(surfaceLoudnessScale, 0.25f, 2f);
+            string surface = !string.IsNullOrWhiteSpace(resolvedSurface)
+                ? resolvedSurface.Trim().ToLowerInvariant()
+                : ResolveFootSurface(actor, point, out loudnessScale);
             var director = DeadEarthAudioDirector.Instance;
             if (director)
             {
@@ -134,47 +140,51 @@ namespace DeadEarth.World
                     : speed > 4.6f ? DeadEarthAudioDirector.FootMotionState.Sprint
                     : speed > 2.35f ? DeadEarthAudioDirector.FootMotionState.Run
                     : DeadEarthAudioDirector.FootMotionState.Walk;
-                director.PlayFootstep(point + Vector3.up * 0.06f, surface, motion, !enemy, actor);
+                director.PlayFootstep(
+                    point + Vector3.up * 0.015f, surface, motion, !enemy, actor, loudnessScale);
                 return;
             }
 
-            // Compatibility fallback for scenes opened without the AudioForge library.
             string legacy = surface == "stone" || surface == "concrete" ? "Stone" :
                 surface == "leaves_dry" || surface == "leaves_wet" || surface == "grass" ? "Leaves" : "Sand";
-            AudioClip clip=Load("SFX/"+legacy);
-            if(!clip) clip=Load("SFX/Select");
-            if(!clip) return;
-            float gain=enemy ? .19f : quiet ? .27f : speed>4.6f ? .8f : speed>2.35f ? .63f : .49f;
-            AudioSource source=movement[footVoice++%movement.Length];
-            source.pitch=UnityEngine.Random.Range(.942f,1.058f);
-            source.panStereo=Mathf.Clamp(pan,-1f,1f);
-            source.PlayOneShot(clip,gain*UnityEngine.Random.Range(.87f,1f));
+            AudioClip clip = Load("SFX/" + legacy);
+            if (!clip) clip = Load("SFX/Select");
+            if (!clip) return;
+            float gain = (enemy ? .19f : quiet ? .27f : speed > 4.6f ? .8f : speed > 2.35f ? .63f : .49f)
+                * loudnessScale;
+            AudioSource source = movement[footVoice++ % movement.Length];
+            source.pitch = UnityEngine.Random.Range(.942f, 1.058f);
+            source.panStereo = Mathf.Clamp(pan, -1f, 1f);
+            source.PlayOneShot(clip, gain * UnityEngine.Random.Range(.87f, 1f));
         }
 
-        private static string ResolveFootSurface(Transform actor, Vector3 point)
+        private static string ResolveFootSurface(Transform actor, Vector3 point, out float loudnessScale)
         {
-            Vector3 origin = (actor ? actor.position : point) + Vector3.up * 0.55f;
-            if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 2.5f,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            loudnessScale = 0.76f;
+            Vector3 origin = point + Vector3.up * 0.32f;
+            float rayDistance = actor ? 1.35f : 2.5f;
+            int count = Physics.RaycastNonAlloc(origin, Vector3.down, FootSurfaceHits, rayDistance,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            int best = -1;
+            float bestDistance = float.PositiveInfinity;
+            for (int i = 0; i < count; i++)
             {
-                string key = ((hit.collider.sharedMaterial ? hit.collider.sharedMaterial.name : "") + " " +
-                    hit.collider.tag + " " + hit.collider.name).ToLowerInvariant();
-                if (key.Contains("sand") || key.Contains("beach")) return "sand";
-                if (key.Contains("mud") || key.Contains("wet soil") || key.Contains("wetsoil")) return "mud";
-                if (key.Contains("grass")) return "grass";
-                if (key.Contains("snow")) return "snow";
-                if (key.Contains("wood") || key.Contains("timber")) return "wood";
-                if (key.Contains("metal") || key.Contains("steel") || key.Contains("iron")) return "metal";
-                if (key.Contains("concrete") || key.Contains("cement")) return "concrete";
-                if (key.Contains("water")) return "shallow_water";
-                if (key.Contains("cave")) return "cave";
-                if (key.Contains("leaf") || key.Contains("leaves")) return "leaves_dry";
-                if (key.Contains("stone") || key.Contains("rock") || key.Contains("basalt") ||
-                    key.Contains("gravel") || key.Contains("wetbasalt")) return "stone";
-                if (key.Contains("industrial") || key.Contains("factory")) return "industrial";
-                if (key.Contains("soil") || key.Contains("dirt") || key.Contains("earth")) return "forest_soil";
+                RaycastHit candidate = FootSurfaceHits[i];
+                Collider collider = candidate.collider;
+                if (!collider || collider.isTrigger ||
+                    (actor && (collider.transform == actor || collider.transform.IsChildOf(actor))))
+                    continue;
+                if (candidate.distance < bestDistance)
+                {
+                    best = i;
+                    bestDistance = candidate.distance;
+                }
             }
-            return "forest_soil";
+
+            if (best < 0) return "forest_soil";
+            NaisFootContactSampler.ResolveSurface(FootSurfaceHits[best].collider,
+                out string surfaceId, out loudnessScale);
+            return surfaceId;
         }
         public void Score(string name,string ambience)
         {

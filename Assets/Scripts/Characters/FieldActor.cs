@@ -6,12 +6,16 @@ using DeadEarth.World;
 using DeadEarth.Progression;
 using DeadEarth.Survival;
 using DeadEarth.Inventory;
+using DeadEarth.Audio;
 using System;
 
 namespace DeadEarth.Characters
 {
     public sealed class FieldActor : MonoBehaviour
     {
+        private static readonly int GroundSpeedParameter = Animator.StringToHash("GroundSpeed");
+        private static readonly int LocomotionPhaseParameter = Animator.StringToHash("LocomotionPhase");
+        private static readonly int LocomotionStateHash = Animator.StringToHash("Locomotion");
         [SerializeField] string modelName;
         [SerializeField] ActorSpecies actorSpecies = ActorSpecies.Auto;
         [SerializeField] WeaponDefinition rifle,sidearm;
@@ -48,6 +52,8 @@ namespace DeadEarth.Characters
         float useUntil,hitUntil,landUntil,swapUntil,fireUntil,stepDistance,interactionUntil;
         bool interactionIsPickup;
         float footstepPan=.15f;
+        bool leftFootContactNext = true;
+        bool reloadCuePending;
         ThirdPersonExplorer movement;
         GameObject ar,handgun;
         CharacterController body;
@@ -163,6 +169,8 @@ namespace DeadEarth.Characters
                 source = modelName + "Mobile";
             }
             GameObject visual = models.Spawn(source, transform);
+            if (IsAjaxCharacter(modelName))
+                AjaxVisualQualityProfile.Apply(visual, qualityLevel);
             animatorRig = visual.GetComponentInChildren<Animator>(true);
             rig = animatorRig ? null : visual.GetComponentInChildren<Animation>(true);
             skeletonRoot = animatorRig ? animatorRig.transform :
@@ -233,20 +241,42 @@ namespace DeadEarth.Characters
         string ResolveAnimatorState(string requested)
         {
             if (!animatorRig || !animatorRig.runtimeAnimatorController) return null;
+
+            // The currently staged CC0 library contains dedicated pistol handling, not a
+            // verified rifle stance. Never drive the primary rifle with pistol pose clips.
+            bool sidearmEquipped = !save.rifleEquipped;
             string[] candidates = requested switch
             {
-                "Run" or "Stalk" or "Strafe" => new[] { "Run", "Walk", "Idle" },
-                "Pickup" => new[] { "Pickup", "Use", "Interact", "Idle" },
+                "Idle" or "Walk" or "Run" or "Sprint" =>
+                    new[] { "Locomotion", requested, "Idle", "Walk" },
+                "Stalk" => new[] { "Stalk", "Crouch", "Walk", "Idle" },
+                "Strafe" => new[] { "Strafe", "Walk", "Idle" },
+                "Pickup" => new[] { "Pickup", "Use", "Idle" },
                 "Listen" or "Search" => new[] { "Listen", "Search", "Idle", "Walk" },
-                "Swap" or "Land" => new[] { "Land", "Idle" },
-                "Fire" => new[] { "Fire", "Aim", "Idle" },
-                "Reload" => new[] { "Reload", "Idle" },
+                "Swap" => new[] { "Equip", "Idle" },
+                "Land" => new[] { "Land", "Idle" },
+                "Fire" => sidearmEquipped
+                    ? new[] { "Fire", "Aim", "Idle" }
+                    : new[] { "Idle", "Walk" },
+                "Aim" => sidearmEquipped
+                    ? new[] { "Aim", "Idle", "Walk" }
+                    : new[] { "Idle", "Walk" },
+                "Reload" => sidearmEquipped
+                    ? new[] { "Reload", "Idle" }
+                    : new[] { "Idle" },
                 "Low" => new[] { "Crouch", "Low", "Idle" },
+                "Fall" => new[] { "Fall", "Death", "Idle" },
                 _ => new[] { requested, "Idle", "Walk" }
             };
             foreach (string candidate in candidates)
                 if (animatorRig.HasState(0, Animator.StringToHash(candidate))) return candidate;
             return null;
+        }
+
+        static bool IsAjaxCharacter(string name)
+        {
+            return string.Equals(name, "Ajax", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(name, "AjaxRigged", StringComparison.OrdinalIgnoreCase);
         }
 
         static string VisualName(WeaponDefinition definition) =>
@@ -296,7 +326,7 @@ namespace DeadEarth.Characters
             embodiment.Bind(skeletonRoot,body,null,movement,Health,modelName,actorSpecies);
             if (!GetComponent<NeuroBodyAudio>()) gameObject.AddComponent<NeuroBodyAudio>();
             embodiment.SetLookTarget(view.transform);
-            if (string.Equals(modelName, "Ajax", StringComparison.OrdinalIgnoreCase))
+            if (IsAjaxCharacter(modelName))
                 embodiment.SetNarrativeTone(0.16f, 0.82f);
             Probe=gameObject.AddComponent<InteractionProbe>();Probe.SetView(view);
             Weapon=gameObject.AddComponent<WeaponController>();
@@ -575,13 +605,96 @@ namespace DeadEarth.Characters
                 bus.FxAt(body ? "Hurt" : "Impact", impactPosition, 48f, transform);
         }
 
+        private void ConsiderQuadrupedFoot(
+            ActorBone bone, ref bool found, ref NaisFootContactSample best)
+        {
+            Transform foot = embodiment.GetMappedBone(bone);
+            if (!NaisFootContactSampler.TrySample(
+                transform, foot, ActorSpecies.Quadruped, out NaisFootContactSample candidate))
+                return;
+
+            if (!found || candidate.FootToSurfaceMeters < best.FootToSurfaceMeters)
+            {
+                best = candidate;
+                found = true;
+            }
+        }
+
+        bool TryResolveFootContact(bool preferredLeft, out NaisFootContactSample sample)
+        {
+            sample = default;
+            if (!embodiment) return false;
+
+            if (embodiment.Species == ActorSpecies.Quadruped)
+            {
+                bool found = false;
+                ConsiderQuadrupedFoot(ActorBone.FrontLeftFoot, ref found, ref sample);
+                ConsiderQuadrupedFoot(ActorBone.FrontRightFoot, ref found, ref sample);
+                ConsiderQuadrupedFoot(ActorBone.HindLeftFoot, ref found, ref sample);
+                ConsiderQuadrupedFoot(ActorBone.HindRightFoot, ref found, ref sample);
+                return found;
+            }
+
+            Transform preferred = embodiment.GetFootBone(preferredLeft);
+            Transform alternate = embodiment.GetFootBone(!preferredLeft);
+            bool preferredValid = NaisFootContactSampler.TrySample(
+                transform, preferred, embodiment.Species, out NaisFootContactSample preferredSample);
+            bool alternateValid = NaisFootContactSampler.TrySample(
+                transform, alternate, embodiment.Species, out NaisFootContactSample alternateSample);
+
+            if (preferredValid && alternateValid)
+                sample = preferredSample.FootToSurfaceMeters <= alternateSample.FootToSurfaceMeters + 0.035f
+                    ? preferredSample : alternateSample;
+            else if (preferredValid) sample = preferredSample;
+            else if (alternateValid) sample = alternateSample;
+            else return false;
+            return true;
+        }
+
+        void EmitFootfall(float speed, bool quiet, bool enemy, float pan)
+        {
+            bool preferredLeft = leftFootContactNext;
+            leftFootContactNext = !leftFootContactNext;
+            Vector3 contact = transform.position + Vector3.up * 0.08f;
+            string surface = null;
+            float loudnessScale = 1f;
+
+            bool hasSemanticFoot = embodiment &&
+                (embodiment.GetFootBone(true) || embodiment.GetFootBone(false));
+            if (hasSemanticFoot)
+            {
+                if (!TryResolveFootContact(preferredLeft, out NaisFootContactSample sample))
+                    return;
+                contact = sample.Position;
+                surface = sample.SurfaceId;
+                loudnessScale = sample.LoudnessScale;
+            }
+
+            ActorPhysiologySnapshot physiology = embodiment ? embodiment.Physiology : default;
+            float physiologyEnergyScale = embodiment
+                ? NaisFootstepDynamics.FoleyEnergyScale(physiology) : 1f;
+            float physiologyHearingScale = embodiment
+                ? NaisFootstepDynamics.HearingRadiusScale(physiology) : 1f;
+            float foleyLoudnessScale = loudnessScale * physiologyEnergyScale;
+
+            if (bus != null)
+                bus.Footfall(contact, speed, quiet, pan, enemy, transform, surface, foleyLoudnessScale);
+
+            float baseRadius = enemy
+                ? Mathf.Lerp(2.5f, 13f, Mathf.Clamp01(speed / 4.8f))
+                : movement ? movement.FootstepNoiseRadius
+                : quiet ? 2f : Mathf.Lerp(7f, 15f, Mathf.Clamp01(speed / 4.8f));
+            float audibleRadius = Mathf.Clamp(
+                baseRadius * loudnessScale * physiologyHearingScale, 0.5f, 35f);
+            PerceptionNoiseBus.Emit(contact, audibleRadius, transform, AcousticStimulusKind.Footstep);
+        }
+
         void OnMovementStepped()
         {
-            if (!movement || bus == null) return;
+            if (!movement || !movement.IsGrounded) return;
             footstepPan = -footstepPan;
             MobileInputService input = MobileInputService.Instance;
-            bus.Footfall(transform.position, movement.GroundSpeed,
-                input && input.Crouch, footstepPan, false, transform);
+            EmitFootfall(movement.GroundSpeed, input && input.Crouch, false, footstepPan);
         }
 
         void OnMovementJumped()
@@ -612,6 +725,25 @@ namespace DeadEarth.Characters
             if (embodiment) embodiment.TriggerAction(bodyAction, duration, focusTarget);
         }
 
+        private void ResolveReloadCueFallback()
+        {
+            if (!Weapon)
+            {
+                reloadCuePending = false;
+                return;
+            }
+            if (!Weapon.StartReloadAudio() && bus != null)
+                bus.FxAt("Reload", transform.position, 20f, transform);
+            reloadCuePending = false;
+        }
+
+        void OnWeaponReloadStarted()
+        {
+            reloadCuePending = true;
+            if (!rig && (!animatorRig || !animatorRig.runtimeAnimatorController))
+                ResolveReloadCueFallback();
+        }
+
         void OnWeaponFired()
         {
             if (!Weapon) return;
@@ -619,13 +751,9 @@ namespace DeadEarth.Characters
                 bus.FxAt(save.rifleEquipped ? "Rifle" : "Pistol",
                     Weapon.AudioOriginPosition, 60f, transform);
             fireUntil = Time.time + .16f;
+            if (embodiment)
+                embodiment.TriggerAction(ActorAction.Fire, 0.13f);
             Snapshot();
-        }
-
-        void OnWeaponReloadStarted()
-        {
-            if (Weapon && !Weapon.LastReloadAudioHandled && bus != null)
-                bus.FxAt("Reload", transform.position, 20f, transform);
         }
 
         void OnBrainShot(Vector3 position)
@@ -670,7 +798,9 @@ namespace DeadEarth.Characters
             if(agent&&Brain&&Brain.enabled&&speed>.1f&&Brain.PlayerDistance<11f)
             {
                 stepDistance+=speed*Time.deltaTime;
-                if(stepDistance>.88f){stepDistance=0f;bus.Footfall(transform.position,speed,false,Brain.Pan,true,transform);}
+                float enemyStride = 0.88f * (embodiment
+                    ? NaisFootstepDynamics.EffectiveStrideScale(embodiment.Physiology) : 1f);
+                if(stepDistance>enemyStride){stepDistance-=enemyStride;EmitFootfall(speed,false,true,Brain.Pan);}
             }
             if(!Health.IsAlive)next="Fall";
             else if (Time.time<hitUntil)next="Hit";
@@ -692,7 +822,7 @@ namespace DeadEarth.Characters
                 else if(crouched)next=moving?"Stalk":"Low";
                 else if(!moving&&Time.time<fireUntil)next="Fire";
                 else if(control.AimHeld||control.FireHeld)next=moving?"Strafe":"Aim";
-                else if(moving)next=control.SprintHeld?"Run":"Walk";
+                else if(moving)next=control.SprintHeld?(animatorRig?"Sprint":"Run"):"Walk";
             }
             else if(Brain)
             {
@@ -708,13 +838,15 @@ namespace DeadEarth.Characters
             if(embodiment)
             {
                 ActorAction action = next switch {
-                    "Run" => ActorAction.Run,
+                    "Run" or "Sprint" => ActorAction.Run,
                     "Walk" or "Strafe" => ActorAction.Walk,
                     "Stalk" or "Low" => ActorAction.Crouch,
-                    "Aim" => ActorAction.Alert,
+                    "Aim" => ActorAction.Aim,
                     "Listen" => ActorAction.Listen,
                     "Search" => ActorAction.Search,
-                    "Fire" or "Reload" or "Swap" => ActorAction.Idle,
+                    "Fire" => ActorAction.Fire,
+                    "Reload" => ActorAction.Reload,
+                    "Swap" => ActorAction.Swap,
                     "Pickup" => ActorAction.Pickup,
                     "Use" => ActorAction.Interact,
                     "Jump" => ActorAction.Jump,
@@ -723,6 +855,12 @@ namespace DeadEarth.Characters
                     "Fall" => ActorAction.Dead,
                     _ => ActorAction.Idle
                 };
+                MobileInputService actionInput = MobileInputService.Instance;
+                if (body && actionInput && actionInput.AimHeld &&
+                    (!Weapon || !Weapon.IsReloading))
+                    action = ActorAction.Aim;
+                embodiment.SetWeaponReloadProgress(
+                    Weapon && Weapon.IsReloading ? Weapon.ReloadProgress : 0f);
                 if (Brain)
                 {
                     float awareness = Brain.Alerted ? 0.88f :
@@ -733,7 +871,7 @@ namespace DeadEarth.Characters
                     embodiment.SetNarrativeTone(awareness,
                         Brain.Alerted ? 0.68f : 0.22f);
                 }
-                else if (body && string.Equals(modelName, "Ajax", StringComparison.OrdinalIgnoreCase))
+                else if (body && IsAjaxCharacter(modelName))
                 {
                     // Ajax gets a restrained, player-driven neuromotor undertone:
                     // exertion and accumulated injury affect posture, not mesh shape.
@@ -761,31 +899,151 @@ namespace DeadEarth.Characters
                         next=="Fire" ? "Aim" : "Idle";
                     state=rig[animationName];
                 }
-                if(state==null)return;
+                if (state == null)
+                {
+                    if (next == "Reload" && Weapon && reloadCuePending)
+                        ResolveReloadCueFallback();
+                    return;
+                }
                 if(next=="Walk"||next=="Run"||next=="Stalk"||next=="Strafe"||
                     ((next=="Listen"||next=="Search")&&speed>.12f))
                 {
                     float stride=movement?movement.Stride:.88f;
                     state.speed=Mathf.Clamp(state.length*speed/(stride*2f),.52f,1.6f);
                 }
-                if(next=="Reload"&&Weapon.CurrentWeapon)
-                    state.speed=state.length/Mathf.Max(.1f,Weapon.CurrentWeapon.ReloadSeconds);
-                if(playing==animationName)return;
-                state.time=0f;
-                rig.CrossFade(animationName,next=="Fire"||next=="Land"?.05f:.14f);
-                playing=animationName;
+                if (next == "Reload" && animationName == "Reload" && Weapon && Weapon.CurrentWeapon)
+                    state.speed = state.length / Mathf.Max(0.01f, Weapon.ReloadDurationSeconds);
+                if (playing != animationName)
+                {
+                    state.time = 0f;
+                    rig.CrossFade(animationName, next == "Fire" || next == "Land" ? 0.05f : 0.14f);
+                    playing = animationName;
+                }
+                if (next == "Reload" && animationName == "Reload" &&
+                    Weapon && Weapon.IsReloading && state.length > 0.001f && state.speed > 0.001f)
+                {
+                    Weapon.ReportReloadAnimationProgress(
+                        Mathf.Clamp01(state.time / state.length),
+                        state.speed * Time.timeScale / state.length,
+                        AudioSettings.dspTime);
+                }
+                if (next == "Reload" && Weapon && reloadCuePending && !Weapon.ReloadAudioStarted)
+                {
+                    double targetDspTime = AudioSettings.dspTime;
+                    if (animationName == "Reload" && state.length > 0.001f && state.speed > 0.001f)
+                    {
+                        NaisTemporalMath.TryPredictOneShotMarkerDspTime(
+                            Mathf.Clamp01(state.time / state.length),
+                            state.speed * Time.timeScale / state.length,
+                            0.02f, AudioSettings.dspTime, out targetDspTime);
+                    }
+                    if (!Weapon.StartReloadAudio(targetDspTime) && bus != null)
+                        bus.FxAt("Reload", transform.position, 20f, transform);
+                    reloadCuePending = false;
+                }
             }
             else if (animatorRig && animatorRig.runtimeAnimatorController)
             {
                 string animatorState = ResolveAnimatorState(next);
-                if (!string.IsNullOrEmpty(animatorState) && playing != animatorState)
+                if (!string.IsNullOrEmpty(animatorState))
                 {
-                    animatorRig.speed = next=="Walk" || next=="Run" || next=="Stalk" || next=="Strafe"
-                        ? Mathf.Clamp(speed / (next=="Run" ? 4.8f : 2.2f), .65f, 1.35f)
-                        : 1f;
-                    animatorRig.CrossFadeInFixedTime(animatorState,
-                        next=="Fire"||next=="Land"?.05f:.14f);
-                    playing = animatorState;
+                    if (animatorRig.HasState(0, LocomotionStateHash))
+                    {
+                        float phase = movement
+                            ? movement.LocomotionPhase
+                            : embodiment ? embodiment.GaitPhaseNormalized : 0f;
+                        float blendSpeed = movement
+                            ? movement.MeasuredGroundSpeed
+                            : speed;
+                        animatorRig.SetFloat(GroundSpeedParameter, Mathf.Max(0f, blendSpeed));
+                        animatorRig.SetFloat(LocomotionPhaseParameter, Mathf.Clamp01(phase));
+                    }
+
+                    if (animatorState == "Locomotion")
+                    {
+                        // This state reads an external normalized gait clock. Applying
+                        // another Animator speed scale would double-advance the cycle.
+                        animatorRig.speed = 1f;
+                    }
+                    else if (CharacterAnimationTuning.IsLocomotionState(animatorState))
+                    {
+                        // Keep the Ajax cadence controller live while NAIS adds foot-contact
+                        // and DSP timing; never freeze locomotion rate at state-entry time.
+                        animatorRig.speed = CharacterAnimationTuning.CalculatePlaybackRate(
+                            speed, CharacterAnimationTuning.ReferenceSpeedForState(animatorState));
+                    }
+                    else if (animatorState == "Reload" && Weapon && Weapon.IsReloading)
+                    {
+                        AnimatorStateInfo playbackState = animatorRig.IsInTransition(0)
+                            ? animatorRig.GetNextAnimatorStateInfo(0)
+                            : animatorRig.GetCurrentAnimatorStateInfo(0);
+                        float reloadAnimationClockScale =
+                            animatorRig.updateMode == AnimatorUpdateMode.UnscaledTime ? Time.timeScale : 1f;
+                        animatorRig.speed = playbackState.IsName(animatorState)
+                            ? Mathf.Clamp(playbackState.length * reloadAnimationClockScale /
+                                Weapon.ReloadDurationSeconds, 0.55f, 1.65f)
+                            : 1f;
+                    }
+                    else
+                    {
+                        animatorRig.speed = 1f;
+                    }
+
+                    if (playing != animatorState)
+                    {
+                        animatorRig.CrossFadeInFixedTime(animatorState,
+                            next == "Fire" || next == "Land" ? 0.05f : 0.14f);
+                        playing = animatorState;
+                    }
+
+                    if (next == "Reload" &&
+                        string.Equals(animatorState, "Reload", StringComparison.OrdinalIgnoreCase) &&
+                        Weapon && Weapon.IsReloading)
+                    {
+                        AnimatorStateInfo reloadPlayback = animatorRig.IsInTransition(0)
+                            ? animatorRig.GetNextAnimatorStateInfo(0)
+                            : animatorRig.GetCurrentAnimatorStateInfo(0);
+                        float dspClockScale =
+                            animatorRig.updateMode == AnimatorUpdateMode.UnscaledTime ? 1f : Time.timeScale;
+                        if (reloadPlayback.IsName(animatorState) &&
+                            reloadPlayback.length > 0.001f && animatorRig.speed > 0.001f)
+                        {
+                            Weapon.ReportReloadAnimationProgress(
+                                Mathf.Clamp01(reloadPlayback.normalizedTime),
+                                animatorRig.speed * dspClockScale / reloadPlayback.length,
+                                AudioSettings.dspTime);
+                        }
+                    }
+                }
+
+                // Reload animation, weapon transaction and Foley all consume the same
+                // injury-adjusted duration. If no authored Reload state exists, the cue
+                // safely falls back to the earliest scheduler-owned DSP slot.
+                if (next == "Reload" && Weapon && reloadCuePending && !Weapon.ReloadAudioStarted)
+                {
+                    double targetDspTime = AudioSettings.dspTime;
+                    if (string.Equals(animatorState, "Reload", StringComparison.OrdinalIgnoreCase))
+                    {
+                        AnimatorStateInfo audioState = animatorRig.IsInTransition(0)
+                            ? animatorRig.GetNextAnimatorStateInfo(0)
+                            : animatorRig.GetCurrentAnimatorStateInfo(0);
+                        if (audioState.IsName(animatorState) &&
+                            audioState.length > 0.001f && animatorRig.speed > 0.001f)
+                        {
+                            float dspClockScale =
+                                animatorRig.updateMode == AnimatorUpdateMode.UnscaledTime ? 1f : Time.timeScale;
+                            NaisTemporalMath.TryPredictOneShotMarkerDspTime(
+                                audioState.normalizedTime,
+                                animatorRig.speed * dspClockScale / audioState.length,
+                                0.02f,
+                                AudioSettings.dspTime,
+                                out targetDspTime);
+                        }
+                    }
+
+                    if (!Weapon.StartReloadAudio(targetDspTime) && bus != null)
+                        bus.FxAt("Reload", transform.position, 20f, transform);
+                    reloadCuePending = false;
                 }
             }
         }

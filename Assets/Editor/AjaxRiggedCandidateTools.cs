@@ -23,14 +23,18 @@ namespace DeadEarth.Editor
         private const string ControllerPath = "Assets/Animations/AjaxRigged.controller";
         private const string IdleClipPath = "Assets/Animations/AjaxRigged_Idle.anim";
         private const string GenericAvatarPath = "Assets/Animations/AjaxRigged_GenericAvatar.asset";
+        private const string HumanoidAvatarPath = "Assets/Animations/AjaxRigged_HumanoidAvatar.asset";
         private const string ExistingPlayerPrefabPath = "Assets/Prefabs/Player/Ajax.prefab";
         private const float MinimumAnatomyCompleteness = 0.90f;
         private const float MinimumCharacterHeightMeters = 1.35f;
         private const float MaximumCharacterHeightMeters = 2.15f;
 
+        public static bool LastBuildSucceeded { get; private set; }
+
         [MenuItem("DEAD-EARTH/Characters/Build Ajax Rigged Candidate From Selected Model")]
         public static void BuildCandidate()
         {
+            LastBuildSucceeded = false;
             string modelPath = AssetDatabase.GetAssetPath(Selection.activeObject);
             if (string.IsNullOrEmpty(modelPath))
             {
@@ -56,7 +60,7 @@ namespace DeadEarth.Editor
 
             if (!EditorDestructiveOperationGuard.Confirm(
                 "Build a separate Ajax rig candidate. The selected ModelImporter settings (FBX only), the AjaxRigged source prefab, the candidate prefab and generated animation/avatar assets may be updated. The active Ajax prefab is read-only.",
-                modelPath, SourcePrefabPath, CandidatePrefabPath, ControllerPath, IdleClipPath, GenericAvatarPath))
+                modelPath, SourcePrefabPath, CandidatePrefabPath, ControllerPath, IdleClipPath, GenericAvatarPath, HumanoidAvatarPath))
                 return;
 
             if (importer != null && importer.animationType != ModelImporterAnimationType.Human)
@@ -84,10 +88,36 @@ namespace DeadEarth.Editor
                 if (!animator)
                     throw new InvalidOperationException("The imported Ajax rig has no Animator. Check glTFast Animation Method = Mecanim and ensure the walk clip is imported.");
 
+                bool generatedHumanoidAvatar = false;
                 bool generatedGenericAvatar = false;
+
+                // Prefer a real Mecanim Humanoid Avatar so Unity can retarget the
+                // separately licensed CC0 animation library. The source GLB has 24
+                // named body joints but no finger joints; missing fingers remain an
+                // explicit limitation and are never fabricated.
+                if (!animator.avatar || !animator.avatar.isValid || !animator.avatar.isHuman)
+                {
+                    Avatar humanoidAvatar = BuildAjaxHumanoidAvatar(animator);
+                    if (humanoidAvatar && humanoidAvatar.isValid && humanoidAvatar.isHuman)
+                    {
+                        humanoidAvatar.name = "AjaxRigged_HumanoidAvatar";
+                        if (AssetDatabase.LoadAssetAtPath<Avatar>(HumanoidAvatarPath))
+                            AssetDatabase.DeleteAsset(HumanoidAvatarPath);
+                        AssetDatabase.CreateAsset(humanoidAvatar, HumanoidAvatarPath);
+                        animator.avatar = AssetDatabase.LoadAssetAtPath<Avatar>(HumanoidAvatarPath);
+                        generatedHumanoidAvatar = true;
+                    }
+                    else if (humanoidAvatar)
+                    {
+                        UnityEngine.Object.DestroyImmediate(humanoidAvatar);
+                    }
+                }
+
+                // Keep a truthful Generic fallback if Unity cannot validate the
+                // explicit body map. Never label a Generic Avatar as Humanoid.
                 if (!animator.avatar || !animator.avatar.isValid)
                 {
-                    Avatar genericAvatar = AvatarBuilder.BuildGenericAvatar(animator.gameObject, string.Empty);
+                    Avatar genericAvatar = AvatarBuilder.BuildGenericAvatar(animator.transform.root.gameObject, string.Empty);
                     if (!genericAvatar || !genericAvatar.isValid)
                         throw new InvalidOperationException("Unity could not construct a valid Generic Avatar from the imported glTFast hierarchy.");
 
@@ -95,7 +125,7 @@ namespace DeadEarth.Editor
                     if (AssetDatabase.LoadAssetAtPath<Avatar>(GenericAvatarPath))
                         AssetDatabase.DeleteAsset(GenericAvatarPath);
                     AssetDatabase.CreateAsset(genericAvatar, GenericAvatarPath);
-                    animator.avatar = genericAvatar;
+                    animator.avatar = AssetDatabase.LoadAssetAtPath<Avatar>(GenericAvatarPath);
                     generatedGenericAvatar = true;
                 }
 
@@ -254,10 +284,12 @@ namespace DeadEarth.Editor
 
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
+                LastBuildSucceeded = true;
 
                 string avatarKind = animator.avatar.isHuman ? "Humanoid" : "Generic";
                 Debug.Log("Ajax rigged candidate created without replacing the active prefab. " +
                     "Avatar=" + avatarKind +
+                    ", generatedHumanoidAvatar=" + generatedHumanoidAvatar +
                     ", generatedGenericAvatar=" + generatedGenericAvatar +
                     ", anatomy=" + (anatomy.Completeness * 100f).ToString("0") + "%" +
                     ", skinnedRenderers=" + skins.Length +
@@ -271,7 +303,8 @@ namespace DeadEarth.Editor
                     ", weaponMount=" + mount.name +
                     ". Verify all locked appearance details visually before promotion.");
 
-                EditorUtility.DisplayDialog("Ajax candidate created",
+                if (!Application.isBatchMode)
+                    EditorUtility.DisplayDialog("Ajax candidate created",
                     "A separate AjaxRiggedCandidate prefab was created. The active Ajax prefab and existing source assets remain unchanged.\n\n" +
                     "Avatar: " + avatarKind + "\n" +
                     "Core anatomy mapping: " + (anatomy.Completeness * 100f).ToString("0") + "%\n" +
@@ -286,14 +319,120 @@ namespace DeadEarth.Editor
             }
             catch (Exception exception)
             {
-                Debug.LogError("Ajax candidate build stopped safely: " + exception.Message);
-                EditorUtility.DisplayDialog("Ajax candidate not created", exception.Message, "OK");
+                LastBuildSucceeded = false;
+                Debug.LogError("Ajax candidate build stopped safely: " + exception);
+                if (!Application.isBatchMode)
+                    EditorUtility.DisplayDialog("Ajax candidate not created", exception.Message, "OK");
             }
             finally
             {
                 if (playerContents) PrefabUtility.UnloadPrefabContents(playerContents);
                 if (instance) UnityEngine.Object.DestroyImmediate(instance);
             }
+        }
+
+        private static Avatar BuildAjaxHumanoidAvatar(Animator animator)
+        {
+            if (!animator)
+                return null;
+
+            Transform root = animator.transform.root;
+            Transform[] hierarchy = root.GetComponentsInChildren<Transform>(true);
+            var byName = new System.Collections.Generic.Dictionary<string, Transform>(StringComparer.Ordinal);
+            for (int i = 0; i < hierarchy.Length; i++)
+            {
+                Transform bone = hierarchy[i];
+                if (bone && !byName.ContainsKey(bone.name))
+                    byName.Add(bone.name, bone);
+            }
+
+            var humanBones = new System.Collections.Generic.List<HumanBone>();
+            void Map(string humanName, string sourceName)
+            {
+                if (!byName.ContainsKey(sourceName))
+                    return;
+
+                HumanBone bone = new HumanBone
+                {
+                    humanName = humanName,
+                    boneName = sourceName,
+                    limit = new HumanLimit { useDefaultValues = true }
+                };
+                humanBones.Add(bone);
+            }
+
+            // Exact source names are read from the committed AjaxRigged GLB.
+            Map("Hips", "Hips");
+            // Verified hierarchy from the committed GLB parent chains is:
+            // Hips -> Spine02 -> Spine01 -> Spine -> neck.
+            // Map the lowest thoracic joint to Mecanim Spine, not the topmost one.
+            Map("Spine", "Spine02");
+            Map("Chest", "Spine01");
+            Map("UpperChest", "Spine");
+            Map("Neck", "neck");
+            Map("Head", "Head");
+            Map("LeftShoulder", "LeftShoulder");
+            Map("LeftUpperArm", "LeftArm");
+            Map("LeftLowerArm", "LeftForeArm");
+            Map("LeftHand", "LeftHand");
+            Map("RightShoulder", "RightShoulder");
+            Map("RightUpperArm", "RightArm");
+            Map("RightLowerArm", "RightForeArm");
+            Map("RightHand", "RightHand");
+            Map("LeftUpperLeg", "LeftUpLeg");
+            Map("LeftLowerLeg", "LeftLeg");
+            Map("LeftFoot", "LeftFoot");
+            Map("LeftToes", "LeftToeBase");
+            Map("RightUpperLeg", "RightUpLeg");
+            Map("RightLowerLeg", "RightLeg");
+            Map("RightFoot", "RightFoot");
+            Map("RightToes", "RightToeBase");
+
+            string[] required = {
+                "Hips", "Spine", "Chest", "Neck", "Head",
+                "LeftUpperArm", "LeftLowerArm", "LeftHand",
+                "RightUpperArm", "RightLowerArm", "RightHand",
+                "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
+                "RightUpperLeg", "RightLowerLeg", "RightFoot"
+            };
+            var mappedNames = new System.Collections.Generic.HashSet<string>(
+                humanBones.Select(bone => bone.humanName), StringComparer.Ordinal);
+            for (int i = 0; i < required.Length; i++)
+                if (!mappedNames.Contains(required[i]))
+                    throw new InvalidOperationException(
+                        "Ajax Humanoid mapping is missing required source joint: " + required[i]);
+
+            SkeletonBone[] skeleton = new SkeletonBone[hierarchy.Length];
+            for (int i = 0; i < hierarchy.Length; i++)
+            {
+                Transform bone = hierarchy[i];
+                skeleton[i] = new SkeletonBone
+                {
+                    name = bone.name,
+                    position = bone.localPosition,
+                    rotation = bone.localRotation,
+                    scale = bone.localScale
+                };
+            }
+
+            HumanDescription description = new HumanDescription
+            {
+                human = humanBones.ToArray(),
+                skeleton = skeleton,
+                armStretch = 0.05f,
+                legStretch = 0.05f,
+                upperArmTwist = 0.5f,
+                lowerArmTwist = 0.5f,
+                upperLegTwist = 0.5f,
+                lowerLegTwist = 0.5f,
+                feetSpacing = 0f,
+                hasTranslationDoF = false
+            };
+
+            Avatar avatar = AvatarBuilder.BuildHumanAvatar(root.gameObject, description);
+            if (!avatar || !avatar.isValid || !avatar.isHuman)
+                return avatar;
+            return avatar;
         }
 
         private static AnimationClip BuildRestPoseClip(Transform animationRoot)
