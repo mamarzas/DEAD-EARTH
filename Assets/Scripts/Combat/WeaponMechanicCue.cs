@@ -6,6 +6,8 @@ namespace DeadEarth.Combat
         MagazineRemove,
         MagazineSeat,
         BoltRear,
-        BoltReturn
+        BoltReturn,
+        BoltFireRear,
+        BoltFireReturn
     }
 }
