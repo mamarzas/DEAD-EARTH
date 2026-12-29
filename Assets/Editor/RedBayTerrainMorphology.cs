@@ -11,6 +11,7 @@ namespace DeadEarth.EditorTools
         public int schema_version;
         public Acceptance acceptance;
         public RouteProfiles route_profiles;
+        public RouteCenterlines route_centerlines;
         public Landforms landforms;
 
         [Serializable] public sealed class Acceptance
@@ -33,6 +34,22 @@ namespace DeadEarth.EditorTools
         {
             public float z_m;
             public float height_m;
+        }
+
+        [Serializable] public sealed class RouteCenterlines
+        {
+            public RoutePointXZ[] main_mission;
+            public RoutePointXZ[] north_ridge;
+            public RoutePointXZ[] west_cove;
+            public RoutePointXZ[] west_cove_return;
+            public RoutePointXZ[] western_flank;
+            public RoutePointXZ[] eastern_flank;
+        }
+
+        [Serializable] public sealed class RoutePointXZ
+        {
+            public float x_m;
+            public float z_m;
         }
 
         [Serializable] public sealed class Landforms
@@ -153,6 +170,15 @@ namespace DeadEarth.EditorTools
             ValidateRoute(value.route_profiles.western_flank, "western_flank", sourcePath);
             ValidateRoute(value.route_profiles.eastern_flank, "eastern_flank", sourcePath);
 
+            if (value.route_centerlines == null)
+                throw new InvalidDataException("Red Bay route centerlines are missing: " + sourcePath);
+            ValidateCenterline(value.route_centerlines.main_mission, "main_mission", sourcePath);
+            ValidateCenterline(value.route_centerlines.north_ridge, "north_ridge", sourcePath);
+            ValidateCenterline(value.route_centerlines.west_cove, "west_cove", sourcePath);
+            ValidateCenterline(value.route_centerlines.west_cove_return, "west_cove_return", sourcePath);
+            ValidateCenterline(value.route_centerlines.western_flank, "western_flank", sourcePath);
+            ValidateCenterline(value.route_centerlines.eastern_flank, "eastern_flank", sourcePath);
+
             if (value.landforms == null || value.landforms.hills == null ||
                 value.landforms.ridges == null || value.landforms.gullies == null)
                 throw new InvalidDataException("Red Bay landform arrays are missing: " + sourcePath);
@@ -200,6 +226,54 @@ namespace DeadEarth.EditorTools
                     (i > 0 && points[i].z_m <= points[i - 1].z_m))
                     throw new InvalidDataException("Route profile has null, invalid or non-increasing points: " + routeName);
             }
+        }
+
+        static void ValidateCenterline(RedBayTerrainMorphologyProfile.RoutePointXZ[] points,
+            string routeName, string sourcePath)
+        {
+            if (points == null || points.Length < 2)
+                throw new InvalidDataException("Route centerline needs at least two points: " + routeName);
+            for (int i = 0; i < points.Length; i++)
+            {
+                if (points[i] == null || !Finite(points[i].x_m) || !Finite(points[i].z_m))
+                    throw new InvalidDataException("Route centerline has null or non-finite coordinates: " + routeName);
+                if (i > 0)
+                {
+                    float dx = points[i].x_m - points[i - 1].x_m;
+                    float dz = points[i].z_m - points[i - 1].z_m;
+                    if (dx * dx + dz * dz < .0001f)
+                        throw new InvalidDataException("Route centerline contains a zero-length segment: " + routeName);
+                }
+            }
+        }
+
+        internal static Vector2[] GetMainMissionCenterline()
+        {
+            EnsureInitialized();
+            return ToVector2(profile.route_centerlines.main_mission);
+        }
+
+        internal static Vector2[] GetRouteCenterline(string routeName)
+        {
+            EnsureInitialized();
+            switch (routeName)
+            {
+                case "main_mission": return ToVector2(profile.route_centerlines.main_mission);
+                case "north_ridge": return ToVector2(profile.route_centerlines.north_ridge);
+                case "west_cove": return ToVector2(profile.route_centerlines.west_cove);
+                case "west_cove_return": return ToVector2(profile.route_centerlines.west_cove_return);
+                case "western_flank": return ToVector2(profile.route_centerlines.western_flank);
+                case "eastern_flank": return ToVector2(profile.route_centerlines.eastern_flank);
+                default: throw new ArgumentOutOfRangeException(nameof(routeName), routeName, "Unknown Red Bay route centerline.");
+            }
+        }
+
+        static Vector2[] ToVector2(RedBayTerrainMorphologyProfile.RoutePointXZ[] points)
+        {
+            var result = new Vector2[points.Length];
+            for (int i = 0; i < points.Length; i++)
+                result[i] = new Vector2(points[i].x_m, points[i].z_m);
+            return result;
         }
 
         static void ValidateEnvelope(RedBayTerrainMorphologyProfile.Envelope envelope,
