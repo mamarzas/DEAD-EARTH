@@ -15,6 +15,9 @@ EMBODIMENT = ROOT / "Assets/Scripts/Characters/ActorEmbodiment.cs"
 ANIMATION_BUILDER = ROOT / "Assets/Editor/AjaxAnimationLibraryTools.cs"
 FULL_BODY_RIG_BUILDER = ROOT / "Assets/Editor/AjaxFullBodyRiggingTools.cs"
 RIGGING_RUNTIME = ROOT / "Assets/Scripts/Characters/ActorAnimationRiggingRuntime.cs"
+MOTION_MATCHING_RUNTIME = ROOT / "Assets/Scripts/Characters/ActorMotionMatchingRuntime.cs"
+MOTION_MATCHING_DATABASE = ROOT / "Assets/Scripts/Characters/MotionMatchingDatabase.cs"
+MOTION_MATCHING_BAKER = ROOT / "Assets/Editor/AjaxMotionMatchingDatabaseBaker.cs"
 PACKAGE_MANIFEST = ROOT / "Packages/manifest.json"
 PIPELINE_ORCHESTRATOR = ROOT / "Assets/Editor/AjaxProductionPipelineTools.cs"
 ACQUIRE = ROOT / "Tools/AjaxPipeline/acquire_quaternius_animation_library.py"
@@ -132,6 +135,52 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn('animationRiggingRuntime.TrySetGoal', contact)
         self.assertIn('animationRiggingRuntime.SyncAfterHumanoidGoals()', contact)
         self.assertIn('ResetLimbWeights()', contact)
+
+    def test_motion_matching_database_has_normalized_rig_bound_feature_contract(self):
+        source = MOTION_MATCHING_DATABASE.read_text(encoding="utf-8")
+        self.assertIn("ScriptableObject", source)
+        self.assertIn("MotionMatchingClipRecord", source)
+        self.assertIn("MotionMatchingSampleRecord", source)
+        self.assertIn("poseDimension != poseBones.Length * 6", source)
+        self.assertIn("trajectoryDimension != 9", source)
+        self.assertIn("AllPositiveFinite", source)
+        self.assertIn("MatchesRig(Animator animator)", source)
+        self.assertIn("CreateCandidateCache()", source)
+        self.assertIn("NormalizeQuery(", source)
+
+    def test_ajax_motion_matching_baker_samples_real_humanoid_assets_without_guessing_bones(self):
+        source = MOTION_MATCHING_BAKER.read_text(encoding="utf-8")
+        self.assertIn('CandidatePrefabPath', source)
+        self.assertIn('Assets/Resources/Models/Imported/Characters/AjaxRigged.prefab', source)
+        self.assertIn('AnimationMode.SampleAnimationClip(sampleRoot, item.Clip, time)', source)
+        self.assertIn('HumanBodyBones.LeftFoot', source)
+        self.assertIn('HumanBodyBones.RightFoot', source)
+        self.assertIn('poseBones.Count < 12', source)
+        self.assertIn('NormalizeFeatures(', source)
+        self.assertIn('SampleRate = 30f', source)
+        self.assertIn('Crouch', source)
+        self.assertIn('Walk', source)
+        self.assertIn('Sprint', source)
+        self.assertIn('DatabasePath', source)
+        self.assertIn('EditorDestructiveOperationGuard.Confirm', source)
+        self.assertNotIn('Assets/Prefabs/Player/Ajax.prefab', source)
+
+    def test_motion_matching_runtime_uses_action_contact_pose_and_trajectory(self):
+        source = MOTION_MATCHING_RUNTIME.read_text(encoding="utf-8")
+        contact = (ROOT / "Assets/Scripts/Characters/ActorHumanoidContactIK.cs").read_text(encoding="utf-8")
+        pipeline = PIPELINE_ORCHESTRATOR.read_text(encoding="utf-8")
+        self.assertIn('TryFindBestMatch(', source)
+        self.assertIn('NormalizeQuery(pose, velocity, trajectory)', source)
+        self.assertIn('ActorAction.Walk', source)
+        self.assertIn('ActorAction.Run', source)
+        self.assertIn('ActorAction.Crouch', source)
+        self.assertIn('CurrentContactMask', source)
+        self.assertIn('CrossFadeInFixedTime', source)
+        self.assertIn('MatchesRig(animator)', source)
+        self.assertIn('public MotionContactMask CurrentContactMask', contact)
+        self.assertIn('AjaxMotionMatchingDatabaseBaker.BakeForAjaxCandidate()', pipeline)
+        self.assertIn('motionMatchingSampleCount = motionMatchingDatabase.Samples.Length', pipeline)
+        self.assertIn('activePlayerPrefabUnchanged = true', pipeline)
 
     def test_field_actor_feeds_measured_speed_and_normalized_phase_to_ajax_tree(self):
         source = FIELD_ACTOR.read_text(encoding="utf-8")
