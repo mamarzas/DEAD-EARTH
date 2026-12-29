@@ -727,7 +727,7 @@ namespace DeadEarth.EditorTools
             if (centerline == null || centerline.Length < 2)
                 throw new ArgumentException("A route centerline needs at least two points.", nameof(centerline));
 
-            const float sampleSpacingMeters = 2f;
+            const float sampleSpacingMeters = .5f;
             routeLength = 0f;
             float maximumGrade = 0f;
             bool hasPrevious = false;
