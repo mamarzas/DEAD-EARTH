@@ -144,6 +144,7 @@ namespace DeadEarth.Editor
                     "Ajax Motion Matching database baker did not complete successfully. Check the Unity Console.");
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
+            sourcePrefab = RequireAsset<GameObject>(CandidateSourcePrefabPath);
 
             GameObject playerCandidate = RequireAsset<GameObject>(CandidatePlayerPrefabPath);
             GameObject runtimeResource = Resources.Load<GameObject>(
@@ -255,7 +256,7 @@ namespace DeadEarth.Editor
                 rigLayerCount = rigBuilder.layers.Count,
                 twoBoneConstraintCount = validLimbConstraints,
                 multiAimConstraintCount = validAimConstraints,
-                motionMatchingBuilt = motionMatchingRuntime != null,
+                motionMatchingBuilt = motionMatchingRuntime != null && motionMatchingRuntime.IsDatabaseReady,
                 motionMatchingClipCount = motionMatchingDatabase.Clips.Length,
                 motionMatchingSampleCount = motionMatchingDatabase.Samples.Length,
                 activePlayerPrefabSha256Before = activePrefabBefore,
