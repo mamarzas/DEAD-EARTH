@@ -133,6 +133,15 @@ namespace DeadEarth.Characters
                     result.bones.Add(definition.Bone, match);
             }
 
+            // Ajax's committed GLB uses a verified reversed spine suffix order:
+            // Hips -> Spine02 -> Spine01 -> Spine -> neck. For a Generic fallback,
+            // correct these two semantic channels explicitly; other character rigs
+            // continue using the shared alias table unchanged.
+            if ((!animator || !animator.isHuman) &&
+                (string.Equals(identity, "Ajax", StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(identity, "AjaxRigged", StringComparison.OrdinalIgnoreCase)))
+                result.MapAjaxGenericSpineChain(hierarchy);
+
             result.CollectFingerBones(hierarchy, animator);
             result.Species = DetectSpecies(skeletonRoot.name, identity, animator, result.bones);
             if (preferredSpecies != ActorSpecies.Auto && preferredSpecies != ActorSpecies.Unknown)
@@ -144,6 +153,28 @@ namespace DeadEarth.Characters
                 : CountHumanoidCore(result.bones);
             result.Completeness = expected == 0 ? 0f : Mathf.Clamp01(mappedCore / (float)expected);
             return result;
+        }
+
+        private void MapAjaxGenericSpineChain(Transform[] hierarchy)
+        {
+            Transform lowerSpine = null;
+            Transform upperSpine = null;
+            for (int i = 0; i < hierarchy.Length; i++)
+            {
+                Transform candidate = hierarchy[i];
+                if (!candidate)
+                    continue;
+
+                if (candidate.name == "Spine02")
+                    lowerSpine = candidate;
+                else if (candidate.name == "Spine01")
+                    upperSpine = candidate;
+            }
+
+            if (lowerSpine)
+                bones[ActorBone.Spine] = lowerSpine;
+            if (upperSpine)
+                bones[ActorBone.Chest] = upperSpine;
         }
 
         private static int CountHumanoidCore(Dictionary<ActorBone, Transform> mapped)
