@@ -123,6 +123,8 @@ namespace DeadEarth.Editor
             Transform rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
             if (!rightHand)
                 throw new InvalidOperationException("Humanoid Avatar has no resolved right-hand bone.");
+            if (!rightHand.Find("WeaponMount"))
+                throw new InvalidOperationException("The Ajax right-hand WeaponMount was not created.");
 
             SkinnedMeshRenderer[] skinnedRenderers =
                 sourcePrefab.GetComponentsInChildren<SkinnedMeshRenderer>(true);
@@ -133,6 +135,10 @@ namespace DeadEarth.Editor
                     "AjaxRigged prefab contains no valid skinned mesh renderer or has missing bones.");
 
             AnimatorController controller = RequireAsset<AnimatorController>(ControllerPath);
+            if (animator.runtimeAnimatorController != controller || animator.applyRootMotion)
+                throw new InvalidOperationException(
+                    "AjaxRigged Animator is not bound to AjaxProduction.controller with root motion disabled.");
+
             string[] stateNames = controller.layers[0].stateMachine.states
                 .Select(state => state.state.name)
                 .Where(name => !string.IsNullOrEmpty(name))
@@ -148,10 +154,6 @@ namespace DeadEarth.Editor
                 if (!stateNames.Contains(required, StringComparer.Ordinal))
                     throw new InvalidOperationException(
                         "AjaxProduction.controller is missing required state: " + required);
-
-            Animator candidateAnimator = playerCandidate.GetComponentInChildren<Animator>(true);
-            if (!candidateAnimator || !candidateAnimator.avatar || !candidateAnimator.avatar.isHuman)
-                throw new InvalidOperationException("Ajax player candidate does not bind to a valid Humanoid Avatar.");
 
             FieldActor actor = playerCandidate.GetComponent<FieldActor>();
             if (!actor)
@@ -178,7 +180,7 @@ namespace DeadEarth.Editor
                 animatorAvatarType = "Humanoid",
                 avatarValid = animator.avatar.isValid,
                 avatarHuman = animator.avatar.isHuman,
-                rightHandResolved = rightHand,
+                rightHandResolved = rightHand != null,
                 skinnedRendererCount = skinnedRenderers.Length,
                 controllerStateCount = stateNames.Length,
                 controllerStates = stateNames,
