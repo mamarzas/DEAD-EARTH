@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using DeadEarth.EditorTools;
 using UnityEditor;
 using UnityEditor.Animations;
@@ -18,20 +19,38 @@ namespace DeadEarth.Editor
     {
         private const string StagedFbxPath =
             "AssetStaging/CharacterAnimations/Quaternius/UAL1_Standard.fbx";
+        private const string StagedManifestPath =
+            "AssetStaging/CharacterAnimations/Quaternius/source-manifest.json";
+        private const string StagedLicenseEvidencePath =
+            "AssetStaging/CharacterAnimations/Quaternius/UPSTREAM_README_EVIDENCE.md";
+        private const string ExpectedArchiveSha256 =
+            "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724";
         private const string ImportedFbxPath =
             "Assets/ArtSource/Animations/Quaternius/UAL1_Standard.fbx";
         private const string AjaxRiggedPrefabPath =
             "Assets/Resources/Models/Imported/Characters/AjaxRigged.prefab";
         private const string ControllerPath = "Assets/Animations/AjaxProduction.controller";
 
+        [Serializable]
+        private sealed class AnimationSourceManifest
+        {
+            public string asset;
+            public string assetSha256;
+            public string license;
+            public string status;
+            public string archiveSha256;
+        }
+
         [MenuItem("DEAD-EARTH/Characters/Import + Build Ajax CC0 Animation Library")]
         public static void ImportAndBuild()
         {
-            if (!File.Exists(StagedFbxPath))
+            if (!File.Exists(StagedFbxPath) ||
+                !File.Exists(StagedManifestPath) ||
+                !File.Exists(StagedLicenseEvidencePath))
             {
                 Debug.LogError(
-                    "[Ajax Animation] The pinned CC0 source is not staged. " +
-                    "Run the Ajax Animation Library Intake workflow first: " + StagedFbxPath);
+                    "[Ajax Animation] Pinned CC0 source, provenance manifest or upstream licence evidence is missing. " +
+                    "Run the Ajax Animation Library Intake workflow first.");
                 return;
             }
 
@@ -84,9 +103,38 @@ namespace DeadEarth.Editor
 
         private static void EnsureImportedHumanoidSource()
         {
+            AnimationSourceManifest manifest = JsonUtility.FromJson<AnimationSourceManifest>(
+                File.ReadAllText(StagedManifestPath));
+            if (manifest == null ||
+                manifest.license != "CC0-1.0" ||
+                manifest.status != "STAGED_QUARANTINED_NOT_IMPORTED_NOT_RUNTIME" ||
+                manifest.asset != StagedFbxPath ||
+                manifest.archiveSha256 != ExpectedArchiveSha256 ||
+                string.IsNullOrEmpty(manifest.assetSha256))
+                throw new InvalidOperationException(
+                    "The staged animation source does not match the pinned CC0-1.0 provenance manifest.");
+
+            string stagedHash = ComputeSha256(StagedFbxPath);
+            if (!string.Equals(stagedHash, manifest.assetSha256, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException(
+                    "The staged FBX SHA-256 does not match source-manifest.json. Refusing import.");
+
             Directory.CreateDirectory(Path.GetDirectoryName(ImportedFbxPath) ?? "Assets/ArtSource/Animations");
-            if (!File.Exists(ImportedFbxPath))
+            if (File.Exists(ImportedFbxPath))
+            {
+                string existingHash = ComputeSha256(ImportedFbxPath);
+                if (!string.Equals(existingHash, stagedHash, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException(
+                        "An existing imported Quaternius FBX differs from the pinned staged binary. " +
+                        "Review the asset manually before replacing it.");
+            }
+            else
+            {
                 File.Copy(StagedFbxPath, ImportedFbxPath, false);
+            }
+
+            if (!string.Equals(ComputeSha256(ImportedFbxPath), stagedHash, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("The copied animation source failed its SHA-256 verification.");
 
             AssetDatabase.ImportAsset(ImportedFbxPath, ImportAssetOptions.ForceUpdate);
             ModelImporter importer = AssetImporter.GetAtPath(ImportedFbxPath) as ModelImporter;
@@ -147,6 +195,16 @@ namespace DeadEarth.Editor
                 throw new InvalidOperationException(
                     "The Quaternius FBX did not produce a valid Humanoid Avatar. " +
                     "Do not retarget generic clips onto Ajax.");
+        }
+
+        private static string ComputeSha256(string path)
+        {
+            using (SHA256 sha = SHA256.Create())
+            using (FileStream stream = File.OpenRead(path))
+            {
+                byte[] digest = sha.ComputeHash(stream);
+                return BitConverter.ToString(digest).Replace("-", string.Empty).ToLowerInvariant();
+            }
         }
 
         private static bool IsLoopingClip(string name)
