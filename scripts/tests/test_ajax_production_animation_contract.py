@@ -113,6 +113,8 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
     def test_single_command_pipeline_is_fail_closed_and_preserves_live_ajax(self):
         source = PIPELINE_ORCHESTRATOR.read_text(encoding="utf-8")
         self.assertIn("BuildAndValidateBatch", source)
+        self.assertIn("AjaxRiggedCandidateTools.LastBuildSucceeded", source)
+        self.assertIn("AjaxAnimationLibraryTools.LastBuildSucceeded", source)
         self.assertIn("DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS", source)
         self.assertIn("ActivePlayerPrefabPath", source)
         self.assertIn("activePrefabBefore", source)
