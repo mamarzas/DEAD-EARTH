@@ -161,7 +161,7 @@ class MocapPipelineContracts(unittest.TestCase):
 
 
     def test_pose2sim_version_is_probed_in_the_external_python_environment(self):
-        completed = mock.Mock(returncode=0, stdout="3.2.1\\n", stderr="")
+        completed = mock.Mock(returncode=0, stdout="3.2.1\n", stderr="")
         with mock.patch.object(MOCAP.subprocess, "run", return_value=completed) as run:
             version = MOCAP.probe_pose2sim_version(pathlib.Path(sys.executable))
         self.assertEqual(version, "3.2.1")
