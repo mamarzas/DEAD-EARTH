@@ -105,6 +105,13 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
         self.assertIn("dotnet run --configuration Release", workflow)
         self.assertIn("PeakTarget", read("Assets/Scripts/Combat/WeaponMechanicFoleySynthesizer.cs"))
 
+    def test_scheduled_cue_replanning_uses_absolute_dsp_deadline_not_isplaying(self):
+        runtime = read("Assets/Scripts/Combat/WeaponMechanicsAudioRuntime.cs")
+        timeline = read("Assets/Scripts/Combat/WeaponMechanicsTimelineMath.cs")
+        self.assertIn("WeaponMechanicsTimelineMath.ShouldReplanScheduledCue(", runtime)
+        self.assertIn("ShouldReplanScheduledCue(", timeline)
+        self.assertNotIn("cue.Voice.isPlaying", runtime)
+
     def test_no_second_audio_engine_or_unreviewed_runtime_package_is_added(self):
         packages = read("Packages/manifest.json")
         self.assertNotIn("FMOD", packages)
