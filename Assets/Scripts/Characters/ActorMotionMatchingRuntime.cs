@@ -43,6 +43,7 @@ namespace DeadEarth.Characters
         private float lastClipSwitchTime = float.NegativeInfinity;
 
         public bool IsDatabaseReady { get; private set; }
+        public MotionMatchingDatabase Database => database;
         public int CurrentClipIndex => currentClipIndex;
 
         private void Awake()
