@@ -57,6 +57,7 @@ namespace DeadEarth.Combat
         private int fireCueCursor;
 
         public bool HasDedicatedAudio { get; private set; }
+        public bool HasFireCueAudio { get; private set; }
         public bool HasMagazineMotion => magazine.IsValid;
         public bool HasBoltMotion => bolt.IsValid;
         public bool HasChargingHandleMotion => chargingHandle.IsValid || chargingHandleFollowsBolt;
@@ -134,6 +135,8 @@ namespace DeadEarth.Combat
                 : BindPart(handleNode, rearward, 0.006f, 0.022f, 0.20f);
 
             BuildCueTimeline();
+            HasFireCueAudio = bolt.IsValid &&
+                WeaponMechanicsAudioBank.WarmFiringCues(weaponId);
         }
 
         private static Transform FindExact(Transform[] nodes, params string[] aliases)
