@@ -11,6 +11,10 @@ namespace DeadEarth.Combat
         private const double ExternalProgressTimeoutSeconds = 0.30d;
         private const double ScheduleReplanToleranceSeconds = 0.012d;
         private const double MaximumScheduleLookaheadSeconds = 0.25d;
+        private const float FireBoltSpringFrequency = 70f;
+        private const int FireCueVoiceSlots = 12;
+        private const double FireRearCueOffsetSeconds = 0.006d;
+        private const double FireReturnCueOffsetSeconds = 0.038d;
 
         private struct MovingPart
         {
@@ -45,6 +49,12 @@ namespace DeadEarth.Combat
         private double lastExternalDspTime;
         private bool hasExternalProgress;
         private bool reloadActive;
+        private float fireBoltOffset;
+        private float fireBoltVelocity;
+        private readonly AudioSource[] fireCueVoices = new AudioSource[FireCueVoiceSlots];
+        private readonly AudioClip[] fireCueClips = new AudioClip[FireCueVoiceSlots];
+        private readonly double[] fireCueReleaseDspTimes = new double[FireCueVoiceSlots];
+        private int fireCueCursor;
 
         public bool HasDedicatedAudio { get; private set; }
         public bool HasMagazineMotion => magazine.IsValid;
@@ -60,6 +70,7 @@ namespace DeadEarth.Combat
         public float ChargingHandleTravelMeters => chargingHandle.IsValid
             ? WorldTravel(chargingHandle)
             : chargingHandleFollowsBolt ? WorldTravel(bolt) : 0f;
+        public float FireBoltOffset => fireBoltOffset;
 
         private static float WorldTravel(MovingPart part)
         {
@@ -300,6 +311,8 @@ namespace DeadEarth.Combat
             lastExternalDspTime = 0d;
             hasExternalProgress = false;
             reloadActive = true;
+            fireBoltOffset = 0f;
+            fireBoltVelocity = 0f;
             for (int i = 0; i < cues.Length; i++)
             {
                 cues[i].Voice = null;
@@ -337,6 +350,116 @@ namespace DeadEarth.Combat
             float normalized = Mathf.Clamp01(phase);
             ApplyPhase(normalized);
             ScheduleCueEvents(normalized, phaseRate, dspTime);
+        }
+
+        /// <summary>
+        /// Applies one spring-driven firing impulse to the real bolt/slide assembly and
+        /// schedules the two short mechanical transients on the shared NAIS DSP clock.
+        /// Reload remains the sole owner while its normalized timeline is active.
+        /// </summary>
+        public void TriggerShotMechanics(double dspTime)
+        {
+            if (reloadActive || !bolt.IsValid || !IsFinite(dspTime))
+                return;
+
+            fireBoltVelocity = Mathf.Clamp(fireBoltVelocity + 105f, -120f, 180f);
+            ScheduleFireCue(WeaponMechanicCue.BoltFireRear, FireRearCueOffsetSeconds, dspTime);
+            ScheduleFireCue(WeaponMechanicCue.BoltFireReturn, FireReturnCueOffsetSeconds, dspTime);
+        }
+
+        public void UpdateMechanicsMotion(float deltaTime)
+        {
+            if (reloadActive || !bolt.IsValid || !IsFinite(deltaTime) || deltaTime <= 0f)
+                return;
+
+            WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
+                fireBoltOffset, fireBoltVelocity, 0f, deltaTime,
+                FireBoltSpringFrequency, out fireBoltOffset, out fireBoltVelocity);
+            fireBoltOffset = Mathf.Clamp01(fireBoltOffset);
+            if (fireBoltOffset <= 0.00001f && fireBoltVelocity < 0f)
+            {
+                fireBoltOffset = 0f;
+                fireBoltVelocity = 0f;
+            }
+
+            ApplyPart(bolt, fireBoltOffset);
+            ApplyPart(chargingHandle, fireBoltOffset);
+        }
+
+        private void ScheduleFireCue(
+            WeaponMechanicCue kind,
+            double offsetSeconds,
+            double sourceDspTime)
+        {
+            AudioClip clip = WeaponMechanicsAudioBank.GetClip(weaponId, kind);
+            if (!clip)
+            {
+                NaisAudioTelemetry.RecordWeaponMechanicCueScheduleRejected();
+                return;
+            }
+
+            double now = AudioSettings.dspTime;
+            double lead = NaisTemporalAudioScheduler.MinimumLeadSeconds;
+            double requested = Math.Max(sourceDspTime, now) + offsetSeconds;
+            double target = Math.Max(requested, now + lead);
+            int slot = -1;
+
+            for (int attempt = 0; attempt < FireCueVoiceSlots; attempt++)
+            {
+                int index = (fireCueCursor + attempt) % FireCueVoiceSlots;
+                if (fireCueVoices[index] && now < fireCueReleaseDspTimes[index])
+                    continue;
+                slot = index;
+                break;
+            }
+
+            if (slot < 0)
+            {
+                NaisAudioTelemetry.RecordWeaponMechanicCueScheduleRejected();
+                return;
+            }
+
+            AudioSource voice = NaisTemporalAudioScheduler.ScheduleClip3D(
+                clip,
+                muzzle ? muzzle.position : weaponRoot ? weaponRoot.position : transform.position,
+                AudioBusId.PLAYER_FOLEY,
+                kind == WeaponMechanicCue.BoltFireRear ? 0.36f : 0.42f,
+                0.28f,
+                14f,
+                AudioSoundProfile.Interaction,
+                weaponRoot,
+                1f,
+                target);
+
+            if (!voice)
+            {
+                NaisAudioTelemetry.RecordWeaponMechanicCueScheduleRejected();
+                return;
+            }
+
+            fireCueVoices[slot] = voice;
+            fireCueClips[slot] = clip;
+            fireCueReleaseDspTimes[slot] = target + clip.length + 0.025d;
+            fireCueCursor = (slot + 1) % FireCueVoiceSlots;
+            NaisAudioTelemetry.RecordWeaponMechanicCueScheduled();
+            if (target > requested + 0.0005d)
+                NaisAudioTelemetry.RecordWeaponMechanicCueLate(target - requested);
+        }
+
+        private void CancelPendingFireCues()
+        {
+            double now = AudioSettings.dspTime;
+            for (int i = 0; i < FireCueVoiceSlots; i++)
+            {
+                if (fireCueVoices[i] && fireCueClips[i] &&
+                    now < fireCueReleaseDspTimes[i])
+                    NaisTemporalAudioScheduler.Cancel(
+                        fireCueVoices[i], fireCueClips[i], weaponRoot);
+                fireCueVoices[i] = null;
+                fireCueClips[i] = null;
+                fireCueReleaseDspTimes[i] = 0d;
+            }
+            fireCueCursor = 0;
         }
 
         private void ApplyPhase(float phase)
@@ -447,6 +570,8 @@ namespace DeadEarth.Combat
                 case WeaponMechanicCue.MagazineSeat: return 0.72f;
                 case WeaponMechanicCue.BoltRear: return 0.62f;
                 case WeaponMechanicCue.BoltReturn: return 0.78f;
+                case WeaponMechanicCue.BoltFireRear: return 0.36f;
+                case WeaponMechanicCue.BoltFireReturn: return 0.43f;
                 default: return 0.55f;
             }
         }
@@ -511,6 +636,9 @@ namespace DeadEarth.Combat
         public void CancelAndReset()
         {
             CancelPendingVoices();
+            CancelPendingFireCues();
+            fireBoltOffset = 0f;
+            fireBoltVelocity = 0f;
             reloadActive = false;
             hasExternalProgress = false;
             reloadDuration = 0f;
