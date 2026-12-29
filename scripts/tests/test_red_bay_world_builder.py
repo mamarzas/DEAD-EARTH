@@ -144,11 +144,15 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertEqual(0, on_steep_slope[0] + on_steep_slope[1] + on_steep_slope[2])
         self.assertEqual(0, on_route[0] + on_route[1] + on_route[2])
 
-    def test_open_world_route_remains_sculpted_into_terrain(self):
-        self.assertRegex(
-            self.builder,
-            r"routeHeight\s*=\s*Mathf\.Lerp\(2\.35f,\s*30f,\s*Mathf\.InverseLerp\(288f,\s*825f,\s*wz\)\)",
-        )
+    def test_open_world_route_uses_versioned_morphology_and_distinct_grade_profiles(self):
+        self.assertIn("RedBayTerrainMorphology.ReloadAndValidate();", self.builder)
+        self.assertIn("RedBayTerrainMorphology.EvaluateLandformRelief(wx, wz)", self.builder)
+        self.assertIn("RedBayTerrainMorphology.SampleMainMissionGrade(wz)", self.builder)
+        self.assertIn("RedBayTerrainMorphology.SampleWestCoveGrade(wz)", self.builder)
+        self.assertIn("RedBayTerrainMorphology.SampleWesternFlankGrade(wz)", self.builder)
+        self.assertIn("RedBayTerrainMorphology.SampleEasternFlankGrade(wz)", self.builder)
+        self.assertIn("RedBayTerrainMorphology.SampleNorthRidgeGrade(wz)", self.builder)
+        self.assertIn("h = Mathf.Lerp(h, routeHeight, route);", self.builder)
         self.assertIn("Build + Install Red Bay into Chapter 01", self.builder)
         self.assertIn("new Vector2(0f, -15f)", self.builder)
 
@@ -191,7 +195,8 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("new Vector2(0f, -150f)", self.builder)
         self.assertIn("new Vector2(1300f, 180f)", self.builder)
         self.assertIn('Caspian Sea | southern landing shelf', self.builder)
-        self.assertIn("Mathf.Lerp(2.35f, 30f", self.builder)
+        self.assertIn("h = Mathf.Lerp(h, 2.05f + detail * .55f, southCoast * .92f);", self.builder)
+        self.assertIn('"sea_local_height_m": 2.05', (ROOT / "Documentation" / "Production" / "RED_BAY_TERRAIN_MORPHOLOGY_V1.json").read_text(encoding="utf-8"))
         self.assertIn("float path = Mathf.Max(", self.builder)
         self.assertIn("float w2 = Mathf.Max(forest * .72f, path * .68f)", self.builder)
 
