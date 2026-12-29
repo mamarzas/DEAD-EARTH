@@ -1,0 +1,78 @@
+name: Import audited DEAD-EARTH weapon assets
+
+on:
+  push:
+    branches:
+      - feat/realistic-weapons-knives-grenades-2026-12-29
+    paths:
+      - ".github/workflows/import-dead-earth-weapon-assets.yml"
+      - "scripts/import_weapon_asset_pack.py"
+      - "scripts/validate_repo.py"
+      - "Assets/Scripts/World/FieldModels.cs"
+      - "Assets/Resources/Weapons/*.asset"
+      - "Assets/Tests/EditMode/WeaponCatalogueExpansionTests.cs"
+      - "Documentation/Production/WEAPON_ASSET_SELECTION_2026-12-29.md"
+      - "Assets/Resources/ArtCredits/WeaponAssets.txt"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dead-earth-weapon-asset-import
+  cancel-in-progress: false
+
+jobs:
+  import-and-validate:
+    if: github.ref_name == 'feat/realistic-weapons-knives-grenades-2026-12-29'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout candidate branch with Git LFS
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+          lfs: true
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install deterministic image processing dependency
+        run: python -m pip install --disable-pip-version-check Pillow==11.1.0
+
+      - name: Import pinned source assets and build 4K masters / 2K runtime GLBs
+        run: python scripts/import_weapon_asset_pack.py
+
+      - name: Validate repository invariants and weapon asset provenance
+        run: |
+          python scripts/validate_repo.py
+          python -m unittest discover -s scripts/tests -p "test_*.py"
+
+      - name: Verify generated payloads are staged for Git LFS
+        run: |
+          git lfs install --local
+          git check-attr filter -- "*.glb" "*.glb.bytes"
+          git add Assets/ArtSource/Weapons/Source
+          git add Assets/Resources/Models/Imported/Weapons
+          git add Assets/Resources/Models/Imported/CombatItems
+          git add Documentation/Production/WEAPON_ASSET_IMPORT_MANIFEST.json
+          git diff --cached --check
+          git lfs status
+
+      - name: Commit and push generated LFS payloads back to the candidate branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --cached --quiet; then
+            echo "Generated asset payloads are already current."
+            exit 0
+          fi
+          git commit -m "Import audited 4K weapon masters and 2K runtime assets"
+          git lfs push origin HEAD
+          git push origin HEAD:${GITHUB_REF_NAME}

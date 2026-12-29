@@ -1,0 +1,27 @@
+DEAD-EARTH — Weapon and combat-item asset credits
+
+The models listed below are redistributed under their own asset licenses. The upstream repository's MIT code license does not replace these per-asset licenses.
+
+CC BY 4.0 — attribution required; assets are modified for DEAD-EARTH.
+- SIG Sauer M17 (K9 visual): paxantriu, https://sketchfab.com/3d-models/sig-sauer-m17-standart-upgrade-ee895b5045914472bf31d4fc7043e390
+- M4A1 carbine (AR4 visual): Firewarden, https://sketchfab.com/3d-models/m4a1-40d8ef818c7549a896371cbb1f64fec6
+- AK-12 (SentinelAR visual): ICEDICE, https://sketchfab.com/3d-models/ak-12-low-poly-game-ready-4k-hd-pbr-2773c2d8528241488e8e384cd151c41e
+- SIG MPX (ViperSMG visual): DU1701, https://sketchfab.com/3d-models/low-poly-sig-sauer-mpx-f463e09df70f4aa39bb896ede6af3cda
+- Benelli M4 / M1014 (Breach12 visual): Se_Oscar_Ya, https://sketchfab.com/3d-models/benelli-m4-7f88ac8b30084142b74443bfd173b33d
+
+CC0 1.0 — attribution is not required, but retained for provenance.
+- M2010 ESR (Longwatch visual): TMC, own work, https://github.com/zees-games/fc-weapons
+- Clip-point CombatKnife: TMC, own work, https://github.com/zees-games/fc-weapons
+- FragGrenade: TMC, own work, https://github.com/zees-games/fc-weapons
+- SmokeGrenade: TMC, own work, https://github.com/zees-games/fc-weapons
+- FlashGrenade: TMC, own work, https://github.com/zees-games/fc-weapons
+
+License texts:
+- CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+- CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+DEAD-EARTH modifications:
+- Native 4096x4096 source maps are re-embedded in archival 4K masters.
+- Android Resources models use 2048x2048 Lanczos texture derivatives.
+- Firearm GLBs receive a geometry-bounds-derived Muzzle marker.
+- Source geometry and separated mechanical nodes are retained; no rig or animation clips are implied.
