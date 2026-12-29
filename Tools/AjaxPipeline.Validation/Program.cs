@@ -296,6 +296,68 @@ ActorNeuroMotorOutput leanOutput = leanController.Step(
 Require(leanOutput.AnticipatoryLeanRollDegrees < 0f,
     "Trunk roll must oppose lateral acceleration");
 
+var aimController = new ActorNeuroMotorSystem();
+var idleAimController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput aimOutput = default;
+ActorNeuroMotorOutput idleAimOutput = default;
+for (int i = 0; i < 24; i++)
+{
+    float time = i / 60f;
+    aimOutput = aimController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+        ActorAction.Aim, 0f, restedPhysiology.Snapshot, 0f, time, 0f, 1f);
+    idleAimOutput = idleAimController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+        ActorAction.Idle, 0f, restedPhysiology.Snapshot, 0f, time, 0f, 1f);
+}
+Require(aimOutput.AimStability > idleAimOutput.AimStability + 0.2f,
+    "Aim must raise motor stabilization");
+Require(aimOutput.SupportHandGrip > idleAimOutput.SupportHandGrip + 0.2f,
+    "Aim must recruit the support-hand grip");
+Require(MathF.Abs(aimOutput.RespiratoryCoupling) < MathF.Abs(idleAimOutput.RespiratoryCoupling),
+    "Aim must reduce breathing-induced sightline movement");
+
+var injuredReloadPhysiology = new ActorPhysiologyModel();
+injuredReloadPhysiology.AddLocalizedInjury(ActorInjuryRegion.RightArm, 0.8f);
+for (int i = 0; i < 600; i++)
+    injuredReloadPhysiology.Step(0.1f, 1f, 0f, 0.2f, 18f, 0f, 0f);
+var restedReloadController = new ActorNeuroMotorSystem();
+var injuredReloadController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput restedReload = default;
+ActorNeuroMotorOutput injuredReload = default;
+for (int i = 0; i < 24; i++)
+{
+    float time = i / 60f;
+    restedReload = restedReloadController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+        ActorAction.Reload, 0f, restedPhysiology.Snapshot, 0f, time, 0f, 0f);
+    injuredReload = injuredReloadController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+        ActorAction.Reload, 0f, injuredReloadPhysiology.Snapshot, 0f, time, 0f, 0f);
+}
+Require(restedReload.ReloadDexterity > injuredReload.ReloadDexterity,
+    "Arm injury and fatigue must reduce reload manual dexterity");
+Require(restedReload.SupportHandGrip > 0.1f,
+    "Reload must recruit the support-hand grip");
+
+var firingController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput firingOutput = default;
+for (int i = 0; i < 8; i++)
+    firingOutput = firingController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+        ActorAction.Fire, 0f, restedPhysiology.Snapshot, 0f,
+        i / 60f, 0.31f, 1f);
+Require(firingOutput.WeaponRecoilPitchDegrees < -1.5f,
+    "Firing must produce a quick neuromuscular recoil pulse");
+ActorNeuroMotorOutput recoveredFire = default;
+for (int i = 0; i < 90; i++)
+    recoveredFire = firingController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+        ActorAction.Idle, 0f, restedPhysiology.Snapshot, 0f,
+        1f + i / 60f, 0.31f, 1f);
+Near(recoveredFire.WeaponRecoilPitchDegrees, 0f,
+    "Weapon recoil must return to baseline", 0.1f);
+
 var allocationController = new ActorNeuroMotorSystem();
 for (int i = 0; i < 1000; i++)
     allocationController.Step(1f / 60f, i * 0.05f, 3f, Vector3.zero,
@@ -311,5 +373,5 @@ Require(allocationsAfter == allocationsBefore,
     $"Neuromotor Step allocated {allocationsAfter - allocationsBefore} bytes over 5000 frames");
 
 Console.WriteLine("Ajax animation tuning: 17 deterministic contracts passed.");
-Console.WriteLine("Ajax neuro-musculoskeletal controller: 15 behavioral contracts passed; 5000-step allocation check passed.");
+Console.WriteLine("Ajax neuro-musculoskeletal controller: 18 behavioral contracts passed; 5000-step allocation check passed.");
 

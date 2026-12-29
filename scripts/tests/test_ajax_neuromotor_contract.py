@@ -86,6 +86,21 @@ class AjaxNeuroMotorContractTests(unittest.TestCase):
         self.assertIn("Assert.IsNotNull(rig.Get(ActorBone.LeftEye))", tests)
         self.assertIn("Assert.IsNotNull(rig.Get(ActorBone.RightEye))", tests)
 
+    def test_weapon_action_states_are_connected_to_neuromotor_pose_control(self):
+        actor = source("Assets/Scripts/Characters/FieldActor.cs")
+        embodiment = source("Assets/Scripts/Characters/ActorEmbodiment.cs")
+        weapon = source("Assets/Scripts/Combat/WeaponController.cs")
+        for action in ("Aim", "Fire", "Reload", "Swap"):
+            with self.subTest(action=action):
+                self.assertIn("ActorAction." + action, actor)
+        self.assertIn("TriggerAction(ActorAction.Fire", actor)
+        self.assertIn("Weapon.ReloadProgress", actor)
+        self.assertIn("public float ReloadProgress", weapon)
+        self.assertIn("WeaponRecoilPitchDegrees", embodiment)
+        self.assertIn("AimStability", embodiment)
+        self.assertIn("ReloadDexterity", embodiment)
+        self.assertIn("weaponReloadProgress", embodiment)
+
     def test_neuromotor_regression_suite_exercises_physiology_reflexes_and_determinism(self):
         tests = source("Assets/Tests/EditMode/ActorNeuroMotorSystemTests.cs")
         for token in (

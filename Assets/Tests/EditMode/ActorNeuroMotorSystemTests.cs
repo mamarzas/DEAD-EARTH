@@ -332,6 +332,86 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void AimActionBuildsSteadyHoldAndReducesBreathingMotion()
+        {
+            var physiology = RestingPhysiology();
+            var idleController = new ActorNeuroMotorSystem();
+            var aimController = new ActorNeuroMotorSystem();
+            ActorNeuroMotorOutput idle = default;
+            ActorNeuroMotorOutput aim = default;
+            for (int i = 0; i < 24; i++)
+            {
+                float time = i / 60f;
+                idle = idleController.Step(1f / 60f, 0f, 0f,
+                    Vector3.zero, Vector3.zero, Vector3.zero, 0f,
+                    true, ActorAction.Idle, 0f, physiology, 0f, time, 0f, 1f);
+                aim = aimController.Step(1f / 60f, 0f, 0f,
+                    Vector3.zero, Vector3.zero, Vector3.zero, 0f,
+                    true, ActorAction.Aim, 0f, physiology, 0f, time, 0f, 1f);
+            }
+
+            Assert.Greater(aim.AimStability, idle.AimStability + 0.2f);
+            Assert.Greater(aim.SupportHandGrip, idle.SupportHandGrip + 0.2f);
+            Assert.Less(Mathf.Abs(aim.RespiratoryCoupling),
+                Mathf.Abs(idle.RespiratoryCoupling));
+        }
+
+        [Test]
+        public void ReloadActionUsesInjuryAndFatigueToReduceManualDexterity()
+        {
+            var rested = RestingPhysiology();
+            var injuredModel = new ActorPhysiologyModel();
+            injuredModel.AddLocalizedInjury(ActorInjuryRegion.RightArm, 0.8f);
+            for (int i = 0; i < 600; i++)
+                injuredModel.Step(0.1f, 1f, 0f, 0.2f, 18f, 0f, 0f);
+
+            var restedController = new ActorNeuroMotorSystem();
+            var injuredController = new ActorNeuroMotorSystem();
+            ActorNeuroMotorOutput restedReload = default;
+            ActorNeuroMotorOutput injuredReload = default;
+            for (int i = 0; i < 24; i++)
+            {
+                float time = i / 60f;
+                restedReload = restedController.Step(1f / 60f, 0f, 0f,
+                    Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+                    ActorAction.Reload, 0f, rested, 0f, time, 0f, 0f);
+                injuredReload = injuredController.Step(1f / 60f, 0f, 0f,
+                    Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+                    ActorAction.Reload, 0f, injuredModel.Snapshot, 0f, time, 0f, 0f);
+            }
+
+            Assert.Greater(restedReload.ReloadDexterity, injuredReload.ReloadDexterity);
+            Assert.Greater(restedReload.SupportHandGrip, 0.1f);
+        }
+
+        [Test]
+        public void FireActionProducesFastRecoilPulseThatRecovers()
+        {
+            var controller = new ActorNeuroMotorSystem();
+            ActorNeuroMotorOutput firing = default;
+            for (int i = 0; i < 8; i++)
+                firing = controller.Step(1f / 60f, 0f, 0f,
+                    Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+                    ActorAction.Fire, 0f, RestingPhysiology(), 0f,
+                    i / 60f, 0.31f, 1f);
+
+            Assert.Less(firing.WeaponRecoilPitchDegrees, -1.5f);
+            Assert.LessOrEqual(Mathf.Abs(firing.WeaponRecoilYawDegrees), 0.8f);
+
+            ActorNeuroMotorOutput recovered = default;
+            for (int i = 0; i < 90; i++)
+                recovered = controller.Step(1f / 60f, 0f, 0f,
+                    Vector3.zero, Vector3.zero, Vector3.zero, 0f, true,
+                    ActorAction.Idle, 0f, RestingPhysiology(), 0f,
+                    1f + i / 60f, 0.31f, 1f);
+
+            Assert.That(recovered.WeaponRecoilPitchDegrees,
+                Is.EqualTo(0f).Within(0.1f));
+            Assert.That(recovered.WeaponRecoilYawDegrees,
+                Is.EqualTo(0f).Within(0.1f));
+        }
+
+        [Test]
         public void ResetRemovesPreviousMotorState()
         {
             var controller = new ActorNeuroMotorSystem();
