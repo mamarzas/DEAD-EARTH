@@ -205,6 +205,23 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("MotionMatchingSearchCore.TryFindBestMatchCoarse(", runtime)
         self.assertNotIn("new int[CandidateShortlistCapacity]", runtime[runtime.index("private void Update()"):])
 
+    def test_motion_matching_animator_crossfade_receives_clip_time_in_seconds(self):
+        source = MOTION_MATCHING_RUNTIME.read_text(encoding="utf-8")
+        apply_start = source.index("private void ApplyMatch(")
+        apply_end = source.index("private static Vector3 QuaternionToRotationVector", apply_start)
+        apply_match = source[apply_start:apply_end]
+        self.assertIn("targetFixedTimeOffset = Mathf.Repeat(", apply_match)
+        self.assertIn("match.TimeSeconds, Mathf.Max(0.01f, clip.durationSeconds)", apply_match)
+        self.assertIn("targetNormalizedTime = targetFixedTimeOffset /", apply_match)
+        self.assertEqual(
+            2,
+            apply_match.count("stateHash, TransitionSeconds"),
+            "Both clip switches and same-clip reanchors must use the fixed-time offset.",
+        )
+        self.assertIn("stateHash, TransitionSeconds, 0, targetFixedTimeOffset", apply_match)
+        self.assertIn("stateHash, TransitionSeconds * 0.55f, 0, targetFixedTimeOffset", apply_match)
+        self.assertNotIn("0, targetNormalizedTime", apply_match)
+
     def test_motion_matching_runtime_uses_action_contact_pose_and_trajectory(self):
         source = MOTION_MATCHING_RUNTIME.read_text(encoding="utf-8")
         contact = (ROOT / "Assets/Scripts/Characters/ActorHumanoidContactIK.cs").read_text(encoding="utf-8")
