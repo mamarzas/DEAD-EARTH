@@ -31,6 +31,9 @@ namespace DeadEarth.Tests
             public int rigLayerCount;
             public int twoBoneConstraintCount;
             public int multiAimConstraintCount;
+            public bool motionMatchingBuilt;
+            public int motionMatchingClipCount;
+            public int motionMatchingSampleCount;
             public bool activePlayerPrefabUnchanged;
         }
 
@@ -88,6 +91,19 @@ namespace DeadEarth.Tests
             Assert.GreaterOrEqual(Array.FindAll(aims, item => item && item.IsValid()).Length, 2);
             Assert.GreaterOrEqual(rigBuilder.layers.Count, 1);
 
+            ActorMotionMatchingRuntime motionMatching =
+                animator.GetComponent<ActorMotionMatchingRuntime>();
+            Assert.IsNotNull(motionMatching);
+            Assert.IsTrue(motionMatching.IsDatabaseReady);
+            MotionMatchingDatabase database =
+                AssetDatabase.LoadAssetAtPath<MotionMatchingDatabase>(
+                    "Assets/Animations/MotionMatching/AjaxMotionMatchingDatabase.asset");
+            Assert.IsNotNull(database);
+            Assert.IsTrue(database.Validate(out string databaseError), databaseError);
+            Assert.IsTrue(database.MatchesRig(animator));
+            Assert.GreaterOrEqual(database.Clips.Length, 3);
+            Assert.GreaterOrEqual(database.Samples.Length, database.Clips.Length * 2);
+
             RuntimeAnimatorController controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
                 "Assets/Animations/AjaxProduction.controller");
             Assert.IsNotNull(controller);
@@ -115,6 +131,9 @@ namespace DeadEarth.Tests
             Assert.GreaterOrEqual(report.rigLayerCount, 1);
             Assert.AreEqual(4, report.twoBoneConstraintCount);
             Assert.GreaterOrEqual(report.multiAimConstraintCount, 2);
+            Assert.IsTrue(report.motionMatchingBuilt);
+            Assert.GreaterOrEqual(report.motionMatchingClipCount, 3);
+            Assert.GreaterOrEqual(report.motionMatchingSampleCount, report.motionMatchingClipCount * 2);
             Assert.GreaterOrEqual(report.controllerStateCount, 17);
             Assert.IsTrue(report.activePlayerPrefabUnchanged,
                 "The active Ajax prefab must remain byte-identical after candidate generation.");
