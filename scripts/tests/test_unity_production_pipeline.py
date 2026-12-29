@@ -26,8 +26,19 @@ class UnityProductionPipelineTests(unittest.TestCase):
         preflight = self.workflow.index("Require Unity license secrets before starting Editor work")
         checkout = self.workflow.index("      - name: Checkout", self.workflow.index("  unity-validation:"))
         self.assertLess(preflight, checkout)
-        for secret in ("UNITY_LICENSE", "UNITY_EMAIL", "UNITY_PASSWORD"):
-            self.assertIn(secret, self.workflow[preflight:checkout])
+        preflight_block = self.workflow[preflight:checkout]
+        for secret in ("UNITY_LICENSE", "UNITY_SERIAL", "UNITY_EMAIL", "UNITY_PASSWORD"):
+            self.assertIn(secret, preflight_block)
+        self.assertIn("UNITY_LICENSE (Personal) or UNITY_SERIAL (Pro/Plus)", preflight_block)
+        self.assertIn("Unity Personal license file path", preflight_block)
+        self.assertIn("Unity Professional/Plus serial activation path", preflight_block)
+
+        # Both Unity build and test-runner containers must receive the selected
+        # activation path. The job-level environment feeds the preflight shell.
+        self.assertEqual(
+            self.workflow.count("UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}"),
+            3,
+        )
 
     def test_unity_67_uses_gameci_image_generation_four_for_tests_and_android(self):
         self.assertEqual(self.workflow.count('containerRegistryImageVersion: "4"'), 2)
