@@ -69,7 +69,7 @@ A character profile, an enemy spawn, an archetype role, an imported source mesh,
 | Rocketbox/animation catalog PRs | Catalog/recipe work | Catalog entries and motion recipes do not supply a licensed, source-controlled, tested model family |
 | Blacktide Scout candidate | Not imported | License confirmation, binary source, import, LOD and runtime gates are incomplete |
 
-No character model was generated or imported in this change. The connected Meshy account reported **0 available credits**; the connected Creations3D account also reported **0 available credits**. The GitHub connector can inspect repository metadata and text but cannot write LFS binary model payloads. Rather than fabricating a GLB, counting a prefab shell as a model, or importing an unlicensed candidate, the P2 count remains unchanged.
+No character model was generated or imported in this change. The connected Meshy account reported **0 available credits (0 credits remaining)**; the connected Creations3D account also reported **0 available credits (0 credits remaining)**. The GitHub connector can inspect repository metadata and text but cannot write LFS binary model payloads. Rather than fabricating a GLB, counting a prefab shell as a model, or importing an unlicensed candidate, the P2 count remains unchanged.
 
 ### Recommended character-production sequence
 
