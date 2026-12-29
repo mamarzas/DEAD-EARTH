@@ -70,16 +70,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t models < <(find AssetStaging/Community/PolyHaven-CC0-Props -type f -name model.glb -print | sort)
-          if [ "\${#models[@]}" -ne 18 ]; then
-            echo "Expected exactly 18 candidate GLBs; found \${#models[@]}."
+          model_count="$(find AssetStaging/Community/PolyHaven-CC0-Props -type f -name model.glb | wc -l)"
+          if [ "$model_count" -ne 18 ]; then
+            echo "Expected exactly 18 candidate GLBs; found $model_count."
             exit 1
           fi
           mkdir -p "$RUNNER_TEMP/gltf-reports"
-          set +e
-          node Tools/AjaxPipeline/validate_glb.mjs "\${models[@]}"
-          validator_status=$?
-          set -e
+          for model in $(find AssetStaging/Community/PolyHaven-CC0-Props -type f -name model.glb -print | sort); do
+            node Tools/AjaxPipeline/validate_glb.mjs "$model"
+          done
           while IFS= read -r report; do
             asset_dir="$(dirname "$report")"
             asset_id="$(basename "$asset_dir")"
@@ -88,9 +87,6 @@ jobs:
           rm -f Tools/AjaxPipeline/node_modules
           report_count="$(find "$RUNNER_TEMP/gltf-reports" -type f -name '*.json' | wc -l)"
           echo "Khronos reports produced: $report_count"
-          if [ "$validator_status" -ne 0 ]; then
-            exit "$validator_status"
-          fi
           if [ "$report_count" -ne 18 ]; then
             echo "Expected 18 Khronos reports; found $report_count."
             exit 1
@@ -116,7 +112,7 @@ jobs:
           fi
           git commit -m "assets: materialize 18 checksum-pinned Poly Haven CC0 props"
           git lfs push origin HEAD
-          git push origin "HEAD:refs/heads/\${GITHUB_REF_NAME}"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
 
       - name: Upload source and validator reports
         if: always()
@@ -125,7 +121,6 @@ jobs:
           name: dead-earth-polyhaven-cc0-intake
           path: |
             AssetStaging/Community/PolyHaven-CC0-Props/*.json
-            AssetStaging/Community/PolyHaven-CC0-Props/*/*.gltf-validator.json
-            \${{ runner.temp }}/gltf-reports/
+            $RUNNER_TEMP/gltf-reports/
           if-no-files-found: warn
           retention-days: 14
