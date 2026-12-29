@@ -47,6 +47,7 @@ namespace DeadEarth.Characters
         private ActorEmbodiment embodiment;
         private Transform actorRoot;
         private WeaponController weaponController;
+        private ActorAnimationRiggingRuntime animationRiggingRuntime;
         private FootState leftFootState;
         private FootState rightFootState;
 
@@ -76,6 +77,8 @@ namespace DeadEarth.Characters
                 actorRoot = embodiment ? embodiment.transform : transform.root;
             if (!weaponController)
                 weaponController = GetComponentInParent<WeaponController>();
+            if (!animationRiggingRuntime)
+                animationRiggingRuntime = GetComponent<ActorAnimationRiggingRuntime>();
         }
 
         private void OnAnimatorIK(int layerIndex)
@@ -94,6 +97,8 @@ namespace DeadEarth.Characters
             bool airborneAction = action == ActorAction.Jump ||
                 action == ActorAction.Fall || action == ActorAction.Dead;
             bool grounded = embodiment && embodiment.IsGrounded && !airborneAction;
+            if (animationRiggingRuntime && animationRiggingRuntime.IsReady)
+                animationRiggingRuntime.UpdateTorsoAim(action);
 
             ApplyFoot(
                 HumanBodyBones.LeftUpperLeg,
@@ -114,6 +119,8 @@ namespace DeadEarth.Characters
                 grounded);
 
             ApplyAuthoredHandGoals(action);
+            if (animationRiggingRuntime && animationRiggingRuntime.IsReady)
+                animationRiggingRuntime.SyncAfterHumanoidGoals();
         }
 
         private bool IsValidHumanoid()
@@ -335,6 +342,11 @@ namespace DeadEarth.Characters
         {
             float p = Mathf.Clamp01(positionWeight);
             float r = Mathf.Clamp01(rotationWeight);
+            if (animationRiggingRuntime && animationRiggingRuntime.IsReady &&
+                animationRiggingRuntime.TrySetGoal(
+                    goal, hint, position, hintPosition, rotation, p, r))
+                return;
+
             animator.SetIKPositionWeight(goal, p);
             animator.SetIKRotationWeight(goal, r);
             animator.SetIKPosition(goal, position);
@@ -345,6 +357,9 @@ namespace DeadEarth.Characters
 
         private void ResetIKWeights()
         {
+            if (animationRiggingRuntime && animationRiggingRuntime.IsReady)
+                animationRiggingRuntime.ResetLimbWeights();
+
             for (int i = 0; i < IkGoals.Length; i++)
             {
                 animator.SetIKPositionWeight(IkGoals[i], 0f);
