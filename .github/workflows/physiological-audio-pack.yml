@@ -126,7 +126,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Commit only the 16 whitelisted runtime WAV assets
+      - name: Commit only the 22 whitelisted runtime WAV assets
         if: (github.event_name == 'push' && github.ref == 'refs/heads/feature/physiological-audio-pack-v1-materialization') || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/physiological-audio-pack-v1-materialization' && github.event.pull_request.head.repo.full_name == github.repository)
         shell: bash
         run: |
