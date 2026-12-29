@@ -187,3 +187,113 @@ def sample_route_profile_error(route_name: str, sample_step_m: float = 2.0) -> f
             - sample_profile(points, start + (end - start) * i / count))
         for i in range(count + 1)
     )
+
+
+# These route influence segments exactly mirror RedBayOpenWorldBuilder.BaseTerrainHeight.
+# Centerline geometry itself is versioned in the morphology JSON.
+ROUTE_INFLUENCE_SEGMENTS = {
+    "main_mission": [((0.0, -15.0), (0.0, 288.0), 19.0)],
+    "west_cove": [
+        ((0.0, 250.0), (-155.0, 355.0), 15.0),
+        ((-155.0, 355.0), (-350.0, 150.0), 14.0),
+        ((-9.0, 91.0), (-155.0, 125.0), 13.0),
+        ((-155.0, 125.0), (-350.0, 150.0), 12.0),
+    ],
+    "western_flank": [
+        ((-30.0, 105.0), (-52.0, 130.0), 13.0),
+        ((-52.0, 130.0), (-45.0, 158.0), 13.0),
+        ((-45.0, 158.0), (-18.0, 180.0), 13.0),
+    ],
+    "eastern_flank": [
+        ((18.0, 105.0), (38.0, 126.0), 13.0),
+        ((38.0, 126.0), (42.0, 153.0), 13.0),
+        ((42.0, 153.0), (22.0, 178.0), 13.0),
+    ],
+    "north_ridge": [
+        ((0.0, 288.0), (115.0, 465.0), 16.0),
+        ((115.0, 465.0), (290.0, 670.0), 13.0),
+        ((290.0, 670.0), (365.0, 825.0), 12.0),
+    ],
+}
+
+
+def _route_influence(
+    x_m: float,
+    z_m: float,
+    start: tuple[float, float],
+    end: tuple[float, float],
+    width_m: float,
+) -> float:
+    ax, az = start
+    bx, bz = end
+    abx, abz = bx - ax, bz - az
+    denominator = max(0.001, abx * abx + abz * abz)
+    t = min(1.0, max(0.0, ((x_m - ax) * abx + (z_m - az) * abz) / denominator))
+    dx = x_m - (ax + abx * t)
+    dz = z_m - (az + abz * t)
+    distance = math.hypot(dx, dz)
+    return 1.0 - smooth01((distance - width_m * 0.55) / (width_m * 1.0))
+
+
+def route_influences(x_m: float, z_m: float) -> dict[str, float]:
+    return {
+        name: max(
+            _route_influence(x_m, z_m, start, end, width)
+            for start, end, width in segments
+        )
+        for name, segments in ROUTE_INFLUENCE_SEGMENTS.items()
+    }
+
+
+def blended_route_height(x_m: float, z_m: float) -> float | None:
+    weights = route_influences(x_m, z_m)
+    active = {
+        name: weight for name, weight in weights.items()
+        if weight > 0.0001
+    }
+    if not active:
+        return None
+    total_weight = sum(active.values())
+    return sum(
+        weight * route_height(name, z_m)
+        for name, weight in active.items()
+    ) / total_weight
+
+
+def max_blended_centerline_grade(
+    route_name: str,
+    sample_spacing_m: float = 0.5,
+) -> float:
+    centerline = PROFILE["route_centerlines"][route_name]
+    if len(centerline) < 2:
+        raise ValueError(f"Route centerline {route_name!r} requires at least two points.")
+
+    previous_point: tuple[float, float] | None = None
+    previous_height: float | None = None
+    maximum = 0.0
+    for segment_index in range(len(centerline) - 1):
+        a, b = centerline[segment_index:segment_index + 2]
+        ax, az = a["x_m"], a["z_m"]
+        bx, bz = b["x_m"], b["z_m"]
+        segment_length = math.hypot(bx - ax, bz - az)
+        count = max(1, math.ceil(segment_length / sample_spacing_m))
+
+        for sample_index in range(count + 1):
+            if segment_index > 0 and sample_index == 0:
+                continue
+            t = sample_index / count
+            point = (ax + (bx - ax) * t, az + (bz - az) * t)
+            height = blended_route_height(*point)
+            if height is None:
+                raise ValueError(
+                    f"Route centerline {route_name!r} leaves all route influence masks at {point}."
+                )
+            if previous_point is not None and previous_height is not None:
+                distance = math.hypot(
+                    point[0] - previous_point[0],
+                    point[1] - previous_point[1],
+                )
+                if distance > 1e-8:
+                    maximum = max(maximum, abs(height - previous_height) / distance)
+            previous_point, previous_height = point, height
+    return maximum
