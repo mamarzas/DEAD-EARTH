@@ -114,7 +114,7 @@ def main() -> int:
         recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
         params, face_seed = build_cli_params(recipe)
         out_path = args.out / (params["name"] + ".params.json")
-        out_path.write_text(json.dumps(params, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+        out_path.write_text(json.dumps(params, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8")
         rows.append({"recipe": recipe_path.name, "params": out_path.name, "preset": recipe["preset"], "newFace": face_seed})
     if not rows:
         raise SystemExit("No *.ara-character.json recipes found.")
