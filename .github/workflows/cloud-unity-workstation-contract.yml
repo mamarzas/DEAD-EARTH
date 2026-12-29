@@ -82,7 +82,7 @@ jobs:
           }
 
 
-codespaces-bootstrap-rehearsal:
+  codespaces-bootstrap-rehearsal:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/cloud-unity-workstation-refresh-2026-12-29'
     name: GitHub Codespaces CPU bootstrap rehearsal (clean runner)
     runs-on: ubuntu-latest
