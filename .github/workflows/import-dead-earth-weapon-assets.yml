@@ -32,7 +32,7 @@ jobs:
         with:
           ref: ${{ github.ref }}
           fetch-depth: 0
-          lfs: true
+          lfs: false
           persist-credentials: true
 
       - name: Set up Python
@@ -74,5 +74,12 @@ jobs:
             exit 0
           fi
           git commit -m "Import audited 4K weapon masters and 2K runtime assets"
-          git lfs push origin HEAD
+          while IFS= read -r path; do
+            oid="$(git show "HEAD:$path" | sed -n 's/^oid sha256://p')"
+            if [ -n "$oid" ]; then
+              echo "Uploading new LFS object for $path"
+              git lfs push --object-id origin "$oid"
+            fi
+          done < <(git diff-tree --no-commit-id --name-only -r HEAD | grep -E '\\.(glb|glb\\.bytes)
+ || true)
           git push origin HEAD:${GITHUB_REF_NAME}
