@@ -124,8 +124,10 @@ def _verify_estimator(estimator: Any, root: Path, required: bool) -> dict[str, A
         checkpoint = _relative_file(root, checkpoint_value, "estimator.checkpoint")
         actual_hash = sha256_file(checkpoint)
         if not re.fullmatch(r"[0-9a-f]{64}", expected_hash) or actual_hash != expected_hash:
-            reasons.append("Estimator checkpoint SHA-256 does not match the capture manifest.")
-            verified = False
+            raise MocapValidationError(
+                "Estimator checkpoint SHA-256 does not match the capture manifest; "
+                "preview mode cannot bypass a corrupted or tampered model file."
+            )
         normalized_license = license_id.upper().replace("_", "-")
         if any(marker in normalized_license for marker in FORBIDDEN_LICENSE_MARKERS):
             reasons.append(f"Estimator license is not cleared for commercial production: {license_id}.")
