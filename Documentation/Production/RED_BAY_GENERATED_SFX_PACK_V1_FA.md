@@ -93,3 +93,24 @@ Installer شش SHA-256 را بررسی می‌کند، فقط شش فایل whit
 هیچ صحنه، Objective، Mission، Save ID، Actor ID یا مدل Ajax تغییر نمی‌کند. این بسته تا زمان اجرای منوها در Unity و بررسی خروجی‌ها، آمادهٔ نصب است اما نصب‌شده یا runtime-tested محسوب نمی‌شود.
 
 **لینک دائمی بسته:** https://media.makemancer.com/makemancer/assets/e3dc0ef0-a745-4af8-8f73-2639a9c9648c.zip
+
+
+## وضعیت اجرای واقعی در Repository — ۲۹ دسامبر ۲۰۲۶
+
+شش فایل runtime این بسته اکنون در مسیر Assets/Resources/Audio/SFX/Generated/ در شاخه feature/physiological-audio-pack-v1-materialization قرار دارند. فایل‌ها از همان ZIP اعلام‌شده در این سند دریافت شدند؛ هیچ WAV آزمایشی یا placeholder به‌جای Master وارد نشده است.
+
+- اندازهٔ ZIP منبع: 6,716,756 بایت.
+- هر ۶ فایل runtime با SHA-256 قرارداد و installer تطابق دارند.
+- مشخصات هر فایل: stereo / PCM16 / 48,000 Hz / 192,011 frames / 4.000229 s.
+- آخرین فریم هر شش WAV سکوت دیجیتال است؛ پایان فید 200ms در metadata تولید حفظ شده است.
+- SHA-256 مربوط به DE_Quarantine_Gate.wav پس از مقایسهٔ بایت‌به‌بایت با Master آرشیو، در JSON و Unity installer اصلاح شد؛ مقدار قبلی ناقص بود.
+- ZIP علاوه بر شش فایل runtime، شش فایل Source_Raw/ نیز دارد. این‌ها به‌عنوان منبع/ردیابی نگهداری و checksum-inventory شده‌اند، اما به Resources کپی نشده‌اند.
+- شش WAV runtime در یک commit محدود به همین whitelist ثبت شده‌اند؛ هیچ فایل دیگری از پروژه با این مرحله stage نشده است.
+
+Workflow موفق: [Physiological Audio Pack v1 — run 52436135072](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52436135072)
+
+اعتبارسنجی یکپارچه شامل تست‌های materializer و محافظت در برابر SHA دستکاری‌شده، WAV با کانال نادرست، OGG هم‌نام، WAV ناشناختهٔ قبلی، ZIP path-traversal، ورودی تکراری و نصب تکراری بود. پس از materialization، validate_audio_loot_design.py تعداد 137 شناسهٔ صوتی را گزارش کرد که 135 فایل آن حاضرند و فقط دو payload دیگرِ Editor-generated باقی مانده‌اند.
+
+### مرز تأیید Unity
+
+این مرحله فقط payloadهای منبع و مسیرهای Resources را اثبات می‌کند. Unity Editor هنوز اجرا نشده است؛ در نتیجه .meta و AudioImporterهای واقعی، AssetDatabase import، منوی Install/Validate Red Bay Generated SFX Pack v1، شنیدن داخل Mix/Scene و Android device QA هنوز باید در Unity 6000.7.1f1 اجرا شوند. تا آن زمان این شش WAV در Git موجود و checksum-verified هستند، اما Play Mode/listening pass اعلام نمی‌شوند.

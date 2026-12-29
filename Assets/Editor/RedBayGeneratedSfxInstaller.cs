@@ -66,7 +66,7 @@ namespace DeadEarth.EditorTools
                 "55173751700994aab29d2d3a94ef82b38e1f9f59e84f3a7423f2b0f924ba4d3c", 1.25f),
             new SfxSpec("m_quarantine_gate", "DE_Quarantine_Gate.wav",
                 "SFX/Generated/DE_Quarantine_Gate", "MACHINERY",
-                "e2ce659f92e1f23460f918145b5876032536dcdcca396605d36d48eced6dcb", 3.10f),
+                "e2ce659f92e1f23460f918145b5876032536dcdcca3965ca75d36d48eced6dcb", 3.10f),
             new SfxSpec("m_relay_power_on", "DE_Relay_PowerOn.wav",
                 "SFX/Generated/DE_Relay_PowerOn", "MACHINERY",
                 "e36baf1b36a20a111bd68bf9041cb85cf16da0ac77259bdc8201be84f26ec958", 2.80f)

@@ -551,11 +551,23 @@ namespace DeadEarth.EditorTools
                     // Procedural emergency fallback must never start or stop at full level.
                     // Match the authored one-shot policy with a 10 s intro and 9 s outro.
                     float fadeIn=Mathf.SmoothStep(0f,1f,Mathf.Clamp01(t/10f));
-                    float fadeOut=Mathf.SmoothStep(0f,1f,Mathf.Clamp01((duration-t)/9f));
+                    // The previous expression used (duration - t) and therefore
+                    // inverted the outro: it muted the cue for most of its body and
+                    // faded it UP at the end. Progress must run from 0 to 1 over the
+                    // final nine seconds so every generated score terminates at silence.
+                    float fadeOut=Mathf.SmoothStep(
+                        0f,1f,Mathf.Clamp01((t-(duration-9f))/9f));
                     sample*=fadeIn*(1f-fadeOut);
                     float side=.018f*Mathf.Sin(2*Mathf.PI*5f*t/duration+1.1f);
                     float left=Mathf.Clamp((sample+side)*.72f,-.95f,.95f);
                     float right=Mathf.Clamp((sample-side)*.72f,-.95f,.95f);
+                    // SmoothStep approaches zero asymptotically. Quantized PCM needs
+                    // explicit boundary silence to guarantee click-safe file edges.
+                    if (i == 0 || i == frames - 1)
+                    {
+                        left = 0f;
+                        right = 0f;
+                    }
                     writer.Write((short)(left*32767f));
                     writer.Write((short)(right*32767f));
                 }
