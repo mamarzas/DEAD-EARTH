@@ -32,7 +32,6 @@ class Ara3DCharacterPipelineTests(unittest.TestCase):
             self.assertEqual(recipe["params"]["restPose"], "T")
             self.assertTrue(recipe["params"]["faceBones"])
             self.assertEqual(recipe["params"]["skin"], "auto")
-            self.assertEqual(recipe["params"]["weapon"], "none")
             self.assertNotIn(face_seed, seen_faces)
             seen_faces.add(face_seed)
             params, actual_seed = build_cli_params(recipe)
@@ -85,8 +84,9 @@ class Ara3DCharacterPipelineTests(unittest.TestCase):
             recipe = json.loads(path.read_text(encoding="utf-8"))
             serialized = json.dumps(recipe).lower()
             self.assertNotIn("ajax", serialized)
-            self.assertEqual(recipe["params"]["weapon"], "none")
-            self.assertEqual(recipe["params"]["rig"], "game")
+            params, _ = build_cli_params(recipe)
+            self.assertEqual(params["weapon"], "none")
+            self.assertEqual(params["rig"], "game")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
