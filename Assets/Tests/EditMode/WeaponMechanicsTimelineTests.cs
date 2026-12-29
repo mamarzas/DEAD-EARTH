@@ -127,6 +127,34 @@ namespace DeadEarth.Tests.EditMode
         }
 
         [Test]
+        public void CriticalDampedSpringIsTimeStepInvariantAndStableAcrossLongFrames()
+        {
+            WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
+                0.35f, -0.8f, 0.10f, 0.20f, 16f,
+                out float oneStepPosition, out float oneStepVelocity);
+
+            float splitPosition = 0.35f;
+            float splitVelocity = -0.8f;
+            for (int i = 0; i < 20; i++)
+            {
+                WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
+                    splitPosition, splitVelocity, 0.10f, 0.01f, 16f,
+                    out splitPosition, out splitVelocity);
+            }
+
+            Assert.That(splitPosition, Is.EqualTo(oneStepPosition).Within(0.00001f));
+            Assert.That(splitVelocity, Is.EqualTo(oneStepVelocity).Within(0.0001f));
+
+            WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
+                0.8f, 2f, 0.2f, 5f, 16f,
+                out float longFramePosition, out float longFrameVelocity);
+            Assert.That(float.IsNaN(longFramePosition) || float.IsInfinity(longFramePosition), Is.False);
+            Assert.That(float.IsNaN(longFrameVelocity) || float.IsInfinity(longFrameVelocity), Is.False);
+            Assert.That(longFramePosition, Is.EqualTo(0.2f).Within(0.0001f));
+            Assert.That(longFrameVelocity, Is.EqualTo(0f).Within(0.0001f));
+        }
+
+        [Test]
         public void TimelineInterpolationIsMonotonicAndFinite()
         {
             float previous = 0f;
