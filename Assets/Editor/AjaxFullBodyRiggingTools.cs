@@ -139,6 +139,14 @@ namespace DeadEarth.Editor
                 rig.weight = 1f;
 
                 List<string> builtLimbs = new List<string>();
+                Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+                if (!hips)
+                    throw new InvalidOperationException("The candidate Humanoid Avatar has no Hips bone.");
+                Transform pelvisBalanceTarget = CreateMarker(
+                    targets, "PelvisBalanceTarget", hips.position, Quaternion.identity);
+                CreatePelvisBalanceConstraint(
+                    rigTransform, hips, pelvisBalanceTarget);
+
                 LimbBinding[] bindings =
                 {
                     new LimbBinding("LeftFoot", HumanBodyBones.LeftUpperLeg,
@@ -181,14 +189,6 @@ namespace DeadEarth.Editor
                         rigTransform, binding.Name, upper, lower, tip, target, hint);
                     builtLimbs.Add(binding.Name);
                 }
-
-                Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips);
-                if (!hips)
-                    throw new InvalidOperationException("The candidate Humanoid Avatar has no Hips bone.");
-                Transform pelvisBalanceTarget = CreateMarker(
-                    targets, "PelvisBalanceTarget", hips.position, Quaternion.identity);
-                CreatePelvisBalanceConstraint(
-                    rigTransform, hips, pelvisBalanceTarget);
 
                 int aimConstraintCount = 0;
                 aimConstraintCount += TryCreateAim(
