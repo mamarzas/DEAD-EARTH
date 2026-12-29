@@ -85,62 +85,172 @@ namespace DeadEarth.Editor
 
         private static void PrepareAndroidSettings()
         {
-            if (Application.unityVersion!="6000.7.1f1") throw new BuildFailedException("Expected 6000.7.1f1");
-            // Validate, but never overwrite, the authored scene list. The 15 campaign
-            // scenes must remain available to both mission transitions and Android builds.
-            GetValidatedBuildScenes();
-            if(!AssetDatabase.IsValidFolder("Assets/Settings"))AssetDatabase.CreateFolder("Assets","Settings");
-            if(!AssetDatabase.IsValidFolder(Dir))AssetDatabase.CreateFolder("Assets/Settings","RedBay");
-            var data=AssetDatabase.LoadAssetAtPath<UniversalRendererData>(Dir+"/Forward.asset");
-            if(!data)
+            if (Application.unityVersion != "6000.7.1f1")
+                throw new BuildFailedException("Expected 6000.7.1f1");
+
+            // Resolve and validate the canonical URP stack before deriving quality tiers.
+            // In particular, preserve its post-processing data, SSAO Renderer Feature,
+            // renderer references, HDR/depth support and SRP Batcher configuration.
+            if (!DeadEarthUrpProjectBootstrapper.EnsureProjectPipelineForBuild())
+                throw new BuildFailedException("The canonical DEAD-EARTH URP project pipeline could not be validated.");
+
+            UniversalRenderPipelineAsset canonicalPipeline =
+                GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            if (!canonicalPipeline)
+                throw new BuildFailedException("No active URP pipeline is available after project bootstrap.");
+
+            var pipelineObject = new SerializedObject(canonicalPipeline);
+            SerializedProperty defaultRendererIndexProperty =
+                pipelineObject.FindProperty("m_DefaultRendererIndex");
+            int defaultRendererIndex = defaultRendererIndexProperty != null
+                ? defaultRendererIndexProperty.intValue : 0;
+            ScriptableRendererData[] rendererDataList = canonicalPipeline.rendererDataList;
+            if (rendererDataList == null || rendererDataList.Length == 0 ||
+                defaultRendererIndex < 0 || defaultRendererIndex >= rendererDataList.Length ||
+                !(rendererDataList[defaultRendererIndex] is UniversalRendererData))
+                throw new BuildFailedException("The canonical URP default renderer is missing or is not UniversalRendererData.");
+
+            // Freeze the fully validated pipeline before changing any quality tier. Each
+            // generated tier receives a serialized clone of the complete canonical URP
+            // asset; only its scale, shadow distance and MSAA budget differ.
+            UniversalRenderPipelineAsset baseline =
+                UnityEngine.Object.Instantiate(canonicalPipeline);
+            if (!baseline)
+                throw new BuildFailedException("Could not snapshot the canonical URP pipeline.");
+
+            try
             {
-                data=ScriptableObject.CreateInstance<UniversalRendererData>();
-                AssetDatabase.CreateAsset(data,Dir+"/Forward.asset");
+                if (!AssetDatabase.IsValidFolder("Assets/Settings"))
+                    AssetDatabase.CreateFolder("Assets", "Settings");
+                if (!AssetDatabase.IsValidFolder(Dir))
+                    AssetDatabase.CreateFolder("Assets/Settings", "RedBay");
+
+                var names = new[] { "Low", "Medium", "High" };
+                var renderScales = new[] { .66f, .82f, 1f };
+                var shadowDistances = new[] { 0f, 16f, 28f };
+
+                for (int i = 0; i < names.Length; i++)
+                {
+                    string assetPath = Dir + "/" + names[i] + ".asset";
+                    UniversalRenderPipelineAsset tier =
+                        AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(assetPath);
+                    if (!tier)
+                    {
+                        tier = UniversalRenderPipelineAsset.Create(
+                            rendererDataList[defaultRendererIndex]);
+                        if (!tier)
+                            throw new BuildFailedException("Unity could not create the " + names[i] + " URP quality asset.");
+                        AssetDatabase.CreateAsset(tier, assetPath);
+                    }
+
+                    EditorUtility.CopySerialized(baseline, tier);
+                    tier.name = "DEAD-EARTH URP " + names[i];
+                    tier.supportsHDR = true;
+                    tier.supportsCameraDepthTexture = true;
+                    tier.supportsCameraOpaqueTexture = false;
+                    tier.useSRPBatcher = true;
+                    tier.renderScale = renderScales[i];
+                    tier.shadowDistance = shadowDistances[i];
+                    tier.msaaSampleCount = i == 2 ? 2 : 1;
+                    EditorUtility.SetDirty(tier);
+
+                    if (i == 1)
+                        GraphicsSettings.defaultRenderPipeline = tier;
+
+                    if (i < QualitySettings.names.Length)
+                    {
+                        QualitySettings.SetQualityLevel(i, true);
+                        QualitySettings.renderPipeline = tier;
+                    }
+                }
+
+                if (QualitySettings.names.Length > 1)
+                    QualitySettings.SetQualityLevel(1, true);
+
+                // Reassert the project-level canonical defaults. Per-quality references
+                // still select the matching cloned asset for Low / Medium / High.
+                UniversalRenderPipelineAsset medium =
+                    AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(Dir + "/Medium.asset");
+                if (!medium)
+                    throw new BuildFailedException("The generated Medium URP quality asset is missing.");
+                GraphicsSettings.defaultRenderPipeline = medium;
+                QualitySettings.renderPipeline = medium;
+
+                PlayerSettings.companyName = "DEAD-EARTH";
+                PlayerSettings.productName = "DEAD-EARTH";
+                PlayerSettings.bundleVersion = "0.1.0";
+                PlayerSettings.Android.bundleVersionCode = 1;
+                PlayerSettings.SetApplicationIdentifier(
+                    NamedBuildTarget.Android, "com.mamarzas.deadearth");
+                PlayerSettings.SetScriptingBackend(
+                    NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+                PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+                PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+                PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
+
+                // DEAD-EARTH is a landscape third-person mobile game.
+                PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+                PlayerSettings.allowedAutorotateToPortrait = false;
+                PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+                PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+                PlayerSettings.allowedAutorotateToLandscapeRight = true;
+                PlayerSettings.colorSpace = ColorSpace.Linear;
+
+                // MobileInputService and StandaloneInputModule currently use Input Manager.
+                var settingsAssets =
+                    AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+                if (settingsAssets != null && settingsAssets.Length > 0 && settingsAssets[0])
+                {
+                    var player = new SerializedObject(settingsAssets[0]);
+                    SerializedProperty input = player.FindProperty("activeInputHandler");
+                    if (input != null)
+                    {
+                        input.intValue = 0;
+                        player.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                }
+                else
+                {
+                    Debug.LogWarning(
+                        "Could not edit activeInputHandler through AssetDatabase. Keep the project's legacy Input Manager enabled for FieldUI and MobileInputService.");
+                }
+
+                AssetDatabase.SaveAssets();
+
+                // Fail before packaging if any generated quality asset lost the canonical
+                // render path required by Red Bay (notably SSAO and depth/HDR).
+                for (int i = 0; i < names.Length; i++)
+                {
+                    UniversalRenderPipelineAsset tier =
+                        AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(
+                            Dir + "/" + names[i] + ".asset");
+                    if (!tier || !tier.supportsHDR ||
+                        !tier.supportsCameraDepthTexture || !tier.useSRPBatcher ||
+                        tier.rendererDataList == null ||
+                        tier.rendererDataList.Length == 0 ||
+                        !(tier.rendererDataList[0] is UniversalRendererData))
+                        throw new BuildFailedException(
+                            "Generated " + names[i] + " URP asset did not preserve the canonical renderer and required capabilities.");
+
+                    var tierRenderer = tier.rendererDataList[0] as UniversalRendererData;
+                    bool hasSsao = false;
+                    foreach (var feature in tierRenderer.rendererFeatures)
+                    {
+                        if (feature is ScreenSpaceAmbientOcclusion && feature.isActive)
+                        {
+                            hasSsao = true;
+                            break;
+                        }
+                    }
+                    if (!hasSsao)
+                        throw new BuildFailedException(
+                            "Generated " + names[i] + " URP asset lost the active SSAO Renderer Feature.");
+                }
             }
-            var names=new[]{"Low","Medium","High"};
-            for(int i=0;i<3;i++)
+            finally
             {
-                string path=Dir+"/"+names[i]+".asset";
-                var asset=AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
-                if(!asset){asset=UniversalRenderPipelineAsset.Create(data);AssetDatabase.CreateAsset(asset,path);}
-                asset.supportsHDR=false;asset.msaaSampleCount=i==2?2:1;
-                asset.renderScale=new[]{.66f,.82f,1f}[i];asset.shadowDistance=new[]{0f,16f,28f}[i];
-                asset.supportsCameraDepthTexture=false;asset.supportsCameraOpaqueTexture=false;
-                EditorUtility.SetDirty(asset);
-                if(i==1)GraphicsSettings.defaultRenderPipeline=asset;
-                if(i<QualitySettings.names.Length){QualitySettings.SetQualityLevel(i,true);QualitySettings.renderPipeline=asset;}
+                UnityEngine.Object.DestroyImmediate(baseline);
             }
-            if(QualitySettings.names.Length>1)QualitySettings.SetQualityLevel(1,true);
-            PlayerSettings.companyName="DEAD-EARTH";PlayerSettings.productName="DEAD-EARTH";
-            PlayerSettings.bundleVersion="0.1.0";PlayerSettings.Android.bundleVersionCode=1;
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,"com.mamarzas.deadearth");
-            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android,ScriptingImplementation.IL2CPP);
-            PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64;
-            PlayerSettings.Android.minSdkVersion=AndroidSdkVersions.AndroidApiLevel26;
-            PlayerSettings.Android.targetSdkVersion=AndroidSdkVersions.AndroidApiLevelAuto;
-            // DEAD-EARTH is a landscape third-person mobile game. Keep both
-            // landscape rotations available while preventing accidental portrait flips.
-            PlayerSettings.defaultInterfaceOrientation=UIOrientation.LandscapeLeft;
-            PlayerSettings.allowedAutorotateToPortrait=false;
-            PlayerSettings.allowedAutorotateToPortraitUpsideDown=false;
-            PlayerSettings.allowedAutorotateToLandscapeLeft=true;
-            PlayerSettings.allowedAutorotateToLandscapeRight=true;
-            PlayerSettings.colorSpace=ColorSpace.Linear;
-            // MobileInputService and StandaloneInputModule both use Input Manager for this slice.
-            // ProjectSettings.asset is not a normal imported AssetDatabase asset in every
-            // checkout. Guard the lookup instead of indexing an empty result during CI.
-            var settingsAssets=AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
-            if(settingsAssets!=null && settingsAssets.Length>0 && settingsAssets[0])
-            {
-                var player=new SerializedObject(settingsAssets[0]);
-                var input=player.FindProperty("activeInputHandler");
-                if(input!=null){input.intValue=0;player.ApplyModifiedPropertiesWithoutUndo();}
-            }
-            else
-            {
-                Debug.LogWarning("Could not edit activeInputHandler through AssetDatabase. Keep the project's legacy Input Manager enabled for FieldUI and MobileInputService.");
-            }
-            AssetDatabase.SaveAssets();
         }
 
         [MenuItem("DEAD-EARTH/Production/Build audited Red Bay Android development APK")]
@@ -179,6 +289,14 @@ namespace DeadEarth.Editor
 
             Debug.Log("[DEAD-EARTH] Red Bay generation and structural audit passed. Starting Android ARM64 IL2CPP development build.");
             Build(false);
+
+            // Validate the final serialized world/rendering state again after Android
+            // player settings and quality-tier selection have been applied.
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            string finalAudit = RedBayOpenWorldAudit.Run();
+            if (!finalAudit.Contains("- FAIL: 0"))
+                throw new BuildFailedException(
+                    "Final post-build Red Bay production audit reported failures. Review " + auditPath + ".");
         }
 
         [MenuItem("DEAD-EARTH/Build development APK")]
