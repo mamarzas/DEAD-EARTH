@@ -67,6 +67,20 @@
 این‌ها در آرشیو SourceAssets قرار دارند، نه زیر `Assets/` و نه در Runtime build. بنابراین سه Checkout در `unity-ci.yml` به `lfs:false` تغییر داده شدند، اما پس از Checkout هر Job با دستور `git lfs fetch --exclude="AssetStaging/SourceAssets/**" origin HEAD` و سپس `git lfs checkout` فایل‌های LFS لازم در مسیرهای دیگر را Hydrate می‌کند. این کار آرشیو غیر Runtime را از اجرای اصلی CI جدا می‌کند، بدون آنکه LFS مربوط به خود پروژه نادیده گرفته شود. تست قرارداد CI نیز اکنون همین سیاست را بررسی می‌کند. Workflow مجزای `asset-forensic-audit.yml` هنوز برای بررسی SourceAssets به بازیابی کامل همان LFS objects نیاز دارد.
 پس از تغییر Targeted LFS، اجرای `52420931731` از Checkout عبور کرد و Roslyn C# syntax با موفقیت Pass شد. در Repository audit تعداد 238 تست اجرا شد؛ دو تست Fail شدند: یکی تست قدیمی که هنوز وجود سه `lfs:true` روی خود Checkout را الزام می‌کرد، و دیگری تست Player Entry که عبارت قدیمی Instantiate مستقیم را می‌جست، درحالی‌که Runtime فعلی از قبل `ResolveGroundPosition(...)` را استفاده می‌کند. هر دو تست اصلاح شدند تا سیاست LFS هدفمند و Ground-resolved spawn موجود را بررسی کنند؛ هیچ Runtime code یا Ajax asset تغییر نکرد. نتیجهٔ اجرای بعدی پس از این اصلاحات هنوز باید دریافت شود. Unity EditMode/PlayMode و Android build به‌علت Gate دستی اجرا نشدند. 20 شیء LFS مفقود نیز هنوز در آرشیو SourceAssets یک مشکل جداگانه‌اند و برای Forensic audit باید بازیابی یا با تصمیم مستند از آرشیو حذف/جایگزین شوند.
 
+## بررسی تکمیلی دارایی‌های موجود کاراکتر
+قبل از اضافه‌کردن Humanoid جدید، مسیر `Assets/ArtSource/Characters/ExternalUnreviewed/ArmyCharacter1/army_character_1.glb` بررسی شد. این فایل قبلاً در پروژه موجود است و Attribution آن در `Documentation/ThirdPartyLicenses/CC-BY-4.0-Attributions.md` ثبت شده: «Army Character 1» اثر Muhamad Mirza Arrafi (nazidefenseforceofficial)، مجوز CC BY 4.0. موجودی فنی ثبت‌شده برای آن حدود 9,761 triangle، هفت mesh و هفت material است؛ اما Skin/Rig و Animation ندارد. بنابراین این فایل فقط یک مدل انسانی Static در Source Intake است و نمی‌تواند به‌عنوان پایهٔ Rigged دشمن، BLACKTIDE Humanoid یا جایگزین Ajax استفاده شود. این Asset دست‌نخورده باقی ماند.
+مدل `RocketsGun` نیز قبلاً در مخزن هست و هنوز Candidate است؛ 133,486 triangle دارد و بدون Animation است. در نتیجه اضافه‌کردن یک مدل سلاح مشابه بدون نیاز مشخص و کاهش Polygon/QA اولویت ندارد.
+
+## نتیجهٔ اجرای واقعی CI پس از جداسازی LFS
+در Run `52421223601` (شمارهٔ 1626):
+- Checkout عادی و Targeted LFS hydration با Exclude کردن `AssetStaging/SourceAssets/**` موفق شد.
+- تمام 238 تست Python در `scripts/tests` Pass شدند.
+- اعتبارسنجی Campaign، Route Graph، 34-character design catalogue، 50 enemy appearances، Audio/Loot، physiological audio contract، scene layouts و world scale در مراحل میانی Pass شدند.
+- Roslyn C# syntax job نیز Pass شد.
+- Unity tests و Android build به‌علت Manual Gate عمداً Skip شدند.
+- در Final repository gate یک False Positive از Regex قدیمی پیدا شد: Regex هر مقایسهٔ `index >= 0` را به‌عنوان مسیریابی مأموریت براساس موقعیت آرایه رد می‌کرد؛ درحالی‌که این مورد فقط Guard ایمن برای دسترسی به فهرست موازی آبجکت‌هاست و انتخاب هدف واقعی از `CampaignMission.objectiveIds` و `Director.IsObjectiveComplete` انجام می‌شود. در Commit `31e95f67ed7b3763cd55c18821cf0122141ffbd6` اعتبارسنج طوری اصلاح شد که Dispatch عددی `if/while/switch(index)` را رد کند و در عوض قرارداد Objective ID واقعی را الزام کند. نتیجهٔ CI پس از این اصلاح باید جداگانه ثبت شود؛ این Run را به‌عنوان سبز کامل اعلام نمی‌کنیم.
+- موانع واقعی Production readiness باقی‌اند: `Packages/packages-lock.json` و `ProjectSettings/ProjectSettings.asset` هنوز باید توسط Unity 6000.7.1f1 ایجاد/Resolve شوند. همچنین Structure audit تعداد 48 Payload بدون `.meta` را گزارش کرد؛ هیچ GUID دستی ساخته نشده و Unity Editor باید Metadata صحیح بسازد.
+- تست‌های Physiological Audio اعلام کردند 16 فایل WAV لازم در Runtime هنوز 0/16 حاضرند؛ طراحی/قرارداد Pass است، ولی صدا هنوز تولید و به پروژه Import نشده است.
 ## محدودیت اجرایی صادقانه
 در این مرحله:
 - باینری Rocketbox دریافت نشده.
