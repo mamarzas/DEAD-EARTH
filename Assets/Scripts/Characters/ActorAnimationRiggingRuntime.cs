@@ -252,6 +252,14 @@ namespace DeadEarth.Characters
             if (!pelvisBalance || !pelvisBalance.IsValid() ||
                 !pelvisBalanceTarget || !pelvisBone)
                 return;
+            if (!IsFinite(pelvisBone.position))
+            {
+                filteredPelvisOffset = Vector3.zero;
+                pelvisBalance.weight = 0f;
+                return;
+            }
+            if (!IsFinite(filteredPelvisOffset))
+                filteredPelvisOffset = Vector3.zero;
 
             bool airborne = action == ActorAction.Jump ||
                 action == ActorAction.Fall || action == ActorAction.Dead;
