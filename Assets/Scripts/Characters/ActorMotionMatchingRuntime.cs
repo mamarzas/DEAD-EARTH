@@ -18,6 +18,7 @@ namespace DeadEarth.Characters
         private const float MinimumClipSwitchIntervalSeconds = 0.28f;
         private const float MinimumTimeReanchorIntervalSeconds = 0.48f;
         private const float MaximumSamplePhaseError = 0.16f;
+        private const int CandidateShortlistCapacity = 64;
 
         [SerializeField] private MotionMatchingDatabase database;
         [SerializeField, Min(0f)] private float poseWeight = 1f;
@@ -33,6 +34,8 @@ namespace DeadEarth.Characters
         private ActorHumanoidContactIK contactIk;
         private Transform[] poseTransforms;
         private MotionMatchingCandidate[] candidates;
+        private int[] shortlistIndices;
+        private float[] shortlistCosts;
         private float[] pose;
         private float[] velocity;
         private float[] trajectory;
@@ -105,6 +108,9 @@ namespace DeadEarth.Characters
             try
             {
                 candidates = database.CreateCandidateCache();
+                int shortlistCapacity = Mathf.Min(CandidateShortlistCapacity, candidates.Length);
+                shortlistIndices = new int[shortlistCapacity];
+                shortlistCosts = new float[shortlistCapacity];
             }
             catch (System.Exception exception)
             {
@@ -200,7 +206,7 @@ namespace DeadEarth.Characters
                         currentClip.durationSeconds;
             }
 
-            if (!MotionMatchingSearchCore.TryFindBestMatch(
+            if (!MotionMatchingSearchCore.TryFindBestMatchCoarse(
                 pose, velocity, trajectory, contacts,
                 database.PoseFeatures, database.VelocityFeatures,
                 database.TrajectoryFeatures, candidates,
@@ -208,6 +214,7 @@ namespace DeadEarth.Characters
                 database.TrajectoryDimension, actionTag,
                 currentClipIndex, currentClipTime,
                 minimumSameClipSeparation, weights,
+                shortlistIndices, shortlistCosts,
                 out MotionMatchingMatch match))
                 return;
 
@@ -345,6 +352,8 @@ namespace DeadEarth.Characters
             hasPreviousPose = false;
             hasPreviousRootRotation = false;
             currentClipIndex = -1;
+            shortlistIndices = null;
+            shortlistCosts = null;
             lastClipSwitchTime = float.NegativeInfinity;
             lastTimeReanchorTime = float.NegativeInfinity;
             nextSearchTime = 0f;
