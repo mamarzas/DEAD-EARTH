@@ -30,7 +30,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          # AssetStaging source archives are not runtime inputs; forensic audit owns LFS hydration.
+          lfs: false
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -74,7 +75,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          # AssetStaging source archives are not runtime inputs; forensic audit owns LFS hydration.
+          lfs: false
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -95,7 +97,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          # AssetStaging source archives are not runtime inputs; forensic audit owns LFS hydration.
+          lfs: false
       - name: Explain missing Unity license
         if: ${{ env.UNITY_LICENSE == '' }}
         run: echo "::notice::Unity validation was not run because UNITY_LICENSE is not configured."
