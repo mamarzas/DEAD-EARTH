@@ -30,3 +30,12 @@ The repository currently has no verified licensed Unity 6000.7.1f1 Editor run av
 4. Traverse the five canonical route centerlines and objective spaces with player and enemies; record NavMesh paths, slope, capsule clearance, fall safety, occlusion and spawn access.
 5. Run EditMode/PlayMode tests, Android IL2CPP build, then representative-device profiling and thermal soak. Record device/GPU/RAM/OS and frame-time/memory captures.
 6. Only after source/license, DCC, Unity import/meta, optimization, runtime integration and device checks, promote any CC0 candidate into Assets/Resources or a runtime scene.
+
+## Handoff snapshot — PR #168
+
+- Canonical repository: `mamarzas/DEAD-EARTH`; target branch: `main`; working branch: `world/red-bay-production-completion-2026-12-30`.
+- Source head at validation snapshot: `649ce39c521b99fd7f8544d32f4a1554898c4905`; PR: https://github.com/mamarzas/DEAD-EARTH/pull/168 (open, Draft, not merged).
+- Unity CI source/static checks: 13 causal-model tests, 259 repository Python tests, 24 route/tools tests passed; the 29-package promotion/lore gates and repository readiness audit passed; Roslyn parsed 174 C# files.
+- Red Bay Map Slice Validation: 8 canonical map/route tests and 10 terrain morphology tests passed; Roslyn parsed 174 C# files.
+- Readiness report still says `Unity tests ready: no` and `Android build ready: no`. The licensed Unity Editor / EditMode / PlayMode / Android build job was skipped, not passed.
+- Next concrete gate: run the canonical Editor build and production audit under Unity 6000.7.1f1 with a licensed runner; then verify the five route traversals and collider/NavMesh continuity in Play Mode, inspect player-height Game cameras/material transitions, and run Android IL2CPP plus device profiling.
