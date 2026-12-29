@@ -224,15 +224,22 @@ namespace DeadEarth.Editor
                     UniversalRenderPipelineAsset tier =
                         AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(
                             Dir + "/" + names[i] + ".asset");
+                    var tierSerialized = tier ? new SerializedObject(tier) : null;
+                    SerializedProperty tierRendererIndexProperty = tierSerialized != null
+                        ? tierSerialized.FindProperty("m_DefaultRendererIndex") : null;
+                    int tierRendererIndex = tierRendererIndexProperty != null
+                        ? tierRendererIndexProperty.intValue : 0;
+                    ScriptableRendererData[] tierRenderers =
+                        tier ? tier.rendererDataList : null;
                     if (!tier || !tier.supportsHDR ||
                         !tier.supportsCameraDepthTexture || !tier.useSRPBatcher ||
-                        tier.rendererDataList == null ||
-                        tier.rendererDataList.Length == 0 ||
-                        !(tier.rendererDataList[0] is UniversalRendererData))
+                        tierRenderers == null || tierRendererIndex < 0 ||
+                        tierRendererIndex >= tierRenderers.Length ||
+                        !(tierRenderers[tierRendererIndex] is UniversalRendererData))
                         throw new BuildFailedException(
-                            "Generated " + names[i] + " URP asset did not preserve the canonical renderer and required capabilities.");
+                            "Generated " + names[i] + " URP asset did not preserve the canonical default renderer and required capabilities.");
 
-                    var tierRenderer = tier.rendererDataList[0] as UniversalRendererData;
+                    var tierRenderer = tierRenderers[tierRendererIndex] as UniversalRendererData;
                     bool hasSsao = false;
                     foreach (var feature in tierRenderer.rendererFeatures)
                     {
