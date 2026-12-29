@@ -4,6 +4,7 @@ import json
 import pathlib
 import tempfile
 import unittest
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MODULE_PATH = ROOT / "Tools/MocapPipeline/mocap_pipeline.py"
@@ -58,7 +59,7 @@ class MocapPipelineContracts(unittest.TestCase):
                 "checkpoint": "Models/pose.onnx",
                 "checkpointSha256": hashlib.sha256(self.checkpoint.read_bytes()).hexdigest(),
                 "license": "Apache-2.0",
-                "sourceUrl": "https://example.org/audited-model-source",
+                "sourceUrl": "https://github.com/open-mmlab/mmpose",
             },
         }
 
@@ -157,6 +158,64 @@ class MocapPipelineContracts(unittest.TestCase):
             MOCAP._write_json_new(report, {"new": True})
         self.assertEqual(json.loads(report.read_text(encoding="utf-8")), {"existing": True})
 
+
+    def test_bvh_validator_checks_exact_frame_channel_sample_cardinality(self):
+        bvh = self.root / "sample.bvh"
+        bvh.write_text(
+            "HIERARCHY\\nROOT Hips\\n{\\n OFFSET 0 0 0\\n CHANNELS 6 Xposition Yposition Zposition Zrotation Xrotation Yrotation\\n"
+            " JOINT LeftFoot\\n {\\n  OFFSET 0 -1 0\\n  CHANNELS 3 Zrotation Xrotation Yrotation\\n }\\n"
+            " JOINT RightFoot\\n {\\n  OFFSET 0 -1 0\\n  CHANNELS 3 Zrotation Xrotation Yrotation\\n }\\n}\\n"
+            "MOTION\\nFrames: 2\\nFrame Time: 0.0166667\\n"
+            "0 0 0 0 0 0 0 0 0 0 0 0\\n"
+            "0 0 0 1 0 0 0 0 0 0 0 0\\n",
+            encoding="utf-8",
+        )
+        result = MOCAP.validate_bvh(bvh)
+        self.assertEqual(result["frameCount"], 2)
+        self.assertEqual(result["jointCount"], 3)
+        self.assertEqual(result["channelCount"], 12)
+        self.assertAlmostEqual(result["frameRateHz"], 60.0, delta=0.01)
+
+    def test_bvh_validator_rejects_truncated_frame_data(self):
+        bvh = self.root / "truncated.bvh"
+        bvh.write_text(
+            "HIERARCHY\\nROOT Hips\\n{\\n CHANNELS 1 Xposition\\n"
+            " JOINT LeftFoot\\n {\\n CHANNELS 1 Xrotation\\n }\\n"
+            " JOINT RightFoot\\n {\\n CHANNELS 1 Xrotation\\n }\\n}\\n"
+            "MOTION\\nFrames: 2\\nFrame Time: 0.0333333\\n0 0 0\\n",
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(MOCAP.MocapValidationError, "sample count mismatch"):
+            MOCAP.validate_bvh(bvh)
+
+    def test_bvh_validator_rejects_nonfinite_motion_values(self):
+        bvh = self.root / "nonfinite.bvh"
+        bvh.write_text(
+            "HIERARCHY\\nROOT Hips\\n{\\n CHANNELS 1 Xposition\\n"
+            " JOINT LeftFoot\\n {\\n CHANNELS 1 Xrotation\\n }\\n"
+            " JOINT RightFoot\\n {\\n CHANNELS 1 Xrotation\\n }\\n}\\n"
+            "MOTION\\nFrames: 2\\nFrame Time: 0.0333333\\n0 0 0\\nNaN 0 0\\n",
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(MOCAP.MocapValidationError, "NaN"):
+            MOCAP.validate_bvh(bvh)
+
+    def test_unknown_estimator_license_is_not_production_cleared_even_in_preview(self):
+        self.manifest["estimator"]["license"] = "CUSTOM-RESEARCH-ONLY"
+        result = self.validate(require_verified=False)
+        self.assertFalse(result["estimator"]["productionCleared"])
+        self.assertTrue(any("allowlist" in reason for reason in result["estimator"]["reasons"]))
+
+    def test_bvh_export_rejects_unsafe_output_before_invoking_external_python(self):
+        model = self.root / "Models" / "subject.osim"
+        motion = self.root / "Models" / "subject.mot"
+        model.write_text("model", encoding="utf-8")
+        motion.write_text("motion", encoding="utf-8")
+        with self.assertRaisesRegex(MOCAP.MocapValidationError, "safe relative"):
+            MOCAP.export_opensim_bvh(
+                self.root, pathlib.Path(sys.executable),
+                "Models/subject.osim", "Models/subject.mot", "../outside.bvh"
+            )
 
 if __name__ == "__main__":
     unittest.main()
