@@ -6,6 +6,7 @@ using DeadEarth.Settings;
 using DeadEarth.App;
 using DeadEarth.Story;
 using DeadEarth.Input;
+using DeadEarth.Performance;
 
 namespace DeadEarth.UI
 {
@@ -13,7 +14,11 @@ namespace DeadEarth.UI
     {
         public static void Ensure()
         {
-            if (GameFlowController.Instance) return;
+            if (GameFlowController.Instance)
+            {
+                EnsureMobileRuntimeGovernor(GameFlowController.Instance.gameObject);
+                return;
+            }
             QualitySettings.vSyncCount = 0;
             var services = new GameObject("Offline services");
             services.AddComponent<AdventureSaveSystem>();
@@ -24,6 +29,14 @@ namespace DeadEarth.UI
             services.AddComponent<MobileInputService>().RoutedTouch = true;
             services.AddComponent<EventSystem>();
             services.AddComponent<StandaloneInputModule>();
+            EnsureMobileRuntimeGovernor(services);
+        }
+
+        private static void EnsureMobileRuntimeGovernor(GameObject services)
+        {
+            if (Application.isMobilePlatform && services &&
+                !services.GetComponent<MobileRuntimeBudgetGovernor>())
+                services.AddComponent<MobileRuntimeBudgetGovernor>();
         }
     }
 

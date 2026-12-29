@@ -24,7 +24,11 @@ namespace DeadEarth.Editor
             public string androidFormat;
             public int width;
             public int height;
+            public int androidMaxTextureSize;
+            public int androidEffectiveWidth;
+            public int androidEffectiveHeight;
             public bool androidOverride;
+            public bool mipmapEnabled;
         }
 
         [Serializable]
@@ -262,9 +266,13 @@ namespace DeadEarth.Editor
                 name = texture.name,
                 width = texture.width,
                 height = texture.height,
+                androidMaxTextureSize = 0,
+                androidEffectiveWidth = 0,
+                androidEffectiveHeight = 0,
                 assetPath = AssetDatabase.GetAssetPath(texture),
                 androidFormat = "UNKNOWN",
-                androidOverride = false
+                androidOverride = false,
+                mipmapEnabled = false
             };
 
             if (texture is Texture2D)
@@ -272,11 +280,32 @@ namespace DeadEarth.Editor
                 TextureImporter importer = AssetImporter.GetAtPath(sample.assetPath) as TextureImporter;
                 if (importer)
                 {
+                    sample.mipmapEnabled = importer.mipmapEnabled;
+                    try
+                    {
+                        importer.GetSourceTextureWidthAndHeight(out sample.width, out sample.height);
+                    }
+                    catch (Exception)
+                    {
+                        // Texture.width/height remain as a safe fallback when source metadata is still importing.
+                    }
+
                     TextureImporterPlatformSettings android = importer.GetPlatformTextureSettings("Android");
                     sample.androidOverride = android.overridden;
                     sample.androidFormat = android.overridden
                         ? android.format.ToString()
                         : "NOT_OVERRIDDEN";
+                    if (android.overridden)
+                    {
+                        sample.androidMaxTextureSize = android.maxTextureSize;
+                        int maximumDimension = Mathf.Max(sample.width, sample.height);
+                        int limit = android.maxTextureSize > 0 ? android.maxTextureSize : maximumDimension;
+                        float scale = maximumDimension > limit && maximumDimension > 0
+                            ? limit / (float)maximumDimension
+                            : 1f;
+                        sample.androidEffectiveWidth = Mathf.Max(1, Mathf.RoundToInt(sample.width * scale));
+                        sample.androidEffectiveHeight = Mathf.Max(1, Mathf.RoundToInt(sample.height * scale));
+                    }
                 }
             }
             return sample;

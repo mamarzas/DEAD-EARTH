@@ -124,6 +124,11 @@ class QuarantineDocksEncounterLabContractTests(unittest.TestCase):
         self.assertEqual(84, mip_chain_rgba32_bytes(4, 4))
         self.assertEqual(4 * (16 * 16 + 8 * 8 + 4 * 4 + 2 * 2 + 1), mip_chain_rgba32_bytes(16, 16))
 
+    def test_mipmaps_disabled_counts_only_base_level(self):
+        from audit_quarantine_docks_mobile import mip_chain_astc_bytes, mip_chain_rgba32_bytes
+        self.assertEqual(4 * 4 * 4, mip_chain_rgba32_bytes(4, 4, mipmaps=False))
+        self.assertEqual(16, mip_chain_astc_bytes(7, 7, 6, 6, mipmaps=False))
+
     def test_astc_mip_chain_counts_edge_blocks_at_every_mip_level(self):
         self.assertEqual(16, mip_chain_astc_bytes(1, 1, 6, 6))
         self.assertEqual(96, mip_chain_astc_bytes(7, 7, 6, 6))
