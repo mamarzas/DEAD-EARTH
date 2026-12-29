@@ -29,6 +29,8 @@ MAX_BONES = 90
 MAX_TRIANGLES = 45000
 MAX_MATERIALS = 4
 MAX_TEXTURE_DIMENSION = 2048
+MAX_HIGH_SOURCE_TRIANGLES = 250000
+MAX_HIGH_SOURCE_MATERIALS = 16
 
 
 class BatchValidationError(RuntimeError):
@@ -123,16 +125,19 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
     folder = root / archetype_id
     glb = folder / f"{expected['model']}.glb"
     fbx = folder / f"{expected['model']}.fbx"
+    high_glb = folder / "HighSource" / f"{expected['model']}.glb"
+    high_fbx = folder / "HighSource" / f"{expected['model']}.fbx"
     recipe = folder / "recipe.ara-character.json"
-    for path in (glb, fbx, recipe):
+    for path in (glb, fbx, high_glb, high_fbx, recipe):
         if not path.is_file():
             raise BatchValidationError(f"{archetype_id}: required output is missing: {path}")
     if glb.stat().st_size < 100_000:
         raise BatchValidationError(f"{glb}: implausibly small GLB payload")
     if fbx.stat().st_size < 100_000:
         raise BatchValidationError(f"{fbx}: implausibly small FBX payload")
-    if not fbx.read_bytes().startswith(bytes.fromhex("4b617964617261204642582042696e6172792020001a00")):
-        raise BatchValidationError(f"{fbx}: binary FBX signature is invalid")
+    for path in (fbx, high_fbx):
+        if not path.read_bytes().startswith(bytes.fromhex("4b617964617261204642582042696e6172792020001a00")):
+            raise BatchValidationError(f"{path}: binary FBX signature is invalid")
     recipe_doc = json.loads(recipe.read_text(encoding="utf-8"))
     if recipe_doc.get("kind") != "ara-character" or recipe_doc.get("preset") != expected["preset"]:
         raise BatchValidationError(f"{recipe}: preset/schema differs from catalogued recipe")
@@ -157,6 +162,15 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
         raise BatchValidationError(f"{glb}: shooter/locomotion animation set appears incomplete")
     document, binary = read_glb_chunks(glb)
     textures = image_dimensions(glb, document, binary)
+    high_metrics = inspect_glb(high_glb, max_bones=MAX_BONES, max_triangles=MAX_HIGH_SOURCE_TRIANGLES, max_materials=MAX_HIGH_SOURCE_MATERIALS)
+    if not high_metrics.get("meetsStaticRigGate"):
+        raise BatchValidationError(f"{high_glb}: high-source rig structure failed: {high_metrics.get('structuralErrors')}")
+    if high_metrics.get("triangleCount", 0) > MAX_HIGH_SOURCE_TRIANGLES:
+        raise BatchValidationError(f"{high_glb}: high-source triangle budget exceeded")
+    if high_metrics.get("animationCount", 0) < 8:
+        raise BatchValidationError(f"{high_glb}: high-source animation set appears incomplete")
+    high_document, high_binary = read_glb_chunks(high_glb)
+    high_textures = image_dimensions(high_glb, high_document, high_binary)
     return {
         "archetypeId": archetype_id,
         "faction": expected["faction"],
@@ -176,6 +190,22 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
             "bytes": fbx.stat().st_size,
             "sha256": sha256(fbx),
             "binarySignature": "PASS",
+        },
+        "highSource": {
+            "status": "reference_and_bake_source_only_not_mobile_runtime",
+            "glb": {
+                "path": high_glb.relative_to(root).as_posix(),
+                "bytes": high_glb.stat().st_size,
+                "sha256": sha256(high_glb),
+                "metrics": high_metrics,
+                "textures": high_textures,
+            },
+            "fbx": {
+                "path": high_fbx.relative_to(root).as_posix(),
+                "bytes": high_fbx.stat().st_size,
+                "sha256": sha256(high_fbx),
+                "binarySignature": "PASS",
+            },
         },
         "status": "quarantined_candidate_not_unity_imported",
         "productionApproval": False,
@@ -208,6 +238,7 @@ def validate_batch(root: Path, archetypes: list[str]) -> dict[str, Any]:
         "acceptedStaticBudgets": {
             "maxBones": MAX_BONES,
             "maxTrianglesPerLod0": MAX_TRIANGLES,
+            "maxHighSourceTriangles": MAX_HIGH_SOURCE_TRIANGLES,
             "maxMaterialSlots": MAX_MATERIALS,
             "maxTextureDimension": MAX_TEXTURE_DIMENSION,
         },
