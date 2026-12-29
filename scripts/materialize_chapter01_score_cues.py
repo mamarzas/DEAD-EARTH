@@ -187,6 +187,11 @@ def _synthesize(cue_name: str, definition: dict[str, Any]) -> bytes:
             side = 0.018 * math.sin(2.0 * math.pi * 5.0 * t / DURATION_SECONDS + 1.1)
             left = max(-0.95, min(0.95, (sample + side) * 0.72))
             right = max(-0.95, min(0.95, (sample - side) * 0.72))
+            # Force exact digital silence at both file boundaries. SmoothStep tends
+            # toward zero asymptotically; PCM quantization can retain a one-LSB tail.
+            if i == 0 or i == FRAME_COUNT - 1:
+                left = 0.0
+                right = 0.0
             amplitude.append(int(left * 32767.0))
             amplitude.append(int(right * 32767.0))
             chunk_frames += 1
