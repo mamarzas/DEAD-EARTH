@@ -1,0 +1,110 @@
+name: Acquire Microsoft Rocketbox character probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      avatar:
+        description: "Select one minimal probe avatar; do not download the full 4 GB library."
+        required: true
+        type: choice
+        options:
+          - Male_Adult_01
+          - Female_Adult_01
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: rocketbox-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout DEAD-EARTH
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Sparse-checkout one Rocketbox avatar
+        env:
+          AVATAR: ${{ inputs.avatar }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TMP="$(mktemp -d)"
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/microsoft/Microsoft-Rocketbox.git "$TMP/rocketbox"
+          git -C "$TMP/rocketbox" sparse-checkout set "Assets/Avatars/Adults/$AVATAR" LICENSE.md README.md
+          SRC="$TMP/rocketbox/Assets/Avatars/Adults/$AVATAR"
+          DEST="AssetStaging/Community/Microsoft-Rocketbox/$AVATAR"
+          mkdir -p "$DEST/Textures" "$DEST/Export"
+          test -f "$SRC/Export/$AVATAR.fbx"
+          cp "$SRC/Export/$AVATAR.fbx" "$DEST/Export/"
+          cp "$TMP/rocketbox/LICENSE.md" "$DEST/LICENSE-MIT.txt"
+          cp "$TMP/rocketbox/README.md" "$DEST/UPSTREAM-README.md"
+          cp "$SRC/$AVATAR.png" "$DEST/"
+          if [[ "$AVATAR" == "Male_Adult_01" ]]; then
+            PREFIX="m002"
+            MAPS=(body_color body_normal body_specular head_color head_normal head_specular opacity_color)
+          else
+            PREFIX="f001"
+            MAPS=(body_color body_normal body_specular head_color head_normal head_specular head_normal_wrinkle opacity_color)
+          fi
+          for MAP in "${MAPS[@]}"; do
+            FILE="$SRC/Textures/${PREFIX}_${MAP}.tga"
+            test -f "$FILE"
+            cp "$FILE" "$DEST/Textures/"
+          done
+          python3 - "$DEST" "$AVATAR" <<'PY'
+          from pathlib import Path
+          import hashlib, json, sys
+          root = Path(sys.argv[1])
+          avatar = sys.argv[2]
+          rows = []
+          for path in sorted(p for p in root.rglob("*") if p.is_file()):
+              data = path.read_bytes()
+              rows.append({
+                  "path": str(path.relative_to(root)),
+                  "bytes": len(data),
+                  "sha256": hashlib.sha256(data).hexdigest()
+              })
+          manifest = {
+              "asset": avatar,
+              "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+              "source_ref": "master",
+              "license": "MIT",
+              "license_file": "LICENSE-MIT.txt",
+              "status": "SOURCE_INTAKE_ONLY_NOT_UNITY_IMPORTED",
+              "runtime_approval": False,
+              "files": rows,
+              "notes": [
+                  "This is one probe avatar only; no full-library clone.",
+                  "Do not ship until Unity Humanoid mapping, skin deformation, material conversion, LOD and Android profiling pass.",
+                  "Original source textures are preserved; generated derivatives must be stored separately.",
+                  "No Ajax asset or existing Runtime asset is modified."
+              ]
+          }
+          (root / "intake-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Create review PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVATAR: ${{ inputs.avatar }}
+          RUN_ID: ${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="import/rocketbox-${AVATAR}-${RUN_ID}"
+          git checkout -b "$BRANCH"
+          git add "AssetStaging/Community/Microsoft-Rocketbox/$AVATAR"
+          git diff --cached --check
+          git commit -m "stage(assets): add one Rocketbox humanoid source probe"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Stage one Microsoft Rocketbox humanoid source probe" \
+            --body "Adds one MIT-licensed Rocketbox FBX avatar and selected original texture maps under AssetStaging only. No Runtime references, Prefabs, Scenes, Animator Controllers, GUIDs or Ajax assets are changed. Unity 6000.7.1f1 import, Humanoid mapping, deformation, PBR conversion, LOD, Android build and device profiling remain mandatory before promotion."
