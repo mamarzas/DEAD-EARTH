@@ -159,7 +159,11 @@ class RedBayWorldBuilderTests(unittest.TestCase):
 
     def test_player_entry_anchor_matches_runtime_spawn_source(self):
         quiet_landing = (ROOT / "Assets" / "Scripts" / "Story" / "QuietLanding.cs").read_text(encoding="utf-8")
-        self.assertIn("Instantiate(ajax,new Vector3(0,.02f,0),Quaternion.identity)", quiet_landing)
+        ground_resolved_spawn = "player=Instantiate(ajax,ResolveGroundPosition(new Vector3(0,.02f,0)),Quaternion.identity);"
+        self.assertIn(ground_resolved_spawn, quiet_landing)
+        self.assertIn("Vector3 ResolveGroundPosition(Vector3 candidate)", quiet_landing)
+        self.assertLess(quiet_landing.index("island.ActivateNavigation();"),
+                        quiet_landing.index(ground_resolved_spawn))
 
     def test_west_cove_is_reachable_from_the_chapter_route(self):
         self.assertIn("new Vector2(-9f, 91f), new Vector2(-155f, 125f)", self.builder)
