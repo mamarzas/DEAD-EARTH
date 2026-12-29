@@ -1,0 +1,133 @@
+# Quarantine Docks Next-Generation Upgrade Implementation Plan
+
+> **Execution:** Native implementation on feat/quarantine-docks-encounter-mobile-2026-12-30. Do not merge to main.
+
+**Goal:** Deliver a data-driven tactical Quarantine Docks encounter, six verified mobile character LOD payloads, and an evidence-aware adaptive mobile runtime budget.
+
+**Architecture:** Extend the project's existing FieldActor, EnemyCharacterProfile, EnemyCombatBrain, EnemySquadCoordinator, FieldModels, and GameSettingsService. Add a Resource scenario, a bounded mobile governor, and Python GLB admission/measurement tools; no new Unity package.
+
+**Tech Stack:** Unity 6000.7.1f1 / C# / URP / Unity NavMesh / FrameTimingManager / Android PowerManager API 29+ / Python 3.12 / Git LFS.
+
+**Spec:** docs/superpowers/specs/2026-12-30-quarantine-docks-nextgen-design.md
+
+## Global Constraints
+
+- Canonical branch is feat/quarantine-docks-encounter-mobile-2026-12-30, with main as base.
+- Preserve Chapter02_QuarantineDocks_Blockout.unity, campaign scene catalog, Build Settings, Lore and save format.
+- Unity version is 6000.7.1f1; keep Packages/manifest.json unchanged.
+- Existing runtime AI and custom .bytes/glTFast pipelines remain authoritative.
+- Use stable .meta GUIDs; keep raw model binary content in Git LFS.
+- Never count a role/profile/spawn/LOD as a unique base mesh family.
+- Do not claim Unity runtime, Android build or device performance without actual execution evidence.
+
+## Review Focus
+
+- Malformed or missing scenario Resource: fail closed with one actionable diagnostic; never spawn partial encounters.
+- Duplicate profile/patrol IDs or a missing profile: reject before runtime spawning.
+- Disconnected/NavMesh-off-mesh spawn, patrol or objective: reject before spawning actors.
+- Alert meter NaN/infinity and wave retrigger/re-entrancy: clamp and guarantee each wave fires at most once.
+- Unsupported timing/thermal APIs, zero/duplicate timing samples and thermal-service exceptions: report unavailable without applying unsupported decisions.
+- Missing or corrupt LFS model payload/sidecar, hierarchy mismatch or animation channel drift: fail character admission and do not count it.
+
+---
+
+### Task 1: RED — Add scenario, mobile-governor and character-admission contracts
+
+**Files:**
+- Create: scripts/tests/test_quarantine_docks_nextgen_contracts.py
+- Test: current production source and Resource data
+
+**Interfaces:** Tests define the schema keys and acceptance rules for Tasks 2–5.
+
+- [ ] Add failing tests for schema version, two wave triggers, unique hostiles/profiles, shared squad/command group, bilingual profile callouts, valid map bounds and route positions.
+- [ ] Add failing tests that require the runtime Lab to pass a non-null EnemyCharacterProfile into FieldActor.Enemy and to trigger reinforcement exactly once.
+- [ ] Add failing tests for Mobile LOD source/variant pairs, .meta GUIDs, LFS hydration, 18 clips / 216 animation channels, and base-family vs tier accounting.
+- [ ] Add failing tests for Android source dimensions/maxTextureSize/mipmap fields, FrameTiming/thermal availability markers, hysteresis constants and baseline restoration.
+- [ ] Run the focused tests and confirm they fail because the new contracts/resources are absent.
+
+### Task 2: GREEN — Scenario schema, tactical profiles and encounter orchestration
+
+**Files:**
+- Create: Assets/Scripts/Encounters/QuarantineDocksEncounterScenario.cs
+- Create: Assets/Scripts/Encounters/QuarantineDocksEncounterScenario.cs.meta
+- Create: Assets/Resources/Encounters.meta and Assets/Resources/Encounters/QuarantineDocksEncounterLab.json.meta
+- Create: Assets/Resources/Encounters/QuarantineDocksEncounterLab.json
+- Modify: Assets/Scripts/Encounters/QuarantineDocksEncounterLab.cs
+- Modify: scripts/tests/test_quarantine_docks_nextgen_contracts.py
+
+**Interfaces:**
+- QuarantineDocksEncounterScenario.Load() returns a validated scenario or throws a bounded, actionable error.
+- Scenario includes player/objective points, profiles, and ordered waves with trigger IDs.
+- Every hostile entry has a unique patrol ID, model, profile ID, spawn and patrol endpoint.
+- The Lab uses the existing profile to register the AI into the intended shared squad and command group.
+
+- [ ] Define the scenario Resource parser and schema validation; reject duplicate IDs, missing profiles and unsupported schema versions.
+- [ ] Keep all positions in world metres and validate each point plus every patrol route on the activated NavMesh before spawning.
+- [ ] Replace hard-coded spawn arrays with a scenario-driven initial wave.
+- [ ] Add the detainee-release reinforcement wave, exactly-once trigger guard, and phase progression through perimeter hold and extraction.
+- [ ] Track callouts from the shared coordinator into a finite, decaying alert value and surface the state in the bilingual HUD.
+- [ ] Add EditMode tests for invalid scenarios, profile-to-squad mapping, one-shot wave dispatch, objective ordering and alert clamping.
+
+### Task 3: GREEN — Admit the six real Mobile character tiers
+
+**Files:**
+- Create: six Mobile .bytes payloads and matching .meta sidecars for Blaze, Crow, Cypher, Marlowe, Medix and Shadow.
+- Create: Documentation/Production/CharacterMobileTierAdmission.json
+- Create: Documentation/Production/CHARACTER_MOBILE_TIER_ADMISSION_2026-12-30.md
+- Create: scripts/audit_character_runtime_admission.py
+- Create: scripts/tests/test_character_runtime_admission.py
+
+**Interfaces:** Audit output distinguishes baseFamilyCount, fullDetailPayloadCount, mobileTierCount, and runtimeResolvableTierCount.
+
+- [ ] Reuse the exact .bytes LFS pointer blob and .meta blob from PR #140 for each of the six generated variants; do not download/re-encode or hand-create the binary.
+- [ ] Validate each full/mobile pair: GLB v2 header/chunk bounds, unique node hierarchy, child topology, animation clip/channel parity, vertex count and byte reduction.
+- [ ] Confirm FieldModels resolves the Mobile suffix and safely falls back to full-detail only when a tier is not bundled.
+- [ ] Add a manifest of the six measured pairs; state clearly that six additional LOD assets do not equal six unique model families.
+- [ ] Run the admission audit and its unit tests in CI after the LFS hydration step.
+
+### Task 4: GREEN — Mobile telemetry and reversible adaptive governor
+
+**Files:**
+- Create: Assets/Scripts/Performance/MobileRuntimeBudgetGovernor.cs
+- Create: Assets/Scripts/Performance.meta and matching .meta sidecar
+- Modify: Assets/Scripts/UI/FieldUI.cs (GameRoot bootstrap only)
+- Modify: Assets/Editor/QuarantineDocksMobileBudgetAudit.cs
+- Modify: scripts/audit_quarantine_docks_mobile.py
+- Modify: relevant Python contract tests
+
+**Interfaces:**
+- Governor public properties expose availability, current tier, target frame budget, sampled CPU/GPU p95 and thermal status.
+- Governor does not mutate GameSettingsData; it applies runtime-only overrides and restores captured baseline on disable.
+- Runtime report writes under Application.persistentDataPath/DEAD-EARTH/mobile-runtime-budget.json.
+
+- [ ] Implement preallocated FrameTiming arrays and a bounded rolling sample ring; reject duplicate/invalid samples.
+- [ ] Poll Android API 29+ PowerManager.getCurrentThermalStatus() behind platform/API guards; catch unsupported/service exceptions.
+- [ ] Apply one bounded downgrade after sustained p95 CPU/GPU budget breach or thermal warning; allow emergency two-step downgrade only at critical thermal status.
+- [ ] Restore one tier only after 30 seconds under the recovery threshold and safe thermal state; never exceed user-selected baseline.
+- [ ] Restore original QualitySettings on disable; do not persist adaptive overrides to user settings.
+- [ ] Capture device/model/OS/GPU/CPU/memory, target FPS, p50/p95/p99, sample count, source availability, thermal state and tier in an atomic low-frequency JSON report.
+- [ ] Update static audit with source texture size, Android max texture size, effective dimensions, explicit format and mipmap policy; never estimate automatic/unknown formats.
+- [ ] Add EditMode tests for percentile arithmetic, invalid samples, one-step hysteresis, emergency degradation, recovery hold and baseline restoration.
+
+### Task 5: Integration tests, docs and branch verification
+
+**Files:**
+- Modify: Documentation/Production/CHARACTER_INTEGRATION_GAP_2026-12-30.md
+- Create: Documentation/Production/QUARANTINE_DOCKS_ENCOUNTER_PRODUCTION_2026-12-30.md
+- Modify: scripts/tests/test_quarantine_docks_encounter_lab_contracts.py
+- Modify: scripts/tests/test_runtime_reliability_contracts.py only if an intentional Editor/Runtime file count contract changes.
+
+- [ ] Update source inventory with base families vs LOD tiers and evidence state.
+- [ ] Add a scenario→NavMesh→profile→wave→objective acceptance matrix.
+- [ ] Verify no changes to mission catalog, Build Settings, manifest/lockfiles or story save schema.
+- [ ] Run focused Python test files through CI, then the complete repository static test gate and Roslyn syntax gate.
+- [ ] Inspect workflow artifacts/logs; keep PR Draft while Unity Editor, PlayMode and target Android evidence are missing.
+- [ ] Record all unrun device/Unity gates as Blocked/Not Run, not Passed.
+
+## Completion gates
+
+- Static source/contract tests pass.
+- LFS-hydrated model pair audit passes for all six variants.
+- Roslyn syntax passes.
+- Unity 6000.7.1f1 semantic compilation, Editor/EditMode and PlayMode encounter validation pass.
+- Android Development/IL2CPP test on named target devices validates 30 FPS target policy, CPU/GPU p95/p99, thermal response, texture memory and sustained scene behavior.
