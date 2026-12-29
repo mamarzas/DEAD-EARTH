@@ -199,6 +199,77 @@ namespace DeadEarth.Characters
                 }
             }
 
+            // Exactness guard: a sparse ranking is not, by itself, a proof that
+            // every discarded sample is worse. The second pass computes a true lower
+            // bound: sampled squared feature error is divided by the FULL dimension,
+            // while trajectory/contact/continuity channels are evaluated exactly.
+            // Every discarded candidate whose lower bound can beat the current exact
+            // winner receives full-dimensional evaluation. This preserves the exhaustive
+            // global optimum while keeping expensive pose scoring bounded in normal data.
+            for (int i = 0; i < sampleCount; i++)
+            {
+                MotionMatchingCandidate candidate = candidates[i];
+                if (!IsValidCandidate(candidate, requiredActionTag) ||
+                    !TryGetContinuityCost(
+                        candidate, currentClipIndex, currentTimeSeconds,
+                        minimumSeparation, out float continuityCost))
+                    continue;
+
+                int poseOffset = i * poseDimension;
+                int velocityOffset = i * velocityDimension;
+                int trajectoryOffset = i * trajectoryDimension;
+
+                float poseLowerBound = MeanSquaredSparseLowerBound(
+                    queryPose, samplePose.Slice(poseOffset, poseDimension), 12);
+                float velocityLowerBound = velocityDimension == 0
+                    ? 0f
+                    : MeanSquaredSparseLowerBound(
+                        queryVelocity,
+                        sampleVelocity.Slice(velocityOffset, velocityDimension), 8);
+                float trajectoryCost = trajectoryDimension == 0
+                    ? 0f
+                    : MeanSquared(
+                        queryTrajectory,
+                        sampleTrajectory.Slice(trajectoryOffset, trajectoryDimension));
+
+                if (!IsFinite(poseLowerBound) || !IsFinite(velocityLowerBound) ||
+                    !IsFinite(trajectoryCost))
+                    continue;
+
+                int contactDifference = CountBits(
+                    (byte)(candidate.Contacts ^ queryContacts));
+                float lowerBound = weights.Pose * poseLowerBound +
+                    weights.Velocity * velocityLowerBound +
+                    weights.Trajectory * trajectoryCost +
+                    weights.Contact * contactDifference +
+                    weights.Continuity * continuityCost;
+                if (!IsFinite(lowerBound) ||
+                    lowerBound >= bestCost - CostTieEpsilon)
+                    continue;
+
+                float exactPoseCost = MeanSquared(
+                    queryPose, samplePose.Slice(poseOffset, poseDimension));
+                float exactVelocityCost = velocityDimension == 0
+                    ? 0f
+                    : MeanSquared(
+                        queryVelocity, sampleVelocity.Slice(
+                            velocityOffset, velocityDimension));
+                if (!IsFinite(exactPoseCost) || !IsFinite(exactVelocityCost))
+                    continue;
+
+                float exactCost = weights.Pose * exactPoseCost +
+                    weights.Velocity * exactVelocityCost +
+                    weights.Trajectory * trajectoryCost +
+                    weights.Contact * contactDifference +
+                    weights.Continuity * continuityCost;
+                if (IsFinite(exactCost) &&
+                    exactCost < bestCost - CostTieEpsilon)
+                {
+                    bestCost = exactCost;
+                    bestIndex = i;
+                }
+            }
+
             if (bestIndex < 0)
                 return false;
 
@@ -403,6 +474,33 @@ namespace DeadEarth.Characters
 
             continuityCost = delta / candidate.ClipDurationSeconds;
             return true;
+        }
+
+        private static float MeanSquaredSparseLowerBound(
+            ReadOnlySpan<float> query,
+            ReadOnlySpan<float> sample,
+            int maximumDimensions)
+        {
+            if (query.Length != sample.Length || maximumDimensions <= 0 ||
+                query.Length == 0)
+                return float.PositiveInfinity;
+
+            int stride = Math.Max(1, query.Length / maximumDimensions);
+            double squaredError = 0d;
+            for (int i = 0; i < query.Length; i += stride)
+            {
+                float a = query[i];
+                float b = sample[i];
+                if (!IsFinite(a) || !IsFinite(b))
+                    return float.PositiveInfinity;
+                double difference = (double)a - b;
+                squaredError += difference * difference;
+            }
+
+            // Omitted dimensions contribute non-negative squared error. Dividing by
+            // the complete vector length therefore produces a mathematically valid
+            // lower bound on the full mean-squared feature cost.
+            return (float)(squaredError / query.Length);
         }
 
         private static float MeanSquaredSparse(
