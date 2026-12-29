@@ -103,6 +103,8 @@ jobs:
   unity-validation:
     name: Gated Unity tests and Android build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     needs: repository-audit
     if: ${{ always() && needs.repository-audit.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.run_unity_validation == true && github.ref != 'refs/heads/main' }}
     env:
@@ -137,6 +139,28 @@ jobs:
       - name: Explain missing project prerequisites
         if: ${{ needs.repository-audit.outputs.unity_tests_ready != 'true' }}
         run: echo "::notice::The static readiness audit did not find Editor-generated lock/settings files. If UNITY_LICENSE is configured, Unity will still be launched so Package Manager and the Editor can attempt project bootstrap; review the resulting test/build logs before treating the project as ready."
+      - name: Build Android development player
+        if: ${{ success() }}
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS: "1"
+        with:
+          projectPath: .
+          unityVersion: 6000.7.1f1
+          targetPlatform: Android
+          buildMethod: DeadEarth.Editor.FieldBuild.ProductionDevelopment
+          buildsPath: build
+          buildName: DEAD-EARTH-Android
+          # The Android module for Unity 6000.7.1f1 is available on GameCI image generation 4.
+          containerRegistryImageVersion: "4"
+      - name: Validate Editor-generated GUIDs and strict Unity project readiness
+        run: |
+          set -euo pipefail
+          python scripts/audit_unity_structure.py
+          python scripts/validate_repo.py --strict-production
       - name: Run Unity EditMode and PlayMode tests
         uses: game-ci/unity-test-runner@v4
         env:
@@ -158,23 +182,56 @@ jobs:
           path: artifacts
           if-no-files-found: warn
           retention-days: 7
-      - name: Build Android development player
+      - name: Commit only audited Unity-generated production assets to this PR branch
         if: ${{ success() }}
-        uses: game-ci/unity-builder@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-          DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS: "1"
-        with:
-          projectPath: .
-          unityVersion: 6000.7.1f1
-          targetPlatform: Android
-          buildMethod: DeadEarth.Editor.FieldBuild.Development
-          buildsPath: build
-          buildName: DEAD-EARTH-Android
-          # The Android module for Unity 6000.7.1f1 is available on GameCI image generation 4.
-          containerRegistryImageVersion: "4"
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Persist only the canonical Red Bay generated outputs and Editor-created project state.
+          # The raw external-source quarantine is intentionally excluded.
+          for path in \
+            Assets/Generated/RedBayRealism \
+            Assets/Generated/RedBayPropPack \
+            Assets/Resources/World/RedBay \
+            Assets/Scenes/Chapter01.unity \
+            Assets/Settings/Rendering \
+            Assets/Settings/RedBay \
+            ProjectSettings/ProjectSettings.asset \
+            ProjectSettings/GraphicsSettings.asset \
+            ProjectSettings/QualitySettings.asset \
+            Packages/packages-lock.json \
+            Documentation/Reports/RED_BAY_WORLD_AUDIT.md; do
+            if [[ -e "$path" ]]; then
+              git add -A -- "$path"
+            fi
+          done
+
+          # Unity is the sole authority for GUID generation. Add newly generated .meta files
+          # from the runtime Assets tree, never source archives or quarantined packages.
+          while IFS= read -r -d '' meta_path; do
+            if ! git ls-files --error-unmatch -- "$meta_path" >/dev/null 2>&1; then
+              git add -- "$meta_path"
+            fi
+          done < <(find Assets -type f -name '*.meta' -print0)
+
+          if git diff --cached --name-only | grep -Eq '^(AssetStaging/SourceAssets/|IncomingAssets/)'; then
+            echo "::error::Quarantined external source assets must never be promoted by the Unity generation job."
+            exit 1
+          fi
+
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo "::notice::Unity produced no tracked project changes; no commit was necessary."
+            exit 0
+          fi
+
+          git diff --cached --stat
+          git commit -m "build(unity): commit audited Red Bay assets and Editor metadata"
+          git push origin "HEAD:${GITHUB_REF}"
+
       - name: Upload Android build
         if: ${{ success() }}
         uses: actions/upload-artifact@v4
