@@ -51,7 +51,7 @@ def _sha256(data: bytes) -> str:
 
 def _is_sha256(value: Any) -> bool:
     return isinstance(value, str) and len(value) == 64 and all(
-        char in "0123456789abcdef" for char in char
+        char in "0123456789abcdef" for char in value
     )
 
 
