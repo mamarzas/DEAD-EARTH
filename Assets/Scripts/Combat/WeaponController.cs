@@ -41,7 +41,6 @@ namespace DeadEarth.Combat
         private float reloadStartedAt;
         private float reloadDurationSeconds;
         private Coroutine reloadRoutine;
-        private float reloadDurationSeconds;
         private bool reloadAudioStarted;
         private Quaternion recoilBaseRotation;
         private Vector2 recoilOffset;
@@ -53,7 +52,6 @@ namespace DeadEarth.Combat
         public bool LastReloadAudioHandled { get; private set; }
         public int MagazineAmmo => magazineAmmo;
         public int ReserveAmmo => reserveAmmo;
-        public bool IsReloading => reloading;
         public bool IsReloading => reloading;
         public float ReloadDurationSeconds => Mathf.Max(0.01f, reloadDurationSeconds);
         public float ReloadProgress => reloading
@@ -238,7 +236,9 @@ namespace DeadEarth.Combat
             magazineAmmo += loaded;
             reserveAmmo -= loaded;
             reloading = false;
+            reloadStartedAt = 0f;
             reloadDurationSeconds = 0f;
+            reloadAudioStarted = false;
             reloadRoutine = null;
             PublishAmmo();
             ReloadFinished?.Invoke();
