@@ -71,9 +71,9 @@ def main() -> None:
             if corrupt:
                 raise ValueError(f"ZIP CRC failure in {corrupt}")
 
-            fbx = read_zip_member(archive, "/Unity/UAL1_Standard.fbx")
-            license_text = read_zip_member(archive, "/License.txt").decode("utf-8-sig", errors="replace")
-            readme_text = read_zip_member(archive, "/README.txt").decode("utf-8-sig", errors="replace")
+            fbx = read_zip_member(archive, "Unity/UAL1_Standard.fbx")
+            license_text = read_zip_member(archive, "License.txt").decode("utf-8-sig", errors="replace")
+            readme_text = read_zip_member(archive, "README.txt").decode("utf-8-sig", errors="replace")
 
         if len(fbx) < 1_000_000 or not fbx.startswith(FBX_MAGIC):
             raise ValueError("UAL1 FBX is not the expected non-trivial binary FBX payload.")
