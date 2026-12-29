@@ -4,9 +4,8 @@ using UnityEngine;
 namespace DeadEarth.Characters
 {
     /// <summary>
-    /// Humanoid two-bone contact solver. It runs after ActorEmbodiment's procedural
-    /// pose pass so final foot/hand contacts are not overwritten by later pose layers.
-    /// It never owns root motion and only drives explicitly-authored hand targets.
+    /// Humanoid full-body contact constraints. Unity's Humanoid IK pass solves coupled
+    /// arm/leg chains from authored goals and hints; this component never owns root motion.
     /// </summary>
     [DefaultExecutionOrder(11000)]
     [DisallowMultipleComponent]
@@ -30,6 +29,17 @@ namespace DeadEarth.Characters
         [Header("Authored hand contacts")]
         [SerializeField, Range(0f, 1f)] private float interactionHandWeight = 0.96f;
         [SerializeField, Range(0f, 1f)] private float weaponSupportHandWeight = 0.92f;
+
+        private static readonly AvatarIKGoal[] IkGoals =
+        {
+            AvatarIKGoal.LeftFoot, AvatarIKGoal.RightFoot,
+            AvatarIKGoal.LeftHand, AvatarIKGoal.RightHand
+        };
+        private static readonly AvatarIKHint[] IkHints =
+        {
+            AvatarIKHint.LeftKnee, AvatarIKHint.RightKnee,
+            AvatarIKHint.LeftElbow, AvatarIKHint.RightElbow
+        };
 
         private readonly RaycastHit[] groundHits = new RaycastHit[8];
         private Animator animator;
@@ -67,8 +77,10 @@ namespace DeadEarth.Characters
                 weaponController = GetComponentInParent<WeaponController>();
         }
 
-        private void LateUpdate()
+        private void OnAnimatorIK(int layerIndex)
         {
+            if (layerIndex != 0)
+                return;
             ResolveOwners();
             if (!IsValidHumanoid())
             {
@@ -76,6 +88,7 @@ namespace DeadEarth.Characters
                 return;
             }
 
+            ResetIKWeights();
             ActorAction action = embodiment ? embodiment.CurrentAction : ActorAction.Idle;
             bool airborneAction = action == ActorAction.Jump ||
                 action == ActorAction.Fall || action == ActorAction.Dead;
@@ -85,6 +98,8 @@ namespace DeadEarth.Characters
                 HumanBodyBones.LeftUpperLeg,
                 HumanBodyBones.LeftLowerLeg,
                 HumanBodyBones.LeftFoot,
+                AvatarIKGoal.LeftFoot,
+                AvatarIKHint.LeftKnee,
                 ref leftFootState,
                 grounded);
 
@@ -92,6 +107,8 @@ namespace DeadEarth.Characters
                 HumanBodyBones.RightUpperLeg,
                 HumanBodyBones.RightLowerLeg,
                 HumanBodyBones.RightFoot,
+                AvatarIKGoal.RightFoot,
+                AvatarIKHint.RightKnee,
                 ref rightFootState,
                 grounded);
 
@@ -171,9 +188,8 @@ namespace DeadEarth.Characters
             state.weight = Mathf.MoveTowards(state.weight, 1f,
                 Time.deltaTime * weightResponse);
 
-            SolveTwoBone(
-                upper, lower, foot, targetPosition, lower.position,
-                footPositionWeight * state.weight, targetRotation,
+            SetGoal(goal, hint, targetPosition, lower.position,
+                targetRotation, footPositionWeight * state.weight,
                 footRotationWeight * state.weight);
         }
 
@@ -226,11 +242,11 @@ namespace DeadEarth.Characters
                 if (interaction)
                 {
                     ApplyHandTarget(
-                        HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm,
+                        AvatarIKGoal.LeftHand, AvatarIKHint.LeftElbow,
                         HumanBodyBones.LeftHand, interaction.LeftHand,
                         interaction.LeftElbowHint, interactionHandWeight);
                     ApplyHandTarget(
-                        HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm,
+                        AvatarIKGoal.RightHand, AvatarIKHint.RightElbow,
                         HumanBodyBones.RightHand, interaction.RightHand,
                         interaction.RightElbowHint, interactionHandWeight);
                     return;
@@ -252,101 +268,62 @@ namespace DeadEarth.Characters
                 (!currentLeftHand || !grips.LeftSupportHand.IsChildOf(currentLeftHand)))
             {
                 ApplyHandTarget(
-                    HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm,
+                    AvatarIKGoal.LeftHand, AvatarIKHint.LeftElbow,
                     HumanBodyBones.LeftHand, grips.LeftSupportHand,
                     grips.LeftElbowHint, weaponSupportHandWeight);
             }
         }
 
         private void ApplyHandTarget(
-            HumanBodyBones upperBone,
-            HumanBodyBones lowerBone,
+            AvatarIKGoal goal,
+            AvatarIKHint hint,
             HumanBodyBones handBone,
             Transform target,
             Transform elbowHint,
             float weight)
         {
-            if (!target)
-                return;
-
-            Transform upper = animator.GetBoneTransform(upperBone);
-            Transform lower = animator.GetBoneTransform(lowerBone);
             Transform hand = animator.GetBoneTransform(handBone);
-            if (!upper || !lower || !hand)
+            if (!target || !hand)
                 return;
 
-            SolveTwoBone(
-                upper, lower, hand, target.position,
-                elbowHint ? elbowHint.position : lower.position,
-                weight, target.rotation, weight);
+            Vector3 hintPosition = elbowHint
+                ? elbowHint.position
+                : hand.position + transform.right *
+                    (goal == AvatarIKGoal.LeftHand ? -0.22f : 0.22f);
+
+            SetGoal(goal, hint, target.position, hintPosition,
+                target.rotation, weight, weight);
         }
 
-        /// <summary>
-        /// Law-of-cosines 2-bone solve in world space. Rotations are blended from the
-        /// post-Animator/post-Embodiment pose; root transforms are never translated.
-        /// </summary>
-        private static void SolveTwoBone(
-            Transform root,
-            Transform mid,
-            Transform tip,
-            Vector3 targetPosition,
-            Vector3 bendHint,
+        private void SetGoal(
+            AvatarIKGoal goal,
+            AvatarIKHint hint,
+            Vector3 position,
+            Vector3 hintPosition,
+            Quaternion rotation,
             float positionWeight,
-            Quaternion targetRotation,
             float rotationWeight)
         {
-            float weight = Mathf.Clamp01(positionWeight);
-            if (!root || !mid || !tip || weight <= 0.0001f)
-                return;
+            float p = Mathf.Clamp01(positionWeight);
+            float r = Mathf.Clamp01(rotationWeight);
+            animator.SetIKPositionWeight(goal, p);
+            animator.SetIKRotationWeight(goal, r);
+            animator.SetIKPosition(goal, position);
+            animator.SetIKRotation(goal, rotation);
+            animator.SetIKHintPositionWeight(hint, p);
+            animator.SetIKHintPosition(hint, hintPosition);
+        }
 
-            Vector3 rootPosition = root.position;
-            Vector3 midVector = mid.position - rootPosition;
-            Vector3 tipVector = tip.position - mid.position;
-            float upperLength = midVector.magnitude;
-            float lowerLength = tipVector.magnitude;
-            if (upperLength <= 0.001f || lowerLength <= 0.001f)
-                return;
-
-            Vector3 toTarget = targetPosition - rootPosition;
-            float rawDistance = toTarget.magnitude;
-            if (rawDistance <= 0.001f)
-                return;
-
-            float minimumDistance = Mathf.Abs(upperLength - lowerLength) + 0.001f;
-            float maximumDistance = upperLength + lowerLength - 0.001f;
-            float distance = Mathf.Clamp(rawDistance, minimumDistance, maximumDistance);
-            Vector3 direction = toTarget / rawDistance;
-            Vector3 reachableTarget = rootPosition + direction * distance;
-
-            Vector3 bendDirection = Vector3.ProjectOnPlane(bendHint - rootPosition, direction);
-            if (bendDirection.sqrMagnitude < 0.0001f)
-                bendDirection = Vector3.ProjectOnPlane(midVector, direction);
-            if (bendDirection.sqrMagnitude < 0.0001f)
-                bendDirection = Vector3.Cross(direction, root.up);
-            if (bendDirection.sqrMagnitude < 0.0001f)
-                bendDirection = Vector3.Cross(direction, Vector3.forward);
-            bendDirection.Normalize();
-
-            float along = (upperLength * upperLength - lowerLength * lowerLength +
-                distance * distance) / (2f * distance);
-            float height = Mathf.Sqrt(Mathf.Max(0f, upperLength * upperLength - along * along));
-            Vector3 desiredMid = rootPosition + direction * along + bendDirection * height;
-
-            Quaternion rootDelta = Quaternion.FromToRotation(midVector, desiredMid - rootPosition);
-            root.rotation = Quaternion.Slerp(root.rotation, rootDelta * root.rotation, weight);
-
-            Vector3 currentTipVector = tip.position - mid.position;
-            Vector3 desiredTipVector = reachableTarget - mid.position;
-            if (currentTipVector.sqrMagnitude > 0.0001f &&
-                desiredTipVector.sqrMagnitude > 0.0001f)
+        private void ResetIKWeights()
+        {
+            for (int i = 0; i < IkGoals.Length; i++)
             {
-                Quaternion midDelta = Quaternion.FromToRotation(currentTipVector, desiredTipVector);
-                mid.rotation = Quaternion.Slerp(mid.rotation, midDelta * mid.rotation, weight);
+                animator.SetIKPositionWeight(IkGoals[i], 0f);
+                animator.SetIKRotationWeight(IkGoals[i], 0f);
             }
 
-            float boundedRotationWeight = Mathf.Clamp01(rotationWeight);
-            if (boundedRotationWeight > 0f)
-                tip.rotation = Quaternion.Slerp(tip.rotation, targetRotation, boundedRotationWeight);
+            for (int i = 0; i < IkHints.Length; i++)
+                animator.SetIKHintPositionWeight(IkHints[i], 0f);
         }
 
         private void ResetFootStates()

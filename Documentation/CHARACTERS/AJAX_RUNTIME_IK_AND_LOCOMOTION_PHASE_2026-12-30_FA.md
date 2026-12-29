@@ -32,15 +32,16 @@ The factor 2 represents a complete left/right gait cycle containing two strides.
 
 The BlendTree phase clock removes a second speed multiplier from this state; the existing playback-rate scaling remains active for discrete locomotion clips and action states. The authored Walk/Run/Sprint clips still require in-Editor contact-phase review and, where needed, per-clip phase offsets. The source change cannot certify heel-strike alignment without importing and inspecting the actual FBX takes in Unity.
 
-## Humanoid contact IK
+## Humanoid full-body contact IK
 
-`ActorHumanoidContactIK` is attached to the candidate Animator object, where Unity invokes `OnAnimatorIK`. The candidate controller's base layer enables IK Pass.
+`ActorHumanoidContactIK` supplies goals during Unity's `OnAnimatorIK` callback. The generated candidate controller's base layer explicitly enables IK Pass. Unity's Humanoid solver resolves coupled arm/leg chains and their torso response from hand/foot goals and elbow/knee hints. This is a Humanoid full-body IK path, not a custom FABRIK implementation.
 
 - Valid Humanoid Avatar and a runtime Animator Controller are mandatory.
 - The solver runs at execution order 11000, after `ActorEmbodiment` (10000), so the procedural pose layer cannot overwrite final contacts.
 - Foot probes use a fixed-size `SphereCastNonAlloc` buffer; actor-owned colliders are ignored.
 - Contact capture uses measured world-space foot velocity and a bounded ground gap; a planted foot remains nearly stationary in world space while the actor root advances, and the stance target is locked in world space.
-- Each leg uses a law-of-cosines two-bone solve with measured upper/lower segment lengths and reach clamping.
+- Foot and hand goals use Unity Humanoid IK with knee/elbow hints; Unity resolves the coupled chains rather than directly rotating transforms.
+- IK position, rotation and hint weights are reset every callback before active constraints are applied, preventing stale goals after action transitions.
 - The lock releases on lift-off, loss of grounding, invalid avatar state, or leg reach overrun.
 - Foot orientation follows the sampled surface normal, subject to a minimum walkable-normal threshold.
 - Jump/Fall/Dead actions release grounded locks.

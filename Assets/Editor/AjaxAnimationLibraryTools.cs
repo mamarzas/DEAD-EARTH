@@ -257,6 +257,9 @@ namespace DeadEarth.Editor
 
             AnimatorController controller =
                 AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
+            AnimatorControllerLayer[] controllerLayers = controller.layers;
+            controllerLayers[0].iKPass = true;
+            controller.layers = controllerLayers;
             AnimatorStateMachine machine = controller.layers[0].stateMachine;
 
             controller.AddParameter("GroundSpeed", AnimatorControllerParameterType.Float);
