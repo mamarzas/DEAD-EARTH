@@ -31,5 +31,25 @@ namespace DeadEarth.Audio
             target=now+Math.Abs(distance/rate);
             return IsFinite(target);
         }
+
+        /// <summary>
+        /// Predicts a marker on a one-shot clip. Unlike TryPredictMarkerDspTime, this
+        /// never wraps a marker that has already passed to the next loop iteration.
+        /// Rate is normalized clip phase per DSP second, not per scaled game second.
+        /// </summary>
+        public static bool TryPredictOneShotMarkerDspTime(
+            float normalized, float rate, float marker, double now, out double target)
+        {
+            target = 0d;
+            if (!IsFinite(normalized) || !IsFinite(rate) || !IsFinite(marker) ||
+                !IsFinite(now) || rate <= 0.0001f)
+                return false;
+
+            float phase = Mathf.Clamp01(normalized);
+            float markerPhase = Mathf.Clamp01(marker);
+            float remainingPhase = Mathf.Max(0f, markerPhase - phase);
+            target = now + (double)remainingPhase / rate;
+            return IsFinite(target);
+        }
     }
 }

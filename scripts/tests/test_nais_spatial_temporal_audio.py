@@ -44,7 +44,7 @@ class NaisSpatialTemporalAudioContracts(unittest.TestCase):
         actor = source("Assets/Scripts/Characters/FieldActor.cs")
         self.assertIn("StartReloadAudio(double targetDspTime", weapon)
         self.assertIn("ScheduleManifest3D", weapon)
-        self.assertIn("TryPredictMarkerDspTime", actor)
+        self.assertIn("TryPredictOneShotMarkerDspTime", actor)
         self.assertIn("StartReloadAudio(targetDspTime)", actor)
 
     def test_footsteps_require_actual_semantic_foot_contact_and_one_hearing_stimulus(self):

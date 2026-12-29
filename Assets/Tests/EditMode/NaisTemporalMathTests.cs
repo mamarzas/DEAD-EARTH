@@ -31,6 +31,37 @@ namespace DeadEarth.Tests
             Assert.That(reverse, Is.EqualTo(50.2d).Within(0.0001d));
         }
 
+
+        [Test]
+        public void TryPredictOneShotMarkerDspTime_DoesNotWrapWhenTheMarkerHasPassed()
+        {
+            Assert.IsTrue(DeadEarth.Audio.NaisTemporalMath.TryPredictOneShotMarkerDspTime(
+                0f, 1f, 0.02f, 50d, out double beforeMarker));
+            Assert.That(beforeMarker, Is.EqualTo(50.02d).Within(0.0001d));
+
+            Assert.IsTrue(DeadEarth.Audio.NaisTemporalMath.TryPredictOneShotMarkerDspTime(
+                0.04f, 1f, 0.02f, 50d, out double afterMarker));
+            Assert.That(afterMarker, Is.EqualTo(50d).Within(0.0001d));
+
+            Assert.IsTrue(DeadEarth.Audio.NaisTemporalMath.TryPredictOneShotMarkerDspTime(
+                0.99f, 1f, 0.02f, 50d, out double completedClip));
+            Assert.That(completedClip, Is.EqualTo(50d).Within(0.0001d));
+        }
+
+        [Test]
+        public void TryPredictOneShotMarkerDspTime_RejectsInvalidAndReversePlaybackRates()
+        {
+            Assert.IsFalse(DeadEarth.Audio.NaisTemporalMath.TryPredictOneShotMarkerDspTime(
+                0.1f, 0f, 0.02f, 50d, out double zeroRate));
+            Assert.IsFalse(DeadEarth.Audio.NaisTemporalMath.TryPredictOneShotMarkerDspTime(
+                0.1f, -1f, 0.02f, 50d, out double reverseRate));
+            Assert.IsFalse(DeadEarth.Audio.NaisTemporalMath.TryPredictOneShotMarkerDspTime(
+                float.NaN, 1f, 0.02f, 50d, out double invalidPhase));
+            Assert.AreEqual(0d, zeroRate);
+            Assert.AreEqual(0d, reverseRate);
+            Assert.AreEqual(0d, invalidPhase);
+        }
+
         [Test]
         public void TryPredictMarkerDspTime_RejectsZeroAndNonFiniteRates()
         {

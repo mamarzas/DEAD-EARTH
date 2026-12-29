@@ -921,10 +921,10 @@ namespace DeadEarth.Characters
                     double targetDspTime = AudioSettings.dspTime;
                     if (animationName == "Reload" && state.length > 0.001f && state.speed > 0.001f)
                     {
-                        NaisTemporalMath.TryPredictMarkerDspTime(
+                        NaisTemporalMath.TryPredictOneShotMarkerDspTime(
                             Mathf.Clamp01(state.time / state.length),
-                            state.speed / state.length, 0.02f, AudioSettings.dspTime,
-                            out targetDspTime);
+                            state.speed * Time.timeScale / state.length,
+                            0.02f, AudioSettings.dspTime, out targetDspTime);
                     }
                     if (!Weapon.StartReloadAudio(targetDspTime) && bus != null)
                         bus.FxAt("Reload", transform.position, 20f, transform);
@@ -948,8 +948,11 @@ namespace DeadEarth.Characters
                         AnimatorStateInfo playbackState = animatorRig.IsInTransition(0)
                             ? animatorRig.GetNextAnimatorStateInfo(0)
                             : animatorRig.GetCurrentAnimatorStateInfo(0);
+                        float reloadAnimationClockScale =
+                            animatorRig.updateMode == AnimatorUpdateMode.UnscaledTime ? Time.timeScale : 1f;
                         animatorRig.speed = playbackState.IsName(animatorState)
-                            ? Mathf.Clamp(playbackState.length / Weapon.ReloadDurationSeconds, 0.55f, 1.65f)
+                            ? Mathf.Clamp(playbackState.length * reloadAnimationClockScale /
+                                Weapon.ReloadDurationSeconds, 0.55f, 1.65f)
                             : 1f;
                     }
                     else
@@ -979,9 +982,11 @@ namespace DeadEarth.Characters
                         if (audioState.IsName(animatorState) &&
                             audioState.length > 0.001f && animatorRig.speed > 0.001f)
                         {
-                            NaisTemporalMath.TryPredictMarkerDspTime(
+                            float dspClockScale =
+                                animatorRig.updateMode == AnimatorUpdateMode.UnscaledTime ? 1f : Time.timeScale;
+                            NaisTemporalMath.TryPredictOneShotMarkerDspTime(
                                 audioState.normalizedTime,
-                                animatorRig.speed / audioState.length,
+                                animatorRig.speed * dspClockScale / audioState.length,
                                 0.02f,
                                 AudioSettings.dspTime,
                                 out targetDspTime);

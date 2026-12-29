@@ -49,7 +49,7 @@ class AjaxNaisIntegrationContracts(unittest.TestCase):
         self.assertEqual(1, weapon.count("private float reloadDurationSeconds;"))
         self.assertEqual(1, weapon.count("public bool IsReloading => reloading;"))
         self.assertEqual(1, actor.count("void OnWeaponReloadStarted()"))
-        self.assertIn("TryPredictMarkerDspTime(", actor)
+        self.assertIn("TryPredictOneShotMarkerDspTime(", actor)
         self.assertIn("StartReloadAudio(targetDspTime)", actor)
         self.assertIn("ReloadAudioStarted", actor)
         self.assertIn("ActorAction.Reload", actor)
@@ -89,7 +89,8 @@ class AjaxNaisIntegrationContracts(unittest.TestCase):
         self.assertIn("CharacterAnimationTuning.CalculatePlaybackRate(", animator_block)
         self.assertIn("playbackState.length / Weapon.ReloadDurationSeconds", animator_block)
         self.assertIn("audioState.normalizedTime", animator_block)
-        self.assertEqual(1, animator_block.count("NaisTemporalMath.TryPredictMarkerDspTime("))
+        self.assertIn("Time.timeScale", animator_block)
+        self.assertEqual(1, animator_block.count("NaisTemporalMath.TryPredictOneShotMarkerDspTime("))
         self.assertNotIn("float animatorSpeed = next==", animator_block)
 
 

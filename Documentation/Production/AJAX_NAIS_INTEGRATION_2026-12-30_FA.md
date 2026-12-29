@@ -26,7 +26,7 @@ Reload uses `WeaponController.ReloadRoutine → ReloadStarted → FieldActor ani
 - No package or runtime dependency was added.
 - `Animator.applyRootMotion` remains disabled. `ThirdPersonExplorer` retains CharacterController movement ownership.
 - Footstep loudness and physiology energy coefficients are bounded relative gameplay proxies, not measured SPL calibration or clinical biomechanics.
-- `TryPredictMarkerDspTime` predicts a 2% phase point from current clip state and playback rate. It is not an authored Animation Event.
+- `TryPredictOneShotMarkerDspTime` predicts a 2% phase point on a non-looping reload clip without wrapping a passed marker into another cycle. Playback rate is converted into the DSP clock domain, including Time.timeScale and Animator UnscaledTime mode. It is not an authored Animation Event.
 - DSP telemetry observed through `AudioSource.isPlaying` is frame-quantized diagnostic evidence, not hardware sample-onset measurement.
 - The current content bank still has a generic reload cue; dedicated magazine-removal/insertion and bolt/charging-handle Foley have not been authored.
 - Weapon grip markers and support-hand IK remain deferred until genuine calibrated marker transforms are authored on weapon prefabs.
@@ -61,3 +61,6 @@ Regression coverage now includes:
 - cancellation of the owned scheduled reload voice on interruption/reconfigure/disable.
 
 The integration checks are run as part of the repository-wide Python test discovery and the Ajax source-validation workflow. A green run on the latest integration head is required before this section can be treated as validated.
+
+
+The reload marker predictor was further hardened for non-looping action clips: if the 2% phase has already elapsed, the cue is scheduled at the earliest safe DSP slot rather than one full clip cycle later. The rate conversion accounts for scaled-time versus Animator UnscaledTime modes, so the cue remains phase-aligned when Time.timeScale changes. EditMode coverage now tests before-marker, already-passed, completed-clip, zero-rate, reverse-rate and non-finite cases.
