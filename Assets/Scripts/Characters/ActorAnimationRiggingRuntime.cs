@@ -112,9 +112,12 @@ namespace DeadEarth.Characters
         {
             TwoBoneIKConstraint constraint = GetConstraint(goal);
             if (!constraint || !constraint.IsValid() ||
+                !IsExpectedHint(goal, hint) ||
                 !IsFinite(position) || !IsFinite(hintPosition) ||
-                !IsFinite(rotation))
+                !IsFinite(rotation) || QuaternionLengthSquared(rotation) < 0.000001f)
                 return false;
+
+            rotation = rotation.normalized;
 
             ref TwoBoneIKConstraintData data = ref constraint.data;
             Transform target = data.target;
@@ -223,6 +226,37 @@ namespace DeadEarth.Characters
         /// </summary>
         public void SyncAfterHumanoidGoals()
         {
+            if (rigBuilder && rigBuilder.enabled)
+                rigBuilder.SyncLayers();
+        }
+
+        private static bool IsExpectedHint(AvatarIKGoal goal, AvatarIKHint hint)
+        {
+            switch (goal)
+            {
+                case AvatarIKGoal.LeftFoot: return hint == AvatarIKHint.LeftKnee;
+                case AvatarIKGoal.RightFoot: return hint == AvatarIKHint.RightKnee;
+                case AvatarIKGoal.LeftHand: return hint == AvatarIKHint.LeftElbow;
+                case AvatarIKGoal.RightHand: return hint == AvatarIKHint.RightElbow;
+                default: return false;
+            }
+        }
+
+        private static float QuaternionLengthSquared(Quaternion value)
+        {
+            return value.x * value.x + value.y * value.y +
+                value.z * value.z + value.w * value.w;
+        }
+
+        private void OnDisable()
+        {
+            ResetLimbWeights();
+            SetAimWeight(spineAim, 0f);
+            SetAimWeight(chestAim, 0f);
+            SetAimWeight(upperChestAim, 0f);
+            SetAimWeight(neckAim, 0f);
+            SetAimWeight(headAim, 0f);
+            torsoWeight = 0f;
             if (rigBuilder && rigBuilder.enabled)
                 rigBuilder.SyncLayers();
         }
