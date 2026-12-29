@@ -14,7 +14,7 @@ This source pass consolidates three previously separate Red Bay production branc
 
 ## Source validation available
 
-The terrain morphology branch contributes a deterministic Python numerical reference and regression suite covering profile grade, route masks, landform relief, gully clearance, objective anchors and builder wiring. The floodplain branch contributes ecology regression cases and an Editor density-coverage gate. The PBR branch contributes deterministic periodic texture generation and source-level tests. The new CC0 source shortlist records seven external asset candidates with license evidence and LOD/material metadata.
+The terrain morphology branch contributes a deterministic Python numerical reference and regression suite covering profile grade, route masks, landform relief, gully clearance, objective anchors and builder wiring. The floodplain branch contributes ecology regression cases and an Editor density-coverage gate. The PBR branch contributes deterministic periodic texture generation and source-level tests. The new CC0 source shortlist records eleven external asset candidates with license evidence and LOD/material metadata.
 
 ## Important state boundary
 
