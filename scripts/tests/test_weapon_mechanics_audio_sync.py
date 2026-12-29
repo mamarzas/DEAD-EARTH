@@ -47,6 +47,9 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
         self.assertIn("handleNode.IsChildOf(boltNode)", runtime)
         self.assertIn("boltNode.IsChildOf(handleNode)", runtime)
         self.assertIn("HasCompleteReloadSequence", runtime)
+        self.assertIn("ScheduleMissedCuesAtCompletion(AudioSettings.dspTime)", runtime)
+        self.assertIn("if (cue.Scheduled || cue.Voice || !cue.Clip)", runtime)
+        self.assertNotIn("CancelFutureVoices", runtime)
 
     def test_red_bay_mechanical_cues_use_existing_foley_bus_and_pooled_director(self):
         runtime = read("Assets/Scripts/Combat/WeaponMechanicsAudioRuntime.cs")

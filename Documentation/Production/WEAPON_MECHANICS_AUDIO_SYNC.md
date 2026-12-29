@@ -124,6 +124,13 @@ The selected implementation is native C# synthesis feeding the existing runtime.
 
 The Unity EditMode suite separately loads all six imported weapon Resources prefabs, validates actual bound nodes and projected travel, drives magazine/bolt/charging-handle transforms through the runtime pose function, checks rest-pose cancellation, reads the generated AudioClip samples, and verifies the device-derived DSP lead. Those Unity tests still require the pinned Unity Editor and imported LFS payloads.
 
+## Completion, fallback and mechanical hierarchy corrections
+
+- At the end of a reload, already-reserved DSP voices are allowed to finish. The runtime submits only cues that genuinely missed/rejected their marker and have no reserved voice; it no longer cancels valid cues merely because their buffer-safe DSP onset lies a few milliseconds after the gameplay coroutine completes.
+- A pool rejection is counted and retried with bounded backoff while the animation is active. At the final completion boundary, any still-missed cue is submitted once through the same pooled scheduler and its actual safe-lead delay is recorded.
+- If an imported charging-handle node is nested under the bolt node, or the bolt is nested under the handle node, only the parent assembly is translated. This prevents a double displacement of child geometry.
+- Breach12 has no detachable-magazine mesh in the audited GLB. It receives bolt motion and bolt Foley, while the existing broad reload cue is retained because there is no complete magazine-plus-bolt mechanical sequence to replace it. The five other weapon models suppress the broad cue only when both magazine and bolt geometry are bound.
+
 ## Validation and release boundary
 
 This change adds:
