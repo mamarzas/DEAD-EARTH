@@ -8,6 +8,8 @@ using DeadEarth.EditorTools;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
 
 namespace DeadEarth.Editor
 {
@@ -130,7 +132,6 @@ namespace DeadEarth.Editor
 
             GameObject prefabContents = PrefabUtility.LoadPrefabContents(CandidatePrefabPath);
             GameObject sampleRoot = null;
-            bool startedAnimationMode = false;
             try
             {
                 Animator prefabAnimator = prefabContents.GetComponentInChildren<Animator>(true);
@@ -183,12 +184,6 @@ namespace DeadEarth.Editor
                 List<MotionMatchingSampleRecord> samples =
                     new List<MotionMatchingSampleRecord>();
 
-                if (!AnimationMode.InAnimationMode())
-                {
-                    AnimationMode.StartAnimationMode();
-                    startedAnimationMode = true;
-                }
-
                 for (int clipIndex = 0; clipIndex < selected.Count; clipIndex++)
                 {
                     ClipBake item = selected[clipIndex];
@@ -208,30 +203,46 @@ namespace DeadEarth.Editor
                     List<Vector3> rightFootPositions = new List<Vector3>(item.SampleCount);
                     List<float[]> clipPoseRows = new List<float[]>(item.SampleCount);
 
-                    for (int sampleIndex = 0; sampleIndex < item.SampleCount; sampleIndex++)
+                    PlayableGraph sampleGraph = PlayableGraph.Create(
+                        "DE_AjaxMotionMatchingBake_" + item.Clip.name);
+                    try
                     {
-                        float time = sampleIndex / SampleRate;
+                        sampleGraph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+                        AnimationPlayableOutput output = AnimationPlayableOutput.Create(
+                            sampleGraph, "AjaxMotionMatchingBake", sampleAnimator);
+                        AnimationClipPlayable clipPlayable =
+                            AnimationClipPlayable.Create(sampleGraph, item.Clip);
+                        output.SetSourcePlayable(clipPlayable);
+                        sampleGraph.Play();
 
-                        AnimationMode.BeginSampling();
-                        AnimationMode.SampleAnimationClip(sampleRoot, item.Clip, time);
-                        AnimationMode.EndSampling();
+                        for (int sampleIndex = 0; sampleIndex < item.SampleCount; sampleIndex++)
+                        {
+                            float time = sampleIndex / SampleRate;
+                            clipPlayable.SetTime(time);
+                            sampleGraph.Evaluate(0f);
 
-                        float[] pose = CapturePose(
-                            sampleAnimatorRoot, sampleAnimator, poseBones);
-                        clipPoseRows.Add(pose);
-                        leftFootPositions.Add(sampleAnimatorRoot.InverseTransformPoint(
-                            sampleAnimator.GetBoneTransform(HumanBodyBones.LeftFoot).position));
-                        rightFootPositions.Add(sampleAnimatorRoot.InverseTransformPoint(
-                            sampleAnimator.GetBoneTransform(HumanBodyBones.RightFoot).position));
+                            float[] pose = CapturePose(
+                                sampleAnimatorRoot, sampleAnimator, poseBones);
+                            clipPoseRows.Add(pose);
+                            leftFootPositions.Add(sampleAnimatorRoot.InverseTransformPoint(
+                                sampleAnimator.GetBoneTransform(HumanBodyBones.LeftFoot).position));
+                            rightFootPositions.Add(sampleAnimatorRoot.InverseTransformPoint(
+                                sampleAnimator.GetBoneTransform(HumanBodyBones.RightFoot).position));
 
-                        Vector3 localDirection = item.Direction.normalized;
-                        float[] trajectory = BuildTrajectory(
-                            localDirection * item.ReferenceSpeed);
-                        rawPoseRows.Add(pose);
-                        rawTrajectoryRows.Add(trajectory);
-                        samples.Add(new MotionMatchingSampleRecord(
-                            clipIndex, time, item.Clip.length,
-                            item.ActionTag, MotionContactMask.None));
+                            Vector3 localDirection = item.Direction.normalized;
+                            float[] trajectory = BuildTrajectory(
+                                localDirection * item.ReferenceSpeed);
+                            rawPoseRows.Add(pose);
+                            rawTrajectoryRows.Add(trajectory);
+                            samples.Add(new MotionMatchingSampleRecord(
+                                clipIndex, time, item.Clip.length,
+                                item.ActionTag, MotionContactMask.None));
+                        }
+                    }
+                    finally
+                    {
+                        if (sampleGraph.IsValid())
+                            sampleGraph.Destroy();
                     }
 
                     float leftMin = float.PositiveInfinity;
@@ -278,10 +289,6 @@ namespace DeadEarth.Editor
                                 current.clipDurationSeconds, current.actionTag, contacts);
                     }
                 }
-
-                if (startedAnimationMode)
-                    AnimationMode.StopAnimationMode();
-                startedAnimationMode = false;
 
                 float[] poseMeans, poseScales;
                 float[] velocityMeans, velocityScales;
@@ -389,8 +396,6 @@ namespace DeadEarth.Editor
             }
             finally
             {
-                if (startedAnimationMode && AnimationMode.InAnimationMode())
-                    AnimationMode.StopAnimationMode();
                 if (sampleRoot)
                     UnityEngine.Object.DestroyImmediate(sampleRoot);
                 if (prefabContents)
