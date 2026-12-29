@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Breach12
   m_EditorClassIdentifier:
   weaponId: Breach12
-  visualModelName: q-guns50-shotgun-1
+  visualModelName: Breach12
   visualLocalPosition: {x: 0, y: 0, z: 0}
   visualLocalEuler: {x: 0, y: 0, z: 0}
   visualLocalScale: {x: 1, y: 1, z: 1}

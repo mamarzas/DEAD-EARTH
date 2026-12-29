@@ -382,24 +382,59 @@ def main():
         errors.append(f"Invalid Landing.json model manifest: {exc}")
 
     expected_weapon_visuals = {
-        "ViperSMG": "q-guns50-submachinegun-1",
-        "Breach12": "q-guns50-shotgun-1",
-        "SentinelAR": "q-guns50-assaultrifle2-1",
-        "Longwatch": "q-guns50-sniperrifle-1",
+        "K9": "K9",
+        "AR4": "AR4",
+        "ViperSMG": "ViperSMG",
+        "Breach12": "Breach12",
+        "SentinelAR": "SentinelAR",
+        "Longwatch": "Longwatch",
     }
     weapon_visual_root = ROOT / "Assets/Resources/Models/Imported/Weapons"
+    combat_item_root = ROOT / "Assets/Resources/Models/Imported/CombatItems"
     field_models = read_text("Assets/Scripts/World/FieldModels.cs")
     require('Resources.Load<GameObject>("Models/Imported/Weapons/" + name)' in field_models,
-            "FieldModels must resolve approved imported weapon GLBs through Resources.")
+            "FieldModels must resolve imported weapon GLBs through Resources.")
+    require('Resources.Load<GameObject>("Models/Imported/CombatItems/" + name)' in field_models,
+            "FieldModels must resolve imported combat-item GLBs through Resources.")
     for weapon_id, model_key in expected_weapon_visuals.items():
         weapon_text = read_text(f"Assets/Resources/Weapons/{weapon_id}.asset")
         require(re.search(r"^\s*visualModelName:\s*" + re.escape(model_key) + r"\s*$",
                           weapon_text, re.MULTILINE) is not None,
-                f"{weapon_id} must retain its authored visual-model mapping to {model_key}.")
+                f"{weapon_id} must keep its stable visual-model mapping to {model_key}.")
         model_path = weapon_visual_root / f"{model_key}.glb"
         valid_glb = model_path.is_file() and model_path.read_bytes()[:4] == b"glTF"
         require(valid_glb,
                 f"{weapon_id} visual resource is missing or is not a GLB 2.0 payload: {model_path.relative_to(ROOT)}")
+
+    expected_combat_items = ("CombatKnife", "FragGrenade", "SmokeGrenade", "FlashGrenade")
+    for item_id in expected_combat_items:
+        item_path = combat_item_root / f"{item_id}.glb"
+        require(item_path.is_file() and item_path.read_bytes()[:4] == b"glTF",
+                f"Combat-item visual is missing or is not GLB 2.0: {item_path.relative_to(ROOT)}")
+
+    try:
+        weapon_manifest = json.loads(read_text("Documentation/Production/WEAPON_ASSET_IMPORT_MANIFEST.json"))
+        required_ids = set(expected_weapon_visuals) | set(expected_combat_items)
+        manifest_assets = {asset["id"]: asset for asset in weapon_manifest.get("assets", [])}
+        require(set(manifest_assets) == required_ids,
+                "Weapon asset provenance manifest must cover all six firearms, knife and three grenades.")
+        require(weapon_manifest.get("upstreamCommit") == "7c5f6917fe050211ab05974baa646a0cf0bbe113",
+                "Weapon asset intake must remain pinned to the reviewed immutable upstream commit.")
+        require(weapon_manifest.get("sourceTextureResolution") == 4096 and
+                weapon_manifest.get("runtimeTextureResolution") == 2048,
+                "Weapon source masters must retain native 4K maps and Android runtime derivatives must be 2K.")
+        for asset_id, asset in manifest_assets.items():
+            require(asset.get("license") in ("CC BY 4.0", "CC0 1.0"),
+                    f"{asset_id} has no approved free asset license recorded.")
+            require(all(tuple(image.get("resolution", [])) == (2048, 2048)
+                        for image in asset.get("runtimeImages", [])) and
+                    len(asset.get("runtimeImages", [])) >= 3,
+                    f"{asset_id} runtime PBR maps must be complete 2K textures.")
+            if asset.get("kind") == "weapon":
+                require(asset.get("muzzleLocalPositionSourceAxisMinusZMetres") is not None,
+                        f"{asset_id} must record its geometry-derived muzzle marker.")
+    except (json.JSONDecodeError, KeyError, TypeError, OSError) as exc:
+        errors.append(f"Invalid weapon asset provenance manifest: {exc}")
 
     campaign_art_names = (
         "AjaxField", "CoastToForest", "Blacksite", "CypherRadio", "DispersalCore",

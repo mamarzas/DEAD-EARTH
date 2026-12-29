@@ -6,6 +6,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 953a736141dc5342a0e807ccd4954160, type: 3}
   m_Name: K9
   weaponId: K9
+  visualModelName: K9
+  visualLocalPosition: {x: 0, y: 0, z: 0}
+  visualLocalEuler: {x: 0, y: 0, z: 0}
+  visualLocalScale: {x: 1, y: 1, z: 1}
+  muzzleForwardOffset: 0
   displayName: K9 Service Pistol
   displayNameFa: تپانچه سازمانی K9
   description: Compact semi-automatic sidearm issued at the start of the operation.

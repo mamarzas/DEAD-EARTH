@@ -12,22 +12,24 @@ License reference: https://creativecommons.org/publicdomain/zero/1.0/
 
 Do not add ripped maps, extracted models, logos, or textures from commercial games. Use these licensed modular assets to build original environments.
 
-## Weapon variants — runtime-linked
+## Campaign weapons and combat-item visuals — updated 2026-12-29
 
-The weapon source set was reconciled against the actual `WeaponDefinition` assets. Four distinct GLB silhouettes are still required by the campaign armory and therefore remain connected:
+The previous four-model Quaternius/Kenney weapon visual set was superseded by the audited multi-creator import recorded in [WEAPON_ASSET_SELECTION_2026-12-29.md](Production/WEAPON_ASSET_SELECTION_2026-12-29.md). The six campaign `WeaponDefinition` identities and balance/progression data are unchanged.
 
-| WeaponDefinition | Visual model key | Role |
+| Stable project ID | Current visual model | Role |
 | --- | --- | --- |
-| `ViperSMG` | `q-guns50-submachinegun-1` | Close-range automatic weapon |
-| `Breach12` | `q-guns50-shotgun-1` | Shotgun |
-| `SentinelAR` | `q-guns50-assaultrifle2-1` | Alternate assault rifle |
-| `Longwatch` | `q-guns50-sniperrifle-1` | Precision rifle |
+| `K9` | SIG M17 | Service sidearm |
+| `AR4` | M4A1 carbine | Standard field rifle |
+| `SentinelAR` | AK-12 | Alternate assault rifle |
+| `ViperSMG` | SIG MPX | Compact automatic weapon |
+| `Breach12` | Benelli M4 / M1014 | Semi-automatic tactical shotgun |
+| `Longwatch` | M2010 ESR | Precision rifle |
 
-These four GLBs are stored at `Assets/Resources/Models/Imported/Weapons/`. `FieldModels.Spawn` resolves that path through glTFast's Unity ScriptedImporter, and each matching `WeaponDefinition` keeps its existing stable ID, progression gate and independent balance profile. The Unity EditMode weapon-catalogue test and repository validator now check that each configured visual resource exists.
+Runtime weapon GLBs resolve from `Assets/Resources/Models/Imported/Weapons/<ID>.glb`; the six `WeaponDefinition.visualModelName` values use their stable project IDs. The new combat-item visuals resolve from `Assets/Resources/Models/Imported/CombatItems/`: `CombatKnife`, `FragGrenade`, `SmokeGrenade` and `FlashGrenade`. `FieldModels.Spawn` has an additive resolver for that path.
 
-The remaining four weapon candidates had no active `WeaponDefinition` or progression reference and were removed from the tracked tree. This preserves the four required weapon roles without retaining unused duplicate silhouettes.
+Ten 4K archival masters are kept outside `Resources` at `Assets/ArtSource/Weapons/Source`; ten Android runtime GLBs use 2K derivatives generated from the authentic 4K source maps. Per-model creator, source URL, license, checksums, mesh/node counts and texture-match evidence live in `Documentation/Production/WEAPON_ASSET_IMPORT_MANIFEST.json`. Shipped attribution is in `Assets/Resources/ArtCredits/WeaponAssets.txt`.
 
-**Quality status:** the four retained source models are still low-poly CC0 pack assets. They are transitional visual dependencies for distinct weapon silhouettes, not a final AAA art approval. A replacement must pass PBR/material, silhouette, scale, hand-grip, muzzle-origin, animation, LOD and Android profiling gates before the old visual is retired. Do not blank their `visualModelName` fields or allow the runtime to silently fall back to generic primitives.
+**Rig/animation and release boundary:** selected models contain separate mesh nodes for mechanical pieces, but no skeletal skins or animation clips. They are not described as rigged. Geometry, map dimensions and GLB structure passed the automated import pipeline; visual calibration, authored weapon/knife/grenade animation, LODs, collisions, gameplay throwable/melee systems, VFX/audio, Unity Editor/PlayMode and Android device profiling remain separate production gates. These assets have not received final AAA visual sign-off.
 
 ## Added environment kit
 
@@ -45,7 +47,7 @@ The chosen kit is deliberately modular and comparatively light. A much larger Do
 - Unity Editor: `6000.7.1f1` (the version recorded by the project).
 - Render pipeline: URP `17.7.0`.
 - Importer: `com.unity.cloud.gltfast` pinned to `6.21.0`.
-- Four campaign weapon GLBs are connected under `Assets/Resources/Models/Imported/Weapons`; their visual-quality replacement remains an explicit production gate.
+- Six campaign weapon GLBs and four combat-item GLBs are connected under the dedicated `Resources/Models/Imported` paths. Their Unity import, visual and Android acceptance gates remain documented in the weapon asset selection record.
 - Environment models remain normal project assets under `Assets/GameArt/CC0ShooterLibrary/Environment`; they are not loaded through `Resources`.
 
 glTFast uses Unity's Editor ScriptedImporter to turn `.glb`/ `.gltf` files into native Unity assets. The package is pinned in `Packages/manifest.json`; Unity will generate/update `Packages/packages-lock.json` when the project is opened. Do not hand-author that lock file.
@@ -93,7 +95,7 @@ The generator does not alter Chapter 01, the campaign database, mission progress
 
 ## Mobile production checks still required
 
-The repository has not been opened in a local Unity Editor in this integration session. Therefore model import warnings, material appearance, weapon orientation, collisions, NavMesh baking, Android memory, and frame-time performance are **not yet verified**. On the first Unity open:
+The repository has not been opened in the pinned local Unity Editor in this integration session. The import action and static validators passed, but model importer settings, material appearance, weapon orientation, collisions, NavMesh baking, Android memory and frame-time performance are **not yet verified**. On the next licensed Unity Editor run:
 
 1. Let Package Manager resolve glTFast and let the Editor finish importing the GLBs.
 2. Inspect every imported weapon from the player's shoulder camera; tune scale, rotation, grip position, and muzzle transform before wiring it to a WeaponDefinition.
@@ -101,7 +103,7 @@ The repository has not been opened in a local Unity Editor in this integration s
 4. Add LODs or simplify oversized meshes, compress textures, add explicit colliders only where needed, then bake and test NavMesh.
 5. Build and profile on a representative Android device before enabling the environment kit in a shipped scene.
 
-No existing weapon stats, Chapter 01 placements, enemy behavior, or mission progression are changed by this art-import change.
+No existing weapon stats, Chapter 01 placements, enemy behavior, or mission progression are changed by this art-import change. Knife and grenade gameplay, collision, physics, throw/fuse/damage behaviour, VFX and audio are not implied by their imported visuals.
 
 ## Selected future map candidate — Abandoned City Street
 
