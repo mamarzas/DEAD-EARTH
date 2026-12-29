@@ -101,6 +101,13 @@ jobs:
         with:
           # Legacy source-package archives are excluded from the build; all project LFS payloads are hydrated explicitly below.
           lfs: false
+      - name: Hydrate the two approved Ajax source-stage GLBs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          git lfs fetch --include="Assets/ArtSource/Characters/Ajax/**" origin HEAD
+          git lfs checkout -- Assets/ArtSource/Characters/Ajax/AjaxReference.glb Assets/ArtSource/Characters/Ajax/AjaxRigged.glb
       - name: Enforce Runtime vs quarantine Git LFS boundary
         run: python scripts/validate_runtime_lfs_boundary.py
       - name: Explain missing Unity license
