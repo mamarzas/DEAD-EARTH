@@ -1,6 +1,6 @@
 # DEAD-EARTH — Cloud Unity Workstation
 
-**وضعیت:** بستهٔ آماده‌سازی روی Branch آزمایشی ساخته شده است؛ هنوز هیچ Windows GPU Host خریداری یا Provision نشده و هیچ Unity Editor واقعی در Cloud اجرا نشده است.
+**وضعیت:** یک GitHub Codespace موقت 4-core برای کار ابری روی Branch آزمایشی ایجاد شده است؛ این محیط CPU-only است و هنوز Unity Editor واقعی، GPU Rendering یا Play Mode گرافیکی در آن اجرا نشده است. هیچ Windows GPU Host خریداری یا Provision نشده است.
 
 ## هدف
 
@@ -28,9 +28,23 @@
 - Do not use free Colab RDP/SSH or public tunnel scripts: Google's free managed Colab runtime expressly disallows remote desktops/SSH. Treat Kaggle as a notebook GPU, not as a persistent VNC VPS.
 - Google Cloud Free Trial is not a free GPU-VM fallback: during the non-billable trial, GPU attachment, quota increases and Windows Server VM creation are disabled. Once a real Unity desktop becomes essential, evaluate a paid GPU VM only after an explicit cost/budget review; otherwise use the monthly Shadow fallback.
 
-The free compute assessment is the authoritative matrix of service limits, costs, risks, and currently tested alternatives. No Lightning account or VM has been created from ChatGPT; the account owner must start the free Studio through the browser interface.
+The free compute assessment is the authoritative matrix of service limits, costs, risks, and currently tested alternatives. A Lightning AI account/VM has not been provisioned. The temporary GitHub Codespace described above is active for CPU-only engineering; a separate GPU desktop still requires an eligible host and a verified no-charge credit balance.
 
 ## 
+## موقتاً از GitHub Codespaces استفاده می‌کنیم
+
+برای کارهای سورس، تست، Roslyn، بررسی Repository و آماده‌سازی Pipeline، یک Codespace موقت روی همان PR #161 ساخته شده است:
+
+- Repository: `mamarzas/DEAD-EARTH`
+- Branch: `feature/cloud-unity-workstation-refresh-2026-12-29`
+- Machine: چهار هسته CPU، 16 GB RAM، دیسک 32 GB، منطقه US West
+- مسیر بازکردن در مرورگر: [DEAD-EARTH Codespace](https://github.com/codespaces/ubiquitous-doodle-r4xg7975g7r93xqpr?editor=web)
+- GitHub Free personal quota: ماهانه 120 core-hour و 15 GB-month storage. ماشین 4-core به‌ازای هر ساعت فعالیت 4 core-hour مصرف می‌کند. Codespace هنگام بیکاری پس از 30 دقیقه Stop می‌شود؛ storage تا زمان حذف همچنان باقی می‌ماند. قبل از پایان کار Stop یا Delete شود.
+- این Codespace GPU ندارد و جایگزین Desktop Unity Editor نیست. برای مرور سورس، اجرای Python/Roslyn و تست‌های CPU مناسب است؛ Game View، رندر GPU، Play Mode گرافیکی، Android device QA یا performance profiling را اثبات نمی‌کند.
+- Dev Container پیش‌فرض فقط محیط توسعه و افزونه‌های پایه را باز می‌کند. هیچ LFS transfer، clone خصوصی، upload، push یا تغییر Asset را خودکار اجرا نمی‌کند. انتقال 29 بستهٔ قرنطینه‌شده باید فقط از مسیر مجزای مستندشده و پس از audit مستقل انجام شود.
+
+Unity Editor روی Linux به محیط Desktop سازگار و GPU پشتیبانی‌شده نیاز دارد؛ برای Headless Editor نیز License معتبر و سازگاری Runtime باید جداگانه اثبات شود. Codespaces فعلی را به‌عنوان محیط CPU/headless-experiment ثبت می‌کنیم، نه یک Workstation کامل Production.
+
 ## Workstation پیشنهادی
 
 **انتخاب پیشنهادی اول: Shadow PC Pro — Expert Pro در منطقهٔ اروپا.**
