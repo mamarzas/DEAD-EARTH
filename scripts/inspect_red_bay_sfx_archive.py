@@ -19,7 +19,9 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = ROOT / "Documentation/Production/RED_BAY_GENERATED_SFX_PACK_V1.json"
-ARCHIVE_ROOT = "DEAD_EARTH_RedBay_Generated_Audio_v1_Package/SFX/Generated/"
+PACKAGE_ROOT = "DEAD_EARTH_RedBay_Generated_Audio_v1_Package/"
+ARCHIVE_ROOT = PACKAGE_ROOT + "SFX/Generated/"
+SOURCE_RAW_ROOT = PACKAGE_ROOT + "Source_Raw/"
 MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
 MAX_WAV_BYTES = 16 * 1024 * 1024
 
@@ -97,14 +99,27 @@ def main() -> int:
                 "endFrame": end,
                 "peakPcm16": peak,
             }, ensure_ascii=False))
+        raw_names = {SOURCE_RAW_ROOT + event["file"] for event in contract["events"]}
+        found_raw = {name for name, info in infos.items()
+                     if not info.is_dir() and name.startswith(SOURCE_RAW_ROOT)}
+        if found_raw != raw_names:
+            raise ValueError("Source_Raw reference WAV list differs from the six declared source files.")
+        for name in sorted(found_raw):
+            raw = archive.read(infos[name])
+            print(json.dumps({
+                "sourceRawReference": name,
+                "sha256": hashlib.sha256(raw).hexdigest(),
+                "byteLength": len(raw),
+                "installedToRuntime": False,
+            }))
         unexpected_audio = [
             name for name, info in infos.items()
-            if not info.is_dir() and name not in expected
+            if not info.is_dir() and name not in expected and name not in raw_names
             and name.lower().endswith((".wav", ".ogg", ".mp3", ".flac", ".aiff", ".aif"))
         ]
         if unexpected_audio:
             raise ValueError("Unexpected additional audio payloads: " + ", ".join(unexpected_audio))
-        print("READ_ONLY_INSPECTION_PASS=source ZIP contains all six expected WAVs; no unexpected audio member")
+        print("READ_ONLY_INSPECTION_PASS=6 runtime WAVs verified; 6 Source_Raw references inventoried and left out of Runtime.")
     return 0
 
 
