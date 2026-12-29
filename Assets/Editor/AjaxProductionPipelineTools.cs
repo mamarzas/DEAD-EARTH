@@ -100,6 +100,9 @@ namespace DeadEarth.Editor
             // menu and headless Unity CLI execute the exact same path.
             Selection.activeObject = selectedModel;
             AjaxRiggedCandidateTools.BuildCandidate();
+            if (!AjaxRiggedCandidateTools.LastBuildSucceeded)
+                throw new InvalidOperationException(
+                    "Ajax rigged candidate builder did not complete successfully. Check the Unity Console.");
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
@@ -110,6 +113,9 @@ namespace DeadEarth.Editor
             // candidate has a valid Humanoid Avatar and its pinned CC0 provenance
             // and FBX digest match the staged intake manifest.
             AjaxAnimationLibraryTools.ImportAndBuild();
+            if (!AjaxAnimationLibraryTools.LastBuildSucceeded)
+                throw new InvalidOperationException(
+                    "Ajax CC0 animation import/retarget builder did not complete successfully. Check the Unity Console.");
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
