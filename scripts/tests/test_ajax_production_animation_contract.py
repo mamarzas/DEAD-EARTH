@@ -205,7 +205,7 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         source = MOTION_MATCHING_RUNTIME.read_text(encoding="utf-8")
         contact = (ROOT / "Assets/Scripts/Characters/ActorHumanoidContactIK.cs").read_text(encoding="utf-8")
         pipeline = PIPELINE_ORCHESTRATOR.read_text(encoding="utf-8")
-        self.assertIn('TryFindBestMatch(', source)
+        self.assertIn('TryFindBestMatchCoarse(', source)
         self.assertIn('NormalizeQuery(pose, velocity, trajectory)', source)
         self.assertIn('ActorAction.Walk', source)
         self.assertIn('ActorAction.Run', source)
