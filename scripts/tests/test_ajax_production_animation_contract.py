@@ -39,6 +39,9 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertLess(human, generic)
         self.assertIn("avatar.isHuman", source)
         self.assertIn('Map("Hips", "Hips")', source)
+        self.assertIn('Map("Spine", "Spine02")', source)
+        self.assertIn('Map("Chest", "Spine01")', source)
+        self.assertIn('Map("UpperChest", "Spine")', source)
         self.assertIn('Map("RightHand", "RightHand")', source)
 
     def test_cc0_animation_importer_uses_humanoid_and_preserves_no_root_motion(self):
