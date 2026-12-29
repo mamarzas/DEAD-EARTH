@@ -121,6 +121,24 @@ def build_archive(tamper_name: str | None = None,
 
 
 class RedBaySfxMaterializerTests(unittest.TestCase):
+    def test_production_contract_hashes_are_valid_and_match_manifest_and_installer(self):
+        root = Path(__file__).resolve().parents[2]
+        contract = json.loads((root / "Documentation/Production/RED_BAY_GENERATED_SFX_PACK_V1.json").read_text())
+        manifest = json.loads((root / "Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json").read_text())
+        installer = (root / "Assets/Editor/RedBayGeneratedSfxInstaller.cs").read_text()
+        self.assertEqual(len(contract["events"]), 6)
+        manifest_entries = {entry["id"]: entry for entry in manifest["entries"]}
+        for event in contract["events"]:
+            digest = event["sha256"]
+            self.assertEqual(len(digest), 64, event["id"])
+            self.assertRegex(digest, r"^[0-9a-f]{64}$", event["id"])
+            self.assertIn(digest, installer, event["id"])
+            runtime = manifest_entries[event["id"]]
+            self.assertEqual(runtime["resourcesPath"], event["resourcesPath"])
+            self.assertEqual(runtime["bus"], event["bus"])
+            self.assertFalse(runtime["loop"])
+
+
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.project_root = Path(self.temp.name)
