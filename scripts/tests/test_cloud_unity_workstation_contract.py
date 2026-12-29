@@ -3,6 +3,7 @@
 These tests do not claim that a real Windows/Unity environment was exercised.
 """
 from pathlib import Path
+import json
 import hashlib
 import re
 import unittest
@@ -216,6 +217,20 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         self.assertIn("L4 24GB را 0.79 دلار", source)
         self.assertNotIn("تا 80 ساعت اعتبار GPU رایگان", source)
         self.assertNotIn("75 ساعت T4 16GB", source)
+
+
+    def test_codespaces_workspace_is_least_privilege_and_never_auto_runs_asset_transfer(self):
+        config = json.loads((ROOT / ".devcontainer" / "devcontainer.json").read_text(encoding="utf-8"))
+        self.assertIn("CPU-only", config["name"])
+        self.assertEqual(config["hostRequirements"]["cpus"], 4)
+        self.assertEqual(config["hostRequirements"]["memory"], "16gb")
+        self.assertEqual(config["hostRequirements"]["storage"], "32gb")
+        for key in ("postCreateCommand", "postStartCommand", "onCreateCommand", "updateContentCommand"):
+            self.assertNotIn(key, config)
+        serialized = json.dumps(config, sort_keys=True)
+        self.assertNotIn("DEAD-EARTH-ASSET-STAGING", serialized)
+        self.assertNotIn("transfer-staging-lfs-codespaces.sh", serialized)
+        self.assertIn("Documentation/CLOUD_UNITY_WORKSTATION.md", serialized)
 
 
 if __name__ == "__main__":
