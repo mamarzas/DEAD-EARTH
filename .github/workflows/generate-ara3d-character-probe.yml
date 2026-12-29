@@ -1,0 +1,268 @@
+name: Generate Ara3D humanoid candidates for DEAD-EARTH
+
+on:
+  push:
+    branches:
+      - assets/ara3d-character-intake-v2-2026-12-29
+    paths:
+      - ".github/workflows/generate-ara3d-character-probe.yml"
+      - "Tools/CharacterRigHarvest/recipes/**"
+      - "Tools/CharacterRigHarvest/prepare_ara3d_cli_params.py"
+      - "Tools/CharacterRigHarvest/validate_ara3d_character_batch.py"
+      - "Tools/CharacterRigHarvest/test_ara3d_character_pipeline.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: ara3d-character-intake-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate-and-stage:
+    name: Generate four canonical human archetype probes
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      source_branch: ${{ steps.stage.outputs.source_branch }}
+      source_commit: ${{ steps.stage.outputs.source_commit }}
+      intake_pr: ${{ steps.stage.outputs.intake_pr }}
+    env:
+      ARA3D_VERSION: "0.34.0"
+      ARA3D_SOURCE_COMMIT: "82fbaaa689d6b94fea5c05fda8edea6372c523be"
+      ARA3D_LICENSE_GIT_BLOB: "7d1ae724bc391c931871ad994d6e58f6c78c5d00"
+      ARA3D_ASSETS_LICENSE_GIT_BLOB: "26447de7b6f75222908595d5e05feb5db11f841b"
+    steps:
+      - name: Checkout DEAD-EARTH authoring branch without unrelated LFS assets
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          lfs: false
+          persist-credentials: true
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deterministic validation dependency
+        run: python -m pip install --disable-pip-version-check Pillow==11.1.0
+
+      - name: Run recipe and archetype contract tests
+        run: python -m unittest Tools/CharacterRigHarvest/test_ara3d_character_pipeline.py -v
+
+      - name: Prepare complete Ara CLI HumanParams
+        run: |
+          set -euo pipefail
+          python Tools/CharacterRigHarvest/prepare_ara3d_cli_params.py \
+            --recipes Tools/CharacterRigHarvest/recipes \
+            --out /tmp/ara3d-params
+
+      - name: Export pinned Ara3D models and animation sets
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ARA3D_TELEMETRY=0
+          export CI=1
+          mkdir -p /tmp/ara3d-exports
+          for RECIPE in Tools/CharacterRigHarvest/recipes/*.ara-character.json; do
+            ARCHETYPE="$(basename "$RECIPE" .ara-character.json)"
+            NAME="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["params"]["name"])' "$RECIPE")"
+            FACE_SEED="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["newFace"])' "$RECIPE")"
+            PARAMS="/tmp/ara3d-params/$NAME.params.json"
+            OUT="/tmp/ara3d-exports/$ARCHETYPE"
+            test -s "$PARAMS"
+            mkdir -p "$OUT"
+            echo "::group::Ara3D $ARCHETYPE ($NAME)"
+            npx --yes "ara3d@${ARA3D_VERSION}" export \
+              --params "$PARAMS" \
+              --new-face "$FACE_SEED" \
+              --formats glb,fbx \
+              --animations idle,walk,run,shooter,jump \
+              --detail high \
+              --out "$OUT"
+            test -s "$OUT/$NAME.glb"
+            test -s "$OUT/$NAME.fbx"
+            echo "::endgroup::"
+          done
+
+      - name: Stage source files, exact license notices and provenance
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          ARA_ROOT="AssetStaging/CharacterRigSources/Ara3DGen"
+          mkdir -p "$ARA_ROOT"
+          for RECIPE in Tools/CharacterRigHarvest/recipes/*.ara-character.json; do
+            ARCHETYPE="$(basename "$RECIPE" .ara-character.json)"
+            NAME="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["params"]["name"])' "$RECIPE")"
+            DEST="$ARA_ROOT/$ARCHETYPE"
+            mkdir -p "$DEST"
+            cp "/tmp/ara3d-exports/$ARCHETYPE/$NAME.glb" "$DEST/"
+            cp "/tmp/ara3d-exports/$ARCHETYPE/$NAME.fbx" "$DEST/"
+            cp "$RECIPE" "$DEST/recipe.ara-character.json"
+            cp "/tmp/ara3d-params/$NAME.params.json" "$DEST/cli.params.json"
+          done
+
+          curl --fail --silent --show-error --location \
+            "https://raw.githubusercontent.com/olatunde85/3d-gen/$ARA3D_SOURCE_COMMIT/LICENSE" \
+            -o "$ARA_ROOT/LICENSE-Ara3DGen-MIT.txt"
+          curl --fail --silent --show-error --location \
+            "https://raw.githubusercontent.com/olatunde85/3d-gen/$ARA3D_SOURCE_COMMIT/scripts/ASSETS_LICENSE.txt" \
+            -o "$ARA_ROOT/ASSETS-LICENSE-MakeHuman-CMU-100STYLE.txt"
+
+          test "$(git hash-object "$ARA_ROOT/LICENSE-Ara3DGen-MIT.txt")" = "$ARA3D_LICENSE_GIT_BLOB"
+          test "$(git hash-object "$ARA_ROOT/ASSETS-LICENSE-MakeHuman-CMU-100STYLE.txt")" = "$ARA3D_ASSETS_LICENSE_GIT_BLOB"
+
+          cat > "$ARA_ROOT/NOTICE-DEAD-EARTH.md" <<'NOTICE'
+          # Ara 3D Gen — DEAD-EARTH candidate intake
+
+          Generator source: https://github.com/olatunde85/3d-gen
+          Pinned source commit: 82fbaaa689d6b94fea5c05fda8edea6372c523be
+          CLI package: ara3d@0.34.0
+          Generator code: MIT (full license in LICENSE-Ara3DGen-MIT.txt).
+          Character mesh, MakeHuman morph targets, skins, proxies and garment base data: CC0 1.0, with source notice retained in ASSETS-LICENSE-MakeHuman-CMU-100STYLE.txt.
+
+          Animation provenance:
+          - CMU Graphics Lab Motion Capture Database acknowledgement is retained in the source notice. CMU motion data may be used in commercial products but may not be resold standalone.
+          - 100STYLE by Ian Mason, Sebastian Starke and Taku Komura is CC BY 4.0. Attribution: https://zenodo.org/records/8127870 . The attribution is retained conservatively because the selected locomotion/action groups may include retargeted 100STYLE motions.
+
+          DEAD-EARTH usage boundary:
+          - These binaries are quarantined source candidates only. They are not approved runtime models.
+          - No Ajax identity, mesh, rig, materials, prefab, animations or canonical references are modified.
+          - Exported character meshes have no embedded firearm; the Unity runtime must attach the existing project weapon through FieldActor's WeaponR mount.
+          - Project-specific skin microdetail, pore/redness/blemish review, Skin Enhancer final pass, SSS material calibration and environmental lighting QA remain required.
+          - Keep all lore, faction, role, dialogue, AI behavior and character arcs in the canonical Expansion20 catalogue. A generated mesh does not rewrite any authored story information.
+          NOTICE
+
+          python Tools/CharacterRigHarvest/validate_ara3d_character_batch.py \
+            --root "$ARA_ROOT" \
+            --archetypes bt-01-scout,bt-02-rifleman,bt-03-lookout,sv-07-radio-amateur
+
+          cat > "$ARA_ROOT/GENERATOR-PROVENANCE.json" <<JSON
+          {
+            "schemaVersion": 1,
+            "generator": "Ara 3D Gen CLI",
+            "generatorVersion": "$ARA3D_VERSION",
+            "sourceCommit": "$ARA3D_SOURCE_COMMIT",
+            "generatorCodeLicense": "MIT",
+            "characterDataLicense": "CC0-1.0",
+            "targetPipeline": "Unity 6000.7.1f1 / URP 17.7.0 / Android",
+            "rig": "game / 65-bone Mixamo-compatible / Unity Humanoid",
+            "restPose": "T",
+            "animations": ["idle", "walk", "run", "shooter", "jump"],
+            "weaponEmbedded": false,
+            "sourceStagingOnly": true,
+            "productionApproval": false,
+            "ajaxModified": false,
+            "runtimeChanged": false
+          }
+          JSON
+
+          git lfs version
+          git lfs install --local
+          test "$(git check-attr filter -- probe.glb | awk -F': ' '{print $3}')" = "lfs"
+          test "$(git check-attr filter -- probe.fbx | awk -F': ' '{print $3}')" = "lfs"
+          git add "$ARA_ROOT"
+          git diff --cached --check
+          git lfs ls-files --long | tee /tmp/ara3d-lfs.txt
+          for ARCHETYPE in bt-01-scout bt-02-rifleman bt-03-lookout sv-07-radio-amateur; do
+            NAME="$(python - "$ARCHETYPE" <<'PY'
+          import json,sys
+          p={"bt-01-scout":"BT_Scout","bt-02-rifleman":"BT_Rifleman","bt-03-lookout":"BT_Lookout","sv-07-radio-amateur":"SV_RadioAmateur"}
+          print(p[sys.argv[1]])
+          PY
+          )"
+            grep -q "$ARA_ROOT/$ARCHETYPE/$NAME.glb" /tmp/ara3d-lfs.txt
+            grep -q "$ARA_ROOT/$ARCHETYPE/$NAME.fbx" /tmp/ara3d-lfs.txt
+          done
+
+          INTAKE_BRANCH="asset-intake/ara3d-human-probe-$RUN_ID-$RUN_ATTEMPT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$INTAKE_BRANCH"
+          git commit -m "assets: stage four Ara3D human candidates for review"
+          git lfs push origin "$INTAKE_BRANCH"
+          git push origin "$INTAKE_BRANCH"
+          gh pr create --repo mamarzas/DEAD-EARTH \
+            --base main --head "$INTAKE_BRANCH" --draft \
+            --title "Asset intake: Ara3D Scout, Rifleman, Lookout and Survivor probes" \
+            --body "Adds four deterministic Ara3D-generated source candidates under AssetStaging only. The batch is pinned to Ara3D source commit $ARA3D_SOURCE_COMMIT and CLI package $ARA3D_VERSION. Both GLB and FBX payloads are pushed through Git LFS; the acquisition manifest contains SHA-256, geometry, skin and animation metrics. No asset is copied into Assets/, no Unity prefab is created, and no Ajax or Runtime asset is changed. Unity 6000.7.1f1 Humanoid import, full deformation/weapon-socket checks, skin/SSS visual review, Editor prefab integration and Android profiling remain mandatory."
+
+          echo "source_branch=$INTAKE_BRANCH" >> "$GITHUB_OUTPUT"
+          echo "source_commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "intake_pr=$(gh pr view "$INTAKE_BRANCH" --repo mamarzas/DEAD-EARTH --json number --jq .number)" >> "$GITHUB_OUTPUT"
+
+  verify-lfs-roundtrip:
+    name: Verify the remote Git LFS payloads and static asset acceptance
+    needs: generate-and-stage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout the generated source-intake branch without LFS hydration
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.generate-and-stage.outputs.source_branch }}
+          lfs: false
+
+      - name: Set up Python and install GLB texture decoder
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --disable-pip-version-check Pillow==11.1.0
+
+      - name: Fetch only the four Ara3D candidate folders from remote LFS
+        env:
+          SOURCE_BRANCH: ${{ needs.generate-and-stage.outputs.source_branch }}
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          git lfs fetch --include="AssetStaging/CharacterRigSources/Ara3DGen/**" origin "$SOURCE_BRANCH"
+          git lfs checkout
+          if grep -R -n "^version https://git-lfs.github.com/spec/v1" AssetStaging/CharacterRigSources/Ara3DGen; then
+            echo "One or more candidate model files remain unresolved Git LFS pointers."
+            exit 1
+          fi
+
+      - name: Re-validate SHA-256, GLB skin structure, FBX signature and mobile budgets
+        run: |
+          set -euo pipefail
+          python Tools/CharacterRigHarvest/validate_ara3d_character_batch.py \
+            --root AssetStaging/CharacterRigSources/Ara3DGen \
+            --archetypes bt-01-scout,bt-02-rifleman,bt-03-lookout,sv-07-radio-amateur
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          root=Path("AssetStaging/CharacterRigSources/Ara3DGen")
+          manifest=json.loads((root/"ARA3D-ACQUIRED-MANIFEST.v1.json").read_text())
+          assert manifest["productionApprovedCount"] == 0
+          assert manifest["candidateCount"] == 4
+          for row in manifest["assets"]:
+              for key in ("glb","fbx"):
+                  p=root/row[key]["path"]
+                  actual=hashlib.sha256(p.read_bytes()).hexdigest()
+                  if actual != row[key]["sha256"]:
+                      raise SystemExit(f"SHA-256 mismatch after LFS round-trip: {p}")
+          print("Git LFS round-trip SHA-256: PASS (8 binary model files).")
+          PY
+
+      - name: Trigger the repository's static Unity CI on the isolated intake branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_BRANCH: ${{ needs.generate-and-stage.outputs.source_branch }}
+        run: |
+          set -euo pipefail
+          gh api --method POST repos/mamarzas/DEAD-EARTH/actions/workflows/unity-ci.yml/dispatches \
+            -f ref="$SOURCE_BRANCH" \
+            -f inputs[run_unity_validation]=false
