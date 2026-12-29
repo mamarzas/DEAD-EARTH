@@ -69,7 +69,7 @@ A character profile, an enemy spawn, an archetype role, an imported source mesh,
 | Rocketbox/animation catalog PRs | Catalog/recipe work | Catalog entries and motion recipes do not supply a licensed, source-controlled, tested model family |
 | Blacktide Scout candidate | Not imported | License confirmation, binary source, import, LOD and runtime gates are incomplete |
 
-No character model was generated or imported in this change. The connected Meshy account reported **0 available credits (0 credits remaining)**; the connected Creations3D account also reported **0 available credits (0 credits remaining)**. The GitHub connector can inspect repository metadata and text but cannot write LFS binary model payloads. Rather than fabricating a GLB, counting a prefab shell as a model, or importing an unlicensed candidate, the P2 count remains unchanged.
+Six real Mobile LOD payloads (Blaze, Crow, Cypher, Marlowe, Medix and Shadow) were brought from the existing runtime-asset-quality PR #140 using their original Git blob/LFS pointer and .meta identities. Their measured source/target pair metadata reports 58.1% aggregate vertex reduction and 50.3% payload-byte reduction, with 18 clips / 216 animation channels preserved. These are six additional render tiers, not six new unique base families. FieldModels now selects them on mobile Performance or adaptive Mobile-tier requests for subsequent spawns; already spawned actors are not destructively hot-swapped. The connected Meshy and Creations3D accounts each reported zero available credits; no newly generated external model is claimed. Unity import, runtime playback and Android device certification remain outstanding.
 
 ### Recommended character-production sequence
 
@@ -81,7 +81,7 @@ No character model was generated or imported in this change. The connected Meshy
 
 ## Mobile — static measurements and engineering formulas
 
-The new Editor audit reports scene-authored content. It does not infer a 30 FPS pass from triangle counts or texture settings.
+The Editor audit reports scene-authored complexity, effective Android texture dimensions, explicit Android format and mipmap policy. A runtime MobileRuntimeBudgetGovernor now samples FrameTiming where supported and Android API 29+ thermal status, with bounded hysteresis and reversible quality overrides. Unsupported platform data remains explicitly unavailable; no static estimate is treated as a measured device-performance pass.
 
 ### Frame-time budget
 

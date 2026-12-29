@@ -39,11 +39,11 @@
 
 **Interfaces:** Tests define the schema keys and acceptance rules for Tasks 2–5.
 
-- [ ] Add failing tests for schema version, two wave triggers, unique hostiles/profiles, shared squad/command group, bilingual profile callouts, valid map bounds and route positions.
-- [ ] Add failing tests that require the runtime Lab to pass a non-null EnemyCharacterProfile into FieldActor.Enemy and to trigger reinforcement exactly once.
-- [ ] Add failing tests for Mobile LOD source/variant pairs, .meta GUIDs, LFS hydration, 18 clips / 216 animation channels, and base-family vs tier accounting.
-- [ ] Add failing tests for Android source dimensions/maxTextureSize/mipmap fields, FrameTiming/thermal availability markers, hysteresis constants and baseline restoration.
-- [ ] Run the focused tests and confirm they fail because the new contracts/resources are absent.
+- [x] Add failing tests for schema version, two wave triggers, unique hostiles/profiles, shared squad/command group, bilingual profile callouts, valid map bounds and route positions.
+- [x] Add failing tests that require the runtime Lab to pass a non-null EnemyCharacterProfile into FieldActor.Enemy and to trigger reinforcement exactly once.
+- [x] Add failing tests for Mobile LOD source/variant pairs, .meta GUIDs, LFS hydration, 18 clips / 216 animation channels, and base-family vs tier accounting.
+- [x] Add failing tests for Android source dimensions/maxTextureSize/mipmap fields, FrameTiming/thermal availability markers, hysteresis constants and baseline restoration.
+- [x] Run the focused tests and confirm they fail because the new contracts/resources are absent.
 
 ### Task 2: GREEN — Scenario schema, tactical profiles and encounter orchestration
 
@@ -61,12 +61,12 @@
 - Every hostile entry has a unique patrol ID, model, profile ID, spawn and patrol endpoint.
 - The Lab uses the existing profile to register the AI into the intended shared squad and command group.
 
-- [ ] Define the scenario Resource parser and schema validation; reject duplicate IDs, missing profiles and unsupported schema versions.
-- [ ] Keep all positions in world metres and validate each point plus every patrol route on the activated NavMesh before spawning.
-- [ ] Replace hard-coded spawn arrays with a scenario-driven initial wave.
-- [ ] Add the detainee-release reinforcement wave, exactly-once trigger guard, and phase progression through perimeter hold and extraction.
-- [ ] Track callouts from the shared coordinator into a finite, decaying alert value and surface the state in the bilingual HUD.
-- [ ] Add EditMode tests for invalid scenarios, profile-to-squad mapping, one-shot wave dispatch, objective ordering and alert clamping.
+- [x] Define the scenario Resource parser and schema validation; reject duplicate IDs, missing profiles and unsupported schema versions.
+- [x] Keep all positions in world metres and validate each point plus every patrol route on the activated NavMesh before spawning.
+- [x] Replace hard-coded spawn arrays with a scenario-driven initial wave.
+- [x] Add the detainee-release reinforcement wave, exactly-once trigger guard, and phase progression through perimeter hold and extraction.
+- [x] Track callouts from the shared coordinator into a finite, decaying alert value and surface the state in the bilingual HUD.
+- [x] Add EditMode tests for invalid scenarios, profile-to-squad mapping, one-shot wave dispatch, objective ordering and alert clamping.
 
 ### Task 3: GREEN — Admit the six real Mobile character tiers
 
@@ -79,11 +79,11 @@
 
 **Interfaces:** Audit output distinguishes baseFamilyCount, fullDetailPayloadCount, mobileTierCount, and runtimeResolvableTierCount.
 
-- [ ] Reuse the exact .bytes LFS pointer blob and .meta blob from PR #140 for each of the six generated variants; do not download/re-encode or hand-create the binary.
-- [ ] Validate each full/mobile pair: GLB v2 header/chunk bounds, unique node hierarchy, child topology, animation clip/channel parity, vertex count and byte reduction.
-- [ ] Confirm FieldModels resolves the Mobile suffix and safely falls back to full-detail only when a tier is not bundled.
-- [ ] Add a manifest of the six measured pairs; state clearly that six additional LOD assets do not equal six unique model families.
-- [ ] Run the admission audit and its unit tests in CI after the LFS hydration step.
+- [x] Reuse the exact .bytes LFS pointer blob and .meta blob from PR #140 for each of the six generated variants; do not download/re-encode or hand-create the binary.
+- [x] Validate each full/mobile pair: GLB v2 header/chunk bounds, unique node hierarchy, child topology, animation clip/channel parity, vertex count and byte reduction.
+- [x] Confirm FieldModels resolves the Mobile suffix and safely falls back to full-detail only when a tier is not bundled.
+- [x] Add a manifest of the six measured pairs; state clearly that six additional LOD assets do not equal six unique model families.
+- [x] Run the admission audit and its unit tests in CI after the LFS hydration step.
 
 ### Task 4: GREEN — Mobile telemetry and reversible adaptive governor
 
@@ -100,14 +100,14 @@
 - Governor does not mutate GameSettingsData; it applies runtime-only overrides and restores captured baseline on disable.
 - Runtime report writes under Application.persistentDataPath/DEAD-EARTH/mobile-runtime-budget.json.
 
-- [ ] Implement preallocated FrameTiming arrays and a bounded rolling sample ring; reject duplicate/invalid samples.
-- [ ] Poll Android API 29+ PowerManager.getCurrentThermalStatus() behind platform/API guards; catch unsupported/service exceptions.
-- [ ] Apply one bounded downgrade after sustained p95 CPU/GPU budget breach or thermal warning; allow emergency two-step downgrade only at critical thermal status.
-- [ ] Restore one tier only after 30 seconds under the recovery threshold and safe thermal state; never exceed user-selected baseline.
-- [ ] Restore original QualitySettings on disable; do not persist adaptive overrides to user settings.
-- [ ] Capture device/model/OS/GPU/CPU/memory, target FPS, p50/p95/p99, sample count, source availability, thermal state and tier in an atomic low-frequency JSON report.
-- [ ] Update static audit with source texture size, Android max texture size, effective dimensions, explicit format and mipmap policy; never estimate automatic/unknown formats.
-- [ ] Add EditMode tests for percentile arithmetic, invalid samples, one-step hysteresis, emergency degradation, recovery hold and baseline restoration.
+- [x] Implement preallocated FrameTiming arrays and a bounded rolling sample ring; reject duplicate/invalid samples.
+- [x] Poll Android API 29+ PowerManager.getCurrentThermalStatus() behind platform/API guards; catch unsupported/service exceptions.
+- [x] Apply one bounded downgrade after sustained p95 CPU/GPU budget breach or thermal warning; allow emergency two-step downgrade only at critical thermal status.
+- [x] Restore one tier only after 30 seconds under the recovery threshold and safe thermal state; never exceed user-selected baseline.
+- [x] Restore original QualitySettings on disable; do not persist adaptive overrides to user settings.
+- [x] Capture device/model/OS/GPU/CPU/memory, target FPS, p50/p95/p99, sample count, source availability, thermal state and tier in an atomic low-frequency JSON report.
+- [x] Update static audit with source texture size, Android max texture size, effective dimensions, explicit format and mipmap policy; never estimate automatic/unknown formats.
+- [x] Add EditMode tests for percentile arithmetic, invalid samples, one-step hysteresis, emergency degradation, recovery hold and baseline restoration.
 
 ### Task 5: Integration tests, docs and branch verification
 
@@ -117,12 +117,12 @@
 - Modify: scripts/tests/test_quarantine_docks_encounter_lab_contracts.py
 - Modify: scripts/tests/test_runtime_reliability_contracts.py only if an intentional Editor/Runtime file count contract changes.
 
-- [ ] Update source inventory with base families vs LOD tiers and evidence state.
-- [ ] Add a scenario→NavMesh→profile→wave→objective acceptance matrix.
-- [ ] Verify no changes to mission catalog, Build Settings, manifest/lockfiles or story save schema.
-- [ ] Run focused Python test files through CI, then the complete repository static test gate and Roslyn syntax gate.
-- [ ] Inspect workflow artifacts/logs; keep PR Draft while Unity Editor, PlayMode and target Android evidence are missing.
-- [ ] Record all unrun device/Unity gates as Blocked/Not Run, not Passed.
+- [x] Update source inventory with base families vs LOD tiers and evidence state.
+- [x] Add a scenario→NavMesh→profile→wave→objective acceptance matrix.
+- [x] Verify no changes to mission catalog, Build Settings, manifest/lockfiles or story save schema.
+- [x] Run focused Python test files through CI, then the complete repository static test gate and Roslyn syntax gate.
+- [x] Inspect workflow artifacts/logs; keep PR Draft while Unity Editor, PlayMode and target Android evidence are missing.
+- [x] Record all unrun device/Unity gates as Blocked/Not Run, not Passed.
 
 ## Completion gates
 
@@ -131,3 +131,17 @@
 - Roslyn syntax passes.
 - Unity 6000.7.1f1 semantic compilation, Editor/EditMode and PlayMode encounter validation pass.
 - Android Development/IL2CPP test on named target devices validates 30 FPS target policy, CPU/GPU p95/p99, thermal response, texture memory and sustained scene behavior.
+
+
+## Execution ledger — 2026-12-30
+
+- [x] Versioned two-wave Resource scenario, bilingual per-agent profiles and shared tactical-network validation.
+- [x] NavMesh preflight for objective legs, every wave spawn and each patrol route.
+- [x] Six original LFS-backed Mobile tiers adopted without re-encoding payloads or changing source GUIDs.
+- [x] FieldModels selects Mobile payloads on a mobile Performance preset and when the runtime governor requests a Mobile tier for subsequent spawns. Missing tiers fall back to full detail.
+- [x] Runtime governor has bounded timing buffers, CPU/GPU p50/p95/p99, Android API 29+ thermal status, hysteresis, reversible tier changes and telemetry.
+- [x] CI runs the binary character-pair admission audit after LFS hydration.
+- [ ] Unity 6000.7.1f1 semantic compilation, Editor/EditMode/PlayMode, generated NavMesh/scene inspection and actual AI/interaction/wave playback.
+- [ ] Named-device Android Development/IL2CPP profiling on low-tier and target-tier hardware, including a 10-minute sustained encounter loop.
+
+**PR #167 remains Draft until both blocked evidence gates pass.**
