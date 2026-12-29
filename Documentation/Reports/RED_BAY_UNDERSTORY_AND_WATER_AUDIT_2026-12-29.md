@@ -131,6 +131,22 @@ Terrain diffuse/normal/mask maps remain 512 px per tile as the current mobile ba
 - `Documentation/RED_BAY_WORLD_PRODUCTION_SPEC.md` — ecology masks and density policy.
 - This report.
 
+## Review-camera frustum correction and visual inspection
+
+A first 480 × 270 diagnostic render revealed that the existing orthographic world camera used a 1,000 m far clip while the terrain's farthest corner was about 2,251 m from the camera. The render therefore clipped the north/east/west portions of the 1 km terrain and made the map appear incomplete. This was a review-camera error, not a missing terrain mesh.
+
+The scene was updated to revision **64**:
+
+| Camera | Near clip | Far clip | Farthest terrain-corner distance | Far-clip margin |
+|---|---:|---:|---:|---:|
+| World overview | 0.5 m | 2,600 m | 2,250.8 m | 1.155× |
+| Top-down layout | 0.5 m | 1,700 m | 1,508.2 m | 1.127× |
+| Story corridor | 0.5 m | 1,500 m | 1,309.2 m | 1.145× |
+
+The map review output was restored to a 4:3 1,280 × 960 working resolution. The final low-resolution overview render after this correction shows the full 1 km terrain extent, western water shelf and southern Caspian shelf inside the frame. This corrects the review framing; it is not a substitute for in-game camera screenshots at player height.
+
+Two full hero-camera renders (outpost and cave) were attempted together but exceeded the 3D worker's 300-second render limit. No hero-camera visual sign-off is claimed from those timed-out renders. In addition, the current authoritative map layout still explicitly labels the **River Cave** as missing hero geometry and the **Eldraski Holding Annex** as missing or unverified. These are high-priority content gaps, not spaces to fill with random foliage. The five-landmark procedural blockouts also need per-POI silhouette, surface/UV, collision and camera review before they can be called finished.
+
 ## Validation boundary
 
 The mathematical sample regression is authored in the Python test suite. GitHub Actions must execute it against the branch before its result can be called passed. The Unity Editor audit has been expanded but has **not** been run in Unity 6000.7.1f1 in this operation. Terrain generation, serialized Scene output, NavMesh bake/connectivity, mission traversal, Play Mode, visual review and physical Android profiling remain release gates.
