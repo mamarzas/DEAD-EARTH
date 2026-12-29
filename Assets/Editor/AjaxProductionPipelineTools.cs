@@ -187,8 +187,6 @@ namespace DeadEarth.Editor
                 animator.GetComponentsInChildren<MultiAimConstraint>(true);
             MultiPositionConstraint[] pelvisConstraints =
                 animator.GetComponentsInChildren<MultiPositionConstraint>(true);
-            MultiPositionConstraint[] pelvisConstraints =
-                animator.GetComponentsInChildren<MultiPositionConstraint>(true);
             int validLimbConstraints = limbConstraints.Count(item => item && item.IsValid());
             int validAimConstraints = aimConstraints.Count(item => item && item.IsValid());
             int validPelvisConstraints = pelvisConstraints.Count(item => item && item.IsValid());
