@@ -7,6 +7,7 @@ TUNING = ROOT / "Assets/Scripts/Characters/CharacterAnimationTuning.cs"
 FIELD_ACTOR = ROOT / "Assets/Scripts/Characters/FieldActor.cs"
 RIG_BUILDER = ROOT / "Assets/Editor/AjaxRiggedCandidateTools.cs"
 VISUAL_QUALITY = ROOT / "Assets/Scripts/Characters/AjaxVisualQualityProfile.cs"
+VISUAL_TESTS = ROOT / "Assets/Tests/EditMode/AjaxVisualQualityProfileTests.cs"
 EMBODIMENT = ROOT / "Assets/Scripts/Characters/ActorEmbodiment.cs"
 ANIMATION_BUILDER = ROOT / "Assets/Editor/AjaxAnimationLibraryTools.cs"
 ACQUIRE = ROOT / "Tools/AjaxPipeline/acquire_quaternius_animation_library.py"
@@ -66,6 +67,14 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("FilterMode.Trilinear", source)
         self.assertIn("SkinQuality.Auto", source)
         self.assertIn("sharedMaterials", source)
+
+    def test_unity6_visual_quality_editmode_tests_preserve_global_sampling_settings(self):
+        source = VISUAL_TESTS.read_text(encoding="utf-8")
+        self.assertIn("QualitySettings.globalTextureMipmapLimit", source)
+        self.assertIn("QualitySettings.anisotropicFiltering", source)
+        self.assertIn("AnisotropicFiltering.Enable", source)
+        self.assertIn("HighQualityUsesTrilinearAndEightTimesAnisotropy", source)
+        self.assertIn("MissingVisualRootIsSafe", source)
 
     def test_procedural_gait_is_reduced_when_authored_humanoid_locomotion_exists(self):
         source = EMBODIMENT.read_text(encoding="utf-8")
