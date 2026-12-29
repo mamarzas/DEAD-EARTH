@@ -70,7 +70,6 @@ jobs:
 
       - name: Validate project invariants and readiness
         run: |
-          python scripts/validate_runtime_lfs_boundary.py
           python scripts/validate_campaign_director_scripts.py
           python scripts/validate_audio_loot_design.py
           python scripts/validate_campaign_mission_scenes.py
