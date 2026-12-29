@@ -96,6 +96,7 @@ namespace DeadEarth.Combat
             chargingHandleFollowsBolt = false;
             muzzle = null;
             HasDedicatedAudio = false;
+            HasFireCueAudio = false;
 
             if (!weaponRoot || string.IsNullOrWhiteSpace(weaponId))
                 return;
@@ -401,6 +402,12 @@ namespace DeadEarth.Combat
             double offsetSeconds,
             double sourceDspTime)
         {
+            if (!HasFireCueAudio)
+            {
+                NaisAudioTelemetry.RecordWeaponMechanicCueScheduleRejected();
+                return;
+            }
+
             AudioClip clip = WeaponMechanicsAudioBank.GetClip(weaponId, kind);
             if (!clip)
             {
