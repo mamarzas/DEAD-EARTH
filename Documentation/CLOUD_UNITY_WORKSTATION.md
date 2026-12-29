@@ -16,7 +16,7 @@
 - بازی یک Third-Person Survival Thriller تک‌نفره و آفلاین برای Android است.
 - اولین معیار اجرای واقعی، Chapter 01 playable vertical slice است؛ آماده‌سازی Workstation به‌تنهایی به معنای قابل‌بازی بودن کل بازی نیست.
 - Documentation/UNITY_EDITOR_AI_BRIDGE.md یک Bridge موجود با Bearer Token و اتصال Loopback روی 127.0.0.1:43821 را توصیف می‌کند. آن Bridge فقط خواندنی است و Play Mode را کنترل نمی‌کند. آن را حفظ می‌کنیم و جایگزینش نمی‌کنیم.
-- CI اولیه به دلیل دریافت Git LFS objectهای خراب 404 از مسیر AssetStaging شکست می‌خورد. در Branch این PR، LFS از Checkoutهای Unity CI حذف شده، مرز Assets/Runtime در برابر AssetStaging/Quarantine enforce می‌شود و آزمون‌های Repository + Roslyn موفق هستند. Unity Editor tests و Android build هنوز به دلیل نبود Editor-generated package lock/project settings و مجوز فعال‌شده، gate شده‌اند.
+- CI اولیه به دلیل دریافت Git LFS objectهای خراب 404 از مسیر AssetStaging شکست می‌خورد. در Branch این PR، LFS از Checkoutهای Unity CI حذف شده، مرز Assets/Runtime در برابر دو ریشهٔ منبعِ خارج از پروژه، یعنی AssetStaging/Quarantine و ArtSource/، enforce می‌شود و آزمون‌های Repository + Roslyn موفق هستند. Unity Editor tests و Android build هنوز به دلیل نبود Editor-generated package lock/project settings و مجوز فعال‌شده، gate شده‌اند.
 
 ## Free-first compute route
 
@@ -150,9 +150,9 @@ unity command console get --project-path C:\DEAD-EARTH --tail 50 --level error
 
 ## LFS و ریسک Checkout
 
-CI و Bootstrap هیچ‌کدام LFS را از `AssetStaging/**` دریافت نمی‌کنند. پیش از هر Unity import، اسکریپت `scripts/validate_runtime_lfs_boundary.py` مالکیت LFS را بررسی می‌کند و فقط وقتی هیچ Pointer در `Assets/**` وجود ندارد اجازهٔ ادامه می‌دهد. Bootstrap نیز همهٔ فایل‌های کوچک‌تر از 1 KiB را در تمام Assets/ برای امضای دقیق Git LFS Pointer بررسی می‌کند؛ بنابراین PNG، WAV، FBX، GLB، فایل Scene و هر Asset دیگر از قلم نمی‌افتد. در صورت باقی‌ماندن Pointer اجازهٔ بازکردن Unity را نمی‌دهد.
+CI و Bootstrap هیچ‌کدام LFS را از ریشه‌های منبعِ خارج از پروژه، یعنی `AssetStaging/**` و `ArtSource/**`، دریافت نمی‌کنند. این دو مسیر مجازند محتوای مرجع/منبع را با LFS نگه دارند؛ اما هیچ LFS Pointer در `Assets/**` مجاز نیست. پیش از هر Unity import، اسکریپت `scripts/validate_runtime_lfs_boundary.py` این مرز را بررسی می‌کند و اگر حتی یک Pointer در `Assets/**` یا یک مسیر LFS ناشناخته بیرون از ریشه‌های منبع مجاز باشد، fail-closed متوقف می‌شود. Bootstrap نیز همهٔ فایل‌های کوچک‌تر از 1 KiB را در تمام Assets/ برای امضای دقیق Git LFS Pointer بررسی می‌کند؛ بنابراین PNG، WAV، FBX، GLB، فایل Scene و هر Asset دیگر از قلم نمی‌افتد. در صورت باقی‌ماندن Pointer اجازهٔ بازکردن Unity را نمی‌دهد.
 
-AssetStaging، SourceIntake و پوشه‌های Intake منبع Runtime نیستند و نباید با گسترش LFS Include وارد Project شوند. Root Assets payload و GUIDهای .meta مرجع Runtime هستند و باید در محل خود حفظ شوند.
+AssetStaging، ArtSource، SourceIntake و پوشه‌های Intake منبع Runtime نیستند و نباید با گسترش LFS Include وارد Project شوند. Root Assets payload و GUIDهای .meta مرجع Runtime هستند و باید در محل خود حفظ شوند.
 
 ## امنیت Agent و مرزهای Git
 
