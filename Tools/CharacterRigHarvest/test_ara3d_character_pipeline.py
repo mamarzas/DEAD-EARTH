@@ -11,6 +11,7 @@ from prepare_ara3d_cli_params import age_years_to_normalized, build_cli_params
 from validate_ara3d_character_batch import EXPECTED
 
 ROOT = Path(__file__).parent
+PROJECT_ROOT = ROOT.parents[1]
 RECIPE_DIR = ROOT / "recipes"
 
 class Ara3DCharacterPipelineTests(unittest.TestCase):
@@ -47,6 +48,27 @@ class Ara3DCharacterPipelineTests(unittest.TestCase):
             self.assertLessEqual(params["age"], 1)
             self.assertEqual(faction, "BLACKTIDE" if archetype.startswith("bt-") else "SURVIVORS")
             self.assertTrue(role)
+
+    def test_selected_model_keys_and_roles_match_canonical_expansion20_catalogue(self):
+        catalogue = json.loads(
+            (PROJECT_ROOT / "Assets" / "Resources" / "CharacterArchetypes" / "Expansion20.json").read_text(encoding="utf-8")
+        )
+        entries = {entry["id"]: entry for entry in catalogue["entries"]}
+        expected = {
+            "bt-01-scout": ("BT_Scout", "BLACKTIDE", "Scout", "Tarin Vale"),
+            "bt-02-rifleman": ("BT_Rifleman", "BLACKTIDE", "Rifleman", "Darya Kest"),
+            "bt-03-lookout": ("BT_Lookout", "BLACKTIDE", "Lookout", "Nima Soren"),
+            "sv-07-radio-amateur": ("SV_RadioAmateur", "SURVIVORS", "Radio Amateur", "Niloofar Saye"),
+        }
+        for archetype_id, (model, faction, role, name) in expected.items():
+            entry = entries[archetype_id]
+            self.assertEqual(entry["baseModelKey"], model)
+            self.assertEqual(entry["faction"], faction)
+            self.assertEqual(entry["role"], role)
+            self.assertEqual(entry["displayNameEn"], name)
+            self.assertTrue(entry["prefabPath"].startswith(
+                f"Assets/_Project/Art/Characters/Expansion20/{archetype_id}/"
+            ))
 
     def test_age_year_conversion_matches_upstream_domain(self):
         self.assertAlmostEqual(age_years_to_normalized(25), 0.5)
