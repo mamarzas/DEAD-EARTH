@@ -16,7 +16,7 @@
 - بازی یک Third-Person Survival Thriller تک‌نفره و آفلاین برای Android است.
 - اولین معیار اجرای واقعی، Chapter 01 playable vertical slice است؛ آماده‌سازی Workstation به‌تنهایی به معنای قابل‌بازی بودن کل بازی نیست.
 - Documentation/UNITY_EDITOR_AI_BRIDGE.md یک Bridge موجود با Bearer Token و اتصال Loopback روی 127.0.0.1:43821 را توصیف می‌کند. آن Bridge فقط خواندنی است و Play Mode را کنترل نمی‌کند. آن را حفظ می‌کنیم و جایگزینش نمی‌کنیم.
-- CI اولیه به دلیل دریافت Git LFS objectهای خراب 404 از مسیر AssetStaging شکست می‌خورد. در Branch این PR، LFS از Checkoutهای Unity CI حذف شده، مرز Assets/Runtime در برابر دو ریشهٔ منبعِ خارج از پروژه، یعنی AssetStaging/Quarantine و ArtSource/، enforce می‌شود و آزمون‌های Repository + Roslyn موفق هستند. Unity Editor tests و Android build هنوز به دلیل نبود Editor-generated package lock/project settings و مجوز فعال‌شده، gate شده‌اند.
+- CI اولیه به دلیل دریافت Git LFS objectهای خراب 404 از مسیر AssetStaging شکست می‌خورد. در Branch این PR، LFS از Checkoutهای Unity CI حذف شده، مرز Assets/Runtime در برابر ریشه‌های منبع AssetStaging/ و ArtSource/ enforce می‌شود و فقط دو Ajax GLB مشخص در Assets/ArtSource/Characters/Ajax/ به‌عنوان source-stage مجازند و آزمون‌های Repository + Roslyn موفق هستند. Unity Editor tests و Android build هنوز به دلیل نبود Editor-generated package lock/project settings و مجوز فعال‌شده، gate شده‌اند.
 
 ## Free-first compute route
 
@@ -117,7 +117,7 @@ Unblock-File -LiteralPath $bootstrap
 & $bootstrap -InstallAndroidModule -InstallPipeline -InstallCodex
 ~~~
 
-4. Bootstrap فقط شاخهٔ feature/cloud-unity-workstation-refresh-2026-12-29 را Clone می‌کند؛ LFS Fetch را فقط به Assets/** محدود می‌کند تا AssetStaging قرنطینه‌شده وارد Project نشود؛ LFS Pointerهای باقی‌مانده را در تمام فایل‌های کوچک زیر Assets/** بررسی می‌کند؛ بررسی به پسوند خاصی محدود نیست؛ نسخه‌های Unity 6000.7.1f1 و URP 17.7.0 را کنترل می‌کند؛ Editor و Android Build Support را نصب می‌کند؛ سپس `unity auth login` را باز می‌کند، Editor را اجرا و با `unity status --until-ready` منتظر بالا آمدن Editor می‌ماند؛ بعد از نصب Pipeline برای تکمیل Domain Reload از `unity wait ready` استفاده می‌کند. `unity preflight --format json` را بعد از نصب Editor نشان می‌دهد تا وضعیت دقیق حساب، License و Editor Terms دیده شود. چون موفقیت اجرای فرمان Preflight به معنای فعال‌بودن License نیست، اسکریپت از صاحب حساب می‌خواهد فعال‌بودن License و پذیرش Terms نسخهٔ دقیق 6000.7.1f1 را در Unity Hub شخصاً تأیید کند و فقط با تایپ دقیق `YES` ادامه می‌دهد. هیچ مجوز یا Terms خودکار پذیرفته نمی‌شود.
+4. Bootstrap فقط شاخهٔ feature/cloud-unity-workstation-refresh-2026-12-29 را Clone می‌کند؛ LFS Fetch را فقط به دو Ajax GLB از پیش ثبت‌شده در Assets/ArtSource/Characters/Ajax/ محدود می‌کند؛ AssetStaging و سایر مسیرهای منبع را وارد Project نمی‌کند؛ بررسی به پسوند خاصی محدود نیست؛ نسخه‌های Unity 6000.7.1f1 و URP 17.7.0 را کنترل می‌کند؛ Editor و Android Build Support را نصب می‌کند؛ سپس `unity auth login` را باز می‌کند، Editor را اجرا و با `unity status --until-ready` منتظر بالا آمدن Editor می‌ماند؛ بعد از نصب Pipeline برای تکمیل Domain Reload از `unity wait ready` استفاده می‌کند. `unity preflight --format json` را بعد از نصب Editor نشان می‌دهد تا وضعیت دقیق حساب، License و Editor Terms دیده شود. چون موفقیت اجرای فرمان Preflight به معنای فعال‌بودن License نیست، اسکریپت از صاحب حساب می‌خواهد فعال‌بودن License و پذیرش Terms نسخهٔ دقیق 6000.7.1f1 را در Unity Hub شخصاً تأیید کند و فقط با تایپ دقیق `YES` ادامه می‌دهد. هیچ مجوز یا Terms خودکار پذیرفته نمی‌شود.
 5. سپس Project را باز می‌کند، منتظر Ready شدن Editor می‌ماند، Unity Pipeline را نصب می‌کند و در خروجی pipeline editors --json مسیر و Endpoint را بررسی می‌کند. پس از تأیید Loopback، Codex CLI را نصب می‌کند، `codex login` را اجرا می‌کند، Marketplace رسمی Unity-Technologies/unity-agent-plugin را اضافه می‌کند و `unity@unity-agent-plugin` را نصب می‌کند؛ در پایان `codex plugin list` را برای کنترل وضعیت اجرا می‌کند.
 6. Import اولیه می‌تواند زمان‌بر باشد. اگر Unity Safe Mode، Compile Error، Package Upgrade Prompt، Modal Dialog یا درخواست Upgrade پروژه نشان داد، ادامه نده؛ ابتدا وضعیت را بررسی کن. فقط برای خاموش کردن Promptها Unity، URP، Package یا Render Setting را ارتقا نده.
 7. پس از Import، git status --short و git diff -- Packages/manifest.json Packages/packages-lock.json را بررسی کن. نصب Pipeline ممکن است Manifest و Lock را در Worktree محلی تغییر دهد. فقط پس از Import پاک و بازبینی Diff دربارهٔ Commit در همین Branch تصمیم بگیر. Bootstrap هیچ Commit، Push، Reset، Clean یا Branch Switch انجام نمی‌دهد و پس از تغییرات Pipeline نباید دوباره اجرا شود؛ چون برای جلوگیری از نابودکردن تغییرات، Worktree کثیف را رد می‌کند.
@@ -127,7 +127,7 @@ Unblock-File -LiteralPath $bootstrap
 
 ### SHA-256 اسکریپت Bootstrap
 
-Initialize-CloudUnityWorkstation.ps1: `ea0a1694a6d89a80f34576c7d73e96209cd7f3769554ee68285c76c0b4037653` (SHA-256). این Hash دقیقاً باید با Get-FileHash روی فایل دانلودشده برابر باشد.
+Initialize-CloudUnityWorkstation.ps1: `f306ae5d7c39985112ad67a43bc892d0f239c240e5f17d9957d8ebc6ade33928` (SHA-256). (SHA-256). این Hash دقیقاً باید با Get-FileHash روی فایل دانلودشده برابر باشد.
 
 ## فرمان‌های بررسی پس از نصب
 
@@ -150,9 +150,9 @@ unity command console get --project-path C:\DEAD-EARTH --tail 50 --level error
 
 ## LFS و ریسک Checkout
 
-CI و Bootstrap هیچ‌کدام LFS را از ریشه‌های منبعِ خارج از پروژه، یعنی `AssetStaging/**` و `ArtSource/**`، دریافت نمی‌کنند. این دو مسیر مجازند محتوای مرجع/منبع را با LFS نگه دارند؛ اما هیچ LFS Pointer در `Assets/**` مجاز نیست. پیش از هر Unity import، اسکریپت `scripts/validate_runtime_lfs_boundary.py` این مرز را بررسی می‌کند و اگر حتی یک Pointer در `Assets/**` یا یک مسیر LFS ناشناخته بیرون از ریشه‌های منبع مجاز باشد، fail-closed متوقف می‌شود. Bootstrap نیز همهٔ فایل‌های کوچک‌تر از 1 KiB را در تمام Assets/ برای امضای دقیق Git LFS Pointer بررسی می‌کند؛ بنابراین PNG، WAV، FBX، GLB، فایل Scene و هر Asset دیگر از قلم نمی‌افتد. در صورت باقی‌ماندن Pointer اجازهٔ بازکردن Unity را نمی‌دهد.
+CI و Bootstrap هیچ‌کدام LFS را از `AssetStaging/**` یا `ArtSource/**` دریافت نمی‌کنند. دو فایل مشخص `Assets/ArtSource/Characters/Ajax/AjaxReference.glb` و `AjaxRigged.glb` استثنای source-stage مستندشده‌اند؛ این‌ها مدل‌های نامزد Ajax هستند، نه Prefab یا Runtime Character. Unity bootstrap و فقط Job دارای مجوز Editor، همین دو فایل را صریحاً hydrate می‌کنند تا glTFast بتواند آن‌ها را import کند. هیچ مسیر LFS دیگری در `Assets/**` مجاز نیست. اسکریپت `scripts/validate_runtime_lfs_boundary.py` تمام مسیرها را fail-closed بررسی می‌کند. Bootstrap نیز همهٔ فایل‌های کوچک‌تر از 1 KiB را در تمام Assets/ برای امضای دقیق Git LFS Pointer بررسی می‌کند؛ بنابراین PNG، WAV، FBX، GLB، فایل Scene و هر Asset دیگر از قلم نمی‌افتد. در صورت باقی‌ماندن Pointer اجازهٔ بازکردن Unity را نمی‌دهد.
 
-AssetStaging، ArtSource، SourceIntake و پوشه‌های Intake منبع Runtime نیستند و نباید با گسترش LFS Include وارد Project شوند. Root Assets payload و GUIDهای .meta مرجع Runtime هستند و باید در محل خود حفظ شوند.
+AssetStaging، top-level ArtSource، SourceIntake و پوشه‌های Intake منبع Runtime نیستند؛ تنها دو Ajax GLB ثبت‌شده در `Assets/ArtSource/Characters/Ajax/` source-stage استثنا هستند و نباید به Prefab یا Runtime Character تبدیل شوند. Root Assets payload و GUIDهای .meta مرجع Runtime هستند و باید در محل خود حفظ شوند.
 
 ## امنیت Agent و مرزهای Git
 
