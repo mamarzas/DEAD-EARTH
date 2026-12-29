@@ -100,6 +100,50 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("data.SetDetailLayer(0, 0, 1, ferns)", self.builder)
         self.assertIn("terrain.detailObjectDistance = 78f", self.builder)
 
+    def test_understory_ecology_fills_forest_floor_without_spreading_reeds(self):
+        self.assertIn('float forestX = Mathf.SmoothStep(-55f, 35f, wx)', self.builder)
+        self.assertIn('float forestZ = Mathf.SmoothStep(45f, 115f, wz)', self.builder)
+        self.assertIn('float forestFloor = forest * slopeMask * (1f - route)', self.builder)
+        self.assertIn('float grassDensity = 3.0f * forestFloor * macroPatch', self.builder)
+        self.assertIn('float fernMoisture = .16f + .84f * riparianMask', self.builder)
+        self.assertIn('float riverBankMask = wz >= 292f', self.builder)
+        self.assertIn('DT_Caspian_River_Reed.png', self.builder)
+        self.assertIn('MakeReedDetailTexture()', self.builder)
+        self.assertIn('data.SetDetailLayer(0, 0, 2, reeds)', self.builder)
+        self.assertNotIn('forest * slopeMask * riverMask', self.builder)
+
+        def smoothstep(edge0, edge1, value):
+            t = max(0.0, min(1.0, (value - edge0) / (edge1 - edge0)))
+            return t * t * (3.0 - 2.0 * t)
+
+        def sample(wx, wz, slope, river_distance, route=0.0, macro_patch=0.70, local_patch=0.80):
+            forest_x = smoothstep(-55.0, 35.0, wx) * (1.0 - smoothstep(395.0, 465.0, wx))
+            forest_z = smoothstep(45.0, 115.0, wz) * (1.0 - smoothstep(850.0, 950.0, wz))
+            forest = forest_x * forest_z
+            slope_mask = 1.0 - smoothstep(26.0, 42.0, slope)
+            floor_mask = forest * slope_mask * (1.0 - route)
+            riparian = 1.0 - smoothstep(14.0, 86.0, river_distance) if wz >= 292.0 else 0.0
+            bank = (
+                smoothstep(7.0, 18.0, river_distance)
+                * (1.0 - smoothstep(70.0, 105.0, river_distance))
+                if wz >= 292.0 else 0.0
+            )
+            grass = round(3.0 * floor_mask * macro_patch * (1.0 - riparian * 0.18))
+            fern = round(2.6 * floor_mask * (0.16 + 0.84 * riparian) * (0.35 + 0.65 * local_patch))
+            reed = round(2.2 * floor_mask * bank * (0.25 + 0.75 * local_patch))
+            return grass, fern, reed
+
+        far_from_river = sample(120.0, 500.0, 12.0, 120.0)
+        on_riparian_bank = sample(120.0, 500.0, 12.0, 40.0)
+        on_steep_slope = sample(120.0, 500.0, 48.0, 40.0)
+        on_route = sample(120.0, 500.0, 12.0, 40.0, route=1.0)
+
+        self.assertGreater(far_from_river[0], 0, "Forest-floor grass must exist away from streams.")
+        self.assertGreater(on_riparian_bank[1], far_from_river[1], "Fern density must rise in moist river margins.")
+        self.assertGreater(on_riparian_bank[2], 0, "Reeds must populate the riparian bank band.")
+        self.assertEqual(0, on_steep_slope[0] + on_steep_slope[1] + on_steep_slope[2])
+        self.assertEqual(0, on_route[0] + on_route[1] + on_route[2])
+
     def test_open_world_route_remains_sculpted_into_terrain(self):
         self.assertRegex(
             self.builder,
