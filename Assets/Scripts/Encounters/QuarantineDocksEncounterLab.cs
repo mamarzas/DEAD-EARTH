@@ -331,27 +331,29 @@ namespace DeadEarth.Encounters
 
                 float leftX = 30f;
                 float rightX = width - 120f;
+                // FieldUI uses upper-left safe-area coordinates. Anchor controls from the
+                // bottom edge so touch targets remain under thumbs on 720p and tall phones.
                 ui.HudPad(
                     FieldUI.L("MOVE", "حرکت"), FieldHudGraphic.IconKind.Move,
-                    leftX, 230f, 164f,
+                    leftX, height - 230f, 164f,
                     held => { if (!held) controls.ReleaseMoveControl(); },
                     controls.SetMove, true);
 
                 ui.HudPad(FieldUI.L("SPRINT", "دویدن"), FieldHudGraphic.IconKind.Sprint,
-                    leftX + 6f, 138f, 76f, controls.SetSprint);
+                    leftX + 6f, height - 138f, 76f, controls.SetSprint);
                 ui.HudAction(FieldUI.L("CROUCH", "خیز"), FieldHudGraphic.IconKind.Crouch,
-                    leftX + 92f, 138f, 76f, controls.ToggleCrouch);
+                    leftX + 92f, height - 138f, 76f, controls.ToggleCrouch);
 
                 ui.HudPad(FieldUI.L("JUMP", "پرش"), FieldHudGraphic.IconKind.Jump,
-                    rightX, 206f, 78f, controls.SetJump);
+                    rightX, height - 206f, 78f, controls.SetJump);
                 ui.HudPad(FieldUI.L("AIM", "نشانه"), FieldHudGraphic.IconKind.Aim,
-                    rightX - 88f, 118f, 70f, controls.SetAim);
+                    rightX - 88f, height - 118f, 70f, controls.SetAim);
                 ui.HudPad(FieldUI.L("FIRE", "شلیک"), FieldHudGraphic.IconKind.Fire,
-                    rightX, 118f, 84f, controls.SetFire);
+                    rightX, height - 118f, 84f, controls.SetFire);
                 ui.HudAction(FieldUI.L("RELOAD", "خشاب"), FieldHudGraphic.IconKind.Reload,
-                    rightX - 88f, 28f, 70f, controls.PressReload);
+                    rightX - 88f, height - 28f, 70f, controls.PressReload);
                 ui.HudAction(FieldUI.L("SWAP", "تعویض"), FieldHudGraphic.IconKind.Swap,
-                    rightX, 28f, 70f, player.Switch);
+                    rightX, height - 28f, 70f, player.Switch);
             }
 
             ui.HudAction(FieldUI.L("INTERACT", "تعامل"), FieldHudGraphic.IconKind.Interact,

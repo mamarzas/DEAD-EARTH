@@ -59,6 +59,11 @@ class QuarantineDocksEncounterLabContractTests(unittest.TestCase):
             "FieldHudGraphic.IconKind.Move",
             "FieldHudGraphic.IconKind.Fire",
             "FieldHudGraphic.IconKind.Interact",
+            "height - 230f",
+            "height - 206f",
+            "height - 118f",
+            "height - 28f",
+            "upper-left safe-area coordinates",
             "ReleaseMoveControl()",
             "ReleaseLookControl()",
         ):
