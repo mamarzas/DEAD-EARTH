@@ -27,7 +27,8 @@ EXPECTED = {
 }
 MAX_BONES = 90
 MOBILE_TARGET_TRIANGLES = 45000
-MAX_TRIANGLES = 60000
+MOBILE_HARD_LIMIT_TRIANGLES = 60000
+MAX_SOURCE_INTAKE_TRIANGLES = 90000
 MAX_MATERIALS = 32
 MOBILE_TARGET_MATERIALS = 4
 MOBILE_HARD_LIMIT_MATERIALS = 8
@@ -152,13 +153,15 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
         raise BatchValidationError(f"{recipe}: T-pose export is required")
     if recipe_doc.get("params", {}).get("faceBones") is not True:
         raise BatchValidationError(f"{recipe}: facial jaw/eye bones are required")
-    metrics = inspect_glb(glb, max_bones=MAX_BONES, max_triangles=MAX_TRIANGLES, max_materials=MAX_MATERIALS)
+    metrics = inspect_glb(glb, max_bones=MAX_BONES, max_triangles=MAX_SOURCE_INTAKE_TRIANGLES, max_materials=MAX_MATERIALS)
     if not metrics.get("meetsStaticRigGate"):
         raise BatchValidationError(f"{glb}: structural rig gate failed: {metrics.get('structuralErrors')}")
     if metrics.get("maxSkinJointCount", 0) <= 0 or metrics.get("maxSkinJointCount", 0) > MAX_BONES:
         raise BatchValidationError(f"{glb}: skin joint count outside approved static budget")
-    if metrics.get("triangleCount", 0) > MAX_TRIANGLES:
-        raise BatchValidationError(f"{glb}: {metrics.get('triangleCount')} triangles exceeds {MAX_TRIANGLES}")
+    if metrics.get("triangleCount", 0) > MAX_SOURCE_INTAKE_TRIANGLES:
+        raise BatchValidationError(
+            f"{glb}: {metrics.get('triangleCount')} triangles exceeds source-intake cap {MAX_SOURCE_INTAKE_TRIANGLES}"
+        )
     if metrics.get("materialCount", 0) > MAX_MATERIALS:
         raise BatchValidationError(f"{glb}: {metrics.get('materialCount')} material slots exceeds {MAX_MATERIALS}")
     if metrics.get("animationCount", 0) < 8:
@@ -222,21 +225,29 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
         },
         "mobileBudgetReview": {
             "targetTriangles": MOBILE_TARGET_TRIANGLES,
-            "hardLimitTriangles": MAX_TRIANGLES,
+            "runtimeHardLimitTriangles": MOBILE_HARD_LIMIT_TRIANGLES,
+            "sourceIntakeHardLimitTriangles": MAX_SOURCE_INTAKE_TRIANGLES,
             "measuredTriangles": metrics.get("triangleCount", 0),
             "targetMaterials": MOBILE_TARGET_MATERIALS,
-            "hardLimitMaterials": MOBILE_HARD_LIMIT_MATERIALS,
+            "runtimeHardLimitMaterials": MOBILE_HARD_LIMIT_MATERIALS,
+            "sourceIntakeHardLimitMaterials": MAX_MATERIALS,
             "measuredMaterials": metrics.get("materialCount", 0),
             "triangleStatus": (
-                "within_target"
+                "within_mobile_target"
                 if metrics.get("triangleCount", 0) <= MOBILE_TARGET_TRIANGLES
-                else "within_intake_limit_but_requires_lod_or_retopology_and_device_profile"
+                else "within_runtime_hard_limit_but_requires_lod_device_profile"
+                if metrics.get("triangleCount", 0) <= MOBILE_HARD_LIMIT_TRIANGLES
+                else "source_only_requires_retopology_before_runtime"
             ),
             "materialStatus": (
-                "within_runtime_target"
+                "within_mobile_target"
                 if metrics.get("materialCount", 0) <= MOBILE_TARGET_MATERIALS
+                else "within_runtime_hard_limit_but_requires_draw_call_profile"
+                if metrics.get("materialCount", 0) <= MOBILE_HARD_LIMIT_MATERIALS
                 else "source_only_requires_material_atlas_or_section_merge_before_runtime"
             ),
+            "requiresRetopology": metrics.get("triangleCount", 0) > MOBILE_HARD_LIMIT_TRIANGLES,
+            "requiresMaterialAtlas": metrics.get("materialCount", 0) > MOBILE_HARD_LIMIT_MATERIALS,
         },
         "status": "quarantined_candidate_not_unity_imported",
         "productionApproval": False,
@@ -269,7 +280,8 @@ def validate_batch(root: Path, archetypes: list[str]) -> dict[str, Any]:
         "acceptedStaticBudgets": {
             "maxBones": MAX_BONES,
             "targetTrianglesPerLod0": MOBILE_TARGET_TRIANGLES,
-            "hardLimitTrianglesPerCandidate": MAX_TRIANGLES,
+            "runtimeHardLimitTriangles": MOBILE_HARD_LIMIT_TRIANGLES,
+            "sourceIntakeHardLimitTriangles": MAX_SOURCE_INTAKE_TRIANGLES,
             "maxHighSourceTriangles": MAX_HIGH_SOURCE_TRIANGLES,
             "targetMaterialSlotsForRuntime": MOBILE_TARGET_MATERIALS,
             "hardLimitMaterialSlotsForRuntime": MOBILE_HARD_LIMIT_MATERIALS,
@@ -282,7 +294,7 @@ def validate_batch(root: Path, archetypes: list[str]) -> dict[str, Any]:
         "warnings": [
             "Static GLB structure and binary FBX signatures are validated; Unity Humanoid mapping has not yet been imported.",
             "No visual, facial likeness, deformation, weapon-grip, animator, LOD, Android, GPU or CPU acceptance is claimed.",
-            "The 45k triangle mobile target is preferred; up to 60k is an intake hard ceiling only and requires measured LOD/retopology/device profiling before any Runtime approval.",
+            "The 45k triangle mobile target and 60k runtime hard limit are separate from the 90k source-intake ceiling; any candidate above 60k remains source-only until retopology and Android profiling pass.",
             "Four material slots are the preferred mobile target and eight are the runtime hard ceiling; greater source material counts are permitted only in quarantined intake pending texture-atlas/material-section reduction.",
             "Skin Enhancer/SSS, micro-pore inspection, natural imperfection review and skin-material calibration remain required in the Unity Editor.",
             "These models are candidates for the named existing archetypes only; they do not amend lore, dialogue, AI behavior or canonical identity."
