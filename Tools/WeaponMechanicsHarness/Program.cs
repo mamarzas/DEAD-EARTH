@@ -18,7 +18,7 @@ internal static class Program
             ValidateTimeline();
             ValidateProceduralAudio();
             Console.WriteLine("PASS: production weapon-mechanics math and deterministic Foley.");
-            Console.WriteLine("Timeline: 200,001 normalized phases; magazine and bolt monotonicity/bounds passed.");
+            Console.WriteLine("Timeline: 100,001 full-phase positions for magazine/bolt, 80,000 segment monotonicity samples, and 100,001 SmoothStep samples passed.");
             Console.WriteLine("Audio: 120 weapon/cue/sample-rate combinations; deterministic, finite, bounded PCM passed.");
             return 0;
         }
