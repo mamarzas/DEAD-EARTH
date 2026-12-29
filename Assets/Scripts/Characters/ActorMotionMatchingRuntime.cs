@@ -34,6 +34,8 @@ namespace DeadEarth.Characters
         private ActorHumanoidContactIK contactIk;
         private Transform[] poseTransforms;
         private MotionMatchingCandidate[] candidates;
+        private int[] fullStateHashes;
+        private int[] shortStateHashes;
         private int[] shortlistIndices;
         private float[] shortlistCosts;
         private float[] pose;
@@ -108,6 +110,20 @@ namespace DeadEarth.Characters
             try
             {
                 candidates = database.CreateCandidateCache();
+                MotionMatchingClipRecord[] clips = database.Clips;
+                fullStateHashes = new int[clips.Length];
+                shortStateHashes = new int[clips.Length];
+                string layerPath = animator.GetLayerName(0);
+                for (int i = 0; i < clips.Length; i++)
+                {
+                    if (clips[i] == null || string.IsNullOrWhiteSpace(clips[i].stateName))
+                        throw new System.InvalidOperationException(
+                            "Motion Matching clip state name is missing at index " + i + ".");
+                    shortStateHashes[i] = Animator.StringToHash(clips[i].stateName);
+                    fullStateHashes[i] = Animator.StringToHash(
+                        layerPath + "." + clips[i].stateName);
+                }
+
                 int shortlistCapacity = Mathf.Min(CandidateShortlistCapacity, candidates.Length);
                 shortlistIndices = new int[shortlistCapacity];
                 shortlistCosts = new float[shortlistCapacity];
@@ -197,9 +213,8 @@ namespace DeadEarth.Characters
                 AnimatorStateInfo playback = animator.IsInTransition(0)
                     ? animator.GetNextAnimatorStateInfo(0)
                     : animator.GetCurrentAnimatorStateInfo(0);
-                int currentShortHash = Animator.StringToHash(currentClip.stateName);
-                int currentFullHash = Animator.StringToHash(
-                    animator.GetLayerName(0) + "." + currentClip.stateName);
+                int currentShortHash = shortStateHashes[currentClipIndex];
+                int currentFullHash = fullStateHashes[currentClipIndex];
                 if (playback.shortNameHash == currentShortHash ||
                     playback.fullPathHash == currentFullHash)
                     currentClipTime = Mathf.Repeat(playback.normalizedTime, 1f) *
@@ -277,9 +292,8 @@ namespace DeadEarth.Characters
                 return;
 
             MotionMatchingClipRecord clip = database.Clips[match.ClipIndex];
-            string fullStatePath = animator.GetLayerName(0) + "." + clip.stateName;
-            int stateHash = Animator.StringToHash(fullStatePath);
-            int shortStateHash = Animator.StringToHash(clip.stateName);
+            int stateHash = fullStateHashes[match.ClipIndex];
+            int shortStateHash = shortStateHashes[match.ClipIndex];
             if (!animator.HasState(0, stateHash))
                 return;
 
@@ -357,6 +371,8 @@ namespace DeadEarth.Characters
             hasPreviousPose = false;
             hasPreviousRootRotation = false;
             currentClipIndex = -1;
+            fullStateHashes = null;
+            shortStateHashes = null;
             shortlistIndices = null;
             shortlistCosts = null;
             lastClipSwitchTime = float.NegativeInfinity;
