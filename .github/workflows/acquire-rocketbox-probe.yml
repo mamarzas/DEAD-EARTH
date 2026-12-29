@@ -1,0 +1,190 @@
+name: Acquire Microsoft Rocketbox character probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      avatar:
+        description: "Acquire exactly one avatar; no full-library download."
+        required: true
+        type: choice
+        options:
+          - Male_Adult_01
+          - Female_Adult_01
+      include_facial:
+        description: "Include facial FBX with blendshape targets when available."
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: rocketbox-probe-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      UPSTREAM_COMMIT: 0943055db6ec570bcef9f2c8b41c9e5467c808f9
+    steps:
+      - name: Checkout DEAD-EARTH main without hydrating unrelated LFS assets
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          lfs: false
+          persist-credentials: true
+
+      - name: Verify LFS tooling and staging policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs version
+          git lfs install --local
+          git check-attr filter -- .github/workflows/acquire-rocketbox-probe.yml
+          test "$(git check-attr filter -- probe.fbx | awk -F": " '{print $3}')" = "lfs"
+          test "$(git check-attr filter -- probe.tga | awk -F": " '{print $3}')" = "lfs"
+
+      - name: Sparse-fetch the pinned upstream avatar only
+        env:
+          AVATAR: ${{ inputs.avatar }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TMP="$(mktemp -d)"
+          echo "ROCKETBOX_TMP=$TMP" >> "$GITHUB_ENV"
+          git clone --filter=blob:none --no-checkout --branch master https://github.com/microsoft/Microsoft-Rocketbox.git "$TMP/rocketbox"
+          git -C "$TMP/rocketbox" sparse-checkout init --cone
+          git -C "$TMP/rocketbox" sparse-checkout set "Assets/Avatars/Adults/$AVATAR"
+          git -C "$TMP/rocketbox" fetch --depth 1 origin "$UPSTREAM_COMMIT"
+          git -C "$TMP/rocketbox" checkout --detach FETCH_HEAD
+          test "$(git -C "$TMP/rocketbox" rev-parse HEAD)" = "$UPSTREAM_COMMIT"
+          test -f "$TMP/rocketbox/LICENSE.md"
+          test -f "$TMP/rocketbox/README.md"
+
+      - name: Validate source files and assemble a quarantined intake
+        env:
+          AVATAR: ${{ inputs.avatar }}
+          INCLUDE_FACIAL: ${{ inputs.include_facial }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="$ROCKETBOX_TMP/rocketbox/Assets/Avatars/Adults/$AVATAR"
+          DEST="AssetStaging/Community/Microsoft-Rocketbox/$AVATAR"
+          mkdir -p "$DEST/Textures" "$DEST/Export"
+          PREFIX="m002"
+          if [[ "$AVATAR" == "Female_Adult_01" ]]; then PREFIX="f001"; fi
+
+          test -f "$SRC/Export/$AVATAR.fbx"
+          cp "$SRC/Export/$AVATAR.fbx" "$DEST/Export/"
+          if [[ "$INCLUDE_FACIAL" == "true" ]]; then
+            test -f "$SRC/Export/${AVATAR}_facial.fbx"
+            cp "$SRC/Export/${AVATAR}_facial.fbx" "$DEST/Export/"
+          fi
+          cp "$SRC/$AVATAR.png" "$DEST/"
+          cp "$ROCKETBOX_TMP/rocketbox/LICENSE.md" "$DEST/LICENSE-MIT.txt"
+          cp "$ROCKETBOX_TMP/rocketbox/README.md" "$DEST/UPSTREAM-README.md"
+
+          MAPS=(body_color body_normal body_specular head_color head_normal head_specular opacity_color)
+          if [[ "$AVATAR" == "Female_Adult_01" ]]; then
+            MAPS=(body_color body_normal body_specular head_color head_normal head_specular head_normal_wrinkle opacity_color)
+          fi
+          for MAP in "${MAPS[@]}"; do
+            FILE="$SRC/Textures/${PREFIX}_${MAP}.tga"
+            test -f "$FILE"
+            cp "$FILE" "$DEST/Textures/"
+          done
+
+          python3 - "$DEST" "$AVATAR" "$UPSTREAM_COMMIT" "$INCLUDE_FACIAL" <<'PY'
+          from pathlib import Path
+          import hashlib, json, sys
+
+          root = Path(sys.argv[1])
+          avatar, upstream_commit, include_facial = sys.argv[2], sys.argv[3], sys.argv[4] == "true"
+          rows = []
+          for path in sorted(p for p in root.rglob("*") if p.is_file()):
+              data = path.read_bytes()
+              if path.suffix.lower() == ".fbx":
+                  if not data.startswith(bytes.fromhex("4b617964617261204642582042696e6172792020001a00")):
+                      raise SystemExit(f"Unexpected/non-binary FBX signature: {path}")
+              elif path.suffix.lower() == ".png":
+                  if not data.startswith(bytes.fromhex("89504e470d0a1a0a")):
+                      raise SystemExit(f"Invalid PNG signature: {path}")
+              elif path.suffix.lower() == ".tga":
+                  if len(data) < 18:
+                      raise SystemExit(f"Truncated TGA header: {path}")
+                  width = int.from_bytes(data[12:14], "little")
+                  height = int.from_bytes(data[14:16], "little")
+                  bpp = data[16]
+                  expected_bpp = 32 if "opacity" in path.name else 24
+                  if (width, height) != (2048, 2048) or bpp != expected_bpp:
+                      raise SystemExit(
+                          f"Unexpected TGA header {path}: {width}x{height}, {bpp}bpp; "
+                          f"expected 2048x2048, {expected_bpp}bpp"
+                      )
+              rows.append({
+                  "path": str(path.relative_to(root)),
+                  "bytes": len(data),
+                  "sha256": hashlib.sha256(data).hexdigest()
+              })
+          if not any(row["path"].endswith(f"/{avatar}.fbx") for row in rows):
+              raise SystemExit("Required body FBX missing from intake manifest")
+          if include_facial and not any(row["path"].endswith(f"/{avatar}_facial.fbx") for row in rows):
+              raise SystemExit("Facial FBX requested but missing from intake manifest")
+          if not any(row["path"].endswith("LICENSE-MIT.txt") for row in rows):
+              raise SystemExit("MIT license copy missing")
+
+          manifest = {
+              "schema_version": 1,
+              "asset": avatar,
+              "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+              "source_ref": upstream_commit,
+              "license": "MIT",
+              "license_file": "LICENSE-MIT.txt",
+              "facial_fbx_included": include_facial,
+              "status": "SOURCE_INTAKE_ONLY_NOT_UNITY_IMPORTED",
+              "runtime_approval": False,
+              "files": rows,
+              "notes": [
+                  "Exactly one avatar was fetched from a pinned upstream commit.",
+                  "Original FBX/TGA/PNG sources are preserved byte-for-byte.",
+                  "TGA headers and FBX/PNG signatures were validated before staging.",
+                  "Git LFS is required for FBX and TGA files.",
+                  "Do not ship until Unity Humanoid mapping, skin deformation, material conversion, LOD and Android profiling pass.",
+                  "No Ajax asset, Runtime asset, Scene, Prefab, Animator Controller or Unity GUID was modified."
+              ]
+          }
+          (root / "intake-manifest.json").write_text(json.dumps(manifest, indent=2) + chr(10), encoding="utf-8")
+          print(f"Validated {len(rows)} intake files for {avatar}.")
+          PY
+
+      - name: Stage and verify Git LFS objects
+        env:
+          AVATAR: ${{ inputs.avatar }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add "AssetStaging/Community/Microsoft-Rocketbox/$AVATAR"
+          git diff --cached --check
+          git lfs ls-files --long | tee /tmp/lfs-files.txt
+          grep -q "AssetStaging/Community/Microsoft-Rocketbox/$AVATAR/Export/$AVATAR.fbx" /tmp/lfs-files.txt
+          grep -q "AssetStaging/Community/Microsoft-Rocketbox/$AVATAR/Textures/" /tmp/lfs-files.txt
+
+      - name: Create isolated source-intake review PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AVATAR: ${{ inputs.avatar }}
+          RUN_ID: ${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="import/rocketbox-$AVATAR-$RUN_ID"
+          git checkout -b "$BRANCH"
+          git commit -m "stage(assets): add pinned Rocketbox humanoid source probe"
+          git push origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" --title "Stage one pinned Microsoft Rocketbox humanoid probe" --body "Adds one MIT-licensed Rocketbox avatar to AssetStaging only, including the optional facial FBX, original TGA maps, pinned-source provenance and SHA-256 manifest. Git LFS is used for FBX/TGA. No Runtime references, Prefabs, Scenes, Animator Controllers, GUIDs or Ajax assets are changed. Unity 6000.7.1f1 import, Humanoid mapping, deformation, URP material conversion, LOD, Android build and device profiling remain mandatory before promotion."

@@ -30,7 +30,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          # AssetStaging source archives are not runtime inputs; forensic audit owns LFS hydration.
+          lfs: false
+      - name: Fetch required LFS payloads without archived source-only inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          git lfs fetch --exclude="AssetStaging/SourceAssets/**" origin HEAD
+          git lfs checkout
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -74,7 +82,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          # AssetStaging source archives are not runtime inputs; forensic audit owns LFS hydration.
+          lfs: false
+      - name: Fetch required LFS payloads without archived source-only inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          git lfs fetch --exclude="AssetStaging/SourceAssets/**" origin HEAD
+          git lfs checkout
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -95,7 +111,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          lfs: true
+          # AssetStaging source archives are not runtime inputs; forensic audit owns LFS hydration.
+          lfs: false
+      - name: Fetch required LFS payloads without archived source-only inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          git lfs fetch --exclude="AssetStaging/SourceAssets/**" origin HEAD
+          git lfs checkout
       - name: Explain missing Unity license
         if: ${{ env.UNITY_LICENSE == '' }}
         run: echo "::notice::Unity validation was not run because UNITY_LICENSE is not configured."
