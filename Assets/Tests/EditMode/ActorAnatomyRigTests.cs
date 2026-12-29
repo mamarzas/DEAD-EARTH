@@ -24,6 +24,8 @@ namespace DeadEarth.Tests
             Add("Chest", "Spine");
             Add("Neck", "Chest");
             Add("Head", "Neck");
+            Add("LeftEye", "Head");
+            Add("RightEye", "Head");
 
             Add("LeftUpperArm", "Chest");
             Add("LeftForeArm", "LeftUpperArm");
@@ -47,6 +49,8 @@ namespace DeadEarth.Tests
 
             Assert.AreEqual(ActorSpecies.Human, rig.Species);
             Assert.IsNotNull(rig.Get(ActorBone.Head));
+            Assert.IsNotNull(rig.Get(ActorBone.LeftEye));
+            Assert.IsNotNull(rig.Get(ActorBone.RightEye));
             Assert.IsNotNull(rig.Get(ActorBone.LeftLowerArm));
             Assert.IsNotNull(rig.Get(ActorBone.RightFoot));
             Assert.AreEqual(1f, rig.Completeness, 0.0001f);

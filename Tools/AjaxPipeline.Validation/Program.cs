@@ -238,10 +238,10 @@ Require(gazeOutput.EyeCounterPitchDegrees < -0.5f,
 Require(gazeOutput.HeadCounterYawDegrees < 0f,
     "Head stabilization must oppose actor yaw");
 
-var landingController = new ActorNeuroMotorSystem();
+var predictiveLandingController = new ActorNeuroMotorSystem();
 ActorNeuroMotorOutput fallingOutput = default;
 for (int i = 0; i < 24; i++)
-    fallingOutput = landingController.Step(
+    fallingOutput = predictiveLandingController.Step(
         1f / 60f, 0f, 2f, Vector3.zero, Vector3.zero,
         Vector3.zero, -5.2f, false, ActorAction.Fall, 0f,
         restedPhysiology.Snapshot, 0.2f, i / 60f, 0f, 0.4f);
