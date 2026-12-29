@@ -53,6 +53,7 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
         self.assertIn("SafeDspTime", scheduler)
 
     def test_synthetic_audio_is_deterministic_sample_rate_aware_and_dc_blocked(self):
+        runtime = read("Assets/Scripts/Combat/WeaponMechanicsAudioRuntime.cs")
         bank = read("Assets/Scripts/Combat/WeaponMechanicsAudioBank.cs")
         synth = read("Assets/Scripts/Combat/WeaponMechanicFoleySynthesizer.cs")
         self.assertIn("AudioSettings.outputSampleRate", bank)
