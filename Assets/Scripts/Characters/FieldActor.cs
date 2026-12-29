@@ -578,29 +578,62 @@ namespace DeadEarth.Characters
                 bus.FxAt(body ? "Hurt" : "Impact", impactPosition, 48f, transform);
         }
 
-        Vector3 ResolveFootContactPosition(bool left)
+        bool TryResolveFootContact(bool preferredLeft, out NaisFootContactSample sample)
         {
-            Transform foot = embodiment ? embodiment.GetFootBone(left) : null;
-            return foot ? foot.position : transform.position + Vector3.up * 0.08f;
+            sample = default;
+            if (!embodiment) return false;
+            Transform preferred = embodiment.GetFootBone(preferredLeft);
+            Transform alternate = embodiment.GetFootBone(!preferredLeft);
+            bool hasMappedFoot = preferred || alternate;
+            if (!hasMappedFoot) return false;
+
+            bool preferredValid = NaisFootContactSampler.TrySample(
+                transform, preferred, embodiment.Species, out NaisFootContactSample preferredSample);
+            bool alternateValid = NaisFootContactSampler.TrySample(
+                transform, alternate, embodiment.Species, out NaisFootContactSample alternateSample);
+
+            if (preferredValid && alternateValid)
+                sample = preferredSample.FootToSurfaceMeters <= alternateSample.FootToSurfaceMeters + 0.035f
+                    ? preferredSample : alternateSample;
+            else if (preferredValid) sample = preferredSample;
+            else if (alternateValid) sample = alternateSample;
+            else return false;
+            return true;
         }
 
         void EmitFootfall(float speed, bool quiet, bool enemy, float pan)
         {
-            bool left = leftFootContactNext;
+            bool preferredLeft = leftFootContactNext;
             leftFootContactNext = !leftFootContactNext;
-            Vector3 contact = ResolveFootContactPosition(left);
-            if (bus != null)
-                bus.Footfall(contact, speed, quiet, pan, enemy, transform);
+            Vector3 contact = transform.position + Vector3.up * 0.08f;
+            string surface = null;
+            float loudnessScale = 1f;
 
-            float audibleRadius = enemy
+            bool hasSemanticFoot = embodiment &&
+                (embodiment.GetFootBone(true) || embodiment.GetFootBone(false));
+            if (hasSemanticFoot)
+            {
+                if (!TryResolveFootContact(preferredLeft, out NaisFootContactSample sample))
+                    return;
+                contact = sample.Position;
+                surface = sample.SurfaceId;
+                loudnessScale = sample.LoudnessScale;
+            }
+
+            if (bus != null)
+                bus.Footfall(contact, speed, quiet, pan, enemy, transform, surface, loudnessScale);
+
+            float baseRadius = enemy
                 ? Mathf.Lerp(2.5f, 13f, Mathf.Clamp01(speed / 4.8f))
-                : movement ? movement.FootstepNoiseRadius : quiet ? 2f : Mathf.Lerp(7f, 15f, Mathf.Clamp01(speed / 4.8f));
+                : movement ? movement.FootstepNoiseRadius
+                : quiet ? 2f : Mathf.Lerp(7f, 15f, Mathf.Clamp01(speed / 4.8f));
+            float audibleRadius = Mathf.Clamp(baseRadius * loudnessScale, 0.5f, 35f);
             PerceptionNoiseBus.Emit(contact, audibleRadius, transform, AcousticStimulusKind.Footstep);
         }
 
         void OnMovementStepped()
         {
-            if (!movement) return;
+            if (!movement || !movement.IsGrounded) return;
             footstepPan = -footstepPan;
             MobileInputService input = MobileInputService.Instance;
             EmitFootfall(movement.GroundSpeed, input && input.Crouch, false, footstepPan);

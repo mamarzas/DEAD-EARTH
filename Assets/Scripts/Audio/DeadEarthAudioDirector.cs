@@ -617,7 +617,11 @@ namespace DeadEarth.Audio
         {
             if (!clip || worldPool == null || worldPool.Length == 0) return null;
             int index = BorrowIndex(worldPool, worldAge, ref worldCursor, position);
-            if (index < 0) return null;
+            if (index < 0)
+            {
+                NaisAudioTelemetry.RecordPoolRejected();
+                return null;
+            }
             AudioSource source = worldPool[index];
             SpatialVoiceState state = worldStates[index];
 
@@ -629,7 +633,11 @@ namespace DeadEarth.Audio
             bool scheduleOnDsp = !double.IsNaN(scheduledDspTime) &&
                                  !double.IsInfinity(scheduledDspTime) &&
                                  scheduledDspTime > AudioSettings.dspTime;
-            if (scheduleOnDsp) source.PlayScheduled(scheduledDspTime);
+            if (scheduleOnDsp)
+            {
+                source.PlayScheduled(scheduledDspTime);
+                NaisAudioTelemetry.RecordDspScheduled();
+            }
             else source.Play();
 
             state.Source = source;
@@ -722,7 +730,11 @@ namespace DeadEarth.Audio
             }
 
             int index = BorrowIndex(twoDPool, twoDAge, ref twoDCursor, Vector3.zero);
-            if (index < 0) return null;
+            if (index < 0)
+            {
+                NaisAudioTelemetry.RecordPoolRejected();
+                return null;
+            }
             AudioSource source = twoDPool[index];
             source.spatialBlend = 0f;
             source.panStereo = 0f;
@@ -818,6 +830,7 @@ namespace DeadEarth.Audio
                 state.SourceLocalPosition = Vector3.zero;
                 state.FollowSource = false;
                 state.TimedEnvelope = false;
+                if (state.IsDspScheduled) NaisAudioTelemetry.RecordDspCancelled();
                 state.IsDspScheduled = false;
                 state.ScheduledDspTime = 0d;
                 states[i] = state;
@@ -890,12 +903,22 @@ namespace DeadEarth.Audio
                 if (state.IsDspScheduled)
                 {
                     double now = AudioSettings.dspTime;
-                    if (now < state.ScheduledDspTime ||
-                        (!source.isPlaying && now <= state.ScheduledDspTime + 0.25d))
+                    if (now < state.ScheduledDspTime)
                     {
                         states[i] = state;
                         continue;
                     }
+
+                    if (source.isPlaying)
+                        NaisAudioTelemetry.RecordDspStartObserved(now - state.ScheduledDspTime);
+                    else if (now <= state.ScheduledDspTime + NaisAudioTelemetry.StartObservationGraceSeconds)
+                    {
+                        states[i] = state;
+                        continue;
+                    }
+                    else
+                        NaisAudioTelemetry.RecordDspStartUnobserved();
+
                     state.IsDspScheduled = false;
                     state.ScheduledDspTime = 0d;
                 }
@@ -1125,7 +1148,8 @@ namespace DeadEarth.Audio
             string surfaceId,
             FootMotionState motion,
             bool isPlayer,
-            Transform actor)
+            Transform actor,
+            float surfaceLoudnessScale = 1f)
         {
             string surface = NormalizeSurface(surfaceId);
             string movement = motion switch
@@ -1147,11 +1171,13 @@ namespace DeadEarth.Audio
             {
                 int variation = UnityEngine.Random.Range(1, 5);
                 string legacyVariant = ResolveLegacyFootstepClipName(surface, variation);
-                clip = Resources.Load<AudioClip>("Audio/SFX/" + legacyVariant);
+                string manifestId = "sfx_" + legacyVariant.ToLowerInvariant();
+                clip = LoadById(manifestId);
+                if (!clip)
+                    clip = Resources.Load<AudioClip>("Audio/SFX/" + legacyVariant);
 
-                // Keep compatibility with projects that only contain the original three
-                // generic footstep clips. New canonical assets use four distinct takes
-                // per surface, restored from the authored source library.
+                // Last-resort compatibility for older scene bundles that only shipped
+                // the original generic footsteps rather than the four-take surface banks.
                 if (!clip)
                 {
                     string legacySurface = surface == "leaves_dry" ? "Leaves" :
@@ -1166,9 +1192,14 @@ namespace DeadEarth.Audio
                 movement == "sprint" ? 1.05f :
                 movement == "run" ? 0.82f : 0.64f;
             gain *= UnityEngine.Random.Range(0.9f, 1f);
+            gain *= Mathf.Clamp(surfaceLoudnessScale, 0.25f, 2f);
 
             int index = BorrowIndex(footstepPool, footAge, ref footCursor, position);
-            if (index < 0) return;
+            if (index < 0)
+            {
+                NaisAudioTelemetry.RecordPoolRejected();
+                return;
+            }
             AudioSource source = footstepPool[index];
             ConfigureSpatialSource(
                 source,
@@ -1181,6 +1212,7 @@ namespace DeadEarth.Audio
             source.pitch = UnityEngine.Random.Range(0.94f, 1.06f);
             double footstepDspTime = NaisTemporalAudioScheduler.SafeDspTime(AudioSettings.dspTime);
             source.PlayScheduled(footstepDspTime);
+            NaisAudioTelemetry.RecordDspScheduled();
 
             SpatialVoiceState state = footstepStates[index];
             state.Source = source;

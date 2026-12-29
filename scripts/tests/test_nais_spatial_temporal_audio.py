@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 
@@ -18,6 +19,17 @@ class NaisSpatialTemporalAudioContracts(unittest.TestCase):
         self.assertIn("AudioSettings.GetDSPBufferSize", scheduler)
         self.assertIn("director.PlayScheduledClip3D(", scheduler)
 
+    def test_dsp_telemetry_distinguishes_observed_and_unobserved_starts(self):
+        director = source("Assets/Scripts/Audio/DeadEarthAudioDirector.cs")
+        telemetry = source("Assets/Scripts/Audio/NaisAudioTelemetry.cs")
+        self.assertIn("RecordDspScheduled()", director)
+        self.assertIn("RecordDspStartObserved(now - state.ScheduledDspTime)", director)
+        self.assertIn("RecordDspStartUnobserved()", director)
+        self.assertIn("RecordDspCancelled()", director)
+        self.assertIn("RecordPoolRejected()", director)
+        self.assertIn("AverageObservedLatenessMs", telemetry)
+        self.assertIn("StartObservationGraceSeconds = 0.25d", telemetry)
+
     def test_reload_duration_uses_centisecond_physiological_penalty_once(self):
         weapon = source("Assets/Scripts/Combat/WeaponController.cs")
         actor = source("Assets/Scripts/Characters/FieldActor.cs")
@@ -35,16 +47,40 @@ class NaisSpatialTemporalAudioContracts(unittest.TestCase):
         self.assertIn("TryPredictMarkerDspTime", actor)
         self.assertIn("StartReloadAudio(targetDspTime)", actor)
 
-    def test_footsteps_use_semantic_feet_and_publish_one_hearing_stimulus(self):
+    def test_footsteps_require_actual_semantic_foot_contact_and_one_hearing_stimulus(self):
         embodiment = source("Assets/Scripts/Characters/ActorEmbodiment.cs")
         actor = source("Assets/Scripts/Characters/FieldActor.cs")
         movement = source("Assets/Scripts/Player/ThirdPersonExplorer.cs")
-        field = source("Assets/Scripts/World/FieldData.cs")
+        sampler = source("Assets/Scripts/Audio/NaisFootContactSampler.cs")
         self.assertIn("GetFootBone(bool left)", embodiment)
-        self.assertIn("ResolveFootContactPosition(left)", actor)
+        self.assertIn("NaisFootContactSampler.TrySample(", actor)
+        self.assertIn("TryResolveFootContact", actor)
+        self.assertIn("controller.isGrounded", movement)
+        self.assertIn("Physics.SphereCastNonAlloc", sampler)
+        self.assertIn("collider.transform.IsChildOf(actorRoot)", sampler)
         self.assertIn("PerceptionNoiseBus.Emit(contact, audibleRadius", actor)
         self.assertNotIn("AcousticStimulusKind.Footstep", movement)
-        self.assertIn("point + Vector3.up * 0.32f", field)
+
+    def test_footstep_surface_profile_supports_authored_override_and_material_physics(self):
+        surface = source("Assets/Scripts/Audio/AudioAcousticSurface.cs")
+        sampler = source("Assets/Scripts/Audio/NaisFootContactSampler.cs")
+        field = source("Assets/Scripts/World/FieldData.cs")
+        self.assertIn("FootstepSurfaceId", surface)
+        self.assertIn("FootstepLoudnessScale", surface)
+        self.assertIn("ConfigureFootstep", surface)
+        self.assertIn("SurfaceLoudness(surfaceId)", sampler)
+        self.assertIn("resolvedSurface", field)
+        self.assertIn("ResolveSurface(FootSurfaceHits[best].collider", field)
+
+    def test_footstep_bank_resolution_uses_real_manifest_entries(self):
+        director = source("Assets/Scripts/Audio/DeadEarthAudioDirector.cs")
+        manifest = json.loads(source("Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json"))
+        ids = {entry["id"] for entry in manifest["entries"]}
+        for bank in ("dune", "brush", "shale", "plank", "wash"):
+            for variation in range(1, 5):
+                self.assertIn(f"sfx_{bank}{variation}", ids)
+        self.assertIn('string manifestId = "sfx_" + legacyVariant.ToLowerInvariant();', director)
+        self.assertIn("clip = LoadById(manifestId)", director)
 
     def test_existing_ai_and_physiology_owners_are_preserved(self):
         brain = source("Assets/Scripts/Combat/EnemyCombatBrain.cs")

@@ -1,25 +1,41 @@
-# NAIS Spatial/Temporal Audio Integration — v1
+# NAIS Spatial/Temporal Audio Integration — v1.1
 
-Date: 2026-12-29.
+Date: 2026-12-29. Scope: deeper runtime integration of DSP scheduling, footstep contact physics, material acoustics, source ownership and telemetry.
 
-## Runtime ownership
-`FieldActor / WeaponController → NaisTemporalAudioScheduler → DeadEarthAudioDirector` existing pooled 3D voices → existing acoustic propagation → Unity DSP. No parallel Director, mixer, listener, or enemy hearing stream is added. Player and enemy footfall events use mapped anatomical feet and publish once through `PerceptionNoiseBus` into canonical `AcousticStimulusBus`. The previous direct player-step noise is removed. `CombatNoiseBus` remains for independent combat/landing cues. `NeuroBodyAudio` remains sole owner of breath/heartbeat.
+## Ownership and signal flow
+
+`FieldActor / WeaponController → NaisTemporalAudioScheduler → DeadEarthAudioDirector` existing pooled voices → acoustic propagation → Unity DSP. No parallel Director, mixer, listener, or AI hearing stream is introduced. Footstep events enter the canonical `PerceptionNoiseBus → AcousticStimulusBus` path once. `NeuroBodyAudio` remains sole owner of authored breathing and heartbeat playback.
+
+## Physical foot contact
+
+The previous timer-triggered actor event no longer blindly uses the character root as its footstep position. `NaisFootContactSampler` samples both semantic foot transforms with a small NonAlloc sphere cast, rejects actor-owned colliders, trigger volumes and steep/non-walkable slopes, then chooses the foot closest to a valid floor contact. If a valid foot rig exists but neither foot is inside the contact envelope, the step is suppressed rather than emitting an airborne impact. Player timer events are also gated by `CharacterController.isGrounded`. Rigs without mapped semantic feet retain the root-relative compatibility path.
+
+The contact point used for Foley placement, surface lookup and enemy hearing is now the same physical hit point. The NonAlloc buffer is main-thread-only and has a fixed capacity; saturation/crowded geometry remains a runtime QA case.
+
+## Physical surface acoustics
+
+`AudioAcousticSurface` now optionally carries a footstep surface ID and loudness multiplier without changing its original obstacle transmission/low-pass fields. When no override is authored, the sampler resolves sand, snow, mud, foliage, wood, metal, concrete, stone, water, industrial and soil from the collider/material metadata. The current surface multipliers are deterministic initial gameplay coefficients, not measured SPL calibration values. They scale both foley gain and the AI hearing radius; final calibration requires representative in-game listening and enemy-detection tests.
+
+## Existing audio bank correction
+
+The repository manifest contains the actual four-take banks `sfx_dune1..4`, `sfx_brush1..4`, `sfx_shale1..4`, `sfx_plank1..4` and `sfx_wash1..4`; it does not contain the `foley_<surface>_<movement>` IDs that the first lookup attempts. Footstep resolution now falls through to the real manifest IDs before any direct `Resources.Load` compatibility path. The manifest/Director cache therefore owns the normal runtime path.
+
+## DSP telemetry
+
+`NaisAudioTelemetry.Current` exposes allocation-free counters for scheduled voices, starts observed, starts not observed within a 250ms grace period, cancellations, pool rejections, and frame-observed start lateness (average/max/last). The observation lateness is sampled when `AudioSource.isPlaying` first becomes visible in `Update`; it is a render-frame-quantized upper bound, not a measurement of exact hardware sample onset or operating-system/device output latency. A short one-shot can finish between render frames and be counted as unobserved, so this counter is diagnostic rather than a hard failure verdict.
 
 ## Temporal and physiological reload model
-Gameplay duration is rounded to centiseconds: `Q_0.01(T)=round(100T)/100`. Existing reload penalty is preserved:
+
+Gameplay durations use centisecond quantization, `T_cs = round(100T)/100`. Existing biomechanical penalty is retained:
 `T_reload=Q_0.01(T_weapon×(1+0.55I_R+0.28I_L+0.14F_m+0.24F_s))`.
-This one computed duration drives the reload coroutine and animation speed. For Animation and Animator, the reload cue target is predicted from normalized clip phase 0.02 and the actual clip playback rate, then scheduled against double-precision `AudioSettings.dspTime`.
+This one duration drives the reload coroutine and animation speed. The reload cue target is predicted from normalized phase 0.02 of the selected Animation/Animator reload state and scheduled on double-precision `AudioSettings.dspTime`.
 
-Absolute DSP timestamps are not rounded to 10ms because this could schedule an event earlier than its requested sample. A safety lead is applied using the current output sample rate and DSP buffer size (minimum 10ms and approximately 1.5–2.5 buffers). Device/OS output latency remains unmeasured.
+Absolute DSP timestamps are not rounded to 10ms. The scheduler adds a lead of at least 10ms or approximately 1.5–2.5 current DSP buffers. Output-device/OS latency remains unmeasured.
 
-## Spatial foot contact
-Existing stride cadence remains the event cadence source; each event alternates semantic LeftFoot/RightFoot mappings with quadruped front/hind fallback. The same contact point now drives FieldAudio foley placement and material raycast; the ray originates above the supplied contact instead of actor root. The AI hearing radius is selected from crouch/walk/sprint calibration or a bounded speed-derived enemy radius. Imported clips are not claimed to contain heel/toe authored events; a later animation-clip authoring pass can replace cadence without changing the bus architecture.
+## Projectile model boundary
 
-## Pool scheduling
-NAIS uses the canonical Director manifest cache and existing world pool. Pending scheduled voices are reserved so the existing pool allocator cannot recycle them before the DSP start. Cancellation still validates source, clip and owner.
-
-## Asset boundary
-The current manifest exposes general `sfx_reload` / `w_r_rel` cues only. There are no separate mapped assets for magazine release, extraction, insertion, bolt manipulation or lock. Those phase-specific mechanics require authored audio and clip/rig marker validation; the implementation does not invent these files. Current `WeaponController.TryFire` is hitscan with a tracer, not a ballistic projectile entity, so projectile Doppler/flyby/Mach-cone events are intentionally deferred.
+`WeaponController.TryFire` remains hitscan with a tracer, not a moving ballistic projectile. Flyby, Doppler, Mach-cone shockwave and delayed moving-projectile impact remain deferred until Combat owns real projectile entities. The general `sfx_reload` bank also remains the only reload cue; separate magazine/bolt phase SFX need authored assets before use.
 
 ## Validation boundary
-Added Python source-contract tests cover the integration edges. These are not Unity runtime tests. Unity semantic compilation, EditMode/PlayMode, Android IL2CPP, real DSP/output-loopback timing and representative humanoid/quad rig listening QA remain mandatory for production sign-off.
+
+Added Python source contracts verify the new wiring and actual manifest ID inventory. Roslyn and repository CI are syntax/static evidence only. Unity semantic compilation, EditMode/PlayMode, Android IL2CPP, device audio-loopback timing and audible rig QA remain mandatory for production sign-off.
