@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using DeadEarth.Characters;
+using DeadEarth.EditorTools;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
