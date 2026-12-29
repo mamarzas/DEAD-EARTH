@@ -22,6 +22,7 @@ namespace DeadEarth.Characters
         [SerializeField, Range(0.05f, 1.5f)] private float contactReleaseSpeed = 0.92f;
         [SerializeField, Range(0.05f, 1f)] private float contactCaptureSpeed = 0.34f;
         [SerializeField, Range(0.1f, 1f)] private float maximumLockReachScale = 1.04f;
+        [SerializeField, Range(1f, 1.25f)] private float maximumArmReachScale = 1.06f;
         [SerializeField, Range(0.1f, 1f)] private float footPositionWeight = 0.92f;
         [SerializeField, Range(0.1f, 1f)] private float footRotationWeight = 0.78f;
         [SerializeField, Min(0.1f)] private float weightResponse = 16f;
@@ -71,8 +72,8 @@ namespace DeadEarth.Characters
                 animator = GetComponent<Animator>();
             if (!embodiment)
                 embodiment = GetComponentInParent<ActorEmbodiment>();
-            if (!actorRoot && embodiment)
-                actorRoot = embodiment.transform;
+            if (!actorRoot)
+                actorRoot = embodiment ? embodiment.transform : transform.root;
             if (!weaponController)
                 weaponController = GetComponentInParent<WeaponController>();
         }
@@ -126,6 +127,8 @@ namespace DeadEarth.Characters
             HumanBodyBones upperBone,
             HumanBodyBones lowerBone,
             HumanBodyBones footBone,
+            AvatarIKGoal goal,
+            AvatarIKHint hint,
             ref FootState state,
             bool grounded)
         {
@@ -283,7 +286,33 @@ namespace DeadEarth.Characters
             float weight)
         {
             Transform hand = animator.GetBoneTransform(handBone);
-            if (!target || !hand)
+            HumanBodyBones upperArmBone = goal == AvatarIKGoal.LeftHand
+                ? HumanBodyBones.LeftUpperArm
+                : HumanBodyBones.RightUpperArm;
+            HumanBodyBones lowerArmBone = goal == AvatarIKGoal.LeftHand
+                ? HumanBodyBones.LeftLowerArm
+                : HumanBodyBones.RightLowerArm;
+            Transform upperArm = animator.GetBoneTransform(upperArmBone);
+            Transform lowerArm = animator.GetBoneTransform(lowerArmBone);
+            if (!target || !hand || !upperArm || !lowerArm)
+                return;
+
+            // Fade the hand constraint before the target exceeds the measured
+            // two-segment arm reach. This prevents a distant socket from
+            // asking the Humanoid solver to over-extend the shoulder/elbow.
+            float armReach = Vector3.Distance(upperArm.position, lowerArm.position) +
+                Vector3.Distance(lowerArm.position, hand.position);
+            if (armReach <= 0.01f)
+                return;
+            float reachRatio = Vector3.Distance(upperArm.position, target.position) / armReach;
+            if (float.IsNaN(reachRatio) || float.IsInfinity(reachRatio) ||
+                reachRatio >= maximumArmReachScale)
+                return;
+            float reachFade = Mathf.Clamp01(
+                (maximumArmReachScale - reachRatio) /
+                Mathf.Max(0.001f, maximumArmReachScale - 1f));
+            float boundedWeight = Mathf.Clamp01(weight) * reachFade;
+            if (boundedWeight <= 0.01f)
                 return;
 
             Vector3 hintPosition = elbowHint
@@ -292,7 +321,7 @@ namespace DeadEarth.Characters
                     (goal == AvatarIKGoal.LeftHand ? -0.22f : 0.22f);
 
             SetGoal(goal, hint, target.position, hintPosition,
-                target.rotation, weight, weight);
+                target.rotation, boundedWeight, boundedWeight);
         }
 
         private void SetGoal(
