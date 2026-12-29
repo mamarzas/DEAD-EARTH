@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "project": "DEAD-EARTH",
+  "sourceRepository": "je55pr/zombonz",
+  "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+  "sourceManifestBlobSha1": "8836d152669ab7e894e2d746bccd4e621e042e57",
+  "license": "CC0-1.0",
+  "candidateCount": 18,
+  "installed": 18,
+  "alreadyCurrent": 0,
+  "unityImported": 0,
+  "runtimeApproved": 0,
+  "assets": [
+    {
+      "id": "metal-jerrycan",
+      "destination": "metal-jerrycan/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 1159092,
+      "gitBlobSha1": "e809680d60e81a75eb5e5f72f77bf1fa129faff7",
+      "sha256": "61460d935c37d06bc87d498deb9057cc96ad8c97e6132f0429db33b8289c78f3",
+      "sourceUrl": "https://polyhaven.com/a/metal_jerrycan",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "ammo-box",
+      "destination": "ammo-box/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 336924,
+      "gitBlobSha1": "08f64b0f7a7fc1fba5634d81e85387f59dcb5c41",
+      "sha256": "d7b2d600339bc260c9ada34f293bdd1a79dd3b45f4051a5ec4bd536d540dafcc",
+      "sourceUrl": "https://polyhaven.com/a/ammo_box",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "generator",
+      "destination": "generator/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 1092908,
+      "gitBlobSha1": "ce2f727f6140e838bd73a66444723112415de5f6",
+      "sha256": "779356df3cd456537246fd68d15ebedfc3eed404812d33f1cbede42b69ac084b",
+      "sourceUrl": "https://polyhaven.com/a/portable_generator",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "crowbar",
+      "destination": "crowbar/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 399884,
+      "gitBlobSha1": "1dfd1274034f2413fef5b945a4d9085c2f2e2774",
+      "sha256": "b3be3cf7b2d5b1251b435a1479a844b9c5caf8b673296e015735a7dec2534c9f",
+      "sourceUrl": "https://polyhaven.com/a/crowbar_01",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "wall-lamp",
+      "destination": "wall-lamp/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 840356,
+      "gitBlobSha1": "33088952c21ab94d59dddd85dc34cb2d6faef856",
+      "sha256": "b58a50085366ddcd654d9e115a61dca5bda7cfef2f9a0226cb091c2743210cc0",
+      "sourceUrl": "https://polyhaven.com/a/industrial_wall_lamp",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "hand-truck",
+      "destination": "hand-truck/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 1265192,
+      "gitBlobSha1": "ce080be03390059cb18585809e318c94c1a4e1dd",
+      "sha256": "51ed9ac275cb83ce9e0d7585bacbf6913dfcf52aa2e1241292472454aab13db8",
+      "sourceUrl": "https://polyhaven.com/a/hand_truck",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "wheelchair",
+      "destination": "wheelchair/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 778180,
+      "gitBlobSha1": "4f5b26ad3f0310d6880b97e78d98011b3d8b28db",
+      "sha256": "24273ef70f8f6ee7531a63dc820854de9ab31161a80c723a1b9e224558bc3075",
+      "sourceUrl": "https://polyhaven.com/a/wheelchair_01",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "crutches",
+      "destination": "crutches/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 615900,
+      "gitBlobSha1": "b3345e63dc331b48f40cda78bf0ce66d8fd910c5",
+      "sha256": "af8e794ea82d4124cdb3ddfc82b1f333ff48dc93e9b2142f9099d31e95aca624",
+      "sourceUrl": "https://polyhaven.com/a/vintage_crutches_01",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "power-box",
+      "destination": "power-box/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 833240,
+      "gitBlobSha1": "e2f2eeb865e2a49a6fd14e534d4ae872eb72b03f",
+      "sha256": "5be828a698d724e44a858101db107c5ac28d511c8b9535e719788368c8c2037e",
+      "sourceUrl": "https://polyhaven.com/a/power_box_01",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "utility-box",
+      "destination": "utility-box/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 504432,
+      "gitBlobSha1": "d43290696ef3c6fbe84b68377bcf89a605ceed6b",
+      "sha256": "2c9e62364cd259c621e78b73f8a09374eb2be3295097e5f79231304db51539ef",
+      "sourceUrl": "https://polyhaven.com/a/utility_box_02",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "dead-tree",
+      "destination": "dead-tree/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 1077948,
+      "gitBlobSha1": "48d1b79819b532d8c5ce45550cfe9cdd95240432",
+      "sha256": "b33dfa4735fa299f21f6baaba2c566b69e78a7d32614153122581b44d0d6a818",
+      "sourceUrl": "https://polyhaven.com/a/dead_tree_trunk_02",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "tree-stump",
+      "destination": "tree-stump/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 1047064,
+      "gitBlobSha1": "707a7ad0d12316a8bea9df8b1bded66fcc873c70",
+      "sha256": "934d9b93dcfab234c6ad931cc826a2508940adf156801a297494c5f944eb9853",
+      "sourceUrl": "https://polyhaven.com/a/tree_stump_01",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "hospital-bed",
+      "destination": "hospital-bed/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 950884,
+      "gitBlobSha1": "93d41277c7a40b4c0b25167ea6444d7e40e5d0c9",
+      "sha256": "ec19e291c647c1f8dd3d003bf4bd55f7f06076bf784172f597f4e5df888403f5",
+      "sourceUrl": "https://polyhaven.com/a/old_bed_frame",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "steel-shelves",
+      "destination": "steel-shelves/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 365976,
+      "gitBlobSha1": "0e091c1409e2b0f29367f24762c778ff884c3a2f",
+      "sha256": "278d844b959c8fc7501f63aa0108be3169a217fb8c3f42f226e5150f6374fd74",
+      "sourceUrl": "https://polyhaven.com/a/steel_frame_shelves_01",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "office-desk",
+      "destination": "office-desk/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 423648,
+      "gitBlobSha1": "1f421131c266f5e2ca17f6edb9d7e018dcedb389",
+      "sha256": "571993f25056e0dd292c2d032bf0ef7e3e982eb5d83ac2fb1188817e44d92b95",
+      "sourceUrl": "https://polyhaven.com/a/metal_office_desk",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "bench-vice",
+      "destination": "bench-vice/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 736748,
+      "gitBlobSha1": "aaa26e9e06eacb461bd554f4b7d0f00f2b274f56",
+      "sha256": "4c78ae5da2462e687bd8a52154a461d5ed47823231ce0a1b85c932e753c3ba1a",
+      "sourceUrl": "https://polyhaven.com/a/bench_vice_01",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cement-bag",
+      "destination": "cement-bag/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 198216,
+      "gitBlobSha1": "c5031d747847e71f0214d0a5d11a816f8a101d0b",
+      "sha256": "4202eab89bc32e0a7a1cb1a9ca9195251edf669e26ba28dfed96d87886edd86e",
+      "sourceUrl": "https://polyhaven.com/a/cement_bag",
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "caged-ceiling-light",
+      "destination": "caged-ceiling-light/model.glb",
+      "status": "materialized_source_only",
+      "bytes": 1273328,
+      "gitBlobSha1": "228e29bfa6169987bfe5fe68dddc90854287106b",
+      "sha256": "605477785d46d5419eb4fb0deb65c76a55d879a3b96cf87599774ded3828e84b",
+      "sourceUrl": "https://polyhaven.com/a/caged_hanging_light",
+      "license": "CC0-1.0"
+    }
+  ],
+  "warnings": [
+    "Payloads are materialized in AssetStaging only; they are not Unity-imported or runtime-enabled.",
+    "Unity .meta GUIDs must be generated by Unity 6000.7.1f1 after an explicit promotion decision.",
+    "Source GLB validation does not certify scale, axes, pivots, UV quality, PBR response, LODs, collision, visual style, or Android performance."
+  ]
+}
