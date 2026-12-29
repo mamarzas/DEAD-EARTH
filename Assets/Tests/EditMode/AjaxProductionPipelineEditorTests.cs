@@ -32,7 +32,6 @@ namespace DeadEarth.Tests
             public int twoBoneConstraintCount;
             public int multiAimConstraintCount;
             public int pelvisBalanceConstraintCount;
-            public int pelvisBalanceConstraintCount;
             public bool motionMatchingBuilt;
             public int motionMatchingClipCount;
             public int motionMatchingSampleCount;
@@ -140,7 +139,6 @@ namespace DeadEarth.Tests
             Assert.GreaterOrEqual(report.rigLayerCount, 1);
             Assert.AreEqual(4, report.twoBoneConstraintCount);
             Assert.GreaterOrEqual(report.multiAimConstraintCount, 2);
-            Assert.AreEqual(1, report.pelvisBalanceConstraintCount);
             Assert.AreEqual(1, report.pelvisBalanceConstraintCount);
             Assert.IsTrue(report.motionMatchingBuilt);
             Assert.GreaterOrEqual(report.motionMatchingClipCount, 3);
