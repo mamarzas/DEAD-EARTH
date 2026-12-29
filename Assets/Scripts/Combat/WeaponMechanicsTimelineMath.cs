@@ -58,7 +58,7 @@ namespace DeadEarth.Combat
                 return;
             }
 
-            float dt = Math.Min(deltaTime, 0.10f);
+            float dt = deltaTime;
             float omega = Clamp(angularFrequency, 0.1f, 160f);
             float offset = current - target;
             float velocityTerm = velocity + omega * offset;
