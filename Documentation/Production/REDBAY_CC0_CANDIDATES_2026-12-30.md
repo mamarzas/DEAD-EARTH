@@ -34,6 +34,17 @@ This shortlist is a source-discovery result, not an import or runtime approval. 
 - Radio Mast Camp may contain generator/cable geometry that duplicates existing outpost dressing. Import only after object-level review and anchor clearance.
 - Low Tide Rocks and Gravel 027 are source candidates only. Their source resolution must not become the Android runtime resolution by default; build tested 1K/2K mipmapped, compressed variants and check texel density in the scene.
 
+## Sources reviewed but not promoted
+
+| Source | Decision | Reason |
+|---|---|---|
+| Unity Asset Store — Abandoned Factory (Lite) | Rejected for this pass | The listing reports outdated textures and no published LOD chain; it would not be a quality upgrade without a major rework. |
+| 3DAssets.dev — Dense Temperate Forest Flora | Not selected for hero forest | CC0 and broad asset coverage, but the pack is low-poly; retain only as a possible distant-prototype/reference source, not a realistic close-range Hyrcanian forest replacement. |
+| SENDU — Abandoned Industrial Sampler | Hold | FBX/GLB and 1K PBR maps are advertised, but the reviewed page does not provide an explicit license identifier or LOD data. |
+| Quixel Megascans / Fab | Hold | The library is free to acquire under Fab terms, but it is not CC0; review individual Standard License restrictions and Unreal-only content before any Unity/runtime use. |
+
+These are deliberate non-promotions rather than missing work. A free download button is not proof of an appropriate license, technical quality, or a right to redistribute source payloads in the public game repository.
+
 ## License and lifecycle boundary
 
 The linked source pages expose CC0-1.0 / CC0 licensing. The machine-readable registry records source evidence, intended consumer and exact planned authoring folder. The nine Tevy GLB records also pin every LOD URL, byte length and SHA-256 from the publisher's models.json manifest; these are expected payload identities, not hashes verified by a local download. The original source payloads have not been fetched, hashed, DCC-inspected, imported by Unity, given Unity-generated .meta files, optimized, assigned to runtime consumers, or tested on Android. Therefore every candidate is explicitly marked runtimePromotionAllowed: false. Do not copy these files into Assets/Resources or claim they are integrated until all project asset gates pass.
