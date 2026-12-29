@@ -251,6 +251,17 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         self.assertIn("bash Tools/CloudUnityWorkstation/Initialize-Codespaces-FreeCPU.sh", workflow)
         self.assertIn("working_tree_clean", workflow)
         self.assertIn("lfs: false", workflow)
+    def test_existing_binary_blobs_are_excluded_from_lfs_filter_until_reviewed_migration(self):
+        attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8")
+        boundary = (ROOT / "scripts" / "validate_runtime_lfs_boundary.py").read_text(encoding="utf-8")
+        for path in (
+            "Assets/ArtSource/Characters/ExternalUnreviewed/ArmyCharacter1/army_character_1.glb",
+            "Assets/Resources/Models/AR4.bytes",
+            "Assets/Resources/Environment/RedBay/Models/SM_Wall_Straight.glb",
+        ):
+            self.assertIn(f"{path} -filter -diff -merge -text", attributes)
+        self.assertIn("git check-attr", boundary)
+        self.assertIn("filter=lfs but stored as ordinary Git blob", boundary)
 
 if __name__ == "__main__":
     unittest.main()
