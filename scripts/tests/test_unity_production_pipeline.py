@@ -61,6 +61,34 @@ class UnityProductionPipelineTests(unittest.TestCase):
         )
         self.assertIn("DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS", self.field_build)
 
+    def test_android_quality_tiers_preserve_canonical_urp_features_and_ssao(self):
+        prepare_start = self.field_build.index("private static void PrepareAndroidSettings()")
+        prepare_end = self.field_build.index(
+            '[MenuItem("DEAD-EARTH/Production/Build audited Red Bay Android development APK")]',
+            prepare_start,
+        )
+        prepare = self.field_build[prepare_start:prepare_end]
+        self.assertIn("DeadEarthUrpProjectBootstrapper.EnsureProjectPipelineForBuild()", prepare)
+        self.assertIn("UnityEngine.Object.Instantiate(canonicalPipeline)", prepare)
+        self.assertIn("EditorUtility.CopySerialized(baseline, tier)", prepare)
+        self.assertIn("tier.supportsHDR = true", prepare)
+        self.assertIn("tier.supportsCameraDepthTexture = true", prepare)
+        self.assertIn("tier.useSRPBatcher = true", prepare)
+        self.assertIn("tier.rendererDataList", prepare)
+        self.assertIn("feature is ScreenSpaceAmbientOcclusion && feature.isActive", prepare)
+        self.assertNotIn("supportsHDR=false", prepare)
+        self.assertNotIn("supportsCameraDepthTexture=false", prepare)
+
+    def test_android_pipeline_reaudits_after_player_settings_and_build(self):
+        production_start = self.field_build.index("public static void ProductionDevelopment()")
+        production_end = self.field_build.index(
+            '[MenuItem("DEAD-EARTH/Build development APK")]', production_start
+        )
+        production = self.field_build[production_start:production_end]
+        self.assertIn("Build(false);", production)
+        self.assertIn("string finalAudit = RedBayOpenWorldAudit.Run();", production)
+        self.assertIn('finalAudit.Contains("- FAIL: 0")', production)
+
     def test_editmode_and_playmode_run_after_generated_world_and_navmesh(self):
         build_position = self.workflow.index("Build Android development player")
         tests_position = self.workflow.index("Run Unity EditMode and PlayMode tests")
