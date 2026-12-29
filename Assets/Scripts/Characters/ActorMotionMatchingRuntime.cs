@@ -188,8 +188,11 @@ namespace DeadEarth.Characters
                 AnimatorStateInfo playback = animator.IsInTransition(0)
                     ? animator.GetNextAnimatorStateInfo(0)
                     : animator.GetCurrentAnimatorStateInfo(0);
-                if (playback.shortNameHash == Animator.StringToHash(currentClip.stateName) ||
-                    playback.fullPathHash == Animator.StringToHash(currentClip.stateName))
+                int currentShortHash = Animator.StringToHash(currentClip.stateName);
+                int currentFullHash = Animator.StringToHash(
+                    animator.GetLayerName(0) + "." + currentClip.stateName);
+                if (playback.shortNameHash == currentShortHash ||
+                    playback.fullPathHash == currentFullHash)
                     currentClipTime = Mathf.Repeat(playback.normalizedTime, 1f) *
                         currentClip.durationSeconds;
             }
