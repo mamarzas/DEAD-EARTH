@@ -1,0 +1,81 @@
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
+    def test_existing_dsp_scheduler_exposes_buffer_derived_lead(self):
+        scheduler = read("Assets/Scripts/Audio/NaisTemporalAudioScheduler.cs")
+        director = read("Assets/Scripts/Audio/DeadEarthAudioDirector.cs")
+        self.assertIn("MinimumLeadSeconds", scheduler)
+        self.assertIn("AudioSettings.GetDSPBufferSize", scheduler)
+        self.assertIn("source.PlayScheduled(scheduledDspTime)", director)
+        self.assertIn("IsDspReserved(pool[index])", director)
+
+    def test_weapon_controller_owns_mechanical_runtime_lifecycle(self):
+        weapon = read("Assets/Scripts/Combat/WeaponController.cs")
+        self.assertIn("WeaponMechanicsAudioRuntime", weapon)
+        self.assertIn("mechanicsRuntime.Configure(weaponRoot", weapon)
+        self.assertIn("mechanicsRuntime.BeginReload(reloadDurationSeconds", weapon)
+        self.assertIn("mechanicsRuntime.UpdateFallback(Time.time, AudioSettings.dspTime)", weapon)
+        self.assertIn("mechanicsRuntime.CompleteReload()", weapon)
+        self.assertIn("mechanicsRuntime.CancelAndReset()", weapon)
+
+    def test_legacy_animation_and_animator_both_report_real_reload_phase(self):
+        actor = read("Assets/Scripts/Characters/FieldActor.cs")
+        self.assertGreaterEqual(actor.count("Weapon.ReportReloadAnimationProgress("), 2)
+        self.assertIn("state.time/state.length", actor)
+        self.assertIn("reloadState.normalizedTime", actor)
+        self.assertIn("state.speed/state.length", actor)
+        self.assertIn("animatorSpeed/reloadState.length", actor)
+
+    def test_magazine_and_bolt_nodes_are_resolved_without_fabrication(self):
+        runtime = read("Assets/Scripts/Combat/WeaponMechanicsAudioRuntime.cs")
+        for token in ('"magazine"', '"bolt"', '"boltcarrier"', '"slide"', '"charginghandle"'):
+            self.assertIn(token, runtime)
+        self.assertIn("if (magazine.IsValid)", runtime)
+        self.assertIn("if (bolt.IsValid)", runtime)
+        self.assertIn("no detachable-magazine node", runtime.lower())
+
+    def test_red_bay_mechanical_cues_use_existing_foley_bus_and_pooled_director(self):
+        runtime = read("Assets/Scripts/Combat/WeaponMechanicsAudioRuntime.cs")
+        scheduler = read("Assets/Scripts/Audio/NaisTemporalAudioScheduler.cs")
+        self.assertIn("AudioBusId.PLAYER_FOLEY", runtime)
+        self.assertIn("NaisTemporalAudioScheduler.ScheduleClip3D(", runtime)
+        self.assertIn("AudioSoundProfile.Interaction", runtime)
+        self.assertIn("SafeDspTime", scheduler)
+
+    def test_synthetic_audio_is_deterministic_sample_rate_aware_and_dc_blocked(self):
+        runtime = read("Assets/Scripts/Combat/WeaponMechanicsAudioRuntime.cs")
+        self.assertIn("AudioSettings.outputSampleRate", runtime)
+        self.assertIn("AudioClip.Create(", runtime)
+        self.assertIn("clip.SetData(samples, 0)", runtime)
+        self.assertIn("StableSeed", runtime)
+        self.assertIn("previousInput", runtime)
+        self.assertIn("dcPole = 0.995f", runtime)
+        self.assertIn("0.70f / peak", runtime)
+
+    def test_reload_timeline_is_shared_and_centisecond_duration_is_preserved(self):
+        weapon = read("Assets/Scripts/Combat/WeaponController.cs")
+        runtime = read("Assets/Scripts/Combat/WeaponMechanicsAudioRuntime.cs")
+        self.assertIn("NaisTemporalMath.QuantizeSeconds(", weapon)
+        self.assertIn("WeaponMechanicsTimelineMath.MagazineOffset(phase)", runtime)
+        self.assertIn("WeaponMechanicsTimelineMath.BoltOffset(phase)", runtime)
+        self.assertIn("ReportAnimationProgress", runtime)
+
+    def test_no_second_audio_engine_or_unreviewed_runtime_package_is_added(self):
+        packages = read("Packages/manifest.json")
+        self.assertNotIn("FMOD", packages)
+        self.assertNotIn("Wwise", packages)
+        self.assertNotIn("Csound", packages)
+        self.assertNotIn("DSPGraph", packages)
+        self.assertNotIn("AudioManager", read("Assets/Scripts/Combat/WeaponMechanicsAudioRuntime.cs"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -864,6 +864,12 @@ namespace DeadEarth.Characters
                     rig.CrossFade(animationName,next=="Fire"||next=="Land"?.05f:.14f);
                     playing=animationName;
                 }
+                if(next=="Reload" && animationName=="Reload" && Weapon && Weapon.IsReloading &&
+                    state.length>0.001f && state.speed>0.001f)
+                    Weapon.ReportReloadAnimationProgress(
+                        Mathf.Clamp01(state.time/state.length),
+                        state.speed/state.length,
+                        AudioSettings.dspTime);
                 if(next=="Reload" && Weapon && reloadCuePending && !Weapon.ReloadAudioStarted)
                 {
                     double targetDspTime=AudioSettings.dspTime;
@@ -892,6 +898,12 @@ namespace DeadEarth.Characters
                     Weapon && Weapon.IsReloading && Weapon.ReloadDurationSeconds>0.01f && reloadState.length>0.01f)
                     animatorSpeed = reloadState.length/Weapon.ReloadDurationSeconds;
                 animatorRig.speed = Mathf.Clamp(animatorSpeed,0.1f,3f);
+                if(next=="Reload" && string.Equals(animatorState,"Reload",StringComparison.OrdinalIgnoreCase) &&
+                    Weapon && Weapon.IsReloading && reloadState.length>0.001f && animatorSpeed>0.001f)
+                    Weapon.ReportReloadAnimationProgress(
+                        Mathf.Clamp01(reloadState.normalizedTime),
+                        animatorSpeed/reloadState.length,
+                        AudioSettings.dspTime);
                 if(next=="Reload" && Weapon && reloadCuePending && !Weapon.ReloadAudioStarted)
                 {
                     double targetDspTime=AudioSettings.dspTime;
