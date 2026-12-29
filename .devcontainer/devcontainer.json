@@ -10,5 +10,6 @@
         }
       }
     }
-  }
+  },
+  "postCreateCommand": "bash scripts/ops/transfer-staging-lfs-codespaces.sh"
 }
