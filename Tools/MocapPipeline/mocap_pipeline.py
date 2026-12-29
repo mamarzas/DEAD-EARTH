@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+from urllib.parse import urlparse
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -25,7 +26,7 @@ SCHEMA = "dead-earth.mocap.capture.v1"
 POSE2SIM_UPSTREAM = "https://github.com/perfanalytics/pose2sim"
 POSE2SIM_PINNED_COMMIT = "a2c5c32cdf20d72d27193bfa321483848e99263a"
 ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-FORBIDDEN_LICENSE_MARKERS = ("NONCOMMERCIAL", "NON-COMMERCIAL", "CC-BY-NC", "CC BY-NC", "UNKNOWN", "PROPRIETARY-UNVERIFIED")
+COMMERCIAL_MODEL_LICENSE_ALLOWLIST = {"MIT", "APACHE-2.0", "BSD-2-CLAUSE", "BSD-3-CLAUSE", "ISC", "CC0-1.0", "CC-BY-4.0", "CC-BY-3.0"}
 PIPELINE_RUNNER = r"""
 import sys
 from Pose2Sim.Pose2Sim import Pose2SimPipeline
@@ -129,11 +130,15 @@ def _verify_estimator(estimator: Any, root: Path, required: bool) -> dict[str, A
                 "preview mode cannot bypass a corrupted or tampered model file."
             )
         normalized_license = license_id.upper().replace("_", "-")
-        if any(marker in normalized_license for marker in FORBIDDEN_LICENSE_MARKERS):
-            reasons.append(f"Estimator license is not cleared for commercial production: {license_id}.")
+        if normalized_license not in COMMERCIAL_MODEL_LICENSE_ALLOWLIST:
+            reasons.append(f"Estimator license is not on the reviewed commercial-use allowlist: {license_id}.")
             verified = False
-        if not source_url.startswith(("https://", "http://")):
-            reasons.append("Estimator sourceUrl must be an auditable HTTP(S) URL.")
+        parsed_source = urlparse(source_url)
+        if parsed_source.scheme != "https" or not parsed_source.netloc:
+            reasons.append("Estimator sourceUrl must be an auditable HTTPS URL.")
+            verified = False
+        elif parsed_source.hostname in {"example.com", "example.org", "localhost"}:
+            reasons.append("Estimator sourceUrl is a placeholder or local address.")
             verified = False
     if required and not verified:
         raise MocapValidationError("Estimator provenance is not production-cleared: " + " ".join(reasons))
