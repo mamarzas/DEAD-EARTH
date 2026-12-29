@@ -25,7 +25,7 @@ The Chapter 01 builder creates:
 - Five biome TerrainLayers: Caspian pebble, wet sand, forest soil, Hyrcanian grass and exposed limestone.
 - 512 px diffuse, normal and linear mask maps per TerrainLayer, imported with mipmaps and compression.
 - Three mesh-built Hyrcanian broadleaf tree silhouettes (ironwood, hornbeam and alder) with tapered trunk/branch structures, clustered low-poly canopies and a deterministic target of 2,800 terrain tree instances (300 full-geometry LOD slots; the remainder use Terrain billboards).
-- Three instanced, ecology-driven Terrain Detail layers on a 512 × 512 density grid (2 m per cell): broad forest-floor grass, moisture-biased Hyrcanian ferns and a bank-confined Caspian reed belt. All three share route and slope exclusions; reeds do not populate the active river channel.
+- Four instanced, ecology-driven Terrain Detail layers on a 512 × 512 density grid (2 m per cell): broad forest-floor grass, moisture-biased Hyrcanian ferns, near-channel Caspian reeds and low outer-bank floodplain sedge. All share route and slope exclusions; reed and sedge bands do not overlap or populate the active channel.
 - A deterministic 500-placement environmental detail pass, combined into 24 m sector meshes and kept visual-only (no extra colliders). Placement reads `Landing.json` and clears mission targets, existing prop footprints and patrol endpoints before sampling.
 - Eight story architecture prefabs (fisher house, net shed, checkpoint office, relay hut, clinic, ranger shelter, warehouse and pump house), grounded against flattened Terrain pads. Each has a detailed LOD0 and a lightweight LOD1 silhouette proxy; enterable buildings have collision-backed entry steps and walkable floor/step NavMesh sources.
 - Twenty-eight placed instances from the 12-family LOD prop pack; each placed prefab carries LOD0/LOD1, an LODGroup and a reviewed BoxCollider. The structural audit expects 37 LODGroups across eight buildings, 28 props and the communications outpost.
@@ -96,7 +96,7 @@ The communications outpost uses the existing licensed modular kit and retains it
 - [ ] Five terrain layers have diffuse, normal and linear mask maps.
 - [ ] Three tree prototypes, at least 2,500 tree instances and four ecological detail prototypes (grass / fern / near-bank reed / floodplain sedge) are present.
 - [ ] Floodplain sedge is limited to the authored later-valley envelope, outer river banks, low slopes and access-clearance masks; the active channel and crossing/pump footprints remain clear.
-- [ ] The Editor audit samples low-slope forest-floor cells and confirms at least 55% contain grass; the riparian reed layer is non-empty.
+- [ ] The Editor audit samples low-slope forest-floor cells and confirms at least 55% contain grass, samples eligible low-slope outer-bank cells for at least 45% sedge coverage, and confirms the reed band is non-empty without overlapping sedge.
 - [ ] Outpost is authored once, grounded to Terrain and included in baked navigation.
 - [ ] Terrain and outpost NavMesh surfaces connect without stacked or unreachable islands.
 - [ ] Player movement, enemy patrols, objective interactions, checkpoints and mission transitions pass in Play Mode.
