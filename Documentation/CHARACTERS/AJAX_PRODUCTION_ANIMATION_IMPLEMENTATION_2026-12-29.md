@@ -86,8 +86,13 @@ side-by-side in-engine animation captures.
 
 The profile leaves mip generation, sRGB/linear interpretation, PBR channel
 packing, material colour, texture compression and global render-pipeline
-settings to the native glTFast/Unity import contract. It does not pretend to
-repair missing mipmaps or split mixed material regions.
+settings to the native glTFast/Unity import contract. It warns if a texture has
+no mip chain. Per-texture anisotropy is effective only when the project quality
+setting is **Per Texture** (`QualitySettings.anisotropicFiltering =
+AnisotropicFiltering.Enable`). A globally disabled or forced-on mode is
+reported but never changed by the character script; this prevents an Ajax-only
+component from silently changing sampling policy for the whole game. It does
+not pretend to repair missing mipmaps or split mixed material regions.
 
 ## Required production gates still open
 
