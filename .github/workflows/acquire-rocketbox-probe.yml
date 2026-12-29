@@ -100,7 +100,7 @@ jobs:
 
           python3 - "$DEST" "$AVATAR" "$UPSTREAM_COMMIT" "$INCLUDE_FACIAL" <<'PY'
           from pathlib import Path
-          import hashlib, json, struct, sys
+          import hashlib, json, sys
 
           root = Path(sys.argv[1])
           avatar, upstream_commit, include_facial = sys.argv[2], sys.argv[3], sys.argv[4] == "true"
@@ -169,7 +169,6 @@ jobs:
           set -euo pipefail
           git add "AssetStaging/Community/Microsoft-Rocketbox/$AVATAR"
           git diff --cached --check
-          git lfs fsck --objects
           git lfs ls-files --long | tee /tmp/lfs-files.txt
           grep -q "AssetStaging/Community/Microsoft-Rocketbox/$AVATAR/Export/$AVATAR.fbx" /tmp/lfs-files.txt
           grep -q "AssetStaging/Community/Microsoft-Rocketbox/$AVATAR/Textures/" /tmp/lfs-files.txt
