@@ -919,6 +919,14 @@ namespace DeadEarth.Characters
                     rig.CrossFade(animationName, next == "Fire" || next == "Land" ? 0.05f : 0.14f);
                     playing = animationName;
                 }
+                if (next == "Reload" && animationName == "Reload" &&
+                    Weapon && Weapon.IsReloading && state.length > 0.001f && state.speed > 0.001f)
+                {
+                    Weapon.ReportReloadAnimationProgress(
+                        Mathf.Clamp01(state.time / state.length),
+                        state.speed * Time.timeScale / state.length,
+                        AudioSettings.dspTime);
+                }
                 if (next == "Reload" && Weapon && reloadCuePending && !Weapon.ReloadAudioStarted)
                 {
                     double targetDspTime = AudioSettings.dspTime;
@@ -986,6 +994,25 @@ namespace DeadEarth.Characters
                         animatorRig.CrossFadeInFixedTime(animatorState,
                             next == "Fire" || next == "Land" ? 0.05f : 0.14f);
                         playing = animatorState;
+                    }
+
+                    if (next == "Reload" &&
+                        string.Equals(animatorState, "Reload", StringComparison.OrdinalIgnoreCase) &&
+                        Weapon && Weapon.IsReloading)
+                    {
+                        AnimatorStateInfo reloadPlayback = animatorRig.IsInTransition(0)
+                            ? animatorRig.GetNextAnimatorStateInfo(0)
+                            : animatorRig.GetCurrentAnimatorStateInfo(0);
+                        float dspClockScale =
+                            animatorRig.updateMode == AnimatorUpdateMode.UnscaledTime ? 1f : Time.timeScale;
+                        if (reloadPlayback.IsName(animatorState) &&
+                            reloadPlayback.length > 0.001f && animatorRig.speed > 0.001f)
+                        {
+                            Weapon.ReportReloadAnimationProgress(
+                                Mathf.Clamp01(reloadPlayback.normalizedTime),
+                                animatorRig.speed * dspClockScale / reloadPlayback.length,
+                                AudioSettings.dspTime);
+                        }
                     }
                 }
 
