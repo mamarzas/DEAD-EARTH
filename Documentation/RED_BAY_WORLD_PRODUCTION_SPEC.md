@@ -195,8 +195,8 @@ Acceptance gates:
 7. Full-world NavMesh asset is assigned and activated.
 8. Player movement, enemy pathing, interactions and objective locations are checked in Play Mode.
 9. Coast, forest, river and landmarks are reviewed in Game view at all quality tiers.
-9. CPU, GPU, memory, draw calls, overdraw and texture residency are profiled on Android.
-10. Screenshots and profiler captures are stored with the release candidate.
+10. CPU, GPU, memory, draw calls, overdraw and texture residency are profiled on Android.
+11. Screenshots and profiler captures are stored with the release candidate.
 
 ## 9. Known scope boundary
 
