@@ -93,6 +93,27 @@ class NaisSpatialTemporalAudioContracts(unittest.TestCase):
         self.assertIn("Stride / Mathf.Max(GroundSpeed, 0.25f)", movement)
         self.assertIn("footstepTimer -= cadenceSeconds", movement)
 
+    def test_physiology_modulates_stride_foley_and_hearing_with_bounded_energy_model(self):
+        dynamics = source("Assets/Scripts/Audio/NaisFootstepDynamics.cs")
+        movement = source("Assets/Scripts/Player/ThirdPersonExplorer.cs")
+        actor = source("Assets/Scripts/Characters/FieldActor.cs")
+        for signal in ("CarriedLoad", "MuscleFatigue", "LeftLegInjury", "RightLegInjury", "Balance"):
+            self.assertIn(signal, dynamics)
+        self.assertIn("Mathf.Sqrt(Mathf.Max(0.25f, energyRatio))", dynamics)
+        self.assertIn("NaisFootstepDynamics.EffectiveStrideScale(physiology)", movement)
+        self.assertIn("NaisFootstepDynamics.FoleyEnergyScale(physiology)", actor)
+        self.assertIn("NaisFootstepDynamics.HearingRadiusScale(physiology)", actor)
+
+    def test_foot_contact_telemetry_counts_query_accept_reject_and_buffer_saturation(self):
+        telemetry = source("Assets/Scripts/Audio/NaisAudioTelemetry.cs")
+        sampler = source("Assets/Scripts/Audio/NaisFootContactSampler.cs")
+        for field in ("FootContactQueries", "FootContactAccepted", "FootContactRejected", "FootContactBufferSaturated"):
+            self.assertIn(field, telemetry)
+        self.assertIn("RecordFootContactQuery()", sampler)
+        self.assertIn("RecordFootContactAccepted()", sampler)
+        self.assertIn("RecordFootContactRejected()", sampler)
+        self.assertIn("RecordFootContactBufferSaturated()", sampler)
+
     def test_existing_ai_and_physiology_owners_are_preserved(self):
         brain = source("Assets/Scripts/Combat/EnemyCombatBrain.cs")
         perception = source("Assets/Scripts/Characters/PerceptionNoiseBus.cs")

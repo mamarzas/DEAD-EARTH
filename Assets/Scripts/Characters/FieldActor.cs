@@ -643,14 +643,22 @@ namespace DeadEarth.Characters
                 loudnessScale = sample.LoudnessScale;
             }
 
+            ActorPhysiologySnapshot physiology = embodiment ? embodiment.Physiology : default;
+            float physiologyEnergyScale = embodiment
+                ? NaisFootstepDynamics.FoleyEnergyScale(physiology) : 1f;
+            float physiologyHearingScale = embodiment
+                ? NaisFootstepDynamics.HearingRadiusScale(physiology) : 1f;
+            float foleyLoudnessScale = loudnessScale * physiologyEnergyScale;
+
             if (bus != null)
-                bus.Footfall(contact, speed, quiet, pan, enemy, transform, surface, loudnessScale);
+                bus.Footfall(contact, speed, quiet, pan, enemy, transform, surface, foleyLoudnessScale);
 
             float baseRadius = enemy
                 ? Mathf.Lerp(2.5f, 13f, Mathf.Clamp01(speed / 4.8f))
                 : movement ? movement.FootstepNoiseRadius
                 : quiet ? 2f : Mathf.Lerp(7f, 15f, Mathf.Clamp01(speed / 4.8f));
-            float audibleRadius = Mathf.Clamp(baseRadius * loudnessScale, 0.5f, 35f);
+            float audibleRadius = Mathf.Clamp(
+                baseRadius * loudnessScale * physiologyHearingScale, 0.5f, 35f);
             PerceptionNoiseBus.Emit(contact, audibleRadius, transform, AcousticStimulusKind.Footstep);
         }
 
@@ -748,7 +756,9 @@ namespace DeadEarth.Characters
             if(agent&&Brain&&Brain.enabled&&speed>.1f&&Brain.PlayerDistance<11f)
             {
                 stepDistance+=speed*Time.deltaTime;
-                if(stepDistance>.88f){stepDistance=0f;EmitFootfall(speed,false,true,Brain.Pan);}
+                float enemyStride = 0.88f * (embodiment
+                    ? NaisFootstepDynamics.EffectiveStrideScale(embodiment.Physiology) : 1f);
+                if(stepDistance>enemyStride){stepDistance-=enemyStride;EmitFootfall(speed,false,true,Brain.Pan);}
             }
             if(!Health.IsAlive)next="Fall";
             else if (Time.time<hitUntil)next="Hit";

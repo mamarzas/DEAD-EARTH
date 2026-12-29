@@ -45,14 +45,20 @@ namespace DeadEarth.Audio
             out NaisFootContactSample sample)
         {
             sample = default;
+            NaisAudioTelemetry.RecordFootContactQuery();
             if (!actorRoot || !foot || foot == actorRoot || foot.IsChildOf(actorRoot) == false)
+            {
+                NaisAudioTelemetry.RecordFootContactRejected();
                 return false;
+            }
 
             Vector3 origin = foot.position + Vector3.up * OriginLiftMeters;
             float maxDistance = species == ActorSpecies.Quadruped ? 0.48f : 0.54f;
             int count = Physics.SphereCastNonAlloc(
                 origin, SphereRadiusMeters, Vector3.down, Hits, maxDistance,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            if (count >= Hits.Length)
+                NaisAudioTelemetry.RecordFootContactBufferSaturated();
 
             int bestIndex = -1;
             float bestDistance = float.PositiveInfinity;
@@ -77,7 +83,10 @@ namespace DeadEarth.Audio
             }
 
             if (bestIndex < 0)
+            {
+                NaisAudioTelemetry.RecordFootContactRejected();
                 return false;
+            }
 
             RaycastHit hit = Hits[bestIndex];
             ResolveSurface(hit.collider, out string surfaceId, out float loudnessScale);
@@ -87,6 +96,7 @@ namespace DeadEarth.Audio
                 surfaceId,
                 loudnessScale,
                 Vector3.Dot(foot.position - hit.point, hit.normal));
+            NaisAudioTelemetry.RecordFootContactAccepted();
             return true;
         }
 

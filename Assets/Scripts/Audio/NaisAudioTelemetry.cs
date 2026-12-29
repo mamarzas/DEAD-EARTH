@@ -16,18 +16,27 @@ namespace DeadEarth.Audio
             public readonly long StartUnobserved;
             public readonly long Cancelled;
             public readonly long PoolRejected;
+            public readonly long FootContactQueries;
+            public readonly long FootContactAccepted;
+            public readonly long FootContactRejected;
+            public readonly long FootContactBufferSaturated;
             public readonly double AverageObservedLatenessMs;
             public readonly double MaximumObservedLatenessMs;
             public readonly double LastObservedLatenessMs;
 
             public Snapshot(long scheduled, long observed, long unobserved, long cancelled,
-                long rejected, double averageMs, double maximumMs, double lastMs)
+                long rejected, long contactQueries, long contactAccepted, long contactRejected,
+                long contactBufferSaturated, double averageMs, double maximumMs, double lastMs)
             {
                 Scheduled = scheduled;
                 StartObserved = observed;
                 StartUnobserved = unobserved;
                 Cancelled = cancelled;
                 PoolRejected = rejected;
+                FootContactQueries = contactQueries;
+                FootContactAccepted = contactAccepted;
+                FootContactRejected = contactRejected;
+                FootContactBufferSaturated = contactBufferSaturated;
                 AverageObservedLatenessMs = averageMs;
                 MaximumObservedLatenessMs = maximumMs;
                 LastObservedLatenessMs = lastMs;
@@ -39,12 +48,17 @@ namespace DeadEarth.Audio
         private static long startUnobserved;
         private static long cancelled;
         private static long poolRejected;
+        private static long footContactQueries;
+        private static long footContactAccepted;
+        private static long footContactRejected;
+        private static long footContactBufferSaturated;
         private static double observedLatenessTotalMs;
         private static double maximumObservedLatenessMs;
         private static double lastObservedLatenessMs;
 
         public static Snapshot Current => new Snapshot(
             scheduled, startObserved, startUnobserved, cancelled, poolRejected,
+            footContactQueries, footContactAccepted, footContactRejected, footContactBufferSaturated,
             startObserved > 0 ? observedLatenessTotalMs / startObserved : 0d,
             maximumObservedLatenessMs,
             lastObservedLatenessMs);
@@ -64,6 +78,10 @@ namespace DeadEarth.Audio
         public static void RecordDspStartUnobserved() => startUnobserved++;
         public static void RecordDspCancelled() => cancelled++;
         public static void RecordPoolRejected() => poolRejected++;
+        public static void RecordFootContactQuery() => footContactQueries++;
+        public static void RecordFootContactAccepted() => footContactAccepted++;
+        public static void RecordFootContactRejected() => footContactRejected++;
+        public static void RecordFootContactBufferSaturated() => footContactBufferSaturated++;
 
         public static void Reset()
         {
@@ -72,6 +90,10 @@ namespace DeadEarth.Audio
             startUnobserved = 0;
             cancelled = 0;
             poolRejected = 0;
+            footContactQueries = 0;
+            footContactAccepted = 0;
+            footContactRejected = 0;
+            footContactBufferSaturated = 0;
             observedLatenessTotalMs = 0d;
             maximumObservedLatenessMs = 0d;
             lastObservedLatenessMs = 0d;

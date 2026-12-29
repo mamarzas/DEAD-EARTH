@@ -20,6 +20,19 @@ The contact point used for Foley placement, surface lookup and enemy hearing is 
 
 The repository manifest contains the actual four-take banks `sfx_dune1..4`, `sfx_brush1..4`, `sfx_shale1..4`, `sfx_plank1..4` and `sfx_wash1..4`; it does not contain the `foley_<surface>_<movement>` IDs that the first lookup attempts. Footstep resolution now falls through to the real manifest IDs before any direct `Resources.Load` compatibility path. The manifest/Director cache therefore owns the normal runtime path.
 
+
+## Physiology-driven gait and acoustic energy
+
+The existing deterministic `ActorPhysiologySnapshot` now modulates gait and acoustic output; no duplicate physiology simulation was added. Effective stride length is bounded from normalized carried load, fatigue, leg injury and balance deficit. The same snapshot modifies the relative Foley energy and enemy-hearing radius.
+
+The relative kinetic-energy proxy is:
+`E_ratio=(1+0.28L)(1-0.18F)(1-0.06I)(1+0.12B_d)`,
+where `L` is carried load, `F` muscle fatigue, `I` maximum normalized leg injury and `B_d=1-balance). The amplitude-like scale is `sqrt(E_ratio)`, reflecting the square-root relation between acoustic pressure amplitude and intensity under comparable impedance and duration. This is a bounded relative gameplay model, not calibrated biomechanics or measured SPL. The coefficients must be tuned from captured contact/loopback data before being treated as physical calibration.
+
+## Contact telemetry
+
+`NaisAudioTelemetry.Current` additionally reports foot-contact queries, accepted contacts, rejected contacts and saturated NonAlloc buffers. Saturation is important: a full fixed-capacity hit buffer may truncate candidate geometry, so a high saturation rate signals that a particular scene needs a larger capacity or a narrower contact collision mask.
+
 ## DSP telemetry
 
 `NaisAudioTelemetry.Current` exposes allocation-free counters for scheduled voices, starts observed, starts not observed within a 250ms grace period, cancellations, pool rejections, and frame-observed start lateness (average/max/last). The observation lateness is sampled when `AudioSource.isPlaying` first becomes visible in `Update`; it is a render-frame-quantized upper bound, not a measurement of exact hardware sample onset or operating-system/device output latency. A short one-shot can finish between render frames and be counted as unobserved, so this counter is diagnostic rather than a hard failure verdict.

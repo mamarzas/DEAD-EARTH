@@ -46,7 +46,18 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     public bool IsCrouching => crouch;
     public bool IsGrounded => controller && controller.isGrounded;
     public float FootstepNoiseRadius => crouch ? 2f : sprinting ? sprintNoiseRadius : walkingNoiseRadius;
-    public float Stride => crouch ? 0.64f : sprinting && GroundSpeed > 2.35f ? 1.46f : GroundSpeed > 2.35f ? 1.09f : 0.78f;
+    public float Stride
+    {
+        get
+        {
+            float baseStride = crouch ? 0.64f :
+                sprinting && GroundSpeed > 2.35f ? 1.46f :
+                GroundSpeed > 2.35f ? 1.09f : 0.78f;
+            ActorPhysiologySnapshot physiology = embodiment ? embodiment.Physiology : default;
+            return baseStride * (embodiment
+                ? NaisFootstepDynamics.EffectiveStrideScale(physiology) : 1f);
+        }
+    }
     public event System.Action Stepped;
     public event System.Action Jumped;
     public event System.Action Landed;
