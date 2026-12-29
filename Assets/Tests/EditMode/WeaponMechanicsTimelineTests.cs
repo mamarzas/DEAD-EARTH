@@ -88,6 +88,19 @@ namespace DeadEarth.Tests.EditMode
             }
         }
 
+        [TestCase(100d, 100.120d, 0.040d, 100.145d, 0.012d, true)]
+        [TestCase(100d, 100.025d, 0.040d, 100.080d, 0.012d, false)]
+        [TestCase(100d, 100.120d, 0.040d, 100.131d, 0.012d, false)]
+        [TestCase(100d, 100.040d, 0.040d, 100.080d, 0.012d, false)]
+        public void ScheduledCueReplanningUsesAbsoluteDspDeadline(
+            double now, double target, double lead, double predicted,
+            double tolerance, bool expected)
+        {
+            Assert.AreEqual(expected,
+                WeaponMechanicsTimelineMath.ShouldReplanScheduledCue(
+                    now, target, lead, predicted, tolerance));
+        }
+
         [Test]
         public void TimelineInterpolationIsMonotonicAndFinite()
         {

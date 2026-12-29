@@ -375,8 +375,16 @@ namespace DeadEarth.Combat
 
                 if (cue.Scheduled)
                 {
-                    bool canReplan = cue.Voice && !cue.Voice.isPlaying &&
-                        dspTime < cue.TargetDspTime - leadSeconds;
+                    // PlayScheduled reserves its AudioSource before audible onset, so
+                    // isPlaying is not a reliable "already started" test. The absolute
+                    // DSP target and the device-safe lead define the only replan window.
+                    bool canReplan = cue.Voice &&
+                        WeaponMechanicsTimelineMath.ShouldReplanScheduledCue(
+                            dspTime,
+                            cue.TargetDspTime,
+                            leadSeconds,
+                            predicted,
+                            ScheduleReplanToleranceSeconds);
                     if (canReplan && Math.Abs(predicted - cue.TargetDspTime) >
                         ScheduleReplanToleranceSeconds)
                     {

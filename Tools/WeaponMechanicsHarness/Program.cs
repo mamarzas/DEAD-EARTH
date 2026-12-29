@@ -16,9 +16,10 @@ internal static class Program
         try
         {
             ValidateTimeline();
+            ValidateCueReplanning();
             ValidateProceduralAudio();
             Console.WriteLine("PASS: production weapon-mechanics math and deterministic Foley.");
-            Console.WriteLine("Timeline: 100,001 full-phase positions for magazine/bolt, 80,000 segment monotonicity samples, and 100,001 SmoothStep samples passed.");
+            Console.WriteLine("Timeline: 100,001 full-phase positions for magazine/bolt, 80,000 segment monotonicity samples, 100,001 SmoothStep samples, and DSP cue-replanning boundary cases passed.");
             Console.WriteLine("Audio: 120 weapon/cue/sample-rate combinations; deterministic, finite, bounded PCM passed.");
             return 0;
         }
@@ -70,6 +71,29 @@ internal static class Program
             Require(value + 0.000001f >= previous, "smoothstep lost monotonicity");
             previous = value;
         }
+    }
+
+    private static void ValidateCueReplanning()
+    {
+        const double now = 100d;
+        const double lead = 0.040d;
+        const double tolerance = 0.012d;
+
+        Require(WeaponMechanicsTimelineMath.ShouldReplanScheduledCue(
+                now, 100.120d, lead, 100.145d, tolerance),
+            "A reserved cue with more than one safe lead remaining and >12ms drift must replan.");
+        Require(!WeaponMechanicsTimelineMath.ShouldReplanScheduledCue(
+                now, 100.025d, lead, 100.080d, tolerance),
+            "A cue inside the device-safe lead must not be replanned.");
+        Require(!WeaponMechanicsTimelineMath.ShouldReplanScheduledCue(
+                now, 100.120d, lead, 100.131d, tolerance),
+            "A cue with <=12ms drift must retain its current reservation.");
+        Require(!WeaponMechanicsTimelineMath.ShouldReplanScheduledCue(
+                now, 100.040d, lead, 100.080d, tolerance),
+            "A cue exactly on the safe-lead boundary must not be replanned.");
+        Require(!WeaponMechanicsTimelineMath.ShouldReplanScheduledCue(
+                double.NaN, 100.120d, lead, 100.145d, tolerance),
+            "Non-finite DSP input must never authorize a reschedule.");
     }
 
     private static void CheckMonotonic(

@@ -34,6 +34,35 @@ namespace DeadEarth.Combat
             return 0f;
         }
 
+        /// <summary>
+        /// Determines whether a reserved DSP cue can still be moved without violating
+        /// the output device's scheduling lead. This deliberately does not inspect
+        /// AudioSource.isPlaying: PlayScheduled voices can report active before onset.
+        /// </summary>
+        public static bool ShouldReplanScheduledCue(
+            double currentDspTime,
+            double targetDspTime,
+            double minimumLeadSeconds,
+            double predictedDspTime,
+            double toleranceSeconds)
+        {
+            if (!IsFinite(currentDspTime) || !IsFinite(targetDspTime) ||
+                !IsFinite(minimumLeadSeconds) || !IsFinite(predictedDspTime) ||
+                !IsFinite(toleranceSeconds))
+                return false;
+
+            double remainingSeconds = targetDspTime - currentDspTime;
+            double targetShiftSeconds = Math.Abs(predictedDspTime - targetDspTime);
+            if (!IsFinite(remainingSeconds) || !IsFinite(targetShiftSeconds))
+                return false;
+
+            return remainingSeconds > Math.Max(0d, minimumLeadSeconds) &&
+                   targetShiftSeconds > Math.Max(0d, toleranceSeconds);
+        }
+
+        private static bool IsFinite(double value) =>
+            !double.IsNaN(value) && !double.IsInfinity(value);
+
         private static float Clamp01(float value)
         {
             if (float.IsNaN(value)) return 0f;
