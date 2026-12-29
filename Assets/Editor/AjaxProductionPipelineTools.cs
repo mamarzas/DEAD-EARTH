@@ -46,6 +46,7 @@ namespace DeadEarth.Editor
             public int twoBoneConstraintCount;
             public int multiAimConstraintCount;
             public int pelvisBalanceConstraintCount;
+            public int pelvisBalanceConstraintCount;
             public bool motionMatchingBuilt;
             public int motionMatchingClipCount;
             public int motionMatchingSampleCount;
@@ -184,6 +185,8 @@ namespace DeadEarth.Editor
                 animator.GetComponentsInChildren<TwoBoneIKConstraint>(true);
             MultiAimConstraint[] aimConstraints =
                 animator.GetComponentsInChildren<MultiAimConstraint>(true);
+            MultiPositionConstraint[] pelvisConstraints =
+                animator.GetComponentsInChildren<MultiPositionConstraint>(true);
             MultiPositionConstraint[] pelvisConstraints =
                 animator.GetComponentsInChildren<MultiPositionConstraint>(true);
             int validLimbConstraints = limbConstraints.Count(item => item && item.IsValid());
