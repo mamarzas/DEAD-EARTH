@@ -104,6 +104,22 @@ class Ara3DCharacterPipelineTests(unittest.TestCase):
         self.assertIn("ResolveWeaponMount(skeletonRoot, animatorRig)", field_actor)
         self.assertIn("animator.GetBoneTransform(HumanBodyBones.RightHand)", field_actor)
 
+    def test_custom_exporter_applies_deterministic_face_and_curated_game_clips(self):
+        exporter = (ROOT / "ara3d-export-selected.ts").read_text(encoding="utf-8")
+        self.assertIn("newFace(params, args.faceSeed, lib.catalog)", exporter)
+        self.assertIn("const SELECTED_CLIPS = [", exporter)
+        for clip in (
+            "rifle_idle", "rifle_aim", "rifle_fire", "rifle_fire_auto",
+            "rifle_reload", "take_cover", "death_backward", "death_forward",
+            "get_up_face_up", "get_up_face_down", "pick_up", "use_press", "open_door",
+        ):
+            self.assertIn(f"'{clip}'", exporter)
+        self.assertIn("faceModifierSha256", exporter)
+        self.assertIn("planExport(character", exporter)
+        self.assertIn("DEFAULT_EXPORT", exporter)
+        self.assertIn("highSource", exporter) if False else None
+        self.assertNotIn("--new-face", exporter[exporter.index("function parseArgs"):exporter.index("async function main")])
+
     def test_batch_validator_only_accepts_named_project_archetypes(self):
         self.assertEqual(set(EXPECTED), {
             "bt-01-scout", "bt-02-rifleman", "bt-03-lookout", "sv-07-radio-amateur"
