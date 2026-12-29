@@ -228,6 +228,20 @@ namespace DeadEarth.Characters
         public ActorPhysiologySnapshot Physiology => physiology.Snapshot;
         public float AimStability => lastNeuroMotor.AimStability;
 
+        public Transform GetFootBone(bool left)
+        {
+            if (anatomy == null) return null;
+            Transform foot = anatomy.Get(left ? ActorBone.LeftFoot : ActorBone.RightFoot);
+            if (!foot) foot = anatomy.Get(left ? ActorBone.FrontLeftFoot : ActorBone.FrontRightFoot);
+            if (!foot) foot = anatomy.Get(left ? ActorBone.HindLeftFoot : ActorBone.HindRightFoot);
+            return foot;
+        }
+
+        public Transform GetMappedBone(ActorBone bone)
+        {
+            return anatomy != null ? anatomy.Get(bone) : null;
+        }
+
         private void Awake()
         {
             if (autoBindOnAwake && !isBound)
