@@ -79,7 +79,7 @@
 - Roslyn C# syntax job نیز Pass شد.
 - Unity tests و Android build به‌علت Manual Gate عمداً Skip شدند.
 - در Final repository gate یک False Positive از Regex قدیمی پیدا شد: Regex هر مقایسهٔ `index >= 0` را به‌عنوان مسیریابی مأموریت براساس موقعیت آرایه رد می‌کرد؛ درحالی‌که این مورد فقط Guard ایمن برای دسترسی به فهرست موازی آبجکت‌هاست و انتخاب هدف واقعی از `CampaignMission.objectiveIds` و `Director.IsObjectiveComplete` انجام می‌شود. در Commit `31e95f67ed7b3763cd55c18821cf0122141ffbd6` اعتبارسنج طوری اصلاح شد که Dispatch عددی `if/while/switch(index)` را رد کند و در عوض قرارداد Objective ID واقعی را الزام کند. نتیجهٔ CI پس از این اصلاح باید جداگانه ثبت شود؛ این Run را به‌عنوان سبز کامل اعلام نمی‌کنیم.
-- موانع واقعی Production readiness باقی‌اند: `Packages/packages-lock.json` و `ProjectSettings/ProjectSettings.asset` هنوز باید توسط Unity 6000.7.1f1 ایجاد/Resolve شوند. همچنین Structure audit تعداد 48 Payload بدون `.meta` را گزارش کرد؛ هیچ GUID دستی ساخته نشده و Unity Editor باید Metadata صحیح بسازد.
+- حتی با سبزشدن Static CI، موانع واقعی Production readiness باقی‌اند: `Packages/packages-lock.json` و `ProjectSettings/ProjectSettings.asset` هنوز باید توسط Unity 6000.7.1f1 ایجاد/Resolve شوند. همچنین Structure audit تعداد 48 Payload بدون `.meta` را گزارش کرد؛ هیچ GUID دستی ساخته نشده و Unity Editor باید Metadata صحیح بسازد.
 - تست‌های Physiological Audio اعلام کردند 16 فایل WAV لازم در Runtime هنوز 0/16 حاضرند؛ طراحی/قرارداد Pass است، ولی صدا هنوز تولید و به پروژه Import نشده است.
 ## محدودیت اجرایی صادقانه
 در این مرحله:
