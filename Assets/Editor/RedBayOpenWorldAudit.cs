@@ -156,17 +156,19 @@ namespace DeadEarth.EditorTools
                         treePrototypes + " tree prototypes; target is 3 or more.");
 
                     int detailPrototypes = data.detailPrototypes == null ? 0 : data.detailPrototypes.Length;
-                    Check("Understory detail prototypes", detailPrototypes >= 3,
-                        detailPrototypes + " detail prototypes; target is grass, fern and riparian reed.");
-
-                    if (detailPrototypes >= 3 && data.detailResolution > 0)
+                    Check("Understory detail prototypes", detailPrototypes >= 4,
+                        detailPrototypes + " detail prototypes; target is grass, fern, near-bank reed and floodplain sedge.");
+                    
+                    if (detailPrototypes >= 4 && data.detailResolution > 0)
                     {
                         int detailResolution = data.detailResolution;
                         int[,] grassLayer = data.GetDetailLayer(0, 0, detailResolution, detailResolution, 0);
                         int[,] fernLayer = data.GetDetailLayer(0, 0, detailResolution, detailResolution, 1);
                         int[,] reedLayer = data.GetDetailLayer(0, 0, detailResolution, detailResolution, 2);
-                        long grassInstances = 0, fernInstances = 0, reedInstances = 0;
+                        int[,] sedgeLayer = data.GetDetailLayer(0, 0, detailResolution, detailResolution, 3);
+                        long grassInstances = 0, fernInstances = 0, reedInstances = 0, sedgeInstances = 0;
                         int eligibleForestCells = 0, coveredForestCells = 0;
+                        int eligibleWetlandCells = 0, coveredWetlandCells = 0;
                         const int sampleStride = 4;
                         for (int z = 0; z < detailResolution; z++)
                         for (int x = 0; x < detailResolution; x++)
@@ -174,6 +176,7 @@ namespace DeadEarth.EditorTools
                             grassInstances += grassLayer[z, x];
                             fernInstances += fernLayer[z, x];
                             reedInstances += reedLayer[z, x];
+                            sedgeInstances += sedgeLayer[z, x];
                             if (x % sampleStride != 0 || z % sampleStride != 0) continue;
 
                             float worldX = -512f + (x + .5f) * 1024f / detailResolution;
@@ -190,20 +193,46 @@ namespace DeadEarth.EditorTools
 
                             eligibleForestCells++;
                             if (grassLayer[z, x] > 0) coveredForestCells++;
-                        }
-
-                        float forestGrassCoverage = eligibleForestCells > 0
-                            ? coveredForestCells / (float)eligibleForestCells : 0f;
-                        Check("Forest-floor grass coverage",
-                            eligibleForestCells > 0 && forestGrassCoverage >= .55f,
-                            (forestGrassCoverage * 100f).ToString("F1") + "% of sampled, low-slope forest-floor cells contain grass; " +
-                            coveredForestCells + "/" + eligibleForestCells + " eligible samples.");
-                        Check("Riparian reed layer",
-                            reedInstances > 0,
-                            reedInstances + " reed instances across the 2 m density grid.");
-                        report.AppendLine("- **INFO — Understory instance totals:** grass=" + grassInstances +
-                            ", fern=" + fernInstances + ", reed=" + reedInstances +
-                            "; coverage sampled every " + sampleStride + " detail cells.");
+                            
+                            float riverCenter = 118f + Mathf.Sin(worldZ * .008f) * 55f +
+                                Mathf.Sin(worldZ * .021f) * 13f;
+                            float riverDistance = Mathf.Abs(worldX - riverCenter);
+                            float floodplainZ = Mathf.SmoothStep(315f, 355f, worldZ) *
+                                (1f - Mathf.SmoothStep(590f, 650f, worldZ));
+                            float wetlandBank = Mathf.SmoothStep(18f, 30f, riverDistance) *
+                                (1f - Mathf.SmoothStep(56f, 76f, riverDistance));
+                            float crossingClearance = Mathf.SmoothStep(9f, 18f,
+                                Vector2.Distance(new Vector2(worldX, worldZ), new Vector2(90f, 455f)));
+                            float pumpClearance = Mathf.SmoothStep(8f, 15f,
+                                Vector2.Distance(new Vector2(worldX, worldZ), new Vector2(160f, 510f)));
+                            if (forestX < .65f || floodplainZ < .85f || wetlandBank < .85f ||
+                                crossingClearance < .85f || pumpClearance < .85f || steepness >= 18f)
+                                continue;
+                            
+                            eligibleWetlandCells++;
+                            if (sedgeLayer[z, x] > 0) coveredWetlandCells++;
+                            }
+                            
+                            float forestGrassCoverage = eligibleForestCells > 0
+                                ? coveredForestCells / (float)eligibleForestCells : 0f;
+                            float wetlandSedgeCoverage = eligibleWetlandCells > 0
+                                ? coveredWetlandCells / (float)eligibleWetlandCells : 0f;
+                            Check("Forest-floor grass coverage",
+                                eligibleForestCells > 0 && forestGrassCoverage >= .55f,
+                                (forestGrassCoverage * 100f).ToString("F1") + "% of sampled, low-slope forest-floor cells contain grass; " +
+                                coveredForestCells + "/" + eligibleForestCells + " eligible samples.");
+                            Check("Riparian reed layer",
+                                reedInstances > 0,
+                                reedInstances + " reed instances across the 2 m density grid.");
+                            Check("Floodplain wetland sedge coverage",
+                                eligibleWetlandCells > 0 && wetlandSedgeCoverage >= .45f && sedgeInstances > 0,
+                                (wetlandSedgeCoverage * 100f).ToString("F1") + "% of sampled outer-bank, low-slope floodplain cells contain sedge; " +
+                                coveredWetlandCells + "/" + eligibleWetlandCells + " eligible samples; " +
+                                sedgeInstances + " sedge instances total.");
+                            report.AppendLine("- **INFO — Understory instance totals:** grass=" + grassInstances +
+                                ", fern=" + fernInstances + ", near-bank reed=" + reedInstances +
+                                ", floodplain sedge=" + sedgeInstances +
+                                "; coverage sampled every " + sampleStride + " detail cells.");
                     }
                     else
                     {
@@ -211,6 +240,8 @@ namespace DeadEarth.EditorTools
                             "Cannot audit density because the 512-cell detail grid or three ecological prototypes are missing.");
                         Check("Riparian reed layer", false,
                             "The riparian reed detail prototype/layer is missing.");
+                        Check("Floodplain wetland sedge coverage", false,
+                            "The fourth wetland detail prototype/layer is missing.");
                     }
 
                     int holes = 0;
