@@ -29,7 +29,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = ROOT / "Documentation/Production/RED_BAY_GENERATED_SFX_PACK_V1.json"
 RUNTIME_MANIFEST_PATH = ROOT / "Assets/Resources/Audio/DEAD-EARTH_AUDIO/audio_manifest.json"
 INSTALLER_PATH = ROOT / "Assets/Editor/RedBayGeneratedSfxInstaller.cs"
-ARCHIVE_ROOT = "DEAD_EARTH_RedBay_Generated_Audio_v1_Package/SFX/Generated/"
+PACKAGE_ROOT = "DEAD_EARTH_RedBay_Generated_Audio_v1_Package/"
+ARCHIVE_ROOT = PACKAGE_ROOT + "SFX/Generated/"
+SOURCE_RAW_ROOT = PACKAGE_ROOT + "Source_Raw/"
 RUNTIME_ROOT = "Assets/Resources/Audio/SFX/Generated"
 MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
 MAX_TOTAL_UNCOMPRESSED_BYTES = 96 * 1024 * 1024
@@ -289,10 +291,20 @@ def materialize_archive(*, archive_bytes: bytes, project_root: Path,
             wav_info = _validate_wav(payload, event)
             validated.append((event, payload, wav_info))
 
+        # The source package also carries six archival Source_Raw masters. They are
+        # provenance/reference material only; runtime consumes only the six files
+        # beneath SFX/Generated. Never install or rewrite Source_Raw entries.
+        expected_raw_names = {SOURCE_RAW_ROOT + event["file"] for event in events}
+        found_raw_names = {
+            name for name, info in index.items()
+            if not info.is_dir() and name.startswith(SOURCE_RAW_ROOT)
+        }
+        if found_raw_names != expected_raw_names:
+            _fail("Source_Raw archive members differ from the six declared reference WAVs.")
         for name, info in index.items():
-            if info.is_dir() or name in expected_names:
+            if info.is_dir() or name in expected_names or name in expected_raw_names:
                 continue
-            if not name.startswith(ARCHIVE_ROOT):
+            if not name.startswith(PACKAGE_ROOT):
                 _fail(f"Unexpected ZIP member outside the Red Bay package root: {name}")
             if name.lower().endswith((".wav", ".ogg", ".mp3", ".flac", ".aiff", ".aif")):
                 _fail(f"Unwhitelisted audio payload in Red Bay source ZIP: {name}")
@@ -346,6 +358,16 @@ def materialize_archive(*, archive_bytes: bytes, project_root: Path,
             "sampleRateHz": 48000,
             "channels": 2,
             "encoding": "PCM16",
+            "sourceRaw": [
+                {
+                    "file": event["file"],
+                    "archivePath": SOURCE_RAW_ROOT + event["file"],
+                    "sha256": _sha256(archive.read(index[SOURCE_RAW_ROOT + event["file"]])),
+                    "byteLength": index[SOURCE_RAW_ROOT + event["file"]].file_size,
+                    "installedToRuntime": False,
+                }
+                for event in events
+            ],
             "assets": [
                 {
                     "id": event["id"],
