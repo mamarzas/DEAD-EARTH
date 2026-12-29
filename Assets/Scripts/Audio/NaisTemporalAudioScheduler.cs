@@ -6,15 +6,23 @@ namespace DeadEarth.Audio
     /// <summary>DSP-clock facade over the canonical DeadEarthAudioDirector voice pools.</summary>
     public static class NaisTemporalAudioScheduler
     {
+        public static double MinimumLeadSeconds
+        {
+            get
+            {
+                AudioSettings.GetDSPBufferSize(out int length, out int count);
+                int rate = Math.Max(1, AudioSettings.outputSampleRate);
+                double bufferSeconds = Math.Max(1, length) / (double)rate;
+                double buffers = Math.Max(1.5d, Math.Min(2.5d, Math.Max(1, count) * 0.5d));
+                return Math.Max(0.01d, bufferSeconds * buffers);
+            }
+        }
+
         public static double SafeDspTime(double requested)
         {
-            double now=AudioSettings.dspTime;
-            if(!NaisTemporalMath.IsFinite(requested))requested=now;
-            AudioSettings.GetDSPBufferSize(out int length,out int count);
-            int rate=Math.Max(1,AudioSettings.outputSampleRate);
-            double bufferSeconds=Math.Max(1,length)/(double)rate;
-            double buffers=Math.Max(1.5d,Math.Min(2.5d,Math.Max(1,count)*0.5d));
-            return Math.Max(requested,now+Math.Max(0.01d,bufferSeconds*buffers));
+            double now = AudioSettings.dspTime;
+            if (!NaisTemporalMath.IsFinite(requested)) requested = now;
+            return Math.Max(requested, now + MinimumLeadSeconds);
         }
         public static AudioSource ScheduleClip3D(AudioClip clip,Vector3 position,AudioBusId bus,
             float volume=1f,float minDistance=1f,float maxDistance=40f,
