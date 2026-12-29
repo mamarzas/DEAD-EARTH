@@ -17,7 +17,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         for required in (
             "mamarzas/DEAD-EARTH", "6000.7.1f1",
             "ProjectSettings\\ProjectVersion.txt", "GIT_LFS_SKIP_SMUDGE",
-            "'lfs', 'fetch'", "--include=Assets/**", "AssetStaging",
+            "'lfs', 'fetch'", "--include=Assets/ArtSource/Characters/Ajax/**", "AssetStaging",
             "Where-Object { $_.Length -lt 1024 }",
         ):
             self.assertIn(required, source)
@@ -119,7 +119,10 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         self.assertGreaterEqual(workflow.count("validate_runtime_lfs_boundary.py"), 2)
         self.assertIn("AssetStaging/", boundary)
         self.assertIn("ArtSource/", boundary)
+        self.assertIn("Assets/ArtSource/Characters/Ajax/AjaxReference.glb", boundary)
+        self.assertIn("Assets/ArtSource/Characters/Ajax/AjaxRigged.glb", boundary)
         self.assertIn("Assets/", boundary)
+        self.assertIn('--include="Assets/ArtSource/Characters/Ajax/**"', workflow)
         self.assertIn("git", boundary)
         self.assertIn("lfs", boundary)
 
