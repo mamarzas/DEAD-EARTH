@@ -165,12 +165,16 @@ namespace DeadEarth.Editor
             MotionMatchingDatabase motionMatchingDatabase =
                 AssetDatabase.LoadAssetAtPath<MotionMatchingDatabase>(
                     "Assets/Animations/MotionMatching/AjaxMotionMatchingDatabase.asset");
-            if (!motionMatchingRuntime || !motionMatchingDatabase ||
-                !motionMatchingDatabase.Validate(out string motionMatchingError) ||
-                !motionMatchingDatabase.MatchesRig(animator))
+            if (!motionMatchingRuntime || !motionMatchingDatabase)
                 throw new InvalidOperationException(
-                    "Ajax Motion Matching runtime/database was not assigned or failed rig validation: " +
-                    motionMatchingError);
+                    "Ajax Motion Matching runtime component or database asset is missing.");
+            if (!motionMatchingDatabase.Validate(out string motionMatchingError))
+                throw new InvalidOperationException(
+                    "Ajax Motion Matching database failed validation: " + motionMatchingError);
+            if (!motionMatchingDatabase.MatchesRig(animator) ||
+                !motionMatchingRuntime.IsDatabaseReady)
+                throw new InvalidOperationException(
+                    "Ajax Motion Matching rig signature or runtime initialization is invalid.");
             TwoBoneIKConstraint[] limbConstraints =
                 animator.GetComponentsInChildren<TwoBoneIKConstraint>(true);
             MultiAimConstraint[] aimConstraints =
