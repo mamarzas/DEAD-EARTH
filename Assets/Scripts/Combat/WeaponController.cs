@@ -50,6 +50,15 @@ namespace DeadEarth.Combat
         private ActorEmbodiment ownerEmbodiment;
         private CharacterAudioEmitter audioEmitter;
         private WeaponMechanicsAudioRuntime mechanicsRuntime;
+        private ThirdPersonExplorer movementOwner;
+        private Vector3 recoilBaseLocalPosition;
+        private Vector3 inertialPositionOffset;
+        private Vector3 inertialPositionVelocity;
+        private Vector3 inertialRotationOffset;
+        private Vector3 inertialRotationVelocity;
+        private Vector3 previousPlanarVelocity;
+        private Quaternion previousAimRotation;
+        private bool hasInertialSample;
 
         public bool LastShotAudioHandled { get; private set; }
         public bool LastReloadAudioHandled { get; private set; }
@@ -83,13 +92,23 @@ namespace DeadEarth.Combat
             audioEmitter = CharacterAudioEmitter.Ensure(gameObject);
             if (!ownerRoot) ownerRoot = transform.root;
             if (weapon) magazineAmmo = weapon.MagazineSize;
-            if (recoilPivot) recoilBaseRotation = recoilPivot.localRotation;
+            if (recoilPivot)
+            {
+                recoilBaseRotation = recoilPivot.localRotation;
+                recoilBaseLocalPosition = recoilPivot.localPosition;
+            }
+            movementOwner = GetComponentInParent<ThirdPersonExplorer>();
+            previousAimRotation = aimCamera ? aimCamera.transform.rotation : Quaternion.identity;
+            previousPlanarVelocity = movementOwner ? movementOwner.PlanarVelocity : Vector3.zero;
             if (tracer) tracer.enabled = false;
             PublishAmmo();
         }
 
         private void Update()
         {
+            if (mechanicsRuntime && Time.timeScale > 0f)
+                mechanicsRuntime.UpdateMechanicsMotion(Time.deltaTime);
+
             if (reloading && mechanicsRuntime && Time.timeScale > 0f)
                 mechanicsRuntime.UpdateFallback(Time.time, AudioSettings.dspTime);
 
@@ -115,12 +134,110 @@ namespace DeadEarth.Combat
                 tracer.enabled = false;
 
             if (!recoilPivot) return;
+
+            float deltaTime = Mathf.Clamp(Time.deltaTime, 0f, 0.05f);
+            UpdateProceduralInertia(deltaTime);
+
             recoilOffset.x = Mathf.SmoothDamp(recoilOffset.x, 0f, ref recoilVelocity.x,
                 1f / Mathf.Max(1f, recoilReturnSpeed));
             recoilOffset.y = Mathf.SmoothDamp(recoilOffset.y, 0f, ref recoilVelocity.y,
                 1f / Mathf.Max(1f, recoilReturnSpeed));
-            recoilPivot.localRotation = recoilBaseRotation * Quaternion.Euler(recoilOffset.x, recoilOffset.y, 0f);
+
+            recoilPivot.localPosition = recoilBaseLocalPosition + inertialPositionOffset;
+            recoilPivot.localRotation = recoilBaseRotation *
+                Quaternion.Euler(inertialRotationOffset) *
+                Quaternion.Euler(recoilOffset.x, recoilOffset.y, 0f);
         }
+
+        /// <summary>
+        /// Camera-relative weapon inertia. Actual actor acceleration and angular
+        /// velocity create bounded local targets; a closed-form critically-damped
+        /// spring keeps the response stable across frame rates without competing
+        /// with Animator hand IK or the weapon's moving internal mesh nodes.
+        /// </summary>
+        private void UpdateProceduralInertia(float deltaTime)
+        {
+            if (deltaTime <= 0.00001f)
+                return;
+
+            Transform reference = recoilPivot.parent ? recoilPivot.parent : transform;
+            Vector3 planarVelocity = movementOwner ? movementOwner.PlanarVelocity : Vector3.zero;
+            Vector3 worldAcceleration = Vector3.zero;
+
+            if (hasInertialSample)
+                worldAcceleration = (planarVelocity - previousPlanarVelocity) / deltaTime;
+            previousPlanarVelocity = planarVelocity;
+
+            Vector3 localAcceleration = reference.InverseTransformDirection(worldAcceleration);
+            localAcceleration.y = 0f;
+            localAcceleration = Vector3.ClampMagnitude(localAcceleration, 28f);
+
+            Vector3 localAngularVelocity = Vector3.zero;
+            if (aimCamera)
+            {
+                Quaternion currentAimRotation = aimCamera.transform.rotation;
+                if (hasInertialSample)
+                {
+                    Quaternion delta = currentAimRotation * Quaternion.Inverse(previousAimRotation);
+                    delta.ToAngleAxis(out float angleDegrees, out Vector3 axis);
+                    if (angleDegrees > 180f) angleDegrees -= 360f;
+                    if (!float.IsNaN(angleDegrees) && !float.IsInfinity(angleDegrees) &&
+                        axis.sqrMagnitude > 0.000001f)
+                    {
+                        Vector3 worldAngularVelocity = axis.normalized * (angleDegrees / deltaTime);
+                        localAngularVelocity = reference.InverseTransformDirection(worldAngularVelocity);
+                    }
+                }
+                previousAimRotation = currentAimRotation;
+            }
+
+            hasInertialSample = true;
+            localAngularVelocity = Vector3.ClampMagnitude(localAngularVelocity, 720f);
+
+            Vector3 targetPosition = new Vector3(
+                Mathf.Clamp(-localAcceleration.x * 0.00070f, -0.020f, 0.020f),
+                Mathf.Clamp(-localAcceleration.z * 0.00038f, -0.012f, 0.012f),
+                Mathf.Clamp(localAcceleration.z * 0.00025f, -0.010f, 0.010f));
+
+            Vector3 targetRotation = new Vector3(
+                Mathf.Clamp(-localAngularVelocity.x * 0.010f -
+                    localAcceleration.z * 0.035f, -1.35f, 1.35f),
+                Mathf.Clamp(-localAngularVelocity.y * 0.010f, -1.40f, 1.40f),
+                Mathf.Clamp(-localAngularVelocity.z * 0.010f -
+                    localAcceleration.x * 0.030f, -0.95f, 0.95f));
+
+            EvaluateSpringVector(
+                inertialPositionOffset, inertialPositionVelocity,
+                targetPosition, deltaTime, 13f,
+                out inertialPositionOffset, out inertialPositionVelocity);
+            EvaluateSpringVector(
+                inertialRotationOffset, inertialRotationVelocity,
+                targetRotation, deltaTime, 16f,
+                out inertialRotationOffset, out inertialRotationVelocity);
+        }
+
+        private static void EvaluateSpringVector(
+            Vector3 current,
+            Vector3 velocity,
+            Vector3 target,
+            float deltaTime,
+            float angularFrequency,
+            out Vector3 next,
+            out Vector3 nextVelocity)
+        {
+            WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
+                current.x, velocity.x, target.x, deltaTime, angularFrequency,
+                out float x, out float vx);
+            WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
+                current.y, velocity.y, target.y, deltaTime, angularFrequency,
+                out float y, out float vy);
+            WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
+                current.z, velocity.z, target.z, deltaTime, angularFrequency,
+                out float z, out float vz);
+            next = new Vector3(x, y, z);
+            nextVelocity = new Vector3(vx, vy, vz);
+        }
+
 
         public void Configure(WeaponDefinition definition, Camera cameraOverride = null)
         {
@@ -169,8 +286,17 @@ namespace DeadEarth.Combat
 
             recoilPivot = weaponRoot;
             recoilBaseRotation = weaponRoot.localRotation;
+            recoilBaseLocalPosition = weaponRoot.localPosition;
             recoilOffset = Vector2.zero;
             recoilVelocity = Vector2.zero;
+            inertialPositionOffset = Vector3.zero;
+            inertialPositionVelocity = Vector3.zero;
+            inertialRotationOffset = Vector3.zero;
+            inertialRotationVelocity = Vector3.zero;
+            movementOwner = GetComponentInParent<ThirdPersonExplorer>();
+            previousPlanarVelocity = movementOwner ? movementOwner.PlanarVelocity : Vector3.zero;
+            previousAimRotation = aimCamera ? aimCamera.transform.rotation : Quaternion.identity;
+            hasInertialSample = false;
             if (tracerOverride) tracer = tracerOverride;
             if (tracer) tracer.enabled = false;
 
@@ -374,6 +500,8 @@ namespace DeadEarth.Combat
                 LastShotAudioHandled = true;
             }
             ApplyRecoil();
+            if (mechanicsRuntime)
+                mechanicsRuntime.TriggerShotMechanics(AudioSettings.dspTime);
             currentSpreadBloom = Mathf.Min(weapon.MaximumSpreadBloom,
                 currentSpreadBloom + weapon.SpreadBloomPerShot);
             PerceptionNoiseBus.Emit(
@@ -490,6 +618,16 @@ namespace DeadEarth.Combat
             triggerWasHeld = false;
             if (tracer) tracer.enabled = false;
             if (reloadAudio && reloadAudio.isPlaying) reloadAudio.Stop();
+            inertialPositionOffset = Vector3.zero;
+            inertialPositionVelocity = Vector3.zero;
+            inertialRotationOffset = Vector3.zero;
+            inertialRotationVelocity = Vector3.zero;
+            hasInertialSample = false;
+            if (recoilPivot)
+            {
+                recoilPivot.localPosition = recoilBaseLocalPosition;
+                recoilPivot.localRotation = recoilBaseRotation;
+            }
         }
     }
 }
