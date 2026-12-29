@@ -151,6 +151,25 @@ def test_contract() -> dict:
 
 
 class PhysiologicalAudioMaterializerTests(unittest.TestCase):
+    def test_unity_installer_configures_importers_when_all_wavs_are_already_materialized(self):
+        installer = (
+            Path(__file__).resolve().parents[2] /
+            "Assets/Editor/PhysiologicalAudioPackInstaller.cs"
+        ).read_text(encoding="utf-8")
+        branch_start = installer.index("if (plan.ToInstall.Count == 0)")
+        branch_end = installer.index("CommitPlan(plan, tempRoot, newlyWritten)", branch_start)
+        already_installed_branch = installer[branch_start:branch_end]
+        self.assertIn("ConfigureImporters();", already_installed_branch)
+        self.assertLess(
+            already_installed_branch.index("ConfigureImporters();"),
+            already_installed_branch.index("ValidateImportedAssets();"),
+        )
+        self.assertGreaterEqual(
+            already_installed_branch.count("AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);"),
+            2,
+        )
+
+
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.project_root = Path(self.temp.name)
