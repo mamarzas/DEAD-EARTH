@@ -69,8 +69,12 @@ GPU در Lightning رایگان دائمی نیست. جدول فعلی قیمت 
 3. برای شروع لازم نیست مخزن را دستی Clone کنی. اسکریپت Bootstrap را مستقیم از همان Branch دانلود و اجرا کن؛ خودش Git/Git LFS را بررسی و در صورت نیاز Git LFS را از apt نصب می‌کند، سپس فقط Branch معین را دریافت می‌کند، origin و مرز LFS را کنترل می‌کند و تست‌ها/auditها را اجرا می‌کند:
 
 ~~~bash
-curl -fsSL 'https://raw.githubusercontent.com/mamarzas/DEAD-EARTH/feature/cloud-unity-workstation-2026-12-28/Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh' | bash
+curl -fsSLo "$HOME/Initialize-Lightning-FreeStudio.sh" 'https://raw.githubusercontent.com/mamarzas/DEAD-EARTH/feature/cloud-unity-workstation-2026-12-28/Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh'
+less "$HOME/Initialize-Lightning-FreeStudio.sh"
+bash "$HOME/Initialize-Lightning-FreeStudio.sh"
 ~~~
+
+این سه مرحله دانلود، بازبینی و اجرا را جدا نگه می‌دارند؛ اسکریپت را مستقیماً از شبکه به Bash Pipe نکن.
 
 اگر پیش از آن خودت Checkout را ساخته‌ای، اسکریپت همان مسیر را از متغیر `DEAD_EARTH_ROOT` می‌گیرد و به Branch دیگری Switch نمی‌کند.
 
@@ -104,13 +108,14 @@ Google Cloud Free Trial برای GPU Desktop **راه‌حل رایگان Unity 
 - سه Checkout در Unity CI به lfs: false تغییر یافتند.
 - scripts/validate_runtime_lfs_boundary.py اضافه شد تا CI و Runtime اجازهٔ استفاده از LFS pointer در Assets/** را ندهند و Intake قرنطینه‌شده را به Runtime وارد نکنند.
 - دو تست قدیمی اصلاح شدند: یکی LFS checkout را خلاف سیاست جدید الزام می‌کرد؛ دیگری انتظار Spawn قدیمی Ajax را داشت، در حالی‌که Runtime فعلی از ResolveGroundPosition و پروفایل سطح/کف Cave برای تعیین spawn معتبر استفاده می‌کند.
-- اعتبارسنجی کامل استاتیک GitHub روی Head فعلی موفق شد:
-  - 251 تست Python در workflow repository audit؛
-  - Git diff/whitespace check؛
-  - C# Roslyn syntax gate؛
-  - Runtime LFS boundary check؛
-  - auditهای مسیر، جهان، Audio، Campaign، Scene و Unity GUID/structure؛
-  - 13 تست قرارداد Lightning/Cloud Workstation و Bash/PowerShell parser در workflow جداگانه.
+- در Cloud Unity Workstation Contract روی Head فعلی، این Gateها موفق شدند:
+  - 16 تست قرارداد Python؛
+  - Bash syntax برای هر دو اسکریپت Linux؛
+  - اجرای Probe روی Runner بدون GPU: خروجی باید با Code 2 رد شود و گزارش JSON شامل blockerها ساخته شود؛ این Gate موفق شد؛
+  - Parser ویندوزی برای هر 3 اسکریپت PowerShell؛
+  - Git diff/whitespace check.
+- مهم‌تر از تست‌های قراردادی، Job جداگانهٔ Lightning Free Studio bootstrap rehearsal خود اسکریپت واقعی را روی یک Ubuntu CPU runner تمیز اجرا کرد و موفق شد: 13 تست Causal World Memory، 254 تست Python در scripts/tests، 6 تست Tools/tests، auditهای پروژه، Roslyn برای 172 فایل C# و کنترل نهایی Clean Worktree همگی پاس شدند. این اثبات می‌کند Bootstrap رایگانِ CPU مسیر سورس/آدیت را کامل اجرا می‌کند؛ **این Runner فاقد GPU بود و نه Lightning GPU Studio، نه نصب Unity، نه Unity Editor Import، نه Render/Play Mode را آزمایش نکرد.**
+- در بررسی قبلی Unity CI نیز Static readiness موفق بود، اما Unity Tests/Android Build به‌خاطر نبود Packages/packages-lock.json و ProjectSettings/ProjectSettings.asset آماده/قابل اجرا نیستند. این دو فایل باید توسط Unity 6000.7.1f1 ساخته و بازبینی شوند، نه دستی. 48 فایل Imported زیر Assets نیز .meta ندارند و باید Unity برایشان Metadata بسازد. Play Mode، Game View، ورودی Player، GPU performance و Android device QA هنوز اثبات نشده‌اند.
 
 **اما Unity Editor Test و Android Build هنوز اجرا نشده‌اند.** Audit آمادگی می‌گوید Packages/packages-lock.json و ProjectSettings/ProjectSettings.asset باید توسط Unity 6000.7.1f1 ساخته/بازبینی شوند؛ 48 فایل Imported در Assets نیز .meta ندارند و باید Unity برایشان Metadata بسازد. این فایل‌ها را دستی جعل نمی‌کنیم. Play Mode، Game View، ورودی Player، GPU performance و Android device QA هنوز اثبات نشده‌اند.
 
