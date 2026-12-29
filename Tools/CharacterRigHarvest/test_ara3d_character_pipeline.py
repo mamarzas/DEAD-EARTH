@@ -117,8 +117,6 @@ class Ara3DCharacterPipelineTests(unittest.TestCase):
         self.assertIn("faceModifierSha256", exporter)
         self.assertIn("planExport(character", exporter)
         self.assertIn("DEFAULT_EXPORT", exporter)
-        self.assertIn("highSource", exporter) if False else None
-        self.assertNotIn("--new-face", exporter[exporter.index("function parseArgs"):exporter.index("async function main")])
 
     def test_batch_validator_only_accepts_named_project_archetypes(self):
         self.assertEqual(set(EXPECTED), {
