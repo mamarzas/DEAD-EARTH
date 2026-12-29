@@ -219,10 +219,21 @@ namespace DeadEarth.Editor
                 if (!runtime || !contact)
                     throw new InvalidOperationException("Could not attach the candidate runtime rig drivers.");
 
-                if (rigBuilder.layers.Count == 0 ||
-                    !rigBuilder.layers[rigBuilder.layers.Count - 1].rig ||
-                    !rigBuilder.layers[rigBuilder.layers.Count - 1].rig.IsValid())
-                    throw new InvalidOperationException("Generated Animation Rigging layer is not valid.");
+                if (rigBuilder.layers.Count == 0)
+                    throw new InvalidOperationException("Generated Animation Rigging layer is missing.");
+
+                RigLayer generatedLayer = rigBuilder.layers[rigBuilder.layers.Count - 1];
+                TwoBoneIKConstraint[] generatedLimbConstraints =
+                    rig.GetComponentsInChildren<TwoBoneIKConstraint>(true);
+                MultiAimConstraint[] generatedAimConstraints =
+                    rig.GetComponentsInChildren<MultiAimConstraint>(true);
+                if (generatedLayer == null || generatedLayer.rig != rig ||
+                    generatedLimbConstraints.Length != 4 ||
+                    Array.Exists(generatedLimbConstraints, item => !item || !item.IsValid()) ||
+                    generatedAimConstraints.Length < 2 ||
+                    Array.Exists(generatedAimConstraints, item => !item || !item.IsValid()))
+                    throw new InvalidOperationException(
+                        "Generated Animation Rigging layer or one of its authored constraints is invalid.");
 
                 EditorUtility.SetDirty(controller);
                 EditorUtility.SetDirty(animator);
