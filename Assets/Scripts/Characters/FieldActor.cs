@@ -198,7 +198,7 @@ namespace DeadEarth.Characters
                 foreach (Transform child in skeletonRoot.GetComponentsInChildren<Transform>(true))
                 {
                     string key = ActorAnatomyRig.Normalize(child.name);
-                    if (key == "mount" || key == "weaponmount" || key == "riflemount")
+                    if (key == "mount" || key == "weaponmount" || key == "riflemount" || key == "weaponr")
                         return child;
                 }
             }
