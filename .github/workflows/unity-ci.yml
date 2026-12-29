@@ -102,7 +102,9 @@ jobs:
     name: Gated Unity tests and Android build
     runs-on: ubuntu-latest
     needs: repository-audit
-    if: ${{ always() && needs.repository-audit.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.run_unity_validation == true && github.ref != 'refs/heads/main' }}
+    if: ${{ always() && needs.repository-audit.result == 'success' && github.ref != 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.run_unity_validation == true) || (github.event_name == 'pull_request' && github.head_ref == 'feature/ajax-production-animation-2026-12-29')) }}
+    permissions:
+      contents: read
     env:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -111,9 +113,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # Legacy source-package archives are excluded from the build; all project LFS payloads are hydrated explicitly below.
+          # Use the actual feature branch, not the synthetic PR merge ref, for deterministic Editor asset generation.
+          ref: ${{ github.head_ref || github.ref_name }}
           lfs: false
       - name: Hydrate project LFS payloads outside legacy source archive quarantine
+        if: ${{ env.UNITY_LICENSE != '' }}
         shell: bash
         run: |
           set -euo pipefail
