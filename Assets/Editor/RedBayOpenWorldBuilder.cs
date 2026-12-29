@@ -1047,8 +1047,9 @@ namespace DeadEarth.EditorTools
         static void AddTerrainDetails(TerrainData data)
         {
             // At 512 samples over 1,024 m, each density cell represents 2 m x 2 m.
-            // Detail masks are ecological: broad forest-floor grass, moisture-biased ferns,
-            // and a narrow bank-only reed belt. Routes and steep ground remain clear.
+            // Ecological layers separate broad forest grass, moisture-biased ferns,
+            // near-channel reeds and higher-bank floodplain sedge. Routes, bridge/pump
+            // access and steep ground remain clear.
             const int resolution = 512;
             data.SetDetailResolution(resolution, 16);
 
@@ -1069,7 +1070,13 @@ namespace DeadEarth.EditorTools
             AssetDatabase.ImportAsset(reedPath, ImportAssetOptions.ForceUpdate);
             ConfigureTextureImport(reedPath, false, true);
             Texture2D reedTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(reedPath);
-
+            
+            string sedgePath = Vegetation + "/DT_Floodplain_Sedge.png";
+            File.WriteAllBytes(sedgePath, MakeSedgeDetailTexture().EncodeToPNG());
+            AssetDatabase.ImportAsset(sedgePath, ImportAssetOptions.ForceUpdate);
+            ConfigureTextureImport(sedgePath, false, true);
+            Texture2D sedgeTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(sedgePath);
+            
             data.detailPrototypes = new[]
             {
                 new DetailPrototype
@@ -1107,12 +1114,25 @@ namespace DeadEarth.EditorTools
                     noiseSpread = .34f,
                     usePrototypeMesh = false,
                     useInstancing = true
+                },
+                new DetailPrototype
+                {
+                    prototypeTexture = sedgeTexture,
+                    renderMode = DetailRenderMode.GrassBillboard,
+                    healthyColor = new Color(.31f,.40f,.22f),
+                    dryColor = new Color(.43f,.39f,.25f),
+                    minWidth = .38f, maxWidth = .82f,
+                    minHeight = .42f, maxHeight = .92f,
+                    noiseSpread = .42f,
+                    usePrototypeMesh = false,
+                    useInstancing = true
                 }
-            };
+                };
 
             var grass = new int[resolution, resolution];
             var ferns = new int[resolution, resolution];
             var reeds = new int[resolution, resolution];
+            var sedges = new int[resolution, resolution];
             for (int z = 0; z < resolution; z++)
             for (int x = 0; x < resolution; x++)
             {
@@ -1139,10 +1159,11 @@ namespace DeadEarth.EditorTools
                 float riparianMask = wz >= 292f
                     ? 1f - Mathf.SmoothStep(14f, 86f, riverDistance)
                     : 0f;
-                // Reeds occupy the exposed bank transition, never the active channel.
+                // Tall reeds occupy the immediate channel margin. The active water
+                // strip remains clear; the shorter sedge layer occupies the upper bank.
                 float riverBankMask = wz >= 292f
-                    ? Mathf.SmoothStep(7f, 18f, riverDistance) *
-                      (1f - Mathf.SmoothStep(70f, 105f, riverDistance))
+                    ? Mathf.SmoothStep(9f, 18f, riverDistance) *
+                      (1f - Mathf.SmoothStep(24f, 38f, riverDistance))
                     : 0f;
 
                 float forestFloor = forest * slopeMask * (1f - route);
@@ -1166,11 +1187,30 @@ namespace DeadEarth.EditorTools
                 // traversability mask as grass and ferns.
                 reeds[z,x] = Mathf.RoundToInt(
                     2.2f * forestFloor * riverBankMask * reedPatch);
-            }
-
-            data.SetDetailLayer(0, 0, 0, grass);
-            data.SetDetailLayer(0, 0, 1, ferns);
-            data.SetDetailLayer(0, 0, 2, reeds);
+                
+                // Floodplain sedge occupies the outer, higher bank in the later
+                // Flooded Valley. It is not generic meadow fill: longitudinal,
+                // cross-channel, slope, route and landmark masks all constrain it.
+                float floodplainZ = Mathf.SmoothStep(315f, 355f, wz) *
+                    (1f - Mathf.SmoothStep(590f, 650f, wz));
+                float wetlandSlope = 1f - Mathf.SmoothStep(18f, 30f, slope);
+                float wetlandBankMask = Mathf.SmoothStep(18f, 30f, riverDistance) *
+                    (1f - Mathf.SmoothStep(56f, 76f, riverDistance));
+                float crossingClearance = Mathf.SmoothStep(9f, 18f,
+                    Vector2.Distance(new Vector2(wx, wz), new Vector2(90f, 455f)));
+                float pumpHouseClearance = Mathf.SmoothStep(8f, 15f,
+                    Vector2.Distance(new Vector2(wx, wz), new Vector2(160f, 510f)));
+                float wetlandPatch = .40f + .60f * Noise(wx, wz, .023f, 313f);
+                float wetlandFloor = forestX * floodplainZ * wetlandSlope *
+                    wetlandBankMask * (1f - route) *
+                    Mathf.Min(crossingClearance, pumpHouseClearance);
+                sedges[z,x] = Mathf.RoundToInt(2.0f * wetlandFloor * wetlandPatch);
+                }
+                
+                data.SetDetailLayer(0, 0, 0, grass);
+                data.SetDetailLayer(0, 0, 1, ferns);
+                data.SetDetailLayer(0, 0, 2, reeds);
+                data.SetDetailLayer(0, 0, 3, sedges);
         }
 
         static Texture2D MakeReedDetailTexture()
@@ -1208,6 +1248,50 @@ namespace DeadEarth.EditorTools
             return texture;
         }
 
+        static Texture2D MakeSedgeDetailTexture()
+        {
+            const int width = 64, height = 128;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, true, false);
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                float t = y / (float)(height - 1);
+                float alpha = 0f;
+                for (int stem = 0; stem < 8; stem++)
+                {
+                    float baseX = 7.5f + stem * 7.0f;
+                    float sway = Mathf.Sin(stem * 1.61f + t * 2.4f) * 3.0f * t;
+                    float center = baseX + sway - 1.8f * t;
+                    float halfWidth = Mathf.Lerp(1.35f, .32f, t);
+                    if (y > 4 && Mathf.Abs(x - center) <= halfWidth)
+                        alpha = 1f;
+        
+                    // Broad, arching sedge blades distinguish this low wetland
+                    // silhouette from the taller vertical reed seed heads.
+                    for (int blade = 0; blade < 2; blade++)
+                    {
+                        float side = blade == 0 ? -1f : 1f;
+                        float bladeT = Mathf.Clamp01((t - .12f) / .78f);
+                        float bladeX = center + side * (1.0f + 7.0f * bladeT) +
+                            Mathf.Sin(bladeT * 2.7f + stem) * 1.8f;
+                        float bladeY = 18f + bladeT * 82f + stem % 3 * 2.5f;
+                        float dx = (x - bladeX) / Mathf.Lerp(1.2f, .42f, bladeT);
+                        float dy = (y - bladeY) / 13.0f;
+                        float bladeAlpha = 1f - dx * dx - dy * dy;
+                        if (bladeAlpha > 0f && y > 12)
+                            alpha = Mathf.Max(alpha, bladeAlpha);
+                    }
+                }
+                pixels[y * width + x] = new Color32(
+                    255,255,255,(byte)Mathf.RoundToInt(Mathf.Clamp01(alpha) * 255f));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(true, false);
+            return texture;
+        }
+        
+        
         static Texture2D MakeDetailTexture(bool fern)
         {
             const int width = 64, height = 128;

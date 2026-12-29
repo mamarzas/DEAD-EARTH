@@ -84,7 +84,8 @@ The communications outpost uses the existing licensed modular kit and retains it
 - [ ] Unity compiles runtime and Editor scripts without errors.
 - [ ] Terrain has no holes and no legacy 36 × 288 m floor mesh/collider is spawned.
 - [ ] Five terrain layers have diffuse, normal and linear mask maps.
-- [ ] Three tree prototypes, at least 2,500 tree instances and three ecological detail prototypes (grass / fern / reed) are present.
+- [ ] Three tree prototypes, at least 2,500 tree instances and four ecological detail prototypes (grass / fern / near-bank reed / floodplain sedge) are present.
+- [ ] Floodplain sedge is limited to the authored later-valley envelope, outer river banks, low slopes and access-clearance masks; the active channel and crossing/pump footprints remain clear.
 - [ ] The Editor audit samples low-slope forest-floor cells and confirms at least 55% contain grass; the riparian reed layer is non-empty.
 - [ ] Outpost is authored once, grounded to Terrain and included in baked navigation.
 - [ ] Terrain and outpost NavMesh surfaces connect without stacked or unreachable islands.
