@@ -194,7 +194,7 @@ namespace DeadEarth.Editor
                 validLimbConstraints != 4 || validAimConstraints < 2 || validPelvisConstraints != 1 ||
                 rigBuilder.layers.Count == 0)
                 throw new InvalidOperationException(
-                    "AjaxRigged does not contain a valid four-limb Animation Rigging layer and torso aim distribution.");
+                    "AjaxRigged does not contain four valid limb constraints, distributed torso aim and one valid pelvis support constraint.");
 
             Transform rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
             if (!rightHand)
@@ -274,7 +274,7 @@ namespace DeadEarth.Editor
                 activePlayerPrefabUnchanged = true,
                 validationBoundary =
                     "Unity Editor import, Humanoid Avatar, source skin references, controller states, " +
-                    "right-hand mapping, four two-bone limb constraints, distributed torso aim, baked Motion Matching database " +
+                    "right-hand mapping, pelvis support centering, four two-bone limb constraints, distributed torso aim, baked Motion Matching database " +
                     "and candidate identity validated. " +
                     "PlayableGraph evaluation, scene placement, visual deformation, " +
                     "PlayMode animation review, weapon grip, Android IL2CPP and device profiling remain separate gates."
