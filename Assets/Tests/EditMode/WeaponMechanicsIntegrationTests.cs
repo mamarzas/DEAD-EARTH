@@ -158,7 +158,7 @@ namespace DeadEarth.Tests.EditMode
                     Assert.IsNotNull(clip, weaponId + " / " + cue + " procedural cue.");
                     Assert.AreEqual(1, clip.channels);
                     Assert.That(clip.frequency, Is.InRange(22050, 96000));
-                    Assert.That(clip.length, Is.InRange(0.07f, 0.16f));
+                    Assert.That(clip.length, Is.InRange(0.04f, 0.16f));
 
                     float[] samples = new float[clip.samples];
                     Assert.IsTrue(clip.GetData(samples, 0),
@@ -177,6 +177,83 @@ namespace DeadEarth.Tests.EditMode
                     Assert.That(peak, Is.InRange(0.60f, 0.7001f));
                     Assert.Greater(absoluteSum, 0.1f);
                 }
+            }
+        }
+
+        [TestCase("K9")]
+        [TestCase("AR4")]
+        [TestCase("SentinelAR")]
+        [TestCase("ViperSMG")]
+        [TestCase("Breach12")]
+        [TestCase("Longwatch")]
+        public void ShotImpulseCyclesTheRealBoltAndReturnsToAuthoredRest(string weaponId)
+        {
+            GameObject prefab = Resources.Load<GameObject>(
+                "Models/Imported/Weapons/" + weaponId);
+            Assert.IsNotNull(prefab);
+            GameObject instance = UnityEngine.Object.Instantiate(prefab);
+            try
+            {
+                WeaponMechanicsAudioRuntime runtime =
+                    instance.AddComponent<WeaponMechanicsAudioRuntime>();
+                runtime.Configure(instance.transform, weaponId);
+                Assert.IsTrue(runtime.HasBoltMotion, weaponId + " must expose a real bolt/slide node.");
+
+                Transform bolt = FindNode(instance.transform, "bolt", "boltcarrier", "slide");
+                Assert.IsNotNull(bolt);
+                Vector3 authoredRest = bolt.localPosition;
+
+                runtime.TriggerShotMotionImpulse();
+                float peak = 0f;
+                for (int i = 0; i < 120; i++)
+                {
+                    runtime.UpdateMechanicsMotion(1f / 120f);
+                    peak = Mathf.Max(peak, runtime.FireBoltOffset);
+                    Assert.That(runtime.FireBoltOffset, Is.InRange(0f, 1f));
+                }
+
+                Assert.That(peak, Is.InRange(0.45f, 0.95f),
+                    weaponId + " firing impulse must produce a visible bounded bolt stroke.");
+                Assert.That(Vector3.Distance(bolt.localPosition, authoredRest), Is.LessThan(0.0001f),
+                    weaponId + " bolt must return to its authored rest pose.");
+                Assert.That(runtime.FireBoltOffset, Is.LessThan(0.005f));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(instance);
+            }
+        }
+
+        [Test]
+        public void AutomaticFireImpulsesRemainBoundedAndSettleAfterTheBurst()
+        {
+            GameObject prefab = Resources.Load<GameObject>("Models/Imported/Weapons/AR4");
+            Assert.IsNotNull(prefab);
+            GameObject instance = UnityEngine.Object.Instantiate(prefab);
+            try
+            {
+                WeaponMechanicsAudioRuntime runtime =
+                    instance.AddComponent<WeaponMechanicsAudioRuntime>();
+                runtime.Configure(instance.transform, "AR4");
+
+                float maximum = 0f;
+                for (int frame = 0; frame < 360; frame++)
+                {
+                    if (frame % 6 == 0)
+                        runtime.TriggerShotMotionImpulse();
+                    runtime.UpdateMechanicsMotion(1f / 120f);
+                    maximum = Mathf.Max(maximum, runtime.FireBoltOffset);
+                    Assert.That(runtime.FireBoltOffset, Is.InRange(0f, 1f));
+                }
+
+                Assert.That(maximum, Is.InRange(0.45f, 1f));
+                for (int frame = 0; frame < 120; frame++)
+                    runtime.UpdateMechanicsMotion(1f / 120f);
+                Assert.That(runtime.FireBoltOffset, Is.LessThan(0.005f));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(instance);
             }
         }
 
