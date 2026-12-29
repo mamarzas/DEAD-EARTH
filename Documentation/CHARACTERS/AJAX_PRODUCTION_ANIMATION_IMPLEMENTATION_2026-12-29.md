@@ -35,7 +35,8 @@ Source branch: `feature/ajax-production-animation-2026-12-29`
    per-texture runtime filter mode and anisotropy for oblique camouflage, vest,
    pouch and boot surfaces, plus an explicit skinning quality policy. It does
    not alter source pixels, material albedo, UVs, global QualitySettings or
-   shared project render settings.
+   shared project render settings. Five Unity EditMode tests cover Low/Balanced/
+   High sampling, global quality immutability, skinning policy and null safety.
 7. **Procedural gait blend** reduces the pre-existing procedural limb swing when
    a Humanoid Animator has authored Walk/Run states. It preserves low-amplitude
    procedural balance, breathing, impact, injury, carried-load and narrative
