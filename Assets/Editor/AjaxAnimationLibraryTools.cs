@@ -306,21 +306,49 @@ namespace DeadEarth.Editor
             if (clips == null || string.IsNullOrEmpty(token))
                 return null;
 
-            AnimationClip exact = clips.FirstOrDefault(clip =>
-                string.Equals(clip.name, token, StringComparison.OrdinalIgnoreCase));
+            // Unity can expose FBX take labels as "Armature|Walk_Loop|baselayer".
+            // Resolve the semantic clip label independently of the exporter prefix
+            // and FBX layer suffix, while preserving deterministic tie-breaking.
+            AnimationClip exact = clips
+                .Where(clip => clip)
+                .FirstOrDefault(clip => string.Equals(
+                    SemanticClipName(clip.name), token, StringComparison.OrdinalIgnoreCase));
             if (exact)
                 return exact;
 
-            if (prefix)
+            IEnumerable<AnimationClip> candidates = clips
+                .Where(clip => clip && !string.IsNullOrEmpty(clip.name))
+                .Where(clip =>
+                {
+                    string label = SemanticClipName(clip.name);
+                    return prefix
+                        ? label.StartsWith(token, StringComparison.OrdinalIgnoreCase)
+                        : label.EndsWith(token, StringComparison.OrdinalIgnoreCase);
+                });
+
+            return candidates
+                .OrderBy(clip => SemanticClipName(clip.name).Length)
+                .ThenBy(clip => clip.name, StringComparer.OrdinalIgnoreCase)
+                .FirstOrDefault();
+        }
+
+        private static string SemanticClipName(string importedName)
+        {
+            if (string.IsNullOrEmpty(importedName))
+                return string.Empty;
+
+            string[] segments = importedName.Split('|');
+            for (int i = segments.Length - 1; i >= 0; i--)
             {
-                return clips
-                    .Where(clip => clip && clip.name.StartsWith(token, StringComparison.OrdinalIgnoreCase))
-                    .OrderBy(clip => clip.name, StringComparer.OrdinalIgnoreCase)
-                    .FirstOrDefault();
+                string segment = segments[i].Trim();
+                if (segment.Length == 0 ||
+                    string.Equals(segment, "baselayer", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                return segment;
             }
 
-            return clips.FirstOrDefault(clip =>
-                clip && clip.name.EndsWith(token, StringComparison.OrdinalIgnoreCase));
+            return importedName.Trim();
         }
 
         private static void ApplyControllerToAjaxRigged(AnimatorController controller)
