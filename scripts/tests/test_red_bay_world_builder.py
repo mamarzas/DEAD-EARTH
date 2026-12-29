@@ -107,7 +107,7 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn('float grassDensity = 3.0f * forestFloor * macroPatch', self.builder)
         self.assertIn('float fernMoisture = .16f + .84f * riparianMask', self.builder)
         self.assertIn('float riverBankMask = wz >= 292f', self.builder)
-        self.assertIn('float wetlandBankMask = Mathf.SmoothStep(18f, 30f, riverDistance)', self.builder)
+        self.assertIn('float wetlandBankMask = Mathf.SmoothStep(38f, 46f, riverDistance)', self.builder)
         self.assertIn('float floodplainZ = Mathf.SmoothStep(315f, 355f, wz)', self.builder)
         self.assertIn('crossingClearance', self.builder)
         self.assertIn('pumpHouseClearance', self.builder)
@@ -141,7 +141,7 @@ class RedBayWorldBuilderTests(unittest.TestCase):
             floodplain_z = smoothstep(315.0, 355.0, wz) * (1.0 - smoothstep(590.0, 650.0, wz))
             wetland_slope = 1.0 - smoothstep(18.0, 30.0, slope)
             wetland_bank = (
-                smoothstep(18.0, 30.0, river_distance)
+                smoothstep(38.0, 46.0, river_distance)
                 * (1.0 - smoothstep(56.0, 76.0, river_distance))
             )
             crossing_clearance = smoothstep(9.0, 18.0, crossing_distance)
@@ -168,6 +168,13 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertEqual(0, on_near_bank[3], "Sedge starts on the higher outer bank, not the channel edge.")
         self.assertGreater(on_outer_wet_bank[3], 0, "The Flooded Valley upper bank must receive wetland sedge.")
         self.assertEqual(0, on_outer_wet_bank[2], "The tall reed belt must not fill the entire floodplain.")
+
+        # The near-channel reed and higher-bank sedge response curves must never
+        # be active in the same 2 m density cell at the same river distance.
+        for distance in range(0, 101):
+            sample_result = sample(120.0, 500.0, 12.0, float(distance))
+            self.assertEqual(0, sample_result[2] * sample_result[3],
+                             f"Reed and sedge density overlap at lateral distance {distance} m.")
         self.assertEqual(0, outside_floodplain[3], "Sedge must remain inside the authored floodplain envelope.")
         self.assertEqual(0, active_channel[2] + active_channel[3], "The active channel must remain clear.")
         self.assertEqual(0, on_steep_slope[0] + on_steep_slope[1] + on_steep_slope[2] + on_steep_slope[3])
