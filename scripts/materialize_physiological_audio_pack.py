@@ -369,7 +369,7 @@ def materialize_archive(*, archive_bytes: bytes, project_root: Path,
 
         # Stage and re-hash every payload before exposing any new target file.
         created: list[Path] = []
-        stage_root = Path(tempfile.mkdtemp(prefix="dead-earth-phys-audio-"))
+        stage_root = Path(tempfile.mkdtemp(prefix=".dead-earth-phys-audio-", dir=project_root))
         try:
             staged: list[tuple[Path, Path, dict[str, Any], dict[str, Any]]] = []
             for clip, payload, wav_info in pending:
