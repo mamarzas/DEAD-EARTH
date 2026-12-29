@@ -45,6 +45,11 @@ Near(CharacterAnimationTuning.ReferenceSpeedForState("Sprint"), 5.0f,
     "Sprint reference speed");
 Near(CharacterAnimationTuning.ReferenceSpeedForState("Stalk"), 1.35f,
     "Crouched reference speed");
+Near(CharacterAnimationTuning.AdvanceGaitPhase(0f, 2.2f, 1.1f, 0.5f), 0.5f, "Half gait-cycle phase");
+Near(CharacterAnimationTuning.AdvanceGaitPhase(0f, 2.2f, 1.1f, 1f), 0f, "Wrapped gait-cycle phase");
+Near(CharacterAnimationTuning.AdvanceGaitPhase(0.95f, 2.2f, 1.1f, 0.2f), 0.15f, "Gait-phase wrap");
+Near(CharacterAnimationTuning.AdvanceGaitPhase(0.35f, 0f, 1.1f, 0.2f), 0.35f, "Stationary gait phase hold");
+Near(CharacterAnimationTuning.AdvanceGaitPhase(float.NaN, 2.2f, 1.1f, 0.2f), 0f, "Non-finite gait phase fallback");
 
 
 var restedPhysiology = new ActorPhysiologyModel();

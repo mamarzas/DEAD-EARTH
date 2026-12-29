@@ -34,6 +34,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     private float jumpBufferRemaining;
     private float coyoteTimeRemaining;
     private float footstepTimer;
+    private float locomotionPhase;
     private Vector3 planarVelocity;
     private Vector3 desiredVelocity;
     private bool aiming;
@@ -46,6 +47,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     public bool IsSprinting => sprinting;
     public bool IsCrouching => crouch;
     public bool IsGrounded => controller && controller.isGrounded;
+    public float LocomotionPhase => locomotionPhase;
     public float FootstepNoiseRadius => crouch ? 2f : sprinting ? sprintNoiseRadius : walkingNoiseRadius;
     public float Stride
     {
@@ -163,6 +165,10 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
             CombatNoiseBus.Emit(transform.position, verticalSpeed < -8f ? 13f : 8f, gameObject, AcousticStimulusKind.Landing);
         }
 
+        if (controller.isGrounded)
+            locomotionPhase = CharacterAnimationTuning.AdvanceGaitPhase(
+                locomotionPhase, GroundSpeed, Stride, Time.deltaTime);
+
         if (controller.isGrounded && inputDirection.sqrMagnitude > 0.05f)
         {
             footstepTimer += Time.deltaTime;
@@ -237,6 +243,7 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         jumpBufferRemaining = 0f;
         coyoteTimeRemaining = 0f;
         footstepTimer = 0f;
+        locomotionPhase = 0f;
         MoveInput = Vector2.zero;
     }
 }

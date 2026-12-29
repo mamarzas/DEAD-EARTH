@@ -37,6 +37,44 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("sidearmEquipped", source)
         self.assertIn("sidearmEquipped", source)  # weapon-specific pose selection
 
+    def test_distance_driven_locomotion_phase_is_finite_and_normalized(self):
+        source = TUNING.read_text(encoding="utf-8")
+        movement = (ROOT / "Assets/Scripts/Player/ThirdPersonExplorer.cs").read_text(encoding="utf-8")
+        self.assertIn("AdvanceGaitPhase", source)
+        self.assertIn("Math.Floor", source)
+        self.assertIn("2.0 * strideMeters", source)
+        self.assertIn("LocomotionPhase", movement)
+
+    def test_ajax_controller_uses_phase_synchronized_blend_tree_and_humanoid_ik_pass(self):
+        source = ANIMATION_BUILDER.read_text(encoding="utf-8")
+        self.assertIn("BlendTreeType.Simple1D", source)
+        self.assertIn("GroundSpeed", source)
+        self.assertIn("LocomotionPhase", source)
+        self.assertIn("timeParameterActive = true", source)
+        self.assertIn("layers[0].iKPass = true", source)
+        self.assertIn("ActorHumanoidContactIK", source)
+
+    def test_runtime_humanoid_contact_ik_is_bounded_and_uses_authored_markers(self):
+        source = (ROOT / "Assets/Scripts/Characters/ActorHumanoidContactIK.cs").read_text(encoding="utf-8")
+        interaction = (ROOT / "Assets/Scripts/Characters/ActorInteractionIKTarget.cs").read_text(encoding="utf-8")
+        weapon = (ROOT / "Assets/Scripts/Characters/ActorWeaponGripTargets.cs").read_text(encoding="utf-8")
+        self.assertIn("OnAnimatorIK", source)
+        self.assertIn("animator.isHuman", source)
+        self.assertIn("Physics.SphereCastNonAlloc", source)
+        self.assertIn("AvatarIKGoal.LeftFoot", source)
+        self.assertIn("AvatarIKGoal.RightFoot", source)
+        self.assertIn("ActorInteractionIKTarget", source)
+        self.assertIn("ActorWeaponGripTargets", source)
+        self.assertIn("groundHits", source)
+
+    def test_field_actor_feeds_measured_speed_and_normalized_phase_to_ajax_tree(self):
+        source = FIELD_ACTOR.read_text(encoding="utf-8")
+        self.assertIn('new[] { "Locomotion", requested, "Idle", "Walk" }', source)
+        self.assertIn("SetFloat(GroundSpeedParameter", source)
+        self.assertIn("SetFloat(LocomotionPhaseParameter", source)
+        self.assertIn('if (animatorState == "Locomotion")', source)
+        self.assertIn("animatorRig.speed = 1f", source)
+
     def test_committed_ajax_glb_parent_chains_match_humanoid_spine_map(self):
         report = json.loads(AJAX_STRUCTURE.read_text(encoding="utf-8"))
         joints = report["riggedCandidate"]["skinDetails"][0]["joints"]

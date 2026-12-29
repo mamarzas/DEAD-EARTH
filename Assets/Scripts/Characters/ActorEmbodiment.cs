@@ -227,6 +227,7 @@ namespace DeadEarth.Characters
         public float GroundSpeed => new Vector2(localPlanarVelocity.x, localPlanarVelocity.z).magnitude;
         public ActorPhysiologySnapshot Physiology => physiology.Snapshot;
         public float AimStability => lastNeuroMotor.AimStability;
+        public float GaitPhaseNormalized => Mathf.Repeat(gaitPhase / (Mathf.PI * 2f), 1f);
 
         public Transform GetFootBone(bool left)
         {

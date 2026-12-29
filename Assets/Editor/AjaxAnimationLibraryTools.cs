@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using DeadEarth.EditorTools;
+using DeadEarth.Characters;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -258,6 +259,35 @@ namespace DeadEarth.Editor
                 AnimatorController.CreateAnimatorControllerAtPath(ControllerPath);
             AnimatorStateMachine machine = controller.layers[0].stateMachine;
 
+            AnimatorControllerLayer[] layers = controller.layers;
+            if (layers.Length > 0)
+            {
+                layers[0].iKPass = true;
+                controller.layers = layers;
+            }
+
+            controller.AddParameter("GroundSpeed", AnimatorControllerParameterType.Float);
+            controller.AddParameter("LocomotionPhase", AnimatorControllerParameterType.Float);
+
+            BlendTree locomotion = new BlendTree
+            {
+                name = "Ajax_Locomotion_1D_PhaseSynchronized",
+                blendType = BlendTreeType.Simple1D,
+                blendParameter = "GroundSpeed",
+                useAutomaticThresholds = false
+            };
+            locomotion.AddChild(idle, 0f);
+            locomotion.AddChild(walk, CharacterAnimationTuning.WalkReferenceSpeed);
+            locomotion.AddChild(run, CharacterAnimationTuning.RunReferenceSpeed);
+            locomotion.AddChild(sprint, CharacterAnimationTuning.SprintReferenceSpeed);
+            AssetDatabase.AddObjectToAsset(locomotion, controller);
+
+            AnimatorState locomotionState = machine.AddState("Locomotion");
+            locomotionState.motion = locomotion;
+            locomotionState.speed = 1f;
+            locomotionState.timeParameterActive = true;
+            locomotionState.timeParameter = "LocomotionPhase";
+
             AnimatorState idleState = AddState(machine, "Idle", idle);
             machine.defaultState = idleState;
 
@@ -380,7 +410,11 @@ namespace DeadEarth.Editor
 
                 animator.runtimeAnimatorController = controller;
                 animator.applyRootMotion = false;
+                ActorHumanoidContactIK contactIk = animator.GetComponent<ActorHumanoidContactIK>();
+                if (!contactIk)
+                    contactIk = animator.gameObject.AddComponent<ActorHumanoidContactIK>();
                 EditorUtility.SetDirty(animator);
+                EditorUtility.SetDirty(contactIk);
 
                 GameObject saved = PrefabUtility.SaveAsPrefabAsset(prefabContents, AjaxRiggedPrefabPath);
                 if (!saved)

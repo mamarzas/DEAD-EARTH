@@ -71,6 +71,38 @@ namespace DeadEarth.Characters
             return Math.Max(minimumRate, Math.Min(maximumRate, ratio));
         }
 
+        /// <summary>
+        /// Advances normalized full gait-cycle phase from actual ground travel.
+        /// One complete left/right cycle spans two stride lengths. Invalid inputs
+        /// preserve a finite normalized phase; stationary actors do not advance.
+        /// </summary>
+        public static float AdvanceGaitPhase(
+            float normalizedPhase,
+            float groundSpeedMetersPerSecond,
+            float strideMeters,
+            float deltaTimeSeconds)
+        {
+            if (!IsFinite(normalizedPhase))
+                normalizedPhase = 0f;
+
+            float phase = normalizedPhase - (float)Math.Floor(normalizedPhase);
+            if (!IsFinite(groundSpeedMetersPerSecond) ||
+                !IsFinite(strideMeters) ||
+                !IsFinite(deltaTimeSeconds) ||
+                groundSpeedMetersPerSecond <= 0.01f ||
+                strideMeters <= 0.01f ||
+                deltaTimeSeconds <= 0f)
+                return phase;
+
+            double advance = (double)groundSpeedMetersPerSecond *
+                deltaTimeSeconds / (2.0 * strideMeters);
+            if (double.IsNaN(advance) || double.IsInfinity(advance))
+                return phase;
+
+            double next = phase + advance;
+            return (float)(next - Math.Floor(next));
+        }
+
         private static bool IsFinite(float value)
         {
             return !float.IsNaN(value) && !float.IsInfinity(value);

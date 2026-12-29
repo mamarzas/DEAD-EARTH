@@ -62,6 +62,7 @@ namespace DeadEarth.Combat
         public bool ReloadAudioStarted => reloadAudioStarted;
         public bool IsAiming { get; private set; }
         public WeaponDefinition CurrentWeapon => weapon;
+        public Transform WeaponVisualRoot => recoilPivot;
         public Vector3 AudioOriginPosition => muzzle
             ? muzzle.position
             : transform.position + transform.forward * 0.38f + Vector3.up * 1.28f;

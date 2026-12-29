@@ -13,6 +13,9 @@ namespace DeadEarth.Characters
 {
     public sealed class FieldActor : MonoBehaviour
     {
+        private static readonly int GroundSpeedParameter = Animator.StringToHash("GroundSpeed");
+        private static readonly int LocomotionPhaseParameter = Animator.StringToHash("LocomotionPhase");
+        private static readonly int LocomotionStateHash = Animator.StringToHash("Locomotion");
         [SerializeField] string modelName;
         [SerializeField] ActorSpecies actorSpecies = ActorSpecies.Auto;
         [SerializeField] WeaponDefinition rifle,sidearm;
@@ -244,8 +247,8 @@ namespace DeadEarth.Characters
             bool sidearmEquipped = !save.rifleEquipped;
             string[] candidates = requested switch
             {
-                "Run" => new[] { "Run", "Walk", "Idle" },
-                "Sprint" => new[] { "Sprint", "Run", "Walk", "Idle" },
+                "Idle" or "Walk" or "Run" or "Sprint" =>
+                    new[] { "Locomotion", requested, "Idle", "Walk" },
                 "Stalk" => new[] { "Stalk", "Crouch", "Walk", "Idle" },
                 "Strafe" => new[] { "Strafe", "Walk", "Idle" },
                 "Pickup" => new[] { "Pickup", "Use", "Idle" },
@@ -936,7 +939,22 @@ namespace DeadEarth.Characters
                 string animatorState = ResolveAnimatorState(next);
                 if (!string.IsNullOrEmpty(animatorState))
                 {
-                    if (CharacterAnimationTuning.IsLocomotionState(animatorState))
+                    if (animatorRig.HasState(0, LocomotionStateHash))
+                    {
+                        float phase = movement
+                            ? movement.LocomotionPhase
+                            : embodiment ? embodiment.GaitPhaseNormalized : 0f;
+                        animatorRig.SetFloat(GroundSpeedParameter, Mathf.Max(0f, speed));
+                        animatorRig.SetFloat(LocomotionPhaseParameter, Mathf.Clamp01(phase));
+                    }
+
+                    if (animatorState == "Locomotion")
+                    {
+                        // This state reads an external normalized gait clock. Applying
+                        // another Animator speed scale would double-advance the cycle.
+                        animatorRig.speed = 1f;
+                    }
+                    else if (CharacterAnimationTuning.IsLocomotionState(animatorState))
                     {
                         // Keep the Ajax cadence controller live while NAIS adds foot-contact
                         // and DSP timing; never freeze locomotion rate at state-entry time.

@@ -67,6 +67,28 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void GaitPhaseAdvancesByDistanceOverTwoStrides()
+        {
+            Assert.AreEqual(0.5f, CharacterAnimationTuning.AdvanceGaitPhase(0f, 2.2f, 1.1f, 0.5f), 0.0001f);
+            Assert.AreEqual(0f, CharacterAnimationTuning.AdvanceGaitPhase(0f, 2.2f, 1.1f, 1f), 0.0001f);
+        }
+
+        [Test]
+        public void GaitPhaseWrapsAndPreservesPhaseWhenStationary()
+        {
+            Assert.AreEqual(0.15f, CharacterAnimationTuning.AdvanceGaitPhase(0.95f, 2.2f, 1.1f, 0.2f), 0.0001f);
+            Assert.AreEqual(0.35f, CharacterAnimationTuning.AdvanceGaitPhase(1.35f, 0f, 1.1f, 0.2f), 0.0001f);
+        }
+
+        [Test]
+        public void InvalidGaitInputsReturnFiniteNormalizedPhase()
+        {
+            Assert.AreEqual(0f, CharacterAnimationTuning.AdvanceGaitPhase(float.NaN, 2.2f, 1.1f, 0.2f), 0.0001f);
+            Assert.AreEqual(0.25f, CharacterAnimationTuning.AdvanceGaitPhase(0.25f, float.PositiveInfinity, 1.1f, 0.2f), 0.0001f);
+            Assert.AreEqual(0.25f, CharacterAnimationTuning.AdvanceGaitPhase(0.25f, 2.2f, 0f, 0.2f), 0.0001f);
+        }
+
+        [Test]
         public void PlaybackRateIsDeterministicForIdenticalInputs()
         {
             float first = CharacterAnimationTuning.CalculatePlaybackRate(3.4f, 3.8f);
