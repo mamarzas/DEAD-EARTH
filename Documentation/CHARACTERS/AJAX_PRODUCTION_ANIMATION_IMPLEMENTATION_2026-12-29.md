@@ -1,0 +1,119 @@
+# Ajax — production animation, visual sampling and rig implementation
+
+Date: 2026-12-29  
+Target: Unity 6000.7.1f1 / URP 17.7.0 / Android / offline  
+Source branch: `feature/ajax-production-animation-2026-12-29`
+
+## Implemented in this branch
+
+1. **Bounded animation-rate mathematics** lives in
+   `Assets/Scripts/Characters/CharacterAnimationTuning.cs` and is consumed every
+   Animator frame by `FieldActor`. Playback speed is no longer recalculated only
+   on state entry.
+2. **Weapon-aware clip routing** prevents pistol aim/fire/reload poses from being
+   used while a primary rifle is equipped. The currently staged public CC0
+   library contains pistol handling, not a verified rifle stance. Rifle action
+   states therefore use a neutral locomotion/idle fallback until a proper rifle
+   animation set is acquired and validated.
+3. **Humanoid Avatar construction** is attempted from the exact 24 named Ajax
+   joints before the truthful Generic fallback. The explicit body map includes
+   spine, neck, head, both arms, hands, legs, feet and toes. The source has no
+   finger joints; no synthetic finger deformation is claimed.
+4. **CC0 motion-source intake** acquired the Quaternius Universal Animation
+   Library Standard FBX using a pinned archive SHA-256 and source-side CC0
+   evidence. The 23,754,684-byte FBX is in Git LFS under
+   `AssetStaging/CharacterAnimations/Quaternius/`, with a manifest and
+   upstream licence/readme evidence. Its status is
+   `STAGED_QUARANTINED_NOT_IMPORTED_NOT_RUNTIME`.
+5. **Editor retarget pipeline** is implemented in
+   `Assets/Editor/AjaxAnimationLibraryTools.cs`. It imports the FBX as a
+   Humanoid source, selects 18 named clips, creates a separate
+   `AjaxProduction.controller`, and updates only the non-active
+   `AjaxRigged.prefab`. The live `Assets/Prefabs/Player/Ajax.prefab` is never
+   written by this tool.
+6. **Texture sampling profile** is integrated into the Ajax spawn path. It sets
+   per-texture runtime filter mode and anisotropy for oblique camouflage, vest,
+   pouch and boot surfaces, plus an explicit skinning quality policy. It does
+   not alter source pixels, material albedo, UVs, global QualitySettings or
+   shared project render settings.
+7. **Procedural gait blend** reduces the pre-existing procedural limb swing when
+   a Humanoid Animator has authored Walk/Run states. It preserves low-amplitude
+   procedural balance, breathing, impact, injury, carried-load and narrative
+   secondary motion rather than running two full locomotion cycles at once.
+
+## Calibrated equations
+
+### Animator cadence
+
+```
+r = clamp(max(v_ground, 0) / v_reference, r_min, r_max)
+r_min = 0.55
+r_max = 1.55
+```
+
+| State | Initial reference speed |
+|---|---:|
+| Walk | 2.20 m/s |
+| Run / jog | 3.80 m/s |
+| Sprint | 5.00 m/s |
+| Crouched stalk | 1.35 m/s |
+
+These are explicit initial calibration anchors, not measured clip velocities.
+They must be recalibrated from Unity root/bone displacement and actual
+`ThirdPersonExplorer.GroundSpeed` recordings during PlayMode QA.
+
+### Procedural/authored motion blend
+
+```
+w_overlay = 0.18, when an authored Animator Walk or Run state is available
+w_overlay = 1.00, otherwise
+
+leg_swing = lerp(walk_leg_swing, run_leg_swing, run_weight)
+            * normalized_ground_speed * w_overlay
+```
+
+The 0.18 factor is a conservative secondary-motion starting point. It is
+deliberately exposed in the `ActorEmbodiment` inspector and must be tuned with
+side-by-side in-engine animation captures.
+
+### Texture sampling tiers
+
+| Runtime quality index | Filter | Anisotropy |
+|---|---|---:|
+| 0 — Low | Bilinear | 2x |
+| 1 — Balanced | Trilinear | 4x |
+| 2+ — High | Trilinear | 8x |
+
+The profile leaves mip generation, sRGB/linear interpretation, PBR channel
+packing, material colour, texture compression and global render-pipeline
+settings to the native glTFast/Unity import contract. It does not pretend to
+repair missing mipmaps or split mixed material regions.
+
+## Required production gates still open
+
+- Unity Editor 6000.7.1f1 import of AjaxRigged GLB and CC0 FBX.
+- Confirm `Avatar.isValid && Avatar.isHuman`; verify the exact source-name map.
+- Resolve or prove harmless the documented 0.01 Armature scale and
+  `NODE_SKINNED_MESH_NON_ROOT` warning using Unity SkinnedMeshRenderer world
+  bounds and bind-pose inspection.
+- Build and visually inspect `AjaxRigged.prefab`,
+  `AjaxRiggedCandidate.prefab` and `AjaxProduction.controller`.
+- Check loop seams, pelvis travel, foot sliding, A/T-pose alignment, wrist
+  rotation and weapon-to-hand alignment for pistol and rifle loadouts.
+- The GLB currently exposes one shared PBR material for the whole character.
+  Skin SSS cannot be safely assigned to face/body alone until skin, cloth and
+  equipment are separated by material IDs or an authored mask. Do not blanket
+  apply the skin shader to this mixed atlas.
+- Facial animation/blend shapes, finger joints, a validated rifle animation
+  set, motion-matching, hand/foot IK, dynamic cloth, visual identity review and
+  mobile GPU/CPU profiling remain future acceptance gates.
+- Run EditMode/PlayMode and Android IL2CPP tests on a licensed Unity runner.
+
+## Validation boundary
+
+The GitHub intake workflow successfully verified the CC0 archive SHA-256,
+source evidence, FBX signature, byte count, ZIP CRC, staged LFS upload and
+provenance manifest. That validates source acquisition only. The new
+deterministic math, source-contract and Roslyn jobs validate code contracts and
+C# syntax. None of those results is a substitute for Unity semantic compilation,
+Animator retarget playback, render comparison or Android device profiling.
