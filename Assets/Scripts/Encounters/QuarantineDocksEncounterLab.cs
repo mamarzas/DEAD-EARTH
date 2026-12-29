@@ -24,9 +24,9 @@ namespace DeadEarth.Encounters
         private const float InteractionRange = 2.8f;
 
         [SerializeField] private NavMeshData navigationData;
-        [SerializeField, Min(1)] private int hostileCount = 4;
-
-        private readonly List<FieldActor> hostiles = new List<FieldActor>(4);
+        private QuarantineDocksEncounterScenario scenario;
+        private readonly List<FieldActor> hostiles = new List<FieldActor>(8);
+        private readonly HashSet<string> triggeredWaves = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<GameObject> runtimeObjects = new List<GameObject>(12);
         private readonly List<Material> ownedMaterials = new List<Material>(4);
         private NavMeshDataInstance navigationInstance;
@@ -50,6 +50,8 @@ namespace DeadEarth.Encounters
         private float nextUiRefresh;
         private bool initialized;
         private bool cleanedUp;
+        private float alertLevel;
+        private float lastCalloutAt;
         private Coroutine respawnRoutine;
 
         public int Phase => phase;
@@ -99,6 +101,11 @@ namespace DeadEarth.Encounters
                 throw new InvalidOperationException("GameRoot could not initialize the application services.");
 
             GameFlowController.Instance.GoTo(GameFlowState.Gameplay);
+            TextAsset scenarioAsset = Resources.Load<TextAsset>("Encounters/QuarantineDocksEncounterLab");
+            if (!scenarioAsset)
+                throw new InvalidOperationException("Missing Resource Encounters/QuarantineDocksEncounterLab.json.");
+            scenario = QuarantineDocksEncounterScenario.Parse(scenarioAsset.text);
+
             navigationInstance = NavMesh.AddNavMeshData(navigationData);
             if (!navigationInstance.valid)
                 throw new InvalidOperationException("The Quarantine Docks NavMeshData could not be activated.");
@@ -112,26 +119,26 @@ namespace DeadEarth.Encounters
             audioBus = new FieldAudio(gameObject, emptyCommunications);
             CreateRuntimeWeapons();
 
-            Vector3 relayPosition = new Vector3(0f, 0f, 41f);
-            Vector3 detaineePosition = new Vector3(-14f, 0f, 51f);
-            Vector3 extractionPosition = new Vector3(0f, 0f, 68f);
+            if (!TrySample(scenario.playerSpawn.Position, out playerSpawn))
+                throw new InvalidOperationException("The scenario insertion point is not connected to the encounter NavMesh.");
 
-            if (!TrySample(new Vector3(0f, 0f, -76f), out playerSpawn))
-                throw new InvalidOperationException("The insertion point is not connected to the encounter NavMesh.");
-
-            ValidateCriticalRoute(playerSpawn, relayPosition, detaineePosition, extractionPosition);
+            ValidateScenarioNavigation();
             CreatePlayer();
-            CreateObjectives(relayPosition, detaineePosition, extractionPosition);
-            CreateHostiles();
+            CreateObjectives(scenario.signalRelay.Position, scenario.detainee.Position, scenario.extraction.Position);
+            SpawnWave("on_start");
+            if (squad)
+                squad.CalloutRaised += HandleSquadCallout;
             CreateHud();
 
             initialized = true;
             RefreshObjectiveState();
             RefreshHud();
             Debug.Log(
-                "Quarantine Docks Encounter Lab initialized: " +
-                hostiles.Count + " hostiles, NavMesh validated, campaign persistence disabled.",
-                this);
+                "Quarantine Docks Encounter Lab initialized: " + scenario.scenarioId +
+                " | wave count: " + scenario.waves.Length +
+                " | initial hostiles: " + hostiles.Count +
+                " | shared squad: qd-perimeter / quarantine-ops" +
+                " | NavMesh validated | campaign persistence disabled.", this);
         }
 
         private void CreateRuntimeWeapons()
@@ -178,62 +185,106 @@ namespace DeadEarth.Encounters
             squad = gameObject.AddComponent<EnemySquadCoordinator>();
         }
 
-        private void CreateHostiles()
+        private void SpawnWave(string trigger)
         {
-            Vector3[] starts =
-            {
-                new Vector3(15f, 0f, 3f),
-                new Vector3(-27f, 0f, 25f),
-                new Vector3(34f, 0f, 27f),
-                new Vector3(-1f, 0f, 59f)
-            };
-            Vector3[] patrolB =
-            {
-                new Vector3(9f, 0f, 15f),
-                new Vector3(-18f, 0f, 34f),
-                new Vector3(25f, 0f, 39f),
-                new Vector3(12f, 0f, 61f)
-            };
+            QuarantineDocksEncounterWave wave = scenario.FindWave(trigger);
+            if (wave == null)
+                throw new InvalidOperationException("Encounter scenario has no wave for trigger '" + trigger + "'.");
+            if (!triggeredWaves.Add(wave.id))
+                return;
 
-            int count = Mathf.Clamp(hostileCount, 1, starts.Length);
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < wave.hostiles.Length; i++)
             {
-                bool heavy = i == 2;
-                string model = heavy ? "Warden" : "Sentry";
-                string patrolId = "qd-encounter-lab-hostile-" + (i + 1).ToString("00");
+                QuarantineDocksEncounterHostileSpawn spawnSpec = wave.hostiles[i];
+                EnemyCharacterProfile profile = scenario.FindProfile(spawnSpec.profileId);
+                if (profile == null)
+                    throw new InvalidOperationException("Missing runtime profile " + spawnSpec.profileId + ".");
 
-                if (!TrySample(starts[i], out Vector3 spawn))
-                    throw new InvalidOperationException("Hostile spawn " + patrolId + " has no NavMesh sample.");
-
-                // FieldActor.Enemy starts at the first patrol post. Use the already sampled
-                // spawn as post zero so the AI agent never teleports to another lane.
-                if (!TrySample(patrolB[i], out Vector3 secondPost))
-                    throw new InvalidOperationException("Second patrol post is not walkable for " + patrolId + ".");
+                if (!TrySample(spawnSpec.spawn.Position, out Vector3 spawn))
+                    throw new InvalidOperationException("Hostile spawn " + spawnSpec.patrolId + " has no NavMesh sample.");
+                if (!TrySample(spawnSpec.patrolEnd.Position, out Vector3 patrolEnd))
+                    throw new InvalidOperationException("Patrol endpoint " + spawnSpec.patrolId + " has no NavMesh sample.");
 
                 LandingData.Patrol patrol = new LandingData.Patrol
                 {
-                    id = patrolId,
-                    model = model,
+                    id = spawnSpec.patrolId,
+                    model = spawnSpec.model,
                     x = spawn.x,
                     y = spawn.y,
                     z = spawn.z,
-                    x2 = secondPost.x,
-                    y2 = secondPost.y,
-                    z2 = secondPost.z
+                    x2 = patrolEnd.x,
+                    y2 = patrolEnd.y,
+                    z2 = patrolEnd.z
                 };
 
                 GameObject hostileObject = new GameObject(
-                    "Encounter Lab Hostile " + (i + 1).ToString("00") + " - " + model);
+                    "Encounter Lab Hostile - " + profile.callSign + " - " + spawnSpec.model);
                 hostileObject.transform.SetParent(transform, true);
                 runtimeObjects.Add(hostileObject);
                 hostileObject.transform.position = spawn;
 
                 FieldActor hostile = hostileObject.AddComponent<FieldActor>();
-                hostile.ConfigureFallback(model, primaryWeapon, sidearm);
+                hostile.ConfigureFallback(spawnSpec.model, primaryWeapon, sidearm);
                 hostile.ConfigureEncounterHostile();
-                hostile.Enemy(models, audioBus, player.transform, patrol, squad, null, 1);
+                hostile.Enemy(models, audioBus, player.transform, patrol, squad, profile, 1);
                 hostiles.Add(hostile);
             }
+
+            Debug.Log(
+                "Encounter wave dispatched: " + wave.id + " | hostiles: " +
+                wave.hostiles.Length + " | squad: qd-perimeter.", this);
+        }
+
+        private void ValidateScenarioNavigation()
+        {
+            ValidatePath(scenario.playerSpawn.Position, scenario.signalRelay.Position, "Insertion → signal relay");
+            ValidatePath(scenario.signalRelay.Position, scenario.detainee.Position, "Signal relay → detainee");
+            ValidatePath(scenario.detainee.Position, scenario.extraction.Position, "Detainee → extraction");
+
+            for (int waveIndex = 0; waveIndex < scenario.waves.Length; waveIndex++)
+            {
+                QuarantineDocksEncounterWave wave = scenario.waves[waveIndex];
+                for (int hostileIndex = 0; hostileIndex < wave.hostiles.Length; hostileIndex++)
+                {
+                    QuarantineDocksEncounterHostileSpawn hostile = wave.hostiles[hostileIndex];
+                    string label = wave.id + "/" + hostile.patrolId;
+                    ValidatePath(hostile.spawn.Position, hostile.patrolEnd.Position, label + " patrol");
+                    if (!TrySample(hostile.spawn.Position, out _))
+                        throw new InvalidOperationException(label + " spawn is outside the NavMesh.");
+                    if (!TrySample(hostile.patrolEnd.Position, out _))
+                        throw new InvalidOperationException(label + " patrol endpoint is outside the NavMesh.");
+                }
+            }
+        }
+
+        private void ValidatePath(Vector3 requestedStart, Vector3 requestedEnd, string label)
+        {
+            if (!TrySample(requestedStart, out Vector3 start))
+                throw new InvalidOperationException(label + " start is outside the NavMesh.");
+            if (!TrySample(requestedEnd, out Vector3 end))
+                throw new InvalidOperationException(label + " destination is outside the NavMesh.");
+
+            NavMeshPath path = new NavMeshPath();
+            if (!NavMesh.CalculatePath(start, end, NavMesh.AllAreas, path) ||
+                path.status != NavMeshPathStatus.PathComplete ||
+                path.corners == null || path.corners.Length < 2)
+                throw new InvalidOperationException(label + " is disconnected; the encounter cannot safely spawn.");
+        }
+
+        private void HandleSquadCallout(EnemyCallout callout)
+        {
+            float gain = callout.Kind switch
+            {
+                EnemyCalloutKind.Suspicion => 4f,
+                EnemyCalloutKind.Contact => 16f,
+                EnemyCalloutKind.Wounded => 7f,
+                EnemyCalloutKind.Lost => 2f,
+                _ => 0f
+            };
+            if (float.IsNaN(gain) || float.IsInfinity(gain))
+                return;
+            alertLevel = Mathf.Clamp(alertLevel + gain, 0f, 100f);
+            lastCalloutAt = Time.unscaledTime;
         }
 
         private void CreateObjectives(Vector3 relayPosition, Vector3 detaineePosition, Vector3 extractionPosition)
@@ -370,9 +421,16 @@ namespace DeadEarth.Encounters
             if (!initialized || !player)
                 return;
 
+            alertLevel = Mathf.MoveTowards(alertLevel, 0f, Time.unscaledDeltaTime * 0.55f);
             QuarantineDocksLabObjective current = GetCurrentObjective();
             bool inRange = current &&
                 Vector3.Distance(player.transform.position, current.transform.position) <= InteractionRange;
+            if (phase == 2 && AliveHostileCount == 0)
+            {
+                phase = 3;
+                RefreshObjectiveState();
+                RefreshHud();
+            }
             InteractionProbe interactionProbe = player.Probe;
             if (interactionProbe)
                 interactionProbe.Nearby = inRange ? current : null;
@@ -447,7 +505,7 @@ namespace DeadEarth.Encounters
             {
                 case 0: return relayObjective;
                 case 1: return detaineeObjective;
-                case 2: return AliveHostileCount == 0 ? extractionObjective : null;
+                case 3: return extractionObjective;
                 default: return null;
             }
         }
@@ -460,18 +518,21 @@ namespace DeadEarth.Encounters
             if (phase == 0 && objective == relayObjective)
             {
                 phase = 1;
+                alertLevel = Mathf.Max(alertLevel, 18f);
                 relayObjective.gameObject.SetActive(false);
             }
             else if (phase == 1 && objective == detaineeObjective)
             {
                 phase = 2;
+                alertLevel = Mathf.Max(alertLevel, 42f);
                 detaineeObjective.gameObject.SetActive(false);
+                SpawnWave("detainee_released");
             }
-            else if (phase == 2 && objective == extractionObjective)
+            else if (phase == 3 && objective == extractionObjective)
             {
                 if (AliveHostileCount > 0)
                     return;
-                phase = 3;
+                phase = 4;
                 extractionObjective.gameObject.SetActive(false);
                 Debug.Log("Quarantine Docks Encounter Lab completed. No campaign state was modified.", this);
             }
@@ -487,7 +548,7 @@ namespace DeadEarth.Encounters
             if (detaineeObjective)
                 detaineeObjective.SetAvailable(phase == 1);
             if (extractionObjective)
-                extractionObjective.SetAvailable(phase == 2 && AliveHostileCount == 0);
+                extractionObjective.SetAvailable(phase == 3 && AliveHostileCount == 0);
         }
 
         private void RefreshHud()
@@ -499,16 +560,15 @@ namespace DeadEarth.Encounters
             {
                 0 => FieldUI.L("Disable the signal relay", "رلهٔ مخابراتی را خاموش کن"),
                 1 => FieldUI.L("Release the detainee", "گروگان را آزاد کن"),
-                2 when AliveHostileCount > 0 =>
-                    FieldUI.L("Neutralize remaining hostiles", "تهدیدهای باقی‌مانده را از بین ببر"),
-                2 => FieldUI.L("Extract at the riverside", "در ساحل رودخانه تخلیه شو"),
+                2 => FieldUI.L("Hold the docks - reinforcements incoming", "اسکله را حفظ کن - نیروی کمکی در راه است"),
+                3 => FieldUI.L("Extract at the riverside", "در ساحل رودخانه تخلیه شو"),
                 _ => FieldUI.L("Encounter complete", "برخورد با موفقیت پایان یافت")
             };
 
             objectiveLabel.text = FieldUI.L("QUARANTINE DOCKS | ENCOUNTER LAB", "اسکلهٔ قرنطینه | آزمایش برخورد");
             statusLabel.text = objective + "   |   " +
-                FieldUI.L("Hostiles: ", "دشمنان: ") +
-                AliveHostileCount.ToString() + "/" + HostileCount.ToString();
+                FieldUI.L("Hostiles: ", "دشمنان: ") + AliveHostileCount.ToString() + "/" + HostileCount.ToString() +
+                "   |   " + FieldUI.L("Alert: ", "هشدار: ") + Mathf.RoundToInt(alertLevel).ToString() + "%";
 
             if (promptLabel)
             {
@@ -521,6 +581,8 @@ namespace DeadEarth.Encounters
 
         private void OnDestroy()
         {
+            if (squad)
+                squad.CalloutRaised -= HandleSquadCallout;
             CleanupRuntime();
         }
 
@@ -529,6 +591,8 @@ namespace DeadEarth.Encounters
             if (cleanedUp) return;
             cleanedUp = true;
 
+            if (squad)
+                squad.CalloutRaised -= HandleSquadCallout;
             if (navigationInstance.valid)
                 navigationInstance.Remove();
 

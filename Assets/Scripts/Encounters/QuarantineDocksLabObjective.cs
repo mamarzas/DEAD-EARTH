@@ -21,6 +21,9 @@ namespace DeadEarth.Encounters
         private Renderer cachedRenderer;
         private Collider cachedCollider;
         private Color originalColor;
+        private MaterialPropertyBlock propertyBlock;
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
 
         public QuarantineDocksObjectiveKind Kind => kind;
 
@@ -36,8 +39,11 @@ namespace DeadEarth.Encounters
             promptPersian = persianPrompt;
             cachedRenderer = GetComponentInChildren<Renderer>(true);
             cachedCollider = GetComponent<Collider>();
+            propertyBlock = new MaterialPropertyBlock();
             if (cachedRenderer && cachedRenderer.sharedMaterial)
-                originalColor = cachedRenderer.sharedMaterial.color;
+                originalColor = cachedRenderer.sharedMaterial.HasProperty(BaseColorId)
+                    ? cachedRenderer.sharedMaterial.GetColor(BaseColorId)
+                    : cachedRenderer.sharedMaterial.color;
         }
 
         public string GetPrompt()
@@ -66,9 +72,13 @@ namespace DeadEarth.Encounters
                 Color active = kind == QuarantineDocksObjectiveKind.Extraction
                     ? new Color(0.10f, 0.76f, 0.72f)
                     : new Color(0.96f, 0.48f, 0.15f);
-                cachedRenderer.sharedMaterial.color = available
+                Color tint = available
                     ? active
                     : Color.Lerp(originalColor, new Color(0.12f, 0.16f, 0.17f), 0.6f);
+                cachedRenderer.GetPropertyBlock(propertyBlock);
+                propertyBlock.SetColor(BaseColorId, tint);
+                propertyBlock.SetColor(ColorId, tint);
+                cachedRenderer.SetPropertyBlock(propertyBlock);
             }
         }
     }
