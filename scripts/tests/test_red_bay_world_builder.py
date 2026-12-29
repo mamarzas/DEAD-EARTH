@@ -207,6 +207,8 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("detailPrototypes", self.audit)
         self.assertIn("Full-world baked NavMesh", self.audit)
         self.assertIn("RED_BAY_WORLD_AUDIT.md", self.audit)
+        self.assertIn("RouteInfluence(samplePoint", self.audit)
+        self.assertIn("routeMask >= .15f", self.audit)
 
 
     def test_obsolete_small_terrain_builder_is_removed(self):
