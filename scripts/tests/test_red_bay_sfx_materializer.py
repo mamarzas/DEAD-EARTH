@@ -123,6 +123,24 @@ def build_archive(tamper_name: str | None = None,
 
 
 class RedBaySfxMaterializerTests(unittest.TestCase):
+    def test_audio_workflow_writes_only_on_branch_push_and_skips_quarantined_lfs_hook(self):
+        workflow = (
+            Path(__file__).resolve().parents[2] /
+            ".github/workflows/physiological-audio-pack.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            "if: github.event_name == 'push' && github.ref == 'refs/heads/feature/physiological-audio-pack-v1-materialization'",
+            workflow,
+        )
+        self.assertIn(
+            "git -c core.hooksPath=/dev/null push origin HEAD:feature/physiological-audio-pack-v1-materialization",
+            workflow,
+        )
+        self.assertNotIn(
+            "github.event.pull_request.head.ref == 'feature/physiological-audio-pack-v1-materialization' && github.event.pull_request.head.repo.full_name == github.repository",
+            workflow,
+        )
+
     def test_production_contract_hashes_are_valid_and_match_manifest_and_installer(self):
         root = Path(__file__).resolve().parents[2]
         contract = json.loads((root / "Documentation/Production/RED_BAY_GENERATED_SFX_PACK_V1.json").read_text())
