@@ -101,6 +101,11 @@ def build_archive(tamper_name: str | None = None,
         'ArchiveRoot = "' + ARCHIVE_ROOT + '"\n'
         'ResourceRoot = "Assets/Resources/Audio/SFX/Generated"\n'
         + "\n".join(installer_hashes)
+        + "\n"
+        + "\n".join(
+            '"' + event_id + '" "' + file_name + '" "SFX/Generated/' + file_name[:-4] + '"'
+            for event_id, file_name, _bus, _duration in FILES
+        )
     )
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED) as archive:
