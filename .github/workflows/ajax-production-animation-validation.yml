@@ -10,6 +10,7 @@ on:
       - "Assets/Scripts/Characters/ActorEmbodiment.cs"
       - "Assets/Scripts/Characters/ActorNeuroMotorSystem.cs"
       - "Assets/Tests/EditMode/ActorNeuroMotorSystemTests.cs"
+      - "Assets/Tests/EditMode/WeaponAccuracyTuningTests.cs"
       - "scripts/tests/test_ajax_neuromotor_contract.py"
       - "Assets/Scripts/Characters/FieldActor.cs"
       - "Assets/Scripts/Combat/WeaponController.cs"

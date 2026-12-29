@@ -112,6 +112,11 @@ class AjaxNeuroMotorContractTests(unittest.TestCase):
         self.assertIn("MinimumAimSpreadMultiplier", tuning)
         self.assertIn("MaximumAimSpreadMultiplier", tuning)
         self.assertIn("if (!isAiming)", tuning)
+        tuningTests = source("Assets/Tests/EditMode/WeaponAccuracyTuningTests.cs")
+        self.assertIn("AimStabilityReducesSpreadButHipFireRemainsUnchanged", tuningTests)
+        self.assertIn("AimSpreadResponseIsMonotonicAndClamped", tuningTests)
+        self.assertIn("InvalidInputsCannotCreateNonFiniteOrNegativeWeaponSpread", tuningTests)
+
 
     def test_neuromotor_regression_suite_exercises_physiology_reflexes_and_determinism(self):
         tests = source("Assets/Tests/EditMode/ActorNeuroMotorSystemTests.cs")
