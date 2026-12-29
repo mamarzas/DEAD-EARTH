@@ -301,6 +301,60 @@ namespace DeadEarth.EditorTools
                 Check("Architecture LODs", validArchitectureLods >= 8,
                     validArchitectureLods + "/8 story buildings have populated LOD0/LOD1 renderer sets.");
 
+                // Optional outpost approaches are real, collision-backed Terrain-draped meshes.
+                Transform flankRoot = root.transform.Find("Red Bay | Optional Flank Routes");
+                Transform westernFlank = flankRoot ? flankRoot.Find("ROUTE C | Western Forest Flank") : null;
+                Transform easternFlank = flankRoot ? flankRoot.Find("ROUTE D | Eastern Utility Flank") : null;
+                MeshCollider[] westernRouteColliders = westernFlank
+                    ? westernFlank.GetComponentsInChildren<MeshCollider>(true) : Array.Empty<MeshCollider>();
+                MeshCollider[] easternRouteColliders = easternFlank
+                    ? easternFlank.GetComponentsInChildren<MeshCollider>(true) : Array.Empty<MeshCollider>();
+                Check("Western forest flank traversal mesh",
+                    westernFlank && westernRouteColliders.Length == 3,
+                    westernRouteColliders.Length + "/3 collision-backed segments; target width is 2.2 m.");
+                Check("Eastern utility flank traversal mesh",
+                    easternFlank && easternRouteColliders.Length == 3,
+                    easternRouteColliders.Length + "/3 collision-backed segments; target width is 3.2 m.");
+
+                // These three committed OBJ sources must be part of the continuous 1 km world,
+                // not only loose assets or a separate Chapter01 scene-only installation.
+                Transform heroAssets = root.transform.Find("Red Bay | Chapter 01 Hero Assets");
+                Transform annex = heroAssets ? heroAssets.Find("DE_RB_HoldingAnnex") : null;
+                Transform cave = heroAssets ? heroAssets.Find("DE_RB_RiverCaveMouth") : null;
+                Transform recorder = heroAssets ? heroAssets.Find("DE_RB_EchoTraceRecorder") : null;
+                bool annexValid = annex &&
+                    annex.GetComponentsInChildren<MeshFilter>(true).Length > 0 &&
+                    annex.GetComponentsInChildren<MeshCollider>(true).Length > 0 &&
+                    annex.GetComponent<LODGroup>() &&
+                    annex.GetComponent<LODGroup>().GetLODs().Length == 2 &&
+                    annex.GetComponent<LODGroup>().GetLODs()[0].renderers.Length > 0;
+                bool caveValid = cave &&
+                    cave.GetComponentsInChildren<MeshFilter>(true).Length > 0 &&
+                    cave.GetComponentsInChildren<MeshCollider>(true).Length > 0 &&
+                    cave.GetComponent<LODGroup>() &&
+                    cave.GetComponent<LODGroup>().GetLODs().Length == 2 &&
+                    cave.GetComponent<LODGroup>().GetLODs()[0].renderers.Length > 0;
+                bool recorderValid = recorder &&
+                    recorder.GetComponentInChildren<MeshRenderer>(true) &&
+                    recorder.GetComponent<BoxCollider>() &&
+                    recorder.GetComponent<LODGroup>() &&
+                    recorder.GetComponent<LODGroup>().GetLODs().Length == 2;
+                Check("Eldraski holding annex source geometry",
+                    annexValid && Mathf.Abs(annex.localPosition.x - 8f) < .1f &&
+                    Mathf.Abs(annex.localPosition.z - 164f) < .1f,
+                    annex ? "Source prefab, mesh collision and LOD0 are installed at (8,164)." :
+                    "Missing under the generated world root.");
+                Check("River cave mouth source geometry",
+                    caveValid && Mathf.Abs(cave.localPosition.x) < .1f &&
+                    Mathf.Abs(cave.localPosition.z - 224f) < .1f,
+                    cave ? "Open-arch source prefab, mesh collision and LOD0 are installed at (0,224)." :
+                    "Missing under the generated world root.");
+                Check("Echo Trace recorder source geometry",
+                    recorderValid && Mathf.Abs(recorder.localPosition.x - 2f) < .1f &&
+                    Mathf.Abs(recorder.localPosition.z - 176f) < .1f,
+                    recorder ? "Recorder source prefab, interaction-sized box collision and LOD0 are installed at (2,176)." :
+                    "Missing under the generated world root.");
+
                 Transform propDressing = root.transform.Find("Red Bay | Production Prop Dressing");
 
                 LODGroup[] propLods = propDressing ? propDressing.GetComponentsInChildren<LODGroup>(true) : Array.Empty<LODGroup>();

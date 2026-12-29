@@ -42,6 +42,17 @@ namespace DeadEarth.EditorTools
 
         private static readonly List<DetailClearance> MissionClearancePoints =
             new List<DetailClearance>(1800);
+        // Keep the 500-point deterministic dressing pass out of both playable flank corridors.
+        private static readonly Vector2[] WesternForestFlankRoute =
+        {
+            new Vector2(-30f,105f), new Vector2(-52f,130f),
+            new Vector2(-45f,158f), new Vector2(-18f,180f)
+        };
+        private static readonly Vector2[] EasternUtilityFlankRoute =
+        {
+            new Vector2(18f,105f), new Vector2(38f,126f),
+            new Vector2(42f,153f), new Vector2(22f,178f)
+        };
         private const float SectorSize = 24f;
         private const float TerrainOriginX = -512f;
         private const float TerrainOriginZ = -60f;
@@ -1047,6 +1058,8 @@ namespace DeadEarth.EditorTools
 
             // Keep authored architecture, the communications compound and their access clear.
             Vector2 point = new Vector2(x,z);
+            if (IsNearPolyline(point, WesternForestFlankRoute, 5.2f) ||
+                IsNearPolyline(point, EasternUtilityFlankRoute, 6.0f)) return false;
             if(Vector2.Distance(point,new Vector2(-10f,130f))<34f) return false;
             if(Vector2.Distance(point,new Vector2(-330f,180f))<14f) return false;
             if(Vector2.Distance(point,new Vector2(42f,310f))<18f) return false;
@@ -1064,6 +1077,21 @@ namespace DeadEarth.EditorTools
                     return false;
             }
             return true;
+        }
+
+        private static bool IsNearPolyline(Vector2 point, Vector2[] route, float radius)
+        {
+            if (route == null || route.Length < 2) return false;
+            float radiusSquared = radius * radius;
+            for (int i = 0; i < route.Length - 1; i++)
+            {
+                Vector2 a = route[i];
+                Vector2 ab = route[i + 1] - a;
+                float t = Mathf.Clamp01(Vector2.Dot(point - a, ab) / Mathf.Max(.0001f, ab.sqrMagnitude));
+                if ((point - (a + ab * t)).sqrMagnitude <= radiusSquared)
+                    return true;
+            }
+            return false;
         }
 
         private static string ChooseDetailFamily(int biome,System.Random rng)

@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
   "title": "RED BAY Chapter 01 Master Map",
-  "status": "design_authoritative_source_corrections_committed_unity_unverified",
+  "status": "editor_builder_integration_authored_unity_unverified",
   "units": "metres",
   "coordinate_system": {
     "origin": "Red Bay world root local origin",
@@ -345,21 +345,21 @@
       "x": 8,
       "z": 164,
       "access": "primary",
-      "state": "required_missing_or_unverified"
+      "state": "source_model_prefab_integrated_into_world_builder_unity_generation_and_traversal_qa_pending"
     },
     {
       "id": "echo_trace_terminal",
       "x": 2,
       "z": 176,
       "access": "primary",
-      "state": "objective_anchor"
+      "state": "source_model_prefab_integrated_into_world_builder_unity_generation_pending"
     },
     {
       "id": "river_cave",
       "x": 0,
       "z": 224,
       "access": "primary",
-      "state": "missing_hero_geometry"
+      "state": "source_model_prefab_integrated_into_world_builder_unity_generation_and_navmesh_qa_pending"
     },
     {
       "id": "near_bank_extraction",
@@ -530,7 +530,7 @@
     },
     {
       "id": "C_western_forest_flank",
-      "type": "optional_design_target",
+      "type": "optional_builder_authored_unity_unverified",
       "points": [
         [
           -30,
@@ -550,11 +550,16 @@
         ]
       ],
       "risk": "poor_visibility_and_wet_footing",
-      "benefit": "concealed_outpost_approach"
+      "benefit": "concealed_outpost_approach",
+      "width_m": 2.2,
+      "vegetation_clearance_m": 6,
+      "surface": "wet_hyrcanian_footpath",
+      "implementation": "three_terrain_sampled_mesh_segments_with_mesh_colliders",
+      "state": "builder_authored_optional_route_unity_traversal_qa_pending"
     },
     {
       "id": "D_eastern_utility_flank",
-      "type": "optional_design_target",
+      "type": "optional_builder_authored_unity_unverified",
       "points": [
         [
           18,
@@ -574,7 +579,12 @@
         ]
       ],
       "risk": "more_exposed_generator_noise",
-      "benefit": "shorter_approach_and_service_cover"
+      "benefit": "shorter_approach_and_service_cover",
+      "width_m": 3.2,
+      "vegetation_clearance_m": 7,
+      "surface": "quarantine_utility_gravel",
+      "implementation": "three_terrain_sampled_mesh_segments_with_mesh_colliders",
+      "state": "builder_authored_optional_route_unity_traversal_qa_pending"
     },
     {
       "id": "E_north_ridge_continuation",
@@ -694,6 +704,90 @@
     "Do not mark procedural landmark blockouts as production-ready.",
     "The cave requires complete hero entrance/interior geometry, collision, lighting and navigation.",
     "The holding annex must be authored at the existing objective coordinate and connected to the outpost yard.",
-    "Unity Editor generation, Play Mode, visual QA and Android profiling remain mandatory release gates."
-  ]
+    "Unity Editor generation, Play Mode, visual QA and Android profiling remain mandatory release gates.",
+    "Route C and Route D are optional world-builder-generated, collision-backed routes; Unity ground contact and player traversal remain unverified until Editor/Play Mode QA.",
+    "Holding Annex, River Cave Mouth and Echo Trace source prefabs are preflighted and installed by the 1 km world builder at the existing canonical anchors; generated Unity assets and NavMesh remain unverified until Editor execution.",
+    "Keep all candidate route graphs runtime-disabled until route geometry, NavMesh connectivity and mission traversal have passed Unity validation."
+  ],
+  "world_build_additions": {
+    "status": "editor_builder_integration_authored_unity_generation_and_traversal_qa_pending",
+    "route_engineering": {
+      "coordinate_units": "metres_in_red_bay_world_root_local_xz",
+      "geometry": "terrain_sampled_ribbon_meshes_with_mesh_collider",
+      "adaptive_segment_sampling": "ceil(segment_length / 1.15 m), clamped to 24..96 samples",
+      "optional_routes": [
+        {
+          "id": "C_western_forest_flank",
+          "centerline_length_m": 96.9915,
+          "width_m": 2.2,
+          "vegetation_clearance_radius_m": 6,
+          "tactical_identity": "concealed_wet_forest_and_drainage_approach"
+        },
+        {
+          "id": "D_eastern_utility_flank",
+          "centerline_length_m": 88.3103,
+          "width_m": 3.2,
+          "vegetation_clearance_radius_m": 7,
+          "tactical_identity": "exposed_generator_service_approach"
+        }
+      ],
+      "centerline_to_centerline_distance_policy": "tree and 500-point dressing samplers reject points inside each route clearance radius; route surface width is additional",
+      "authored_route_dressing": [
+        "weathered ranger survey marker",
+        "washed drainage headwall and culvert",
+        "weatherproof generator service cabinet",
+        "two utility poles and connecting service cable"
+      ]
+    },
+    "chapter01_hero_geometry": [
+      {
+        "id": "DE_RB_HoldingAnnex",
+        "source": "Assets/Art/RedBay/SourceModels/DE_RB_HoldingAnnex_Source.obj",
+        "anchor": {
+          "x": 8,
+          "z": 164
+        },
+        "generated_prefab": "Assets/Generated/RedBayChapter01Source/Prefabs/DE_RB_HoldingAnnex_PF.prefab",
+        "collision": "source-mesh collision; explicit annex floor, door threshold, cage floor and navmesh wall proxies",
+        "navigation": "terrain footprint excluded; walkable floor/threshold/cage surfaces and wall/window/roof/fence non-walkable NavMesh proxies authored; bake and traversal pending"
+      },
+      {
+        "id": "DE_RB_RiverCaveMouth",
+        "source": "Assets/Art/RedBay/SourceModels/DE_RB_RiverCaveMouth_Source.obj",
+        "anchor": {
+          "x": 0,
+          "z": 224
+        },
+        "generated_prefab": "Assets/Generated/RedBayChapter01Source/Prefabs/DE_RB_RiverCaveMouth_PF.prefab",
+        "collision": "open arch source-mesh collision; no envelope collider",
+        "navigation": "LOD0 rock mesh plus side-pier and overhead-spandrel box volumes registered as non-walkable NavMesh inputs; 6.4 m x 4.1 m nominal portal-clearance target; bake and traversal pending"
+      },
+      {
+        "id": "DE_RB_EchoTraceRecorder",
+        "source": "Assets/Art/RedBay/SourceModels/DE_RB_EchoTraceRecorder_Source.obj",
+        "anchor": {
+          "x": 2,
+          "z": 176
+        },
+        "generated_prefab": "Assets/Generated/RedBayChapter01Source/Prefabs/DE_RB_EchoTraceRecorder_PF.prefab",
+        "collision": "interaction-scale BoxCollider; authored source prefab LOD bands"
+      }
+    ],
+    "integration_contract": {
+      "no_new_campaign_missions": true,
+      "no_objective_id_or_coordinate_changes": true,
+      "no_runtime_route_graph_activation": true,
+      "existing_world_rebuild_preflights_required_hero_source_prefabs": true,
+      "legacy_separate_scene_instances_removed_only_after_exact_prefab_ownership_check": true
+    },
+    "required_unity_validation": [
+      "Unity 6000.7.1f1 import and C# compilation",
+      "Generated hero prefab structural validation and source-model visual inspection",
+      "Terrain-draped flank path ground contact and player traversal",
+      "Annex door/cage access, collision clearance and NavMesh connectivity",
+      "Cave arch portal clearance, floor navigation and no blocked tunnel",
+      "Chapter 01 Play Mode objectives and save compatibility",
+      "Android CPU/GPU/memory and draw-call profiling"
+    ]
+  }
 }

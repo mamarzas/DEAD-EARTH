@@ -1,0 +1,49 @@
+name: Red Bay Map Slice Validation
+
+on:
+  pull_request:
+    paths:
+      - "Assets/Editor/RedBayChapter01SourceModelPipeline.cs"
+      - "Assets/Editor/RedBayOpenWorldAudit.cs"
+      - "Assets/Editor/RedBayOpenWorldBuilder.cs"
+      - "Assets/Editor/RedBayRealismAssetBuilder.cs"
+      - "Assets/Art/RedBay/SourceModels/**"
+      - "Documentation/Production/RED_BAY_CHAPTER01_MAP_LAYOUT_V2.json"
+      - "Tools/tests/test_red_bay_map_expansion.py"
+      - "Tools/CSharpSyntaxGate/**"
+      - ".github/workflows/red-bay-map-slice-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: red-bay-map-slice-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-map-validation:
+    name: Map contracts and C# syntax (no Unity runtime)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (skip unrelated LFS assets)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test Red Bay route geometry, anchors and canon invariants
+        run: python -m unittest discover -s Tools/tests -p "test_red_bay_map_expansion.py" -v
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Parse all Unity and tooling C# sources with Roslyn
+        run: dotnet run --configuration Release --project Tools/CSharpSyntaxGate/CSharpSyntaxGate.csproj -- .
+
