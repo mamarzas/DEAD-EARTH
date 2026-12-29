@@ -257,7 +257,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         for path in (
             "Assets/ArtSource/Characters/ExternalUnreviewed/ArmyCharacter1/army_character_1.glb",
             "Assets/Resources/Models/AR4.bytes",
-            "Assets/Resources/Environment/RedBay/Models/SM_Wall_Straight.glb",
+            "Assets/Resources/Environment/RedBay/Models/SM_Wall_Straight_4m.fbx",
         ):
             self.assertIn(f"{path} -filter -diff -merge -text", attributes)
         self.assertIn("git check-attr", boundary)
