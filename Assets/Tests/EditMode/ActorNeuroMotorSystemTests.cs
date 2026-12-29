@@ -417,6 +417,62 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void AimStabilityDropsDuringFastLateralMovementAndAirborneMotion()
+        {
+            var physiology = RestingPhysiology();
+            var steadyController = new ActorNeuroMotorSystem();
+            var movingController = new ActorNeuroMotorSystem();
+            ActorNeuroMotorOutput steady = default;
+            ActorNeuroMotorOutput moving = default;
+
+            for (int i = 0; i < 30; i++)
+            {
+                float time = i / 60f;
+                steady = steadyController.Step(
+                    1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+                    Vector3.zero, 0f, true, ActorAction.Aim, 0f,
+                    physiology, 0f, time, 0f, 1f);
+                moving = movingController.Step(
+                    1f / 60f, 0f, 4.8f,
+                    new Vector3(2.4f, 0f, 0f),
+                    new Vector3(2f, 0f, 0f),
+                    Vector3.zero, -1.4f, false, ActorAction.Aim, 0f,
+                    physiology, 0f, time, 0f, 1f);
+            }
+
+            Assert.Greater(steady.AimStability, moving.AimStability + 0.12f);
+        }
+
+        [Test]
+        public void FiringImpulseTemporarilyReducesAimStabilityAndThenRecovers()
+        {
+            var controller = new ActorNeuroMotorSystem();
+            var physiology = RestingPhysiology();
+            ActorNeuroMotorOutput beforeShot = default;
+            for (int i = 0; i < 60; i++)
+                beforeShot = controller.Step(
+                    1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+                    Vector3.zero, 0f, true, ActorAction.Aim, 0f,
+                    physiology, 0f, i / 60f, 0f, 1f);
+
+            ActorNeuroMotorOutput duringFire = controller.Step(
+                1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+                Vector3.zero, 0f, true, ActorAction.Fire, 0f,
+                physiology, 0f, 1f, 0f, 1f);
+            Assert.Less(duringFire.AimStability, beforeShot.AimStability);
+            Assert.Less(duringFire.WeaponRecoilPitchDegrees, -1f);
+
+            ActorNeuroMotorOutput recovering = default;
+            for (int i = 0; i < 90; i++)
+                recovering = controller.Step(
+                    1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+                    Vector3.zero, 0f, true, ActorAction.Aim, 0f,
+                    physiology, 0f, 1.02f + i / 60f, 0f, 1f);
+
+            Assert.Greater(recovering.AimStability, beforeShot.AimStability - 0.03f);
+        }
+
+        [Test]
         public void ResetRemovesPreviousMotorState()
         {
             var controller = new ActorNeuroMotorSystem();

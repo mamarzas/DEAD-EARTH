@@ -387,26 +387,49 @@ Require(
     "Aim spread must continue decreasing with improved stability");
 
 
-Near(WeaponAccuracyTuning.ApplyAimStability(3f, 1f, true), 2.34f,
-    "Full neuromotor aim stability spread");
-Near(WeaponAccuracyTuning.ApplyAimStability(3f, 0f, true), 3.36f,
-    "Unstable aim spread");
-Near(WeaponAccuracyTuning.ApplyAimStability(3f, 0.5f, true), 2.85f,
-    "Midpoint aim spread");
-Near(WeaponAccuracyTuning.ApplyAimStability(3f, 1f, false), 3f,
-    "Hip-fire spread stays independent of aim stabilisation");
-Near(WeaponAccuracyTuning.ApplyAimStability(3f, float.NaN, true), 3.36f,
-    "Invalid aim-stability input falls back to unstable hold");
-Near(WeaponAccuracyTuning.ApplyAimStability(float.NaN, 1f, true), 0f,
-    "Non-finite base spread fails closed");
-Require(
-    WeaponAccuracyTuning.ApplyAimStability(4f, 0.2f, true) >
-    WeaponAccuracyTuning.ApplyAimStability(4f, 0.5f, true),
-    "Aim spread must decrease monotonically as neuromotor stability improves");
-Require(
-    WeaponAccuracyTuning.ApplyAimStability(4f, 0.5f, true) >
-    WeaponAccuracyTuning.ApplyAimStability(4f, 0.8f, true),
-    "Aim spread must continue decreasing with improved stability");
+var steadyAimController = new ActorNeuroMotorSystem();
+var movementAimController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput steadyAimOutput = default;
+ActorNeuroMotorOutput movementAimOutput = default;
+for (int i = 0; i < 30; i++)
+{
+    float time = i / 60f;
+    steadyAimOutput = steadyAimController.Step(
+        1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+        Vector3.zero, 0f, true, ActorAction.Aim, 0f,
+        restedPhysiology.Snapshot, 0f, time, 0f, 1f);
+    movementAimOutput = movementAimController.Step(
+        1f / 60f, 0f, 4.8f,
+        new Vector3(2.4f, 0f, 0f), new Vector3(2f, 0f, 0f),
+        Vector3.zero, -1.4f, false, ActorAction.Aim, 0f,
+        restedPhysiology.Snapshot, 0f, time, 0f, 1f);
+}
+Require(steadyAimOutput.AimStability > movementAimOutput.AimStability + 0.12f,
+    "Aim stability must degrade under high speed, lateral movement and airborne motion");
+
+var firingStabilityController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput stableBeforeShot = default;
+for (int i = 0; i < 60; i++)
+    stableBeforeShot = firingStabilityController.Step(
+        1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+        Vector3.zero, 0f, true, ActorAction.Aim, 0f,
+        restedPhysiology.Snapshot, 0f, i / 60f, 0f, 1f);
+ActorNeuroMotorOutput stabilityDuringFire = firingStabilityController.Step(
+    1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+    Vector3.zero, 0f, true, ActorAction.Fire, 0f,
+    restedPhysiology.Snapshot, 0f, 1f, 0f, 1f);
+Require(stabilityDuringFire.AimStability < stableBeforeShot.AimStability,
+    "Firing must disturb previously stable aim");
+Require(stabilityDuringFire.WeaponRecoilPitchDegrees < -1f,
+    "Firing must produce a recoil impulse");
+ActorNeuroMotorOutput restoredStability = default;
+for (int i = 0; i < 90; i++)
+    restoredStability = firingStabilityController.Step(
+        1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+        Vector3.zero, 0f, true, ActorAction.Aim, 0f,
+        restedPhysiology.Snapshot, 0f, 1.02f + i / 60f, 0f, 1f);
+Require(restoredStability.AimStability > stableBeforeShot.AimStability - 0.03f,
+    "Aim control must recover after the recoil transient");
 
 var allocationController = new ActorNeuroMotorSystem();
 for (int i = 0; i < 1000; i++)
