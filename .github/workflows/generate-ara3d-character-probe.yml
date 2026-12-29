@@ -10,6 +10,7 @@ on:
       - "Tools/CharacterRigHarvest/prepare_ara3d_cli_params.py"
       - "Tools/CharacterRigHarvest/validate_ara3d_character_batch.py"
       - "Tools/CharacterRigHarvest/test_ara3d_character_pipeline.py"
+      - "Tools/CharacterRigHarvest/ara3d-export-selected.ts"
   workflow_dispatch:
 
 permissions:
@@ -35,6 +36,8 @@ jobs:
       ARA3D_SOURCE_COMMIT: "82fbaaa689d6b94fea5c05fda8edea6372c523be"
       ARA3D_LICENSE_GIT_BLOB: "7d1ae724bc391c931871ad994d6e58f6c78c5d00"
       ARA3D_ASSETS_LICENSE_GIT_BLOB: "26447de7b6f75222908595d5e05feb5db11f841b"
+      MAKEHUMAN_SOURCE_COMMIT: "3c701a8e52f09e69922e8b598d23be2d7dfc49e3"
+      MAKEHUMAN_SYSTEM_ASSETS_URL: "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip"
     steps:
       - name: Checkout DEAD-EARTH authoring branch without unrelated LFS assets
         uses: actions/checkout@v4
@@ -55,6 +58,57 @@ jobs:
 
       - name: Install deterministic validation dependency
         run: python -m pip install --disable-pip-version-check Pillow==11.1.0
+
+      - name: Bootstrap pinned Ara3D generator and CC0 MakeHuman source data
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARA_ROOT="$RUNNER_TEMP/ara3d-source"
+          echo "ARA3D_ROOT=$ARA_ROOT" >> "$GITHUB_ENV"
+          git clone --filter=blob:none --no-checkout https://github.com/olatunde85/3d-gen.git "$ARA_ROOT"
+          git -C "$ARA_ROOT" sparse-checkout init --cone
+          git -C "$ARA_ROOT" sparse-checkout set package.json package-lock.json scripts/node-assets.ts scripts/build-assets.ts src
+          git -C "$ARA_ROOT" fetch --depth 1 origin "$ARA3D_SOURCE_COMMIT"
+          git -C "$ARA_ROOT" checkout --detach FETCH_HEAD
+          test "$(git -C "$ARA_ROOT" rev-parse HEAD)" = "$ARA3D_SOURCE_COMMIT"
+
+          mkdir -p "$ARA_ROOT/vendor"
+          git clone --filter=blob:none --no-checkout https://github.com/makehumancommunity/makehuman.git "$ARA_ROOT/vendor/mh"
+          git -C "$ARA_ROOT/vendor/mh" sparse-checkout init --cone
+          git -C "$ARA_ROOT/vendor/mh" sparse-checkout set makehuman/data
+          git -C "$ARA_ROOT/vendor/mh" fetch --depth 1 origin "$MAKEHUMAN_SOURCE_COMMIT"
+          git -C "$ARA_ROOT/vendor/mh" checkout --detach FETCH_HEAD
+          test -s "$ARA_ROOT/vendor/mh/makehuman/data/3dobjs/base.obj"
+          test -s "$ARA_ROOT/vendor/mh/makehuman/data/rigs/default.mhskel"
+
+          mkdir -p "$ARA_ROOT/vendor/dl" "$ARA_ROOT/vendor/sys"
+          curl --fail --silent --show-error --location "$MAKEHUMAN_SYSTEM_ASSETS_URL" -o "$ARA_ROOT/vendor/dl/makehuman_system_assets_cc0.zip"
+          unzip -q "$ARA_ROOT/vendor/dl/makehuman_system_assets_cc0.zip" -d "$ARA_ROOT/vendor/sys"
+          for REQUIRED in skins eyes clothes hair eyebrows eyelashes teeth tongue proxymeshes; do
+            test -d "$ARA_ROOT/vendor/sys/$REQUIRED"
+          done
+
+          cd "$ARA_ROOT"
+          npm ci --no-audit --no-fund
+          npm exec -- tsx scripts/build-assets.ts
+          test -s public/assets/catalog.json
+          test -s public/assets/base.pack
+          test -s public/assets/targets.pack
+          cp "$GITHUB_WORKSPACE/Tools/CharacterRigHarvest/ara3d-export-selected.ts" scripts/dead-earth-export.ts
+          cat > "$RUNNER_TEMP/ara3d-source-setup.json" <<JSON
+          {
+            "generator": "Ara 3D Gen",
+            "sourceCommit": "$ARA3D_SOURCE_COMMIT",
+            "makeHumanSourceCommit": "$MAKEHUMAN_SOURCE_COMMIT",
+            "makeHumanSystemAssetsUrl": "$MAKEHUMAN_SYSTEM_ASSETS_URL",
+            "makeHumanSystemAssetsSha256": "$(sha256sum vendor/dl/makehuman_system_assets_cc0.zip | cut -d" " -f1)",
+            "makeHumanSystemAssetsBytes": "$(stat -c%s vendor/dl/makehuman_system_assets_cc0.zip)",
+            "generatedCatalogSha256": "$(sha256sum public/assets/catalog.json | cut -d" " -f1)",
+            "generatedBasePackSha256": "$(sha256sum public/assets/base.pack | cut -d" " -f1)",
+            "generatedTargetsPackSha256": "$(sha256sum public/assets/targets.pack | cut -d" " -f1)"
+          }
+          JSON
+          echo "Pinned Ara3D code and CC0 MakeHuman data are ready."
 
       - name: Run recipe and archetype contract tests
         run: python -m unittest discover -s Tools/CharacterRigHarvest -p 'test_ara3d_character_pipeline.py' -v
