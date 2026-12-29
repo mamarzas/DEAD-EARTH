@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "name": "Red Bay Chapter 01 terrain morphology",
+  "units": "metres",
+  "coordinate_system": {
+    "origin": "Red Bay world-root local origin",
+    "x_positive": "east",
+    "z_positive": "north",
+    "height_reference": "TerrainData-local elevation before Terrain transform Y offset",
+    "terrain_transform_y_m": -0.3,
+    "sea_world_y_m": 1.75,
+    "sea_local_height_m": 2.05
+  },
+  "acceptance": {
+    "max_route_grade_ratio": 0.12,
+    "max_main_route_profile_error_m": 1.5,
+    "max_objective_gully_cut_m": 0.35
+  },
+  "route_profiles": {
+    "main_mission": [
+      {"z_m": -15.0, "height_m": 2.35},
+      {"z_m": 0.0, "height_m": 2.40},
+      {"z_m": 62.0, "height_m": 3.80},
+      {"z_m": 73.0, "height_m": 4.30},
+      {"z_m": 91.0, "height_m": 5.00},
+      {"z_m": 117.0, "height_m": 6.60},
+      {"z_m": 130.0, "height_m": 7.30},
+      {"z_m": 147.0, "height_m": 8.00},
+      {"z_m": 164.0, "height_m": 8.30},
+      {"z_m": 176.0, "height_m": 8.10},
+      {"z_m": 196.0, "height_m": 7.50},
+      {"z_m": 224.0, "height_m": 6.60},
+      {"z_m": 247.0, "height_m": 5.50},
+      {"z_m": 278.0, "height_m": 4.60},
+      {"z_m": 288.0, "height_m": 4.40}
+    ],
+    "north_ridge": [
+      {"z_m": 288.0, "height_m": 4.40},
+      {"z_m": 465.0, "height_m": 12.00},
+      {"z_m": 670.0, "height_m": 26.00},
+      {"z_m": 825.0, "height_m": 39.00}
+    ],
+    "west_cove": [
+      {"z_m": 91.0, "height_m": 5.00},
+      {"z_m": 125.0, "height_m": 5.60},
+      {"z_m": 150.0, "height_m": 4.80},
+      {"z_m": 250.0, "height_m": 4.60},
+      {"z_m": 355.0, "height_m": 8.50}
+    ],
+    "western_flank": [
+      {"z_m": 105.0, "height_m": 5.70},
+      {"z_m": 130.0, "height_m": 6.80},
+      {"z_m": 158.0, "height_m": 7.90},
+      {"z_m": 180.0, "height_m": 8.60}
+    ],
+    "eastern_flank": [
+      {"z_m": 105.0, "height_m": 6.10},
+      {"z_m": 126.0, "height_m": 7.50},
+      {"z_m": 153.0, "height_m": 8.60},
+      {"z_m": 178.0, "height_m": 8.20}
+    ]
+  },
+  "landforms": {
+    "hills": [
+      {
+        "id": "west_hyrcanian_foothill",
+        "x_center_m": -145.0,
+        "z_center_m": 175.0,
+        "sigma_x_m": 110.0,
+        "sigma_z_m": 95.0,
+        "amplitude_m": 14.0,
+        "z_start_m": 45.0,
+        "z_full_start_m": 105.0,
+        "z_full_end_m": 265.0,
+        "z_end_m": 345.0
+      },
+      {
+        "id": "east_hyrcanian_foothill",
+        "x_center_m": 100.0,
+        "z_center_m": 205.0,
+        "sigma_x_m": 100.0,
+        "sigma_z_m": 85.0,
+        "amplitude_m": 11.0,
+        "z_start_m": 45.0,
+        "z_full_start_m": 105.0,
+        "z_full_end_m": 265.0,
+        "z_end_m": 345.0
+      }
+    ],
+    "ridges": [
+      {
+        "id": "black_ridge_primary_spine",
+        "x_intercept_m": 235.0,
+        "z_reference_m": 600.0,
+        "x_slope_per_m": 0.22,
+        "sine_amplitude_m": 16.0,
+        "sine_frequency_per_m": 0.009,
+        "phase_rad": 0.0,
+        "core_amplitude_m": 38.0,
+        "core_sigma_m": 72.0,
+        "shoulder_amplitude_m": 9.0,
+        "shoulder_sigma_m": 145.0,
+        "z_start_m": 430.0,
+        "z_full_start_m": 600.0,
+        "z_full_end_m": 910.0,
+        "z_end_m": 985.0
+      },
+      {
+        "id": "black_ridge_northeast_spur",
+        "x_intercept_m": 390.0,
+        "z_reference_m": 650.0,
+        "x_slope_per_m": 0.11,
+        "sine_amplitude_m": 12.0,
+        "sine_frequency_per_m": 0.013,
+        "phase_rad": 0.0,
+        "core_amplitude_m": 22.0,
+        "core_sigma_m": 56.0,
+        "shoulder_amplitude_m": 0.0,
+        "shoulder_sigma_m": 110.0,
+        "z_start_m": 430.0,
+        "z_full_start_m": 600.0,
+        "z_full_end_m": 910.0,
+        "z_end_m": 985.0
+      }
+    ],
+    "gullies": [
+      {
+        "id": "west_forest_drainage",
+        "x_intercept_m": -92.0,
+        "z_reference_m": 90.0,
+        "x_slope_per_m": 0.45,
+        "sine_amplitude_m": 7.0,
+        "sine_frequency_per_m": 0.017,
+        "width_m": 6.5,
+        "depth_m": 3.2,
+        "z_start_m": 85.0,
+        "z_full_start_m": 115.0,
+        "z_full_end_m": 195.0,
+        "z_end_m": 225.0
+      },
+      {
+        "id": "east_forest_drainage",
+        "x_intercept_m": 100.0,
+        "z_reference_m": 100.0,
+        "x_slope_per_m": 0.12,
+        "sine_amplitude_m": 8.0,
+        "sine_frequency_per_m": 0.016,
+        "width_m": 5.0,
+        "depth_m": 2.4,
+        "z_start_m": 90.0,
+        "z_full_start_m": 130.0,
+        "z_full_end_m": 250.0,
+        "z_end_m": 290.0
+      }
+    ]
+  },
+  "generation_order": [
+    "existing_macro_base",
+    "hyrcanian_foothill_hills_and_black_ridge_spines",
+    "incised_forest_gullies",
+    "existing_river_incision",
+    "existing_west_and_south_coastal_blending",
+    "route_specific_monotone_grade_profiles",
+    "existing_landmark_pad_blending"
+  ]
+}
