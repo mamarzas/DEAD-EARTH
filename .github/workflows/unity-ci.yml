@@ -110,6 +110,18 @@ jobs:
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
       UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
     steps:
+      - name: Require Unity license secrets before starting Editor work
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+          [[ -n "${UNITY_LICENSE//[[:space:]]/}" ]] || missing+=("UNITY_LICENSE")
+          [[ -n "${UNITY_EMAIL//[[:space:]]/}" ]] || missing+=("UNITY_EMAIL")
+          [[ -n "${UNITY_PASSWORD//[[:space:]]/}" ]] || missing+=("UNITY_PASSWORD")
+          if (("${#missing[@]}" > 0)); then
+            printf '::error::Unity validation cannot run. Missing repository Actions secret(s): %s. Add these under Settings > Secrets and variables > Actions, then dispatch again. Never commit license files or credentials.\n' "${missing[*]}"
+            exit 1
+          fi
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -122,14 +134,10 @@ jobs:
           git lfs install --local
           git lfs fetch --exclude="AssetStaging/SourceAssets/**" origin HEAD
           git lfs checkout
-      - name: Explain missing Unity license
-        if: ${{ env.UNITY_LICENSE == '' }}
-        run: echo "::notice::Unity validation was not run because UNITY_LICENSE is not configured."
       - name: Explain missing project prerequisites
         if: ${{ needs.repository-audit.outputs.unity_tests_ready != 'true' }}
         run: echo "::notice::The static readiness audit did not find Editor-generated lock/settings files. If UNITY_LICENSE is configured, Unity will still be launched so Package Manager and the Editor can attempt project bootstrap; review the resulting test/build logs before treating the project as ready."
       - name: Run Unity EditMode and PlayMode tests
-        if: ${{ env.UNITY_LICENSE != '' }}
         uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -140,8 +148,10 @@ jobs:
           unityVersion: 6000.7.1f1
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           testMode: all
+          # Unity 6.7.1f1 is published by GameCI in image generation 4; generation 3 has no matching image.
+          containerRegistryImageVersion: "4"
       - name: Upload Unity test results
-        if: ${{ always() && env.UNITY_LICENSE != '' }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: DEAD-EARTH-Unity-test-results
@@ -149,7 +159,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Build Android development player
-        if: ${{ success() && env.UNITY_LICENSE != '' }}
+        if: ${{ success() }}
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -163,8 +173,10 @@ jobs:
           buildMethod: DeadEarth.Editor.FieldBuild.Development
           buildsPath: build
           buildName: DEAD-EARTH-Android
+          # The Android module for Unity 6000.7.1f1 is available on GameCI image generation 4.
+          containerRegistryImageVersion: "4"
       - name: Upload Android build
-        if: ${{ success() && env.UNITY_LICENSE != '' }}
+        if: ${{ success() }}
         uses: actions/upload-artifact@v4
         with:
           name: DEAD-EARTH-Android-development
