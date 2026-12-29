@@ -9,7 +9,7 @@ This source pass consolidates three previously separate Red Bay production branc
 - The main Chapter 01 spine now has an authored ascent to the outpost and a return descent to the cave/extraction rather than relying on one long, almost level terrain shelf.
 - The west cove, western forest flank, eastern utility flank and north-ridge continuation receive distinct profile functions; all are bounded by the 12% analytical route-grade contract.
 - Hyrcanian foothill masses, two curved drainage cuts and a curved Black Ridge add topographic structure without moving existing objective anchors.
-- The later Flooded Valley gains low sedge on higher outer banks, with a separate near-channel reed belt; route, active-channel, steep-slope, bridge-crossing and pump-house masks remain clear.
+- The later Flooded Valley gains low sedge on higher outer banks, with a non-overlapping outer-bank sedge band beginning beyond the near-channel reed belt; route, active-channel, steep-slope, bridge-crossing and pump-house masks remain clear.
 - Existing coastal and river PBR materials gain pale salt deposition and darker moisture-biased biofilm response; the Salt Wreck hull/mast and river culvert are assigned the appropriate authored material families.
 
 ## Source validation available
