@@ -34,6 +34,61 @@ namespace DeadEarth.Combat
             return 0f;
         }
 
+        /// <summary>
+        /// Exact critically-damped scalar spring integration for a constant target over dt.
+        /// This analytic solution is frame-rate independent and is shared by weapon sway
+        /// and impulse-driven bolt return.
+        /// </summary>
+        public static void EvaluateCriticalDampedSpring(
+            float current,
+            float velocity,
+            float target,
+            float deltaTime,
+            float angularFrequency,
+            out float nextCurrent,
+            out float nextVelocity)
+        {
+            if (!IsFinite(current) || !IsFinite(velocity) ||
+                !IsFinite(target) || !IsFinite(deltaTime) ||
+                !IsFinite(angularFrequency) || deltaTime <= 0f ||
+                angularFrequency <= 0f)
+            {
+                nextCurrent = IsFinite(current) ? current : 0f;
+                nextVelocity = 0f;
+                return;
+            }
+
+            float dt = Math.Min(deltaTime, 0.10f);
+            float omega = Clamp(angularFrequency, 0.1f, 160f);
+            float offset = current - target;
+            float velocityTerm = velocity + omega * offset;
+            float exponential = (float)Math.Exp(-omega * dt);
+
+            nextCurrent = target +
+                (offset + velocityTerm * dt) * exponential;
+            nextVelocity =
+                (velocity - omega * velocityTerm * dt) * exponential;
+
+            if (!IsFinite(nextCurrent) || !IsFinite(nextVelocity))
+            {
+                nextCurrent = target;
+                nextVelocity = 0f;
+            }
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
+        private static float Clamp(float value, float minimum, float maximum)
+        {
+            if (!IsFinite(value)) return minimum;
+            if (value <= minimum) return minimum;
+            if (value >= maximum) return maximum;
+            return value;
+        }
+
         private static float Clamp01(float value)
         {
             if (float.IsNaN(value)) return 0f;
