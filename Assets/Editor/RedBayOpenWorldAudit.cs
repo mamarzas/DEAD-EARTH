@@ -139,6 +139,27 @@ namespace DeadEarth.EditorTools
                             " m; tolerance=" +
                             RedBayTerrainMorphology.MaxMainRouteProfileErrorMeters.ToString("F2") + " m.");
 
+                        // Measure grades on the actual authored route polylines, not only
+                        // the x=0 diagnostic centreline. This catches grade changes caused
+                        // by route curvature, overlapping route masks and Terrain sampling.
+                        string[] routeNames =
+                        {
+                            "main_mission", "north_ridge", "west_cove",
+                            "west_cove_return", "western_flank", "eastern_flank"
+                        };
+                        foreach (string routeName in routeNames)
+                        {
+                            Vector2[] centerline = RedBayTerrainMorphology.GetRouteCenterline(routeName);
+                            float routeLength;
+                            float routeGrade = MeasureTerrainOnlyPathGrade(
+                                root.transform, terrain, data, centerline, out routeLength);
+                            Check("Authored route grade | " + routeName,
+                                routeGrade <= RedBayTerrainMorphology.MaxAllowedRouteGradeRatio,
+                                "Terrain-only max grade=" + (routeGrade * 100f).ToString("F1") +
+                                "% over " + routeLength.ToString("F1") + " m; limit=" +
+                                (RedBayTerrainMorphology.MaxAllowedRouteGradeRatio * 100f).ToString("F1") + "%.");
+                        }
+
                         var slopeSamples = new List<float>(4225);
                         const int regionalSamplesPerAxis = 65;
                         for (int z = 0; z < regionalSamplesPerAxis; z++)
@@ -698,6 +719,61 @@ namespace DeadEarth.EditorTools
             else Debug.Log("Red Bay production audit: " + pass + " PASS, " + warn + " WARN, " + fail + " FAIL. See " + ReportPath);
             return report.ToString();
         }
+        static float MeasureTerrainOnlyPathGrade(Transform worldRoot, Terrain terrain,
+            TerrainData data, Vector2[] centerline, out float routeLength)
+        {
+            if (!worldRoot) throw new ArgumentNullException(nameof(worldRoot));
+            if (!terrain || !data) throw new ArgumentNullException(nameof(terrain));
+            if (centerline == null || centerline.Length < 2)
+                throw new ArgumentException("A route centerline needs at least two points.", nameof(centerline));
+
+            const float sampleSpacingMeters = 2f;
+            routeLength = 0f;
+            float maximumGrade = 0f;
+            bool hasPrevious = false;
+            Vector2 previousWorldXZ = Vector2.zero;
+            float previousHeight = 0f;
+
+            for (int segment = 0; segment < centerline.Length - 1; segment++)
+            {
+                Vector2 a = centerline[segment];
+                Vector2 b = centerline[segment + 1];
+                float segmentLength = Vector2.Distance(a, b);
+                if (segmentLength < .001f)
+                    throw new InvalidOperationException("Red Bay route centerline contains a zero-length segment.");
+
+                int steps = Mathf.Max(1, Mathf.CeilToInt(segmentLength / sampleSpacingMeters));
+                for (int sample = 0; sample <= steps; sample++)
+                {
+                    if (segment > 0 && sample == 0) continue;
+                    float t = sample / (float)steps;
+                    Vector2 localXZ = Vector2.Lerp(a, b, t);
+                    Vector3 world = worldRoot.TransformPoint(new Vector3(localXZ.x, 0f, localXZ.y));
+                    float u = (world.x - terrain.transform.position.x) / data.size.x;
+                    float v = (world.z - terrain.transform.position.z) / data.size.z;
+                    if (u < 0f || u > 1f || v < 0f || v > 1f)
+                        throw new InvalidOperationException("Red Bay authored route leaves the active Terrain bounds.");
+
+                    float height = data.GetInterpolatedHeight(u, v);
+                    Vector2 worldXZ = new Vector2(world.x, world.z);
+                    if (hasPrevious)
+                    {
+                        float horizontalDistance = Vector2.Distance(previousWorldXZ, worldXZ);
+                        if (horizontalDistance > .001f)
+                            maximumGrade = Mathf.Max(maximumGrade,
+                                Mathf.Abs(height - previousHeight) / horizontalDistance);
+                    }
+
+                    previousWorldXZ = worldXZ;
+                    previousHeight = height;
+                    hasPrevious = true;
+                }
+                routeLength += segmentLength;
+            }
+
+            return maximumGrade;
+        }
+
         static bool ValidTextureImport(Texture texture, bool normalMap, bool linearData)
         {
             if (!texture) return false;
