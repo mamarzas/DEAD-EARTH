@@ -10,6 +10,18 @@ The six campaign weapon IDs and their gameplay balance remain authoritative. The
 The new runtime is attached to the weapon visual root during WeaponController.BindVisuals. It discovers only real independent geometry nodes in the imported model, measures their bounds, derives travel from the model dimensions, and returns all nodes to their authored local pose when the reload completes or is interrupted.
 
 Dedicated mechanical Foley is synthesized deterministically at runtime as short mono AudioClips at AudioSettings.outputSampleRate. It uses damped resonant modes, band-limited noise, short contact transients, a DC blocker and a bounded peak normalization. The generated clips are cached by stable weapon ID, cue kind and sample rate. They are original procedural game Foley, not claimed to be authentic field recordings.
+ 
+Firing uses the same real bolt/slide node. Each accepted shot applies a bounded impulse to a critically-damped second-order spring; the impulse displaces the assembly rearward and returns it to its authored rest pose without taking transform ownership from the Animator, hand IK, or the actor root. The spring kernel is analytic and frame-rate independent:
+
+```
+x(t) = (x0 + (v0 + ωx0)t)e^(-ωt)
+v(t) = (v0 - ω(v0 + ωx0)t)e^(-ωt)
+```
+
+The shot impulse is capped, the normalized stroke is clamped to [0,1], and the firing driver is suspended while a reload timeline owns the bolt. The shot produces two additional short one-shots: bolt rear at +0.006 s and bolt return at +0.038 s on the NAIS DSP clock, each shifted to the scheduler's buffer-derived safe lead when required. These use separate short resonant profiles rather than reusing the slower reload cues. A fixed 12-slot voice table prevents unbounded allocation during automatic fire and allows scheduled transient voices to be cancelled on teardown.
+
+The weapon root also receives a camera/movement inertial response. Planar acceleration from `ThirdPersonExplorer.PlanarVelocity` and camera angular velocity create bounded local targets; a closed-form critically-damped spring drives translation and rotation offsets. The rest pose is captured after authored weapon calibration, and the original recoil remains a separately composed term. Internal magazine/bolt child transforms stay owned by `WeaponMechanicsAudioRuntime`.
+
 
 ## Imported weapon geometry contract
 
@@ -120,9 +132,9 @@ The selected implementation is native C# synthesis feeding the existing runtime.
 
 ## License-free production-source validation
 
-`Tools/WeaponMechanicsHarness` links the exact production `WeaponMechanicsTimelineMath.cs`, `WeaponMechanicCue.cs`, and `WeaponMechanicFoleySynthesizer.cs` files into a .NET 8 runner. It checks 100,001 full-phase positions for both magazine and bolt, 80,000 additional eject/seat and bolt-rearward/return monotonicity samples, and 100,001 SmoothStep samples. It then generates and validates all 30 weapon/cue combinations at 22.05, 44.1, 48 and 96 kHz (120 waveform cases). It checks deterministic sample identity, finite PCM, peak normalization, DC bias and RMS bounds without requiring a Unity license or substituting a duplicate test implementation.
+`Tools/WeaponMechanicsHarness` links the exact production `WeaponMechanicsTimelineMath.cs`, `WeaponMechanicCue.cs`, and `WeaponMechanicFoleySynthesizer.cs` files into a .NET 8 runner. It checks 100,001 full-phase positions for both magazine and bolt, 80,000 additional eject/seat and bolt-rearward/return monotonicity samples, 100,001 SmoothStep samples, and analytic critical-damping response under impulse, changing target and non-finite-input conditions. It then generates and validates all 42 weapon/cue combinations at 22.05, 44.1, 48 and 96 kHz (168 waveform cases), including the two new firing-cycle transients. It checks deterministic sample identity, finite PCM, peak normalization, DC bias and RMS bounds without requiring a Unity license or substituting a duplicate test implementation.
 
-The Unity EditMode suite separately loads all six imported weapon Resources prefabs, validates actual bound nodes and projected travel, drives magazine/bolt/charging-handle transforms through the runtime pose function, checks rest-pose cancellation, reads the generated AudioClip samples, and verifies the device-derived DSP lead. Those Unity tests still require the pinned Unity Editor and imported LFS payloads.
+The Unity EditMode suite separately loads all six imported weapon Resources prefabs, validates actual bound nodes and projected travel, drives magazine/bolt/charging-handle transforms through the reload pose function, exercises the shot impulse on each real imported bolt and an automatic-fire burst, verifies spring return and rest-pose cancellation, reads the generated AudioClip samples, and verifies the device-derived DSP lead. Those Unity tests still require the pinned Unity Editor and imported LFS payloads.
 
 ## Completion, fallback and mechanical hierarchy corrections
 
