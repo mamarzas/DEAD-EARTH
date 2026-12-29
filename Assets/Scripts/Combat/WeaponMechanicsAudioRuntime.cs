@@ -408,7 +408,11 @@ namespace DeadEarth.Combat
             double now = AudioSettings.dspTime;
             double lead = NaisTemporalAudioScheduler.MinimumLeadSeconds;
             double requested = Math.Max(sourceDspTime, now) + offsetSeconds;
-            double target = Math.Max(requested, now + lead);
+            // Shift the event origin to a safe DSP base before applying each cue offset.
+            // Applying the lead after the offset would collapse rear/return markers
+            // together on devices whose buffer lead exceeds the earlier marker offset.
+            double safeBaseDspTime = Math.Max(sourceDspTime, now + lead);
+            double target = safeBaseDspTime + offsetSeconds;
             int slot = -1;
 
             for (int attempt = 0; attempt < FireCueVoiceSlots; attempt++)
