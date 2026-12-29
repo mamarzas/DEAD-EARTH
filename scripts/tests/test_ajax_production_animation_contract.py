@@ -133,6 +133,16 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("activePlayerPrefabUnchanged", source)
         self.assertIn("DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS", source)
 
+    def test_jump_airborne_and_pistol_aim_use_semantically_correct_clips(self):
+        source = ANIMATION_BUILDER.read_text(encoding="utf-8")
+        self.assertIn('RequireClip(clips, "Jump_Start")', source)
+        self.assertIn('RequireClip(clips, "Jump_Loop")', source)
+        self.assertIn('RequireClip(clips, "Jump_Land")', source)
+        self.assertIn('RequireClip(clips, "Pistol_Aim_Neutral")', source)
+        self.assertIn('AddState(machine, "Jump", jumpStart)', source)
+        self.assertIn('AddState(machine, "Fall", jumpLoop)', source)
+        self.assertNotIn('AddState(machine, "Fall", death)', source)
+
     def test_fbx_clip_name_resolution_handles_armature_and_baselayer_takes(self):
         source = ANIMATION_BUILDER.read_text(encoding="utf-8")
         self.assertIn("SemanticClipName", source)
