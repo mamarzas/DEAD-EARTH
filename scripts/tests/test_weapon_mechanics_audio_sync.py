@@ -95,6 +95,7 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
         self.assertIn("TriggerShotMotionImpulse()", runtime)
         self.assertIn("UpdateMechanicsMotion(float deltaTime)", runtime)
         self.assertIn("EvaluateCriticalDampedSpring(", runtime)
+        self.assertIn("FireBoltSpringAngularFrequencyRadiansPerSecond = 70f", runtime)
         self.assertIn("WeaponMechanicCue.BoltFireRear", runtime)
         self.assertIn("WeaponMechanicCue.BoltFireReturn", runtime)
         self.assertIn("FireRearCueOffsetSeconds = 0.006d", runtime)
