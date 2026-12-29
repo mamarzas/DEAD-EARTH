@@ -17,9 +17,10 @@ internal static class Program
         {
             ValidateTimeline();
             ValidateCriticalDampedSpring();
+            ValidateFireCueDspTiming();
             ValidateProceduralAudio();
             Console.WriteLine("PASS: production weapon-mechanics math and deterministic Foley.");
-            Console.WriteLine("Timeline: 100,001 full-phase positions, segment monotonicity and analytic critical-damping spring stability passed.");
+            Console.WriteLine("Timeline: 100,001 full-phase positions, segment monotonicity, critical-damping spring and DSP-safe fire-cue spacing passed.");
             Console.WriteLine("Audio: 168 weapon/cue/sample-rate combinations; deterministic, finite, bounded PCM passed.");
             return 0;
         }
@@ -131,6 +132,28 @@ internal static class Program
             out float invalidOffset, out float invalidVelocity);
         Require(invalidOffset == 0f && invalidVelocity == 0f,
             "non-finite spring input must fail closed");
+    }
+
+    private static void ValidateFireCueDspTiming()
+    {
+        double rear = WeaponMechanicsTimelineMath.FireCueDspTime(
+            100d, 100d, 0.050d, 0.006d);
+        double returning = WeaponMechanicsTimelineMath.FireCueDspTime(
+            100d, 100d, 0.050d, 0.038d);
+        Require(Math.Abs(rear - 100.056d) < 0.0000001d,
+            "Rear bolt cue must follow the 50 ms safe DSP base by 6 ms.");
+        Require(Math.Abs(returning - 100.088d) < 0.0000001d,
+            "Return bolt cue must follow the safe DSP base by 38 ms.");
+        Require(Math.Abs((returning - rear) - 0.032d) < 0.0000001d,
+            "DSP buffer lead must preserve the 32 ms mechanical cue separation.");
+
+        double futureSource = WeaponMechanicsTimelineMath.FireCueDspTime(
+            100.200d, 100.000d, 0.050d, 0.006d);
+        Require(Math.Abs(futureSource - 100.206d) < 0.0000001d,
+            "Future source animation marker must remain the cue timing origin.");
+        Require(double.IsNaN(WeaponMechanicsTimelineMath.FireCueDspTime(
+            double.NaN, 100d, 0.050d, 0.006d)),
+            "Non-finite DSP input must be rejected.");
     }
 
     private static void ValidateProceduralAudio()
