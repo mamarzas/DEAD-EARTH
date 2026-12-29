@@ -29,6 +29,20 @@ def exists(relative):
     return (ROOT / relative).exists()
 
 
+# Reject hard-coded objective routing by list position, but allow ordinary
+# bounds/sentinel checks such as "index >= 0 && index < objects.Count".
+# Mission-specific behavior must be selected by stable objective IDs.
+POSITIONAL_MISSION_INDEX_ROUTING = re.compile(
+    r"\bswitch\s*\(\s*index\s*\)|"
+    r"\bindex\s*(?:==|!=)\s*(?:0|[1-9]\d*)\b|"
+    r"\bindex\s*(?:>=|<=|>|<)\s*[1-9]\d*\b"
+)
+
+
+def uses_positional_mission_routing(source):
+    return bool(POSITIONAL_MISSION_INDEX_ROUTING.search(source))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--strict-production", action="store_true",
@@ -438,7 +452,7 @@ def main():
         require(len(paths) == 1, f"Duplicate {name} declarations: " + ", ".join(paths))
 
     quiet_landing = read_text("Assets/Scripts/Story/QuietLanding.cs")
-    require(not re.search(r"\bindex\s*(?:==|>=|<=)", quiet_landing),
+    require(not uses_positional_mission_routing(quiet_landing),
             "QuietLanding must route mission-specific behavior by stable objective IDs, not array positions.")
     for objective_id in ("shore.reach_relay", "shore.medkit", "shore.cache",
                          "forest.free_eldraski", "forest.trace", "escape.smoke"):
