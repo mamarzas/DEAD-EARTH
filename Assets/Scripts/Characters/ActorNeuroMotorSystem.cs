@@ -294,10 +294,25 @@ namespace DeadEarth.Characters
                 (precisionAction ? 0.18f : 0f));
             neckState = Follow(neckState, neckTarget, dt, StretchReflexTimeConstant);
 
+            // The firing transient is updated before computing the current-frame aim target,
+            // so the shot-induced stability deficit feeds the next ballistic decision.
+            float recoilTarget = fireAction ? 1f : 0f;
+            firePulseState = Follow(firePulseState, recoilTarget, dt,
+                fireAction ? 0.022f : 0.095f);
+
+            float aimMovementPenalty = speed01 * 0.17f +
+                balanceDeficit * 0.12f +
+                Clamp01(Mathf.Abs(lateralVelocity) / 3.2f) * 0.07f +
+                Clamp01(Mathf.Abs(lateralAcceleration) / 36f) * 0.05f +
+                Clamp01(Mathf.Abs(verticalSpeed) / 4f) * 0.05f +
+                (!grounded ? 0.18f : 0f) +
+                Clamp01(Mathf.Abs(yawRate) / 260f) * 0.08f +
+                firePulseState * 0.15f;
             float aimTarget = aimAction
                 ? Clamp01(0.94f - fatigue * 0.30f -
                     Mathf.Max(leftArmInjury, rightArmInjury) * 0.62f -
-                    stress * 0.12f - cardiacLoad * 0.08f)
+                    stress * 0.12f - cardiacLoad * 0.08f -
+                    aimMovementPenalty)
                 : 0f;
             aimStabilityState = Follow(
                 aimStabilityState, aimTarget, dt, 0.13f);
@@ -318,10 +333,6 @@ namespace DeadEarth.Characters
                 action == ActorAction.Signal ? 0.22f : 0f;
             supportHandGripState = Follow(
                 supportHandGripState, supportGripTarget, dt, VoluntaryTimeConstant);
-
-            float recoilTarget = fireAction ? 1f : 0f;
-            firePulseState = Follow(firePulseState, recoilTarget, dt,
-                fireAction ? 0.022f : 0.095f);
 
             // Keep regional guarding lateralized; systemic injury is handled by axial bracing.
             float leftGuardTarget = Clamp01(leftArmInjury * 0.78f + threat01 * 0.08f);
