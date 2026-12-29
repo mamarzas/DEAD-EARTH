@@ -62,7 +62,7 @@ The existing contact system continues to produce world-space foot targets from b
 
 ### Torso and head aim distribution
 
-The builder creates `MultiAimConstraint` components for the available Humanoid Spine, Chest, UpperChest, Neck and Head bones. Spine and Head are mandatory for the candidate; intermediate links are optional if the Avatar does not map them. Constraints use a shared semantic look target and bounded angular limits. Runtime weights are distributed progressively from spine to head, driven by action state (Aim/Fire, Search/Listen, interaction, locomotion and incapacitated states).
+The builder creates `MultiAimConstraint` components for the available Humanoid Spine, Chest, UpperChest, Neck and Head bones. A bounded `MultiPositionConstraint` for Hips is created before the limb jobs in the same rig layer, ensuring pelvis support correction is evaluated before downstream foot and hand contact solving. Spine and Head are mandatory for the candidate; intermediate links are optional if the Avatar does not map them. Constraints use a shared semantic look target and bounded angular limits. Runtime weights are distributed progressively from spine to head, driven by action state (Aim/Fire, Search/Listen, interaction, locomotion and incapacitated states).
 
 A camera focus target is projected forward rather than aiming at the camera's own position. Explicit object focus uses the target transform. This is a rotational aim-distribution layer: it is not a custom pelvis translation solver, not a balance controller, and not a claim that every possible full-body constraint has been solved.
 
