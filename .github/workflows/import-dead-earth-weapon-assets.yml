@@ -80,6 +80,5 @@ jobs:
               echo "Uploading new LFS object for $path"
               git lfs push --object-id origin "$oid"
             fi
-          done < <(git diff-tree --no-commit-id --name-only -r HEAD | grep -E '\\.(glb|glb\\.bytes)
- || true)
+          done < <(git diff-tree --no-commit-id --name-only -r HEAD | grep -E '[.]glb([.]bytes)?$' || true)
           git push origin HEAD:${GITHUB_REF_NAME}
