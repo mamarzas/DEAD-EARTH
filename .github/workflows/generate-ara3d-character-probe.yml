@@ -287,6 +287,13 @@ jobs:
           ref: ${{ needs.generate-and-stage.outputs.source_branch }}
           lfs: false
 
+      - name: Checkout pinned validation tools from the authoring branch
+        uses: actions/checkout@v4
+        with:
+          ref: assets/ara3d-character-intake-v2-2026-12-29
+          path: .workflow-tools
+          lfs: false
+
       - name: Set up Python and install GLB texture decoder
         uses: actions/setup-python@v5
         with:
@@ -309,7 +316,7 @@ jobs:
       - name: Re-validate SHA-256, GLB skin structure, FBX signature and mobile budgets
         run: |
           set -euo pipefail
-          python Tools/CharacterRigHarvest/validate_ara3d_character_batch.py \
+          python .workflow-tools/Tools/CharacterRigHarvest/validate_ara3d_character_batch.py \
             --root AssetStaging/CharacterRigSources/Ara3DGen \
             --archetypes bt-01-scout,bt-02-rifleman,bt-03-lookout,sv-07-radio-amateur
           python - <<'PY'
