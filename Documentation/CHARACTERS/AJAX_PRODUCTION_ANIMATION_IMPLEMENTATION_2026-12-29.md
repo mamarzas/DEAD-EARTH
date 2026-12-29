@@ -16,9 +16,13 @@ Source branch: `feature/ajax-production-animation-2026-12-29`
    states therefore use a neutral locomotion/idle fallback until a proper rifle
    animation set is acquired and validated.
 3. **Humanoid Avatar construction** is attempted from the exact 24 named Ajax
-   joints before the truthful Generic fallback. The explicit body map includes
-   spine, neck, head, both arms, hands, legs, feet and toes. The source has no
-   finger joints; no synthetic finger deformation is claimed.
+   joints before the truthful Generic fallback. The verified source chain is
+   `Hips → Spine02 → Spine01 → Spine → neck`; it maps to Mecanim
+   `Hips / Spine / Chest / UpperChest / Neck` in that order. The Generic
+   fallback applies the same Ajax-only semantic correction in
+   `ActorAnatomyRig`, so procedural torso channels do not invert upper/lower
+   spine semantics. The source has no finger joints; no synthetic finger
+   deformation is claimed.
 4. **CC0 motion-source intake** acquired the Quaternius Universal Animation
    Library Standard FBX using a pinned archive SHA-256 and source-side CC0
    evidence. The 23,754,684-byte FBX is in Git LFS under
