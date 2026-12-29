@@ -119,6 +119,17 @@ namespace DeadEarth.Editor
                 throw new InvalidOperationException(
                     "The staged animation source does not match the pinned CC0-1.0 provenance manifest.");
 
+            string upstreamEvidence = File.ReadAllText(StagedLicenseEvidencePath);
+            string archiveReadmePath = Path.Combine(
+                Path.GetDirectoryName(StagedFbxPath) ?? string.Empty, "README.txt");
+            if (upstreamEvidence.IndexOf("CC0 1.0", StringComparison.OrdinalIgnoreCase) < 0 ||
+                upstreamEvidence.IndexOf(ExpectedArchiveSha256, StringComparison.OrdinalIgnoreCase) < 0 ||
+                !File.Exists(archiveReadmePath) ||
+                File.ReadAllText(archiveReadmePath).IndexOf(
+                    "CC0 1.0 Universal", StringComparison.OrdinalIgnoreCase) < 0)
+                throw new InvalidOperationException(
+                    "The pinned upstream README or original archive README does not prove the CC0 1.0 grant.");
+
             string stagedHash = ComputeSha256(StagedFbxPath);
             if (!string.Equals(stagedHash, manifest.assetSha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException(
