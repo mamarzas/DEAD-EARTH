@@ -1,4 +1,5 @@
 using DeadEarth.Characters;
+using UnityEngine;
 
 static void Require(bool condition, string message)
 {
