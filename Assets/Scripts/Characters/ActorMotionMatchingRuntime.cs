@@ -345,6 +345,8 @@ namespace DeadEarth.Characters
             hasPreviousPose = false;
             hasPreviousRootRotation = false;
             currentClipIndex = -1;
+            lastClipSwitchTime = float.NegativeInfinity;
+            lastTimeReanchorTime = float.NegativeInfinity;
             nextSearchTime = 0f;
         }
     }
