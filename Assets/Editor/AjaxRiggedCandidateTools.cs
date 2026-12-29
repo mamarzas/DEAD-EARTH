@@ -356,9 +356,12 @@ namespace DeadEarth.Editor
 
             // Exact source names are read from the committed AjaxRigged GLB.
             Map("Hips", "Hips");
-            Map("Spine", "Spine");
+            // Verified hierarchy from the committed GLB parent chains is:
+            // Hips -> Spine02 -> Spine01 -> Spine -> neck.
+            // Map the lowest thoracic joint to Mecanim Spine, not the topmost one.
+            Map("Spine", "Spine02");
             Map("Chest", "Spine01");
-            Map("UpperChest", "Spine02");
+            Map("UpperChest", "Spine");
             Map("Neck", "neck");
             Map("Head", "Head");
             Map("LeftShoulder", "LeftShoulder");
