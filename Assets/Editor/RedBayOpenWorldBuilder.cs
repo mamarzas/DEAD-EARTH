@@ -1261,7 +1261,7 @@ namespace DeadEarth.EditorTools
                 float floodplainZ = Mathf.SmoothStep(315f, 355f, wz) *
                     (1f - Mathf.SmoothStep(590f, 650f, wz));
                 float wetlandSlope = 1f - Mathf.SmoothStep(18f, 30f, slope);
-                float wetlandBankMask = Mathf.SmoothStep(18f, 30f, riverDistance) *
+                float wetlandBankMask = Mathf.SmoothStep(38f, 46f, riverDistance) *
                     (1f - Mathf.SmoothStep(56f, 76f, riverDistance));
                 float crossingClearance = Mathf.SmoothStep(9f, 18f,
                     Vector2.Distance(new Vector2(wx, wz), new Vector2(90f, 455f)));
