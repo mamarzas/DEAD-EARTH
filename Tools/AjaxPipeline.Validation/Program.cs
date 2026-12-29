@@ -446,6 +446,6 @@ Require(allocationsAfter == allocationsBefore,
     $"Neuromotor Step allocated {allocationsAfter - allocationsBefore} bytes over 5000 frames");
 
 Console.WriteLine("Ajax animation tuning: 17 deterministic contracts passed.");
-Console.WriteLine("Ajax neuro-musculoskeletal controller: 18 behavioral contracts passed; 5000-step allocation check passed.");
+Console.WriteLine("Ajax neuro-musculoskeletal controller: 20 behavioral contracts passed; 5000-step allocation check passed.");
 Console.WriteLine("Weapon aim-accuracy transfer: 8 deterministic math contracts passed.");
 
