@@ -11,6 +11,7 @@ ANATOMY_RIG = ROOT / "Assets/Scripts/Characters/ActorAnatomyRig.cs"
 AJAX_STRUCTURE = ROOT / "ArtSource/Ajax/AjaxAssetIntakeValidation.json"
 VISUAL_QUALITY = ROOT / "Assets/Scripts/Characters/AjaxVisualQualityProfile.cs"
 VISUAL_TESTS = ROOT / "Assets/Tests/EditMode/AjaxVisualQualityProfileTests.cs"
+EDITOR_PIPELINE_TESTS = ROOT / "Assets/Tests/EditMode/AjaxProductionPipelineEditorTests.cs"
 EMBODIMENT = ROOT / "Assets/Scripts/Characters/ActorEmbodiment.cs"
 ANIMATION_BUILDER = ROOT / "Assets/Editor/AjaxAnimationLibraryTools.cs"
 PIPELINE_ORCHESTRATOR = ROOT / "Assets/Editor/AjaxProductionPipelineTools.cs"
@@ -120,6 +121,15 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("animator.avatar.isHuman", source)
         self.assertIn('modelName.stringValue != "AjaxRigged"', source)
         self.assertIn('"CANDIDATE_EDITOR_IMPORT_AND_CONTROLLER_VALIDATED"', source)
+
+    def test_licensed_editor_integration_test_builds_real_candidate_pipeline(self):
+        source = EDITOR_PIPELINE_TESTS.read_text(encoding="utf-8")
+        self.assertIn("Application.isBatchMode", source)
+        self.assertIn("AjaxProductionPipelineTools.BuildAndValidateBatch()", source)
+        self.assertIn("animator.avatar.isHuman", source)
+        self.assertIn("AjaxProduction.controller", source)
+        self.assertIn("activePlayerPrefabUnchanged", source)
+        self.assertIn("DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS", source)
 
     def test_acquisition_is_hash_pinned_cc0_and_quarantined(self):
         source = ACQUIRE.read_text(encoding="utf-8")
