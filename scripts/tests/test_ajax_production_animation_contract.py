@@ -1,3 +1,4 @@
+import json
 import pathlib
 import unittest
 import unittest
@@ -7,6 +8,7 @@ TUNING = ROOT / "Assets/Scripts/Characters/CharacterAnimationTuning.cs"
 FIELD_ACTOR = ROOT / "Assets/Scripts/Characters/FieldActor.cs"
 RIG_BUILDER = ROOT / "Assets/Editor/AjaxRiggedCandidateTools.cs"
 ANATOMY_RIG = ROOT / "Assets/Scripts/Characters/ActorAnatomyRig.cs"
+AJAX_STRUCTURE = ROOT / "ArtSource/Ajax/AjaxAssetIntakeValidation.json"
 VISUAL_QUALITY = ROOT / "Assets/Scripts/Characters/AjaxVisualQualityProfile.cs"
 VISUAL_TESTS = ROOT / "Assets/Tests/EditMode/AjaxVisualQualityProfileTests.cs"
 EMBODIMENT = ROOT / "Assets/Scripts/Characters/ActorEmbodiment.cs"
@@ -32,6 +34,19 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertLess(rate, stateChange)
         self.assertIn("sidearmEquipped", source)
         self.assertIn("sidearmEquipped", source)  # weapon-specific pose selection
+
+    def test_committed_ajax_glb_parent_chains_match_humanoid_spine_map(self):
+        report = json.loads(AJAX_STRUCTURE.read_text(encoding="utf-8"))
+        joints = report["riggedCandidate"]["skinDetails"][0]["joints"]
+        by_name = {joint["name"]: joint for joint in joints}
+
+        def chain_to_hips(name):
+            return [entry["name"] for entry in by_name[name]["parentChain"]]
+
+        self.assertEqual(["Spine02", "Hips", "Armature"], chain_to_hips("Spine02"))
+        self.assertEqual(["Spine01", "Spine02", "Hips", "Armature"], chain_to_hips("Spine01"))
+        self.assertEqual(["Spine", "Spine01", "Spine02", "Hips", "Armature"], chain_to_hips("Spine"))
+        self.assertEqual(["neck", "Spine", "Spine01", "Spine02", "Hips", "Armature"], chain_to_hips("neck"))
 
     def test_ajax_generic_fallback_corrects_verified_spine_chain(self):
         source = ANATOMY_RIG.read_text(encoding="utf-8")
