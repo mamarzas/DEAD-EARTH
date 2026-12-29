@@ -150,7 +150,7 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         self.assertIn("Lightning را Unity Editor Desktop یا محیط قابل", free_doc)
         self.assertIn("نمی‌نامیم", free_doc)
         self.assertIn("هر 4 ساعت Restart", free_doc)
-        self.assertIn("پس از 2 یا 10 دقیقه بیکاری", free_doc)
+        self.assertIn("در Free پس از 2 یا 10 دقیقه Idle به خواب می‌رود", free_doc)
         self.assertIn("/teamspace/studios/this_studio", free_doc)
         self.assertIn("Named-user license", free_doc)
         self.assertIn("Floating License Server", free_doc)
