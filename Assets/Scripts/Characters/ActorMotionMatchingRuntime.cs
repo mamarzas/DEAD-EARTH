@@ -168,7 +168,7 @@ namespace DeadEarth.Characters
             nextSearchTime = Time.time + SearchIntervalSeconds;
 
             int actionTag = action == ActorAction.Crouch ? 3 :
-                speed >= 2.8f ? 2 : 1;
+                action == ActorAction.Run ? 2 : 1;
             MotionMatchingWeights weights = new MotionMatchingWeights(
                 poseWeight, velocityWeight, trajectoryWeight,
                 contactWeight, continuityWeight);
@@ -263,17 +263,27 @@ namespace DeadEarth.Characters
                 return;
 
             AnimatorStateInfo current = animator.GetCurrentAnimatorStateInfo(0);
-            bool alreadyPlaying = current.fullPathHash == stateHash ||
+            bool currentMatches = current.fullPathHash == stateHash ||
                 current.shortNameHash == stateHash;
-            float targetNormalizedTime = Mathf.Clamp01(
-                match.TimeSeconds / Mathf.Max(0.01f, clip.durationSeconds));
+            bool nextMatches = false;
+            AnimatorStateInfo next = default;
+            if (animator.IsInTransition(0))
+            {
+                next = animator.GetNextAnimatorStateInfo(0);
+                nextMatches = next.fullPathHash == stateHash ||
+                    next.shortNameHash == stateHash;
+            }
 
-            if (!alreadyPlaying)
+            float targetNormalizedTime = Mathf.Repeat(
+                match.TimeSeconds / Mathf.Max(0.01f, clip.durationSeconds), 1f);
+
+            if (!currentMatches && !nextMatches)
             {
                 animator.CrossFadeInFixedTime(
                     stateHash, TransitionSeconds, 0, targetNormalizedTime);
             }
-            else if (Mathf.Abs(current.normalizedTime - targetNormalizedTime) > 0.32f)
+            else if (currentMatches &&
+                Mathf.Abs(Mathf.Repeat(current.normalizedTime, 1f) - targetNormalizedTime) > 0.32f)
             {
                 animator.CrossFadeInFixedTime(
                     stateHash, TransitionSeconds * 0.5f, 0, targetNormalizedTime);
