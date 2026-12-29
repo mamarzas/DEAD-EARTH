@@ -63,9 +63,19 @@ namespace DeadEarth.Tests.EditMode
                 Assert.That(runtime.BoltTravelMeters, Is.InRange(0.008f, 0.031f));
 
                 if (expectChargingHandle)
-                    Assert.That(runtime.ChargingHandleTravelMeters, Is.InRange(0.006f, 0.022f));
+                {
+                    Assert.IsTrue(runtime.HasChargingHandleMotion);
+                    if (runtime.ChargingHandleFollowsBolt)
+                        Assert.That(runtime.ChargingHandleTravelMeters,
+                            Is.EqualTo(runtime.BoltTravelMeters).Within(0.00001f));
+                    else
+                        Assert.That(runtime.ChargingHandleTravelMeters, Is.InRange(0.006f, 0.022f));
+                }
                 else
+                {
+                    Assert.IsFalse(runtime.HasChargingHandleMotion);
                     Assert.AreEqual(0f, runtime.ChargingHandleTravelMeters);
+                }
             }
             finally
             {

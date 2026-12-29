@@ -46,6 +46,7 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
         self.assertIn("no detachable-magazine node", runtime.lower())
         self.assertIn("handleNode.IsChildOf(boltNode)", runtime)
         self.assertIn("boltNode.IsChildOf(handleNode)", runtime)
+        self.assertIn("ChargingHandleFollowsBolt", runtime)
         self.assertIn("HasCompleteReloadSequence", runtime)
         self.assertIn("ScheduleMissedCuesAtCompletion(AudioSettings.dspTime)", runtime)
         self.assertIn("if (cue.Scheduled || cue.Voice || !cue.Clip)", runtime)

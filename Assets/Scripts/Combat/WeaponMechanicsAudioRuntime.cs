@@ -50,6 +50,7 @@ namespace DeadEarth.Combat
         public bool HasMagazineMotion => magazine.IsValid;
         public bool HasBoltMotion => bolt.IsValid;
         public bool HasChargingHandleMotion => chargingHandle.IsValid || chargingHandleFollowsBolt;
+        public bool ChargingHandleFollowsBolt => chargingHandleFollowsBolt;
         public bool HasCompleteReloadSequence =>
             HasMagazineMotion && HasBoltMotion && HasDedicatedAudio;
         public int CueCount => cues != null ? cues.Length : 0;
