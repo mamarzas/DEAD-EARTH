@@ -1,0 +1,1300 @@
+{
+  "schemaVersion": 1,
+  "project": "DEAD-EARTH",
+  "generatedBy": "scripts/import_weapon_asset_pack.py",
+  "upstreamRepository": "https://github.com/zees-games/fc-weapons",
+  "upstreamCommit": "7c5f6917fe050211ab05974baa646a0cf0bbe113",
+  "unityTarget": "6000.7.1f1",
+  "renderPipeline": "URP 17.7.0",
+  "gameTarget": "Offline single-player Android",
+  "sourceTextureResolution": 4096,
+  "runtimeTextureResolution": 2048,
+  "assetCount": 10,
+  "assets": [
+    {
+      "id": "K9",
+      "kind": "weapon",
+      "role": "K9 service sidearm visual; gameplay identity and balance remain K9.",
+      "upstreamModel": "addons/fc_weapons/assets/models/m17.glb",
+      "upstreamModelSHA256": "0f4ca4a773ff4f330768f17132c5040a619dd712a4b69b8839f60563c074d9ed",
+      "master4K": "Assets/ArtSource/Weapons/Source/K9_4K.glb.bytes",
+      "master4KSHA256": "fed9aedaa6498e03bf6ebf9f59110a09d030042a50f3014d8c94937873df3321",
+      "master4KBytes": 4641676,
+      "runtime2K": "Assets/Resources/Models/Imported/Weapons/K9.glb",
+      "runtime2KSHA256": "a7b094d1aa49fd33b8b162496c284928b740a01dcce62d71dffb8597237c898b",
+      "runtime2KBytes": 4373400,
+      "license": "CC BY 4.0",
+      "creator": "paxantriu",
+      "creatorSourceURL": "https://sketchfab.com/3d-models/sig-sauer-m17-standart-upgrade-ee895b5045914472bf31d4fc7043e390",
+      "attributionText": "SIG M17; standard configuration; suppressed variant, light and optic removed; magazine body added.",
+      "upstreamRepository": "https://github.com/zees-games/fc-weapons",
+      "upstreamCommit": "7c5f6917fe050211ab05974baa646a0cf0bbe113",
+      "modifications": [
+        "Re-embedded original native 4096x4096 PBR texture maps without upscaling for the retained 4K master.",
+        "Created a 2048x2048 Lanczos runtime texture derivative for the Android Resources path.",
+        "Preserved the source mesh topology and separated mechanical nodes.",
+        "Added a geometry-bounds-derived Muzzle transform node in source grip-origin metres."
+      ],
+      "muzzleLocalPositionSourceAxisMinusZMetres": [
+        0.000758,
+        0.009431,
+        -0.145058
+      ],
+      "geometry": {
+        "meshCount": 4,
+        "nodeCount": 8,
+        "triangleCount": 11387,
+        "skinCount": 0,
+        "animationClipCount": 0,
+        "nodeNames": [
+          "body",
+          "magazine",
+          "slide",
+          "trigger",
+          "m17",
+          "sight_rear",
+          "sight_front",
+          "Muzzle"
+        ]
+      },
+      "rigged": false,
+      "hasAnimationClips": false,
+      "runtimeImages": [
+        {
+          "name": "main_normal",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 1340007
+        },
+        {
+          "name": "main_metallicRoughness",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 1743001
+        },
+        {
+          "name": "main_baseColor",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 870011
+        }
+      ],
+      "sourceTextureMaps": [
+        {
+          "sourcePath": "originals/fc_weapons/models/m17_main_normal.jpg",
+          "sourceSHA256": "fd1380cdd48bb22712e1b921e1b41f457a8e62766c5db9e1aba39bbea5b5e412",
+          "sourceBytes": 1477816,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.0
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/m17_main_metallicRoughness.jpg",
+          "sourceSHA256": "a1c20303bb0cd34fa07725681072967acfd1f83a0a082887e6223da31d6cb67d",
+          "sourceBytes": 1805861,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.0
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/m17_main_baseColor.jpg",
+          "sourceSHA256": "3465d022a8d6668fa0e98ddefb210f7299b05f986736a562e36dfb851f5f6cc3",
+          "sourceBytes": 937618,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.0
+        }
+      ]
+    },
+    {
+      "id": "AR4",
+      "kind": "weapon",
+      "role": "AR4 standard field-rifle visual; gameplay identity and balance remain AR4.",
+      "upstreamModel": "addons/fc_weapons/assets/models/m4a1.glb",
+      "upstreamModelSHA256": "c8f1948e57eb3c231564707db4caeafdcbc4a87f0c160e16ca285faec746c24f",
+      "master4K": "Assets/ArtSource/Weapons/Source/AR4_4K.glb.bytes",
+      "master4KSHA256": "c355bf3f7b6bf46e40fb3813a22de31b8375ec72fcd98f36c85d7069efe5a765",
+      "master4KBytes": 7841168,
+      "runtime2K": "Assets/Resources/Models/Imported/Weapons/AR4.glb",
+      "runtime2KSHA256": "96f270fe724d679db3ac46d37975a757f28aa19e02505d63b41becc078916485",
+      "runtime2KBytes": 7022784,
+      "license": "CC BY 4.0",
+      "creator": "Firewarden",
+      "creatorSourceURL": "https://sketchfab.com/3d-models/m4a1-40d8ef818c7549a896371cbb1f64fec6",
+      "attributionText": "M4A1 carbine; rebaked 4K PBR set; magazine, bolt, charging handle, trigger and rear sight are separate nodes.",
+      "upstreamRepository": "https://github.com/zees-games/fc-weapons",
+      "upstreamCommit": "7c5f6917fe050211ab05974baa646a0cf0bbe113",
+      "modifications": [
+        "Re-embedded original native 4096x4096 PBR texture maps without upscaling for the retained 4K master.",
+        "Created a 2048x2048 Lanczos runtime texture derivative for the Android Resources path.",
+        "Preserved the source mesh topology and separated mechanical nodes.",
+        "Added a geometry-bounds-derived Muzzle transform node in source grip-origin metres."
+      ],
+      "muzzleLocalPositionSourceAxisMinusZMetres": [
+        0.004859,
+        0.024725,
+        -0.548905
+      ],
+      "geometry": {
+        "meshCount": 8,
+        "nodeCount": 12,
+        "triangleCount": 28125,
+        "skinCount": 0,
+        "animationClipCount": 0,
+        "nodeNames": [
+          "body",
+          "bolt",
+          "charging_handle",
+          "iron_rear",
+          "magazine",
+          "trigger",
+          "m4a1",
+          "front_post",
+          "sight_rear",
+          "sight_front",
+          "stock",
+          "Muzzle"
+        ]
+      },
+      "rigged": false,
+      "hasAnimationClips": false,
+      "runtimeImages": [
+        {
+          "name": "normal",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 1615676
+        },
+        {
+          "name": "baseColor",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 951427
+        },
+        {
+          "name": "metallicRoughness",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 2362836
+        }
+      ],
+      "sourceTextureMaps": [
+        {
+          "sourcePath": "originals/fc_weapons/models/m4a1_normal.jpg",
+          "sourceSHA256": "d149327a3d1b0b9aa30802086715315b5a28a366472cef19842b09a377afdec9",
+          "sourceBytes": 1684184,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.0
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/m4a1_baseColor.jpg",
+          "sourceSHA256": "3ef96ad7d3b24e413753c37c8a05ce547d584fd0da9d3f30e5619b1455693d09",
+          "sourceBytes": 1696105,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.0
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/m4a1_metallicRoughness.jpg",
+          "sourceSHA256": "395446f7b20641745c255321e521f185c7af8c18fea1bed73efaf75714ccc03d",
+          "sourceBytes": 2368028,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.0
+        }
+      ]
+    },
+    {
+      "id": "SentinelAR",
+      "kind": "weapon",
+      "role": "SentinelAR stable long-range assault-rifle visual; balance remains project-authored.",
+      "upstreamModel": "addons/fc_weapons/assets/models/ak12.glb",
+      "upstreamModelSHA256": "b28a3fc17d991a2700359707079c995ac25f24f3aa4b19cedf870c5b9b4aaadd",
+      "master4K": "Assets/ArtSource/Weapons/Source/SentinelAR_4K.glb.bytes",
+      "master4KSHA256": "ef002abf74e50548d9bd12b31a5e756bf3f96fd65ddfab1855498483988adab8",
+      "master4KBytes": 8450220,
+      "runtime2K": "Assets/Resources/Models/Imported/Weapons/SentinelAR.glb",
+      "runtime2KSHA256": "d1b81709c134e2579bd009d4768e9fbd104e91121ae38ff0620ddc12d773192a",
+      "runtime2KBytes": 7378740,
+      "license": "CC BY 4.0",
+      "creator": "ICEDICE",
+      "creatorSourceURL": "https://sketchfab.com/3d-models/ak-12-low-poly-game-ready-4k-hd-pbr-2773c2d8528241488e8e384cd151c41e",
+      "attributionText": "AK-12; rebaked 4K PBR set; magazine, bolt and trigger are separate nodes.",
+      "upstreamRepository": "https://github.com/zees-games/fc-weapons",
+      "upstreamCommit": "7c5f6917fe050211ab05974baa646a0cf0bbe113",
+      "modifications": [
+        "Re-embedded original native 4096x4096 PBR texture maps without upscaling for the retained 4K master.",
+        "Created a 2048x2048 Lanczos runtime texture derivative for the Android Resources path.",
+        "Preserved the source mesh topology and separated mechanical nodes.",
+        "Added a geometry-bounds-derived Muzzle transform node in source grip-origin metres."
+      ],
+      "muzzleLocalPositionSourceAxisMinusZMetres": [
+        0.002001,
+        0.013091,
+        -0.651769
+      ],
+      "geometry": {
+        "meshCount": 7,
+        "nodeCount": 11,
+        "triangleCount": 37893,
+        "skinCount": 0,
+        "animationClipCount": 0,
+        "nodeNames": [
+          "body",
+          "bolt",
+          "magazine",
+          "trigger",
+          "ak12",
+          "rear_notch-1",
+          "rear_notch1",
+          "sight_rear",
+          "sight_front",
+          "stock",
+          "Muzzle"
+        ]
+      },
+      "rigged": false,
+      "hasAnimationClips": false,
+      "runtimeImages": [
+        {
+          "name": "normal",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 1576689
+        },
+        {
+          "name": "baseColor",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 804616
+        },
+        {
+          "name": "metallicRoughness",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 2270072
+        }
+      ],
+      "sourceTextureMaps": [
+        {
+          "sourcePath": "originals/fc_weapons/models/ak12_normal.jpg",
+          "sourceSHA256": "7ef77492771f653dce73e0e0c13506f2dff51b318ada43235e92e8286fcee3bc",
+          "sourceBytes": 1766191,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.0
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/ak12_baseColor.jpg",
+          "sourceSHA256": "5c75add32742d1868e95b5b39bb307d43a32e051d485dd8987abf1b0bae7ccc1",
+          "sourceBytes": 1437207,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.0
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/ak12_metallicRoughness.jpg",
+          "sourceSHA256": "6b105fbc25636476891e35e92d5f42d13452e6e3c60bcc7c62138c71cd9a2d93",
+          "sourceBytes": 2519457,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.0
+        }
+      ]
+    },
+    {
+      "id": "ViperSMG",
+      "kind": "weapon",
+      "role": "ViperSMG compact automatic visual; balance remains project-authored.",
+      "upstreamModel": "addons/fc_weapons/assets/models/mpx.glb",
+      "upstreamModelSHA256": "b6fafde3144d557e621bb1f6206dc533704661ba6a60269a9e5c250a72146083",
+      "master4K": "Assets/ArtSource/Weapons/Source/ViperSMG_4K.glb.bytes",
+      "master4KSHA256": "088f3b0dbf2e0f3a9b2aaca3261e423978cb3839de76b1789a6f437676839f24",
+      "master4KBytes": 6728084,
+      "runtime2K": "Assets/Resources/Models/Imported/Weapons/ViperSMG.glb",
+      "runtime2KSHA256": "16f81b0b63704f294e649fcb8ebc36f222ee2c5d2aeb919e3d0901963a4fc100",
+      "runtime2KBytes": 5902172,
+      "license": "CC BY 4.0",
+      "creator": "DU1701",
+      "creatorSourceURL": "https://sketchfab.com/3d-models/low-poly-sig-sauer-mpx-f463e09df70f4aa39bb896ede6af3cda",
+      "attributionText": "SIG MPX; rebaked 4K PBR set; magazine, bolt carrier, charging handle, trigger and rear sight are separate nodes.",
+      "upstreamRepository": "https://github.com/zees-games/fc-weapons",
+      "upstreamCommit": "7c5f6917fe050211ab05974baa646a0cf0bbe113",
+      "modifications": [
+        "Re-embedded original native 4096x4096 PBR texture maps without upscaling for the retained 4K master.",
+        "Created a 2048x2048 Lanczos runtime texture derivative for the Android Resources path.",
+        "Preserved the source mesh topology and separated mechanical nodes.",
+        "Added a geometry-bounds-derived Muzzle transform node in source grip-origin metres."
+      ],
+      "muzzleLocalPositionSourceAxisMinusZMetres": [
+        -0.0,
+        0.012841,
+        -0.326985
+      ],
+      "geometry": {
+        "meshCount": 7,
+        "nodeCount": 11,
+        "triangleCount": 9975,
+        "skinCount": 0,
+        "animationClipCount": 0,
+        "nodeNames": [
+          "body",
+          "bolt",
+          "charging_handle",
+          "iron_rear",
+          "magazine",
+          "trigger",
+          "mpx",
+          "sight_rear",
+          "sight_front",
+          "stock",
+          "Muzzle"
+        ]
+      },
+      "rigged": false,
+      "hasAnimationClips": false,
+      "runtimeImages": [
+        {
+          "name": "normal",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 1756762
+        },
+        {
+          "name": "baseColor",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 867934
+        },
+        {
+          "name": "metallicRoughness",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 2278740
+        }
+      ],
+      "sourceTextureMaps": [
+        {
+          "sourcePath": "originals/fc_weapons/models/mpx_normal.jpg",
+          "sourceSHA256": "83b453b4e7d494868c71063b9bd92b0d7b5a18b3c6dc9945e16f13d28fc0dee3",
+          "sourceBytes": 1876972,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.0
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/mpx_baseColor.jpg",
+          "sourceSHA256": "ef7c6b533b6ef302f82f6c871150680e5dc38f6c3f2f4a8116fdbf81f388262c",
+          "sourceBytes": 1525191,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.0
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/mpx_metallicRoughness.jpg",
+          "sourceSHA256": "1471afc2e5ffb576b9af97422bdc6e3946a486317a35bc5ac5b8f1afdb572771",
+          "sourceBytes": 2327184,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.0
+        }
+      ]
+    },
+    {
+      "id": "Breach12",
+      "kind": "weapon",
+      "role": "Breach12 semi-automatic tactical-shotgun visual; project magazine size, rate and damage remain unchanged.",
+      "upstreamModel": "addons/fc_weapons/assets/models/m1014.glb",
+      "upstreamModelSHA256": "d09f2a5f61af28c386ead7e978ce2e15d71428edd9fe5cfc2cf014b752b77377",
+      "master4K": "Assets/ArtSource/Weapons/Source/Breach12_4K.glb.bytes",
+      "master4KSHA256": "8dd0d2780ceea66019b1c0182cd8e147dcb49069755b6cb01d0bb71271a20a18",
+      "master4KBytes": 9432664,
+      "runtime2K": "Assets/Resources/Models/Imported/Weapons/Breach12.glb",
+      "runtime2KSHA256": "17a607bb5fcd68b2efd0712b5d29c0f6d08157662a5f94ebfb93a1eb9b1d119f",
+      "runtime2KBytes": 9270948,
+      "license": "CC BY 4.0",
+      "creator": "Se_Oscar_Ya",
+      "creatorSourceURL": "https://sketchfab.com/3d-models/benelli-m4-7f88ac8b30084142b74443bfd173b33d",
+      "attributionText": "Benelli M4 / M1014; weapon light, cable, foregrip and loose shell removed; bolt and trigger are separate nodes.",
+      "upstreamRepository": "https://github.com/zees-games/fc-weapons",
+      "upstreamCommit": "7c5f6917fe050211ab05974baa646a0cf0bbe113",
+      "modifications": [
+        "Re-embedded original native 4096x4096 PBR texture maps without upscaling for the retained 4K master.",
+        "Created a 2048x2048 Lanczos runtime texture derivative for the Android Resources path.",
+        "Preserved the source mesh topology and separated mechanical nodes.",
+        "Added a geometry-bounds-derived Muzzle transform node in source grip-origin metres."
+      ],
+      "muzzleLocalPositionSourceAxisMinusZMetres": [
+        -0.004905,
+        0.00691,
+        -0.723921
+      ],
+      "geometry": {
+        "meshCount": 4,
+        "nodeCount": 8,
+        "triangleCount": 24225,
+        "skinCount": 0,
+        "animationClipCount": 0,
+        "nodeNames": [
+          "body",
+          "bolt",
+          "trigger",
+          "m1014",
+          "sight_rear",
+          "sight_front",
+          "stock",
+          "Muzzle"
+        ]
+      },
+      "rigged": false,
+      "hasAnimationClips": false,
+      "runtimeImages": [
+        {
+          "name": "Material.002_normal",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 1004240
+        },
+        {
+          "name": "Material.002_metallicRoughness",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 1091643
+        },
+        {
+          "name": "Material.002_baseColor",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 270843
+        },
+        {
+          "name": "Material.004_normal",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 1474161
+        },
+        {
+          "name": "Material.004_metallicRoughness",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 1453533
+        },
+        {
+          "name": "Material.004_baseColor",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 424497
+        },
+        {
+          "name": "Material.003_normal",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 957711
+        },
+        {
+          "name": "Material.003_metallicRoughness",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 997401
+        },
+        {
+          "name": "Material.003_baseColor",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 344301
+        }
+      ],
+      "sourceTextureMaps": [
+        {
+          "sourcePath": "originals/fc_weapons/models/m1014_Material.jpg",
+          "sourceSHA256": "106cfc97744ad0c539668fe38fc09db3876d441451ee1e2525ff779ae62fef24",
+          "sourceBytes": 1126014,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.367
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/m1014_Material_1.jpg",
+          "sourceSHA256": "2513033c56c8a65565d6add3d0e85dc07480032b5bde74654a0c0a7b05485439",
+          "sourceBytes": 965312,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.477
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/m1014_Material_2.jpg",
+          "sourceSHA256": "13fa22fc6063eadee64d4f5972fce82fdba61a1f9b682a68673e0bee1684d8ca",
+          "sourceBytes": 407318,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.068
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/m1014_Material_3.jpg",
+          "sourceSHA256": "86dfa4db184bc87f605d401668b3ea49b99c120dc94af82894c081c30288374e",
+          "sourceBytes": 1482549,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.629
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/m1014_Material_4.jpg",
+          "sourceSHA256": "c8328b418768717cf973e67d0724408ac04991daa81fe350ab46a845d20687f7",
+          "sourceBytes": 1341701,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.711
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/m1014_Material_5.jpg",
+          "sourceSHA256": "444f844779a411accdd41415c966479d9cb85da7100ac0a2ffb5af7951644334",
+          "sourceBytes": 567251,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.091
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/m1014_Material_6.jpg",
+          "sourceSHA256": "ed9690d01a23e9735981798415ada7ea084a2b9966293765372d3ac9da2d1d37",
+          "sourceBytes": 960827,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.419
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/m1014_Material_7.jpg",
+          "sourceSHA256": "e44da0900c294b512fa74f0b9adfb553699201fa10c0fb62667a57602c9e0865",
+          "sourceBytes": 865871,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.505
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/m1014_Material_8.jpg",
+          "sourceSHA256": "584b16a7bea071774bc780cf0ed33e7b3831b8eb5a7ec7af4cc7fa6fdd3e38ce",
+          "sourceBytes": 463205,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.089
+        }
+      ]
+    },
+    {
+      "id": "Longwatch",
+      "kind": "weapon",
+      "role": "Longwatch bolt-action precision-rifle visual; existing 5-round capacity and 72 RPM remain project-authored.",
+      "upstreamModel": "addons/fc_weapons/assets/models/m2010.glb",
+      "upstreamModelSHA256": "d8bc2bb22b8edeec15b39de7b773fd5a31bafc18eb31d47034f8cfb5be355b66",
+      "master4K": "Assets/ArtSource/Weapons/Source/Longwatch_4K.glb.bytes",
+      "master4KSHA256": "fe3ac7d8024dd433d08ecee7f3bd26f55ca15905052fbc1805b8a418a2c79de7",
+      "master4KBytes": 6240808,
+      "runtime2K": "Assets/Resources/Models/Imported/Weapons/Longwatch.glb",
+      "runtime2KSHA256": "b7ffa5bdb133947cbdc21581c6b38547fd54dbe0d51c91e2b214aa6e3575944e",
+      "runtime2KBytes": 5601772,
+      "license": "CC0 1.0",
+      "creator": "TMC (own work)",
+      "creatorSourceURL": "https://github.com/zees-games/fc-weapons",
+      "attributionText": "M2010 ESR; original model authored by the upstream repository maintainer from public photographs and dimensions, with no third-party mesh or texture reused.",
+      "upstreamRepository": "https://github.com/zees-games/fc-weapons",
+      "upstreamCommit": "7c5f6917fe050211ab05974baa646a0cf0bbe113",
+      "modifications": [
+        "Re-embedded original native 4096x4096 PBR texture maps without upscaling for the retained 4K master.",
+        "Created a 2048x2048 Lanczos runtime texture derivative for the Android Resources path.",
+        "Preserved the source mesh topology and separated mechanical nodes.",
+        "Added a geometry-bounds-derived Muzzle transform node in source grip-origin metres."
+      ],
+      "muzzleLocalPositionSourceAxisMinusZMetres": [
+        -0.0043,
+        -0.00925,
+        -0.8305
+      ],
+      "geometry": {
+        "meshCount": 11,
+        "nodeCount": 15,
+        "triangleCount": 20840,
+        "skinCount": 0,
+        "animationClipCount": 0,
+        "nodeNames": [
+          "body",
+          "bolt",
+          "magazine",
+          "trigger",
+          "m2010",
+          "rear_base",
+          "rear_ring",
+          "front_base",
+          "front_ear-1",
+          "front_ear1",
+          "front_post",
+          "sight_rear",
+          "sight_front",
+          "stock",
+          "Muzzle"
+        ]
+      },
+      "rigged": false,
+      "hasAnimationClips": false,
+      "runtimeImages": [
+        {
+          "name": "m2010_normal",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 1582121
+        },
+        {
+          "name": "m2010_albedo",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 809848
+        },
+        {
+          "name": "m2010_orm",
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 2182027
+        }
+      ],
+      "sourceTextureMaps": [
+        {
+          "sourcePath": "originals/fc_weapons/models/m2010_m2010_normal.jpg",
+          "sourceSHA256": "ee49c802e6f8d30a66fb1722429876ded79e6f7a3961e75b4700ae483b095bce",
+          "sourceBytes": 1685094,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.0
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/m2010_m2010_albedo.jpg",
+          "sourceSHA256": "d8a83e8c3ca04d72ebfafbad92958a21ff2979a27122b7bc4c604c2cf77828e5",
+          "sourceBytes": 1275069,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.0
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/m2010_m2010_orm.jpg",
+          "sourceSHA256": "06e8416ffcd7e0bcdf2bb779798e5015ff7b49e9c59559d22fb5fa9b2d6259b9",
+          "sourceBytes": 2252864,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.0
+        }
+      ]
+    },
+    {
+      "id": "CombatKnife",
+      "kind": "combat_item",
+      "role": "Grounded tactical field-knife visual; no melee gameplay or damage system is added by this asset intake.",
+      "upstreamModel": "addons/fc_weapons/assets/models/combat_knife.glb",
+      "upstreamModelSHA256": "682ce5a3e67b8b1c64a8c9b77273bd03a2a5d5b9af3e24c4e42a64e787a59816",
+      "master4K": "Assets/ArtSource/Weapons/Source/CombatKnife_4K.glb.bytes",
+      "master4KSHA256": "8e923fc439dd1d4be32f52bfc945a87260807f47baa43559d97c2003ebde9fba",
+      "master4KBytes": 29310240,
+      "runtime2K": "Assets/Resources/Models/Imported/CombatItems/CombatKnife.glb",
+      "runtime2KSHA256": "529b496521e5f8fc6292720bf5361178f98fee8f759e8c3e573d790ce854c1af",
+      "runtime2KBytes": 10960344,
+      "license": "CC0 1.0",
+      "creator": "TMC (own work)",
+      "creatorSourceURL": "https://github.com/zees-games/fc-weapons",
+      "attributionText": "Clip-point field combat knife with fuller, swedge, guard, ribbed grip and pommel.",
+      "upstreamRepository": "https://github.com/zees-games/fc-weapons",
+      "upstreamCommit": "7c5f6917fe050211ab05974baa646a0cf0bbe113",
+      "modifications": [
+        "Re-embedded original native 4096x4096 PBR texture maps without upscaling for the retained 4K master.",
+        "Created a 2048x2048 Lanczos runtime texture derivative for the Android Resources path.",
+        "Preserved the source mesh topology and separated mechanical nodes."
+      ],
+      "muzzleLocalPositionSourceAxisMinusZMetres": null,
+      "geometry": {
+        "meshCount": 20,
+        "nodeCount": 20,
+        "triangleCount": 6650,
+        "skinCount": 0,
+        "animationClipCount": 0,
+        "nodeNames": [
+          "pommel",
+          "lanyard_hole",
+          "grip",
+          "grip_rib_0",
+          "grip_rib_1",
+          "grip_rib_2",
+          "grip_rib_3",
+          "grip_rib_4",
+          "grip_rib_5",
+          "grip_rib_6",
+          "grip_rib_7",
+          "grip_rib_8",
+          "ferrule",
+          "guard",
+          "guard_tip_0",
+          "guard_tip_1",
+          "ricasso",
+          "blade",
+          "fuller_a",
+          "fuller_b"
+        ]
+      },
+      "rigged": false,
+      "hasAnimationClips": false,
+      "runtimeImages": [
+        {
+          "name": null,
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 1024196
+        },
+        {
+          "name": null,
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 2774039
+        },
+        {
+          "name": null,
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "PNG",
+          "bytes": 6912246
+        }
+      ],
+      "sourceTextureMaps": [
+        {
+          "sourcePath": "originals/fc_weapons/models/combat_knife_0.jpg",
+          "sourceSHA256": "9f9ff0f5959e95ca4c73449e7facf499446aa98eb35dba9e7f30baeec81ac61d",
+          "sourceBytes": 2017343,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.205
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/combat_knife_1.jpg",
+          "sourceSHA256": "55ce26086a5ff907bb7035fa0bd14b531f06816b638736039351a2bc6d8fac7f",
+          "sourceBytes": 5833275,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.922
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/combat_knife_2.png",
+          "sourceSHA256": "d30f1cc13d9c59a67146fff96dee28ddefc2ba120ccf441b52c8ec7c20c3f4bc",
+          "sourceBytes": 21209754,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "PNG",
+          "embeddedMapMatchMAE": 0.101
+        }
+      ]
+    },
+    {
+      "id": "FragGrenade",
+      "kind": "combat_item",
+      "role": "Fragmentation-grenade visual; no explosion, fuse, damage or throw mechanics are added by this asset intake.",
+      "upstreamModel": "addons/fc_weapons/assets/models/frag_grenade.glb",
+      "upstreamModelSHA256": "56971b17473299e2a364b645ec25a10b31b7b2732c42c44d9ef6a6864bf6b5b8",
+      "master4K": "Assets/ArtSource/Weapons/Source/FragGrenade_4K.glb.bytes",
+      "master4KSHA256": "6fbc03154e019526edbe60cade19a3faedfb8fd7d3c0948204accbf08ea5f9bf",
+      "master4KBytes": 16186228,
+      "runtime2K": "Assets/Resources/Models/Imported/CombatItems/FragGrenade.glb",
+      "runtime2KSHA256": "4eadcf26ea3fb06cfc11fed03c2f9c53dd6835ce9c46dbc270006bed04824ffe",
+      "runtime2KBytes": 7516612,
+      "license": "CC0 1.0",
+      "creator": "TMC (own work)",
+      "creatorSourceURL": "https://github.com/zees-games/fc-weapons",
+      "attributionText": "Modern compact fragmentation-grenade prop with body seam, band, modeled fuze, spoon, split pin and pull ring.",
+      "upstreamRepository": "https://github.com/zees-games/fc-weapons",
+      "upstreamCommit": "7c5f6917fe050211ab05974baa646a0cf0bbe113",
+      "modifications": [
+        "Re-embedded original native 4096x4096 PBR texture maps without upscaling for the retained 4K master.",
+        "Created a 2048x2048 Lanczos runtime texture derivative for the Android Resources path.",
+        "Preserved the source mesh topology and separated mechanical nodes."
+      ],
+      "muzzleLocalPositionSourceAxisMinusZMetres": null,
+      "geometry": {
+        "meshCount": 15,
+        "nodeCount": 15,
+        "triangleCount": 5240,
+        "skinCount": 0,
+        "animationClipCount": 0,
+        "nodeNames": [
+          "body",
+          "seam",
+          "band",
+          "base_ring",
+          "fuze_neck",
+          "fuze_body",
+          "fuze_striker",
+          "fuze_rivet",
+          "spoon",
+          "spoon_rib",
+          "pin",
+          "pin_leg_a",
+          "pin_leg_b",
+          "pin_eye",
+          "pull_ring"
+        ]
+      },
+      "rigged": false,
+      "hasAnimationClips": false,
+      "runtimeImages": [
+        {
+          "name": null,
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 1487972
+        },
+        {
+          "name": null,
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 2821511
+        },
+        {
+          "name": null,
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 2996994
+        }
+      ],
+      "sourceTextureMaps": [
+        {
+          "sourcePath": "originals/fc_weapons/models/frag_grenade_0.jpg",
+          "sourceSHA256": "cb9f83950d3ae139643a2d53e3af288f05dd0ff418cb815fb8fb936ef3e9bbbc",
+          "sourceBytes": 2893520,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.293
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/frag_grenade_1.jpg",
+          "sourceSHA256": "e701e9b44761d50d04d81e7bfae44e0aa09c54289c773a1a3fae6c92a4af06a1",
+          "sourceBytes": 6061891,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.828
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/frag_grenade_2.jpg",
+          "sourceSHA256": "ac0cebd37b14c8e75d408858d7ae48329ae5895098ca2f4d9ff9fa15a028d6fb",
+          "sourceBytes": 7020683,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.555
+        }
+      ]
+    },
+    {
+      "id": "SmokeGrenade",
+      "kind": "combat_item",
+      "role": "Smoke-grenade visual; no smoke VFX, fuse, throw or gameplay mechanics are added by this asset intake.",
+      "upstreamModel": "addons/fc_weapons/assets/models/smoke_grenade.glb",
+      "upstreamModelSHA256": "1e49e7f255e1dc5a2183912e3d419b321919a6bc72b4ae109a3d8c05fcd73b16",
+      "master4K": "Assets/ArtSource/Weapons/Source/SmokeGrenade_4K.glb.bytes",
+      "master4KSHA256": "c8df850f70bdae51ed91702bce87aff75219603a087d721272150db6e3be8769",
+      "master4KBytes": 15955536,
+      "runtime2K": "Assets/Resources/Models/Imported/CombatItems/SmokeGrenade.glb",
+      "runtime2KSHA256": "5fbd0f61040b0fae5553f8c0611f6cad8073e48ad486ddc16a603c716785a3b2",
+      "runtime2KBytes": 7421492,
+      "license": "CC0 1.0",
+      "creator": "TMC (own work)",
+      "creatorSourceURL": "https://github.com/zees-games/fc-weapons",
+      "attributionText": "Modern smoke-grenade prop with modeled vent ports, fuze, spoon, split pin and pull ring.",
+      "upstreamRepository": "https://github.com/zees-games/fc-weapons",
+      "upstreamCommit": "7c5f6917fe050211ab05974baa646a0cf0bbe113",
+      "modifications": [
+        "Re-embedded original native 4096x4096 PBR texture maps without upscaling for the retained 4K master.",
+        "Created a 2048x2048 Lanczos runtime texture derivative for the Android Resources path.",
+        "Preserved the source mesh topology and separated mechanical nodes."
+      ],
+      "muzzleLocalPositionSourceAxisMinusZMetres": null,
+      "geometry": {
+        "meshCount": 22,
+        "nodeCount": 22,
+        "triangleCount": 4772,
+        "skinCount": 0,
+        "animationClipCount": 0,
+        "nodeNames": [
+          "body",
+          "rim_bottom",
+          "rim_top",
+          "top_plate",
+          "seam",
+          "band",
+          "band_low",
+          "vent_0",
+          "vent_1",
+          "vent_2",
+          "vent_3",
+          "fuze_neck",
+          "fuze_body",
+          "fuze_striker",
+          "fuze_rivet",
+          "spoon",
+          "spoon_rib",
+          "pin",
+          "pin_leg_a",
+          "pin_leg_b",
+          "pin_eye",
+          "pull_ring"
+        ]
+      },
+      "rigged": false,
+      "hasAnimationClips": false,
+      "runtimeImages": [
+        {
+          "name": null,
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 1380998
+        },
+        {
+          "name": null,
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 2649900
+        },
+        {
+          "name": null,
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 3170500
+        }
+      ],
+      "sourceTextureMaps": [
+        {
+          "sourcePath": "originals/fc_weapons/models/smoke_grenade_0.jpg",
+          "sourceSHA256": "047abf7a8fb30f7e2ee7030b326df69b34d8eb0a708ddd2f9fcfefe8c6a379e9",
+          "sourceBytes": 2656292,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.309
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/smoke_grenade_1.jpg",
+          "sourceSHA256": "725e104fe02d166d6a6720bc3dd97b87c9df4abd1e51127060a4c420f09b19dc",
+          "sourceBytes": 5646717,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.746
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/smoke_grenade_2.jpg",
+          "sourceSHA256": "de60f33f783a48d887495c04abf229c90d66c950c56b38b7db33f9ff69e0a284",
+          "sourceBytes": 7432430,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.593
+        }
+      ]
+    },
+    {
+      "id": "FlashGrenade",
+      "kind": "combat_item",
+      "role": "Flashbang visual; no flash VFX, fuse, throw or gameplay mechanics are added by this asset intake.",
+      "upstreamModel": "addons/fc_weapons/assets/models/flash_grenade.glb",
+      "upstreamModelSHA256": "00c598c9f2109190b66bf10ef04ec08c4cc85fd2c4387d64f3da0f5048e63d07",
+      "master4K": "Assets/ArtSource/Weapons/Source/FlashGrenade_4K.glb.bytes",
+      "master4KSHA256": "267ca27331524701036bcb73d174b695c7ab5ae8da8fd98905c60a0d7ffa7898",
+      "master4KBytes": 15557948,
+      "runtime2K": "Assets/Resources/Models/Imported/CombatItems/FlashGrenade.glb",
+      "runtime2KSHA256": "a3fe81e5cbb1a586c3672f2de51fb525ce97467beaa54634b60245fcf0d7b10d",
+      "runtime2KBytes": 7211720,
+      "license": "CC0 1.0",
+      "creator": "TMC (own work)",
+      "creatorSourceURL": "https://github.com/zees-games/fc-weapons",
+      "attributionText": "Modern flashbang prop with modeled split pin and pull ring.",
+      "upstreamRepository": "https://github.com/zees-games/fc-weapons",
+      "upstreamCommit": "7c5f6917fe050211ab05974baa646a0cf0bbe113",
+      "modifications": [
+        "Re-embedded original native 4096x4096 PBR texture maps without upscaling for the retained 4K master.",
+        "Created a 2048x2048 Lanczos runtime texture derivative for the Android Resources path.",
+        "Preserved the source mesh topology and separated mechanical nodes."
+      ],
+      "muzzleLocalPositionSourceAxisMinusZMetres": null,
+      "geometry": {
+        "meshCount": 6,
+        "nodeCount": 6,
+        "triangleCount": 6232,
+        "skinCount": 0,
+        "animationClipCount": 0,
+        "nodeNames": [
+          "static_0",
+          "pin",
+          "pin_leg_a",
+          "pin_leg_b",
+          "pin_eye",
+          "pull_ring"
+        ]
+      },
+      "rigged": false,
+      "hasAnimationClips": false,
+      "runtimeImages": [
+        {
+          "name": null,
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 1303968
+        },
+        {
+          "name": null,
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 2667483
+        },
+        {
+          "name": null,
+          "resolution": [
+            2048,
+            2048
+          ],
+          "format": "JPEG",
+          "bytes": 2953118
+        }
+      ],
+      "sourceTextureMaps": [
+        {
+          "sourcePath": "originals/fc_weapons/models/flash_grenade_0.jpg",
+          "sourceSHA256": "74c39ad470460e55c825efcda9de55031bb3b78fa54f5b48324a308a74b9908b",
+          "sourceBytes": 2600492,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.245
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/flash_grenade_1.jpg",
+          "sourceSHA256": "6719caba61a61ba3b9e132cf67b911495300c7b577ee42a9042a92f28cf9ed87",
+          "sourceBytes": 5661565,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.783
+        },
+        {
+          "sourcePath": "originals/fc_weapons/models/flash_grenade_2.jpg",
+          "sourceSHA256": "13aafc4cee8653a8384817835a4c914f771bfac2b080ab9c845e0e3e00546a23",
+          "sourceBytes": 7008738,
+          "sourceResolution": [
+            4096,
+            4096
+          ],
+          "format": "JPEG",
+          "embeddedMapMatchMAE": 0.616
+        }
+      ]
+    }
+  ],
+  "qualityBoundary": {
+    "rigging": "No selected GLB contains skins or animation clips; moving parts are independent named mesh nodes and require authored Unity animation clips/events.",
+    "lod": "No LOD meshes are included in this intake. Weapon LOD authoring and Android GPU/memory profiling remain a Unity production gate.",
+    "collision": "No collision hulls or Rigidbody/throw/melee gameplay are authored by this import.",
+    "visualReview": "Static GLB structure and texture-resolution checks run here; Unity shoulder-camera grip/orientation/material visual sign-off remains mandatory.",
+    "gameplay": "Existing WeaponDefinition IDs, damage, cadence, range, ammo, reload, weight, progression and save data are not changed."
+  }
+}
