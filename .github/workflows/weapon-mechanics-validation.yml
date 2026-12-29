@@ -1,0 +1,49 @@
+name: Weapon Mechanics DSP Validation
+
+on:
+  pull_request:
+    paths:
+      - "Assets/Scripts/Combat/WeaponMechanic*.cs"
+      - "Assets/Scripts/Combat/WeaponMechanics*.cs"
+      - "Assets/Scripts/Combat/WeaponController.cs"
+      - "Assets/Scripts/Audio/NaisTemporalAudioScheduler.cs"
+      - "Tools/WeaponMechanicsHarness/**"
+      - "scripts/tests/test_weapon_mechanics_audio_sync.py"
+      - ".github/workflows/weapon-mechanics-validation.yml"
+  push:
+    branches:
+      - integration/ajax-audio-2026-12-30
+    paths:
+      - "Assets/Scripts/Combat/WeaponMechanic*.cs"
+      - "Assets/Scripts/Combat/WeaponMechanics*.cs"
+      - "Assets/Scripts/Combat/WeaponController.cs"
+      - "Assets/Scripts/Audio/NaisTemporalAudioScheduler.cs"
+      - "Tools/WeaponMechanicsHarness/**"
+      - "scripts/tests/test_weapon_mechanics_audio_sync.py"
+      - ".github/workflows/weapon-mechanics-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weapon-mechanics-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deterministic-audio:
+    name: Procedural Foley and mechanical timeline validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Run production-linked DSP and PCM harness
+        run: dotnet run --configuration Release --project Tools/WeaponMechanicsHarness/WeaponMechanicsHarness.csproj
+      - name: Check whitespace errors
+        run: git diff --check
