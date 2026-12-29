@@ -31,10 +31,13 @@ Source branch: `feature/ajax-production-animation-2026-12-29`
    `STAGED_QUARANTINED_NOT_IMPORTED_NOT_RUNTIME`.
 5. **Editor retarget pipeline** is implemented in
    `Assets/Editor/AjaxAnimationLibraryTools.cs`. It imports the FBX as a
-   Humanoid source, selects 18 named clips, creates a separate
+   Humanoid source, strips exporter armature/baselayer take labels before
+   resolving animation names, selects 18 states, creates a separate
    `AjaxProduction.controller`, and updates only the non-active
-   `AjaxRigged.prefab`. The live `Assets/Prefabs/Player/Ajax.prefab` is never
-   written by this tool.
+   `AjaxRigged.prefab`. Takeoff, airborne fall and landing are mapped to
+   `Jump_Start`, `Jump_Loop` and `Jump_Land`; pistol aim uses
+   `Pistol_Aim_Neutral` rather than an arbitrary up/down aim clip. The live
+   `Assets/Prefabs/Player/Ajax.prefab` is never written by this tool.
 6. **Texture sampling profile** is integrated into the Ajax spawn path. It sets
    per-texture runtime filter mode and anisotropy for oblique camouflage, vest,
    pouch and boot surfaces, plus an explicit skinning quality policy. It does
