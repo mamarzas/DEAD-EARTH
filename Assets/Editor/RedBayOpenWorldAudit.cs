@@ -145,7 +145,7 @@ namespace DeadEarth.EditorTools
                         string[] routeNames =
                         {
                             "main_mission", "north_ridge", "west_cove",
-                            "west_cove_return", "western_flank", "eastern_flank"
+                            "western_flank", "eastern_flank"
                         };
                         foreach (string routeName in routeNames)
                         {
