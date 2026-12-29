@@ -83,6 +83,17 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
         self.assertIn("ImportedWeaponPrefabBindsOnlyItsRealMechanicalNodes", read("Assets/Tests/EditMode/WeaponMechanicsIntegrationTests.cs"))
         self.assertIn("EveryWeaponAndCueProducesFiniteBoundedSampleRateAwareAudio", read("Assets/Tests/EditMode/WeaponMechanicsIntegrationTests.cs"))
 
+    def test_license_free_harness_links_the_exact_production_sources(self):
+        harness = read("Tools/WeaponMechanicsHarness/WeaponMechanicsHarness.csproj")
+        runner = read("Tools/WeaponMechanicsHarness/Program.cs")
+        workflow = read(".github/workflows/weapon-mechanics-validation.yml")
+        self.assertIn("../../Assets/Scripts/Combat/WeaponMechanicsTimelineMath.cs", harness)
+        self.assertIn("../../Assets/Scripts/Combat/WeaponMechanicFoleySynthesizer.cs", harness)
+        self.assertIn("ValidateTimeline()", runner)
+        self.assertIn("ValidateProceduralAudio()", runner)
+        self.assertIn("dotnet run --configuration Release", workflow)
+        self.assertIn("PeakTarget", read("Assets/Scripts/Combat/WeaponMechanicFoleySynthesizer.cs"))
+
     def test_no_second_audio_engine_or_unreviewed_runtime_package_is_added(self):
         packages = read("Packages/manifest.json")
         self.assertNotIn("FMOD", packages)

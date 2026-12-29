@@ -1,0 +1,36 @@
+name: Weapon mechanics production math and Foley validation
+
+on:
+  pull_request:
+    paths:
+      - "Assets/Scripts/Combat/WeaponMechanic*.cs"
+      - "Assets/Scripts/Combat/WeaponMechanics*.cs"
+      - "Tools/WeaponMechanicsHarness/**"
+      - ".github/workflows/weapon-mechanics-validation.yml"
+  push:
+    branches:
+      - main
+      - "feature/weapon-mechanics-dsp-sync-*"
+      - "integration/nais-weapon-assets-*"
+    paths:
+      - "Assets/Scripts/Combat/WeaponMechanic*.cs"
+      - "Assets/Scripts/Combat/WeaponMechanics*.cs"
+      - "Tools/WeaponMechanicsHarness/**"
+      - ".github/workflows/weapon-mechanics-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-math-and-foley:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Execute production timeline and Foley source
+        run: dotnet run --configuration Release --project Tools/WeaponMechanicsHarness/WeaponMechanicsHarness.csproj

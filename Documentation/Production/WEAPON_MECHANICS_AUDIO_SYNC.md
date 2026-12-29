@@ -118,6 +118,12 @@ External references examined:
 
 The selected implementation is native C# synthesis feeding the existing runtime. No third-party package or new native binary is added.
 
+## License-free production-source validation
+
+`Tools/WeaponMechanicsHarness` links the exact production `WeaponMechanicsTimelineMath.cs`, `WeaponMechanicCue.cs`, and `WeaponMechanicFoleySynthesizer.cs` files into a .NET 8 runner. It executes 200,001 normalized phase samples, checks monotonic eject/seat and bolt rearward/return curves, then generates and validates all 30 weapon/cue combinations at 22.05, 44.1, 48 and 96 kHz (120 waveform cases). It checks deterministic sample identity, finite PCM, peak normalization, DC bias and RMS bounds without requiring a Unity license or substituting a duplicate test implementation.
+
+The Unity EditMode suite separately loads all six imported weapon Resources prefabs, validates actual bound nodes and projected travel, drives magazine/bolt/charging-handle transforms through the runtime pose function, checks rest-pose cancellation, reads the generated AudioClip samples, and verifies the device-derived DSP lead. Those Unity tests still require the pinned Unity Editor and imported LFS payloads.
+
 ## Validation and release boundary
 
 This change adds:
