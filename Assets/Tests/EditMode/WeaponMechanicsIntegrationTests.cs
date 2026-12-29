@@ -97,27 +97,30 @@ namespace DeadEarth.Tests.EditMode
                 Vector3 magRest = mag ? mag.localPosition : Vector3.zero;
                 Vector3 boltRest = bolt ? bolt.localPosition : Vector3.zero;
                 Vector3 handleRest = handle ? handle.localPosition : Vector3.zero;
+                Vector3 magRestWorld = mag ? mag.position : Vector3.zero;
+                Vector3 boltRestWorld = bolt ? bolt.position : Vector3.zero;
+                Vector3 handleRestWorld = handle ? handle.position : Vector3.zero;
 
                 InvokePose(runtime, 0.40f);
                 if (expectMagazine)
-                    Assert.Greater(Vector3.Distance(mag.localPosition, magRest), 0.017f,
+                    Assert.Greater(Vector3.Distance(mag.position, magRestWorld), 0.017f,
                         weaponId + " magazine must translate during the eject/clear phase.");
                 else
                     Assert.IsNull(mag);
                 if (bolt)
-                    Assert.That(Vector3.Distance(bolt.localPosition, boltRest), Is.LessThan(0.00001f));
+                    Assert.That(Vector3.Distance(bolt.position, boltRestWorld), Is.LessThan(0.00001f));
 
                 InvokePose(runtime, 0.855f);
-                Assert.Greater(Vector3.Distance(bolt.localPosition, boltRest), 0.007f,
+                Assert.Greater(Vector3.Distance(bolt.position, boltRestWorld), 0.007f,
                     weaponId + " bolt/slide must translate during the rearward phase.");
                 if (handle)
-                    Assert.Greater(Vector3.Distance(handle.localPosition, handleRest), 0.005f,
+                    Assert.Greater(Vector3.Distance(handle.position, handleRestWorld), 0.005f,
                         weaponId + " charging handle must follow the bolt travel.");
 
                 InvokePose(runtime, 0.95f);
-                if (mag) Assert.That(Vector3.Distance(mag.localPosition, magRest), Is.LessThan(0.00001f));
-                if (bolt) Assert.That(Vector3.Distance(bolt.localPosition, boltRest), Is.LessThan(0.00001f));
-                if (handle) Assert.That(Vector3.Distance(handle.localPosition, handleRest), Is.LessThan(0.00001f));
+                if (mag) Assert.That(Vector3.Distance(mag.position, magRestWorld), Is.LessThan(0.00001f));
+                if (bolt) Assert.That(Vector3.Distance(bolt.position, boltRestWorld), Is.LessThan(0.00001f));
+                if (handle) Assert.That(Vector3.Distance(handle.position, handleRestWorld), Is.LessThan(0.00001f));
 
                 InvokePose(runtime, 0.855f);
                 runtime.CancelAndReset();
