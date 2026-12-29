@@ -57,7 +57,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check Pillow==11.1.0
 
       - name: Run recipe and archetype contract tests
-        run: python -m unittest Tools/CharacterRigHarvest/test_ara3d_character_pipeline.py -v
+        run: python -m unittest discover -s Tools/CharacterRigHarvest -p 'test_ara3d_character_pipeline.py' -v
 
       - name: Prepare complete Ara CLI HumanParams
         run: |
