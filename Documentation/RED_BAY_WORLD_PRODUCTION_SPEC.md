@@ -90,10 +90,11 @@ Do not treat primitive blockout meshes as final assets. Every hero asset needs a
 - Each terrain layer uses a diffuse map, normal map and linear mask map (metallic / AO / height / smoothness channels); current generator targets 512 px tiling textures as a mobile-conscious baseline.
 - Story architecture uses seven shared URP/Lit PBR material families with 1K base-colour, normal and metallic/gloss maps.
 - The 500-point detail pass is combined into 24 m sector meshes; the 28 placed prop instances use LODGroup-based distance transitions.
+- Terrain understory uses a 512 × 512 density grid over the 1,024 m terrain (2 m per cell), with separate grass, fern and reed layers. The grass mask is bounded by the Hyrcanian forest's X/Z biome extents and slope mask; it is deliberately not multiplied by river proximity. Fern density uses a smooth riparian-moisture factor, while reeds use a bank band approximately 7–105 m from the river centerline and never the active channel. A common route mask is applied to all three layers. The runtime keeps the existing 78 m detail draw distance and GPU-instanced billboard rendering.
 - Terrain must have no legacy corridor holes.
 - Terrain route relief should transition continuously into inland slopes.
 - Terrain trees use three distinct broadleaf prototypes.
-- Understory is sparse and mask-driven; it must not cover the main trail, river channel or steep slopes.
+- Understory density is ecology-driven rather than a river-only mask: grass covers the broad forest floor, ferns are biased toward moist/shaded river margins, and reeds occupy only the riparian bank band. A shared slope/route exclusion prevents vegetation from obscuring traversal or objectives.
 - Water and rain should not cast unnecessary real-time shadows.
 - Hero props need authored LODs and simplified collision meshes.
 - Use decals selectively; avoid stacked transparent surfaces and large full-screen particle emitters.
