@@ -84,6 +84,9 @@ namespace DeadEarth.Characters
         private Vector3 localPlanarVelocity;
         private Vector3 previousLocalPlanarVelocity;
         private Vector3 localAcceleration;
+        private Vector3 localAngularVelocityDegreesPerSecond;
+        private Quaternion previousActorRotation = Quaternion.identity;
+        private bool hasRotationSample;
         private Vector3 impactDirectionLocal;
         private Transform lastHitBone;
         private float verticalSpeed;
@@ -291,6 +294,9 @@ namespace DeadEarth.Characters
             lastNeuroMotor = default;
             previousPosition = transform.position;
             hasPositionSample = true;
+            previousActorRotation = transform.rotation;
+            hasRotationSample = true;
+            localAngularVelocityDegreesPerSecond = Vector3.zero;
             idlePhase = (GetInstanceID() & 1023) * 0.00613592315f;
             isBound = true;
         }
@@ -553,8 +559,11 @@ namespace DeadEarth.Characters
                 Mathf.Max(inspectWeight * 0.22f, signalWeight * 0.24f));
             lastNeuroMotor = neuroMotor.Step(
                 deltaTime, gaitPhase, speed, localPlanarVelocity, localAcceleration,
-                verticalSpeed, grounded, effectiveAction, gripIntent, bodyState,
-                Mathf.Max(narrativeTension, threatLevel), Time.time, idlePhase);
+                localAngularVelocityDegreesPerSecond, verticalSpeed, grounded,
+                effectiveAction, gripIntent, bodyState,
+                Mathf.Max(narrativeTension, threatLevel), Time.time, idlePhase,
+                Mathf.Max(0.35f, focusWeight));
+            speed01 *= Mathf.Lerp(0.88f, 1f, lastNeuroMotor.MotorForceCapacity);
 
             float recoil = impactPulse;
             float lateralRecoil = impactDirectionLocal.x * recoil;
@@ -604,6 +613,7 @@ namespace DeadEarth.Characters
             localAcceleration = (localPlanarVelocity - previousLocalPlanarVelocity) / deltaTime;
             localAcceleration = Vector3.ClampMagnitude(localAcceleration, 30f);
             previousLocalPlanarVelocity = localPlanarVelocity;
+            SampleAngularVelocity(deltaTime);
 
             if (!wasGrounded && grounded && verticalSpeed < -1f)
                 landingPulse = Mathf.Clamp01(Mathf.Abs(verticalSpeed) / 14f);
@@ -611,6 +621,30 @@ namespace DeadEarth.Characters
             wasGrounded = grounded;
             headLag = Mathf.Lerp(headLag, -localAcceleration.z * secondaryMotion,
                 1f - Mathf.Exp(-poseBlendSpeed * deltaTime));
+        }
+
+        private void SampleAngularVelocity(float deltaTime)
+        {
+            Quaternion currentRotation = transform.rotation;
+            if (!hasRotationSample)
+            {
+                previousActorRotation = currentRotation;
+                hasRotationSample = true;
+                localAngularVelocityDegreesPerSecond = Vector3.zero;
+                return;
+            }
+
+            Quaternion deltaRotation = currentRotation * Quaternion.Inverse(previousActorRotation);
+            deltaRotation.ToAngleAxis(out float angleDegrees, out Vector3 axis);
+            if (angleDegrees > 180f)
+                angleDegrees -= 360f;
+
+            Vector3 angularWorld = axis.sqrMagnitude > 0.000001f
+                ? axis.normalized * (angleDegrees / Mathf.Max(0.0001f, deltaTime))
+                : Vector3.zero;
+            localAngularVelocityDegreesPerSecond = Vector3.ClampMagnitude(
+                transform.InverseTransformDirection(angularWorld), 540f);
+            previousActorRotation = currentRotation;
         }
 
         private void BlendActionWeights(float deltaTime, ActorAction effectiveAction)
@@ -671,10 +705,13 @@ namespace DeadEarth.Characters
             float crouch = Mathf.Clamp01(crouchWeight + sitWeight);
             float accelerationPitch = Mathf.Clamp(localAcceleration.z / 16f, -1f, 1f);
             float lean = forward * accelerationLean + accelerationPitch * accelerationLean * 0.45f;
-            float sway = secondaryMotion * (Mathf.Clamp(localAcceleration.x / 16f, -1f, 1f) * 3.5f);
+            float sway = secondaryMotion *
+                (Mathf.Clamp(localAcceleration.x / 16f, -1f, 1f) * 3.5f) *
+                (1f - motor.CoContraction * 0.28f);
             ActorPhysiologySnapshot bodyState = physiology.Snapshot;
 
-            float pelvisPitch = -lean * 0.32f + motor.AxialBrace * 1.1f + crouch * crouchBend * 0.28f +
+            float pelvisPitch = -lean * 0.32f + motor.AxialBrace * 1.1f +
+                motor.AnticipatoryLeanPitchDegrees * 0.35f + crouch * crouchBend * 0.28f +
                 inspectWeight * 4f + reflectWeight * 5f +
                 narrativeTension * 0.7f - narrativeConfidence * 0.25f +
                 landingPulse * 5f + recoil * pitchRecoil * 5f +
@@ -682,7 +719,8 @@ namespace DeadEarth.Characters
             float pelvisRoll = -side * 2.5f - sway +
                 (1f - bodyState.Balance) * 2.2f *
                 Mathf.Sin(gaitPhase * 0.5f + idlePhase) +
-                motor.VestibularCounterRoll * 0.55f;
+                motor.VestibularCounterRoll * 0.55f +
+                motor.AnticipatoryLeanRollDegrees * 0.35f;
             Apply(ActorBone.Pelvis,
                 new Vector3(pelvisPitch, Mathf.Sin(gaitPhase * 0.5f) * speed01 * 1.8f,
                     pelvisRoll),
@@ -701,9 +739,11 @@ namespace DeadEarth.Characters
                     escortWeight * 1.5f + narrativeTension * 1.6f -
                     narrativeConfidence * 0.75f + physiology.Snapshot.MuscleFatigue * 2.4f +
                     bodyState.CarriedLoad * 2.8f + motor.AxialBrace * 1.4f +
+                    motor.AnticipatoryLeanPitchDegrees * 0.65f +
                     (1f - bodyState.Balance) * 1.8f + deathWeight * 12f,
                     -side * 1.2f, side * 2.4f + sway * 0.55f + limpAsymmetry +
-                    motor.VestibularCounterRoll * 0.38f));
+                    motor.VestibularCounterRoll * 0.38f +
+                    motor.AnticipatoryLeanRollDegrees * 0.58f));
 
             float focus = focusWeight * focusPosture;
             float ascent = Mathf.Clamp01(verticalSpeed / 6f);
@@ -714,7 +754,8 @@ namespace DeadEarth.Characters
             float inspect = inspectWeight;
             float signal = signalWeight;
             float reflect = reflectWeight;
-            float armSwing = legSwing * (armCounterSwing / 24f) * speed01;
+            float armSwing = legSwing * (armCounterSwing / 24f) * speed01 *
+                (1f - motor.CoContraction * 0.18f);
             float idleStillness = Mathf.Clamp01(1f - speed01 * 1.6f);
             float breathingRadiansPerSecond = bodyState.BreathingRatePerMinute *
                 (Mathf.PI * 2f / 60f);
@@ -795,16 +836,20 @@ namespace DeadEarth.Characters
                 rightLegHit + airWeight * (ascent * 5f - descent * 4f) + rightLegInjury * 3f, 0f, -side * 1.2f));
             Apply(ActorBone.LeftShin, new Vector3(Mathf.Max(0f, -leftLeg) * 0.72f +
                 crouch * crouchBend * 0.9f + sitWeight * 28f +
-                motor.LeftKneeFlexion * 1.7f, 0f, 0f));
+                motor.LeftKneeFlexion * 1.7f +
+                motor.LandingAbsorption * 8f, 0f, 0f));
             Apply(ActorBone.RightShin, new Vector3(Mathf.Max(0f, -rightLeg) * 0.72f +
                 crouch * crouchBend * 0.9f + sitWeight * 28f +
-                motor.RightKneeFlexion * 1.7f, 0f, 0f));
+                motor.RightKneeFlexion * 1.7f +
+                motor.LandingAbsorption * 8f, 0f, 0f));
             Apply(ActorBone.LeftFoot, new Vector3(Mathf.Max(0f, leftLeg) * 0.25f -
                 airWeight * 8f + landingPulse * 9f + leftLegInjury * 2f +
-                motor.LeftAnkleStiffness * 1.2f, 0f, side * 1.2f));
+                motor.LeftAnkleStiffness * 1.2f +
+                motor.LandingAbsorption * 4f + motor.SlipRisk * 2f, 0f, side * 1.2f));
             Apply(ActorBone.RightFoot, new Vector3(Mathf.Max(0f, rightLeg) * 0.25f -
                 airWeight * 8f + landingPulse * 9f + rightLegInjury * 2f +
-                motor.RightAnkleStiffness * 1.2f, 0f, side * 1.2f));
+                motor.RightAnkleStiffness * 1.2f +
+                motor.LandingAbsorption * 4f + motor.SlipRisk * 2f, 0f, side * 1.2f));
 
         }
 
@@ -922,11 +967,19 @@ namespace DeadEarth.Characters
             }
 
             Apply(ActorBone.Neck, new Vector3(headLag * 0.6f + lookPitch * 0.28f -
-                motor.NeckStabilization * motor.VestibularCounterRoll * 0.10f,
-                lookYaw * 0.35f, listenTilt - lateralRecoil * recoil * 4f));
+                motor.NeckStabilization * motor.VestibularCounterRoll * 0.10f +
+                motor.HeadCounterPitchDegrees * 0.35f,
+                lookYaw * 0.35f + motor.HeadCounterYawDegrees * 0.35f,
+                listenTilt - lateralRecoil * recoil * 4f));
             Apply(ActorBone.Head, new Vector3(-headLag * 0.35f + lookPitch * 0.65f +
-                recoil * impactDirectionLocal.z * 7f, lookYaw * 0.65f,
+                recoil * impactDirectionLocal.z * 7f + motor.HeadCounterPitchDegrees,
+                lookYaw * 0.65f + motor.HeadCounterYawDegrees,
                 listenTilt * 1.5f - lateralRecoil * recoil * 6f));
+            Vector3 eyePose = new Vector3(
+                motor.EyeCounterPitchDegrees - lookPitch * 0.12f,
+                motor.EyeCounterYawDegrees + lookYaw * 0.12f, 0f);
+            Apply(ActorBone.LeftEye, eyePose);
+            Apply(ActorBone.RightEye, eyePose);
             Apply(ActorBone.Muzzle, new Vector3(lookPitch * 0.25f, lookYaw * 0.2f, 0f));
         }
 
@@ -992,9 +1045,20 @@ namespace DeadEarth.Characters
                 pair.Value.Pose.Restore(pair.Key);
         }
 
+        private void OnEnable()
+        {
+            previousActorRotation = transform.rotation;
+            hasRotationSample = true;
+            localAngularVelocityDegreesPerSecond = Vector3.zero;
+        }
+
         private void OnDisable()
         {
             RestoreAllChannels();
+            neuroMotor.Reset();
+            lastNeuroMotor = default;
+            localAngularVelocityDegreesPerSecond = Vector3.zero;
+            hasRotationSample = false;
         }
 
         private void OnDestroy()
@@ -1025,7 +1089,10 @@ namespace DeadEarth.Characters
                 "% | fast " + (lastNeuroMotor.FastMotorUnitRecruitment * 100f).ToString("0") +
                 "% | capacity " + (lastNeuroMotor.MotorForceCapacity * 100f).ToString("0") +
                 "% | brace " + (lastNeuroMotor.AxialBrace * 100f).ToString("0") +
-                "% | tremor " + (lastNeuroMotor.TremorAmplitude * 100f).ToString("0") + "%";
+                "% | tremor " + (lastNeuroMotor.TremorAmplitude * 100f).ToString("0") +
+                "% | gaze " + lastNeuroMotor.EyeCounterYawDegrees.ToString("0.0") + " deg" +
+                " | landing " + (lastNeuroMotor.LandingAbsorption * 100f).ToString("0") +
+                "% | slip " + (lastNeuroMotor.SlipRisk * 100f).ToString("0") + "%";
         }
     }
 }

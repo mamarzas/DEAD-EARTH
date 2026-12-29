@@ -73,6 +73,19 @@ class AjaxNeuroMotorContractTests(unittest.TestCase):
         self.assertIn("motor.TremorOscillation", embodiment)
         self.assertIn("animator.applyRootMotion", source("Assets/Editor/AjaxAnimationLibraryTools.cs"))
 
+    def test_eye_joints_are_optional_and_only_bound_when_present_in_the_real_skeleton(self):
+        anatomy = source("Assets/Scripts/Characters/ActorAnatomyRig.cs")
+        embodiment = source("Assets/Scripts/Characters/ActorEmbodiment.cs")
+        tests = source("Assets/Tests/EditMode/ActorAnatomyRigTests.cs")
+        self.assertIn("new SlotDefinition(ActorBone.LeftEye", anatomy)
+        self.assertIn("new SlotDefinition(ActorBone.RightEye", anatomy)
+        self.assertIn("HumanBodyBones.LeftEye", anatomy)
+        self.assertIn("HumanBodyBones.RightEye", anatomy)
+        self.assertIn("Apply(ActorBone.LeftEye, eyePose)", embodiment)
+        self.assertIn("Apply(ActorBone.RightEye, eyePose)", embodiment)
+        self.assertIn("Assert.IsNotNull(rig.Get(ActorBone.LeftEye))", tests)
+        self.assertIn("Assert.IsNotNull(rig.Get(ActorBone.RightEye))", tests)
+
     def test_neuromotor_regression_suite_exercises_physiology_reflexes_and_determinism(self):
         tests = source("Assets/Tests/EditMode/ActorNeuroMotorSystemTests.cs")
         for token in (

@@ -29,6 +29,14 @@ namespace DeadEarth.Characters
         public float TremorAmplitude { get; internal set; }
         public float TremorOscillation { get; internal set; }
         public float RespiratoryCoupling { get; internal set; }
+        public float EyeCounterYawDegrees { get; internal set; }
+        public float EyeCounterPitchDegrees { get; internal set; }
+        public float HeadCounterYawDegrees { get; internal set; }
+        public float HeadCounterPitchDegrees { get; internal set; }
+        public float LandingAbsorption { get; internal set; }
+        public float SlipRisk { get; internal set; }
+        public float AnticipatoryLeanPitchDegrees { get; internal set; }
+        public float AnticipatoryLeanRollDegrees { get; internal set; }
     }
 
     /// <summary>
@@ -65,6 +73,14 @@ namespace DeadEarth.Characters
         private float gripState;
         private float coContractionState;
         private float tremorEnvelopeState;
+        private float eyeCounterYawState;
+        private float eyeCounterPitchState;
+        private float headCounterYawState;
+        private float headCounterPitchState;
+        private float landingAbsorptionState;
+        private float slipRiskState;
+        private float anticipatoryPitchState;
+        private float anticipatoryRollState;
 
         public ActorNeuroMotorOutput Step(
             float deltaTime,
@@ -80,6 +96,29 @@ namespace DeadEarth.Characters
             float threat,
             float timeSeconds,
             float actorPhaseOffset)
+        {
+            return Step(deltaTime, gaitPhaseRadians, groundSpeedMetersPerSecond,
+                localPlanarVelocity, localAcceleration, Vector3.zero,
+                verticalSpeedMetersPerSecond, grounded, action, gripIntent,
+                physiology, threat, timeSeconds, actorPhaseOffset, 0f);
+        }
+
+        public ActorNeuroMotorOutput Step(
+            float deltaTime,
+            float gaitPhaseRadians,
+            float groundSpeedMetersPerSecond,
+            Vector3 localPlanarVelocity,
+            Vector3 localAcceleration,
+            Vector3 localAngularVelocityDegreesPerSecond,
+            float verticalSpeedMetersPerSecond,
+            bool grounded,
+            ActorAction action,
+            float gripIntent,
+            ActorPhysiologySnapshot physiology,
+            float threat,
+            float timeSeconds,
+            float actorPhaseOffset,
+            float gazeLockWeight)
         {
             float dt = Mathf.Clamp(FiniteOr(deltaTime, 1f / 60f), 0.0001f, 0.05f);
             float speed = Mathf.Max(0f, FiniteOr(groundSpeedMetersPerSecond, 0f));
@@ -110,6 +149,24 @@ namespace DeadEarth.Characters
             float forwardAcceleration = FiniteOr(localAcceleration.z, 0f);
             float verticalSpeed = FiniteOr(verticalSpeedMetersPerSecond, 0f);
             float phase = FiniteOr(gaitPhaseRadians, 0f) + FiniteOr(actorPhaseOffset, 0f);
+            float yawRate = FiniteOr(localAngularVelocityDegreesPerSecond.y, 0f);
+            float pitchRate = FiniteOr(localAngularVelocityDegreesPerSecond.x, 0f);
+            float gazeWeight = Clamp01(FiniteOr(gazeLockWeight, 0f));
+
+            // Vestibulo-ocular and vestibulo-collic stabilization counter-rotate the
+            // eyes/head against rapid actor turns, without taking camera/root ownership.
+            float eyeYawTarget = Mathf.Clamp(-yawRate * 0.06f, -8f, 8f) * gazeWeight;
+            float eyePitchTarget = Mathf.Clamp(-pitchRate * 0.045f, -5f, 5f) * gazeWeight;
+            float headYawTarget = Mathf.Clamp(-yawRate * 0.015f, -2.4f, 2.4f) * gazeWeight;
+            float headPitchTarget = Mathf.Clamp(-pitchRate * 0.012f, -1.8f, 1.8f) * gazeWeight;
+            eyeCounterYawState = Follow(
+                eyeCounterYawState, eyeYawTarget, dt, StretchReflexTimeConstant);
+            eyeCounterPitchState = Follow(
+                eyeCounterPitchState, eyePitchTarget, dt, StretchReflexTimeConstant);
+            headCounterYawState = Follow(
+                headCounterYawState, headYawTarget, dt, PosturalTimeConstant);
+            headCounterPitchState = Follow(
+                headCounterPitchState, headPitchTarget, dt, PosturalTimeConstant);
 
             bool jumpAction = action == ActorAction.Jump;
             bool carryAction = action == ActorAction.Carry;
@@ -125,6 +182,38 @@ namespace DeadEarth.Characters
                 action == ActorAction.Dead ? 0.08f : 0f;
             threat01 = Mathf.Max(threat01, actionGuard);
 
+            // Feed-forward landing preparation begins while airborne and descending.
+            // Slip risk combines traction loss, lateral motion and reduced postural reserve.
+            float descentSpeed = Mathf.Max(0f, -verticalSpeed);
+            float airborneLandingPrediction = !grounded
+                ? SmoothStep(1.0f, 6.0f, descentSpeed) : 0f;
+            float landingTarget = action == ActorAction.Land
+                ? 0.78f
+                : airborneLandingPrediction * (action == ActorAction.Fall ? 1f : 0.82f);
+            landingAbsorptionState = Follow(
+                landingAbsorptionState, landingTarget, dt, 0.105f);
+
+            float lateralMotionDemand = Clamp01(
+                Mathf.Abs(lateralVelocity) / 3.2f +
+                Mathf.Abs(lateralAcceleration) / 36f);
+            float slipTarget = Clamp01(
+                wetness * lateralMotionDemand * speed01 +
+                (1f - balance) * 0.18f + wetness * load * 0.08f);
+            slipRiskState = Follow(slipRiskState, slipTarget, dt, 0.18f);
+
+            float anticipatoryPitchTarget = Mathf.Clamp(
+                -forwardAcceleration * 0.12f + landingAbsorptionState * 1.6f -
+                (carryAction ? 0.35f : 0f), -8f, 8f);
+            float lateralSlipSign = lateralVelocity > 0.001f ? 1f :
+                lateralVelocity < -0.001f ? -1f : 0f;
+            float anticipatoryRollTarget = Mathf.Clamp(
+                -lateralAcceleration * 0.12f -
+                lateralSlipSign * slipRiskState * 1.8f, -8f, 8f);
+            anticipatoryPitchState = Follow(
+                anticipatoryPitchState, anticipatoryPitchTarget, dt, 0.085f);
+            anticipatoryRollState = Follow(
+                anticipatoryRollState, anticipatoryRollTarget, dt, 0.075f);
+
             // Henneman-style size principle: low-threshold slow units recruit first;
             // fast/high-threshold units join only as force demand rises.
             float jumpBurst = jumpAction ? 0.18f : 0f;
@@ -136,7 +225,6 @@ namespace DeadEarth.Characters
                 (jumpAction ? 0.24f : 0f) + (action == ActorAction.Run ? 0.025f : 0f));
             float slowUnits = forceDemand * 0.70f;
             float fastUnits = SmoothStep(0.34f, 1f, fastRecruitmentDemand) * 0.30f;
-            float recruitment = slowUnits + fastUnits;
             float fatiguePenalty = fatigue * (0.20f + fastUnits * 0.58f);
             float forceCapacity = Clamp01(1f - fatiguePenalty - overallInjury * 0.24f);
 
@@ -153,9 +241,11 @@ namespace DeadEarth.Characters
             float rightHipTarget = forceDemand * (0.30f + 0.70f * rightSwing) *
                 forceCapacity * (1f - rightLegInjury * 0.62f);
             float leftKneeTarget = forceDemand * (0.16f + 0.84f * leftFlexor) *
-                forceCapacity * (1f - leftLegInjury * 0.70f);
+                forceCapacity * (1f - leftLegInjury * 0.70f) +
+                landingAbsorptionState * 0.72f;
             float rightKneeTarget = forceDemand * (0.16f + 0.84f * rightFlexor) *
-                forceCapacity * (1f - rightLegInjury * 0.70f);
+                forceCapacity * (1f - rightLegInjury * 0.70f) +
+                landingAbsorptionState * 0.72f;
 
             // Fast stretch/vestibular response counters lateral acceleration and drift.
             float vestibularTarget = Mathf.Clamp(
@@ -168,6 +258,7 @@ namespace DeadEarth.Characters
             float braceTarget = Clamp01(0.07f + load * 0.22f +
                 (carryAction ? 0.18f : 0f) + threat01 * 0.15f +
                 balanceDeficit * 0.42f + torsoInjury * 0.16f + cardiacLoad * 0.05f +
+                landingAbsorptionState * 0.16f + slipRiskState * 0.12f +
                 Mathf.Abs(lateralAcceleration) * 0.014f +
                 Mathf.Abs(forwardAcceleration) * 0.005f +
                 Mathf.Abs(verticalSpeed) * 0.008f + (impactAction ? 0.12f : 0f));
@@ -178,6 +269,7 @@ namespace DeadEarth.Characters
                 balanceDeficit * 0.22f + load * 0.12f +
                 overallInjury * 0.16f + torsoInjury * 0.12f +
                 (carryAction ? 0.12f : 0f) + (impactAction ? 0.26f : 0f) +
+                landingAbsorptionState * 0.30f + slipRiskState * 0.30f +
                 (1f - (grounded ? 1f : 0.78f)) * 0.12f);
             coContractionState = Follow(
                 coContractionState, coContractionTarget, dt, PosturalTimeConstant);
@@ -213,10 +305,12 @@ namespace DeadEarth.Characters
             float wetTractionCorrection = wetness * 0.10f;
             float leftAnkleTarget = Clamp01(0.08f + (1f - leftSwing) *
                 forceDemand * 0.34f + coContractionState * 0.54f +
-                leftLegInjury * 0.12f + landingStiffness + wetTractionCorrection);
+                leftLegInjury * 0.12f + landingStiffness + wetTractionCorrection +
+                landingAbsorptionState * 0.32f + slipRiskState * 0.36f);
             float rightAnkleTarget = Clamp01(0.08f + (1f - rightSwing) *
                 forceDemand * 0.34f + coContractionState * 0.54f +
-                rightLegInjury * 0.12f + landingStiffness + wetTractionCorrection);
+                rightLegInjury * 0.12f + landingStiffness + wetTractionCorrection +
+                landingAbsorptionState * 0.32f + slipRiskState * 0.36f);
             leftHipState = Follow(leftHipState, leftHipTarget, dt, VoluntaryTimeConstant);
             rightHipState = Follow(rightHipState, rightHipTarget, dt, VoluntaryTimeConstant);
             leftKneeState = Follow(leftKneeState, leftKneeTarget, dt, StretchReflexTimeConstant);
@@ -265,7 +359,15 @@ namespace DeadEarth.Characters
                 MotorForceCapacity = Clamp01(forceCapacity),
                 TremorAmplitude = Clamp01(tremorEnvelopeState),
                 TremorOscillation = Mathf.Clamp(tremorWave, -1f, 1f),
-                RespiratoryCoupling = Mathf.Clamp(respiratoryCoupling, -0.12f, 0.12f)
+                RespiratoryCoupling = Mathf.Clamp(respiratoryCoupling, -0.12f, 0.12f),
+                EyeCounterYawDegrees = Mathf.Clamp(eyeCounterYawState, -8f, 8f),
+                EyeCounterPitchDegrees = Mathf.Clamp(eyeCounterPitchState, -5f, 5f),
+                HeadCounterYawDegrees = Mathf.Clamp(headCounterYawState, -2.4f, 2.4f),
+                HeadCounterPitchDegrees = Mathf.Clamp(headCounterPitchState, -1.8f, 1.8f),
+                LandingAbsorption = Clamp01(landingAbsorptionState),
+                SlipRisk = Clamp01(slipRiskState),
+                AnticipatoryLeanPitchDegrees = Mathf.Clamp(anticipatoryPitchState, -8f, 8f),
+                AnticipatoryLeanRollDegrees = Mathf.Clamp(anticipatoryRollState, -8f, 8f)
             };
             return output;
         }
@@ -288,6 +390,14 @@ namespace DeadEarth.Characters
             gripState = 0f;
             coContractionState = 0f;
             tremorEnvelopeState = 0f;
+            eyeCounterYawState = 0f;
+            eyeCounterPitchState = 0f;
+            headCounterYawState = 0f;
+            headCounterPitchState = 0f;
+            landingAbsorptionState = 0f;
+            slipRiskState = 0f;
+            anticipatoryPitchState = 0f;
+            anticipatoryRollState = 0f;
         }
 
         private static float Follow(float current, float target, float deltaTime, float timeConstant)

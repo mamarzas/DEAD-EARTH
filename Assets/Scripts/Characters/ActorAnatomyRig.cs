@@ -27,7 +27,8 @@ namespace DeadEarth.Characters
         FrontRightThigh, FrontRightShin, FrontRightFoot,
         HindLeftThigh, HindLeftShin, HindLeftFoot,
         HindRightThigh, HindRightShin, HindRightFoot,
-        TailBase, TailMid, TailTip
+        TailBase, TailMid, TailTip,
+        LeftEye, RightEye
     }
 
     /// <summary>
@@ -57,6 +58,8 @@ namespace DeadEarth.Characters
             new SlotDefinition(ActorBone.Neck, "neck", "cervical"),
             new SlotDefinition(ActorBone.Head, "head", "skull"),
             new SlotDefinition(ActorBone.Muzzle, "muzzle", "snout", "nose"),
+            new SlotDefinition(ActorBone.LeftEye, "lefteye", "eyeleft", "eyel", "eyeballleft", "lefteyeball"),
+            new SlotDefinition(ActorBone.RightEye, "righteye", "eyeright", "eyer", "eyeballright", "righteyeball"),
 
             new SlotDefinition(ActorBone.LeftUpperArm, "leftupperarm", "upperarmleft", "lupperarm", "upperarml", "leftarm", "arml", "lefthumerus"),
             new SlotDefinition(ActorBone.LeftLowerArm, "leftlowerarm", "leftforearm", "lowerarmleft", "forearmleft", "llowerarm", "lforearm", "forearml", "lowerarml"),
@@ -220,6 +223,8 @@ namespace DeadEarth.Characters
                 MapHumanoidBone(animator, ActorBone.Chest, HumanBodyBones.UpperChest);
             MapHumanoidBone(animator, ActorBone.Neck, HumanBodyBones.Neck);
             MapHumanoidBone(animator, ActorBone.Head, HumanBodyBones.Head);
+            MapHumanoidBone(animator, ActorBone.LeftEye, HumanBodyBones.LeftEye);
+            MapHumanoidBone(animator, ActorBone.RightEye, HumanBodyBones.RightEye);
             MapHumanoidBone(animator, ActorBone.LeftUpperArm, HumanBodyBones.LeftUpperArm);
             MapHumanoidBone(animator, ActorBone.LeftLowerArm, HumanBodyBones.LeftLowerArm);
             MapHumanoidBone(animator, ActorBone.LeftHand, HumanBodyBones.LeftHand);

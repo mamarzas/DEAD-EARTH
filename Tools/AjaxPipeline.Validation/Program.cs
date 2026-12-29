@@ -134,7 +134,15 @@ float[] malformedValues =
     malformedOutput.CoContraction, malformedOutput.SlowMotorUnitRecruitment,
     malformedOutput.FastMotorUnitRecruitment, malformedOutput.MotorForceCapacity,
     malformedOutput.TremorAmplitude, malformedOutput.TremorOscillation,
-    malformedOutput.RespiratoryCoupling
+    malformedOutput.RespiratoryCoupling,
+    malformedOutput.EyeCounterYawDegrees,
+    malformedOutput.EyeCounterPitchDegrees,
+    malformedOutput.HeadCounterYawDegrees,
+    malformedOutput.HeadCounterPitchDegrees,
+    malformedOutput.LandingAbsorption,
+    malformedOutput.SlipRisk,
+    malformedOutput.AnticipatoryLeanPitchDegrees,
+    malformedOutput.AnticipatoryLeanRollDegrees
 };
 foreach (float value in malformedValues)
     Require(!float.IsNaN(value) && !float.IsInfinity(value),

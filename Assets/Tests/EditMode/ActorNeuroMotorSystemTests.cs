@@ -39,6 +39,14 @@ namespace DeadEarth.Tests
             Assert.That(output.TremorAmplitude, Is.InRange(0f, 1f));
             Assert.That(output.TremorOscillation, Is.InRange(-1f, 1f));
             Assert.That(output.RespiratoryCoupling, Is.InRange(-0.12f, 0.12f));
+            Assert.That(output.EyeCounterYawDegrees, Is.InRange(-8f, 8f));
+            Assert.That(output.EyeCounterPitchDegrees, Is.InRange(-5f, 5f));
+            Assert.That(output.HeadCounterYawDegrees, Is.InRange(-2.4f, 2.4f));
+            Assert.That(output.HeadCounterPitchDegrees, Is.InRange(-1.8f, 1.8f));
+            Assert.That(output.LandingAbsorption, Is.InRange(0f, 1f));
+            Assert.That(output.SlipRisk, Is.InRange(0f, 1f));
+            Assert.That(output.AnticipatoryLeanPitchDegrees, Is.InRange(-8f, 8f));
+            Assert.That(output.AnticipatoryLeanRollDegrees, Is.InRange(-8f, 8f));
             Assert.That(output.MotorForceCapacity, Is.InRange(0f, 1f));
         }
 
@@ -269,6 +277,14 @@ namespace DeadEarth.Tests
             Assert.Greater(falling.LandingAbsorption, 0.55f);
             Assert.Greater(falling.LeftKneeFlexion, 0.15f);
             Assert.Greater(falling.CoContraction, 0.1f);
+
+            ActorNeuroMotorOutput recovered = default;
+            for (int i = 0; i < 90; i++)
+                recovered = controller.Step(
+                    1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+                    Vector3.zero, 0f, true, ActorAction.Idle, 0f,
+                    RestingPhysiology(), 0f, 1f + i / 60f, 0f, 0.4f);
+            Assert.Less(recovered.LandingAbsorption, 0.1f);
         }
 
         [Test]

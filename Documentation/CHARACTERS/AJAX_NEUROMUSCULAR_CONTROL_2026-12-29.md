@@ -28,6 +28,10 @@ The controller computes:
 - Protective co-contraction and regional guarding from balance deficit, load, threat and injury.
 - Action-specific motor programs: jump increases fast-unit recruitment; carry increases grip and axial bracing; impact/landing increases co-contraction and ankle support; inspection/listening/search/signal stabilizes the neck and damps breathing-driven pose motion.
 - Wet-surface lateral response and ankle support, plus cardiac-load and torso-injury modulation of bracing, tremor and respiratory coupling.
+- Predictive pre-impact landing absorption while the actor is descending, with feed-forward knee flexion, ankle stiffness and antagonist co-contraction.
+- Slip-risk estimation from normalized lateral velocity/acceleration, wetness, carried load and balance reserve. The signal increases protective co-contraction and ankle stabilization but never modifies the authoritative movement root.
+- Vestibulo-ocular and vestibulo-collic counter-rotation driven by measured actor angular velocity. Eye/head transforms are touched only when genuine left/right eye bones are mapped.
+- Anticipatory trunk pitch/roll to counter linear acceleration and lateral slip before the posture error becomes visually obvious.
 - Deterministic 8.5–12 Hz tremor envelope modulated by stress, adrenaline, fatigue and cold exposure.
 - Respiratory coupling tied to the existing breaths-per-minute signal.
 
@@ -35,7 +39,7 @@ The time constants are controller tuning assumptions for responsive game animati
 
 ## Joint application
 
-Outputs are fed through the pre-existing `ActorEmbodiment` pose channels on pelvis, spine, chest, neck/head, shoulders, upper/lower arms, thighs, shins, feet and any real finger joints discovered by `ActorAnatomyRig`. No joint is invented. If a target transform is absent, its channel is skipped.
+Outputs are fed through the pre-existing `ActorEmbodiment` pose channels on pelvis, spine, chest, neck/head, optional left/right eye transforms, shoulders, upper/lower arms, thighs, shins, feet and any real finger joints discovered by `ActorAnatomyRig`. No joint is invented. If a target transform is absent, its channel is skipped.
 
 ## Performance and safety boundaries
 
@@ -43,4 +47,4 @@ The update uses scalar math, a fixed number of state variables, no per-frame hea
 
 ## Validation gates
 
-The authored EditMode suite checks output bounds under malformed/extreme inputs, fatigue-dependent force capacity, unilateral injury guarding, opposing vestibular correction, deterministic repeated signal histories, alternating hip recruitment, task-specific jump/carry/landing/precision behavior and reset behavior. Python source contracts and Roslyn syntax are CI gates. Unity EditMode/PlayMode, Humanoid deformation, Animator interaction, visual review and Android profiling remain required before production approval.
+The authored EditMode suite checks output bounds under malformed/extreme inputs, fatigue-dependent force capacity, unilateral injury guarding, opposing vestibular correction, deterministic repeated signal histories, alternating hip recruitment, task-specific jump/carry/landing/precision behavior, VOR counter-rotation, predictive landing absorption, wet lateral slip response, anticipatory trunk counter-lean and reset behavior. Python source contracts and Roslyn syntax are CI gates. Unity EditMode/PlayMode, Humanoid deformation, Animator interaction, visual review and Android profiling remain required before production approval.
