@@ -159,7 +159,9 @@ class RedBayWorldBuilderTests(unittest.TestCase):
 
     def test_player_entry_anchor_matches_runtime_spawn_source(self):
         quiet_landing = (ROOT / "Assets" / "Scripts" / "Story" / "QuietLanding.cs").read_text(encoding="utf-8")
-        self.assertIn("Instantiate(ajax,new Vector3(0,.02f,0),Quaternion.identity)", quiet_landing)
+        # Player entry is anchored to the terrain surface to prevent spawn
+        # penetration/floating when the generated island mesh has local height.
+        self.assertIn("Instantiate(ajax,ResolveGroundPosition(new Vector3(0,.02f,0)),Quaternion.identity)", quiet_landing)
 
     def test_west_cove_is_reachable_from_the_chapter_route(self):
         self.assertIn("new Vector2(-9f, 91f), new Vector2(-155f, 125f)", self.builder)
