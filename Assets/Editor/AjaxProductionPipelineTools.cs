@@ -45,6 +45,9 @@ namespace DeadEarth.Editor
             public int rigLayerCount;
             public int twoBoneConstraintCount;
             public int multiAimConstraintCount;
+            public bool motionMatchingBuilt;
+            public int motionMatchingClipCount;
+            public int motionMatchingSampleCount;
             public string activePlayerPrefabSha256Before;
             public string activePlayerPrefabSha256After;
             public bool activePlayerPrefabUnchanged;
@@ -134,6 +137,14 @@ namespace DeadEarth.Editor
             AssetDatabase.Refresh();
 
             sourcePrefab = RequireAsset<GameObject>(CandidateSourcePrefabPath);
+            Selection.activeObject = sourcePrefab;
+            AjaxMotionMatchingDatabaseBaker.BakeForAjaxCandidate();
+            if (!AjaxMotionMatchingDatabaseBaker.LastBuildSucceeded)
+                throw new InvalidOperationException(
+                    "Ajax Motion Matching database baker did not complete successfully. Check the Unity Console.");
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
             GameObject playerCandidate = RequireAsset<GameObject>(CandidatePlayerPrefabPath);
             GameObject runtimeResource = Resources.Load<GameObject>(
                 "Models/Imported/Characters/AjaxRigged");
@@ -149,6 +160,17 @@ namespace DeadEarth.Editor
             RigBuilder rigBuilder = animator.GetComponent<RigBuilder>();
             ActorAnimationRiggingRuntime rigRuntime =
                 animator.GetComponent<ActorAnimationRiggingRuntime>();
+            ActorMotionMatchingRuntime motionMatchingRuntime =
+                animator.GetComponent<ActorMotionMatchingRuntime>();
+            MotionMatchingDatabase motionMatchingDatabase =
+                AssetDatabase.LoadAssetAtPath<MotionMatchingDatabase>(
+                    "Assets/Animations/MotionMatching/AjaxMotionMatchingDatabase.asset");
+            if (!motionMatchingRuntime || !motionMatchingDatabase ||
+                !motionMatchingDatabase.Validate(out string motionMatchingError) ||
+                !motionMatchingDatabase.MatchesRig(animator))
+                throw new InvalidOperationException(
+                    "Ajax Motion Matching runtime/database was not assigned or failed rig validation: " +
+                    motionMatchingError);
             TwoBoneIKConstraint[] limbConstraints =
                 animator.GetComponentsInChildren<TwoBoneIKConstraint>(true);
             MultiAimConstraint[] aimConstraints =
@@ -229,12 +251,16 @@ namespace DeadEarth.Editor
                 rigLayerCount = rigBuilder.layers.Count,
                 twoBoneConstraintCount = validLimbConstraints,
                 multiAimConstraintCount = validAimConstraints,
+                motionMatchingBuilt = motionMatchingRuntime != null,
+                motionMatchingClipCount = motionMatchingDatabase.Clips.Length,
+                motionMatchingSampleCount = motionMatchingDatabase.Samples.Length,
                 activePlayerPrefabSha256Before = activePrefabBefore,
                 activePlayerPrefabSha256After = activePrefabAfter,
                 activePlayerPrefabUnchanged = true,
                 validationBoundary =
                     "Unity Editor import, Humanoid Avatar, source skin references, controller states, " +
-                    "right-hand mapping, four two-bone limb constraints, distributed torso aim and candidate identity validated. " +
+                    "right-hand mapping, four two-bone limb constraints, distributed torso aim, baked Motion Matching database " +
+                    "and candidate identity validated. " +
                     "PlayableGraph evaluation, scene placement, visual deformation, " +
                     "PlayMode animation review, weapon grip, Android IL2CPP and device profiling remain separate gates."
             };
