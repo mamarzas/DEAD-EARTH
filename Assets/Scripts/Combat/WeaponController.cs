@@ -239,8 +239,12 @@ namespace DeadEarth.Combat
             float injurySpread = bodyState.RightArmInjury * 2.4f +
                 bodyState.LeftArmInjury * 0.75f + bodyState.MuscleFatigue * 0.55f +
                 bodyState.Stress * 0.22f + survivalFatigue * 1.25f;
-            float spread = (IsAiming ? weapon.AimSpread : weapon.HipSpread) +
-                currentSpreadBloom + injurySpread;
+            float baseSpread = IsAiming ? weapon.AimSpread : weapon.HipSpread;
+            float neuromotorSpread = ownerEmbodiment
+                ? WeaponAccuracyTuning.ApplyAimStability(
+                    baseSpread, ownerEmbodiment.AimStability, IsAiming)
+                : baseSpread;
+            float spread = neuromotorSpread + currentSpreadBloom + injurySpread;
             Vector3 origin = aimCamera.transform.position;
             Quaternion spreadRotation = Quaternion.Euler(UnityEngine.Random.Range(-spread, spread),
                 UnityEngine.Random.Range(-spread, spread), 0f);

@@ -226,6 +226,7 @@ namespace DeadEarth.Characters
         public bool IsGrounded => grounded;
         public float GroundSpeed => new Vector2(localPlanarVelocity.x, localPlanarVelocity.z).magnitude;
         public ActorPhysiologySnapshot Physiology => physiology.Snapshot;
+        public float AimStability => lastNeuroMotor.AimStability;
 
         private void Awake()
         {
