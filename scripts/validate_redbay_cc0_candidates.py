@@ -13,7 +13,7 @@ def validate() -> list[str]:
     if payload.get("schemaVersion") != 1:
         raise ValueError("Unsupported Red Bay CC0 registry schema.")
     assets = payload.get("assets")
-    if not isinstance(assets, list) or len(assets) < 5:
+    if not isinstance(assets, list) or len(assets) < 10:
         raise ValueError("Expected at least ten individually reviewed candidates.")
     ids = [asset.get("id") for asset in assets]
     if any(not value for value in ids) or len(set(ids)) != len(ids):
