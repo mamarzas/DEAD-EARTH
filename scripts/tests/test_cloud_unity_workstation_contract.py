@@ -178,7 +178,10 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
         self.assertIn("DEAD_EARTH_ROOT:", workflow)
         self.assertIn("bash Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh", workflow)
         self.assertIn("lfs: false", workflow)
-        self.assertIn("Initialize-Lightning-FreeStudio.sh Tools/CloudUnityWorkstation/Probe-Lightning-Unity-Host.sh", workflow)
+        self.assertIn("bash -n Tools/CloudUnityWorkstation/Initialize-Lightning-FreeStudio.sh && bash -n Tools/CloudUnityWorkstation/Probe-Lightning-Unity-Host.sh", workflow)
+        self.assertIn("Verify the Unity host probe refuses a runner without a GPU", workflow)
+        self.assertIn("probe_status -ne 2", workflow)
+        self.assertIn("lightning-unity-host-probe.json", workflow)
 
     def test_runbook_bootstrap_hash_matches_committed_script_bytes(self):
         source = (ROOT / "Documentation" / "CLOUD_UNITY_WORKSTATION.md").read_text(encoding="utf-8")
