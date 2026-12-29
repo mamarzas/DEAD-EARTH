@@ -87,6 +87,23 @@ The live 3D Jutsu authoring project was queried again after the water correction
 - The authoring scene contains **1,238 tree mesh objects** and **380 fern mesh objects**. Their object centres occupy **258 / 441** 50 m × 50 m audit cells (**58.5%** combined occupancy). This is an instance-centre distribution metric only: it is not a pixel-based vegetation coverage estimate and does not include the four large procedural canopy-fill meshes, fallen-log/root systems, all trail dressing or Terrain Detail layers.
 - The authoring project is a large editable source scene (about **153.9 MB** Blend and **104.8 MB** current GLB export). It is not the final Android runtime package.
 
+A second region-by-region center-occupancy pass used the canonical map's region bounds and the live scene's tree/fern object centres. At 50 m × 50 m cells, the result was:
+
+| Canonical region | Trees | Ferns | Cells with tree or fern centres |
+|---|---:|---:|---:|
+| Fog Forest | 517 | 135 | 32 / 32 (100%) |
+| Fisherman's Cove | 98 | 55 | 12 / 12 (100%) |
+| River Escape | 193 | 71 | 12 / 12 (100%) |
+| Flooded Valley | 27 | 87 | 21 / 28 (75%) |
+| North Ridge | 168 | 6 | 30 / 30 (100%) |
+| South Landing | 3 | 0 | 3 / 12 (25%) |
+
+These figures make the spatial pattern more meaningful than one whole-world occupancy percentage. The primary Fog Forest, cove, River Escape and north-ridge cells all have tree/fern object centres. The flooded valley is deliberately more open and fern-biased; the exposed southern landing remains comparatively clear, which is appropriate for the first-minute orientation and approach. The 50 m cell metric is still not an area-coverage/visibility metric and does not substitute for inspecting screenshots at player height.
+
+Four separately authored canopy-fill meshes add roughly **218,364 vertices / 131,280 faces** across the Fog Forest, North Valley, North Ridge and Fisherman's Cove. They occupy large spatial extents, supplementing the discrete tree-instance centres.
+
+A static geometry inventory also found **3,055 of 3,062 visible mesh objects with at least one UV layer** and **zero visible mesh objects with no material slots**. The seven no-UV meshes are terrain/water or procedural utility meshes that use generated/object-space approaches; this count is not evidence that every UV island or texel density is correct.
+
 This measurement gives a more precise material diagnosis: the source scene already has substantial procedural surface work, but its reusable image-texture set is only three 768 px atlases. Close camera-facing hero surfaces need a separate 1K–2K material/UV review (or detail decals and trim-sheet strategy); a blanket resolution increase across all terrain and foliage would be unjustified without Android memory and GPU measurements. The Unity world builder separately specifies five 512 px TerrainLayer sets and seven shared 1K building-surface families; those Unity-generated assets are not proof that the 3D authoring project's 768 px atlases have already been replaced or imported into the runtime.
 
 ## Current asset-quality inventory and remaining gaps
