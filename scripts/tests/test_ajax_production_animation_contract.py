@@ -1,0 +1,58 @@
+import json
+import pathlib
+import re
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+TUNING = ROOT / "Assets/Scripts/Characters/CharacterAnimationTuning.cs"
+FIELD_ACTOR = ROOT / "Assets/Scripts/Characters/FieldActor.cs"
+RIG_BUILDER = ROOT / "Assets/Editor/AjaxRiggedCandidateTools.cs"
+ANIMATION_BUILDER = ROOT / "Assets/Editor/AjaxAnimationLibraryTools.cs"
+ACQUIRE = ROOT / "Tools/AjaxPipeline/acquire_quaternius_animation_library.py"
+
+
+class AjaxProductionAnimationContractTests(unittest.TestCase):
+    def test_animation_tuning_is_pure_bounded_and_formula_driven(self):
+        source = TUNING.read_text(encoding="utf-8")
+        self.assertIn("groundSpeedMetersPerSecond /", source)
+        self.assertIn("MinimumPlaybackRate", source)
+        self.assertIn("MaximumPlaybackRate", source)
+        self.assertIn("float.IsNaN", source)
+        self.assertIn("float.IsInfinity", source)
+        self.assertNotIn("UnityEngine", source)
+
+    def test_animator_playback_speed_is_updated_outside_state_entry_guard(self):
+        source = FIELD_ACTOR.read_text(encoding="utf-8")
+        rate = source.index("CharacterAnimationTuning.CalculatePlaybackRate")
+        stateChange = source.index("if (playing != animatorState)", rate)
+        self.assertLess(rate, stateChange)
+        self.assertIn("sidearmEquipped", source)
+        self.assertIn('"Pistol_Aim"', source)  # weapon-specific pose selection
+
+    def test_ajax_humanoid_avatar_is_built_before_generic_fallback(self):
+        source = RIG_BUILDER.read_text(encoding="utf-8")
+        human = source.index("BuildAjaxHumanoidAvatar(animator)")
+        generic = source.index("AvatarBuilder.BuildGenericAvatar", human)
+        self.assertLess(human, generic)
+        self.assertIn("avatar.isHuman", source)
+        self.assertIn('Map("Hips", "Hips")', source)
+        self.assertIn('Map("RightHand", "RightHand")', source)
+
+    def test_cc0_animation_importer_uses_humanoid_and_preserves_no_root_motion(self):
+        source = ANIMATION_BUILDER.read_text(encoding="utf-8")
+        self.assertIn("ModelImporterAnimationType.Human", source)
+        self.assertIn("ModelImporterAvatarSetup.CreateFromThisModel", source)
+        self.assertIn("animator.applyRootMotion = false", source)
+        self.assertIn("Assets/Resources/Models/Imported/Characters/AjaxRigged.prefab", source)
+        self.assertNotIn("Assets/Prefabs/Player/Ajax.prefab", source)
+
+    def test_acquisition_is_hash_pinned_cc0_and_quarantined(self):
+        source = ACQUIRE.read_text(encoding="utf-8")
+        self.assertIn("cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724", source)
+        self.assertIn("CC0", source)
+        self.assertIn("AssetStaging/CharacterAnimations/Quaternius", source)
+        self.assertIn("STAGED_QUARANTINED_NOT_IMPORTED_NOT_RUNTIME", source)
+
+
+if __name__ == "__main__":
+    unittest.main()
