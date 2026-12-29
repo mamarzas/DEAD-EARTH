@@ -5,8 +5,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="UnityEngineTestStubs.cs" />
     <Compile Include="../../Assets/Scripts/Characters/CharacterAnimationTuning.cs" Link="CharacterAnimationTuning.cs" />
     <Compile Include="../../Assets/Scripts/Characters/ActorPhysiologyModel.cs" Link="ActorPhysiologyModel.cs" />
     <Compile Include="../../Assets/Scripts/Characters/ActorNeuroMotorSystem.cs" Link="ActorNeuroMotorSystem.cs" />
