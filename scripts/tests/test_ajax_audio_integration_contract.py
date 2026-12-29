@@ -80,5 +80,18 @@ class AjaxNaisIntegrationContracts(unittest.TestCase):
         self.assertIn("Block Ajax candidate promotion when licensed Editor QA was not executed", workflow)
 
 
+    def test_animator_reload_merges_ajax_cadence_and_nais_dsp_without_duplicate_block(self):
+        actor = source("Assets/Scripts/Characters/FieldActor.cs")
+        animator_start = actor.index("else if (animatorRig && animatorRig.runtimeAnimatorController)")
+        animator_end = actor.index("\n        bool CanStand()", animator_start)
+        animator_block = actor[animator_start:animator_end]
+        self.assertEqual(1, animator_block.count("string animatorState = ResolveAnimatorState(next);"))
+        self.assertIn("CharacterAnimationTuning.CalculatePlaybackRate(", animator_block)
+        self.assertIn("playbackState.length / Weapon.ReloadDurationSeconds", animator_block)
+        self.assertIn("audioState.normalizedTime", animator_block)
+        self.assertEqual(1, animator_block.count("NaisTemporalMath.TryPredictMarkerDspTime("))
+        self.assertNotIn("float animatorSpeed = next==", animator_block)
+
+
 if __name__ == "__main__":
     unittest.main()
