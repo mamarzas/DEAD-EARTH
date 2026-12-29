@@ -32,10 +32,10 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
     def test_legacy_animation_and_animator_both_report_real_reload_phase(self):
         actor = read("Assets/Scripts/Characters/FieldActor.cs")
         self.assertGreaterEqual(actor.count("Weapon.ReportReloadAnimationProgress("), 2)
-        self.assertIn("state.time/state.length", actor)
-        self.assertIn("reloadState.normalizedTime", actor)
-        self.assertIn("state.speed/state.length", actor)
-        self.assertIn("animatorSpeed/reloadState.length", actor)
+        self.assertIn("state.time / state.length", actor)
+        self.assertIn("reloadPlayback.normalizedTime", actor)
+        self.assertIn("state.speed * Time.timeScale / state.length", actor)
+        self.assertIn("animatorRig.speed * dspClockScale / reloadPlayback.length", actor)
 
     def test_magazine_and_bolt_nodes_are_resolved_without_fabrication(self):
         runtime = read("Assets/Scripts/Combat/WeaponMechanicsAudioRuntime.cs")
