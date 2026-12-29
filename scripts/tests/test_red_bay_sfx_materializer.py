@@ -13,6 +13,7 @@ from pathlib import Path
 from scripts.materialize_red_bay_generated_sfx_pack import materialize_archive
 
 ARCHIVE_ROOT = "DEAD_EARTH_RedBay_Generated_Audio_v1_Package/SFX/Generated/"
+SOURCE_RAW_ROOT = "DEAD_EARTH_RedBay_Generated_Audio_v1_Package/Source_Raw/"
 RUNTIME_ROOT = "Assets/Resources/Audio/SFX/Generated/"
 FILES = [
     ("et_echo_trace_pulse", "DE_EchoTrace_Pulse.wav", "ECHO_TRACE", 1.90),
@@ -111,6 +112,7 @@ def build_archive(tamper_name: str | None = None,
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED) as archive:
         for path, data in payloads:
             archive.writestr(path, data)
+            archive.writestr(SOURCE_RAW_ROOT + Path(path).name, data)
         if add_traversal:
             archive.writestr(ARCHIVE_ROOT + "../../outside.wav", b"malicious")
         if add_duplicate:
@@ -161,6 +163,8 @@ class RedBaySfxMaterializerTests(unittest.TestCase):
         self.assertEqual((result["installed"], result["alreadyCurrent"]), (6, 0))
         files = list((self.project_root / RUNTIME_ROOT).glob("*.wav"))
         self.assertEqual(len(files), 6)
+        self.assertEqual(len(result["sourceRaw"]), 6)
+        self.assertTrue(all(item["installedToRuntime"] is False for item in result["sourceRaw"]))
         for file in files:
             with wave.open(str(file), "rb") as wav:
                 self.assertEqual((wav.getnchannels(), wav.getframerate(), wav.getsampwidth()),
