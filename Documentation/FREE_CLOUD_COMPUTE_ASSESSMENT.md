@@ -111,9 +111,9 @@ Google Cloud Free Trial برای GPU Desktop **راه‌حل رایگان Unity 
 ## وضعیت فعلی DEAD-EARTH در مسیر رایگان
 
 در Branch feature/cloud-unity-workstation-refresh-2026-12-29:
-- Git LFS checkout خرابی داشت چون GitHub CI تلاش می‌کرد 10 فایل قرنطینه‌شدهٔ AssetStaging/SourceAssets/*.glb را دریافت کند و چند Object با HTTP 404 برمی‌گشتند.
+- Git LFS checkout خرابی داشت چون GitHub CI تلاش می‌کرد 10 فایل قرنطینه‌شدهٔ AssetStaging/SourceAssets/*.glb را دریافت کند و چند Object با HTTP 404 برمی‌گشتند؛ دو Ajax GLB در Assets/ArtSource/Characters/Ajax/ نیز source-stage هستند و جداگانه با include صریح hydrate می‌شوند.
 - سه Checkout در Unity CI به lfs: false تغییر یافتند.
-- scripts/validate_runtime_lfs_boundary.py اضافه شد تا CI و Runtime اجازهٔ استفاده از LFS pointer در Assets/** را ندهند؛ ریشه‌های منبعِ خارج از پروژه (AssetStaging/** و ArtSource/**) می‌توانند LFS داشته باشند اما هرگز hydrate یا overlay نمی‌شوند.
+- scripts/validate_runtime_lfs_boundary.py اضافه شد تا Runtime هیچ LFS وابسته‌ای نداشته باشد؛ فقط دو GLB source-stage با نام‌های دقیق Ajax در Assets/ArtSource/Characters/Ajax/ مجازند و فقط در محیط Editor/Unity با LFS hydrate می‌شوند. ریشه‌های خارج از پروژه (AssetStaging/** و ArtSource/**) نیز source-only می‌مانند و هیچ‌گاه overlay نمی‌شوند.
 - دو تست قدیمی اصلاح شدند: یکی LFS checkout را خلاف سیاست جدید الزام می‌کرد؛ دیگری انتظار Spawn قدیمی Ajax را داشت، در حالی‌که Runtime فعلی از ResolveGroundPosition و پروفایل سطح/کف Cave برای تعیین spawn معتبر استفاده می‌کند.
 - در Cloud Unity Workstation Contract روی Head فعلی، این Gateها موفق شدند:
   - 16 تست قرارداد Python؛
