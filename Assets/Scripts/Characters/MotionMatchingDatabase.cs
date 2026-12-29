@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 namespace DeadEarth.Characters
@@ -120,6 +121,17 @@ namespace DeadEarth.Characters
             velocityScale = bakedVelocityScale ?? Array.Empty<float>();
             trajectoryMean = bakedTrajectoryMean ?? Array.Empty<float>();
             trajectoryScale = bakedTrajectoryScale ?? Array.Empty<float>();
+        }
+
+        public bool MatchesRig(Animator animator)
+        {
+            if (!animator || !animator.avatar || !animator.avatar.isValid ||
+                !animator.avatar.isHuman || poseBones == null)
+                return false;
+
+            string signature = animator.avatar.name + "|" +
+                string.Join(",", poseBones.Select(bone => bone.ToString()));
+            return string.Equals(signature, rigSignature, StringComparison.Ordinal);
         }
 
         public bool Validate(out string error)
