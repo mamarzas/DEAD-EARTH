@@ -285,7 +285,11 @@ namespace DeadEarth.EditorTools
                 throw new FileNotFoundException("Chapter 01 scene is missing.", chapterScenePath);
             if (!DeadEarthUrpProjectBootstrapper.EnsureProjectPipelineForBuild())
                 return;
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            // The production CI entry point runs only in a fresh batch-mode Editor process
+            // with explicit destructive-operation authorization. There is no interactive
+            // unsaved-scene prompt in that environment; interactive users retain the prompt.
+            if (!Application.isBatchMode &&
+                !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
             if (!EditorDestructiveOperationGuard.Confirm(
                 "Rebuild generated Red Bay world, realism/prop libraries and install the new world into the authored Chapter 01 scene.",
