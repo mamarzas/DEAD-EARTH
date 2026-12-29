@@ -18,7 +18,7 @@ The current chain remains:
 
 ## Biological signal flow
 
-The new deterministic controller consumes the existing `ActorPhysiologySnapshot`: heart rate, breathing frequency, fatigue, stress, adrenaline, balance, temperature, wetness/load and region-specific injury. It also consumes local velocity, local acceleration, vertical speed, ground contact, current action and gait phase.
+The new deterministic controller consumes the existing `ActorPhysiologySnapshot`: heart rate, breathing frequency, fatigue, stress, adrenaline, balance, temperature, wetness, carried load and region-specific injury (head, torso, each arm and each leg). It also consumes local velocity, local acceleration, vertical speed, ground contact, current action and gait phase.
 
 The controller computes:
 - Alternating locomotor drive from a central-pattern phase.
@@ -26,6 +26,8 @@ The controller computes:
 - Reciprocal inhibition between left/right flexor drive.
 - 45 ms stretch/vestibular correction, 115 ms postural stabilization and 165 ms voluntary grip response.
 - Protective co-contraction and regional guarding from balance deficit, load, threat and injury.
+- Action-specific motor programs: jump increases fast-unit recruitment; carry increases grip and axial bracing; impact/landing increases co-contraction and ankle support; inspection/listening/search/signal stabilizes the neck and damps breathing-driven pose motion.
+- Wet-surface lateral response and ankle support, plus cardiac-load and torso-injury modulation of bracing, tremor and respiratory coupling.
 - Deterministic 8.5–12 Hz tremor envelope modulated by stress, adrenaline, fatigue and cold exposure.
 - Respiratory coupling tied to the existing breaths-per-minute signal.
 
@@ -41,4 +43,4 @@ The update uses scalar math, a fixed number of state variables, no per-frame hea
 
 ## Validation gates
 
-The authored EditMode suite checks output bounds under malformed/extreme inputs, fatigue-dependent force capacity, unilateral injury guarding, opposing vestibular correction, deterministic repeated signal histories and reset behavior. Python source contracts and Roslyn syntax are CI gates. Unity EditMode/PlayMode, Humanoid deformation, Animator interaction, visual review and Android profiling remain required before production approval.
+The authored EditMode suite checks output bounds under malformed/extreme inputs, fatigue-dependent force capacity, unilateral injury guarding, opposing vestibular correction, deterministic repeated signal histories, alternating hip recruitment, task-specific jump/carry/landing/precision behavior and reset behavior. Python source contracts and Roslyn syntax are CI gates. Unity EditMode/PlayMode, Humanoid deformation, Animator interaction, visual review and Android profiling remain required before production approval.

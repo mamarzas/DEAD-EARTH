@@ -157,6 +157,86 @@ namespace DeadEarth.Tests
             Assert.Greater(right.RightHipDrive, right.LeftHipDrive);
         }
 
+
+        [Test]
+        public void JumpActionIncreasesFastMotorUnitRecruitment()
+        {
+            var physiology = RestingPhysiology();
+            var idleController = new ActorNeuroMotorSystem();
+            var jumpController = new ActorNeuroMotorSystem();
+            ActorNeuroMotorOutput idle = idleController.Step(
+                1f / 60f, 0f, 0.2f, Vector3.zero, Vector3.zero, 0f,
+                true, ActorAction.Idle, 0f, physiology, 0f, 0f, 0f);
+            ActorNeuroMotorOutput jump = jumpController.Step(
+                1f / 60f, 0f, 0.2f, Vector3.zero, Vector3.zero, 0f,
+                true, ActorAction.Jump, 0f, physiology, 0f, 0f, 0f);
+
+            Assert.Greater(jump.FastMotorUnitRecruitment, idle.FastMotorUnitRecruitment);
+        }
+
+        [Test]
+        public void CarryActionRaisesGripAndAxialBracing()
+        {
+            var physiology = RestingPhysiology();
+            var idleController = new ActorNeuroMotorSystem();
+            var carryController = new ActorNeuroMotorSystem();
+            ActorNeuroMotorOutput idle = default;
+            ActorNeuroMotorOutput carry = default;
+            for (int i = 0; i < 20; i++)
+            {
+                idle = idleController.Step(1f / 60f, 0f, 0f,
+                    Vector3.zero, Vector3.zero, 0f, true, ActorAction.Idle,
+                    0f, physiology, 0f, i / 60f, 0f);
+                carry = carryController.Step(1f / 60f, 0f, 0f,
+                    Vector3.zero, Vector3.zero, 0f, true, ActorAction.Carry,
+                    0f, physiology, 0f, i / 60f, 0f);
+            }
+
+            Assert.Greater(carry.GripActivation, idle.GripActivation);
+            Assert.Greater(carry.AxialBrace, idle.AxialBrace);
+        }
+
+        [Test]
+        public void LandingActionIncreasesImpactCoContractionAndAnkleStiffness()
+        {
+            var physiology = RestingPhysiology();
+            var walkController = new ActorNeuroMotorSystem();
+            var landController = new ActorNeuroMotorSystem();
+            ActorNeuroMotorOutput walk = default;
+            ActorNeuroMotorOutput land = default;
+            for (int i = 0; i < 20; i++)
+            {
+                float time = i / 60f;
+                walk = walkController.Step(1f / 60f, 0f, 1.2f,
+                    Vector3.zero, Vector3.zero, -2f, true, ActorAction.Walk,
+                    0f, physiology, 0f, time, 0f);
+                land = landController.Step(1f / 60f, 0f, 1.2f,
+                    Vector3.zero, Vector3.zero, -2f, true, ActorAction.Land,
+                    0f, physiology, 0f, time, 0f);
+            }
+
+            Assert.Greater(land.CoContraction, walk.CoContraction);
+            Assert.Greater(land.LeftAnkleStiffness, walk.LeftAnkleStiffness);
+        }
+
+        [Test]
+        public void PrecisionActionsReduceRespiratoryMotionAndStabilizeNeck()
+        {
+            var physiology = RestingPhysiology();
+            var idleController = new ActorNeuroMotorSystem();
+            var inspectController = new ActorNeuroMotorSystem();
+            ActorNeuroMotorOutput idle = idleController.Step(
+                1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero, 0f,
+                true, ActorAction.Idle, 0f, physiology, 0f, 0.7f, 0f);
+            ActorNeuroMotorOutput inspect = inspectController.Step(
+                1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero, 0f,
+                true, ActorAction.Inspect, 0f, physiology, 0f, 0.7f, 0f);
+
+            Assert.Less(Mathf.Abs(inspect.RespiratoryCoupling),
+                Mathf.Abs(idle.RespiratoryCoupling));
+            Assert.Greater(inspect.NeckStabilization, idle.NeckStabilization);
+        }
+
         [Test]
         public void ResetRemovesPreviousMotorState()
         {

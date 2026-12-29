@@ -89,7 +89,11 @@ namespace DeadEarth.Characters
             float adrenaline = Clamp01(FiniteOr(physiology.Adrenaline, 0f));
             float balance = Clamp01(FiniteOr(physiology.Balance, 1f));
             float load = Clamp01(FiniteOr(physiology.CarriedLoad, 0f));
+            float wetness = Clamp01(FiniteOr(physiology.SurfaceWetness, 0f));
+            float heartRate = Mathf.Clamp(FiniteOr(physiology.HeartRateBpm, 72f), 48f, 190f);
+            float cardiacLoad = Clamp01((heartRate - 68f) / 122f);
             float overallInjury = Clamp01(FiniteOr(physiology.OverallInjury, 0f));
+            float torsoInjury = Clamp01(FiniteOr(physiology.TorsoInjury, 0f));
             float headInjury = Clamp01(FiniteOr(physiology.HeadInjury, 0f));
             float leftArmInjury = Clamp01(FiniteOr(physiology.LeftArmInjury, 0f));
             float rightArmInjury = Clamp01(FiniteOr(physiology.RightArmInjury, 0f));
@@ -107,6 +111,15 @@ namespace DeadEarth.Characters
             float verticalSpeed = FiniteOr(verticalSpeedMetersPerSecond, 0f);
             float phase = FiniteOr(gaitPhaseRadians, 0f) + FiniteOr(actorPhaseOffset, 0f);
 
+            bool jumpAction = action == ActorAction.Jump;
+            bool carryAction = action == ActorAction.Carry;
+            bool pickupAction = action == ActorAction.Pickup || action == ActorAction.Interact;
+            bool impactAction = action == ActorAction.Hit || action == ActorAction.Fall ||
+                action == ActorAction.Land || action == ActorAction.Dead;
+            bool landingAction = action == ActorAction.Fall || action == ActorAction.Land;
+            bool precisionAction = action == ActorAction.Listen || action == ActorAction.Inspect ||
+                action == ActorAction.Search || action == ActorAction.Signal;
+
             float actionGuard = action == ActorAction.Hit || action == ActorAction.Fall ||
                 action == ActorAction.Land ? 0.22f :
                 action == ActorAction.Dead ? 0.08f : 0f;
@@ -114,11 +127,15 @@ namespace DeadEarth.Characters
 
             // Henneman-style size principle: low-threshold slow units recruit first;
             // fast/high-threshold units join only as force demand rises.
+            float jumpBurst = jumpAction ? 0.18f : 0f;
+            float impactBurst = impactAction ? 0.07f : 0f;
             float forceDemand = Clamp01(0.06f + speed01 * 0.66f + load * 0.13f +
                 threat01 * 0.08f + (grounded ? 0f : 0.10f) +
-                Mathf.Abs(verticalSpeed) * 0.012f);
+                Mathf.Abs(verticalSpeed) * 0.012f + jumpBurst + impactBurst);
+            float fastRecruitmentDemand = Clamp01(forceDemand +
+                (jumpAction ? 0.24f : 0f) + (action == ActorAction.Run ? 0.025f : 0f));
             float slowUnits = forceDemand * 0.70f;
-            float fastUnits = SmoothStep(0.34f, 1f, forceDemand) * 0.30f;
+            float fastUnits = SmoothStep(0.34f, 1f, fastRecruitmentDemand) * 0.30f;
             float recruitment = slowUnits + fastUnits;
             float fatiguePenalty = fatigue * (0.20f + fastUnits * 0.58f);
             float forceCapacity = Clamp01(1f - fatiguePenalty - overallInjury * 0.24f);
@@ -142,26 +159,32 @@ namespace DeadEarth.Characters
 
             // Fast stretch/vestibular response counters lateral acceleration and drift.
             float vestibularTarget = Mathf.Clamp(
-                -lateralAcceleration / 18f - lateralVelocity * 0.10f, -1f, 1f);
+                -lateralAcceleration / 18f -
+                lateralVelocity * (0.10f + wetness * 0.06f), -1f, 1f);
             vestibularState = Follow(
                 vestibularState, vestibularTarget, dt, StretchReflexTimeConstant);
 
             float balanceDeficit = 1f - balance;
-            float braceTarget = Clamp01(0.07f + load * 0.22f + threat01 * 0.15f +
-                balanceDeficit * 0.42f + Mathf.Abs(lateralAcceleration) * 0.014f +
+            float braceTarget = Clamp01(0.07f + load * 0.22f +
+                (carryAction ? 0.18f : 0f) + threat01 * 0.15f +
+                balanceDeficit * 0.42f + torsoInjury * 0.16f + cardiacLoad * 0.05f +
+                Mathf.Abs(lateralAcceleration) * 0.014f +
                 Mathf.Abs(forwardAcceleration) * 0.005f +
-                Mathf.Abs(verticalSpeed) * 0.008f);
+                Mathf.Abs(verticalSpeed) * 0.008f + (impactAction ? 0.12f : 0f));
             axialBraceState = Follow(
                 axialBraceState, braceTarget, dt, PosturalTimeConstant);
 
             float coContractionTarget = Clamp01(0.06f + threat01 * 0.18f +
                 balanceDeficit * 0.22f + load * 0.12f +
-                overallInjury * 0.16f + (1f - (grounded ? 1f : 0.78f)) * 0.12f);
+                overallInjury * 0.16f + torsoInjury * 0.12f +
+                (carryAction ? 0.12f : 0f) + (impactAction ? 0.26f : 0f) +
+                (1f - (grounded ? 1f : 0.78f)) * 0.12f);
             coContractionState = Follow(
                 coContractionState, coContractionTarget, dt, PosturalTimeConstant);
 
             float neckTarget = Clamp01(0.10f + speed01 * 0.07f +
-                balanceDeficit * 0.25f + threat01 * 0.08f + headInjury * 0.12f);
+                balanceDeficit * 0.25f + threat01 * 0.08f + headInjury * 0.12f +
+                (precisionAction ? 0.18f : 0f));
             neckState = Follow(neckState, neckTarget, dt, StretchReflexTimeConstant);
 
             // Keep regional guarding lateralized; systemic injury is handled by axial bracing.
@@ -179,14 +202,21 @@ namespace DeadEarth.Characters
             rightShoulderState = Follow(
                 rightShoulderState, rightShoulderTarget, dt, PosturalTimeConstant);
 
-            float gripTarget = Clamp01(Mathf.Max(Clamp01(gripIntent),
-                stress * 0.08f + adrenaline * 0.05f + load * 0.18f));
+            float gripTarget = Clamp01(Mathf.Max(
+                Mathf.Max(Clamp01(gripIntent),
+                    stress * 0.08f + adrenaline * 0.05f + load * 0.18f),
+                carryAction ? 0.62f : pickupAction ? 0.40f :
+                    action == ActorAction.Signal ? 0.22f : 0f));
             gripState = Follow(gripState, gripTarget, dt, VoluntaryTimeConstant);
 
+            float landingStiffness = landingAction ? 0.24f : 0f;
+            float wetTractionCorrection = wetness * 0.10f;
             float leftAnkleTarget = Clamp01(0.08f + (1f - leftSwing) *
-                forceDemand * 0.34f + coContractionState * 0.54f + leftLegInjury * 0.12f);
+                forceDemand * 0.34f + coContractionState * 0.54f +
+                leftLegInjury * 0.12f + landingStiffness + wetTractionCorrection);
             float rightAnkleTarget = Clamp01(0.08f + (1f - rightSwing) *
-                forceDemand * 0.34f + coContractionState * 0.54f + rightLegInjury * 0.12f);
+                forceDemand * 0.34f + coContractionState * 0.54f +
+                rightLegInjury * 0.12f + landingStiffness + wetTractionCorrection);
             leftHipState = Follow(leftHipState, leftHipTarget, dt, VoluntaryTimeConstant);
             rightHipState = Follow(rightHipState, rightHipTarget, dt, VoluntaryTimeConstant);
             leftKneeState = Follow(leftKneeState, leftKneeTarget, dt, StretchReflexTimeConstant);
@@ -197,7 +227,7 @@ namespace DeadEarth.Characters
             // Tremor remains sub-degree at the pose layer and is modulated by stress,
             // adrenaline, fatigue and cold exposure rather than unseeded random jitter.
             float tremorTarget = Clamp01(stress * adrenaline * 0.24f +
-                fatigue * 0.12f + coldExposure * 0.34f +
+                fatigue * 0.12f + coldExposure * 0.34f + cardiacLoad * 0.04f +
                 Mathf.Max(leftArmInjury, rightArmInjury) * 0.08f);
             tremorEnvelopeState = Follow(
                 tremorEnvelopeState, tremorTarget, dt, TremorEnvelopeTimeConstant);
@@ -208,7 +238,10 @@ namespace DeadEarth.Characters
                 FiniteOr(actorPhaseOffset, 0f));
             float respiratoryPhase = FiniteOr(timeSeconds, 0f) *
                 (breathingRate / 60f) * TwoPi + FiniteOr(actorPhaseOffset, 0f);
-            float respiratoryCoupling = Mathf.Sin(respiratoryPhase) * 0.12f;
+            float respiratoryScale = precisionAction ? 0.45f : 1f;
+            respiratoryScale *= 1f - torsoInjury * 0.55f;
+            float respiratoryCoupling = Mathf.Sin(respiratoryPhase) *
+                0.12f * respiratoryScale;
 
             ActorNeuroMotorOutput output = new ActorNeuroMotorOutput
             {

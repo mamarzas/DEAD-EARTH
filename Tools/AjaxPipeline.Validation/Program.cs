@@ -159,6 +159,70 @@ Require(leftPhase.LeftHipDrive > leftPhase.RightHipDrive,
 Require(rightPhase.RightHipDrive > rightPhase.LeftHipDrive,
     "Right half-cycle must recruit the right hip more strongly");
 
+
+var idleActionController = new ActorNeuroMotorSystem();
+var jumpActionController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput idleActionOutput = idleActionController.Step(
+    1f / 60f, 0f, 0.2f, Vector3.zero, Vector3.zero, 0f,
+    true, ActorAction.Idle, 0f, restedPhysiology.Snapshot, 0f, 0f, 0f);
+ActorNeuroMotorOutput jumpActionOutput = jumpActionController.Step(
+    1f / 60f, 0f, 0.2f, Vector3.zero, Vector3.zero, 0f,
+    true, ActorAction.Jump, 0f, restedPhysiology.Snapshot, 0f, 0f, 0f);
+Require(jumpActionOutput.FastMotorUnitRecruitment > idleActionOutput.FastMotorUnitRecruitment,
+    "Jump must recruit additional fast motor units");
+
+var idleCarryController = new ActorNeuroMotorSystem();
+var carryController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput idleCarryOutput = default;
+ActorNeuroMotorOutput carryOutput = default;
+for (int i = 0; i < 20; i++)
+{
+    float time = i / 60f;
+    idleCarryOutput = idleCarryController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, 0f, true, ActorAction.Idle,
+        0f, restedPhysiology.Snapshot, 0f, time, 0f);
+    carryOutput = carryController.Step(1f / 60f, 0f, 0f,
+        Vector3.zero, Vector3.zero, 0f, true, ActorAction.Carry,
+        0f, restedPhysiology.Snapshot, 0f, time, 0f);
+}
+Require(carryOutput.GripActivation > idleCarryOutput.GripActivation,
+    "Carry must recruit grip flexors");
+Require(carryOutput.AxialBrace > idleCarryOutput.AxialBrace,
+    "Carry must raise axial bracing");
+
+var walkLandingController = new ActorNeuroMotorSystem();
+var landingController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput walkOutput = default;
+ActorNeuroMotorOutput landOutput = default;
+for (int i = 0; i < 20; i++)
+{
+    float time = i / 60f;
+    walkOutput = walkLandingController.Step(1f / 60f, 0f, 1.2f,
+        Vector3.zero, Vector3.zero, -2f, true, ActorAction.Walk,
+        0f, restedPhysiology.Snapshot, 0f, time, 0f);
+    landOutput = landingController.Step(1f / 60f, 0f, 1.2f,
+        Vector3.zero, Vector3.zero, -2f, true, ActorAction.Land,
+        0f, restedPhysiology.Snapshot, 0f, time, 0f);
+}
+Require(landOutput.CoContraction > walkOutput.CoContraction,
+    "Landing must trigger protective co-contraction");
+Require(landOutput.LeftAnkleStiffness > walkOutput.LeftAnkleStiffness,
+    "Landing must stiffen ankle support");
+
+var idlePrecisionController = new ActorNeuroMotorSystem();
+var inspectController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput idlePrecisionOutput = idlePrecisionController.Step(
+    1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero, 0f,
+    true, ActorAction.Idle, 0f, restedPhysiology.Snapshot, 0f, 0.7f, 0f);
+ActorNeuroMotorOutput inspectOutput = inspectController.Step(
+    1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero, 0f,
+    true, ActorAction.Inspect, 0f, restedPhysiology.Snapshot, 0f, 0.7f, 0f);
+Require(MathF.Abs(inspectOutput.RespiratoryCoupling) <
+    MathF.Abs(idlePrecisionOutput.RespiratoryCoupling),
+    "Precision inspection must reduce breathing-induced pose displacement");
+Require(inspectOutput.NeckStabilization > idlePrecisionOutput.NeckStabilization,
+    "Precision inspection must recruit neck stabilization");
+
 var allocationController = new ActorNeuroMotorSystem();
 for (int i = 0; i < 1000; i++)
     allocationController.Step(1f / 60f, i * 0.05f, 3f, Vector3.zero,
@@ -174,5 +238,5 @@ Require(allocationsAfter == allocationsBefore,
     $"Neuromotor Step allocated {allocationsAfter - allocationsBefore} bytes over 5000 frames");
 
 Console.WriteLine("Ajax animation tuning: 17 deterministic contracts passed.");
-Console.WriteLine("Ajax neuro-musculoskeletal controller: 7 behavioral contracts passed; 5000-step allocation check passed.");
+Console.WriteLine("Ajax neuro-musculoskeletal controller: 11 behavioral contracts passed; 5000-step allocation check passed.");
 
