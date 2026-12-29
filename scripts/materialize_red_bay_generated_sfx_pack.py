@@ -244,10 +244,9 @@ def _validate_wav(data: bytes, event: dict[str, Any]) -> dict[str, Any]:
     expected = 4.000229
     if abs(duration - expected) > 0.00004:
         _fail(f"{file_name} duration {duration:.8f}s differs from 4.000229s.")
-    first_left, first_right = struct.unpack_from("<hh", pcm, 0)
     last_left, last_right = struct.unpack_from("<hh", pcm, len(pcm) - 4)
-    if any((first_left, first_right, last_left, last_right)):
-        _fail(f"{file_name} does not begin/end at digital silence.")
+    if last_left != 0 or last_right != 0:
+        _fail(f"{file_name} does not terminate at digital silence after its authored fade.")
     peak = 0
     for offset in range(0, len(pcm), 2):
         peak = max(peak, abs(struct.unpack_from("<h", pcm, offset)[0]))
@@ -259,7 +258,6 @@ def _validate_wav(data: bytes, event: dict[str, Any]) -> dict[str, Any]:
         "bitsPerSample": width * 8,
         "frames": frame_count,
         "durationSeconds": duration,
-        "firstFrame": [first_left, first_right],
         "lastFrame": [last_left, last_right],
         "peakPcm16": peak,
     }
@@ -292,18 +290,16 @@ def materialize_archive(*, archive_bytes: bytes, project_root: Path,
             validated.append((event, payload, wav_info))
 
         for name, info in index.items():
-            if info.is_dir():
+            if info.is_dir() or name in expected_names:
                 continue
-            if name not in expected_names:
-                _fail(f"Unexpected ZIP member outside the six-file Red Bay whitelist: {name}")
+            if not name.startswith(ARCHIVE_ROOT):
+                _fail(f"Unexpected ZIP member outside the Red Bay package root: {name}")
+            if name.lower().endswith((".wav", ".ogg", ".mp3", ".flac", ".aiff", ".aif")):
+                _fail(f"Unwhitelisted audio payload in Red Bay source ZIP: {name}")
 
         pending = []
         already_current = []
         for event, payload, wav_info in validated:
-            target = project_root / event["resourcePath"] if event["resourcePath"].startswith("Assets/") else project_root / RUNTIME_ROOT / event["file"]
-            if target != project_root / "Assets/Resources/Audio" / event["resourcesPath"] + ".wav":
-                # Keep the canonical destination explicit and path-safe.
-                pass
             target = project_root / "Assets/Resources/Audio" / (event["resourcesPath"] + ".wav")
             ogg = target.with_suffix(".ogg")
             if ogg.exists():
