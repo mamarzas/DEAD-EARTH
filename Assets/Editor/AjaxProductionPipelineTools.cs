@@ -138,7 +138,10 @@ namespace DeadEarth.Editor
 
             sourcePrefab = RequireAsset<GameObject>(CandidateSourcePrefabPath);
             Selection.activeObject = sourcePrefab;
-            AjaxMotionMatchingDatabaseBaker.BakeForAjaxCandidate();
+            if (Application.isBatchMode)
+                AjaxMotionMatchingDatabaseBaker.BakeForAjaxCandidateBatch();
+            else
+                AjaxMotionMatchingDatabaseBaker.BakeForAjaxCandidate();
             if (!AjaxMotionMatchingDatabaseBaker.LastBuildSucceeded)
                 throw new InvalidOperationException(
                     "Ajax Motion Matching database baker did not complete successfully. Check the Unity Console.");
