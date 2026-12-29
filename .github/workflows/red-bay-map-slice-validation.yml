@@ -6,10 +6,15 @@ on:
       - "Assets/Editor/RedBayChapter01SourceModelPipeline.cs"
       - "Assets/Editor/RedBayOpenWorldAudit.cs"
       - "Assets/Editor/RedBayOpenWorldBuilder.cs"
+      - "Assets/Editor/RedBayTerrainMorphology.cs"
       - "Assets/Editor/RedBayRealismAssetBuilder.cs"
       - "Assets/Art/RedBay/SourceModels/**"
       - "Documentation/Production/RED_BAY_CHAPTER01_MAP_LAYOUT_V2.json"
+      - "Documentation/Production/RED_BAY_TERRAIN_MORPHOLOGY_V1.json"
+      - "Documentation/Production/RED_BAY_TERRAIN_MORPHOLOGY_V1.md"
+      - "Tools/red_bay_terrain_reference.py"
       - "Tools/tests/test_red_bay_map_expansion.py"
+      - "Tools/tests/test_red_bay_terrain_morphology.py"
       - "Tools/CSharpSyntaxGate/**"
       - ".github/workflows/red-bay-map-slice-validation.yml"
   workflow_dispatch:
@@ -38,6 +43,9 @@ jobs:
 
       - name: Test Red Bay route geometry, anchors and canon invariants
         run: python -m unittest discover -s Tools/tests -p "test_red_bay_map_expansion.py" -v
+
+      - name: Test Red Bay terrain morphology equations and route-grade constraints
+        run: python -m unittest discover -s Tools/tests -p "test_red_bay_terrain_morphology.py" -v
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4

@@ -1,0 +1,123 @@
+name: Red Bay map playtest / environment feedback
+description: Report a reproducible terrain, traversal, navigation, visual-authenticity or performance issue in a specific DEAD-EARTH Red Bay build.
+title: "[Red Bay Map QA] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is for evidence-based review of the fictional Red Bay Chapter 01 environment. Red Bay is inspired by the southern Caspian / Hyrcanian region, but it is not a literal reconstruction of a real settlement. Please do not upload private information or unlicensed third-party assets.
+  - type: input
+    id: build_commit
+    attributes:
+      label: Build commit / branch
+      description: Exact Git commit SHA and, if known, branch or PR.
+      placeholder: "e.g. 40-character commit SHA"
+    validations:
+      required: true
+  - type: input
+    id: unity_version
+    attributes:
+      label: Unity version
+      description: Exact Unity Editor version used to build or test.
+      placeholder: "6000.7.1f1"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      description: Device model, SoC/GPU, RAM and Android version. Enter N/A for desktop-only reviews.
+      placeholder: "Device / SoC-GPU / RAM / Android"
+    validations:
+      required: true
+  - type: dropdown
+    id: region
+    attributes:
+      label: Red Bay region
+      options:
+        - South Landing / beach
+        - Fog Forest / forest floor
+        - Communications Outpost / Holding Annex
+        - Western forest flank
+        - Eastern utility flank
+        - Fisherman's Cove / western shore
+        - River Cave / River Escape
+        - Flooded Valley / River Crossing
+        - North Ridge / Watchtower
+        - Radar Station / far north
+        - Cross-region / global
+    validations:
+      required: true
+  - type: input
+    id: coordinates
+    attributes:
+      label: World coordinates (X, Z) in metres
+      description: Coordinates relative to Red Bay world-root local origin. Include Y/elevation when relevant.
+      placeholder: "X=0, Z=130, Y=..."
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Issue category
+      options:
+        - Terrain shape / slope / elevation
+        - Waterline / river / drainage / wet ground
+        - Collision / ground contact / floating objects
+        - NavMesh / player or enemy traversal
+        - Route readability / exploration / encounter fairness
+        - Vegetation / biome / ecological authenticity
+        - Landmark / architecture / environmental storytelling
+        - Materials / lighting / weather / visual quality
+        - Mobile performance / thermal / memory
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - S1 - Blocker: prevents mission progress, causes falling/soft-lock/crash
+        - S2 - Major: materially harms traversal, combat fairness or visual readability
+        - S3 - Moderate: noticeable quality defect with a workaround
+        - S4 - Minor: polish or preference
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Exact sequence, start state, route and conditions needed to observe the issue.
+      placeholder: |
+        1. Start mission ...
+        2. Move to ...
+        3. Perform ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected_observed
+    attributes:
+      label: Expected vs observed result
+      description: Describe physical or player-facing behaviour, not only an aesthetic preference.
+      placeholder: |
+        Expected:
+        Observed:
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence and measurements
+      description: Attach or link screenshots/video/logs. Include FPS/frame time, slope angle, distance, height mismatch, path status or memory data when relevant. Do not upload secrets.
+      placeholder: "Evidence link(s), measured values, camera position, repeat count..."
+    validations:
+      required: false
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested correction / trade-off
+      description: Optional. Explain the player benefit and any potential downside (performance, sightlines, mission timing, etc.).
+    validations:
+      required: false
