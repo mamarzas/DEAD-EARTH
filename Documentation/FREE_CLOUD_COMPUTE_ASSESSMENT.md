@@ -1,6 +1,6 @@
 # DEAD-EARTH — ارزیابی گزینه‌های رایگان Cloud Workstation
 
-**آخرین بررسی:** 28 دسامبر 2026  
+**آخرین بررسی:** 29 دسامبر 2026  
 **هدف:** پیدا کردن نزدیک‌ترین مسیر رایگان و قانونی به یک Cloud PC شبیه Shadow برای توسعه و اجرای DEAD-EARTH، با دسترسی از مرورگر گوشی.
 
 ## نتیجهٔ مهندسی
@@ -10,17 +10,17 @@
 بهترین ترکیب رایگان قابل‌استفاده همین حالا:
 
 1. **GitHub Actions** برای اجرای خودکار تست‌ها، auditها و بررسی C# — رایگان روی Repository عمومی.
-2. **Lightning AI Free Studio** برای یک Linux cloud coding workstation از داخل مرورگر؛ یک CPU Studio رایگان، 4 vCPU و 16GB RAM در پلن فعلی، با Restart اجباری هر 4 ساعت و Auto-sleep هنگام Idle (در Free، timeoutهای 2 یا 10 دقیقه). برای کدنویسی، Python، اسناد، auditها و آماده‌سازی مأموریت‌های Agent مفید است.
+2. **Lightning AI Free Studio** برای یک Linux cloud workstation از مرورگر؛ یک CPU Studio رایگان با 4 vCPU و 16GB RAM، Restart چهار‌ساعته و Auto-sleep در حالت Idle. حساب‌های واجد شرایطِ تأییدشده با شماره تلفن ممکن است تا 80 ساعت GPU تبلیغاتی رایگان دریافت کنند؛ این اعتبار دائمی یا تضمینی نیست. با GPU اعتباری می‌توانیم یک میزبان Linux را آزمایشی ارزیابی کنیم، اما سازگاری Unity Desktop هنوز باید روی همان Host اثبات شود.
 3. **GitHub PR workflow** برای نگهداری تغییرات، بازبینی و ادغام امن؛ هیچ Agent نباید مستقیماً روی main بنویسد.
 
-این ترکیب می‌تواند کار مهندسی و اعتبارسنجی ایستا را بدون خرید Shadow جلو ببرد. اما **Lightning Free Studio را Unity Editor Desktop یا محیط قابل‌بازی فرض نمی‌کنیم**: مستند Unity Editor 6000.7 برای Linux به Ubuntu پشتیبانی‌شده، GNOME روی X11/Wayland و درایور رسمی GPU نیاز دارد؛ Unity Desktop Editor در container/emulation/compatibility layer پشتیبانی نمی‌شود. تنها استثنای Container، Headless Editor رسمی در Docker است؛ اما آن هم برای وضعیت فعلی DEAD-EARTH قابل‌استفاده نیست: Unity فقط Floating License Server را در Container می‌پذیرد، Named-user license ازجمله Unity Personal پشتیبانی نمی‌شود و Floating License Server برای Unity Personal ارائه نمی‌شود. Headless Editor هم هیچ Editor window یا Rendered Frame/GPU Test ندارد و معادل `-nographics` است. افزون بر آن، Docker Host رسمی حداقل 8 CPU و 16GB RAM می‌خواهد، درحالی‌که Free Studio پیش‌فرض 4 CPU دارد. بنابراین Lightning را فعلاً فقط برای سورس، تست‌های Python و auditهای ایستا به‌کار می‌بریم؛ نه Unity Headless/GUI، نه Game View و نه Play Mode گرافیکی.
+این ترکیب همین حالا کدنویسی Cloud و اعتبارسنجی ایستا را بدون خرید Shadow جلو می‌برد. علاوه بر آن، اعتبارهای تبلیغاتی واجد شرایط Lightning یک فرصت آزمایش GPU کوتاه می‌دهند؛ اما **تا زمانی که Host Probe و اجرای واقعی Unity موفق نشده‌اند، Lightning را Unity Editor Desktop یا محیط قابل‌بازی نمی‌نامیم**: مستند Unity Editor 6000.7 برای Linux به Ubuntu پشتیبانی‌شده، GNOME روی X11/Wayland و درایور رسمی GPU نیاز دارد؛ Unity Desktop Editor در container/emulation/compatibility layer پشتیبانی نمی‌شود. تنها استثنای Container، Headless Editor رسمی در Docker است؛ اما آن هم برای وضعیت فعلی DEAD-EARTH قابل‌استفاده نیست: Unity فقط Floating License Server را در Container می‌پذیرد، Named-user license ازجمله Unity Personal پشتیبانی نمی‌شود و Floating License Server برای Unity Personal ارائه نمی‌شود. Headless Editor هم هیچ Editor window یا Rendered Frame/GPU Test ندارد و معادل `-nographics` است. افزون بر آن، Docker Host رسمی حداقل 8 CPU و 16GB RAM می‌خواهد، درحالی‌که Free Studio پیش‌فرض 4 CPU دارد. بنابراین Lightning را فعلاً فقط برای سورس، تست‌های Python و auditهای ایستا به‌کار می‌بریم؛ نه Unity Headless/GUI، نه Game View و نه Play Mode گرافیکی.
 
 ## مقایسهٔ گزینه‌ها
 
 | سرویس / ابزار | رایگان در چه حد؟ | محیط واقعی | کاربرد DEAD-EARTH | تصمیم |
 |---|---|---|---|---|
 | GitHub Actions (Public Repo) | Standard hosted runners برای Repository عمومی رایگان و نامحدود | VM لینوکس/ویندوز، حدود 4 CPU و 16GB RAM؛ بدون GPU/دسکتاپ تعاملی | تست‌های Python، auditهای پروژه، Roslyn، بررسی PR و در آینده Headless Unity پس از تأمین License/Editor prerequisites | **استفادهٔ دائمی** |
-| Lightning AI Free Studio | یک CPU Studio رایگان؛ هر 4 ساعت Restart؛ Promotional GPU credits به‌شرط Eligibility | Browser VS Code، Terminal، Jupyter و SSH؛ Default CPU حدود 4 core / 16GB RAM | کدنویسی Cloud، اجرای Python tests/audits، نگهداری checkout و مدیریت فایل‌ها از گوشی | **بهترین Cloud workspace رایگان** |
+| Lightning AI Free Studio | یک CPU Studio رایگان؛ Restart چهار‌ساعته؛ واجدان شرایط ممکن است تا 80 ساعت GPU credit تبلیغاتی دریافت کنند | Browser VS Code، Terminal و SSH؛ قابلیت Switch همان Studio بین CPU/GPU و Port Viewer | سورس و audit رایگان؛ T4/L4 کوتاه‌مدت فقط در صورت داشتن credit واقعی و عبور Host Probe | **اولویت آزمایش رایگان** |
 | GitHub Codespaces | حساب شخصی Free: 120 core-hours و 15GB-month در ماه | Browser VS Code؛ بدون GPU تضمین‌شده | جایگزین دوم برای ویرایش سورس و terminal؛ idle timeout پیش‌فرض 30 دقیقه | **اختیاری؛ با Lightning هم‌پوشانی دارد** |
 | Kaggle Notebooks | طبق راهنمای رسمی، یک NVIDIA P100 رایگان در صورت availability؛ سهمیهٔ GPU معمولاً 30 ساعت در هفته | Notebook runtime، نه Windows PC یا VPS تضمین‌شده | کارهای محدود notebook/ML؛ نه Unity Editor workstation | **برای Unity Desktop انتخاب نمی‌شود** |
 | Google Colab Free | GPU Notebook با محدودیت‌های متغیر | Notebook UI | Google صریحاً remote desktop و SSH shell را در Managed Free Runtime ممنوع کرده است | **ممنوع برای RDP/VNC/SSH workaround** |
@@ -31,7 +31,26 @@
 
 ## Lightning AI Free — مسیر پیشنهادی
 
-منبع قیمت‌گذاری جاری Lightning AI یک CPU Studio رایگان با 4 CPU و 16GB RAM معرفی می‌کند. Free Studio را می‌توان از مرورگر باز نگه داشت، اما هر 4 ساعت به Restart نیاز دارد و روی پلن Free پس از 2 یا 10 دقیقه بیکاری به خواب می‌رود. در نتیجه یک ماشین 24/7 بدون وقفه نیست؛ اسکریپت‌های در حال اجرا می‌توانند با بازبودن کار ادامه دهند، اما با Sleep/Restart پردازش قطع می‌شود و باید دوباره اجرا شود. فایل‌ها، پکیج‌های Python و apt packageها در Studio Home (`~` یا `/teamspace/studios/this_studio`) باقی می‌مانند و پس از Sleep، Restart و تغییر Machine بازیابی می‌شوند. مسیر checkout فعلی Bootstrap در Home قرار می‌گیرد تا از این Persistence استفاده کند.
+منبع رسمی جاری Lightning AI یک CPU Studio رایگان با 4 CPU و 16GB RAM معرفی می‌کند. می‌توان همان Studio را بعداً به GPU جابه‌جا کرد، اما شروع GPU به موجودی اعتبار یا حساب ابری متصل نیاز دارد. Free Studio هر 4 ساعت Restart می‌خواهد و در Free پس از 2 یا 10 دقیقه Idle به خواب می‌رود. در نتیجه یک ماشین 24/7 بدون وقفه نیست؛ اسکریپت‌های در حال اجرا می‌توانند با بازبودن کار ادامه دهند، اما با Sleep/Restart پردازش قطع می‌شود و باید دوباره اجرا شود. فایل‌ها، پکیج‌های Python و apt packageها در Studio Home (`~` یا `/teamspace/studios/this_studio`) باقی می‌مانند و پس از Sleep، Restart و تغییر Machine بازیابی می‌شوند. مسیر checkout فعلی Bootstrap در Home قرار می‌گیرد تا از این Persistence استفاده کند.
+
+### مسیر آزمایشی GPU رایگان — پیش از نصب Unity
+
+صفحات رسمی جاری Lightning یک فرصت محدودتر از «Shadow رایگان» نشان می‌دهند: پس از ثبت‌نام و تأیید شماره تلفن، حساب‌های واجد شرایط ممکن است **تا 80 ساعت اعتبار GPU رایگان** دریافت کنند. در جدول فعلی، برای شروع حدود 75 ساعت T4 16GB یا 31 ساعت L4 24GB فهرست شده است؛ این مقادیر سقف/پیشنهاد تبلیغاتی هستند، نه سهمیه‌ای که برای همه حساب‌ها تضمین شود. در صفحهٔ Billing خود حساب، موجودی، تاریخ انقضا و نرخ واقعی را کنترل کن؛ اگر موجودی رایگان صفر است یا هزینهٔ Pay-as-you-go فعال می‌شود، GPU را انتخاب نکن.
+
+Lightning اجازه می‌دهد همان Studio از CPU به GPU تغییر کند و فایل‌ها و پکیج‌هایش حفظ شوند. این برای ما یک فرصت است تا قبل از هر هزینه‌ای بررسی کنیم آیا ماشین می‌تواند Unity Editor Desktop را واقعاً اجرا کند یا خیر. GPU credit یک کامپیوتر دائمی نیست: در Free Studio چرخهٔ Restart/Idle همچنان برقرار است و اعتبار پس از اتمام تمام می‌شود.
+
+**Unity 6000.7 Linux Desktop شروط واقعی دارد:** Ubuntu 24.04 یا 26.04، معماری x86_64، GNOME روی X11 یا Wayland، و درایور رسمی NVIDIA/AMD؛ Unity صراحتاً Desktop Editor در container، emulation یا compatibility layer را پشتیبانی نمی‌کند. صرف داشتن خروجی `nvidia-smi` یا GPU در یک Notebook برای اثبات سازگاری کافی نیست.
+
+برای جلوگیری از نصب بی‌فایده، Branch یک Probe فقط‌خواندنی دارد. ابتدا با Studio روی GPU و پس از تأیید موجودی اعتبار، این فرمان را اجرا کن:
+
+~~~bash
+curl -fsSLo "$HOME/Probe-Lightning-Unity-Host.sh" 'https://raw.githubusercontent.com/mamarzas/DEAD-EARTH/feature/cloud-unity-workstation-2026-12-28/Tools/CloudUnityWorkstation/Probe-Lightning-Unity-Host.sh'
+bash "$HOME/Probe-Lightning-Unity-Host.sh"
+~~~
+
+این Probe فقط OS، معماری، CPU، RAM، فضای آزاد، container markers، NVIDIA GPU/driver و پکیج‌های Desktop را می‌سنجد؛ Unity را نصب یا اجرا نمی‌کند، پورت باز نمی‌کند و هیچ GPU را خودش روشن نمی‌کند. گزارش در `~/.local/state/dead-earth/lightning-unity-host-probe.json` ذخیره می‌شود. اگر نتیجه `NOT A QUALIFIED UNITY DESKTOP HOST` بود، Unity را نصب نکن؛ اگر `CANDIDATE HOST — NOT YET VALIDATED` بود، هنوز باید GNOME/Xorg، OpenGL/Vulkan، VNC stream، ورود Unity، Editor import و Play Mode به‌صورت جداگانه اثبات شوند.
+
+Lightning Port Viewer می‌تواند UI یک وب‌اپ را روی URL عمومی نمایش دهد. اگر در مرحله بعد noVNC نصب شد، باید با رمز تصادفی قوی و بدون دسترسی عمومیِ بدون احراز هویت محافظت شود؛ هیچ‌وقت Unity Pipeline/MCP محلی یا توکن آن را روی Port Viewer منتشر نکن. هنوز هیچ noVNC، GNOME desktop یا Unity GUI در این Branch نصب نشده است.
 
 ### اعتبار GPU
 
@@ -39,9 +58,9 @@
 - NVIDIA T4 16GB: حدود 0.55 دلار برای هر GPU-hour.
 - NVIDIA L4 24GB: حدود 0.79 دلار برای هر GPU-hour.
 
-GPU در Lightning رایگان دائمی نیست. جدول فعلی قیمت T4 16GB را 0.55 دلار/GPU-hour و L4 24GB را 0.79 دلار/GPU-hour نشان می‌دهد. بعضی Free accountها ممکن است Promotional Credit دریافت کنند، اما اعطا، مقدار و تاریخ انقضای آن متغیر و وابسته به Eligibility است؛ فقط موجودی Billing Dashboard خودت را مرجع بدان. اعتبار تبلیغاتی را با Free GPU quota تضمین‌شده اشتباه نگیر و پیش از انتخاب GPU، نرخ و سقف هزینه را بررسی کن.
+GPU در Lightning رایگان دائمی نیست. جدول فعلی قیمت T4 16GB را 0.55 دلار/GPU-hour و L4 24GB را 0.79 دلار/GPU-hour نشان می‌دهد؛ همان صفحه حداکثر ساعات شروعِ تبلیغاتی متفاوت برای T4/L4 را نمایش می‌دهد. Billing docs تصریح می‌کند اعتبار Free تبلیغاتی، غیرقابل‌انتقال، غیرتجمیعی و وابسته به Eligibility است و Lightning می‌تواند مقدار/شرایط/تاریخ انقضای آن را تغییر دهد. قبل از Switch to GPU فقط موجودی واقعی Billing Dashboard خود حساب را مرجع قرار بده.
 
-اولین 10GB Storage رایگان است؛ فضای بالاتر از آن در اسناد Billing با نرخ 0.10 دلار/GB/month محاسبه می‌شود. در نتیجه هیچ GPU یا Storage پولی را بدون مشاهدهٔ اعتبار باقی‌مانده و حد هزینه فعال نکن.
+اولین 10GB Storage رایگان است؛ فضای بالاتر از آن با نرخ 0.10 دلار/GB/month محاسبه می‌شود. Unity Editor، پکیج‌ها و Library ممکن است از 10GB بیشتر شوند. قبل از نصب، حجم مصرف‌شده را در Billing بررسی کن و اگر فقط مسیر کاملاً رایگان می‌خواهی، از آستانهٔ 10GB عبور نکن؛ هیچ GPU یا Storage پولی را بدون بررسی Checkout و تأیید جداگانه فعال نکن.
 
 ### روش استفاده
 
@@ -58,11 +77,11 @@ curl -fsSL 'https://raw.githubusercontent.com/mamarzas/DEAD-EARTH/feature/cloud-
 4. فایل‌ها در Studio Home (`~` / `/teamspace/studios/this_studio`) نگهداری و پس از Sleep/Restart بازیابی می‌شوند؛ خود پردازش‌ها بازیابی نمی‌شوند. بعد از هر Restart یا Wake باید فرمان را دوباره اجرا کنی. Studio رایگان در صورت Idle نیز پس از timeout انتخابی 2 یا 10 دقیقه به Sleep می‌رود.
 5. این Studio به main Push نمی‌کند، هیچ تغییر Git را پاک نمی‌کند و هیچ Unity GUI یا Play Mode را ادعا نمی‌کند.
 
-### محدودیت Unity
+### محدودیت Unity و شرط اجرای واقعی
 
-Unity Editor 6000.7 Linux Desktop برای Ubuntu 24.04/26.04، GNOME روی X11/Wayland و درایور NVIDIA رسمی یا AMD Mesa مستند شده است. Desktop Editor در Container پشتیبانی‌شده نیست. فقط Headless Editor داخل Docker image رسمی Unity Editor استثناست.
+Unity Editor 6000.7 Linux Desktop برای Ubuntu 24.04/26.04، x86_64، GNOME روی X11/Wayland و درایور NVIDIA رسمی یا AMD Mesa مستند شده است. Desktop Editor در Container پشتیبانی‌شده نیست. تنها Headless Editor داخل Docker image رسمی Unity Editor استثناست؛ آن مسیر به Floating License Server نیاز دارد، Named-user/Personal را نمی‌پذیرد، هیچ Render Frame تولید نمی‌کند و برای بازی تعاملی جایگزین نیست.
 
-Lightning Studio امکان اجرای Terminal، Docker و بازکردن Web App Port را مستند می‌کند؛ اما این به‌خودی‌خود اثبات نمی‌کند که می‌توان Unity Desktop را در آن به‌صورت پشتیبانی‌شده اجرا کرد. بنابراین روی آن noVNC/XFCE/VirtualGL یا Unity GUI نصب نمی‌کنیم و از Tunnel عمومی به‌عنوان راه‌حل Unity استفاده نمی‌کنیم.
+Lightning Studio یک cloud development machine قابل تغییر بین CPU و GPU است و امکان اجرای پکیج‌های سیستم، Terminal و بازکردن web-app port را مستند می‌کند؛ ولی سیستم‌عامل/نحوه اجرای دقیق هر Studio باید روی خود حساب بررسی شود. Free Plan امکان ساخت Base Studio سفارشی را ندارد. به همین دلیل Branch فعلاً Probe را تحویل می‌دهد، نه ادعای نصب Unity. تا زمانی که Probe نشان ندهد میزبان واقعی، غیر Container و مطابق نسخهٔ پشتیبانی‌شده است، GNOME/noVNC یا Unity Editor نصب نکن. از Tunnelهای ناشناس Colab/Kaggle و از انتشار عمومی Unity Pipeline استفاده نکن.
 
 ## چرا اسکریپت‌های رایگان GitHub را کورکورانه اجرا نمی‌کنیم؟
 
@@ -111,6 +130,10 @@ Google Cloud Free Trial برای GPU Desktop **راه‌حل رایگان Unity 
 - Lightning Studio overview: https://lightning.ai/docs/platform/overview/getting-started
 - Lightning SSH: https://lightning.ai/docs/platform/build/ai-studio/ssh-access
 - Lightning Port Viewer: https://lightning.ai/docs/platform/build/host-web-apps/expose-web-apps
+- Lightning free GPU credits and eligibility: https://lightning.ai/docs/platform/overview/faq/billing
+- Lightning GPU switching: https://lightning.ai/docs/platform/build/ai-studio/add-gpus
+- Lightning Free GPU hours: https://lightning.ai/pricing
+- Lightning Base Studios availability: https://lightning.ai/docs/platform/build/ai-studio/base-studios
 - Unity 6000.7 system requirements: https://docs.unity.com/en-us/engine/6000.7/manual/get-started/install-and-upgrade/getting-started-installing-unity/system-requirements
 - Unity Headless Editor in Docker: https://docs.unity.com/en-us/engine/6000.7/manual/building-and-publishing/docker/introduction
 - Unity Headless container requirements and licensing: https://docs.unity.com/en-us/engine/6000.7/manual/building-and-publishing/docker/requirements-reference
