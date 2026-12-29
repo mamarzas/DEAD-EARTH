@@ -510,7 +510,7 @@ class RuntimeReliabilityContractTests(unittest.TestCase):
 
         from pathlib import Path
         editor_cs = list((ROOT / "Assets" / "Editor").rglob("*.cs"))
-        self.assertEqual(34, len(editor_cs),
+        self.assertEqual(35, len(editor_cs),
             "Update this assertion when an Editor script is intentionally added or moved.")
 
     def test_hud_layout_rejects_non_finite_profile_and_playerprefs_values(self):
