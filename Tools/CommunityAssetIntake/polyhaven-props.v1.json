@@ -43,7 +43,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "metal-jerrycan/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 3033532,
+      "sourceRepoBytes": 1159092
     },
     {
       "id": "ammo-box",
@@ -58,7 +60,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "ammo-box/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 1468700,
+      "sourceRepoBytes": 336924
     },
     {
       "id": "generator",
@@ -73,7 +77,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "generator/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 1092908,
+      "sourceRepoBytes": 1092908
     },
     {
       "id": "crowbar",
@@ -88,7 +94,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "crowbar/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 1587316,
+      "sourceRepoBytes": 399884
     },
     {
       "id": "wall-lamp",
@@ -103,7 +111,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "wall-lamp/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 840356,
+      "sourceRepoBytes": 840356
     },
     {
       "id": "hand-truck",
@@ -118,7 +128,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "hand-truck/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 3178340,
+      "sourceRepoBytes": 1265192
     },
     {
       "id": "wheelchair",
@@ -133,7 +145,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "wheelchair/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 778180,
+      "sourceRepoBytes": 778180
     },
     {
       "id": "crutches",
@@ -148,7 +162,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "crutches/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 615900,
+      "sourceRepoBytes": 615900
     },
     {
       "id": "power-box",
@@ -163,7 +179,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "power-box/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 833240,
+      "sourceRepoBytes": 833240
     },
     {
       "id": "utility-box",
@@ -178,7 +196,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "utility-box/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 504432,
+      "sourceRepoBytes": 504432
     },
     {
       "id": "dead-tree",
@@ -193,7 +213,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "dead-tree/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 1077948,
+      "sourceRepoBytes": 1077948
     },
     {
       "id": "tree-stump",
@@ -208,7 +230,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "tree-stump/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 1047064,
+      "sourceRepoBytes": 1047064
     },
     {
       "id": "hospital-bed",
@@ -223,7 +247,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "hospital-bed/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 950884,
+      "sourceRepoBytes": 950884
     },
     {
       "id": "steel-shelves",
@@ -238,7 +264,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "steel-shelves/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 365976,
+      "sourceRepoBytes": 365976
     },
     {
       "id": "office-desk",
@@ -253,7 +281,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "office-desk/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 423648,
+      "sourceRepoBytes": 423648
     },
     {
       "id": "bench-vice",
@@ -268,7 +298,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "bench-vice/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 2433068,
+      "sourceRepoBytes": 736748
     },
     {
       "id": "cement-bag",
@@ -283,13 +315,15 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "cement-bag/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 1447032,
+      "sourceRepoBytes": 198216
     },
     {
       "id": "caged-ceiling-light",
       "displayName": "caged-ceiling-light",
       "modelPath": "public/assets/props/caged-ceiling-light/model.glb",
-      "sourceBlobSha1": "228e29bfa6169987bfe5fe68dddc90854287106",
+      "sourceBlobSha1": "228e29bfa6169987bfe5fe68dddc90854287106b",
       "sourceBytes": 1273328,
       "sourceAssetId": "caged_hanging_light",
       "purpose": "Industrial hanging caged light",
@@ -298,7 +332,9 @@
       "license": "CC0-1.0",
       "creatorAttribution": "Poly Haven source page; CC0, no attribution required; preserve source URL for provenance.",
       "destination": "caged-ceiling-light/model.glb",
-      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED"
+      "status": "PINNED_SOURCE_NOT_YET_DOWNLOADED",
+      "polyHavenSourceBytes": 3065384,
+      "sourceRepoBytes": 1273328
     }
   ]
 }
