@@ -26,7 +26,8 @@ EXPECTED = {
     "sv-07-radio-amateur": {"model": "SV_RadioAmateur", "faction": "SURVIVORS", "role": "Radio Amateur", "preset": "The Wasteland Survivor"},
 }
 MAX_BONES = 90
-MAX_TRIANGLES = 45000
+MOBILE_TARGET_TRIANGLES = 45000
+MAX_TRIANGLES = 60000
 MAX_MATERIALS = 4
 MAX_TEXTURE_DIMENSION = 2048
 MAX_HIGH_SOURCE_TRIANGLES = 250000
@@ -207,6 +208,16 @@ def validate_one(root: Path, archetype_id: str) -> dict[str, Any]:
                 "binarySignature": "PASS",
             },
         },
+        "mobileBudgetReview": {
+            "targetTriangles": MOBILE_TARGET_TRIANGLES,
+            "hardLimitTriangles": MAX_TRIANGLES,
+            "measuredTriangles": metrics.get("triangleCount", 0),
+            "status": (
+                "within_target"
+                if metrics.get("triangleCount", 0) <= MOBILE_TARGET_TRIANGLES
+                else "within_hard_limit_but_requires_lod_or_retopology_and_device_profile"
+            ),
+        },
         "status": "quarantined_candidate_not_unity_imported",
         "productionApproval": False,
     }
@@ -237,7 +248,8 @@ def validate_batch(root: Path, archetypes: list[str]) -> dict[str, Any]:
         "targetPipeline": "Unity 6000.7.1f1 / URP 17.7.0 / Android",
         "acceptedStaticBudgets": {
             "maxBones": MAX_BONES,
-            "maxTrianglesPerLod0": MAX_TRIANGLES,
+            "targetTrianglesPerLod0": MOBILE_TARGET_TRIANGLES,
+            "hardLimitTrianglesPerCandidate": MAX_TRIANGLES,
             "maxHighSourceTriangles": MAX_HIGH_SOURCE_TRIANGLES,
             "maxMaterialSlots": MAX_MATERIALS,
             "maxTextureDimension": MAX_TEXTURE_DIMENSION,
@@ -248,6 +260,7 @@ def validate_batch(root: Path, archetypes: list[str]) -> dict[str, Any]:
         "warnings": [
             "Static GLB structure and binary FBX signatures are validated; Unity Humanoid mapping has not yet been imported.",
             "No visual, facial likeness, deformation, weapon-grip, animator, LOD, Android, GPU or CPU acceptance is claimed.",
+            "The 45k triangle mobile target is preferred; up to 60k is an intake hard ceiling only and requires measured LOD/retopology/device profiling before any Runtime approval.",
             "Skin Enhancer/SSS, micro-pore inspection, natural imperfection review and skin-material calibration remain required in the Unity Editor.",
             "These models are candidates for the named existing archetypes only; they do not amend lore, dialogue, AI behavior or canonical identity."
         ],
