@@ -151,6 +151,7 @@ jobs:
           done
 
       - name: Stage source files, exact license notices and provenance
+        id: stage
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -173,7 +174,6 @@ jobs:
             cp "/tmp/ara3d-exports/$ARCHETYPE/high/$NAME.fbx" "$DEST/HighSource/"
             cp "/tmp/ara3d-exports/$ARCHETYPE/high/ARA3D-EXPORT-METADATA.json" "$DEST/ARA3D-HIGH-METADATA.json"
             cp "$RECIPE" "$DEST/recipe.ara-character.json"
-            cp "/tmp/ara3d-params/$NAME.params.json" "$DEST/cli.params.json"
             cp "/tmp/ara3d-params/$NAME.params.json" "$DEST/cli.params.json"
           done
 
@@ -318,15 +318,21 @@ jobs:
           assert manifest["candidateCount"] == 4
           checked=0
           for row in manifest["assets"]:
-              for section in ("medium","highSource"):
-                  for key in ("glb","fbx"):
-                      p=root/row[key]["path"] if section=="medium" else root/row[section][key]["path"]
-                      expected=row[key]["sha256"] if section=="medium" else row[section][key]["sha256"]
+              binary_sets = [(row["glb"], row["fbx"]), (row["highSource"]["glb"], row["highSource"]["fbx"])]
+              for binary_set in binary_sets:
+                  for entry in binary_set:
+                      p=root/entry["path"]
                       actual=hashlib.sha256(p.read_bytes()).hexdigest()
-                      if actual != expected:
+                      if actual != entry["sha256"]:
                           raise SystemExit(f"SHA-256 mismatch after LFS round-trip: {p}")
                       checked+=1
-          print(f"Git LFS round-trip SHA-256: PASS ({checked} binary model files).")
+              for section in ("medium","highSource"):
+                  entry=row[section]["metadata"]
+                  p=root/entry["path"]
+                  actual=hashlib.sha256(p.read_bytes()).hexdigest()
+                  if actual != entry["sha256"]:
+                      raise SystemExit(f"Metadata SHA-256 mismatch after LFS round-trip: {p}")
+          print(f"Git LFS round-trip SHA-256: PASS ({checked} binary model files plus metadata files).")
           PY
 
       - name: Trigger the repository's static Unity CI on the isolated intake branch
