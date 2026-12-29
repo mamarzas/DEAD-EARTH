@@ -163,12 +163,12 @@ namespace DeadEarth.Encounters
             gameplayCamera.allowHDR = true;
             cameraObject.AddComponent<AudioListener>();
 
-            GameObject actorObject = new GameObject("Encounter Lab Player - Ajax");
+            GameObject actorObject = new GameObject("Encounter Lab Player - Airman");
             actorObject.transform.SetParent(transform, true);
             runtimeObjects.Add(actorObject);
             actorObject.transform.position = playerSpawn;
             player = actorObject.AddComponent<FieldActor>();
-            player.ConfigureEncounterSandbox(primaryWeapon, sidearm, "Ajax");
+            player.ConfigureEncounterSandbox(primaryWeapon, sidearm, "Airman");
             player.Player(models, audioBus, gameplayCamera);
 
             OrbitCamera orbit = cameraObject.AddComponent<OrbitCamera>();

@@ -76,6 +76,21 @@ class QuarantineDocksEncounterLabContractTests(unittest.TestCase):
         self.assertIn("player.ConfigureEncounterSandbox", runtime)
         self.assertIn("hostile.ConfigureEncounterHostile", runtime)
         self.assertIn("campaign persistence disabled", runtime)
+        self.assertIn('ConfigureEncounterSandbox(primaryWeapon, sidearm, "Airman")', runtime)
+
+    def test_all_new_unity_scripts_and_their_folder_have_stable_meta_guids(self):
+        expected = (
+            "Assets/Scripts/Encounters.meta",
+            "Assets/Scripts/Encounters/QuarantineDocksEncounterLab.cs.meta",
+            "Assets/Scripts/Encounters/QuarantineDocksLabObjective.cs.meta",
+            "Assets/Editor/QuarantineDocksEncounterLabBuilder.cs.meta",
+            "Assets/Editor/QuarantineDocksMobileBudgetAudit.cs.meta",
+        )
+        for relative in expected:
+            with self.subTest(relative=relative):
+                metadata = source(relative)
+                self.assertIn("fileFormatVersion: 2", metadata)
+                self.assertRegex(metadata, r"(?m)^guid: [0-9a-f]{32}$")
 
     def test_mobile_audit_reads_real_android_overrides_and_labels_static_evidence(self):
         audit = source("Assets/Editor/QuarantineDocksMobileBudgetAudit.cs")
