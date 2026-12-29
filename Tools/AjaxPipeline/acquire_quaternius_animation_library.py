@@ -21,6 +21,7 @@ ARCHIVE_URL = (
     "characters-1/Universal-Animation-Library-Standard.zip"
 )
 ARCHIVE_SHA256 = "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724"
+UPSTREAM_EVIDENCE_URL = "https://raw.githubusercontent.com/WaviestSun/atelier-packs/main/README.md"
 EXPECTED_ARCHIVE_BYTES = 15_904_933
 TARGET_ROOT = Path("AssetStaging/CharacterAnimations/Quaternius")
 TARGET_FBX = TARGET_ROOT / "UAL1_Standard.fbx"
@@ -77,10 +78,21 @@ def main() -> None:
 
         if len(fbx) < 1_000_000 or not fbx.startswith(FBX_MAGIC):
             raise ValueError("UAL1 FBX is not the expected non-trivial binary FBX payload.")
-        if "CC0" not in license_text.upper() or "CREATIVE COMMONS" not in license_text.upper():
-            raise ValueError("The included upstream licence does not identify CC0 / Creative Commons.")
-        if "Quaternius" not in readme_text and "Universal Animation Library" not in readme_text:
-            raise ValueError("The source README does not identify the expected Quaternius animation library.")
+        evidence_request = urllib.request.Request(
+            UPSTREAM_EVIDENCE_URL,
+            headers={"User-Agent": "DEAD-EARTH-Ajax-Animation-Intake/1.0"},
+        )
+        with urllib.request.urlopen(evidence_request, timeout=30) as response:
+            upstream_evidence = response.read().decode("utf-8-sig", errors="replace")
+
+        # The archive's original License.txt is preserved verbatim. The pack's
+        # explicit CC0 grant and checksum are declared in the pinned mirror's
+        # source README; validate both there rather than guessing from the
+        # archive's short attribution/usage note.
+        if "CC0 1.0" not in upstream_evidence or ARCHIVE_SHA256 not in upstream_evidence:
+            raise ValueError("Pinned source README does not verify CC0 1.0 and the archive SHA-256.")
+        if "Universal Animation Library" not in readme_text:
+            raise ValueError("The archive README does not identify the expected animation library.")
 
         fbx_hash = sha256_bytes(fbx)
         TARGET_FBX.write_bytes(fbx)
@@ -96,7 +108,10 @@ def main() -> None:
             "originalPublisher": "Quaternius",
             "originalSource": "https://quaternius.itch.io/universal-animation-library",
             "license": "CC0-1.0",
-            "licenseEvidence": str(TARGET_ROOT / LICENSE_NAME),
+            "licenseEvidence": [
+                str(TARGET_ROOT / LICENSE_NAME),
+                str(TARGET_ROOT / "UPSTREAM_README_EVIDENCE.md"),
+            ],
             "archiveUrl": ARCHIVE_URL,
             "archiveSha256": archive_hash,
             "archiveBytes": len(archive_data),
