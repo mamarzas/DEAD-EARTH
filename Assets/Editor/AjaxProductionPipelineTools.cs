@@ -7,6 +7,7 @@ using DeadEarth.Characters;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using UnityEngine.Animations.Rigging;
 
 namespace DeadEarth.Editor
 {
@@ -40,6 +41,10 @@ namespace DeadEarth.Editor
             public int skinnedRendererCount;
             public int controllerStateCount;
             public string[] controllerStates;
+            public bool animationRiggingBuilt;
+            public int rigLayerCount;
+            public int twoBoneConstraintCount;
+            public int multiAimConstraintCount;
             public string activePlayerPrefabSha256Before;
             public string activePlayerPrefabSha256After;
             public bool activePlayerPrefabUnchanged;
@@ -120,6 +125,15 @@ namespace DeadEarth.Editor
             AssetDatabase.Refresh();
 
             GameObject sourcePrefab = RequireAsset<GameObject>(CandidateSourcePrefabPath);
+            Selection.activeObject = sourcePrefab;
+            AjaxFullBodyRiggingTools.BuildOnAjaxCandidate();
+            if (!AjaxFullBodyRiggingTools.LastBuildSucceeded)
+                throw new InvalidOperationException(
+                    "Ajax layered Animation Rigging builder did not complete successfully. Check the Unity Console.");
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            sourcePrefab = RequireAsset<GameObject>(CandidateSourcePrefabPath);
             GameObject playerCandidate = RequireAsset<GameObject>(CandidatePlayerPrefabPath);
             GameObject runtimeResource = Resources.Load<GameObject>(
                 "Models/Imported/Characters/AjaxRigged");
@@ -131,6 +145,21 @@ namespace DeadEarth.Editor
             if (!animator || !animator.avatar || !animator.avatar.isValid || !animator.avatar.isHuman)
                 throw new InvalidOperationException(
                     "AjaxRigged did not finish with a valid Humanoid Avatar. Candidate promotion is blocked.");
+
+            RigBuilder rigBuilder = animator.GetComponent<RigBuilder>();
+            ActorAnimationRiggingRuntime rigRuntime =
+                animator.GetComponent<ActorAnimationRiggingRuntime>();
+            TwoBoneIKConstraint[] limbConstraints =
+                animator.GetComponentsInChildren<TwoBoneIKConstraint>(true);
+            MultiAimConstraint[] aimConstraints =
+                animator.GetComponentsInChildren<MultiAimConstraint>(true);
+            int validLimbConstraints = limbConstraints.Count(item => item && item.IsValid());
+            int validAimConstraints = aimConstraints.Count(item => item && item.IsValid());
+            if (!rigBuilder || !rigRuntime || !rigRuntime.enabled ||
+                validLimbConstraints != 4 || validAimConstraints < 2 ||
+                rigBuilder.layers.Count == 0)
+                throw new InvalidOperationException(
+                    "AjaxRigged does not contain a valid four-limb Animation Rigging layer and torso aim distribution.");
 
             Transform rightHand = animator.GetBoneTransform(HumanBodyBones.RightHand);
             if (!rightHand)
@@ -184,7 +213,7 @@ namespace DeadEarth.Editor
 
             PipelineReport report = new PipelineReport
             {
-                status = "CANDIDATE_EDITOR_IMPORT_AND_CONTROLLER_VALIDATED",
+                status = "CANDIDATE_EDITOR_IMPORT_CONTROLLER_AND_RIGGING_VALIDATED",
                 unityVersion = Application.unityVersion,
                 sourceModelPath = SourceModelPath,
                 candidateSourcePrefab = CandidateSourcePrefabPath,
@@ -196,12 +225,17 @@ namespace DeadEarth.Editor
                 skinnedRendererCount = skinnedRenderers.Length,
                 controllerStateCount = stateNames.Length,
                 controllerStates = stateNames,
+                animationRiggingBuilt = true,
+                rigLayerCount = rigBuilder.layers.Count,
+                twoBoneConstraintCount = validLimbConstraints,
+                multiAimConstraintCount = validAimConstraints,
                 activePlayerPrefabSha256Before = activePrefabBefore,
                 activePlayerPrefabSha256After = activePrefabAfter,
                 activePlayerPrefabUnchanged = true,
                 validationBoundary =
                     "Unity Editor import, Humanoid Avatar, source skin references, controller states, " +
-                    "right-hand mapping and candidate identity validated. Scene placement, visual deformation, " +
+                    "right-hand mapping, four two-bone limb constraints, distributed torso aim and candidate identity validated. " +
+                    "PlayableGraph evaluation, scene placement, visual deformation, " +
                     "PlayMode animation review, weapon grip, Android IL2CPP and device profiling remain separate gates."
             };
 
