@@ -45,8 +45,8 @@ jobs:
           git lfs version
           git lfs install --local
           git check-attr filter -- .github/workflows/acquire-rocketbox-probe.yml
-          grep -Eq '^\\*\\.fbx[[:space:]]+filter=lfs' .gitattributes
-          grep -Eq '^\\*\\.tga[[:space:]]+filter=lfs' .gitattributes
+          test "$(git check-attr filter -- probe.fbx | awk -F": " '{print $3}')" = "lfs"
+          test "$(git check-attr filter -- probe.tga | awk -F": " '{print $3}')" = "lfs"
 
       - name: Sparse-fetch the pinned upstream avatar only
         env:
