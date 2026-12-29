@@ -17,6 +17,7 @@ from Tools.red_bay_terrain_reference import (
     PROFILE,
     evaluate_gully_cut,
     evaluate_landform_relief,
+    max_blended_centerline_grade,
     max_grade_ratio,
     route_height,
     sample_profile,
@@ -72,6 +73,32 @@ class RedBayTerrainMorphologyTests(unittest.TestCase):
         for name, points in PROFILE["route_profiles"].items():
             with self.subTest(route=name):
                 self.assertLessEqual(max_grade_ratio(points), maximum + 1e-6)
+
+    def test_canonical_route_centerlines_match_map_and_blended_grade_stays_below_twelve_percent(self):
+        map_routes = {
+            route["id"]: route["points"]
+            for route in self.map_data["routes"]
+        }
+        canonical_routes = {
+            "main_mission": "A_main_service_route",
+            "west_cove": "B_western_shoreline_to_cove",
+            "western_flank": "C_western_forest_flank",
+            "eastern_flank": "D_eastern_utility_flank",
+            "north_ridge": "E_north_ridge_continuation",
+        }
+        maximum = PROFILE["acceptance"]["max_route_grade_ratio"]
+        for profile_name, map_route_id in canonical_routes.items():
+            authored = PROFILE["route_centerlines"][profile_name]
+            map_points = map_routes[map_route_id]
+            expected = [
+                {"x_m": point[0], "z_m": point[1]}
+                for point in map_points
+            ]
+            with self.subTest(route=profile_name):
+                self.assertEqual(authored, expected, "Terrain route centerline drifted from canonical map layout.")
+                grade = max_blended_centerline_grade(profile_name, sample_spacing_m=0.5)
+                self.assertLessEqual(grade, maximum + 1e-6,
+                    f"Route-mask blended terrain grade {grade:.4f} exceeds the 12% contract.")
 
     def test_main_mission_spine_has_a_real_ascent_and_descent_not_a_flat_sea_level_shelf(self):
         start = route_height("main_mission", 0.0)
@@ -152,6 +179,8 @@ class RedBayTerrainMorphologyTests(unittest.TestCase):
         self.assertIn("JsonUtility.FromJson<RedBayTerrainMorphologyProfile>", self.morphology)
         self.assertIn("max_route_grade_ratio", self.morphology)
         self.assertIn("max_objective_gully_cut_m", self.morphology)
+        self.assertIn("GetMainMissionCenterline", self.morphology)
+        self.assertIn("GetRouteCenterline", self.morphology)
 
 
 if __name__ == "__main__":
