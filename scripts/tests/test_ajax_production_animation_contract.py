@@ -205,6 +205,26 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("MotionMatchingSearchCore.TryFindBestMatchCoarse(", runtime)
         self.assertNotIn("new int[CandidateShortlistCapacity]", runtime[runtime.index("private void Update()"):])
 
+    def test_motion_matching_state_hashes_are_precomputed_outside_frame_loop(self):
+        source = MOTION_MATCHING_RUNTIME.read_text(encoding="utf-8")
+        initialize_start = source.index("private void InitializeDatabase()")
+        update_start = source.index("private void Update()", initialize_start)
+        initialize = source[initialize_start:update_start]
+        update_end = source.index("private void CapturePose()", update_start)
+        frame_loop = source[update_start:update_end]
+        apply_start = source.index("private void ApplyMatch(", update_end)
+        apply_end = source.index("private static Vector3 QuaternionToRotationVector", apply_start)
+        apply = source[apply_start:apply_end]
+        self.assertIn("fullStateHashes = new int[clips.Length]", initialize)
+        self.assertIn("shortStateHashes = new int[clips.Length]", initialize)
+        self.assertIn("Animator.StringToHash(", initialize)
+        self.assertIn("shortStateHashes[currentClipIndex]", frame_loop)
+        self.assertIn("fullStateHashes[currentClipIndex]", frame_loop)
+        self.assertNotIn("Animator.StringToHash(", frame_loop)
+        self.assertIn("fullStateHashes[match.ClipIndex]", apply)
+        self.assertIn("shortStateHashes[match.ClipIndex]", apply)
+        self.assertNotIn("Animator.StringToHash(", apply)
+
     def test_motion_matching_animator_crossfade_receives_clip_time_in_seconds(self):
         source = MOTION_MATCHING_RUNTIME.read_text(encoding="utf-8")
         apply_start = source.index("private void ApplyMatch(")
