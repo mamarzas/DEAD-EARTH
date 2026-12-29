@@ -17,7 +17,7 @@ import { dirname, join, resolve } from 'node:path';
 import { nodeLibrary } from './node-assets';
 import { buildHuman } from '../src/core/human';
 import { DEFAULT_PARAMS, newFace, type HumanParams } from '../src/core/params';
-import { CLIPS, clipById } from '../src/core/anim/clips';
+import { clipById } from '../src/core/anim/clips';
 import { neededTargets } from '../src/core/morph';
 import { DEFAULT_EXPORT, planExport, runExport } from '../src/export';
 
