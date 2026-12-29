@@ -8,8 +8,9 @@ namespace DeadEarth.Combat
     [DisallowMultipleComponent]
     public sealed class WeaponMechanicsAudioRuntime : MonoBehaviour
     {
-        private const double ExternalProgressTimeoutSeconds = 0.14d;
+        private const double ExternalProgressTimeoutSeconds = 0.30d;
         private const double ScheduleReplanToleranceSeconds = 0.012d;
+        private const double MaximumScheduleLookaheadSeconds = 0.25d;
 
         private struct MovingPart
         {
@@ -46,7 +47,19 @@ namespace DeadEarth.Combat
         public bool HasDedicatedAudio { get; private set; }
         public bool HasMagazineMotion => magazine.IsValid;
         public bool HasBoltMotion => bolt.IsValid;
+        public bool HasChargingHandleMotion => chargingHandle.IsValid;
+        public int CueCount => cues != null ? cues.Length : 0;
         public string BoundWeaponId => weaponId;
+        public float MagazineTravelMeters => WorldTravel(magazine);
+        public float BoltTravelMeters => WorldTravel(bolt);
+        public float ChargingHandleTravelMeters => WorldTravel(chargingHandle);
+
+        private static float WorldTravel(MovingPart part)
+        {
+            if (!part.IsValid || !part.Transform.parent) return 0f;
+            return part.Transform.parent.TransformVector(
+                part.LocalAxis * part.TravelLocalUnits).magnitude;
+        }
 
         public void Configure(Transform root, string stableWeaponId)
         {
@@ -298,7 +311,8 @@ namespace DeadEarth.Combat
 
                 // Submit before the marker whenever a full DSP lead is available.
                 // A late animation frame is still moved to the scheduler's safe lead.
-                if (phase < cue.Phase && predicted - dspTime > leadSeconds * 1.20d)
+                if (phase < cue.Phase &&
+                    predicted - dspTime > MaximumScheduleLookaheadSeconds)
                 {
                     cues[i] = cue;
                     continue;
@@ -319,11 +333,16 @@ namespace DeadEarth.Combat
                 if (voice)
                 {
                     NaisAudioTelemetry.RecordWeaponMechanicCueScheduled();
-                    if (phase >= cue.Phase)
-                        NaisAudioTelemetry.RecordWeaponMechanicCueLate(
-                            (phase - cue.Phase) / Math.Max(0.0001f, phaseRate));
+                    double safeTargetDspTime = Math.Max(predicted, dspTime + leadSeconds);
+                    double markerOvershootSeconds = phase >= cue.Phase
+                        ? (phase - cue.Phase) / Math.Max(0.0001f, phaseRate)
+                        : 0d;
+                    double schedulingShiftSeconds = Math.Max(0d, safeTargetDspTime - predicted);
+                    double totalAudioDelaySeconds = markerOvershootSeconds + schedulingShiftSeconds;
+                    if (totalAudioDelaySeconds > 0.0005d)
+                        NaisAudioTelemetry.RecordWeaponMechanicCueLate(totalAudioDelaySeconds);
                     cue.Voice = voice;
-                    cue.TargetDspTime = Math.Max(predicted, dspTime + leadSeconds);
+                    cue.TargetDspTime = safeTargetDspTime;
                     cue.Scheduled = true;
                 }
                 else

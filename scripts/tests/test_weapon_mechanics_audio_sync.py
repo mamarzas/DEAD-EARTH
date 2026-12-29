@@ -16,6 +16,7 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
         self.assertIn("AudioSettings.GetDSPBufferSize", scheduler)
         self.assertIn("MinimumLeadSeconds", scheduler)
         self.assertIn("source.PlayScheduled(scheduledDspTime)", director)
+        self.assertIn("MaximumScheduleLookaheadSeconds = 0.25d", read("Assets/Scripts/Combat/WeaponMechanicsAudioRuntime.cs"))
         self.assertIn("IsDspReserved(pool[index])", director)
 
     def test_weapon_controller_owns_mechanical_runtime_lifecycle(self):
@@ -64,6 +65,9 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
         self.assertIn("WeaponMechanicCueScheduled", telemetry)
         self.assertIn("RecordWeaponMechanicCueLate", telemetry)
         self.assertIn("AverageWeaponMechanicMarkerOvershootMs", telemetry)
+        self.assertIn("safeTargetDspTime - predicted", runtime)
+        self.assertIn("WorldTravel(magazine)", runtime)
+        self.assertIn("WorldTravel(bolt)", runtime)
 
     def test_reload_timeline_is_shared_and_centisecond_duration_is_preserved(self):
         weapon = read("Assets/Scripts/Combat/WeaponController.cs")
