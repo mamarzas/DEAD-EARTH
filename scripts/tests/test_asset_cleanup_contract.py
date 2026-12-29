@@ -226,7 +226,13 @@ class RepositoryCleanupContractTests(unittest.TestCase):
 
     def test_ci_checks_out_lfs_objects_and_only_authorizes_the_android_batch_build(self):
         workflow = (ROOT / ".github" / "workflows" / "unity-ci.yml").read_text(encoding="utf-8")
-        self.assertGreaterEqual(workflow.count("lfs: true"), 3)
+        # Main and the two transfer-ops PRs remain pointer-only until the canonical
+        # LFS store contains all 29 verified payloads. This is a temporary bootstrap guard.
+        bootstrap_lfs = "${{ !(github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'ops/migrate-lfs-objects-2026-12-28' || github.event.pull_request.head.ref == 'ops/keep-lfs-bootstrap-until-transfer'))) }}"
+        self.assertEqual(workflow.count(f"lfs: {bootstrap_lfs}"), 3)
+        bootstrap_gate = "${{ !(github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && (github.event.pull_request.head.ref == 'ops/migrate-lfs-objects-2026-12-28' || github.event.pull_request.head.ref == 'ops/keep-lfs-bootstrap-until-transfer'))) }}"
+        self.assertIn(f"if: {bootstrap_gate}", workflow)
+        self.assertIn("github.ref != 'refs/heads/main'", workflow)
         build_start = workflow.index("- name: Build Android development player")
         build_end = workflow.index("- name: Upload Android build", build_start)
         build_step = workflow[build_start:build_end]
