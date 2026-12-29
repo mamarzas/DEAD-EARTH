@@ -1,4 +1,5 @@
 using UnityEngine;
+using DeadEarth.Characters;
 
 namespace DeadEarth.Audio
 {
