@@ -14,6 +14,7 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
         director = read("Assets/Scripts/Audio/DeadEarthAudioDirector.cs")
         self.assertIn("MinimumLeadSeconds", scheduler)
         self.assertIn("AudioSettings.GetDSPBufferSize", scheduler)
+        self.assertIn("MinimumLeadSeconds", scheduler)
         self.assertIn("source.PlayScheduled(scheduledDspTime)", director)
         self.assertIn("IsDspReserved(pool[index])", director)
 
@@ -59,6 +60,10 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
         self.assertIn("previousInput", runtime)
         self.assertIn("dcPole = 0.995f", runtime)
         self.assertIn("0.70f / peak", runtime)
+        telemetry = read("Assets/Scripts/Audio/NaisAudioTelemetry.cs")
+        self.assertIn("WeaponMechanicCueScheduled", telemetry)
+        self.assertIn("RecordWeaponMechanicCueLate", telemetry)
+        self.assertIn("AverageWeaponMechanicMarkerOvershootMs", telemetry)
 
     def test_reload_timeline_is_shared_and_centisecond_duration_is_preserved(self):
         weapon = read("Assets/Scripts/Combat/WeaponController.cs")

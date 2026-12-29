@@ -20,13 +20,21 @@ namespace DeadEarth.Audio
             public readonly long FootContactAccepted;
             public readonly long FootContactRejected;
             public readonly long FootContactBufferSaturated;
+            public readonly long WeaponMechanicCueScheduled;
+            public readonly long WeaponMechanicCueReplanned;
+            public readonly long WeaponMechanicCueLate;
+            public readonly long WeaponMechanicCueScheduleRejected;
+            public readonly double AverageWeaponMechanicMarkerOvershootMs;
+            public readonly double MaximumWeaponMechanicMarkerOvershootMs;
             public readonly double AverageObservedLatenessMs;
             public readonly double MaximumObservedLatenessMs;
             public readonly double LastObservedLatenessMs;
 
             public Snapshot(long scheduled, long observed, long unobserved, long cancelled,
                 long rejected, long contactQueries, long contactAccepted, long contactRejected,
-                long contactBufferSaturated, double averageMs, double maximumMs, double lastMs)
+                long contactBufferSaturated, long mechanicScheduled, long mechanicReplanned,
+                long mechanicLate, long mechanicRejected, double averageMarkerOvershootMs,
+                double maximumMarkerOvershootMs, double averageMs, double maximumMs, double lastMs)
             {
                 Scheduled = scheduled;
                 StartObserved = observed;
@@ -37,6 +45,12 @@ namespace DeadEarth.Audio
                 FootContactAccepted = contactAccepted;
                 FootContactRejected = contactRejected;
                 FootContactBufferSaturated = contactBufferSaturated;
+                WeaponMechanicCueScheduled = mechanicScheduled;
+                WeaponMechanicCueReplanned = mechanicReplanned;
+                WeaponMechanicCueLate = mechanicLate;
+                WeaponMechanicCueScheduleRejected = mechanicRejected;
+                AverageWeaponMechanicMarkerOvershootMs = averageMarkerOvershootMs;
+                MaximumWeaponMechanicMarkerOvershootMs = maximumMarkerOvershootMs;
                 AverageObservedLatenessMs = averageMs;
                 MaximumObservedLatenessMs = maximumMs;
                 LastObservedLatenessMs = lastMs;
@@ -52,6 +66,12 @@ namespace DeadEarth.Audio
         private static long footContactAccepted;
         private static long footContactRejected;
         private static long footContactBufferSaturated;
+        private static long weaponMechanicCueScheduled;
+        private static long weaponMechanicCueReplanned;
+        private static long weaponMechanicCueLate;
+        private static long weaponMechanicCueScheduleRejected;
+        private static double weaponMechanicMarkerOvershootTotalMs;
+        private static double maximumWeaponMechanicMarkerOvershootMs;
         private static double observedLatenessTotalMs;
         private static double maximumObservedLatenessMs;
         private static double lastObservedLatenessMs;
@@ -59,6 +79,10 @@ namespace DeadEarth.Audio
         public static Snapshot Current => new Snapshot(
             scheduled, startObserved, startUnobserved, cancelled, poolRejected,
             footContactQueries, footContactAccepted, footContactRejected, footContactBufferSaturated,
+            weaponMechanicCueScheduled, weaponMechanicCueReplanned, weaponMechanicCueLate,
+            weaponMechanicCueScheduleRejected,
+            weaponMechanicCueLate > 0 ? weaponMechanicMarkerOvershootTotalMs / weaponMechanicCueLate : 0d,
+            maximumWeaponMechanicMarkerOvershootMs,
             startObserved > 0 ? observedLatenessTotalMs / startObserved : 0d,
             maximumObservedLatenessMs,
             lastObservedLatenessMs);
@@ -82,6 +106,18 @@ namespace DeadEarth.Audio
         public static void RecordFootContactAccepted() => footContactAccepted++;
         public static void RecordFootContactRejected() => footContactRejected++;
         public static void RecordFootContactBufferSaturated() => footContactBufferSaturated++;
+        public static void RecordWeaponMechanicCueScheduled() => weaponMechanicCueScheduled++;
+        public static void RecordWeaponMechanicCueReplanned() => weaponMechanicCueReplanned++;
+        public static void RecordWeaponMechanicCueScheduleRejected() => weaponMechanicCueScheduleRejected++;
+
+        public static void RecordWeaponMechanicCueLate(double overshootSeconds)
+        {
+            double milliseconds = System.Math.Max(0d, overshootSeconds * 1000d);
+            weaponMechanicCueLate++;
+            weaponMechanicMarkerOvershootTotalMs += milliseconds;
+            if (milliseconds > maximumWeaponMechanicMarkerOvershootMs)
+                maximumWeaponMechanicMarkerOvershootMs = milliseconds;
+        }
 
         public static void Reset()
         {
@@ -94,6 +130,12 @@ namespace DeadEarth.Audio
             footContactAccepted = 0;
             footContactRejected = 0;
             footContactBufferSaturated = 0;
+            weaponMechanicCueScheduled = 0;
+            weaponMechanicCueReplanned = 0;
+            weaponMechanicCueLate = 0;
+            weaponMechanicCueScheduleRejected = 0;
+            weaponMechanicMarkerOvershootTotalMs = 0d;
+            maximumWeaponMechanicMarkerOvershootMs = 0d;
             observedLatenessTotalMs = 0d;
             maximumObservedLatenessMs = 0d;
             lastObservedLatenessMs = 0d;

@@ -285,6 +285,7 @@ namespace DeadEarth.Combat
                         ScheduleReplanToleranceSeconds)
                     {
                         NaisTemporalAudioScheduler.Cancel(cue.Voice, cue.Clip, weaponRoot);
+                        NaisAudioTelemetry.RecordWeaponMechanicCueReplanned();
                         cue.Voice = null;
                         cue.Scheduled = false;
                     }
@@ -317,9 +318,17 @@ namespace DeadEarth.Combat
 
                 if (voice)
                 {
+                    NaisAudioTelemetry.RecordWeaponMechanicCueScheduled();
+                    if (phase >= cue.Phase)
+                        NaisAudioTelemetry.RecordWeaponMechanicCueLate(
+                            (phase - cue.Phase) / Math.Max(0.0001f, phaseRate));
                     cue.Voice = voice;
                     cue.TargetDspTime = Math.Max(predicted, dspTime + leadSeconds);
                     cue.Scheduled = true;
+                }
+                else
+                {
+                    NaisAudioTelemetry.RecordWeaponMechanicCueScheduleRejected();
                 }
                 cues[i] = cue;
             }

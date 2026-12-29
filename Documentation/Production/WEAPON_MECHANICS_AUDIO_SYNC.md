@@ -77,7 +77,7 @@ T_buffer = N_buffer / f_s
 
 T_lead = max(0.010 s, T_buffer × clamp(0.5 N_buffers, 1.5, 2.5))
 
-A cue is submitted to the existing pooled director before its marker whenever the measured phase velocity leaves enough lead. If the animation frame arrives after the marker, the existing scheduler moves the request to its safe DSP lead rather than calling frame-timed AudioSource.Play(). If a clip's predicted cue time shifts while it is still safely pending, the pending voice is cancelled and rescheduled. The phase feed is used by both the pose and the audio, avoiding two independently advancing reload clocks.
+A cue is submitted to the existing pooled director before its marker whenever the measured phase velocity leaves enough lead. If the animation frame arrives after the marker, the existing scheduler moves the request to its safe DSP lead rather than calling frame-timed AudioSource.Play(). If a clip's predicted cue time shifts while it is still safely pending, the pending voice is cancelled and rescheduled. The phase feed is used by both the pose and the audio, avoiding two independently advancing reload clocks. NaisAudioTelemetry also records successful cue submissions, schedule replans, marker-crossing overshoot and submission failures. These counters complement the director's frame-observed voice-start lateness; neither metric is a hardware loopback measurement.
 
 When no authored Reload animation exists, the same timeline math falls back to the gameplay reload clock. Pausing the game therefore does not advance the fallback pose. The generic sfx_reload cue remains a fallback only for visual assets without a usable mechanical node.
 
