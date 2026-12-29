@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEditor;
@@ -80,6 +81,105 @@ namespace DeadEarth.EditorTools
                         data.size.x.ToString("F1") + " x " + data.size.z.ToString("F1") + " m.");
                     Check("Heightmap resolution", data.heightmapResolution == 1025,
                         data.heightmapResolution + " samples per axis.");
+
+                    bool morphologyProfileValid = true;
+                    string morphologyProfileError = "Version 1 profile loaded and validated.";
+                    try
+                    {
+                        RedBayTerrainMorphology.EnsureInitialized();
+                    }
+                    catch (Exception exception)
+                    {
+                        morphologyProfileValid = false;
+                        morphologyProfileError = exception.GetType().Name + ": " + exception.Message;
+                    }
+                    Check("Versioned terrain morphology profile", morphologyProfileValid, morphologyProfileError);
+
+                    if (morphologyProfileValid)
+                    {
+                        const float routeStartZ = -15f;
+                        const float routeEndZ = 288f;
+                        const float routeSampleSpacing = 2f;
+                        int routeSampleCount = Mathf.CeilToInt(
+                            (routeEndZ - routeStartZ) / routeSampleSpacing);
+                        float maximumRouteGrade = 0f;
+                        float maximumProfileError = 0f;
+                        float previousHeight = 0f;
+                        float previousZ = routeStartZ;
+                        for (int sample = 0; sample <= routeSampleCount; sample++)
+                        {
+                            float z = Mathf.Lerp(routeStartZ, routeEndZ,
+                                sample / (float)routeSampleCount);
+                            Vector3 sampleWorld = root.transform.TransformPoint(new Vector3(0f, 0f, z));
+                            float u = (sampleWorld.x - terrain.transform.position.x) / data.size.x;
+                            float v = (sampleWorld.z - terrain.transform.position.z) / data.size.z;
+                            float actualHeight = data.GetInterpolatedHeight(u, v);
+                            float expectedHeight = RedBayTerrainMorphology.SampleMainMissionGrade(z);
+                            maximumProfileError = Mathf.Max(maximumProfileError,
+                                Mathf.Abs(actualHeight - expectedHeight));
+
+                            if (sample > 0)
+                            {
+                                float horizontalDistance = z - previousZ;
+                                if (horizontalDistance > .001f)
+                                    maximumRouteGrade = Mathf.Max(maximumRouteGrade,
+                                        Mathf.Abs(actualHeight - previousHeight) / horizontalDistance);
+                            }
+                            previousHeight = actualHeight;
+                            previousZ = z;
+                        }
+                        Check("Chapter 01 route grade",
+                            maximumRouteGrade <= RedBayTerrainMorphology.MaxAllowedRouteGradeRatio,
+                            "Maximum Terrain-only centreline grade=" +
+                            (maximumRouteGrade * 100f).ToString("F1") + "%; limit=" +
+                            (RedBayTerrainMorphology.MaxAllowedRouteGradeRatio * 100f).ToString("F1") + "%.");
+                        Check("Chapter 01 route elevation profile",
+                            maximumProfileError <= RedBayTerrainMorphology.MaxMainRouteProfileErrorMeters,
+                            "Maximum absolute profile deviation=" + maximumProfileError.ToString("F2") +
+                            " m; tolerance=" +
+                            RedBayTerrainMorphology.MaxMainRouteProfileErrorMeters.ToString("F2") + " m.");
+
+                        // Measure grades on the actual authored route polylines, not only
+                        // the x=0 diagnostic centreline. This catches grade changes caused
+                        // by route curvature, overlapping route masks and Terrain sampling.
+                        string[] routeNames =
+                        {
+                            "main_mission", "north_ridge", "west_cove",
+                            "western_flank", "eastern_flank"
+                        };
+                        foreach (string routeName in routeNames)
+                        {
+                            Vector2[] centerline = RedBayTerrainMorphology.GetRouteCenterline(routeName);
+                            float routeLength;
+                            float routeGrade = MeasureTerrainOnlyPathGrade(
+                                root.transform, terrain, data, centerline, out routeLength);
+                            Check("Authored route grade | " + routeName,
+                                routeGrade <= RedBayTerrainMorphology.MaxAllowedRouteGradeRatio,
+                                "Terrain-only max grade=" + (routeGrade * 100f).ToString("F1") +
+                                "% over " + routeLength.ToString("F1") + " m; limit=" +
+                                (RedBayTerrainMorphology.MaxAllowedRouteGradeRatio * 100f).ToString("F1") + "%.");
+                        }
+
+                        var slopeSamples = new List<float>(4225);
+                        const int regionalSamplesPerAxis = 65;
+                        for (int z = 0; z < regionalSamplesPerAxis; z++)
+                        for (int x = 0; x < regionalSamplesPerAxis; x++)
+                        {
+                            float u = x / (float)(regionalSamplesPerAxis - 1);
+                            float v = z / (float)(regionalSamplesPerAxis - 1);
+                            slopeSamples.Add(data.GetSteepness(u, v));
+                        }
+                        slopeSamples.Sort();
+                        float p50Slope = slopeSamples[slopeSamples.Count / 2];
+                        float p90Slope = slopeSamples[Mathf.FloorToInt((slopeSamples.Count - 1) * .90f)];
+                        float p95Slope = slopeSamples[Mathf.FloorToInt((slopeSamples.Count - 1) * .95f)];
+                        float maxSlope = slopeSamples[slopeSamples.Count - 1];
+                        report.AppendLine("- **INFO — Terrain-only slope distribution:** 65 x 65 uniform samples over the 1 km Terrain; " +
+                            "P50=" + p50Slope.ToString("F1") + "°, P90=" + p90Slope.ToString("F1") +
+                            "°, P95=" + p95Slope.ToString("F1") + "°, max=" + maxSlope.ToString("F1") +
+                            "°. Overlay geology, pads, trail meshes and their colliders are not included.");
+                    }
+
                     Check("Terrain layers", data.terrainLayers != null && data.terrainLayers.Length == 5,
                         (data.terrainLayers == null ? 0 : data.terrainLayers.Length) + " layers assigned.");
 
@@ -156,17 +256,19 @@ namespace DeadEarth.EditorTools
                         treePrototypes + " tree prototypes; target is 3 or more.");
 
                     int detailPrototypes = data.detailPrototypes == null ? 0 : data.detailPrototypes.Length;
-                    Check("Understory detail prototypes", detailPrototypes >= 3,
-                        detailPrototypes + " detail prototypes; target is grass, fern and riparian reed.");
-
-                    if (detailPrototypes >= 3 && data.detailResolution > 0)
+                    Check("Understory detail prototypes", detailPrototypes >= 4,
+                        detailPrototypes + " detail prototypes; target is grass, fern, near-bank reed and floodplain sedge.");
+                    
+                    if (detailPrototypes >= 4 && data.detailResolution > 0)
                     {
                         int detailResolution = data.detailResolution;
                         int[,] grassLayer = data.GetDetailLayer(0, 0, detailResolution, detailResolution, 0);
                         int[,] fernLayer = data.GetDetailLayer(0, 0, detailResolution, detailResolution, 1);
                         int[,] reedLayer = data.GetDetailLayer(0, 0, detailResolution, detailResolution, 2);
-                        long grassInstances = 0, fernInstances = 0, reedInstances = 0;
+                        int[,] sedgeLayer = data.GetDetailLayer(0, 0, detailResolution, detailResolution, 3);
+                        long grassInstances = 0, fernInstances = 0, reedInstances = 0, sedgeInstances = 0;
                         int eligibleForestCells = 0, coveredForestCells = 0;
+                        int eligibleWetlandCells = 0, coveredWetlandCells = 0;
                         const int sampleStride = 4;
                         for (int z = 0; z < detailResolution; z++)
                         for (int x = 0; x < detailResolution; x++)
@@ -174,6 +276,7 @@ namespace DeadEarth.EditorTools
                             grassInstances += grassLayer[z, x];
                             fernInstances += fernLayer[z, x];
                             reedInstances += reedLayer[z, x];
+                            sedgeInstances += sedgeLayer[z, x];
                             if (x % sampleStride != 0 || z % sampleStride != 0) continue;
 
                             float worldX = -512f + (x + .5f) * 1024f / detailResolution;
@@ -190,20 +293,53 @@ namespace DeadEarth.EditorTools
 
                             eligibleForestCells++;
                             if (grassLayer[z, x] > 0) coveredForestCells++;
-                        }
-
-                        float forestGrassCoverage = eligibleForestCells > 0
-                            ? coveredForestCells / (float)eligibleForestCells : 0f;
-                        Check("Forest-floor grass coverage",
-                            eligibleForestCells > 0 && forestGrassCoverage >= .55f,
-                            (forestGrassCoverage * 100f).ToString("F1") + "% of sampled, low-slope forest-floor cells contain grass; " +
-                            coveredForestCells + "/" + eligibleForestCells + " eligible samples.");
-                        Check("Riparian reed layer",
-                            reedInstances > 0,
-                            reedInstances + " reed instances across the 2 m density grid.");
-                        report.AppendLine("- **INFO — Understory instance totals:** grass=" + grassInstances +
-                            ", fern=" + fernInstances + ", reed=" + reedInstances +
-                            "; coverage sampled every " + sampleStride + " detail cells.");
+                            
+                            float riverCenter = 118f + Mathf.Sin(worldZ * .008f) * 55f +
+                                Mathf.Sin(worldZ * .021f) * 13f;
+                            float riverDistance = Mathf.Abs(worldX - riverCenter);
+                            float floodplainZ = Mathf.SmoothStep(315f, 355f, worldZ) *
+                                (1f - Mathf.SmoothStep(590f, 650f, worldZ));
+                            float wetlandBank = Mathf.SmoothStep(18f, 30f, riverDistance) *
+                                (1f - Mathf.SmoothStep(56f, 76f, riverDistance));
+                            float crossingClearance = Mathf.SmoothStep(9f, 18f,
+                                Vector2.Distance(new Vector2(worldX, worldZ), new Vector2(90f, 455f)));
+                            float pumpClearance = Mathf.SmoothStep(8f, 15f,
+                                Vector2.Distance(new Vector2(worldX, worldZ), new Vector2(160f, 510f)));
+                            Vector2 samplePoint = new Vector2(worldX, worldZ);
+                            float routeMask = Mathf.Max(
+                                RouteInfluence(samplePoint, new Vector2(0f, -15f), new Vector2(0f, 288f), 17f),
+                                RouteInfluence(samplePoint, new Vector2(0f, 288f), new Vector2(-155f, 355f), 14f));
+                            routeMask = Mathf.Max(routeMask,
+                                RouteInfluence(samplePoint, new Vector2(115f, 465f), new Vector2(290f, 670f), 12f));
+                            if (forestX < .65f || floodplainZ < .85f || wetlandBank < .85f ||
+                                crossingClearance < .85f || pumpClearance < .85f ||
+                                routeMask >= .15f || steepness >= 18f)
+                                continue;
+                            
+                            eligibleWetlandCells++;
+                            if (sedgeLayer[z, x] > 0) coveredWetlandCells++;
+                            }
+                            
+                            float forestGrassCoverage = eligibleForestCells > 0
+                                ? coveredForestCells / (float)eligibleForestCells : 0f;
+                            float wetlandSedgeCoverage = eligibleWetlandCells > 0
+                                ? coveredWetlandCells / (float)eligibleWetlandCells : 0f;
+                            Check("Forest-floor grass coverage",
+                                eligibleForestCells > 0 && forestGrassCoverage >= .55f,
+                                (forestGrassCoverage * 100f).ToString("F1") + "% of sampled, low-slope forest-floor cells contain grass; " +
+                                coveredForestCells + "/" + eligibleForestCells + " eligible samples.");
+                            Check("Riparian reed layer",
+                                reedInstances > 0,
+                                reedInstances + " reed instances across the 2 m density grid.");
+                            Check("Floodplain wetland sedge coverage",
+                                eligibleWetlandCells > 0 && wetlandSedgeCoverage >= .45f && sedgeInstances > 0,
+                                (wetlandSedgeCoverage * 100f).ToString("F1") + "% of sampled outer-bank, low-slope floodplain cells contain sedge; " +
+                                coveredWetlandCells + "/" + eligibleWetlandCells + " eligible samples; " +
+                                sedgeInstances + " sedge instances total.");
+                            report.AppendLine("- **INFO — Understory instance totals:** grass=" + grassInstances +
+                                ", fern=" + fernInstances + ", near-bank reed=" + reedInstances +
+                                ", floodplain sedge=" + sedgeInstances +
+                                "; coverage sampled every " + sampleStride + " detail cells.");
                     }
                     else
                     {
@@ -211,6 +347,8 @@ namespace DeadEarth.EditorTools
                             "Cannot audit density because the 512-cell detail grid or three ecological prototypes are missing.");
                         Check("Riparian reed layer", false,
                             "The riparian reed detail prototype/layer is missing.");
+                        Check("Floodplain wetland sedge coverage", false,
+                            "The fourth wetland detail prototype/layer is missing.");
                     }
 
                     int holes = 0;
@@ -619,6 +757,70 @@ namespace DeadEarth.EditorTools
             else Debug.Log("Red Bay production audit: " + pass + " PASS, " + warn + " WARN, " + fail + " FAIL. See " + ReportPath);
             return report.ToString();
         }
+        static float MeasureTerrainOnlyPathGrade(Transform worldRoot, Terrain terrain,
+            TerrainData data, Vector2[] centerline, out float routeLength)
+        {
+            if (!worldRoot) throw new ArgumentNullException(nameof(worldRoot));
+            if (!terrain || !data) throw new ArgumentNullException(nameof(terrain));
+            if (centerline == null || centerline.Length < 2)
+                throw new ArgumentException("A route centerline needs at least two points.", nameof(centerline));
+
+            const float sampleSpacingMeters = .5f;
+            routeLength = 0f;
+            float maximumGrade = 0f;
+            bool hasPrevious = false;
+            Vector2 previousWorldXZ = Vector2.zero;
+            float previousHeight = 0f;
+
+            for (int segment = 0; segment < centerline.Length - 1; segment++)
+            {
+                Vector2 a = centerline[segment];
+                Vector2 b = centerline[segment + 1];
+                float segmentLength = Vector2.Distance(a, b);
+                if (segmentLength < .001f)
+                    throw new InvalidOperationException("Red Bay route centerline contains a zero-length segment.");
+
+                int steps = Mathf.Max(1, Mathf.CeilToInt(segmentLength / sampleSpacingMeters));
+                for (int sample = 0; sample <= steps; sample++)
+                {
+                    if (segment > 0 && sample == 0) continue;
+                    float t = sample / (float)steps;
+                    Vector2 localXZ = Vector2.Lerp(a, b, t);
+                    Vector3 world = worldRoot.TransformPoint(new Vector3(localXZ.x, 0f, localXZ.y));
+                    float u = (world.x - terrain.transform.position.x) / data.size.x;
+                    float v = (world.z - terrain.transform.position.z) / data.size.z;
+                    if (u < 0f || u > 1f || v < 0f || v > 1f)
+                        throw new InvalidOperationException("Red Bay authored route leaves the active Terrain bounds.");
+
+                    float height = data.GetInterpolatedHeight(u, v);
+                    Vector2 worldXZ = new Vector2(world.x, world.z);
+                    if (hasPrevious)
+                    {
+                        float horizontalDistance = Vector2.Distance(previousWorldXZ, worldXZ);
+                        if (horizontalDistance > .001f)
+                            maximumGrade = Mathf.Max(maximumGrade,
+                                Mathf.Abs(height - previousHeight) / horizontalDistance);
+                    }
+
+                    previousWorldXZ = worldXZ;
+                    previousHeight = height;
+                    hasPrevious = true;
+                }
+                routeLength += segmentLength;
+            }
+
+            return maximumGrade;
+        }
+
+        static float RouteInfluence(Vector2 point, Vector2 start, Vector2 end, float width)
+        {
+            Vector2 segment = end - start;
+            float t = Mathf.Clamp01(Vector2.Dot(point - start, segment) /
+                Mathf.Max(.001f, segment.sqrMagnitude));
+            float distance = Vector2.Distance(point, start + segment * t);
+            return 1f - Mathf.SmoothStep(width * .55f, width * 1.55f, distance);
+        }
+
         static bool ValidTextureImport(Texture texture, bool normalMap, bool linearData)
         {
             if (!texture) return false;
