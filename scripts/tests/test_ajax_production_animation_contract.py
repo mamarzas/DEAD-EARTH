@@ -124,7 +124,7 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         runtime = RIGGING_RUNTIME.read_text(encoding="utf-8")
         contact = (ROOT / "Assets/Scripts/Characters/ActorHumanoidContactIK.cs").read_text(encoding="utf-8")
         self.assertIn('TwoBoneIKConstraint', runtime)
-        self.assertIn('RigBuilder.SyncLayers', runtime)
+        self.assertIn('rigBuilder.SyncLayers()', runtime)
         self.assertIn('TrySetGoal', runtime)
         self.assertIn('MultiAimConstraint', runtime)
         self.assertIn('ActorAction.Aim', runtime)
