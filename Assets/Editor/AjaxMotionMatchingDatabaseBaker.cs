@@ -235,6 +235,14 @@ namespace DeadEarth.Editor
                             item.ActionTag, MotionContactMask.None));
                     }
 
+                    float leftMin = float.PositiveInfinity;
+                    float rightMin = float.PositiveInfinity;
+                    for (int scan = 0; scan < item.SampleCount; scan++)
+                    {
+                        leftMin = Mathf.Min(leftMin, leftFootPositions[scan].y);
+                        rightMin = Mathf.Min(rightMin, rightFootPositions[scan].y);
+                    }
+
                     for (int sampleIndex = 0; sampleIndex < item.SampleCount; sampleIndex++)
                     {
                         int previous = Mathf.Max(0, sampleIndex - 1);
@@ -254,14 +262,6 @@ namespace DeadEarth.Editor
                             rightFootPositions[previous]) / elapsed;
                         Vector3 leftRootLocal = leftFootPositions[sampleIndex];
                         Vector3 rightRootLocal = rightFootPositions[sampleIndex];
-
-                        float leftMin = float.PositiveInfinity;
-                        float rightMin = float.PositiveInfinity;
-                        for (int scan = 0; scan < item.SampleCount; scan++)
-                        {
-                            leftMin = Mathf.Min(leftMin, leftFootPositions[scan].y);
-                            rightMin = Mathf.Min(rightMin, rightFootPositions[scan].y);
-                        }
 
                         MotionContactMask contacts = MotionContactMask.None;
                         if (leftRootLocal.y <= leftMin + 0.045f &&
