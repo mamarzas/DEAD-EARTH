@@ -190,6 +190,8 @@ jobs:
           )"
             grep -q "$ARA_ROOT/$ARCHETYPE/$NAME.glb" /tmp/ara3d-lfs.txt
             grep -q "$ARA_ROOT/$ARCHETYPE/$NAME.fbx" /tmp/ara3d-lfs.txt
+            grep -q "$ARA_ROOT/$ARCHETYPE/HighSource/$NAME.glb" /tmp/ara3d-lfs.txt
+            grep -q "$ARA_ROOT/$ARCHETYPE/HighSource/$NAME.fbx" /tmp/ara3d-lfs.txt
           done
 
           INTAKE_BRANCH="asset-intake/ara3d-human-probe-$RUN_ID-$RUN_ATTEMPT"
@@ -252,13 +254,17 @@ jobs:
           manifest=json.loads((root/"ARA3D-ACQUIRED-MANIFEST.v1.json").read_text())
           assert manifest["productionApprovedCount"] == 0
           assert manifest["candidateCount"] == 4
+          checked=0
           for row in manifest["assets"]:
-              for key in ("glb","fbx"):
-                  p=root/row[key]["path"]
-                  actual=hashlib.sha256(p.read_bytes()).hexdigest()
-                  if actual != row[key]["sha256"]:
-                      raise SystemExit(f"SHA-256 mismatch after LFS round-trip: {p}")
-          print("Git LFS round-trip SHA-256: PASS (8 binary model files).")
+              for section in ("medium","highSource"):
+                  for key in ("glb","fbx"):
+                      p=root/row[key]["path"] if section=="medium" else root/row[section][key]["path"]
+                      expected=row[key]["sha256"] if section=="medium" else row[section][key]["sha256"]
+                      actual=hashlib.sha256(p.read_bytes()).hexdigest()
+                      if actual != expected:
+                          raise SystemExit(f"SHA-256 mismatch after LFS round-trip: {p}")
+                      checked+=1
+          print(f"Git LFS round-trip SHA-256: PASS ({checked} binary model files).")
           PY
 
       - name: Trigger the repository's static Unity CI on the isolated intake branch
