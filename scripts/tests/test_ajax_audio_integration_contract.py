@@ -87,7 +87,8 @@ class AjaxNaisIntegrationContracts(unittest.TestCase):
         animator_block = actor[animator_start:animator_end]
         self.assertEqual(1, animator_block.count("string animatorState = ResolveAnimatorState(next);"))
         self.assertIn("CharacterAnimationTuning.CalculatePlaybackRate(", animator_block)
-        self.assertIn("playbackState.length / Weapon.ReloadDurationSeconds", animator_block)
+        self.assertIn("playbackState.length * reloadAnimationClockScale /", animator_block)
+        self.assertIn("Weapon.ReloadDurationSeconds", animator_block)
         self.assertIn("audioState.normalizedTime", animator_block)
         self.assertIn("Time.timeScale", animator_block)
         self.assertEqual(1, animator_block.count("NaisTemporalMath.TryPredictOneShotMarkerDspTime("))
