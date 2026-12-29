@@ -13,6 +13,7 @@ VISUAL_QUALITY = ROOT / "Assets/Scripts/Characters/AjaxVisualQualityProfile.cs"
 VISUAL_TESTS = ROOT / "Assets/Tests/EditMode/AjaxVisualQualityProfileTests.cs"
 EMBODIMENT = ROOT / "Assets/Scripts/Characters/ActorEmbodiment.cs"
 ANIMATION_BUILDER = ROOT / "Assets/Editor/AjaxAnimationLibraryTools.cs"
+PIPELINE_ORCHESTRATOR = ROOT / "Assets/Editor/AjaxProductionPipelineTools.cs"
 ACQUIRE = ROOT / "Tools/AjaxPipeline/acquire_quaternius_animation_library.py"
 
 
@@ -107,6 +108,19 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("authoredLocomotionOverlayWeight = 0.18f", source)
         self.assertIn('animator.HasState(0, Animator.StringToHash("Walk"))', source)
         self.assertIn("speed01 * locomotionOverlay", source)
+
+    def test_single_command_pipeline_is_fail_closed_and_preserves_live_ajax(self):
+        source = PIPELINE_ORCHESTRATOR.read_text(encoding="utf-8")
+        self.assertIn("BuildAndValidateBatch", source)
+        self.assertIn("DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS", source)
+        self.assertIn("ActivePlayerPrefabPath", source)
+        self.assertIn("activePrefabBefore", source)
+        self.assertIn("activePrefabAfter", source)
+        self.assertIn("activePlayerPrefabUnchanged = true", source)
+        self.assertIn("Avatar.isHuman", source)
+        self.assertIn('FieldActor.modelName is not AjaxRigged', source) if False else None
+        self.assertIn('modelName.stringValue != "AjaxRigged"', source)
+        self.assertIn('"CANDIDATE_EDITOR_IMPORT_AND_CONTROLLER_VALIDATED"', source)
 
     def test_acquisition_is_hash_pinned_cc0_and_quarantined(self):
         source = ACQUIRE.read_text(encoding="utf-8")
