@@ -6,6 +6,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 TUNING = ROOT / "Assets/Scripts/Characters/CharacterAnimationTuning.cs"
 FIELD_ACTOR = ROOT / "Assets/Scripts/Characters/FieldActor.cs"
 RIG_BUILDER = ROOT / "Assets/Editor/AjaxRiggedCandidateTools.cs"
+ANATOMY_RIG = ROOT / "Assets/Scripts/Characters/ActorAnatomyRig.cs"
 VISUAL_QUALITY = ROOT / "Assets/Scripts/Characters/AjaxVisualQualityProfile.cs"
 VISUAL_TESTS = ROOT / "Assets/Tests/EditMode/AjaxVisualQualityProfileTests.cs"
 EMBODIMENT = ROOT / "Assets/Scripts/Characters/ActorEmbodiment.cs"
@@ -31,6 +32,13 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertLess(rate, stateChange)
         self.assertIn("sidearmEquipped", source)
         self.assertIn("sidearmEquipped", source)  # weapon-specific pose selection
+
+    def test_ajax_generic_fallback_corrects_verified_spine_chain(self):
+        source = ANATOMY_RIG.read_text(encoding="utf-8")
+        self.assertIn('candidate.name == "Spine02"', source)
+        self.assertIn('candidate.name == "Spine01"', source)
+        self.assertIn("MapAjaxGenericSpineChain(hierarchy)", source)
+        self.assertIn('string.Equals(identity, "AjaxRigged"', source)
 
     def test_ajax_humanoid_avatar_is_built_before_generic_fallback(self):
         source = RIG_BUILDER.read_text(encoding="utf-8")
