@@ -101,11 +101,13 @@ namespace DeadEarth.Combat
         {
             if (!IsFinite(sourceDspTime) || !IsFinite(currentDspTime) ||
                 !IsFinite(minimumLeadSeconds) || !IsFinite(cueOffsetSeconds) ||
+                sourceDspTime < 0d || currentDspTime < 0d ||
                 minimumLeadSeconds < 0d || cueOffsetSeconds < 0d)
                 return double.NaN;
 
             double safeBase = Math.Max(sourceDspTime, currentDspTime + minimumLeadSeconds);
-            return safeBase + cueOffsetSeconds;
+            double target = safeBase + cueOffsetSeconds;
+            return IsFinite(target) ? target : double.NaN;
         }
 
         private static bool IsFinite(double value)
