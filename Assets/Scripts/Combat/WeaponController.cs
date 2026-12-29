@@ -39,6 +39,8 @@ namespace DeadEarth.Combat
         private float survivalFatigue;
         private bool reloading;
         private Coroutine reloadRoutine;
+        private float reloadDurationSeconds;
+        private bool reloadAudioStarted;
         private Quaternion recoilBaseRotation;
         private Vector2 recoilOffset;
         private Vector2 recoilVelocity;
@@ -50,6 +52,8 @@ namespace DeadEarth.Combat
         public int MagazineAmmo => magazineAmmo;
         public int ReserveAmmo => reserveAmmo;
         public bool IsReloading => reloading;
+        public float ReloadDurationSeconds => reloadDurationSeconds;
+        public bool ReloadAudioStarted => reloadAudioStarted;
         public bool IsAiming { get; private set; }
         public WeaponDefinition CurrentWeapon => weapon;
         public Vector3 AudioOriginPosition => muzzle
@@ -185,36 +189,58 @@ namespace DeadEarth.Combat
         public void BeginReload()
         {
             if (!weapon || reloading || magazineAmmo >= weapon.MagazineSize || reserveAmmo <= 0) return;
+            reloadDurationSeconds = 0f;
+            reloadAudioStarted = false;
+            LastReloadAudioHandled = false;
             reloadRoutine = StartCoroutine(ReloadRoutine());
         }
 
         private IEnumerator ReloadRoutine()
         {
             reloading = true;
-            LastReloadAudioHandled = RouteAudioSource(
-                reloadAudio, AudioBusId.PLAYER_FOLEY, AudioSoundProfile.Interaction, 22f,
-                transform.position + transform.forward * 0.22f + Vector3.up * 1.25f);
-            if (!LastReloadAudioHandled && reloadAudio)
-            {
-                reloadAudio.Play();
-                LastReloadAudioHandled = true;
-            }
-            ReloadStarted?.Invoke();
+            LastReloadAudioHandled = false;
+            reloadAudioStarted = false;
             ActorPhysiologySnapshot bodyState = ownerEmbodiment
                 ? ownerEmbodiment.Physiology : default;
             float reloadPenalty = bodyState.RightArmInjury * 0.55f +
                 bodyState.LeftArmInjury * 0.28f + bodyState.MuscleFatigue * 0.14f +
                 survivalFatigue * 0.24f;
-            yield return new WaitForSeconds(weapon.ReloadSeconds * (1f + reloadPenalty));
-
-            if (!weapon) { reloading = false; reloadRoutine = null; yield break; }
+            reloadDurationSeconds = NaisTemporalMath.QuantizeSeconds(
+                Mathf.Max(0.01f,weapon.ReloadSeconds*(1f+reloadPenalty)));
+            ReloadStarted?.Invoke();
+            yield return new WaitForSeconds(reloadDurationSeconds);
+            if (!weapon)
+            {
+                reloading=false;
+                reloadDurationSeconds=0f;
+                reloadRoutine=null;
+                yield break;
+            }
             int loaded = Mathf.Min(weapon.MagazineSize - magazineAmmo, reserveAmmo);
             magazineAmmo += loaded;
             reserveAmmo -= loaded;
             reloading = false;
+            reloadDurationSeconds = 0f;
             reloadRoutine = null;
             PublishAmmo();
             ReloadFinished?.Invoke();
+        }
+
+        public bool StartReloadAudio(double targetDspTime = double.NaN)
+        {
+            if (!reloading || reloadAudioStarted) return LastReloadAudioHandled;
+            reloadAudioStarted=true;
+            Vector3 position=transform.position+transform.forward*0.22f+Vector3.up*1.25f;
+            float volume=reloadAudio?Mathf.Clamp01(reloadAudio.volume):1f;
+            float pitch=reloadAudio?Mathf.Clamp(reloadAudio.pitch,0.1f,3f):1f;
+            AudioClip clip=reloadAudio?reloadAudio.clip:null;
+            AudioSource voice=clip
+                ? NaisTemporalAudioScheduler.ScheduleClip3D(clip,position,AudioBusId.PLAYER_FOLEY,
+                    volume,0.3f,22f,AudioSoundProfile.Interaction,transform,pitch,targetDspTime)
+                : NaisTemporalAudioScheduler.ScheduleManifest3D("sfx_reload",position,AudioBusId.PLAYER_FOLEY,
+                    volume,0.3f,22f,AudioSoundProfile.Interaction,transform,pitch,targetDspTime);
+            LastReloadAudioHandled=voice!=null;
+            return LastReloadAudioHandled;
         }
 
         private void TryFire()

@@ -1,6 +1,7 @@
 using UnityEngine;
 using DeadEarth.Input;
 using DeadEarth.Characters;
+using DeadEarth.Audio;
 
 [RequireComponent(typeof(CharacterController))]
 public sealed class ThirdPersonExplorer : MonoBehaviour
@@ -44,7 +45,20 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
     public bool IsAiming => aiming;
     public bool IsSprinting => sprinting;
     public bool IsCrouching => crouch;
-    public float Stride => crouch ? 0.64f : sprinting && GroundSpeed > 2.35f ? 1.46f : GroundSpeed > 2.35f ? 1.09f : 0.78f;
+    public bool IsGrounded => controller && controller.isGrounded;
+    public float FootstepNoiseRadius => crouch ? 2f : sprinting ? sprintNoiseRadius : walkingNoiseRadius;
+    public float Stride
+    {
+        get
+        {
+            float baseStride = crouch ? 0.64f :
+                sprinting && GroundSpeed > 2.35f ? 1.46f :
+                GroundSpeed > 2.35f ? 1.09f : 0.78f;
+            ActorPhysiologySnapshot physiology = embodiment ? embodiment.Physiology : default;
+            return baseStride * (embodiment
+                ? NaisFootstepDynamics.EffectiveStrideScale(physiology) : 1f);
+        }
+    }
     public event System.Action Stepped;
     public event System.Action Jumped;
     public event System.Action Landed;
@@ -152,13 +166,13 @@ public sealed class ThirdPersonExplorer : MonoBehaviour
         if (controller.isGrounded && inputDirection.sqrMagnitude > 0.05f)
         {
             footstepTimer += Time.deltaTime;
-            if (footstepTimer >= footstepInterval * (sprinting && !crouch ? 0.65f : 1f))
+            float kinematicStepTime = Stride / Mathf.Max(GroundSpeed, 0.25f);
+            float cadenceSeconds = Mathf.Clamp(
+                kinematicStepTime, footstepInterval * 0.65f, footstepInterval * 1.35f);
+            if (footstepTimer >= cadenceSeconds)
             {
-                footstepTimer = 0f;
+                footstepTimer -= cadenceSeconds;
                 Stepped?.Invoke();
-                CombatNoiseBus.Emit(transform.position,
-                    crouch ? 2f : sprinting ? sprintNoiseRadius : walkingNoiseRadius,
-                    gameObject, AcousticStimulusKind.Footstep);
             }
         }
         else

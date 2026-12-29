@@ -79,6 +79,8 @@ namespace DeadEarth.Audio
             public bool FollowSource;
             public bool Is2D;
             public bool TimedEnvelope;
+            public bool IsDspScheduled;
+            public double ScheduledDspTime;
             public double DspStartedAt;
             public float FadeInSeconds;
             public float FadeOutLeadSeconds;
@@ -326,6 +328,8 @@ namespace DeadEarth.Audio
             return clip;
         }
 
+        public AudioClip LoadManifestClip(string id) => LoadById(id);
+
         private AudioClip LoadById(string id)
         {
             if (!entries.TryGetValue(id, out AudioManifestItem item)) return null;
@@ -522,26 +526,49 @@ namespace DeadEarth.Audio
             return Mathf.Lerp(1f, 0.001f, eased);
         }
 
+        private bool IsDspReserved(AudioSource source)
+        {
+            if (!source) return false;
+            return IsDspReserved(worldStates, source) ||
+                   IsDspReserved(footstepStates, source) ||
+                   IsDspReserved(twoDStates, source);
+        }
+
+        private static bool IsDspReserved(SpatialVoiceState[] states, AudioSource source)
+        {
+            if (states == null) return false;
+            double now = AudioSettings.dspTime;
+            for (int i = 0; i < states.Length; i++)
+            {
+                SpatialVoiceState state = states[i];
+                if (state.Source == source && state.IsDspScheduled &&
+                    now <= state.ScheduledDspTime + 0.25d) return true;
+            }
+            return false;
+        }
+
         private int BorrowIndex(AudioSource[] pool, float[] ages, ref int cursor, Vector3 position)
         {
             int chosen = -1;
             for (int i = 0; i < pool.Length; i++)
             {
                 int index = (cursor + i) % pool.Length;
-                if (!pool[index].isPlaying)
+                if (!pool[index].isPlaying && !IsDspReserved(pool[index]))
                 {
                     chosen = index;
                     break;
                 }
             }
-
             if (chosen < 0)
             {
-                chosen = 0;
-                for (int i = 1; i < ages.Length; i++)
-                    if (ages[i] < ages[chosen]) chosen = i;
+                for (int i = 0; i < ages.Length; i++)
+                {
+                    int index = (cursor + i) % ages.Length;
+                    if (IsDspReserved(pool[index])) continue;
+                    if (chosen < 0 || ages[index] < ages[chosen]) chosen = index;
+                }
             }
-
+            if (chosen < 0) return -1;
             cursor = (chosen + 1) % pool.Length;
             ages[chosen] = Time.unscaledTime;
             AudioSource source = pool[chosen];
@@ -585,10 +612,16 @@ namespace DeadEarth.Audio
             AudioSoundProfile profile,
             Transform sourceRoot,
             float pitch,
-            bool loop)
+            bool loop,
+            double scheduledDspTime = double.NaN)
         {
             if (!clip || worldPool == null || worldPool.Length == 0) return null;
             int index = BorrowIndex(worldPool, worldAge, ref worldCursor, position);
+            if (index < 0)
+            {
+                NaisAudioTelemetry.RecordPoolRejected();
+                return null;
+            }
             AudioSource source = worldPool[index];
             SpatialVoiceState state = worldStates[index];
 
@@ -597,7 +630,15 @@ namespace DeadEarth.Audio
             source.loop = loop;
             source.pitch = Mathf.Clamp(pitch, 0.1f, 3f);
             source.volume = Mathf.Clamp01(volume) * Gain(bus);
-            source.Play();
+            bool scheduleOnDsp = !double.IsNaN(scheduledDspTime) &&
+                                 !double.IsInfinity(scheduledDspTime) &&
+                                 scheduledDspTime > AudioSettings.dspTime;
+            if (scheduleOnDsp)
+            {
+                source.PlayScheduled(scheduledDspTime);
+                NaisAudioTelemetry.RecordDspScheduled();
+            }
+            else source.Play();
 
             state.Source = source;
             state.Filter = source.GetComponent<AudioLowPassFilter>();
@@ -615,8 +656,30 @@ namespace DeadEarth.Audio
                 ? sourceRoot.InverseTransformPoint(position)
                 : Vector3.zero;
             state.Is2D = false;
+            state.TimedEnvelope = false;
+            state.IsDspScheduled = scheduleOnDsp;
+            state.ScheduledDspTime = scheduleOnDsp ? scheduledDspTime : 0d;
             worldStates[index] = state;
             return source;
+        }
+
+        public AudioSource PlayScheduledClip3D(
+            AudioClip clip,
+            double targetDspTime,
+            Vector3 position,
+            AudioBusId bus,
+            float volume = 1f,
+            float minDistance = 1f,
+            float maxDistance = 40f,
+            AudioSoundProfile profile = AudioSoundProfile.Automatic,
+            Transform sourceRoot = null,
+            float pitch = 1f)
+        {
+            if (!clip || double.IsNaN(targetDspTime) || double.IsInfinity(targetDspTime) ||
+                targetDspTime <= AudioSettings.dspTime) return null;
+            profile = ResolveProfile(bus, profile);
+            return PlayOnWorldPool(clip, position, bus, volume, minDistance, maxDistance,
+                profile, sourceRoot, pitch, false, targetDspTime);
         }
 
         public AudioSource PlayClip3D(
@@ -667,6 +730,11 @@ namespace DeadEarth.Audio
             }
 
             int index = BorrowIndex(twoDPool, twoDAge, ref twoDCursor, Vector3.zero);
+            if (index < 0)
+            {
+                NaisAudioTelemetry.RecordPoolRejected();
+                return null;
+            }
             AudioSource source = twoDPool[index];
             source.spatialBlend = 0f;
             source.panStereo = 0f;
@@ -737,8 +805,8 @@ namespace DeadEarth.Audio
         /// </summary>
         public bool StopSource(AudioSource source, AudioClip expectedClip, Transform expectedOwner)
         {
-            if (!source || !expectedClip || !source.isPlaying || source.clip != expectedClip)
-                return false;
+            if (!source || !expectedClip || source.clip != expectedClip ||
+                (!source.isPlaying && !IsDspReserved(source))) return false;
 
             if (StopSourceInPool(worldStates, source, expectedOwner)) return true;
             if (StopSourceInPool(footstepStates, source, expectedOwner)) return true;
@@ -762,6 +830,9 @@ namespace DeadEarth.Audio
                 state.SourceLocalPosition = Vector3.zero;
                 state.FollowSource = false;
                 state.TimedEnvelope = false;
+                if (state.IsDspScheduled) NaisAudioTelemetry.RecordDspCancelled();
+                state.IsDspScheduled = false;
+                state.ScheduledDspTime = 0d;
                 states[i] = state;
                 return true;
             }
@@ -828,8 +899,34 @@ namespace DeadEarth.Audio
             {
                 SpatialVoiceState state = states[i];
                 AudioSource source = state.Source;
-                if (!source || !source.isPlaying) continue;
+                if (!source) continue;
+                if (state.IsDspScheduled)
+                {
+                    double now = AudioSettings.dspTime;
+                    if (now < state.ScheduledDspTime)
+                    {
+                        states[i] = state;
+                        continue;
+                    }
 
+                    if (source.isPlaying)
+                        NaisAudioTelemetry.RecordDspStartObserved(now - state.ScheduledDspTime);
+                    else if (now <= state.ScheduledDspTime + NaisAudioTelemetry.StartObservationGraceSeconds)
+                    {
+                        states[i] = state;
+                        continue;
+                    }
+                    else
+                        NaisAudioTelemetry.RecordDspStartUnobserved();
+
+                    state.IsDspScheduled = false;
+                    state.ScheduledDspTime = 0d;
+                }
+                if (!source.isPlaying)
+                {
+                    states[i] = state;
+                    continue;
+                }
                 AudioSoundProfile profile = state.Profile;
                 if (state.Is2D)
                 {
@@ -1051,7 +1148,8 @@ namespace DeadEarth.Audio
             string surfaceId,
             FootMotionState motion,
             bool isPlayer,
-            Transform actor)
+            Transform actor,
+            float surfaceLoudnessScale = 1f)
         {
             string surface = NormalizeSurface(surfaceId);
             string movement = motion switch
@@ -1073,11 +1171,13 @@ namespace DeadEarth.Audio
             {
                 int variation = UnityEngine.Random.Range(1, 5);
                 string legacyVariant = ResolveLegacyFootstepClipName(surface, variation);
-                clip = Resources.Load<AudioClip>("Audio/SFX/" + legacyVariant);
+                string manifestId = "sfx_" + legacyVariant.ToLowerInvariant();
+                clip = LoadById(manifestId);
+                if (!clip)
+                    clip = Resources.Load<AudioClip>("Audio/SFX/" + legacyVariant);
 
-                // Keep compatibility with projects that only contain the original three
-                // generic footstep clips. New canonical assets use four distinct takes
-                // per surface, restored from the authored source library.
+                // Last-resort compatibility for older scene bundles that only shipped
+                // the original generic footsteps rather than the four-take surface banks.
                 if (!clip)
                 {
                     string legacySurface = surface == "leaves_dry" ? "Leaves" :
@@ -1092,8 +1192,14 @@ namespace DeadEarth.Audio
                 movement == "sprint" ? 1.05f :
                 movement == "run" ? 0.82f : 0.64f;
             gain *= UnityEngine.Random.Range(0.9f, 1f);
+            gain *= Mathf.Clamp(surfaceLoudnessScale, 0.25f, 2f);
 
             int index = BorrowIndex(footstepPool, footAge, ref footCursor, position);
+            if (index < 0)
+            {
+                NaisAudioTelemetry.RecordPoolRejected();
+                return;
+            }
             AudioSource source = footstepPool[index];
             ConfigureSpatialSource(
                 source,
@@ -1104,7 +1210,9 @@ namespace DeadEarth.Audio
             source.loop = false;
             source.volume = Gain(AudioBusId.FOOTSTEPS) * gain;
             source.pitch = UnityEngine.Random.Range(0.94f, 1.06f);
-            source.Play();
+            double footstepDspTime = NaisTemporalAudioScheduler.SafeDspTime(AudioSettings.dspTime);
+            source.PlayScheduled(footstepDspTime);
+            NaisAudioTelemetry.RecordDspScheduled();
 
             SpatialVoiceState state = footstepStates[index];
             state.Source = source;
@@ -1121,6 +1229,8 @@ namespace DeadEarth.Audio
             state.SourceLocalPosition = Vector3.zero;
             state.FollowSource = false;
             state.Is2D = false;
+            state.IsDspScheduled = true;
+            state.ScheduledDspTime = footstepDspTime;
             footstepStates[index] = state;
         }
 
