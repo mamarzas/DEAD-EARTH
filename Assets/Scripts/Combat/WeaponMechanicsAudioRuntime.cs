@@ -52,7 +52,7 @@ namespace DeadEarth.Combat
         public bool HasChargingHandleMotion => chargingHandle.IsValid || chargingHandleFollowsBolt;
         public bool ChargingHandleFollowsBolt => chargingHandleFollowsBolt;
         public bool HasCompleteReloadSequence =>
-            HasMagazineMotion && HasBoltMotion && HasDedicatedAudio;
+            HasMagazineMotion && HasBoltMotion && cues != null && cues.Length == 5;
         public int CueCount => cues != null ? cues.Length : 0;
         public string BoundWeaponId => weaponId;
         public float MagazineTravelMeters => WorldTravel(magazine);
