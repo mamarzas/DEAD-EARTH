@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/ajax-production-animation-2026-12-29
+      - integration/ajax-audio-2026-12-30
     paths:
       - ".github/workflows/ajax-animation-library-intake.yml"
       - "Tools/AjaxPipeline/acquire_quaternius_animation_library.py"
@@ -20,7 +21,9 @@ jobs:
       - name: Checkout the dedicated feature branch without unrelated LFS hydration
         uses: actions/checkout@v4
         with:
-          ref: feature/ajax-production-animation-2026-12-29
+          # Use the branch that triggered the run; this keeps the quarantined
+          # source attached to the active integration candidate without touching main.
+          ref: ${{ github.ref_name }}
           lfs: false
 
       - name: Set up Python
@@ -45,7 +48,7 @@ jobs:
             exit 0
           fi
           git commit -m "assets: stage pinned Quaternius CC0 animation source"
-          git push origin HEAD:feature/ajax-production-animation-2026-12-29
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Verify the staged LFS pointer and provenance record
         run: |
