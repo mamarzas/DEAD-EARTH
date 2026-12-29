@@ -138,6 +138,8 @@ def test_contract() -> dict:
         })
     return {
         "version": 1,
+        "targetUnity": "6000.7.1f1",
+        "sourceArchiveUrl": "https://example.invalid/test-fixture.zip",
         "sampleRateHz": 48000,
         "channels": 1,
         "encoding": "PCM signed 24-bit little-endian WAV",
