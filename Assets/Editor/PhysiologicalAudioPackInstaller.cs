@@ -154,10 +154,18 @@ namespace DeadEarth.EditorTools
                 InstallPlan plan = BuildPlan(archivePath);
                 if (plan.ToInstall.Count == 0)
                 {
+                    // The repository-side materializer may have placed the checksum-pinned WAVs
+                    // before Unity opens the project. In that case the files already exist, but
+                    // their Unity .meta/AudioImporter settings may still be defaults. Always run
+                    // the importer configuration path before validating the all-current case.
+                    AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+                    ConfigureImporters();
+                    AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
                     List<string> checks = ValidateImportedAssets();
                     WriteReport(checks.Count == 0, plan, checks);
                     if (checks.Count == 0)
-                        Debug.Log("[DEAD-EARTH Physiological Audio] All 16 clips are already installed and valid.");
+                        Debug.Log("[DEAD-EARTH Physiological Audio] All 16 clips are current; importer settings and resource validation passed.");
                     else
                         Debug.LogError("[DEAD-EARTH Physiological Audio] Validation failed:\n" +
                                        string.Join("\n", checks));
