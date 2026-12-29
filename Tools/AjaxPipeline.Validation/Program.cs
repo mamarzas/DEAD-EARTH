@@ -569,6 +569,63 @@ Require(!MotionMatchingSearchCore.TryFindBestMatchCoarse(
     Span<int>.Empty, Span<float>.Empty, out _),
     "Coarse search must fail closed when scratch capacity is absent");
 
+// Adversarial case: the globally best sample is deliberately outside the
+// 64-entry sparse shortlist. Its even-indexed sparse features are slightly worse,
+// but its complete 24D pose error is smaller because all omitted odd channels are 0.
+const int adversarialCount = 130;
+const int adversarialDimension = 24;
+var adversarialCandidates = new MotionMatchingCandidate[adversarialCount];
+var adversarialPoseFeatures = new float[adversarialCount * adversarialDimension];
+for (int sample = 0; sample < adversarialCount; sample++)
+{
+    adversarialCandidates[sample] = new MotionMatchingCandidate(
+        sample, 0.5f, 2f, 9, MotionContactMask.LeftFoot);
+
+    if (sample < 64)
+    {
+        for (int feature = 0; feature < adversarialDimension; feature++)
+            adversarialPoseFeatures[sample * adversarialDimension + feature] =
+                (feature & 1) == 0 ? 0f : 0.1f;
+    }
+    else if (sample == 64)
+    {
+        for (int feature = 0; feature < adversarialDimension; feature++)
+            adversarialPoseFeatures[sample * adversarialDimension + feature] =
+                (feature & 1) == 0 ? 0.05f : 0f;
+    }
+    else
+    {
+        for (int feature = 0; feature < adversarialDimension; feature++)
+            adversarialPoseFeatures[sample * adversarialDimension + feature] = 0.2f;
+    }
+}
+float[] adversarialQuery = new float[adversarialDimension];
+float[] emptyFeatures = Array.Empty<float>();
+var adversarialWeights = new MotionMatchingWeights(1f, 0f, 0f, 0f, 0f);
+var adversarialShortlistIndices = new int[64];
+var adversarialShortlistCosts = new float[64];
+Require(MotionMatchingSearchCore.TryFindBestMatch(
+    adversarialQuery, emptyFeatures, emptyFeatures,
+    MotionContactMask.LeftFoot,
+    adversarialPoseFeatures, emptyFeatures, emptyFeatures,
+    adversarialCandidates, adversarialDimension, 0, 0,
+    9, -1, 0f, 0f, adversarialWeights,
+    out MotionMatchingMatch adversarialExhaustive),
+    "Adversarial exhaustive Motion Matching reference must produce a winner");
+Require(adversarialExhaustive.SampleIndex == 64,
+    "Adversarial reference setup must place the exact winner outside the sparse shortlist");
+Require(MotionMatchingSearchCore.TryFindBestMatchCoarse(
+    adversarialQuery, emptyFeatures, emptyFeatures,
+    MotionContactMask.LeftFoot,
+    adversarialPoseFeatures, emptyFeatures, emptyFeatures,
+    adversarialCandidates, adversarialDimension, 0, 0,
+    9, -1, 0f, 0f, adversarialWeights,
+    adversarialShortlistIndices, adversarialShortlistCosts,
+    out MotionMatchingMatch adversarialCoarse),
+    "Branch-and-bound coarse search must recover the adversarial global winner");
+Require(adversarialCoarse.SampleIndex == adversarialExhaustive.SampleIndex,
+    "Sparse shortlist must not discard a globally better candidate with an unsampled-channel advantage");
+
 var inertialOffset0 = 0f;
 var inertialVelocity0 = 0f;
 MotionMatchingInertialization.EvaluateCriticalDampedOffset(
@@ -589,5 +646,5 @@ Near(invalidInertialVelocity, 0f, "Non-finite inertialization velocity must fail
 Console.WriteLine("Ajax animation tuning: 17 deterministic contracts passed.");
 Console.WriteLine("Ajax neuro-musculoskeletal controller: 20 behavioral contracts passed; 5000-step allocation check passed.");
 Console.WriteLine("Weapon aim-accuracy transfer: 8 deterministic math contracts passed.");
-Console.WriteLine("Motion matching search: exhaustive and 64-entry coarse-to-fine shortlist parity validated on 512 samples; critically-damped inertialization validated.");
+Console.WriteLine("Motion matching search: 512-sample shortlist parity, adversarial exact branch-and-bound recovery, and critically-damped inertialization validated.");
 
