@@ -671,8 +671,14 @@ namespace DeadEarth.Combat
             confidence *= causalMemory.GetReliabilityScale(kind, Time.time);
             if (confidence < 0.22f) return;
 
-            causalMemory.ObserveCue(
-                kind, position, radius, Time.time, source ? source.GetInstanceID() : 0);
+            EnemyCombatBrain sourceBrain = source
+                ? source.GetComponentInParent<EnemyCombatBrain>()
+                : null;
+            // Friendly BLACKTIDE weapon/impact emissions remain valid tactical audio,
+            // but they are not evidence about the player's acoustic behavior.
+            if (!sourceBrain)
+                causalMemory.ObserveCue(
+                    kind, position, radius, Time.time, source ? source.GetInstanceID() : 0);
 
             float measurementStdDev = Mathf.Clamp(
                 2f + (1f - strength) * 3.2f + (1f - transmission) * 2.5f,
@@ -681,7 +687,6 @@ namespace DeadEarth.Combat
             beliefState.Observe(position, confidence, measurementStdDev, Time.time, 0.22f);
             Vector3 believedPosition = beliefState.IsInitialized ? beliefState.Position : position;
 
-            EnemyCombatBrain sourceBrain = source ? source.GetComponentInParent<EnemyCombatBrain>() : null;
             string sourceProfileId = sourceBrain && sourceBrain.CharacterProfile != null
                 ? sourceBrain.CharacterProfile.id
                 : source ? source.name : "environment";

@@ -58,7 +58,7 @@ namespace DeadEarth.Tests
         {
             var memory = new EnemyCausalMemory();
             memory.ObserveCue(AcousticStimulusKind.Footstep, Vector3.zero, 20f, 1f, 4);
-            memory.ObserveCue(AcousticStimulusKind.Footstep, Vector3.one, 20f, 1.2f, 4);
+            memory.ObserveCue(AcousticStimulusKind.Footstep, Vector3.right, 20f, 1.2f, 4);
             Assert.AreEqual(1, memory.PendingCount);
 
             for (int i = 0; i < 20; i++)
@@ -66,6 +66,16 @@ namespace DeadEarth.Tests
                     new Vector3(i * 3f, 0f, 0f), 20f, 2f + i * 0.1f, i + 20);
 
             Assert.LessOrEqual(memory.PendingCount, EnemyCausalMemory.MaximumPendingCues);
+        }
+
+        [Test]
+        public void NearbyCuesFromDifferentSourcesRemainDistinct()
+        {
+            var memory = new EnemyCausalMemory();
+            memory.ObserveCue(AcousticStimulusKind.Footstep, Vector3.zero, 20f, 1f, 4);
+            memory.ObserveCue(AcousticStimulusKind.Footstep, Vector3.right, 20f, 1.2f, 5);
+
+            Assert.AreEqual(2, memory.PendingCount);
         }
 
         [Test]

@@ -74,13 +74,13 @@ The bonus can break a close tactical tie in favor of a viewpoint that is expecte
 
 `EnemyCausalMemory` is a small per-agent model of whether a heard acoustic cue class has historically been followed by a directly observed target in the cue region.
 
-Five existing stimulus classes are calibrated independently: Generic, Footstep, Landing, Weapon and Impact. At most six unresolved cues are held per actor for up to 12 seconds. Repeated nearby emissions from the same source and class are coalesced.
+Five existing stimulus classes are calibrated independently: Generic, Footstep, Landing, Weapon and Impact. At most six unresolved cues are held per actor for up to 12 seconds. Repeated nearby emissions from the same source and class are coalesced. Other BLACKTIDE agents' emissions remain valid tactical stimuli but are excluded from this player's acoustic-pattern calibration.
 
 A later direct visual observation can corroborate at most one nearest pending cue when the location and time agree. A negative outcome is even more constrained: only a complete traversal of all authored search points may register a weak miss, and only pending cues inside the searched region and within the age window are eligible. A timeout, low-confidence early exit, unreachable NavMesh point or unrelated search region is **not** treated as evidence that the cue was false.
 
 Each cue class starts with `Beta(2,2)`, uses a 90-second evidence half-life and holds no more than eight effective outcome units. Its resulting scale is bounded to [0.75, 1.10] and adjusts only the confidence of a subsequent acoustic cue of that class before it enters the existing belief/evidence path.
 
-This is not a world-cause query. Enemies never read `WorldMemoryLedger`, `WorldConsequenceRuntime` or campaign truth to learn hidden outcomes. The model learns only from that actor's own audio and direct visual/search outcomes. It is transient and does not change saves.
+This is not a world-cause query. Enemies never read `WorldMemoryLedger`, `WorldConsequenceRuntime` or campaign truth to learn hidden outcomes. The model learns only from unattributed/environmental or player-originated audio that the actor actually heard, plus that actor's direct visual/search outcomes; friendly BLACKTIDE weapon and impact emissions do not train player-cue reliability. It is transient and does not change saves.
 
 ## 6. Tactical integration
 
