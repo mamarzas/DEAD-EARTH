@@ -60,13 +60,13 @@ Game Rig: 65-bone, Mixamo-compatible, Unity Humanoid, with WeaponR socket.
 | Humanoid skin joints | حداکثر 90 |
 | Skin influences per vertex | حداکثر 4 |
 | LOD0 geometry | هدف 45,000؛ سقف موقت Intake برابر 60,000 triangle |
-| Material slots | حداکثر 4 |
+| Material slots | هدف 4؛ سقف Runtime برابر 8؛ Source Intake تا 32 برای bake |
 | Character texture dimension | حداکثر 2048 px |
 | Visible character concurrency | بر اساس قرارداد فعلی بازی، حداکثر 8 نزدیک/قابل‌مشاهده |
 | Rig rest pose | T-pose |
 | Unit scale | متر، قد طبیعی حدود 1.65–1.90 m پس از import calibration |
 
-خروجی آزمایشی Ara برای Scout در Detail=Medium برابر 51,474 triangle بود. این مقدار زیر سقف Intake جدید 60,000 است، اما 6,474 triangle از هدف 45k بالاتر می‌رود؛ بنابراین وضعیت آن فقط Candidate و نیازمند LOD/Retopology و Android profiling است و مجوز Runtime نیست.
+خروجی آزمایشی Ara برای Scout در Detail=Medium برابر 51,474 triangle و 23 material slot بود؛ Detail=High برابر 162,136 triangle. Medium زیر سقف Intake هندسهٔ 60,000 است، اما 6,474 triangle بالاتر از هدف 45k و 19 slot بالاتر از هدف 4 و 15 slot بالاتر از hard cap هشت‌تایی Runtime است. بنابراین این خروجی‌ها صرفاً Source Candidate هستند؛ پیش از Runtime به LOD/Retopology و Material Atlas/Section Merge نیاز دارند. HighSource فقط مرجع Bake/Retopology خواهد بود.
 
 ### LOD پیشنهادی برای موبایل
 
