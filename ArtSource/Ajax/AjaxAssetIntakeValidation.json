@@ -1,0 +1,3559 @@
+{
+  "status": "STRUCTURAL_VALIDATION_PASSED",
+  "scope": "GLB container, mesh/accessor counts, primitive attributes, skins/joints, skeleton hierarchy, skinned-node parent transforms, animation list, embedded images/materials, source copies and SHA-256.",
+  "notValidated": [
+    "Visual fidelity of face, tattoos, camouflage and individual pouches.",
+    "Skin-weight deformation quality and animation clipping during actual playback.",
+    "Unity glTFast import, Generic/Humanoid Avatar validity, candidate prefab creation, weapon-hand mount alignment, PlayMode and Android performance."
+  ],
+  "images": [
+    {
+      "source_filename": "1000072419.jpg",
+      "target_filename": "Ajax_Reference_Front.jpg",
+      "actual_format": "JPEG",
+      "dimensions_px": [
+        1153,
+        1536
+      ],
+      "bytes": 187556,
+      "sha256": "66175431ba1b3b0b41d7643d328c308eaaab62bcb36508c67b6df23fa23641cd",
+      "view": "front"
+    },
+    {
+      "source_filename": "1000066293.webp",
+      "target_filename": "Ajax_Reference_Back.jpg",
+      "actual_format": "JPEG",
+      "dimensions_px": [
+        1152,
+        1536
+      ],
+      "bytes": 181674,
+      "sha256": "23b5b79bbd1fbceb1b6bfc9442d29d407deed4885fb3317f7256012ee47b67f1",
+      "view": "back"
+    },
+    {
+      "source_filename": "1000066297.webp",
+      "target_filename": "Ajax_Reference_Profile.jpg",
+      "actual_format": "JPEG",
+      "dimensions_px": [
+        1152,
+        1536
+      ],
+      "bytes": 125546,
+      "sha256": "b9e903ae0f7a04d83dfafe2e37398d8715a69b24ad8ca9277c80536ccc2acb50",
+      "view": "profile"
+    }
+  ],
+  "originalModel": {
+    "file": "ArtSource/Ajax/Models/AjaxReference.glb",
+    "bytes": 26971584,
+    "sha256": "b8d3f0e7f3e3f17c0b5ece35c6e9d53acdbe4019c2aa133a1cc0e5806077602a",
+    "gltfVersion": 2,
+    "scenes": 1,
+    "nodes": 1,
+    "meshes": 1,
+    "primitives": 1,
+    "vertexAccessorCount": 155476,
+    "triangleCount": 291194,
+    "skins": 0,
+    "jointCount": 0,
+    "skinDetails": [],
+    "skinnedMeshNodes": [],
+    "primitiveDetails": [
+      {
+        "meshIndex": 0,
+        "primitiveIndex": 0,
+        "mode": 4,
+        "materialIndex": 0,
+        "attributes": {
+          "POSITION": {
+            "index": 1,
+            "count": 155476,
+            "type": "VEC3",
+            "componentType": 5126,
+            "normalized": false,
+            "bufferView": 1,
+            "byteOffset": 0,
+            "min": [
+              -0.11519982665777206,
+              -0.5,
+              -0.22453784942626953
+            ],
+            "max": [
+              0.11519982665777206,
+              0.5,
+              0.22453784942626953
+            ]
+          },
+          "NORMAL": {
+            "index": 3,
+            "count": 155476,
+            "type": "VEC3",
+            "componentType": 5126,
+            "normalized": false,
+            "bufferView": 3,
+            "byteOffset": 0,
+            "min": [
+              -0.9999889731407166,
+              -0.9999975562095642,
+              -0.9999962449073792
+            ],
+            "max": [
+              0.999992311000824,
+              0.9999959468841553,
+              0.9999995231628418
+            ]
+          },
+          "TANGENT": {
+            "index": 4,
+            "count": 155476,
+            "type": "VEC4",
+            "componentType": 5120,
+            "normalized": true,
+            "bufferView": 7,
+            "byteOffset": 0,
+            "min": [
+              -127,
+              -127,
+              -127,
+              127
+            ],
+            "max": [
+              127,
+              127,
+              127,
+              127
+            ]
+          },
+          "TEXCOORD_0": {
+            "index": 2,
+            "count": 155476,
+            "type": "VEC2",
+            "componentType": 5126,
+            "normalized": false,
+            "bufferView": 2,
+            "byteOffset": 0,
+            "min": [
+              0.0,
+              0.0
+            ],
+            "max": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "indexAccessor": {
+          "index": 0,
+          "count": 873582,
+          "type": "SCALAR",
+          "componentType": 5125,
+          "normalized": false,
+          "bufferView": 0,
+          "byteOffset": 0,
+          "min": [
+            0.0
+          ],
+          "max": [
+            155475.0
+          ]
+        }
+      }
+    ],
+    "animations": [],
+    "materials": 1,
+    "materialDetails": [
+      {
+        "materialIndex": 0,
+        "name": "tripo_material_ba4d69d3-e0ab-417a-a0bf-adf29d92041c",
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 1
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 1.0
+        },
+        "occlusionTexture": null,
+        "emissiveTexture": null,
+        "alphaMode": "OPAQUE",
+        "doubleSided": false
+      }
+    ],
+    "textures": 3,
+    "images": 3,
+    "imageDetails": [
+      {
+        "imageIndex": 0,
+        "name": "Color_ba4d69d3-e0ab-417a-a0bf-adf29d92041c",
+        "mimeType": "image/jpeg",
+        "bufferView": 4,
+        "uri": null,
+        "decodedFormat": "JPEG",
+        "dimensionsPx": [
+          4096,
+          4096
+        ],
+        "embeddedBytes": 3157137
+      },
+      {
+        "imageIndex": 1,
+        "name": "ORM_ba4d69d3-e0ab-417a-a0bf-adf29d92041c",
+        "mimeType": "image/jpeg",
+        "bufferView": 5,
+        "uri": null,
+        "decodedFormat": "JPEG",
+        "dimensionsPx": [
+          4096,
+          4096
+        ],
+        "embeddedBytes": 1877929
+      },
+      {
+        "imageIndex": 2,
+        "name": "NormalGL_ba4d69d3-e0ab-417a-a0bf-adf29d92041c",
+        "mimeType": "image/png",
+        "bufferView": 6,
+        "uri": null,
+        "decodedFormat": "PNG",
+        "dimensionsPx": [
+          4096,
+          4096
+        ],
+        "embeddedBytes": 12842413
+      }
+    ],
+    "extensionsUsed": [
+      "KHR_mesh_quantization"
+    ]
+  },
+  "riggedCandidate": {
+    "file": "ArtSource/Ajax/Models/AjaxRigged.glb",
+    "bytes": 32089656,
+    "sha256": "80ce667a2837d29286978869ec253447097a3ef180c52acb8126d5438fd6bbd5",
+    "gltfVersion": 2,
+    "scenes": 1,
+    "nodes": 26,
+    "meshes": 1,
+    "primitives": 1,
+    "vertexAccessorCount": 155476,
+    "triangleCount": 291194,
+    "skins": 1,
+    "jointCount": 24,
+    "skinDetails": [
+      {
+        "skinIndex": 0,
+        "name": "Armature",
+        "skeletonRootIndex": null,
+        "skeletonRootName": null,
+        "inferredCommonJointRootIndex": 23,
+        "inferredCommonJointRootName": "Hips",
+        "jointCount": 24,
+        "joints": [
+          {
+            "nodeIndex": 23,
+            "name": "Hips",
+            "parentChain": [
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 14,
+            "name": "Spine02",
+            "parentChain": [
+              {
+                "index": 14,
+                "name": "Spine02",
+                "translation": [
+                  -7.239577826112509e-08,
+                  12.143711745738983,
+                  -1.2396412785165012e-07
+                ],
+                "rotation": [
+                  7.078460839693435e-08,
+                  -2.837623469531536e-09,
+                  -3.965396899729967e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 13,
+            "name": "Spine01",
+            "parentChain": [
+              {
+                "index": 13,
+                "name": "Spine01",
+                "translation": [
+                  -5.893525667488575e-08,
+                  12.143722921609879,
+                  -8.018105290830135e-07
+                ],
+                "rotation": [
+                  -7.448762495698702e-09,
+                  1.127773430198431e-09,
+                  4.51109399834948e-10,
+                  1
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 14,
+                "name": "Spine02",
+                "translation": [
+                  -7.239577826112509e-08,
+                  12.143711745738983,
+                  -1.2396412785165012e-07
+                ],
+                "rotation": [
+                  7.078460839693435e-08,
+                  -2.837623469531536e-09,
+                  -3.965396899729967e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 12,
+            "name": "Spine",
+            "parentChain": [
+              {
+                "index": 12,
+                "name": "Spine",
+                "translation": [
+                  3.7834979593753815e-08,
+                  12.511715292930603,
+                  1.7798811313696206e-07
+                ],
+                "rotation": [
+                  -0.0014616309199482203,
+                  0.003065739758312702,
+                  0.0033286912366747856,
+                  0.9999887347221375
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 13,
+                "name": "Spine01",
+                "translation": [
+                  -5.893525667488575e-08,
+                  12.143722921609879,
+                  -8.018105290830135e-07
+                ],
+                "rotation": [
+                  -7.448762495698702e-09,
+                  1.127773430198431e-09,
+                  4.51109399834948e-10,
+                  1
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 14,
+                "name": "Spine02",
+                "translation": [
+                  -7.239577826112509e-08,
+                  12.143711745738983,
+                  -1.2396412785165012e-07
+                ],
+                "rotation": [
+                  7.078460839693435e-08,
+                  -2.837623469531536e-09,
+                  -3.965396899729967e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 3,
+            "name": "neck",
+            "parentChain": [
+              {
+                "index": 3,
+                "name": "neck",
+                "translation": [
+                  4.6566128730773926e-08,
+                  7.527169585227966,
+                  -1.0394614946562797e-06
+                ],
+                "rotation": [
+                  5.220135790295899e-08,
+                  -8.149072527885437e-10,
+                  -9.633367881178856e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 12,
+                "name": "Spine",
+                "translation": [
+                  3.7834979593753815e-08,
+                  12.511715292930603,
+                  1.7798811313696206e-07
+                ],
+                "rotation": [
+                  -0.0014616309199482203,
+                  0.003065739758312702,
+                  0.0033286912366747856,
+                  0.9999887347221375
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 13,
+                "name": "Spine01",
+                "translation": [
+                  -5.893525667488575e-08,
+                  12.143722921609879,
+                  -8.018105290830135e-07
+                ],
+                "rotation": [
+                  -7.448762495698702e-09,
+                  1.127773430198431e-09,
+                  4.51109399834948e-10,
+                  1
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 14,
+                "name": "Spine02",
+                "translation": [
+                  -7.239577826112509e-08,
+                  12.143711745738983,
+                  -1.2396412785165012e-07
+                ],
+                "rotation": [
+                  7.078460839693435e-08,
+                  -2.837623469531536e-09,
+                  -3.965396899729967e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 2,
+            "name": "Head",
+            "parentChain": [
+              {
+                "index": 2,
+                "name": "Head",
+                "translation": [
+                  1.2833698548320172e-07,
+                  8.248664438724518,
+                  -1.5139985265477662e-06
+                ],
+                "rotation": [
+                  0.1110464483499527,
+                  -0.047220248728990555,
+                  -0.050231073051691055,
+                  0.991421103477478
+                ],
+                "scale": [
+                  1,
+                  1.0000001192092896,
+                  1.0000001192092896
+                ],
+                "matrix": null
+              },
+              {
+                "index": 3,
+                "name": "neck",
+                "translation": [
+                  4.6566128730773926e-08,
+                  7.527169585227966,
+                  -1.0394614946562797e-06
+                ],
+                "rotation": [
+                  5.220135790295899e-08,
+                  -8.149072527885437e-10,
+                  -9.633367881178856e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 12,
+                "name": "Spine",
+                "translation": [
+                  3.7834979593753815e-08,
+                  12.511715292930603,
+                  1.7798811313696206e-07
+                ],
+                "rotation": [
+                  -0.0014616309199482203,
+                  0.003065739758312702,
+                  0.0033286912366747856,
+                  0.9999887347221375
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 13,
+                "name": "Spine01",
+                "translation": [
+                  -5.893525667488575e-08,
+                  12.143722921609879,
+                  -8.018105290830135e-07
+                ],
+                "rotation": [
+                  -7.448762495698702e-09,
+                  1.127773430198431e-09,
+                  4.51109399834948e-10,
+                  1
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 14,
+                "name": "Spine02",
+                "translation": [
+                  -7.239577826112509e-08,
+                  12.143711745738983,
+                  -1.2396412785165012e-07
+                ],
+                "rotation": [
+                  7.078460839693435e-08,
+                  -2.837623469531536e-09,
+                  -3.965396899729967e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 0,
+            "name": "head_end",
+            "parentChain": [
+              {
+                "index": 0,
+                "name": "head_end",
+                "translation": [
+                  9.604264050722122e-07,
+                  23.46341609954834,
+                  8.032657206058502e-07
+                ],
+                "rotation": [
+                  -1.7555431952587242e-07,
+                  1.031439822440916e-07,
+                  1.0197982902582226e-07,
+                  1
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 2,
+                "name": "Head",
+                "translation": [
+                  1.2833698548320172e-07,
+                  8.248664438724518,
+                  -1.5139985265477662e-06
+                ],
+                "rotation": [
+                  0.1110464483499527,
+                  -0.047220248728990555,
+                  -0.050231073051691055,
+                  0.991421103477478
+                ],
+                "scale": [
+                  1,
+                  1.0000001192092896,
+                  1.0000001192092896
+                ],
+                "matrix": null
+              },
+              {
+                "index": 3,
+                "name": "neck",
+                "translation": [
+                  4.6566128730773926e-08,
+                  7.527169585227966,
+                  -1.0394614946562797e-06
+                ],
+                "rotation": [
+                  5.220135790295899e-08,
+                  -8.149072527885437e-10,
+                  -9.633367881178856e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 12,
+                "name": "Spine",
+                "translation": [
+                  3.7834979593753815e-08,
+                  12.511715292930603,
+                  1.7798811313696206e-07
+                ],
+                "rotation": [
+                  -0.0014616309199482203,
+                  0.003065739758312702,
+                  0.0033286912366747856,
+                  0.9999887347221375
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 13,
+                "name": "Spine01",
+                "translation": [
+                  -5.893525667488575e-08,
+                  12.143722921609879,
+                  -8.018105290830135e-07
+                ],
+                "rotation": [
+                  -7.448762495698702e-09,
+                  1.127773430198431e-09,
+                  4.51109399834948e-10,
+                  1
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 14,
+                "name": "Spine02",
+                "translation": [
+                  -7.239577826112509e-08,
+                  12.143711745738983,
+                  -1.2396412785165012e-07
+                ],
+                "rotation": [
+                  7.078460839693435e-08,
+                  -2.837623469531536e-09,
+                  -3.965396899729967e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 1,
+            "name": "headfront",
+            "parentChain": [
+              {
+                "index": 1,
+                "name": "headfront",
+                "translation": [
+                  1.2089156545698643,
+                  2.0881125703454018,
+                  14.88562673330307
+                ],
+                "rotation": [
+                  -2.4769184481243656e-09,
+                  -0.7520009875297546,
+                  -0.6563266515731812,
+                  0.061072755604982376
+                ],
+                "scale": [
+                  1.0000001192092896,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 2,
+                "name": "Head",
+                "translation": [
+                  1.2833698548320172e-07,
+                  8.248664438724518,
+                  -1.5139985265477662e-06
+                ],
+                "rotation": [
+                  0.1110464483499527,
+                  -0.047220248728990555,
+                  -0.050231073051691055,
+                  0.991421103477478
+                ],
+                "scale": [
+                  1,
+                  1.0000001192092896,
+                  1.0000001192092896
+                ],
+                "matrix": null
+              },
+              {
+                "index": 3,
+                "name": "neck",
+                "translation": [
+                  4.6566128730773926e-08,
+                  7.527169585227966,
+                  -1.0394614946562797e-06
+                ],
+                "rotation": [
+                  5.220135790295899e-08,
+                  -8.149072527885437e-10,
+                  -9.633367881178856e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 12,
+                "name": "Spine",
+                "translation": [
+                  3.7834979593753815e-08,
+                  12.511715292930603,
+                  1.7798811313696206e-07
+                ],
+                "rotation": [
+                  -0.0014616309199482203,
+                  0.003065739758312702,
+                  0.0033286912366747856,
+                  0.9999887347221375
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 13,
+                "name": "Spine01",
+                "translation": [
+                  -5.893525667488575e-08,
+                  12.143722921609879,
+                  -8.018105290830135e-07
+                ],
+                "rotation": [
+                  -7.448762495698702e-09,
+                  1.127773430198431e-09,
+                  4.51109399834948e-10,
+                  1
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 14,
+                "name": "Spine02",
+                "translation": [
+                  -7.239577826112509e-08,
+                  12.143711745738983,
+                  -1.2396412785165012e-07
+                ],
+                "rotation": [
+                  7.078460839693435e-08,
+                  -2.837623469531536e-09,
+                  -3.965396899729967e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 7,
+            "name": "LeftShoulder",
+            "parentChain": [
+              {
+                "index": 7,
+                "name": "LeftShoulder",
+                "translation": [
+                  2.1211519837379456,
+                  2.118724025785923,
+                  0.9391020052134991
+                ],
+                "rotation": [
+                  -0.4192359149456024,
+                  -0.5295430421829224,
+                  -0.5830285549163818,
+                  0.4515562653541565
+                ],
+                "scale": [
+                  1.0000001192092896,
+                  1.000000238418579,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 12,
+                "name": "Spine",
+                "translation": [
+                  3.7834979593753815e-08,
+                  12.511715292930603,
+                  1.7798811313696206e-07
+                ],
+                "rotation": [
+                  -0.0014616309199482203,
+                  0.003065739758312702,
+                  0.0033286912366747856,
+                  0.9999887347221375
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 13,
+                "name": "Spine01",
+                "translation": [
+                  -5.893525667488575e-08,
+                  12.143722921609879,
+                  -8.018105290830135e-07
+                ],
+                "rotation": [
+                  -7.448762495698702e-09,
+                  1.127773430198431e-09,
+                  4.51109399834948e-10,
+                  1
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 14,
+                "name": "Spine02",
+                "translation": [
+                  -7.239577826112509e-08,
+                  12.143711745738983,
+                  -1.2396412785165012e-07
+                ],
+                "rotation": [
+                  7.078460839693435e-08,
+                  -2.837623469531536e-09,
+                  -3.965396899729967e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 6,
+            "name": "LeftArm",
+            "parentChain": [
+              {
+                "index": 6,
+                "name": "LeftArm",
+                "translation": [
+                  1.0477378964424133e-07,
+                  9.017008543014526,
+                  6.4935022692225175e-06
+                ],
+                "rotation": [
+                  -0.6998987793922424,
+                  0.09317780286073685,
+                  -0.09732009470462799,
+                  0.7014188766479492
+                ],
+                "scale": [
+                  1.0000001192092896,
+                  1.0000001192092896,
+                  0.9999998807907104
+                ],
+                "matrix": null
+              },
+              {
+                "index": 7,
+                "name": "LeftShoulder",
+                "translation": [
+                  2.1211519837379456,
+                  2.118724025785923,
+                  0.9391020052134991
+                ],
+                "rotation": [
+                  -0.4192359149456024,
+                  -0.5295430421829224,
+                  -0.5830285549163818,
+                  0.4515562653541565
+                ],
+                "scale": [
+                  1.0000001192092896,
+                  1.000000238418579,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 12,
+                "name": "Spine",
+                "translation": [
+                  3.7834979593753815e-08,
+                  12.511715292930603,
+                  1.7798811313696206e-07
+                ],
+                "rotation": [
+                  -0.0014616309199482203,
+                  0.003065739758312702,
+                  0.0033286912366747856,
+                  0.9999887347221375
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 13,
+                "name": "Spine01",
+                "translation": [
+                  -5.893525667488575e-08,
+                  12.143722921609879,
+                  -8.018105290830135e-07
+                ],
+                "rotation": [
+                  -7.448762495698702e-09,
+                  1.127773430198431e-09,
+                  4.51109399834948e-10,
+                  1
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 14,
+                "name": "Spine02",
+                "translation": [
+                  -7.239577826112509e-08,
+                  12.143711745738983,
+                  -1.2396412785165012e-07
+                ],
+                "rotation": [
+                  7.078460839693435e-08,
+                  -2.837623469531536e-09,
+                  -3.965396899729967e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 5,
+            "name": "LeftForeArm",
+            "parentChain": [
+              {
+                "index": 5,
+                "name": "LeftForeArm",
+                "translation": [
+                  -1.57160684466362e-07,
+                  19.183503091335297,
+                  2.9103830456733704e-09
+                ],
+                "rotation": [
+                  0.08211859315633774,
+                  0.1279701441526413,
+                  0.03288985416293144,
+                  0.9878251552581787
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 6,
+                "name": "LeftArm",
+                "translation": [
+                  1.0477378964424133e-07,
+                  9.017008543014526,
+                  6.4935022692225175e-06
+                ],
+                "rotation": [
+                  -0.6998987793922424,
+                  0.09317780286073685,
+                  -0.09732009470462799,
+                  0.7014188766479492
+                ],
+                "scale": [
+                  1.0000001192092896,
+                  1.0000001192092896,
+                  0.9999998807907104
+                ],
+                "matrix": null
+              },
+              {
+                "index": 7,
+                "name": "LeftShoulder",
+                "translation": [
+                  2.1211519837379456,
+                  2.118724025785923,
+                  0.9391020052134991
+                ],
+                "rotation": [
+                  -0.4192359149456024,
+                  -0.5295430421829224,
+                  -0.5830285549163818,
+                  0.4515562653541565
+                ],
+                "scale": [
+                  1.0000001192092896,
+                  1.000000238418579,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 12,
+                "name": "Spine",
+                "translation": [
+                  3.7834979593753815e-08,
+                  12.511715292930603,
+                  1.7798811313696206e-07
+                ],
+                "rotation": [
+                  -0.0014616309199482203,
+                  0.003065739758312702,
+                  0.0033286912366747856,
+                  0.9999887347221375
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 13,
+                "name": "Spine01",
+                "translation": [
+                  -5.893525667488575e-08,
+                  12.143722921609879,
+                  -8.018105290830135e-07
+                ],
+                "rotation": [
+                  -7.448762495698702e-09,
+                  1.127773430198431e-09,
+                  4.51109399834948e-10,
+                  1
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 14,
+                "name": "Spine02",
+                "translation": [
+                  -7.239577826112509e-08,
+                  12.143711745738983,
+                  -1.2396412785165012e-07
+                ],
+                "rotation": [
+                  7.078460839693435e-08,
+                  -2.837623469531536e-09,
+                  -3.965396899729967e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 4,
+            "name": "LeftHand",
+            "parentChain": [
+              {
+                "index": 4,
+                "name": "LeftHand",
+                "translation": [
+                  -2.1420419216156006e-06,
+                  20.549514889717102,
+                  -8.847564458847046e-07
+                ],
+                "rotation": [
+                  -0.06164135783910751,
+                  -0.15093748271465302,
+                  -0.17885209619998932,
+                  0.9702732563018799
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1.0000001192092896,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 5,
+                "name": "LeftForeArm",
+                "translation": [
+                  -1.57160684466362e-07,
+                  19.183503091335297,
+                  2.9103830456733704e-09
+                ],
+                "rotation": [
+                  0.08211859315633774,
+                  0.1279701441526413,
+                  0.03288985416293144,
+                  0.9878251552581787
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 6,
+                "name": "LeftArm",
+                "translation": [
+                  1.0477378964424133e-07,
+                  9.017008543014526,
+                  6.4935022692225175e-06
+                ],
+                "rotation": [
+                  -0.6998987793922424,
+                  0.09317780286073685,
+                  -0.09732009470462799,
+                  0.7014188766479492
+                ],
+                "scale": [
+                  1.0000001192092896,
+                  1.0000001192092896,
+                  0.9999998807907104
+                ],
+                "matrix": null
+              },
+              {
+                "index": 7,
+                "name": "LeftShoulder",
+                "translation": [
+                  2.1211519837379456,
+                  2.118724025785923,
+                  0.9391020052134991
+                ],
+                "rotation": [
+                  -0.4192359149456024,
+                  -0.5295430421829224,
+                  -0.5830285549163818,
+                  0.4515562653541565
+                ],
+                "scale": [
+                  1.0000001192092896,
+                  1.000000238418579,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 12,
+                "name": "Spine",
+                "translation": [
+                  3.7834979593753815e-08,
+                  12.511715292930603,
+                  1.7798811313696206e-07
+                ],
+                "rotation": [
+                  -0.0014616309199482203,
+                  0.003065739758312702,
+                  0.0033286912366747856,
+                  0.9999887347221375
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 13,
+                "name": "Spine01",
+                "translation": [
+                  -5.893525667488575e-08,
+                  12.143722921609879,
+                  -8.018105290830135e-07
+                ],
+                "rotation": [
+                  -7.448762495698702e-09,
+                  1.127773430198431e-09,
+                  4.51109399834948e-10,
+                  1
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 14,
+                "name": "Spine02",
+                "translation": [
+                  -7.239577826112509e-08,
+                  12.143711745738983,
+                  -1.2396412785165012e-07
+                ],
+                "rotation": [
+                  7.078460839693435e-08,
+                  -2.837623469531536e-09,
+                  -3.965396899729967e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 11,
+            "name": "RightShoulder",
+            "parentChain": [
+              {
+                "index": 11,
+                "name": "RightShoulder",
+                "translation": [
+                  -2.524787560105324,
+                  6.793101876974106,
+                  -1.1178065091371536
+                ],
+                "rotation": [
+                  -0.37930750846862793,
+                  0.5588452816009521,
+                  0.6056178212165833,
+                  0.42076706886291504
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999998807907104
+                ],
+                "matrix": null
+              },
+              {
+                "index": 12,
+                "name": "Spine",
+                "translation": [
+                  3.7834979593753815e-08,
+                  12.511715292930603,
+                  1.7798811313696206e-07
+                ],
+                "rotation": [
+                  -0.0014616309199482203,
+                  0.003065739758312702,
+                  0.0033286912366747856,
+                  0.9999887347221375
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 13,
+                "name": "Spine01",
+                "translation": [
+                  -5.893525667488575e-08,
+                  12.143722921609879,
+                  -8.018105290830135e-07
+                ],
+                "rotation": [
+                  -7.448762495698702e-09,
+                  1.127773430198431e-09,
+                  4.51109399834948e-10,
+                  1
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 14,
+                "name": "Spine02",
+                "translation": [
+                  -7.239577826112509e-08,
+                  12.143711745738983,
+                  -1.2396412785165012e-07
+                ],
+                "rotation": [
+                  7.078460839693435e-08,
+                  -2.837623469531536e-09,
+                  -3.965396899729967e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 10,
+            "name": "RightArm",
+            "parentChain": [
+              {
+                "index": 10,
+                "name": "RightArm",
+                "translation": [
+                  -1.8044374883174896e-07,
+                  10.879569500684738,
+                  -1.0625581126078032e-05
+                ],
+                "rotation": [
+                  -0.6832683086395264,
+                  -0.0803208127617836,
+                  0.05448467656970024,
+                  0.7236880660057068
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 11,
+                "name": "RightShoulder",
+                "translation": [
+                  -2.524787560105324,
+                  6.793101876974106,
+                  -1.1178065091371536
+                ],
+                "rotation": [
+                  -0.37930750846862793,
+                  0.5588452816009521,
+                  0.6056178212165833,
+                  0.42076706886291504
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999998807907104
+                ],
+                "matrix": null
+              },
+              {
+                "index": 12,
+                "name": "Spine",
+                "translation": [
+                  3.7834979593753815e-08,
+                  12.511715292930603,
+                  1.7798811313696206e-07
+                ],
+                "rotation": [
+                  -0.0014616309199482203,
+                  0.003065739758312702,
+                  0.0033286912366747856,
+                  0.9999887347221375
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 13,
+                "name": "Spine01",
+                "translation": [
+                  -5.893525667488575e-08,
+                  12.143722921609879,
+                  -8.018105290830135e-07
+                ],
+                "rotation": [
+                  -7.448762495698702e-09,
+                  1.127773430198431e-09,
+                  4.51109399834948e-10,
+                  1
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 14,
+                "name": "Spine02",
+                "translation": [
+                  -7.239577826112509e-08,
+                  12.143711745738983,
+                  -1.2396412785165012e-07
+                ],
+                "rotation": [
+                  7.078460839693435e-08,
+                  -2.837623469531536e-09,
+                  -3.965396899729967e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 9,
+            "name": "RightForeArm",
+            "parentChain": [
+              {
+                "index": 9,
+                "name": "RightForeArm",
+                "translation": [
+                  -2.2351741790771484e-06,
+                  21.81626409292221,
+                  -1.862645149230957e-07
+                ],
+                "rotation": [
+                  -0.0742206797003746,
+                  0.06255027651786804,
+                  0.07435993105173111,
+                  0.9924965500831604
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 10,
+                "name": "RightArm",
+                "translation": [
+                  -1.8044374883174896e-07,
+                  10.879569500684738,
+                  -1.0625581126078032e-05
+                ],
+                "rotation": [
+                  -0.6832683086395264,
+                  -0.0803208127617836,
+                  0.05448467656970024,
+                  0.7236880660057068
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 11,
+                "name": "RightShoulder",
+                "translation": [
+                  -2.524787560105324,
+                  6.793101876974106,
+                  -1.1178065091371536
+                ],
+                "rotation": [
+                  -0.37930750846862793,
+                  0.5588452816009521,
+                  0.6056178212165833,
+                  0.42076706886291504
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999998807907104
+                ],
+                "matrix": null
+              },
+              {
+                "index": 12,
+                "name": "Spine",
+                "translation": [
+                  3.7834979593753815e-08,
+                  12.511715292930603,
+                  1.7798811313696206e-07
+                ],
+                "rotation": [
+                  -0.0014616309199482203,
+                  0.003065739758312702,
+                  0.0033286912366747856,
+                  0.9999887347221375
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 13,
+                "name": "Spine01",
+                "translation": [
+                  -5.893525667488575e-08,
+                  12.143722921609879,
+                  -8.018105290830135e-07
+                ],
+                "rotation": [
+                  -7.448762495698702e-09,
+                  1.127773430198431e-09,
+                  4.51109399834948e-10,
+                  1
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 14,
+                "name": "Spine02",
+                "translation": [
+                  -7.239577826112509e-08,
+                  12.143711745738983,
+                  -1.2396412785165012e-07
+                ],
+                "rotation": [
+                  7.078460839693435e-08,
+                  -2.837623469531536e-09,
+                  -3.965396899729967e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 8,
+            "name": "RightHand",
+            "parentChain": [
+              {
+                "index": 8,
+                "name": "RightHand",
+                "translation": [
+                  5.820766091346741e-07,
+                  21.993467211723328,
+                  9.313225746154785e-08
+                ],
+                "rotation": [
+                  -0.025754736736416817,
+                  0.03139021620154381,
+                  0.07375098019838333,
+                  0.9964497685432434
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 9,
+                "name": "RightForeArm",
+                "translation": [
+                  -2.2351741790771484e-06,
+                  21.81626409292221,
+                  -1.862645149230957e-07
+                ],
+                "rotation": [
+                  -0.0742206797003746,
+                  0.06255027651786804,
+                  0.07435993105173111,
+                  0.9924965500831604
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 10,
+                "name": "RightArm",
+                "translation": [
+                  -1.8044374883174896e-07,
+                  10.879569500684738,
+                  -1.0625581126078032e-05
+                ],
+                "rotation": [
+                  -0.6832683086395264,
+                  -0.0803208127617836,
+                  0.05448467656970024,
+                  0.7236880660057068
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 11,
+                "name": "RightShoulder",
+                "translation": [
+                  -2.524787560105324,
+                  6.793101876974106,
+                  -1.1178065091371536
+                ],
+                "rotation": [
+                  -0.37930750846862793,
+                  0.5588452816009521,
+                  0.6056178212165833,
+                  0.42076706886291504
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999998807907104
+                ],
+                "matrix": null
+              },
+              {
+                "index": 12,
+                "name": "Spine",
+                "translation": [
+                  3.7834979593753815e-08,
+                  12.511715292930603,
+                  1.7798811313696206e-07
+                ],
+                "rotation": [
+                  -0.0014616309199482203,
+                  0.003065739758312702,
+                  0.0033286912366747856,
+                  0.9999887347221375
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 13,
+                "name": "Spine01",
+                "translation": [
+                  -5.893525667488575e-08,
+                  12.143722921609879,
+                  -8.018105290830135e-07
+                ],
+                "rotation": [
+                  -7.448762495698702e-09,
+                  1.127773430198431e-09,
+                  4.51109399834948e-10,
+                  1
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 14,
+                "name": "Spine02",
+                "translation": [
+                  -7.239577826112509e-08,
+                  12.143711745738983,
+                  -1.2396412785165012e-07
+                ],
+                "rotation": [
+                  7.078460839693435e-08,
+                  -2.837623469531536e-09,
+                  -3.965396899729967e-09,
+                  1
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 18,
+            "name": "LeftUpLeg",
+            "parentChain": [
+              {
+                "index": 18,
+                "name": "LeftUpLeg",
+                "translation": [
+                  5.197973549365997,
+                  -8.745569735765457,
+                  -0.713570136576891
+                ],
+                "rotation": [
+                  0.9806013703346252,
+                  0.032265033572912216,
+                  0.040042445063591,
+                  0.18914684653282166
+                ],
+                "scale": [
+                  1,
+                  1.0000001192092896,
+                  1.000001072883606
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 17,
+            "name": "LeftLeg",
+            "parentChain": [
+              {
+                "index": 17,
+                "name": "LeftLeg",
+                "translation": [
+                  -1.862645149230957e-07,
+                  39.26894664764404,
+                  3.3061951398849487e-06
+                ],
+                "rotation": [
+                  0.24819453060626984,
+                  -0.10462280362844467,
+                  0.07972617447376251,
+                  0.9597381949424744
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 18,
+                "name": "LeftUpLeg",
+                "translation": [
+                  5.197973549365997,
+                  -8.745569735765457,
+                  -0.713570136576891
+                ],
+                "rotation": [
+                  0.9806013703346252,
+                  0.032265033572912216,
+                  0.040042445063591,
+                  0.18914684653282166
+                ],
+                "scale": [
+                  1,
+                  1.0000001192092896,
+                  1.000001072883606
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 16,
+            "name": "LeftFoot",
+            "parentChain": [
+              {
+                "index": 16,
+                "name": "LeftFoot",
+                "translation": [
+                  -1.7171259969472885e-07,
+                  33.3979606628418,
+                  9.778887033462524e-07
+                ],
+                "rotation": [
+                  -0.12820222973823547,
+                  0.2961736023426056,
+                  -0.29291290044784546,
+                  0.9000263810157776
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 17,
+                "name": "LeftLeg",
+                "translation": [
+                  -1.862645149230957e-07,
+                  39.26894664764404,
+                  3.3061951398849487e-06
+                ],
+                "rotation": [
+                  0.24819453060626984,
+                  -0.10462280362844467,
+                  0.07972617447376251,
+                  0.9597381949424744
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 18,
+                "name": "LeftUpLeg",
+                "translation": [
+                  5.197973549365997,
+                  -8.745569735765457,
+                  -0.713570136576891
+                ],
+                "rotation": [
+                  0.9806013703346252,
+                  0.032265033572912216,
+                  0.040042445063591,
+                  0.18914684653282166
+                ],
+                "scale": [
+                  1,
+                  1.0000001192092896,
+                  1.000001072883606
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 15,
+            "name": "LeftToeBase",
+            "parentChain": [
+              {
+                "index": 15,
+                "name": "LeftToeBase",
+                "translation": [
+                  3.725290298461914e-07,
+                  14.688429236412048,
+                  2.3283064365386963e-08
+                ],
+                "rotation": [
+                  0.27497872710227966,
+                  0.6847791075706482,
+                  -0.4122004508972168,
+                  0.5343735218048096
+                ],
+                "scale": [
+                  1.0000001192092896,
+                  1.0000001192092896,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 16,
+                "name": "LeftFoot",
+                "translation": [
+                  -1.7171259969472885e-07,
+                  33.3979606628418,
+                  9.778887033462524e-07
+                ],
+                "rotation": [
+                  -0.12820222973823547,
+                  0.2961736023426056,
+                  -0.29291290044784546,
+                  0.9000263810157776
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 17,
+                "name": "LeftLeg",
+                "translation": [
+                  -1.862645149230957e-07,
+                  39.26894664764404,
+                  3.3061951398849487e-06
+                ],
+                "rotation": [
+                  0.24819453060626984,
+                  -0.10462280362844467,
+                  0.07972617447376251,
+                  0.9597381949424744
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  0.9999999403953552
+                ],
+                "matrix": null
+              },
+              {
+                "index": 18,
+                "name": "LeftUpLeg",
+                "translation": [
+                  5.197973549365997,
+                  -8.745569735765457,
+                  -0.713570136576891
+                ],
+                "rotation": [
+                  0.9806013703346252,
+                  0.032265033572912216,
+                  0.040042445063591,
+                  0.18914684653282166
+                ],
+                "scale": [
+                  1,
+                  1.0000001192092896,
+                  1.000001072883606
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 22,
+            "name": "RightUpLeg",
+            "parentChain": [
+              {
+                "index": 22,
+                "name": "RightUpLeg",
+                "translation": [
+                  -7.789254933595657,
+                  -9.121594578027725,
+                  -0.8107027970254421
+                ],
+                "rotation": [
+                  -0.9612274169921875,
+                  0.028914649039506912,
+                  0.026628879830241203,
+                  0.2729407846927643
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  0.9999999403953552,
+                  0.9999995231628418
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 21,
+            "name": "RightLeg",
+            "parentChain": [
+              {
+                "index": 21,
+                "name": "RightLeg",
+                "translation": [
+                  3.725290298461914e-07,
+                  42.32223927974701,
+                  2.2817403078079224e-06
+                ],
+                "rotation": [
+                  -0.28795623779296875,
+                  0.052199527621269226,
+                  -0.0628659650683403,
+                  0.9541510939598083
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 22,
+                "name": "RightUpLeg",
+                "translation": [
+                  -7.789254933595657,
+                  -9.121594578027725,
+                  -0.8107027970254421
+                ],
+                "rotation": [
+                  -0.9612274169921875,
+                  0.028914649039506912,
+                  0.026628879830241203,
+                  0.2729407846927643
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  0.9999999403953552,
+                  0.9999995231628418
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 20,
+            "name": "RightFoot",
+            "parentChain": [
+              {
+                "index": 20,
+                "name": "RightFoot",
+                "translation": [
+                  8.847564458847046e-07,
+                  37.44819462299347,
+                  1.5832483768463135e-06
+                ],
+                "rotation": [
+                  0.03682597354054451,
+                  -0.13202299177646637,
+                  0.11956940591335297,
+                  0.9833193421363831
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 21,
+                "name": "RightLeg",
+                "translation": [
+                  3.725290298461914e-07,
+                  42.32223927974701,
+                  2.2817403078079224e-06
+                ],
+                "rotation": [
+                  -0.28795623779296875,
+                  0.052199527621269226,
+                  -0.0628659650683403,
+                  0.9541510939598083
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 22,
+                "name": "RightUpLeg",
+                "translation": [
+                  -7.789254933595657,
+                  -9.121594578027725,
+                  -0.8107027970254421
+                ],
+                "rotation": [
+                  -0.9612274169921875,
+                  0.028914649039506912,
+                  0.026628879830241203,
+                  0.2729407846927643
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  0.9999999403953552,
+                  0.9999995231628418
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          },
+          {
+            "nodeIndex": 19,
+            "name": "RightToeBase",
+            "parentChain": [
+              {
+                "index": 19,
+                "name": "RightToeBase",
+                "translation": [
+                  4.6566128730773926e-08,
+                  7.347512990236282,
+                  -7.392372936010361e-07
+                ],
+                "rotation": [
+                  0.6724148392677307,
+                  -0.2434205710887909,
+                  0.10541011393070221,
+                  0.6910090446472168
+                ],
+                "scale": [
+                  1.0000001192092896,
+                  0.9999998807907104,
+                  0.9999998807907104
+                ],
+                "matrix": null
+              },
+              {
+                "index": 20,
+                "name": "RightFoot",
+                "translation": [
+                  8.847564458847046e-07,
+                  37.44819462299347,
+                  1.5832483768463135e-06
+                ],
+                "rotation": [
+                  0.03682597354054451,
+                  -0.13202299177646637,
+                  0.11956940591335297,
+                  0.9833193421363831
+                ],
+                "scale": [
+                  1,
+                  0.9999999403953552,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 21,
+                "name": "RightLeg",
+                "translation": [
+                  3.725290298461914e-07,
+                  42.32223927974701,
+                  2.2817403078079224e-06
+                ],
+                "rotation": [
+                  -0.28795623779296875,
+                  0.052199527621269226,
+                  -0.0628659650683403,
+                  0.9541510939598083
+                ],
+                "scale": [
+                  1,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 22,
+                "name": "RightUpLeg",
+                "translation": [
+                  -7.789254933595657,
+                  -9.121594578027725,
+                  -0.8107027970254421
+                ],
+                "rotation": [
+                  -0.9612274169921875,
+                  0.028914649039506912,
+                  0.026628879830241203,
+                  0.2729407846927643
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  0.9999999403953552,
+                  0.9999995231628418
+                ],
+                "matrix": null
+              },
+              {
+                "index": 23,
+                "name": "Hips",
+                "translation": [
+                  0.3688835771754384,
+                  93.83743405342102,
+                  0.15650640707463026
+                ],
+                "rotation": [
+                  -0.04218355193734169,
+                  0.002406708663329482,
+                  0.0024067095946520567,
+                  0.9991040825843811
+                ],
+                "scale": [
+                  0.9999999403953552,
+                  1,
+                  1
+                ],
+                "matrix": null
+              },
+              {
+                "index": 25,
+                "name": "Armature",
+                "translation": [
+                  0,
+                  0,
+                  0
+                ],
+                "rotation": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "scale": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "matrix": null
+              }
+            ]
+          }
+        ],
+        "inverseBindMatrices": {
+          "index": 7,
+          "count": 24,
+          "type": "MAT4",
+          "componentType": 5126,
+          "normalized": false,
+          "bufferView": 10,
+          "byteOffset": 0,
+          "min": null,
+          "max": null
+        }
+      }
+    ],
+    "skinnedMeshNodes": [
+      {
+        "node": [
+          {
+            "index": 24,
+            "name": "char1",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ],
+            "matrix": null
+          },
+          {
+            "index": 25,
+            "name": "Armature",
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              0.01,
+              0.01,
+              0.01
+            ],
+            "matrix": null
+          }
+        ],
+        "skinIndex": 0,
+        "meshIndex": 0
+      }
+    ],
+    "primitiveDetails": [
+      {
+        "meshIndex": 0,
+        "primitiveIndex": 0,
+        "mode": 4,
+        "materialIndex": 0,
+        "attributes": {
+          "POSITION": {
+            "index": 0,
+            "count": 155476,
+            "type": "VEC3",
+            "componentType": 5126,
+            "normalized": false,
+            "bufferView": 0,
+            "byteOffset": 0,
+            "min": [
+              -0.1961056888103485,
+              0,
+              -0.38400858640670776
+            ],
+            "max": [
+              0.19610564410686493,
+              1.7100002765655518,
+              0.384008526802063
+            ]
+          },
+          "NORMAL": {
+            "index": 1,
+            "count": 155476,
+            "type": "VEC3",
+            "componentType": 5126,
+            "normalized": false,
+            "bufferView": 1,
+            "byteOffset": 0,
+            "min": null,
+            "max": null
+          },
+          "TEXCOORD_0": {
+            "index": 2,
+            "count": 155476,
+            "type": "VEC2",
+            "componentType": 5126,
+            "normalized": false,
+            "bufferView": 2,
+            "byteOffset": 0,
+            "min": null,
+            "max": null
+          },
+          "TANGENT": {
+            "index": 3,
+            "count": 155476,
+            "type": "VEC4",
+            "componentType": 5126,
+            "normalized": false,
+            "bufferView": 3,
+            "byteOffset": 0,
+            "min": null,
+            "max": null
+          },
+          "JOINTS_0": {
+            "index": 4,
+            "count": 155476,
+            "type": "VEC4",
+            "componentType": 5121,
+            "normalized": false,
+            "bufferView": 4,
+            "byteOffset": 0,
+            "min": null,
+            "max": null
+          },
+          "WEIGHTS_0": {
+            "index": 5,
+            "count": 155476,
+            "type": "VEC4",
+            "componentType": 5126,
+            "normalized": false,
+            "bufferView": 5,
+            "byteOffset": 0,
+            "min": null,
+            "max": null
+          }
+        },
+        "indexAccessor": {
+          "index": 6,
+          "count": 873582,
+          "type": "SCALAR",
+          "componentType": 5125,
+          "normalized": false,
+          "bufferView": 6,
+          "byteOffset": 0,
+          "min": null,
+          "max": null
+        }
+      }
+    ],
+    "animations": [
+      {
+        "name": "Armature|Casual_Walk|baselayer",
+        "channels": 66,
+        "samplers": 66
+      }
+    ],
+    "materials": 1,
+    "materialDetails": [
+      {
+        "materialIndex": 0,
+        "name": "tripo_material_ba4d69d3-e0ab-417a-a0bf-adf29d92041c",
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        },
+        "normalTexture": {
+          "index": 0
+        },
+        "occlusionTexture": null,
+        "emissiveTexture": null,
+        "alphaMode": "OPAQUE",
+        "doubleSided": true
+      }
+    ],
+    "textures": 3,
+    "images": 3,
+    "imageDetails": [
+      {
+        "imageIndex": 0,
+        "name": "NormalGL_ba4d69d3-e0ab-417a-a0bf-adf29d92041c",
+        "mimeType": "image/png",
+        "bufferView": 7,
+        "uri": null,
+        "decodedFormat": "PNG",
+        "dimensionsPx": [
+          4096,
+          4096
+        ],
+        "embeddedBytes": 12842413
+      },
+      {
+        "imageIndex": 1,
+        "name": "Color_ba4d69d3-e0ab-417a-a0bf-adf29d92041c",
+        "mimeType": "image/jpeg",
+        "bufferView": 8,
+        "uri": null,
+        "decodedFormat": "JPEG",
+        "dimensionsPx": [
+          4096,
+          4096
+        ],
+        "embeddedBytes": 3157137
+      },
+      {
+        "imageIndex": 2,
+        "name": "ORM_ba4d69d3-e0ab-417a-a0bf-adf29d92041c",
+        "mimeType": "image/jpeg",
+        "bufferView": 9,
+        "uri": null,
+        "decodedFormat": "JPEG",
+        "dimensionsPx": [
+          4096,
+          4096
+        ],
+        "embeddedBytes": 1877929
+      }
+    ],
+    "extensionsUsed": []
+  },
+  "unitySourceCopies": [
+    {
+      "path": "Assets/ArtSource/Characters/Ajax/AjaxReference.glb",
+      "sha256": "b8d3f0e7f3e3f17c0b5ece35c6e9d53acdbe4019c2aa133a1cc0e5806077602a"
+    },
+    {
+      "path": "Assets/ArtSource/Characters/Ajax/AjaxRigged.glb",
+      "sha256": "80ce667a2837d29286978869ec253447097a3ef180c52acb8126d5438fd6bbd5"
+    }
+  ]
+}

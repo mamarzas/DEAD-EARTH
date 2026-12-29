@@ -1,0 +1,87 @@
+name: Vendor and validate Ajax reference and model assets
+
+on:
+  push:
+    branches:
+      - feature/ajax-3d-pipeline-research-2026-12-28
+    paths:
+      - .github/workflows/vendor-ajax-reference-assets.yml
+      - Tools/AjaxPipeline/validate_ajax_intake.py
+      - Tools/AjaxPipeline/validate_glb.mjs
+      - Tools/AjaxPipeline/validate_ajax_intake.py
+  pull_request:
+    types: [opened, reopened]
+    branches: [main]
+    paths:
+      - .github/workflows/vendor-ajax-reference-assets.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ajax-asset-intake
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    name: Download, validate and vendor Ajax assets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout intake branch without fetching unrelated LFS history
+        uses: actions/checkout@v4
+        with:
+          ref: feature/ajax-3d-pipeline-research-2026-12-28
+          fetch-depth: 0
+          lfs: false
+      - name: Prepare validators
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+          npm init -y
+          npm install --no-save gltf-validator@2.0.0-dev.3.10
+      - name: Download original references and previously generated Ajax models
+        env:
+          FRONT_URL: https://d2ol7oe51mr4n9.cloudfront.net/user_3JtD94FKMKgTaCZUmE6EppR4DAv/44cd9744-be77-4c0c-b5f3-6ae34f976931.jpg
+          BACK_URL: https://d2ol7oe51mr4n9.cloudfront.net/user_3JtD94FKMKgTaCZUmE6EppR4DAv/ff4617f8-ab32-4c03-81d4-e569c8f722b0.webp
+          PROFILE_URL: https://d2ol7oe51mr4n9.cloudfront.net/user_3JtD94FKMKgTaCZUmE6EppR4DAv/4ce92ad6-b7de-4cf5-b602-50f875be0062.webp
+          ORIGINAL_GLB_URL: https://media.makemancer.com/makemancer/assets/95371f91-1c40-4163-96c4-c6008ad8e949-0.glb
+          RIGGED_GLB_URL: https://d8j0ntlcm91z4.cloudfront.net/user_3JtD94FKMKgTaCZUmE6EppR4DAv/hf_20261221_024901_5c51edd7-76bb-4fd3-945a-c14aa9a82321.glb
+        run: |
+          set -euo pipefail
+          mkdir -p ArtSource/Ajax/References ArtSource/Ajax/Models
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 "$FRONT_URL" -o ArtSource/Ajax/References/Ajax_Reference_Front.jpg
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 "$BACK_URL" -o ArtSource/Ajax/References/Ajax_Reference_Back.jpg
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 "$PROFILE_URL" -o ArtSource/Ajax/References/Ajax_Reference_Profile.jpg
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 "$ORIGINAL_GLB_URL" -o ArtSource/Ajax/Models/AjaxReference.glb
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 2 "$RIGGED_GLB_URL" -o ArtSource/Ajax/Models/AjaxRigged.glb
+          echo "Downloaded file sizes:"
+          du -h ArtSource/Ajax/References/* ArtSource/Ajax/Models/*
+      - name: Run Khronos glTF 2.0 validation
+        run: node Tools/AjaxPipeline/validate_glb.mjs ArtSource/Ajax/Models/AjaxReference.glb ArtSource/Ajax/Models/AjaxRigged.glb
+      - name: Validate geometry, rig, animations, PBR payload, source views and SHA-256
+        run: python Tools/AjaxPipeline/validate_ajax_intake.py
+      - name: Commit and upload binary files through Git LFS
+        env:
+          TARGET_BRANCH: feature/ajax-3d-pipeline-research-2026-12-28
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ArtSource/Ajax/References ArtSource/Ajax/Models ArtSource/Ajax/SHA256SUMS.txt ArtSource/Ajax/AjaxAssetIntakeValidation.json ArtSource/Ajax/AJAX_ASSET_INGESTION_2026-12-28.md
+          git add Assets/ArtSource/Characters/Ajax/AjaxReference.glb Assets/ArtSource/Characters/Ajax/AjaxRigged.glb
+          git add ArtSource/Ajax/Models/*.glb
+          git diff --cached --check
+          git commit -m "assets: vendor Ajax reference views and rigged model candidates"
+          git lfs push origin "$TARGET_BRANCH"
+          git push origin "$TARGET_BRANCH"
+      - name: Upload validation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ajax-asset-ingestion-validation
+          path: |
+            ArtSource/Ajax/AjaxAssetIntakeValidation.json
+            ArtSource/Ajax/AJAX_ASSET_INGESTION_2026-12-28.md
+            ArtSource/Ajax/SHA256SUMS.txt
+            ArtSource/Ajax/Models/*.gltf-validator.json
+          if-no-files-found: warn
+          retention-days: 30

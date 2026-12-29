@@ -53,7 +53,7 @@ namespace DeadEarth.Characters
         {
             new SlotDefinition(ActorBone.Pelvis, "hips", "pelvis", "hip"),
             new SlotDefinition(ActorBone.Spine, "spine", "lowerback", "lumbar"),
-            new SlotDefinition(ActorBone.Chest, "upperchest", "chest", "thorax", "spine2", "spine3"),
+            new SlotDefinition(ActorBone.Chest, "upperchest", "chest", "thorax", "spine02", "spine2", "spine3"),
             new SlotDefinition(ActorBone.Neck, "neck", "cervical"),
             new SlotDefinition(ActorBone.Head, "head", "skull"),
             new SlotDefinition(ActorBone.Muzzle, "muzzle", "snout", "nose"),
