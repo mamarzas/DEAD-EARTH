@@ -43,3 +43,21 @@ Repository Python contracts, Roslyn syntax and static workflows must run on this
 3. Confirm one quantized reload duration controls weapon gameplay, animation and reload audio phase.
 4. Confirm fallback paths retain audible feedback if the expected animation state is missing.
 5. Keep original PRs #162 and #163 open Draft until this branch passes licensed Unity/device QA.
+
+
+## Follow-up hardening — 2026-12-30
+
+A source-level integration audit found an overlapping duplicate Animator branch left by the two-way merge in `FieldActor.Update`. The branch redeclared `animatorState` and contained two competing reload-cue paths. It has been reduced to one authoritative Animator path:
+- Ajax locomotion playback remains continuously driven by `CharacterAnimationTuning.CalculatePlaybackRate`.
+- Ajax reload playback still derives from the exact `Weapon.ReloadDurationSeconds` transaction.
+- NAIS predicts only one reload cue target from the live Reload state and schedules through the existing DSP scheduler.
+- Missing/non-Reload states fall back to the earliest scheduler-owned cue rather than leaving `reloadCuePending` stuck.
+
+A second lifecycle gap was closed in `WeaponController`: the exact pooled AudioSource and clip returned by the NAIS scheduler are retained while a reload is pending. Re-equipping/reconfiguring the weapon, disabling the controller, or invalidating the weapon cancels that voice through `NaisTemporalAudioScheduler.Cancel`, which is guarded by expected clip and owner identity. Successful reload completion releases the tracking reference without truncating the natural sound tail.
+
+Regression coverage now includes:
+- one Animator-state resolution and one Animator-side DSP phase prediction block;
+- preservation of continuously updated Ajax locomotion cadence and shared reload duration;
+- cancellation of the owned scheduled reload voice on interruption/reconfigure/disable.
+
+The integration checks are run as part of the repository-wide Python test discovery and the Ajax source-validation workflow. A green run on the latest integration head is required before this section can be treated as validated.
