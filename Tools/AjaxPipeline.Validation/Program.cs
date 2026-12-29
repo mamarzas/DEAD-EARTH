@@ -626,6 +626,38 @@ Require(MotionMatchingSearchCore.TryFindBestMatchCoarse(
 Require(adversarialCoarse.SampleIndex == adversarialExhaustive.SampleIndex,
     "Sparse shortlist must not discard a globally better candidate with an unsampled-channel advantage");
 
+// Warm the same caller-owned feature buffers, then verify the runtime query
+// path itself performs no managed allocations once its scratch arrays exist.
+for (int warmup = 0; warmup < 16; warmup++)
+{
+    Require(MotionMatchingSearchCore.TryFindBestMatchCoarse(
+        coarseQueryPose, coarseQueryVelocity, coarseQueryTrajectory,
+        MotionContactMask.LeftFoot, coarsePoseFeatures, coarseVelocityFeatures,
+        coarseTrajectoryFeatures, coarseCandidates,
+        coarsePoseDimension, coarseVelocityDimension, coarseTrajectoryDimension,
+        1, -1, 0f, 0.08f, coarseWeights,
+        coarseShortlistIndices, coarseShortlistCosts, out _),
+        "Motion Matching allocation warmup search must return a valid result");
+}
+
+long motionMatchingAllocationStart = GC.GetAllocatedBytesForCurrentThread();
+for (int query = 0; query < 1000; query++)
+{
+    Require(MotionMatchingSearchCore.TryFindBestMatchCoarse(
+        coarseQueryPose, coarseQueryVelocity, coarseQueryTrajectory,
+        MotionContactMask.LeftFoot, coarsePoseFeatures, coarseVelocityFeatures,
+        coarseTrajectoryFeatures, coarseCandidates,
+        coarsePoseDimension, coarseVelocityDimension, coarseTrajectoryDimension,
+        1, -1, 0f, 0.08f, coarseWeights,
+        coarseShortlistIndices, coarseShortlistCosts, out _),
+        "Motion Matching allocation profile query must return a valid result");
+}
+long motionMatchingAllocatedBytes =
+    GC.GetAllocatedBytesForCurrentThread() - motionMatchingAllocationStart;
+Require(motionMatchingAllocatedBytes == 0L,
+    "Motion Matching coarse runtime query must allocate 0 managed bytes after initialization; got " +
+    motionMatchingAllocatedBytes);
+
 var inertialOffset0 = 0f;
 var inertialVelocity0 = 0f;
 MotionMatchingInertialization.EvaluateCriticalDampedOffset(
@@ -646,5 +678,5 @@ Near(invalidInertialVelocity, 0f, "Non-finite inertialization velocity must fail
 Console.WriteLine("Ajax animation tuning: 17 deterministic contracts passed.");
 Console.WriteLine("Ajax neuro-musculoskeletal controller: 20 behavioral contracts passed; 5000-step allocation check passed.");
 Console.WriteLine("Weapon aim-accuracy transfer: 8 deterministic math contracts passed.");
-Console.WriteLine("Motion matching search: 512-sample shortlist parity, adversarial exact branch-and-bound recovery, and critically-damped inertialization validated.");
+Console.WriteLine("Motion matching search: 512-sample parity, adversarial exact branch-and-bound recovery, 1,000-query zero-allocation check and critically-damped inertialization validated.");
 
