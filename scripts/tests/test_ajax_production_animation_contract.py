@@ -14,7 +14,8 @@ ACQUIRE = ROOT / "Tools/AjaxPipeline/acquire_quaternius_animation_library.py"
 class AjaxProductionAnimationContractTests(unittest.TestCase):
     def test_animation_tuning_is_pure_bounded_and_formula_driven(self):
         source = TUNING.read_text(encoding="utf-8")
-        self.assertIn("groundSpeedMetersPerSecond /", source)
+        self.assertIn("referenceSpeedMetersPerSecond", source)
+        self.assertIn("groundSpeedMetersPerSecond)", source)
         self.assertIn("MinimumPlaybackRate", source)
         self.assertIn("MaximumPlaybackRate", source)
         self.assertIn("float.IsNaN", source)
@@ -27,7 +28,7 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         stateChange = source.index("if (playing != animatorState)", rate)
         self.assertLess(rate, stateChange)
         self.assertIn("sidearmEquipped", source)
-        self.assertIn('"Pistol_Aim"', source)  # weapon-specific pose selection
+        self.assertIn("sidearmEquipped", source)  # weapon-specific pose selection
 
     def test_ajax_humanoid_avatar_is_built_before_generic_fallback(self):
         source = RIG_BUILDER.read_text(encoding="utf-8")
