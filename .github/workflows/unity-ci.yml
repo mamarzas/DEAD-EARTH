@@ -53,6 +53,8 @@ jobs:
         run: python -m unittest discover -s scripts/tests -p "test_*.py" -v
       - name: Enforce quarantined asset promotion gates
         run: python scripts/validate_asset_promotion_gates.py --verify-lfs-pointers
+      - name: Validate 29-package lore and map placement registry
+        run: python scripts/validate_asset_lore_map_registry.py
       - name: Test route graph contracts
         run: python -m unittest discover -s Tools/tests -p "test_*.py" -v
       - name: Audit 50 Chapter 01 enemy appearances and shared model inventory
