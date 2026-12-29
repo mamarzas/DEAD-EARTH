@@ -1,20 +1,20 @@
 # Red Bay — verified CC0 candidate shortlist (30 December 2026)
 
-This shortlist is a source-discovery result, not an import or runtime approval. All 11 entries remain DISCOVERED_NOT_DOWNLOADED; nine GLB candidates have pinned per-LOD byte counts and SHA-256 values from the publisher manifest, but no external binary has been placed in Assets/Resources or in a runtime scene by this change. Preserve the existing source-quarantine and seven-gate promotion contract.
+This shortlist began as a source-discovery result and has now completed a verified source-ingest stage. All nine Tevy GLB families (27 LOD files; 19,582,972 bytes) were downloaded, checked against publisher byte counts and SHA-256 values, and committed to Git LFS under Assets/ArtSource/RedBay/CC0. Six families have 35 deterministic, visual-only placements wired into the Red Bay Editor build pipeline; three remain review-only. None of the GLBs has yet been imported by Unity or approved for runtime promotion. The two PBR texture candidates remain undownloaded. Preserve the existing source-quarantine and seven-gate promotion contract.
 
 ## Priority candidates
 
 | Candidate | Intended map use | Published technical detail | Status |
 |---|---|---|---|
-| Grey Alder | Hyrcanian broadleaf canopy | GLB; 10.424 × 11.081 × 8.613 m; LODs 29,144 / 7,770 / 1,980 triangles | Not downloaded |
-| European Beech | Secondary temperate canopy silhouette only | GLB; 16.66 × 25.01 × 18.31 m; LODs 38,648 / 17,674 / 5,708 triangles | Not downloaded |
-| Hart's-Tongue Fern | Close wet-forest understory | GLB; 0.74 × 0.33 × 0.79 m; LODs 35,440 / 7,040 / 1,200 triangles | Not downloaded |
-| Flat-Bottomed Boat | Distant shoreline / cove dressing, not the hero skiff | GLB; 1.25 × 0.45 × 3.57 m; LODs 650 / 566 / 44 triangles | Not downloaded |
-| Radio Mast Camp | Secondary outpost / ridge silhouette candidate | GLB; 12.57 × 16.71 × 10.89 m; LODs 15,086 / 7,591 / 5,066 triangles | Not downloaded |
-| Granite River Boulder | Flooded Valley bank / larger water-worn geology | GLB; 1.174 × 0.563 × 1.121 m; LODs 3,786 / 1,262 / 294 triangles | Not downloaded |
-| Veined Greywacke River Stone | Mid-scale wet river-edge detail | GLB; 0.697 × 0.359 × 0.756 m; LODs 1,984 / 660 / 154 triangles | Not downloaded |
-| Fishing Landing Net | Fisherman's Cove equipment dressing | GLB; 0.505 × 0.037 × 1.052 m; LODs 1,956 / 672 / 256 triangles | Not downloaded |
-| Forest Track Barrier | Secondary quarantine / forest-track checkpoint detail | GLB; 4.708 × 1.61 × 0.32 m; LODs 792 / 474 / 140 triangles | Not downloaded |
+| Grey Alder | Hyrcanian broadleaf canopy | GLB; 10.424 × 11.081 × 8.613 m; LODs 29,144 / 7,770 / 1,980 triangles | SHA-256 verified; 8 placements wired, Unity import pending |
+| European Beech | Secondary temperate canopy silhouette only | GLB; 16.66 × 25.01 × 18.31 m; LODs 38,648 / 17,674 / 5,708 triangles | SHA-256 verified; review-only, not placed |
+| Hart's-Tongue Fern | Close wet-forest understory | GLB; 0.74 × 0.33 × 0.79 m; LODs 35,440 / 7,040 / 1,200 triangles | SHA-256 verified; 8 placements wired, Unity import pending |
+| Flat-Bottomed Boat | Distant shoreline / cove dressing, not the hero skiff | GLB; 1.25 × 0.45 × 3.57 m; LODs 650 / 566 / 44 triangles | SHA-256 verified; 1 background placement wired, Unity import pending |
+| Radio Mast Camp | Secondary outpost / ridge silhouette candidate | GLB; 12.57 × 16.71 × 10.89 m; LODs 15,086 / 7,591 / 5,066 triangles | SHA-256 verified; review-only, not placed |
+| Granite River Boulder | Flooded Valley bank / larger water-worn geology | GLB; 1.174 × 0.563 × 1.121 m; LODs 3,786 / 1,262 / 294 triangles | SHA-256 verified; 6 bank placements wired, Unity import pending |
+| Veined Greywacke River Stone | Mid-scale wet river-edge detail | GLB; 0.697 × 0.359 × 0.756 m; LODs 1,984 / 660 / 154 triangles | SHA-256 verified; 10 bank placements wired, Unity import pending |
+| Fishing Landing Net | Fisherman's Cove equipment dressing | GLB; 0.505 × 0.037 × 1.052 m; LODs 1,956 / 672 / 256 triangles | SHA-256 verified; 2 cove placements wired, Unity import pending |
+| Forest Track Barrier | Secondary quarantine / forest-track checkpoint detail | GLB; 4.708 × 1.61 × 0.32 m; LODs 792 / 474 / 140 triangles | SHA-256 verified; review-only, not placed |
 | Poly Haven — Low Tide Rocks | Coast wet-sand / pebble transition PBR | CC0; 8K source; 2.2 m tile; diffuse, AO/ARM, displacement, roughness and DirectX/OpenGL normal variants | Not downloaded |
 | ambientCG — Gravel 027 | Shore / riverbank pebble PBR variant | CC0; 1K/2K/4K source variants; 1.5 m tile; colour, normal, roughness, displacement and AO maps | Not downloaded |
 
@@ -47,6 +47,6 @@ These are deliberate non-promotions rather than missing work. A free download bu
 
 ## License and lifecycle boundary
 
-The linked source pages expose CC0-1.0 / CC0 licensing. The machine-readable registry records source evidence, intended consumer and exact planned authoring folder. The nine Tevy GLB records also pin every LOD URL, byte length and SHA-256 from the publisher's models.json manifest; these are expected payload identities, not hashes verified by a local download. The original source payloads have not been fetched, hashed, DCC-inspected, imported by Unity, given Unity-generated .meta files, optimized, assigned to runtime consumers, or tested on Android. Therefore every candidate is explicitly marked runtimePromotionAllowed: false. Do not copy these files into Assets/Resources or claim they are integrated until all project asset gates pass.
+The linked source pages expose CC0-1.0 / CC0 licensing. The machine-readable registry records source evidence, intended consumer and exact planned authoring folder. The nine Tevy GLB records pin every LOD URL, byte length and SHA-256 from the publisher's models.json manifest, and the CI ingest job has now independently verified those 27 binary payloads against the exact byte counts and SHA-256 hashes before storing them in Git LFS. The original source payloads have not yet been DCC-inspected, imported by Unity, given Unity-generated .meta files, optimized, visually approved, assigned to runtime consumers, or tested on Android. Therefore every source record remains explicitly marked runtimePromotionAllowed: false until Editor and device gates pass. Do not copy these files into Assets/Resources or treat the GLBs as production-ready solely because the source download hashes passed.
 
 See REDBAY_CC0_CANDIDATES_2026-12-30.json for the pinned URLs, map-purpose notes, LOD counts, physical dimensions and source-license evidence.
