@@ -16,6 +16,8 @@ namespace DeadEarth.Characters
         private const float TransitionSeconds = 0.12f;
         private const float MinimumSearchSpeed = 0.12f;
         private const float MinimumClipSwitchIntervalSeconds = 0.28f;
+        private const float MinimumTimeReanchorIntervalSeconds = 0.48f;
+        private const float MaximumSamplePhaseError = 0.16f;
 
         [SerializeField] private MotionMatchingDatabase database;
         [SerializeField, Min(0f)] private float poseWeight = 1f;
@@ -41,6 +43,7 @@ namespace DeadEarth.Characters
         private float nextSearchTime;
         private int currentClipIndex = -1;
         private float lastClipSwitchTime = float.NegativeInfinity;
+        private float lastTimeReanchorTime = float.NegativeInfinity;
 
         public bool IsDatabaseReady { get; private set; }
         public MotionMatchingDatabase Database => database;
@@ -276,14 +279,18 @@ namespace DeadEarth.Characters
             AnimatorStateInfo current = animator.GetCurrentAnimatorStateInfo(0);
             bool currentMatches = current.fullPathHash == stateHash ||
                 current.shortNameHash == shortStateHash;
+            bool inTransition = animator.IsInTransition(0);
             bool nextMatches = false;
-            if (animator.IsInTransition(0))
+            AnimatorStateInfo next = default;
+            if (inTransition)
             {
-                AnimatorStateInfo next = animator.GetNextAnimatorStateInfo(0);
+                next = animator.GetNextAnimatorStateInfo(0);
                 nextMatches = next.fullPathHash == stateHash ||
                     next.shortNameHash == shortStateHash;
             }
 
+            float targetNormalizedTime = Mathf.Repeat(
+                match.TimeSeconds / Mathf.Max(0.01f, clip.durationSeconds), 1f);
             bool changingClip = currentClipIndex != match.ClipIndex;
             if (changingClip && currentClipIndex >= 0 &&
                 currentClipIndex < database.Clips.Length &&
@@ -296,11 +303,26 @@ namespace DeadEarth.Characters
 
             if (!currentMatches && !nextMatches)
             {
-                float targetNormalizedTime = Mathf.Repeat(
-                    match.TimeSeconds / Mathf.Max(0.01f, clip.durationSeconds), 1f);
                 animator.CrossFadeInFixedTime(
                     stateHash, TransitionSeconds, 0, targetNormalizedTime);
                 lastClipSwitchTime = Time.time;
+            }
+            else if (currentMatches && !inTransition)
+            {
+                // A same-clip match can still select a distant phase in that clip.
+                // Re-anchor only when the circular phase error is large enough and
+                // the previous correction has settled; this prevents 10 Hz search
+                // updates from repeatedly restarting the same state.
+                float currentPhase = Mathf.Repeat(current.normalizedTime, 1f);
+                float phaseError = Mathf.Abs(Mathf.DeltaAngle(
+                    currentPhase * 360f, targetNormalizedTime * 360f)) / 360f;
+                if (phaseError > MaximumSamplePhaseError &&
+                    Time.time - lastTimeReanchorTime >= MinimumTimeReanchorIntervalSeconds)
+                {
+                    animator.CrossFadeInFixedTime(
+                        stateHash, TransitionSeconds * 0.55f, 0, targetNormalizedTime);
+                    lastTimeReanchorTime = Time.time;
+                }
             }
 
             currentClipIndex = match.ClipIndex;
