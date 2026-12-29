@@ -89,6 +89,30 @@ namespace DeadEarth.Combat
             return value;
         }
 
+        /// <summary>
+        /// Computes one cue's DSP target without collapsing its offset when the
+        /// device buffer requires a later safe scheduling origin.
+        /// </summary>
+        public static double FireCueDspTime(
+            double sourceDspTime,
+            double currentDspTime,
+            double minimumLeadSeconds,
+            double cueOffsetSeconds)
+        {
+            if (!IsFinite(sourceDspTime) || !IsFinite(currentDspTime) ||
+                !IsFinite(minimumLeadSeconds) || !IsFinite(cueOffsetSeconds) ||
+                minimumLeadSeconds < 0d || cueOffsetSeconds < 0d)
+                return double.NaN;
+
+            double safeBase = Math.Max(sourceDspTime, currentDspTime + minimumLeadSeconds);
+            return safeBase + cueOffsetSeconds;
+        }
+
+        private static bool IsFinite(double value)
+        {
+            return !double.IsNaN(value) && !double.IsInfinity(value);
+        }
+
         private static float Clamp01(float value)
         {
             if (float.IsNaN(value)) return 0f;
