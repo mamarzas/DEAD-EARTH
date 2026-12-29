@@ -32,6 +32,15 @@ python Tools/AssetForensics/render_asset_model_previews.py \
 
 The GitHub Actions workflow `.github/workflows/asset-forensic-audit.yml` runs the same intake audit with Git LFS hydration enabled.
 
+## Story and map placement decisions
+
+The 29-package narrative disposition is maintained in:
+
+- `Documentation/Production/ASSET_TO_LORE_MAP_PLACEMENT_2026-12-29_FA.md` — human-readable story and level-design decision for each package.
+- `Documentation/Production/ASSET_TO_LORE_MAP_PLACEMENT_2026-12-29.json` — machine-readable registry checked by `scripts/validate_asset_lore_map_registry.py`.
+
+Map coordinates in that registry refer only to existing canonical anchors; they are not final object transforms. The registry does not authorize importing, deriving or promoting any package. The original source archives remain immutable in quarantine.
+
 ## Promotion gate — mandatory
 
 Presence in this folder, checksum success, static parsing, archive extraction, or a rendered preview does **not** make an asset production-ready.
