@@ -182,6 +182,14 @@ namespace DeadEarth.Editor
                     builtLimbs.Add(binding.Name);
                 }
 
+                Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+                if (!hips)
+                    throw new InvalidOperationException("The candidate Humanoid Avatar has no Hips bone.");
+                Transform pelvisBalanceTarget = CreateMarker(
+                    targets, "PelvisBalanceTarget", hips.position, Quaternion.identity);
+                CreatePelvisBalanceConstraint(
+                    rigTransform, hips, pelvisBalanceTarget);
+
                 int aimConstraintCount = 0;
                 aimConstraintCount += TryCreateAim(
                     animator, rigTransform, "Aim_Spine", HumanBodyBones.Spine,
@@ -227,11 +235,15 @@ namespace DeadEarth.Editor
                     rig.GetComponentsInChildren<TwoBoneIKConstraint>(true);
                 MultiAimConstraint[] generatedAimConstraints =
                     rig.GetComponentsInChildren<MultiAimConstraint>(true);
+                MultiPositionConstraint[] generatedPositionConstraints =
+                    rig.GetComponentsInChildren<MultiPositionConstraint>(true);
                 if (generatedLayer == null || generatedLayer.rig != rig ||
                     generatedLimbConstraints.Length != 4 ||
                     Array.Exists(generatedLimbConstraints, item => !item || !item.IsValid()) ||
                     generatedAimConstraints.Length < 2 ||
-                    Array.Exists(generatedAimConstraints, item => !item || !item.IsValid()))
+                    Array.Exists(generatedAimConstraints, item => !item || !item.IsValid()) ||
+                    generatedPositionConstraints.Length != 1 ||
+                    Array.Exists(generatedPositionConstraints, item => !item || !item.IsValid()))
                     throw new InvalidOperationException(
                         "Generated Animation Rigging layer or one of its authored constraints is invalid.");
 
@@ -314,6 +326,28 @@ namespace DeadEarth.Editor
             Transform marker = CreateGroup(parent, name);
             marker.SetPositionAndRotation(worldPosition, worldRotation);
             return marker;
+        }
+
+        private static void CreatePelvisBalanceConstraint(
+            Transform rigRoot, Transform hips, Transform target)
+        {
+            Transform constraintObject = CreateGroup(rigRoot, "Balance_Hips");
+            MultiPositionConstraint constraint =
+                Undo.AddComponent<MultiPositionConstraint>(constraintObject.gameObject);
+            ref MultiPositionConstraintData data = ref constraint.data;
+            data.constrainedObject = hips;
+            WeightedTransformArray sources = new WeightedTransformArray(0);
+            sources.Add(new WeightedTransform(target, 1f));
+            data.sourceObjects = sources;
+            data.constrainedXAxis = true;
+            data.constrainedYAxis = false;
+            data.constrainedZAxis = true;
+            data.maintainOffset = false;
+            constraint.weight = 0f;
+
+            if (!constraint.IsValid())
+                throw new InvalidOperationException("Pelvis support balance constraint failed validation.");
+            EditorUtility.SetDirty(constraint);
         }
 
         private static void CreateTwoBoneConstraint(
