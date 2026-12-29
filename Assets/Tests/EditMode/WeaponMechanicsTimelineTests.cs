@@ -89,6 +89,26 @@ namespace DeadEarth.Tests.EditMode
         }
 
         [Test]
+        public void CriticalDampedSpringSettlesToTargetWithoutOvershoot()
+        {
+            float position = 0f;
+            float velocity = 120f;
+            float maximum = 0f;
+            for (int i = 0; i < 240; i++)
+            {
+                WeaponMechanicsTimelineMath.EvaluateCriticalDampedSpring(
+                    position, velocity, 0f, 1f / 240f, 70f,
+                    out position, out velocity);
+                Assert.That(position, Is.InRange(0f, 1f));
+                maximum = System.Math.Max(maximum, position);
+            }
+
+            Assert.That(maximum, Is.InRange(0.45f, 0.95f));
+            Assert.That(position, Is.LessThan(0.005f));
+            Assert.That(System.Math.Abs(velocity), Is.LessThan(0.05f));
+        }
+
+        [Test]
         public void TimelineInterpolationIsMonotonicAndFinite()
         {
             float previous = 0f;
