@@ -357,12 +357,19 @@ namespace DeadEarth.Combat
         /// schedules the two short mechanical transients on the shared NAIS DSP clock.
         /// Reload remains the sole owner while its normalized timeline is active.
         /// </summary>
+        public void TriggerShotMotionImpulse()
+        {
+            if (reloadActive || !bolt.IsValid)
+                return;
+            fireBoltVelocity = Mathf.Clamp(fireBoltVelocity + 105f, -120f, 180f);
+        }
+
         public void TriggerShotMechanics(double dspTime)
         {
             if (reloadActive || !bolt.IsValid || !IsFinite(dspTime))
                 return;
 
-            fireBoltVelocity = Mathf.Clamp(fireBoltVelocity + 105f, -120f, 180f);
+            TriggerShotMotionImpulse();
             ScheduleFireCue(WeaponMechanicCue.BoltFireRear, FireRearCueOffsetSeconds, dspTime);
             ScheduleFireCue(WeaponMechanicCue.BoltFireReturn, FireReturnCueOffsetSeconds, dspTime);
         }
