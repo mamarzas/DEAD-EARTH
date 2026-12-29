@@ -52,6 +52,8 @@ namespace DeadEarth.Tests.EditMode
                 Assert.AreEqual(expectedCueCount, runtime.CueCount,
                     weaponId + " must only create cues for existing mechanical nodes.");
                 Assert.IsTrue(runtime.HasDedicatedAudio);
+                Assert.IsTrue(runtime.HasFireCueAudio,
+                    weaponId + " firing Foley must be cached before the first trigger pull.");
                 Assert.AreEqual(expectMagazine && expectBolt && expectedCueCount == 5,
                     runtime.HasCompleteReloadSequence,
                     weaponId + " complete-sequence decision must require every magazine and bolt cue.");
