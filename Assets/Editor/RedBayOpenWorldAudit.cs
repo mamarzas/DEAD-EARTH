@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using UnityEditor;
@@ -80,6 +81,84 @@ namespace DeadEarth.EditorTools
                         data.size.x.ToString("F1") + " x " + data.size.z.ToString("F1") + " m.");
                     Check("Heightmap resolution", data.heightmapResolution == 1025,
                         data.heightmapResolution + " samples per axis.");
+
+                    bool morphologyProfileValid = true;
+                    string morphologyProfileError = "Version 1 profile loaded and validated.";
+                    try
+                    {
+                        RedBayTerrainMorphology.EnsureInitialized();
+                    }
+                    catch (Exception exception)
+                    {
+                        morphologyProfileValid = false;
+                        morphologyProfileError = exception.GetType().Name + ": " + exception.Message;
+                    }
+                    Check("Versioned terrain morphology profile", morphologyProfileValid, morphologyProfileError);
+
+                    if (morphologyProfileValid)
+                    {
+                        const float routeStartZ = -15f;
+                        const float routeEndZ = 288f;
+                        const float routeSampleSpacing = 2f;
+                        int routeSampleCount = Mathf.CeilToInt(
+                            (routeEndZ - routeStartZ) / routeSampleSpacing);
+                        float maximumRouteGrade = 0f;
+                        float maximumProfileError = 0f;
+                        float previousHeight = 0f;
+                        float previousZ = routeStartZ;
+                        for (int sample = 0; sample <= routeSampleCount; sample++)
+                        {
+                            float z = Mathf.Lerp(routeStartZ, routeEndZ,
+                                sample / (float)routeSampleCount);
+                            Vector3 sampleWorld = root.transform.TransformPoint(new Vector3(0f, 0f, z));
+                            float u = (sampleWorld.x - terrain.transform.position.x) / data.size.x;
+                            float v = (sampleWorld.z - terrain.transform.position.z) / data.size.z;
+                            float actualHeight = data.GetInterpolatedHeight(u, v);
+                            float expectedHeight = RedBayTerrainMorphology.SampleMainMissionGrade(z);
+                            maximumProfileError = Mathf.Max(maximumProfileError,
+                                Mathf.Abs(actualHeight - expectedHeight));
+
+                            if (sample > 0)
+                            {
+                                float horizontalDistance = z - previousZ;
+                                if (horizontalDistance > .001f)
+                                    maximumRouteGrade = Mathf.Max(maximumRouteGrade,
+                                        Mathf.Abs(actualHeight - previousHeight) / horizontalDistance);
+                            }
+                            previousHeight = actualHeight;
+                            previousZ = z;
+                        }
+                        Check("Chapter 01 route grade",
+                            maximumRouteGrade <= RedBayTerrainMorphology.MaxAllowedRouteGradeRatio,
+                            "Maximum Terrain-only centreline grade=" +
+                            (maximumRouteGrade * 100f).ToString("F1") + "%; limit=" +
+                            (RedBayTerrainMorphology.MaxAllowedRouteGradeRatio * 100f).ToString("F1") + "%.");
+                        Check("Chapter 01 route elevation profile",
+                            maximumProfileError <= RedBayTerrainMorphology.MaxMainRouteProfileErrorMeters,
+                            "Maximum absolute profile deviation=" + maximumProfileError.ToString("F2") +
+                            " m; tolerance=" +
+                            RedBayTerrainMorphology.MaxMainRouteProfileErrorMeters.ToString("F2") + " m.");
+
+                        var slopeSamples = new List<float>(4225);
+                        const int regionalSamplesPerAxis = 65;
+                        for (int z = 0; z < regionalSamplesPerAxis; z++)
+                        for (int x = 0; x < regionalSamplesPerAxis; x++)
+                        {
+                            float u = x / (float)(regionalSamplesPerAxis - 1);
+                            float v = z / (float)(regionalSamplesPerAxis - 1);
+                            slopeSamples.Add(data.GetSteepness(u, v));
+                        }
+                        slopeSamples.Sort();
+                        float p50Slope = slopeSamples[slopeSamples.Count / 2];
+                        float p90Slope = slopeSamples[Mathf.FloorToInt((slopeSamples.Count - 1) * .90f)];
+                        float p95Slope = slopeSamples[Mathf.FloorToInt((slopeSamples.Count - 1) * .95f)];
+                        float maxSlope = slopeSamples[slopeSamples.Count - 1];
+                        report.AppendLine("- **INFO — Terrain-only slope distribution:** 65 x 65 uniform samples over the 1 km Terrain; " +
+                            "P50=" + p50Slope.ToString("F1") + "°, P90=" + p90Slope.ToString("F1") +
+                            "°, P95=" + p95Slope.ToString("F1") + "°, max=" + maxSlope.ToString("F1") +
+                            "°. Overlay geology, pads, trail meshes and their colliders are not included.");
+                    }
+
                     Check("Terrain layers", data.terrainLayers != null && data.terrainLayers.Length == 5,
                         (data.terrainLayers == null ? 0 : data.terrainLayers.Length) + " layers assigned.");
 
