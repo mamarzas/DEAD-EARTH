@@ -46,6 +46,9 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("ModelImporterAvatarSetup.CreateFromThisModel", source)
         self.assertIn("animator.applyRootMotion = false", source)
         self.assertIn("Assets/Resources/Models/Imported/Characters/AjaxRigged.prefab", source)
+        self.assertIn("source-manifest.json", source)
+        self.assertIn("ComputeSha256(StagedFbxPath)", source)
+        self.assertIn("ExpectedArchiveSha256", source)
         self.assertIn("AjaxRiggedPrefabPath", source)
         self.assertNotIn('LoadPrefabContents("Assets/Prefabs/Player/Ajax.prefab")', source)
 
@@ -68,6 +71,7 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         source = ACQUIRE.read_text(encoding="utf-8")
         self.assertIn("cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724", source)
         self.assertIn("CC0", source)
+        self.assertIn("UPSTREAM_README_EVIDENCE.md", source)
         self.assertIn("AssetStaging/CharacterAnimations/Quaternius", source)
         self.assertIn("STAGED_QUARANTINED_NOT_IMPORTED_NOT_RUNTIME", source)
 
