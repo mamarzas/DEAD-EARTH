@@ -243,5 +243,14 @@ class CloudUnityWorkstationContractTests(unittest.TestCase):
 
 
 
+    def test_codespaces_bootstrap_is_rehearsed_on_a_clean_linux_runner(self):
+        workflow = (ROOT / ".github" / "workflows" / "cloud-unity-workstation-contract.yml").read_text(encoding="utf-8")
+        self.assertIn("codespaces-bootstrap-rehearsal:", workflow)
+        self.assertIn("GitHub Codespaces CPU bootstrap rehearsal (clean runner)", workflow)
+        self.assertIn("ref: ${{ github.head_ref || github.ref_name }}", workflow)
+        self.assertIn("bash Tools/CloudUnityWorkstation/Initialize-Codespaces-FreeCPU.sh", workflow)
+        self.assertIn("working_tree_clean", workflow)
+        self.assertIn("lfs: false", workflow)
+
 if __name__ == "__main__":
     unittest.main()
