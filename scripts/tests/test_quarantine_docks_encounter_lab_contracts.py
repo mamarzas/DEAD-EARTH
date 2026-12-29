@@ -117,7 +117,7 @@ class QuarantineDocksEncounterLabContractTests(unittest.TestCase):
         self.assertIn("not a model count", report.lower())
         self.assertIn("runtime_approved", report)
         self.assertIn("291,194", report)
-        self.assertIn("0 credits", report)
+        self.assertIn("zero available credits", report)
 
     def test_rgba32_mip_chain_is_exact_including_the_terminal_one_by_one_level(self):
         self.assertEqual(4, mip_chain_rgba32_bytes(1, 1))

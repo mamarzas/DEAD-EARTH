@@ -54,7 +54,7 @@ A character profile, an enemy spawn, an archetype role, an imported source mesh,
 
 ### Main-branch reality at the audit baseline
 
-- There are **2 runtime enemy model families**: Sentry and Warden.
+- The canonical main branch had **2 active enemy combat runtime families**: Sentry and Warden. The expanded base-character inventory contains 10 model families across player/NPC/enemy roles; this does not change the BLACKTIDE combat-family approval count.
 - There are **50 enemy presences** across campaign layouts and 50 character/profile identities. Those are not 50 unique models.
 - The expansion design catalogue contains **34 role/archetype definitions** (20 BLACKTIDE, 7 SURVIVORS, 7 INFECTED). Those are not a model count.
 - The production manifest targets 20 BLACKTIDE combat model families; with two current families, the family target gap is 18.
