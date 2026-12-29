@@ -20,6 +20,8 @@ namespace UnityEngine
             return Clamp(repeated, 0f, length);
         }
 
+        public static float Max(float a, float b) => a > b ? a : b;
+
         public static float Clamp(float value, float minimum, float maximum)
         {
             if (value < minimum) return minimum;
