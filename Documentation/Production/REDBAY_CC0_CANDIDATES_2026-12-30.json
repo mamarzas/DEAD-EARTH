@@ -755,5 +755,39 @@
       "imported": false,
       "runtimePromotionAllowed": false
     }
+  ],
+  "nonSelected": [
+    {
+      "id": "assetstore-abandoned-factory-lite",
+      "name": "Abandoned Factory (Lite)",
+      "sourcePage": "https://assetstore.unity.com/packages/3d/props/industrial/abandoned-factory-lite-62597",
+      "decision": "REJECTED_FOR_CURRENT_PASS",
+      "reason": "The listing identifies outdated textures and no published LOD chain. URP support requires conversion; it is unsuitable as a direct quality upgrade to the current authored coastal/HYRCANIAN PBR pipeline.",
+      "licenseStatus": "Not promoted; per-package Unity Asset Store EULA and redistribution rights require inspection."
+    },
+    {
+      "id": "3dassetsdev-dense-temperate-forest-flora",
+      "name": "Dense Temperate Forest Flora",
+      "sourcePage": "https://3dassets.dev/packs/dense-temperate-forest-flora",
+      "decision": "NOT_SELECTED_FOR_HERO_FOREST",
+      "reason": "CC0 and broad biome coverage, but the listed pack is explicitly low-poly and many tree silhouettes are around 901 triangles. Keep as a possible far-distance prototype/visual blockout source only; it does not meet the close-range realistic Hyrcanian canopy target.",
+      "licenseStatus": "CC0 1.0; no payload downloaded."
+    },
+    {
+      "id": "sendu-abandoned-industrial-sampler",
+      "name": "Abandoned Industrial Sampler",
+      "sourcePage": "https://sendudev.itch.io/abandoned-industrial-sampler",
+      "decision": "HOLD_LICENSE_AND_QUALITY_REVIEW",
+      "reason": "The listing states 20 FBX/GLB props and 1024px BaseColor/Normal/ORM maps, but no explicit license identifier or LOD data was visible in the reviewed page. It must not be copied into runtime or the repository until the exact license is confirmed and the assets are inspected.",
+      "licenseStatus": "Ambiguous from the reviewed listing; not approved."
+    },
+    {
+      "id": "quixel-megascans-fab",
+      "name": "Quixel Megascans / Fab free library",
+      "sourcePage": "https://quixel.com/news/update-megascans-are-going-free-again",
+      "decision": "HOLD_FAB_STANDARD_LICENSE_REVIEW",
+      "reason": "The 5 November 2026 announcement says the library is free on Fab, but this is not CC0. Individual Fab Standard License terms, Unreal-only packs/scenes, and repository redistribution boundaries must be checked before any candidate is promoted to Unity runtime.",
+      "licenseStatus": "Fab Standard/custom license; not included in CC0 shortlist."
+    }
   ]
 }
