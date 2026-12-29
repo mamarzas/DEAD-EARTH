@@ -121,6 +121,12 @@ namespace DeadEarth.Editor
 
             GameObject sourcePrefab = RequireAsset<GameObject>(CandidateSourcePrefabPath);
             GameObject playerCandidate = RequireAsset<GameObject>(CandidatePlayerPrefabPath);
+            GameObject runtimeResource = Resources.Load<GameObject>(
+                "Models/Imported/Characters/AjaxRigged");
+            if (!runtimeResource || runtimeResource != sourcePrefab)
+                throw new InvalidOperationException(
+                    "The generated AjaxRigged prefab is not resolvable through the existing FieldModels Resources path.");
+
             Animator animator = sourcePrefab.GetComponentInChildren<Animator>(true);
             if (!animator || !animator.avatar || !animator.avatar.isValid || !animator.avatar.isHuman)
                 throw new InvalidOperationException(
