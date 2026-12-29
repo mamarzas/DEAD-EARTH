@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Enforce DEAD-EARTH's Git LFS quarantine boundary.
+"""Enforce DEAD-EARTH's Git LFS source/runtime boundary.
 
-Only AssetStaging/** may contain LFS pointers. That directory is intake/quarantine,
-not runtime content. The canonical Unity project under Assets/** must be fully
-materialized as ordinary Git blobs so CI and the Editor never depend on missing
-or unreviewed source payloads.
+Top-level AssetStaging/** and ArtSource/** are source-only repositories outside
+the canonical Unity project. They may retain LFS pointers. No path under Assets/**
+may depend on LFS: Unity runtime/editor assets must be ordinary Git blobs, and
+CI must never fetch quarantined or source-only packages into the project.
 """
 from __future__ import annotations
 
@@ -27,11 +27,14 @@ def main() -> int:
 
     paths = sorted({line.strip().replace("\\", "/") for line in result.stdout.splitlines() if line.strip()})
     runtime = [path for path in paths if path.startswith("Assets/")]
-    quarantined = [path for path in paths if path.startswith("AssetStaging/")]
-    unexpected = [path for path in paths if path not in runtime and path not in quarantined]
+    source_only = [path for path in paths if path.startswith(("AssetStaging/", "ArtSource/"))]
+    staging = [path for path in source_only if path.startswith("AssetStaging/")]
+    art_source = [path for path in source_only if path.startswith("ArtSource/")]
+    unexpected = [path for path in paths if path not in runtime and path not in source_only]
 
     print(f"Tracked LFS objects: {len(paths)}")
-    print(f"Quarantined AssetStaging LFS objects (not fetched by CI): {len(quarantined)}")
+    print(f"Quarantined AssetStaging LFS objects (not fetched by CI): {len(staging)}")
+    print(f"Top-level ArtSource LFS objects (source-only, outside Unity project): {len(art_source)}")
     if unexpected:
         print("ERROR: LFS paths outside the approved quarantine and Runtime boundary:", file=sys.stderr)
         for path in unexpected:
@@ -43,7 +46,7 @@ def main() -> int:
             print(f"  {path}", file=sys.stderr)
         return 1
 
-    print("PASS: canonical Assets/** contains no Git LFS dependencies; AssetStaging/** remains quarantined.")
+    print("PASS: Assets/** contains no Git LFS dependencies; AssetStaging/** and top-level ArtSource/** remain source-only.")
     return 0
 
 
