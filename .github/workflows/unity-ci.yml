@@ -51,6 +51,8 @@ jobs:
         run: git diff --check
       - name: Test enemy asset audit
         run: python -m unittest discover -s scripts/tests -p "test_*.py" -v
+      - name: Enforce quarantined asset promotion gates
+        run: python scripts/validate_asset_promotion_gates.py --verify-lfs-pointers
       - name: Test route graph contracts
         run: python -m unittest discover -s Tools/tests -p "test_*.py" -v
       - name: Audit 50 Chapter 01 enemy appearances and shared model inventory

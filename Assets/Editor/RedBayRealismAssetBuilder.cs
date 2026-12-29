@@ -191,7 +191,7 @@ namespace DeadEarth.EditorTools
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
-            Debug.Log("Red Bay Realism Kit authoring pass finished: eight architecture prefabs, seven shared PBR surface families, eleven bounded VFX prefabs and a deterministic 500-placement static detail prefab. No campaign or mission state was changed.");
+            Debug.Log("Red Bay Realism Kit authoring pass finished: eight architecture prefabs, ten shared PBR surface families, eleven bounded VFX prefabs and a deterministic 500-placement static detail prefab. No campaign or mission state was changed.");
         }
 
         [MenuItem("DEAD-EARTH/World/Install 500-point Detail Pass into Chapter 01")]
@@ -250,6 +250,10 @@ namespace DeadEarth.EditorTools
             CreateSurface("TerracottaTile", new Color(0.36f,0.19f,0.12f), 0.02f, 0.23f, 523, 0.36f);
             CreateSurface("WetCanvas", new Color(0.29f,0.31f,0.24f), 0.01f, 0.20f, 631, 0.20f);
             CreateSurface("SmokedGlass", new Color(0.11f,0.19f,0.19f), 0.28f, 0.78f, 743, 0.06f);
+            // Story-authored coastal/river surfaces; no external source package is promoted.
+            CreateSurface("WetCaspianSilt", new Color(0.20f,0.18f,0.13f), 0.00f, 0.08f, 857, 0.44f);
+            CreateSurface("SaltCrustEfflorescence", new Color(0.53f,0.51f,0.43f), 0.00f, 0.10f, 967, 0.32f);
+            CreateSurface("RiverBiofilmStone", new Color(0.28f,0.30f,0.25f), 0.02f, 0.24f, 1081, 0.38f);
         }
 
         private static void CreateSurface(string id, Color tint, float metallic, float smoothness, int seed, float relief)

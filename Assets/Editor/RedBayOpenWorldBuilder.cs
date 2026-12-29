@@ -1277,8 +1277,8 @@ namespace DeadEarth.EditorTools
         /// </summary>
         static void AddOptionalFlankRoutes(Transform worldRoot, TerrainData data)
         {
-            Material forestSoil = CreateMaterial(
-                "Wet Hyrcanian Footpath", new Color(.17f,.17f,.12f), .015f);
+            Material forestSoil = RedBayRealismAssetBuilder.GetSurfaceMaterial("WetCaspianSilt") ??
+                CreateMaterial("Wet Hyrcanian Footpath", new Color(.17f,.17f,.12f), .015f);
             Material utilityGravel = CreateMaterial(
                 "Quarantine Utility Gravel", new Color(.25f,.24f,.20f), .035f);
             Material timber = RedBayRealismAssetBuilder.GetSurfaceMaterial("WeatheredTimber") ??
@@ -1579,6 +1579,10 @@ namespace DeadEarth.EditorTools
             Material timber = RedBayRealismAssetBuilder.GetSurfaceMaterial("WeatheredTimber") ??
                 CreateMaterial("Weathered Timber", new Color(.31f,.22f,.13f), .02f);
             Material warning = CreateMaterial("Faded Signal Paint", new Color(.48f,.34f,.12f), .08f);
+            Material saltCrust = RedBayRealismAssetBuilder.GetSurfaceMaterial("SaltCrustEfflorescence") ??
+                CreateMaterial("Caspian salt efflorescence", new Color(.66f,.63f,.54f), .0f);
+            Material riverStone = RedBayRealismAssetBuilder.GetSurfaceMaterial("RiverBiofilmStone") ??
+                CreateMaterial("River biofilm limestone", new Color(.24f,.28f,.22f), .02f);
 
             // 1. Fisherman's cove: jetty, net racks and beached skiff; house/shed are supplied by the story architecture kit.
             Vector3 cove = TerrainPoint(data, -350f, 150f);
@@ -1614,7 +1618,7 @@ namespace DeadEarth.EditorTools
             AddBox(bridge.transform, "Broken span", new Vector3(17,2.55f,3), new Vector3(8,.8f,7), rust);
             AddBox(bridge.transform, "Guard rail A", new Vector3(0,3.0f,-4), new Vector3(24,.45f,.45f), rust);
             AddBox(bridge.transform, "Guard rail B", new Vector3(0,3.0f,4), new Vector3(24,.45f,.45f), rust);
-            AddCylinder(bridge.transform, "Culvert pipe", new Vector3(-10,.2f,0), new Vector3(2.2f,4f,2.2f), rust);
+            AddCylinder(bridge.transform, "Culvert pipe", new Vector3(-10,.2f,0), new Vector3(2.2f,4f,2.2f), riverStone);
 
             // 4. Ridge watchtower and cable relay.
             Vector3 tower = TerrainPoint(data, 285f, 670f);
@@ -1632,10 +1636,10 @@ namespace DeadEarth.EditorTools
             var ship = new GameObject("POI 05 | The Salt Wreck");
             ship.transform.SetParent(root, false);
             ship.transform.localPosition = wreck;
-            AddBox(ship.transform, "Broken hull", Vector3.up * 1.2f, new Vector3(30,2.4f,8), rust);
+            AddBox(ship.transform, "Broken hull", Vector3.up * 1.2f, new Vector3(30,2.4f,8), saltCrust);
             AddBox(ship.transform, "Raised bow", new Vector3(-12,3.2f,0), new Vector3(7,4f,8), concrete);
             AddBox(ship.transform, "Cargo container", new Vector3(7,2.1f,2), new Vector3(8,4.2f,5), warning);
-            AddCylinder(ship.transform, "Mast", new Vector3(0,7,-2), new Vector3(.25f,5f,.25f), rust);
+            AddCylinder(ship.transform, "Mast", new Vector3(0,7,-2), new Vector3(.25f,5f,.25f), saltCrust);
         }
 
         static List<NavMeshBuildSource> AddLandmarkNavigationSources(

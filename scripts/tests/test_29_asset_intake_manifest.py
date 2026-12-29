@@ -31,9 +31,12 @@ class AssetIntake29ManifestTests(unittest.TestCase):
 
     def test_manifest_preserves_source_only_and_non_promotion_boundary(self):
         self.assertEqual(
-            "SOURCE_PACKAGES_REMAIN_IN_PRIVATE_STAGING_REPOSITORY; NOT COPIED INTO THIS PROJECT BRANCH",
+            "DESTINATION_LFS_TRANSFER_VERIFIED; 29_OF_29_OBJECTS_HYDRATE_AND_SHA256_MATCH",
             self.manifest["transferStatus"],
         )
+        self.assertEqual("AssetStaging/SourceAssets/", self.manifest["sourcePath"])
+        self.assertEqual(29, self.manifest["destinationLfsVerification"]["objectsHydrated"])
+        self.assertEqual(29, self.manifest["forensicAudit"]["modelPreviewsRendered"])
         self.assertIn("Do not replace", " ".join(self.manifest["globalRules"]))
         self.assertIn(
             "Unity Editor import/compilation",

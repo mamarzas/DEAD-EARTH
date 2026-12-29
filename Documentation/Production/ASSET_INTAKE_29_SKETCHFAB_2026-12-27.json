@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "project": "DEAD-EARTH",
   "createdAt": "2026-12-27",
   "canonicalUnityProjectRoot": "repository root",
@@ -8,9 +8,9 @@
   "sourceRepository": "https://github.com/mamarzas/DEAD-EARTH-ASSET-STAGING",
   "sourceBranch": "audit/asset-forensics-2026-12-27",
   "sourceCommit": "2958a5a747be41755dedd2c2e22ec9c81097ba53",
-  "sourcePath": "SourceAssets/",
-  "transferStatus": "SOURCE_PACKAGES_REMAIN_IN_PRIVATE_STAGING_REPOSITORY; NOT COPIED INTO THIS PROJECT BRANCH",
-  "sourcePreservation": "All source package binaries retained unchanged in SourceAssets; SHA-256 verified against SHA256SUMS.txt; extraction to temporary audit workspace only.",
+  "sourcePath": "AssetStaging/SourceAssets/",
+  "transferStatus": "DESTINATION_LFS_TRANSFER_VERIFIED; 29_OF_29_OBJECTS_HYDRATE_AND_SHA256_MATCH",
+  "sourcePreservation": "All 29 original source packages are retained byte-for-byte in the canonical repository's AssetStaging/SourceAssets/ Git LFS quarantine. Destination objects were independently fetched and SHA-256 checked against AssetStaging/SHA256SUMS.txt. Original upstream staging repository remains preserved.",
   "summary": {
     "topLevelPackages": 29,
     "totalSourceBytes": 1642106429,
@@ -27,17 +27,18 @@
     "checksumFail": 0,
     "checksumMissing": 0,
     "oneNestedRar": "sig-sauer-mpx.zip!mpx_Sketchfab.rar (requires extraction verification)",
-    "previewPipelineStatus": "28/29 model previews rendered; USDZ Stormtrooper helmet remains unrendered because Blender runner lacks USD import operator. No extraction errors. Render previews are geometry/layout diagnostics only, not material or production acceptance.",
+    "previewPipelineStatus": "29/29 diagnostic geometry previews rendered by the forensic pipeline; previews do not certify texture/material fidelity or DCC visual acceptance.",
     "nestedRar": "Extracted successfully in run 52012191789; mpx_low.fbx discovered and rendered.",
     "modelFilesDiscoveredByPreviewPipeline": 29,
     "previewRun": {
-      "runId": 52012191789,
-      "jobId": 160816918445,
-      "artifactId": 17937456770,
-      "rendered": 28,
-      "failedOrUnsupported": 1,
-      "failedFile": "Stormtrooper_Imperial_Helmet_Oscar_creativo.usdz",
-      "failedReason": "Blender USD import operator unavailable"
+      "runId": 52431329154,
+      "jobId": 162191298671,
+      "artifactId": 18106493348,
+      "rendered": 29,
+      "failedOrUnsupported": 0,
+      "conclusion": "success",
+      "headSha": "b7afc2c2b3a7f058f898027ccec967ffdaa1c02f",
+      "completedAt": "2026-12-29T02:18:43Z"
     }
   },
   "acceptanceStates": [
@@ -84,7 +85,47 @@
         "status": "HOLD_UPSTREAM_RIGHTS",
         "match": "probable title match; source describes an SFM port and points to Steam Workshop; uploader rights in underlying source not established"
       },
-      "production": "Candidate only. Verify source model identity and original Workshop rights before use; correct pivot/scale, combine materials only where visually lossless, regenerate tangents/normals, collider and LOD after fit."
+      "production": "Candidate only. Verify source model identity and original Workshop rights before use; correct pivot/scale, combine materials only where visually lossless, regenerate tangents/normals, collider and LOD after fit.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_NO_DERIVATIVES_OR_RUNTIME_USE",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "BLOCKED_RIGHTS_OR_THIRD_PARTY_IP",
+          "evidence": "HOLD_UPSTREAM_RIGHTS"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "Stormtrooper_Imperial_Helmet_Oscar_creativo.usdz",
@@ -103,7 +144,47 @@
         "status": "HOLD_THIRD_PARTY_IP",
         "match": "filename and creator profile suggest Star Wars Stormtrooper; specific model UID/license not pinned"
       },
-      "production": "Quarantine. No production import, derivative edit or credit substitution until IP permission is established. Geometry is far beyond mobile prop budget and reported UV primvar is absent."
+      "production": "Quarantine. No production import, derivative edit or credit substitution until IP permission is established. Geometry is far beyond mobile prop budget and reported UV primvar is absent.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_NO_DERIVATIVES_OR_RUNTIME_USE",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "BLOCKED_RIGHTS_OR_THIRD_PARTY_IP",
+          "evidence": "HOLD_THIRD_PARTY_IP"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "STATIC_GLTF_USDZ_PARSE_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "a-map-for-a-shooter-a-city-with-streets.zip",
@@ -131,7 +212,47 @@
         "status": "SOURCE_PAGE_UNRESOLVED",
         "match": "exact title appears in Sketchfab tags, but no matching canonical model page/UID/creator/license established"
       },
-      "production": "Hold as source-only. Parse FBX and all texture links, inspect hierarchy/UV/materials/collision and modularity; decide campaign chapter before placement."
+      "production": "Hold as source-only. Parse FBX and all texture links, inspect hierarchy/UV/materials/collision and modularity; decide campaign chapter before placement.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_OR_LICENSE_UNRESOLVED",
+          "evidence": "SOURCE_PAGE_UNRESOLVED"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "a_pile_of_clay.glb",
@@ -155,7 +276,47 @@
         "sourceUrl": null,
         "match": "creator profile found; exact asset UID/license not captured"
       },
-      "production": "Preserve source maps. Evaluate cutout/alpha use and silhouette LOD; use a simplified collision hull, avoid a concave high-poly collider."
+      "production": "Preserve source maps. Evaluate cutout/alpha use and silhouette LOD; use a simplified collision hull, avoid a concave high-poly collider.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_OR_LICENSE_UNRESOLVED",
+          "evidence": "CREATOR_FOUND_LICENSE_MATCH_PENDING"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "STATIC_GLTF_USDZ_PARSE_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "aaa-crate-finished.zip",
@@ -187,7 +348,47 @@
       "license": {
         "status": "SOURCE_PAGE_UNRESOLVED"
       },
-      "production": "Potential Chapter 01 field prop. Parse pivots and dimensions; verify PBR channel semantics and URP material; build simple box collision and LOD only if distance/performance justify."
+      "production": "Potential Chapter 01 field prop. Parse pivots and dimensions; verify PBR channel semantics and URP material; build simple box collision and LOD only if distance/performance justify.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_OR_LICENSE_UNRESOLVED",
+          "evidence": "SOURCE_PAGE_UNRESOLVED"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "abandoned_city_street_for_games.glb",
@@ -214,7 +415,47 @@
         "status": "REVIEW_STANDARD_LICENSE_AND_UPLOADER_RIGHTS",
         "match": "exact title page match"
       },
-      "production": "Not a Chapter 01 Red Bay drop-in. Standard License allows broad licensed use but prohibits standalone redistribution and use violating third-party IP; obtain a clean page/ownership review. Inspect mesh hierarchy, normals, lightmap UV and colliders."
+      "production": "Not a Chapter 01 Red Bay drop-in. Standard License allows broad licensed use but prohibits standalone redistribution and use violating third-party IP; obtain a clean page/ownership review. Inspect mesh hierarchy, normals, lightmap UV and colliders.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_UPSTREAM_RIGHTS_AND_ATTRIBUTION_REVIEW",
+          "evidence": "REVIEW_STANDARD_LICENSE_AND_UPLOADER_RIGHTS"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "STATIC_GLTF_USDZ_PARSE_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "bell-boeing-v-22-osprey-military-helicopter.zip",
@@ -243,7 +484,47 @@
         "creator": "Muhamad Mirza Arrafi",
         "sourceUrl": "https://sketchfab.com/3d-models/bell-boeing-v-22-osprey-military-helicopter-cf00a682505f479a903e9600cce051f7"
       },
-      "production": "Only one of Osprey/Chinook aircraft candidates should be selected unless both have distinct authored mission roles. Verify model silhouette, scale, OBJ/MTL references, license and aircraft-brand rights."
+      "production": "Only one of Osprey/Chinook aircraft candidates should be selected unless both have distinct authored mission roles. Verify model silhouette, scale, OBJ/MTL references, license and aircraft-brand rights.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_UPSTREAM_RIGHTS_AND_ATTRIBUTION_REVIEW",
+          "evidence": "LIKELY_CC_BY_MATCH_NEEDS_DIRECT_PAGE_CHECK"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "bird-footprint-soft-mud-raby-wirral-2.zip",
@@ -276,7 +557,47 @@
         "creatorProfile": "https://sketchfab.com/pfalkingham1",
         "sourceTitle": "Bird footprint soft mud, Raby, Wirral (2)"
       },
-      "production": "Prefer project the footprint into a decal/height-stamp workflow; retain original scan and textures; check scale, direction, erosion and terrain blending. Not an animal asset."
+      "production": "Prefer project the footprint into a decal/height-stamp workflow; retain original scan and textures; check scale, direction, erosion and terrain blending. Not an animal asset.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_OR_LICENSE_UNRESOLVED",
+          "evidence": "CREATOR_FOUND_LICENSE_UNVERIFIED"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "blacktail.zip",
@@ -302,7 +623,47 @@
         "status": "HOLD_THIRD_PARTY_IP",
         "match": "probable; description identifies SFM port and Capcom model"
       },
-      "production": "Do not ship or retopologize as a production weapon until Capcom/source-model rights are cleared. If later cleared, test skeleton and weapon animation; no clips included."
+      "production": "Do not ship or retopologize as a production weapon until Capcom/source-model rights are cleared. If later cleared, test skeleton and weapon animation; no clips included.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_NO_DERIVATIVES_OR_RUNTIME_USE",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "BLOCKED_RIGHTS_OR_THIRD_PARTY_IP",
+          "evidence": "HOLD_THIRD_PARTY_IP"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "blue-archive-kaiser-pmc-military-robots.zip",
@@ -328,7 +689,47 @@
         "displayedLicense": "CC BY suspected; verify page",
         "status": "HOLD_THIRD_PARTY_IP"
       },
-      "production": "Quarantine. Blue Archive derivative and stylization mismatch; do not make a playable enemy from this asset."
+      "production": "Quarantine. Blue Archive derivative and stylization mismatch; do not make a playable enemy from this asset.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_NO_DERIVATIVES_OR_RUNTIME_USE",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "BLOCKED_RIGHTS_OR_THIRD_PARTY_IP",
+          "evidence": "HOLD_THIRD_PARTY_IP"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "boeing_ch-47_chinook_military_transport_aircraft.glb",
@@ -354,7 +755,47 @@
         "creator": "Muhamad Mirza Arrafi",
         "sourceUrl": "https://sketchfab.com/3d-models/boeing-ch-47-chinook-military-transport-aircraft-cdac73e931f6482e86960a326fef73bf"
       },
-      "production": "No runtime aircraft behavior implied. If used as a static prop, check axes/scale, add justified normal/roughness maps only via controlled material authoring, build collision proxy and LODs."
+      "production": "No runtime aircraft behavior implied. If used as a static prop, check axes/scale, add justified normal/roughness maps only via controlled material authoring, build collision proxy and LODs.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_UPSTREAM_RIGHTS_AND_ATTRIBUTION_REVIEW",
+          "evidence": "LIKELY_CC_BY_MATCH_NEEDS_OFFICIAL_PAGE_CONFIRMATION"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "STATIC_GLTF_USDZ_PARSE_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "clone-vulcanic-shock-trooper-phase-ii.zip",
@@ -383,7 +824,47 @@
         "sourceUrl": null,
         "creator": "Thomas / InterGalacticSupplyYard (probable source profile)"
       },
-      "production": "Third-party franchise derivative. Hold; do not retarget, retexture or include in commercial build without underlying IP permission."
+      "production": "Third-party franchise derivative. Hold; do not retarget, retexture or include in commercial build without underlying IP permission.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_NO_DERIVATIVES_OR_RUNTIME_USE",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "BLOCKED_RIGHTS_OR_THIRD_PARTY_IP",
+          "evidence": "HOLD_THIRD_PARTY_IP"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "clover_spring.glb",
@@ -407,7 +888,47 @@
         "displayedLicense": "CC BY",
         "status": "CC_BY_ATTRIBUTION_REQUIRED_SOURCE_ID_MATCH_CHECK"
       },
-      "production": "Major vegetation optimization. First repair texture/material bindings, inspect texel density, create clumps/LODs/impostors and GPU-instancing plan. Preserve scan source untouched."
+      "production": "Major vegetation optimization. First repair texture/material bindings, inspect texel density, create clumps/LODs/impostors and GPU-instancing plan. Preserve scan source untouched.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_UPSTREAM_RIGHTS_AND_ATTRIBUTION_REVIEW",
+          "evidence": "CC_BY_ATTRIBUTION_REQUIRED_SOURCE_ID_MATCH_CHECK"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "STATIC_GLTF_USDZ_PARSE_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "combine_hazmat.glb",
@@ -431,7 +952,47 @@
         "status": "HOLD_THIRD_PARTY_IP_AND_ART_DIRECTION",
         "match": "Combine/Half-Life derivative styling suspected; origin/license page not verified"
       },
-      "production": "17 materials and 117 joints exceed this game's initial mobile character targets. Keep out of runtime. No skeleton action clips; no automated rig repair."
+      "production": "17 materials and 117 joints exceed this game's initial mobile character targets. Keep out of runtime. No skeleton action clips; no automated rig repair.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_NO_DERIVATIVES_OR_RUNTIME_USE",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "BLOCKED_RIGHTS_OR_THIRD_PARTY_IP",
+          "evidence": "HOLD_THIRD_PARTY_IP_AND_ART_DIRECTION"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "STATIC_GLTF_USDZ_PARSE_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "crash-of-a-b-17.zip",
@@ -461,7 +1022,47 @@
         "displayedLicense": "CC BY",
         "status": "PROBABLE_TITLE_MATCH_VERIFY_SOURCE_FILE"
       },
-      "production": "The source is explicitly WWII-era and current Chapter 01 is a contemporary coastal survival story. Keep source-only unless a designed historical flashback/mission needs it. Verify model identity, map channels and scale."
+      "production": "The source is explicitly WWII-era and current Chapter 01 is a contemporary coastal survival story. Keep source-only unless a designed historical flashback/mission needs it. Verify model identity, map channels and scale.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_UPSTREAM_RIGHTS_AND_ATTRIBUTION_REVIEW",
+          "evidence": "PROBABLE_TITLE_MATCH_VERIFY_SOURCE_FILE"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "dry-mud-pbr-material.zip",
@@ -494,7 +1095,47 @@
         "sourceTitle": "Dry Mud (PBR Material)",
         "sourceUrl": null
       },
-      "production": "Strong candidate for dry shore/track transition. Run 3x3 and 4x zoom seam checks, verify normal orientation, channel semantics and roughness response in project's URP shader."
+      "production": "Strong candidate for dry shore/track transition. Run 3x3 and 4x zoom seam checks, verify normal orientation, channel semantics and roughness response in project's URP shader.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_OR_LICENSE_UNRESOLVED",
+          "evidence": "CREATOR_FOUND_LICENSE_UNVERIFIED"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "girl-cartoon-cyber-by-oscar-creativo.zip",
@@ -525,7 +1166,47 @@
         "status": "CONFLICTING_CREATOR_TERMS_HOLD",
         "match": "exact title match; creator text says all rights reserved/personal use only"
       },
-      "production": "No import, retexture, rigging or derivatives while license language conflicts. Style also conflicts with naturalistic grounded art direction."
+      "production": "No import, retexture, rigging or derivatives while license language conflicts. Style also conflicts with naturalistic grounded art direction.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_NO_DERIVATIVES_OR_RUNTIME_USE",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "BLOCKED_RIGHTS_OR_THIRD_PARTY_IP",
+          "evidence": "CONFLICTING_CREATOR_TERMS_HOLD"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "gravel-rally-tree-pack-27-trees-3-seasons.zip",
@@ -552,7 +1233,47 @@
         "status": "CC_BY_ATTRIBUTION_REQUIRED",
         "attribution": "Deni S., Gravel Rally tree pack, Sketchfab"
       },
-      "production": "Strong foliage source if species are selected to match Hyrcanian ecology. Decompose 27-tree pack into species/season subsets, fix missing map channels only where justified, create hierarchical LODs/impostors, GPU instancing and distance culling."
+      "production": "Strong foliage source if species are selected to match Hyrcanian ecology. Decompose 27-tree pack into species/season subsets, fix missing map channels only where justified, create hierarchical LODs/impostors, GPU instancing and distance culling.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_UPSTREAM_RIGHTS_AND_ATTRIBUTION_REVIEW",
+          "evidence": "CC_BY_ATTRIBUTION_REQUIRED"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "gray-big-rock.zip",
@@ -581,7 +1302,47 @@
         "displayedLicense": "CC BY",
         "status": "CC_BY_ATTRIBUTION_REQUIRED"
       },
-      "production": "Promising coastal/Hyrcanian geology. Inspect triangle count, normals, scale, pivot, UV density and maps; use collision convex decomposition/primitive proxies and camera-distance LOD."
+      "production": "Promising coastal/Hyrcanian geology. Inspect triangle count, normals, scale, pivot, UV density and maps; use collision convex decomposition/primitive proxies and camera-distance LOD.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_UPSTREAM_RIGHTS_AND_ATTRIBUTION_REVIEW",
+          "evidence": "CC_BY_ATTRIBUTION_REQUIRED"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "grundig-radio-fr-250-free-am-fm-sw.zip",
@@ -619,7 +1380,47 @@
         "sourceUrl": "https://sketchfab.com/3d-models/grundig-radio-fr-250-free-am-fm-sw-a8d7fe770fcf40ba8e257f5c73d2d55b",
         "externalAttributionEvidence": "CC BY 4.0 credit found; verify official asset page"
       },
-      "production": "Potentially excellent story prop. Compare carefully against existing Radio.bytes and authored Radio designs; never overwrite. Verify dimensions, labels/brand, button/antenna pivots, collision, emissive use and interaction states."
+      "production": "Potentially excellent story prop. Compare carefully against existing Radio.bytes and authored Radio designs; never overwrite. Verify dimensions, labels/brand, button/antenna pivots, collision, emissive use and interaction states.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_UPSTREAM_RIGHTS_AND_ATTRIBUTION_REVIEW",
+          "evidence": "LIKELY_CC_BY_MATCH_NEEDS_OFFICIAL_PAGE_CONFIRMATION"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "laser-headphones.zip",
@@ -641,7 +1442,47 @@
       "license": {
         "status": "SOURCE_PAGE_UNRESOLVED"
       },
-      "production": "Potential use only as junk/consumer electronics after visual review; current neon/cyber language conflicts with art bible. No production need identified."
+      "production": "Potential use only as junk/consumer electronics after visual review; current neon/cyber language conflicts with art bible. No production need identified.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_OR_LICENSE_UNRESOLVED",
+          "evidence": "SOURCE_PAGE_UNRESOLVED"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "med-kit.glb",
@@ -666,7 +1507,47 @@
         ],
         "note": "Two similarly named CC BY models found; exact model identity not matched"
       },
-      "production": "Good technical candidate. Preserve high-resolution maps until object size/UV texel density is checked. Align markings with fictional DEAD-EARTH medical language; generate simple collision and inventory LOD."
+      "production": "Good technical candidate. Preserve high-resolution maps until object size/UV texel density is checked. Align markings with fictional DEAD-EARTH medical language; generate simple collision and inventory LOD.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_OR_LICENSE_UNRESOLVED",
+          "evidence": "SOURCE_PAGE_AMBIGUOUS"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "STATIC_GLTF_USDZ_PARSE_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "mud-material.zip",
@@ -693,7 +1574,47 @@
       "license": {
         "status": "SOURCE_PAGE_UNRESOLVED"
       },
-      "production": "Strong surface candidate. Check if overlap/redundancy with dry mud and existing native material library; run 3x3 seam/roughness/normal QA before creating runtime URP material."
+      "production": "Strong surface candidate. Check if overlap/redundancy with dry mud and existing native material library; run 3x3 seam/roughness/normal QA before creating runtime URP material.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_OR_LICENSE_UNRESOLVED",
+          "evidence": "SOURCE_PAGE_UNRESOLVED"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "office_is_old_abandoned_free.glb",
@@ -719,7 +1640,47 @@
         "displayedLicense": "CC BY",
         "status": "CC_BY_ATTRIBUTION_REQUIRED_SOURCE_ID_MATCH_CHECK"
       },
-      "production": "Environment rework required: modularize large meshes, clean UV/lightmap channels, consolidate redundant materials without changing appearance, create colliders/occlusion and camera-distance LODs."
+      "production": "Environment rework required: modularize large meshes, clean UV/lightmap channels, consolidate redundant materials without changing appearance, create colliders/occlusion and camera-distance LODs.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_UPSTREAM_RIGHTS_AND_ATTRIBUTION_REVIEW",
+          "evidence": "CC_BY_ATTRIBUTION_REQUIRED_SOURCE_ID_MATCH_CHECK"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "STATIC_GLTF_USDZ_PARSE_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "old-tin-barrel.zip",
@@ -758,7 +1719,47 @@
         "displayedLicense": "CC BY",
         "status": "CC_BY_ATTRIBUTION_REQUIRED"
       },
-      "production": "Choose authoritative map set by visual and channel evidence; do not erase originals. Review duplicate maps, PBR conversion, scale/pivot, mesh normals and collision proxy."
+      "production": "Choose authoritative map set by visual and channel evidence; do not erase originals. Review duplicate maps, PBR conversion, scale/pivot, mesh normals and collision proxy.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_UPSTREAM_RIGHTS_AND_ATTRIBUTION_REVIEW",
+          "evidence": "CC_BY_ATTRIBUTION_REQUIRED"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "overwatch_-_sentinel_gun_sombra.glb",
@@ -779,7 +1780,47 @@
         "status": "HOLD_THIRD_PARTY_IP",
         "match": "Overwatch/Sombra derivative based on filename; canonical UID and rights not established"
       },
-      "production": "Do not use as DEAD-EARTH weapon. Third-party IP and over-budget geometry for Android shoulder camera."
+      "production": "Do not use as DEAD-EARTH weapon. Third-party IP and over-budget geometry for Android shoulder camera.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_NO_DERIVATIVES_OR_RUNTIME_USE",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "BLOCKED_RIGHTS_OR_THIRD_PARTY_IP",
+          "evidence": "HOLD_THIRD_PARTY_IP"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "STATIC_GLTF_USDZ_PARSE_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "sig-sauer-mpx.zip",
@@ -812,7 +1853,47 @@
         "displayedLicense": "CC BY label observed; description says notify creator of usage",
         "status": "HOLD_CREATOR_PERMISSION_AND_TRADEMARK_REVIEW"
       },
-      "production": "Do not import into game pending written creator response and brand/art-direction review. Need extract RAR and inspect MTL/mesh/scale/weapon contracts; no runtime behavior should be implied."
+      "production": "Do not import into game pending written creator response and brand/art-direction review. Need extract RAR and inspect MTL/mesh/scale/weapon contracts; no runtime behavior should be implied.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_NO_DERIVATIVES_OR_RUNTIME_USE",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "BLOCKED_RIGHTS_OR_THIRD_PARTY_IP",
+          "evidence": "HOLD_CREATOR_PERMISSION_AND_TRADEMARK_REVIEW"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "FORMAT_OR_IMPORTER_PREVIEW_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "simple_grass_chunks.glb",
@@ -839,7 +1920,47 @@
         "displayedLicense": "not captured",
         "status": "VERIFY_EXACT_PAGE_LICENSE"
       },
-      "production": "Good ecosystem candidate only after material binding repair and species/context validation. Build foliage LODs/impostors, alpha-clip and culling; profile overdraw and draw calls."
+      "production": "Good ecosystem candidate only after material binding repair and species/context validation. Build foliage LODs/impostors, alpha-clip and culling; profile overdraw and draw calls.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_OR_LICENSE_UNRESOLVED",
+          "evidence": "VERIFY_EXACT_PAGE_LICENSE"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "STATIC_GLTF_USDZ_PARSE_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     },
     {
       "file": "soldier_character.glb",
@@ -866,7 +1987,85 @@
         "displayedLicense": "CC BY",
         "status": "CC_BY_SOURCE_MATCH_PROBABLE"
       },
-      "production": "Not suitable as a player/enemy yet. No rig, no skin, no clips. Do not call automatic rigging a production-quality rig; requires clean deformation topology, hand/foot weighting, joint roll, weapon sockets, animation and face/material review."
+      "production": "Not suitable as a player/enemy yet. No rig, no skin, no clips. Do not call automatic rigging a production-quality rig; requires clean deformation topology, hand/foot weighting, joint roll, weapon sockets, animation and face/material review.",
+      "promotionBlocked": true,
+      "recommendedDisposition": "QUARANTINE_SOURCE_ONLY_PENDING_PROVENANCE_AND_TECHNICAL_REVIEW",
+      "productionGates": {
+        "provenanceAndLicense": {
+          "status": "SOURCE_ID_UPSTREAM_RIGHTS_AND_ATTRIBUTION_REVIEW",
+          "evidence": "CC_BY_SOURCE_MATCH_PROBABLE"
+        },
+        "visualDccReview": {
+          "status": "DIAGNOSTIC_GEOMETRY_PREVIEW_ONLY",
+          "evidence": "Forensic preview rendered; no signed Blender/Maya/Substance visual review or art-direction approval."
+        },
+        "technicalValidation": {
+          "status": "STATIC_GLTF_USDZ_PARSE_PARTIAL",
+          "evidence": "Static mesh/material/UV metadata or bounded preview-import metrics only; no approved metric calibration, tangent/normal inspection, complete channel verification or rig deformation validation."
+        },
+        "unityImportAndOptimization": {
+          "status": "NOT_IMPORTED_IN_UNITY",
+          "evidence": "No approved Unity model import; no final importer settings, LODGroup, collision proxy, texture compression or memory/draw-call budget sign-off."
+        },
+        "unityMetadata": {
+          "status": "NOT_GENERATED_BY_UNITY",
+          "evidence": "No derived asset .meta file or GUID created; Unity 6000.7.1f1 must generate metadata only after an approved import."
+        },
+        "runtimeIntegration": {
+          "status": "QUARANTINED_NOT_INTEGRATED",
+          "evidence": "No prefab, scene, mission, Resources/Addressables or gameplay consumer added for this source package."
+        },
+        "unityAndAndroidValidation": {
+          "status": "NOT_TESTED",
+          "evidence": "No Editor import/semantic compilation, EditMode/PlayMode, Android IL2CPP, device visual, thermal or memory profiling for this asset."
+        }
+      },
+      "technicalReviewBoundary": {
+        "metricScale": "NOT_VALIDATED",
+        "pivotAndAxes": "NOT_VALIDATED",
+        "topologyAndNormals": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "uvAndTangents": "STATIC_METADATA_ONLY_WHERE_AVAILABLE",
+        "pbrChannels": "NOT_VISUALLY_VALIDATED",
+        "rigAndAnimation": "NOT_VALIDATED_OR_NOT_APPLICABLE"
+      }
     }
-  ]
+  ],
+  "destinationLfsVerification": {
+    "result": "PASS",
+    "objectsHydrated": 29,
+    "objectsExpected": 29,
+    "sha256Pass": 29,
+    "sha256Fail": 0,
+    "sha256Missing": 0,
+    "totalSourceBytes": 1642106429,
+    "forensicRunId": 52431329154,
+    "verifiedBy": "GitHub Actions full-LFS checkout plus forensic SHA-256 validation",
+    "verifiedAt": "2026-12-29T02:18:43Z"
+  },
+  "forensicAudit": {
+    "runId": 52431329154,
+    "runNumber": 4,
+    "workflow": "DEAD-EARTH Asset Forensic Audit",
+    "status": "completed",
+    "conclusion": "success",
+    "headCommit": "b7afc2c2b3a7f058f898027ccec967ffdaa1c02f",
+    "artifactId": 18106493348,
+    "artifactName": "dead-earth-asset-forensic-audit-2026-12-27",
+    "artifactBytes": 12577178,
+    "reportGeneratedAt": "2026-12-29T02:18:40Z",
+    "extractErrors": 0,
+    "extractedFiles": 382,
+    "modelPreviewsRendered": 29,
+    "modelPreviewFailures": 0,
+    "limits": [
+      "The forensic run inspected source packages in an isolated CI workspace; it did not import or modify the Unity project.",
+      "Diagnostic previews are geometry/layout evidence only; no signed DCC visual approval exists.",
+      "No asset was approved for runtime or commercial redistribution by this audit."
+    ]
+  },
+  "productionPromotionPolicy": {
+    "runtimeApprovedAssets": 0,
+    "sourcePackagesQuarantined": 29,
+    "rule": "A package remains blocked from runtime until all seven productionGates are independently accepted with evidence. A CC BY label alone is not proof of uploader authority or underlying third-party IP rights. Never alter original source bytes."
+  }
 }
