@@ -192,11 +192,11 @@ namespace DeadEarth.Editor
                 {
                     ClipBake item = selected[clipIndex];
                     item.FirstSample = samples.Count;
-                    item.SampleCount = Mathf.Max(2, Mathf.CeilToInt(
-                        item.Clip.length * SampleRate) + 1);
+                    item.SampleCount = Mathf.FloorToInt(
+                        item.Clip.length * SampleRate) + 1;
 
-                    if (item.Clip.length <= 0f || item.Clip.length > 30f ||
-                        samples.Count + item.SampleCount > MaximumSamples)
+                    if (item.Clip.length < (1f / SampleRate) || item.Clip.length > 30f ||
+                        item.SampleCount < 2 || samples.Count + item.SampleCount > MaximumSamples)
                         throw new InvalidOperationException(
                             "Locomotion clip duration/sample budget rejected: " + item.Clip.name);
 
@@ -209,9 +209,7 @@ namespace DeadEarth.Editor
 
                     for (int sampleIndex = 0; sampleIndex < item.SampleCount; sampleIndex++)
                     {
-                        float time = Mathf.Min(
-                            item.Clip.length,
-                            sampleIndex / SampleRate);
+                        float time = sampleIndex / SampleRate;
 
                         AnimationMode.BeginSampling();
                         AnimationMode.SampleAnimationClip(sampleRoot, item.Clip, time);
