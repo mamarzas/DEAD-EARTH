@@ -23,6 +23,8 @@ namespace DeadEarth.Editor
         private const string GeneratedRigRootName = "DE_RuntimeFullBodyRig";
         private const string GeneratedTargetRootName = "DE_RuntimeRigTargets";
 
+        public static bool LastBuildSucceeded { get; private set; }
+
         private struct LimbBinding
         {
             public string Name;
@@ -55,6 +57,7 @@ namespace DeadEarth.Editor
         [MenuItem("DEAD-EARTH/Characters/Build Layered Full Body Rig On Ajax Candidate")]
         public static void BuildOnAjaxCandidate()
         {
+            LastBuildSucceeded = false;
             string selectedPath = AssetDatabase.GetAssetPath(Selection.activeObject);
             if (string.Equals(selectedPath, LiveAjaxPrefabPath, StringComparison.OrdinalIgnoreCase))
             {
@@ -233,6 +236,7 @@ namespace DeadEarth.Editor
 
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
+                LastBuildSucceeded = true;
 
                 Debug.Log(
                     "[Ajax Rigging] Candidate layered rig saved. " +
