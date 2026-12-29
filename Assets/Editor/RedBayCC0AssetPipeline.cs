@@ -384,7 +384,9 @@ namespace DeadEarth.EditorTools
         private static void BuildLodPrefab(Candidate candidate)
         {
             string path = PrefabPath(candidate.id);
-            AssetDatabase.DeleteAsset(path);
+            // SaveAsPrefabAsset overwrites an existing generated prefab in place and preserves
+            // its asset GUID. Never delete the old prefab first: an open Chapter01 scene may
+            // still reference it if a later build step fails.
 
             GameObject root = new GameObject(candidate.name + " | verified CC0 LOD prefab");
             try
