@@ -273,12 +273,12 @@ namespace DeadEarth.Characters
                 bool rightLocked = contactIK.HasRightFootLock;
                 Vector3 supportCenter = Vector3.zero;
                 int supportCount = 0;
-                if (leftLocked)
+                if (leftLocked && IsFinite(contactIK.LeftFootLockedWorldPosition))
                 {
                     supportCenter += contactIK.LeftFootLockedWorldPosition;
                     supportCount++;
                 }
-                if (rightLocked)
+                if (rightLocked && IsFinite(contactIK.RightFootLockedWorldPosition))
                 {
                     supportCenter += contactIK.RightFootLockedWorldPosition;
                     supportCount++;
@@ -302,22 +302,35 @@ namespace DeadEarth.Characters
                 if (hasPlanarVelocitySample)
                 {
                     Vector3 acceleration = (currentVelocity - previousPlanarVelocity) / dt;
-                    Vector3 localAcceleration = transform.InverseTransformDirection(acceleration);
-                    localAcceleration.y = 0f;
-                    Vector3 counterLean = transform.TransformDirection(
-                        new Vector3(-localAcceleration.x, 0f, -localAcceleration.z) * 0.00055f);
-                    desiredWorldOffset += Vector3.ClampMagnitude(counterLean, 0.014f);
+                    if (IsFinite(acceleration))
+                    {
+                        Vector3 localAcceleration = transform.InverseTransformDirection(acceleration);
+                        localAcceleration.y = 0f;
+                        Vector3 counterLean = transform.TransformDirection(
+                            new Vector3(-localAcceleration.x, 0f, -localAcceleration.z) * 0.00055f);
+                        if (IsFinite(counterLean))
+                            desiredWorldOffset += Vector3.ClampMagnitude(counterLean, 0.014f);
+                    }
                 }
                 previousPlanarVelocity = currentVelocity;
                 hasPlanarVelocitySample = true;
             }
 
+            if (!IsFinite(desiredWorldOffset))
+                desiredWorldOffset = Vector3.zero;
             desiredWorldOffset = Vector3.ClampMagnitude(
                 Vector3.ProjectOnPlane(desiredWorldOffset, Vector3.up), 0.032f);
             float response = 1f - Mathf.Exp(-8f * Mathf.Max(0f, Time.deltaTime));
             Vector3 targetOffset = Vector3.Lerp(
                 filteredPelvisOffset, desiredWorldOffset, response);
             filteredPelvisOffset = targetOffset;
+
+            if (!IsFinite(targetOffset) || !IsFinite(pelvisBone.position))
+            {
+                filteredPelvisOffset = Vector3.zero;
+                pelvisBalance.weight = 0f;
+                return;
+            }
 
             pelvisBalanceTarget.position = pelvisBone.position + targetOffset;
             pelvisBalance.weight = action == ActorAction.Reload ||
