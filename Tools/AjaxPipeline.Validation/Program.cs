@@ -223,6 +223,71 @@ Require(MathF.Abs(inspectOutput.RespiratoryCoupling) <
 Require(inspectOutput.NeckStabilization > idlePrecisionOutput.NeckStabilization,
     "Precision inspection must recruit neck stabilization");
 
+
+var gazeController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput gazeOutput = default;
+for (int i = 0; i < 30; i++)
+    gazeOutput = gazeController.Step(
+        1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+        new Vector3(15f, 120f, 0f), 0f, true, ActorAction.Alert,
+        0f, restedPhysiology.Snapshot, 0f, i / 60f, 0f, 1f);
+Require(gazeOutput.EyeCounterYawDegrees < -6f,
+    "Vestibulo-ocular yaw must oppose actor turn");
+Require(gazeOutput.EyeCounterPitchDegrees < -0.5f,
+    "Vestibulo-ocular pitch must oppose actor pitch");
+Require(gazeOutput.HeadCounterYawDegrees < 0f,
+    "Head stabilization must oppose actor yaw");
+
+var landingController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput fallingOutput = default;
+for (int i = 0; i < 24; i++)
+    fallingOutput = landingController.Step(
+        1f / 60f, 0f, 2f, Vector3.zero, Vector3.zero,
+        Vector3.zero, -5.2f, false, ActorAction.Fall, 0f,
+        restedPhysiology.Snapshot, 0.2f, i / 60f, 0f, 0.4f);
+Require(fallingOutput.LandingAbsorption > 0.55f,
+    "Descending actors must pre-activate landing absorption");
+Require(fallingOutput.LeftKneeFlexion > 0.15f,
+    "Predicted landing must increase knee flexion");
+Require(fallingOutput.CoContraction > 0.1f,
+    "Predicted landing must brace antagonist muscles");
+
+var dryFootPhysiology = new ActorPhysiologyModel();
+var wetFootPhysiology = new ActorPhysiologyModel();
+dryFootPhysiology.Step(0.0167f, 0.4f, 0f, 0f, 18f, 0f, 0f);
+wetFootPhysiology.Step(0.0167f, 0.4f, 0f, 0f, 18f, 1f, 0f);
+var dryFootController = new ActorNeuroMotorSystem();
+var wetFootController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput dryFoot = default;
+ActorNeuroMotorOutput wetFoot = default;
+for (int i = 0; i < 30; i++)
+{
+    float time = i / 60f;
+    dryFoot = dryFootController.Step(1f / 60f, 0.7f, 3f,
+        new Vector3(2f, 0f, 0f), new Vector3(8f, 0f, 0f),
+        Vector3.zero, 0f, true, ActorAction.Run, 0f,
+        dryFootPhysiology.Snapshot, 0f, time, 0f, 0f);
+    wetFoot = wetFootController.Step(1f / 60f, 0.7f, 3f,
+        new Vector3(2f, 0f, 0f), new Vector3(8f, 0f, 0f),
+        Vector3.zero, 0f, true, ActorAction.Run, 0f,
+        wetFootPhysiology.Snapshot, 0f, time, 0f, 0f);
+}
+Require(wetFoot.SlipRisk > dryFoot.SlipRisk + 0.2f,
+    "Wet lateral movement must raise slip risk");
+Require(wetFoot.CoContraction > dryFoot.CoContraction,
+    "Slip risk must recruit protective co-contraction");
+Require(wetFoot.LeftAnkleStiffness > dryFoot.LeftAnkleStiffness,
+    "Slip risk must recruit ankle stabilization");
+
+var leanController = new ActorNeuroMotorSystem();
+ActorNeuroMotorOutput leanOutput = leanController.Step(
+    1f / 60f, 0f, 1f, new Vector3(0.3f, 0f, 0f),
+    new Vector3(6f, 0f, 0f), Vector3.zero, 0f,
+    true, ActorAction.Run, 0f, restedPhysiology.Snapshot,
+    0f, 0f, 0f, 0f);
+Require(leanOutput.AnticipatoryLeanRollDegrees < 0f,
+    "Trunk roll must oppose lateral acceleration");
+
 var allocationController = new ActorNeuroMotorSystem();
 for (int i = 0; i < 1000; i++)
     allocationController.Step(1f / 60f, i * 0.05f, 3f, Vector3.zero,
@@ -238,5 +303,5 @@ Require(allocationsAfter == allocationsBefore,
     $"Neuromotor Step allocated {allocationsAfter - allocationsBefore} bytes over 5000 frames");
 
 Console.WriteLine("Ajax animation tuning: 17 deterministic contracts passed.");
-Console.WriteLine("Ajax neuro-musculoskeletal controller: 11 behavioral contracts passed; 5000-step allocation check passed.");
+Console.WriteLine("Ajax neuro-musculoskeletal controller: 15 behavioral contracts passed; 5000-step allocation check passed.");
 

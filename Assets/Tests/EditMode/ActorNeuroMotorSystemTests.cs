@@ -238,6 +238,84 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void VestibuloOcularResponseCounterRotatesAgainstActorTurn()
+        {
+            var controller = new ActorNeuroMotorSystem();
+            ActorNeuroMotorOutput output = default;
+            for (int i = 0; i < 30; i++)
+            {
+                output = controller.Step(
+                    1f / 60f, 0f, 0f, Vector3.zero, Vector3.zero,
+                    new Vector3(15f, 120f, 0f), 0f, true, ActorAction.Alert,
+                    0f, RestingPhysiology(), 0f, i / 60f, 0f, 1f);
+            }
+
+            Assert.Less(output.EyeCounterYawDegrees, -6f);
+            Assert.Less(output.EyeCounterPitchDegrees, -0.5f);
+            Assert.Less(output.HeadCounterYawDegrees, 0f);
+        }
+
+        [Test]
+        public void PredictiveLandingAbsorptionActivatesBeforeGroundContact()
+        {
+            var controller = new ActorNeuroMotorSystem();
+            ActorNeuroMotorOutput falling = default;
+            for (int i = 0; i < 24; i++)
+                falling = controller.Step(
+                    1f / 60f, 0f, 2f, Vector3.zero, Vector3.zero,
+                    Vector3.zero, -5.2f, false, ActorAction.Fall, 0f,
+                    RestingPhysiology(), 0.2f, i / 60f, 0f, 0.4f);
+
+            Assert.Greater(falling.LandingAbsorption, 0.55f);
+            Assert.Greater(falling.LeftKneeFlexion, 0.15f);
+            Assert.Greater(falling.CoContraction, 0.1f);
+        }
+
+        [Test]
+        public void WetLateralMovementRaisesSlipRiskAndProtectiveStiffness()
+        {
+            var dryModel = new ActorPhysiologyModel();
+            var wetModel = new ActorPhysiologyModel();
+            dryModel.Step(0.0167f, 0.4f, 0f, 0f, 18f, 0f, 0f);
+            wetModel.Step(0.0167f, 0.4f, 0f, 0f, 18f, 1f, 0f);
+
+            var dryController = new ActorNeuroMotorSystem();
+            var wetController = new ActorNeuroMotorSystem();
+            ActorNeuroMotorOutput dry = default;
+            ActorNeuroMotorOutput wet = default;
+            for (int i = 0; i < 30; i++)
+            {
+                dry = dryController.Step(
+                    1f / 60f, 0.7f, 3f, new Vector3(2f, 0f, 0f),
+                    new Vector3(8f, 0f, 0f), Vector3.zero, 0f,
+                    true, ActorAction.Run, 0f, dryModel.Snapshot,
+                    0f, i / 60f, 0f, 0f);
+                wet = wetController.Step(
+                    1f / 60f, 0.7f, 3f, new Vector3(2f, 0f, 0f),
+                    new Vector3(8f, 0f, 0f), Vector3.zero, 0f,
+                    true, ActorAction.Run, 0f, wetModel.Snapshot,
+                    0f, i / 60f, 0f, 0f);
+            }
+
+            Assert.Greater(wet.SlipRisk, dry.SlipRisk + 0.2f);
+            Assert.Greater(wet.CoContraction, dry.CoContraction);
+            Assert.Greater(wet.LeftAnkleStiffness, dry.LeftAnkleStiffness);
+        }
+
+        [Test]
+        public void PredictiveTrunkLeanOpposesLateralAcceleration()
+        {
+            var controller = new ActorNeuroMotorSystem();
+            ActorNeuroMotorOutput output = controller.Step(
+                1f / 60f, 0f, 1f, new Vector3(0.3f, 0f, 0f),
+                new Vector3(6f, 0f, 0f), Vector3.zero, 0f,
+                true, ActorAction.Run, 0f, RestingPhysiology(),
+                0f, 0f, 0f, 0f);
+
+            Assert.Less(output.AnticipatoryLeanRollDegrees, 0f);
+        }
+
+        [Test]
         public void ResetRemovesPreviousMotorState()
         {
             var controller = new ActorNeuroMotorSystem();
