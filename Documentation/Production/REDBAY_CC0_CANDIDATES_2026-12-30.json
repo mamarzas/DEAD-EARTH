@@ -251,11 +251,11 @@
       "id": "tevy-flat-bottomed-boat",
       "name": "Flat-Bottomed Boat",
       "publisher": "Tevy public model catalogue",
-      "sourcePage": "https://tevy.dev/models/flat-bottomed-boat/",
-      "directAssetPattern": "https://tevy.dev/models/flat-bottomed-boat/v1/lod{0|1|2}.glb",
+      "sourcePage": "https://tevy.dev/models/flat-bottom-boat",
+      "directAssetPattern": "https://tevy.dev/models/flat-bottom-boat/v1/lod{0|1|2}.glb",
       "license": {
         "spdx": "CC0-1.0",
-        "evidenceUrl": "https://tevy.dev/models/flat-bottomed-boat/"
+        "evidenceUrl": "https://tevy.dev/models/flat-bottom-boat"
       },
       "format": "GLB",
       "dimensionsMeters": {
@@ -302,19 +302,19 @@
             "lod": 0,
             "bytes": 871124,
             "sha256": "03cdbcf3beef64627ba8eb9bc25684199c33d46a64d99f3afba701ef7de8815d",
-            "url": "https://tevy.dev/models/flat-bottomed-boat/v1/lod0.glb"
+            "url": "https://tevy.dev/models/flat-bottom-boat/v1/lod0.glb"
           },
           {
             "lod": 1,
             "bytes": 274936,
             "sha256": "d751782bcce976b3550d630f7a7bc5b93554256e812bbf9fb6345dbee96f75ed",
-            "url": "https://tevy.dev/models/flat-bottomed-boat/v1/lod1.glb"
+            "url": "https://tevy.dev/models/flat-bottom-boat/v1/lod1.glb"
           },
           {
             "lod": 2,
             "bytes": 84196,
             "sha256": "fa050e18fb81b17f15219b5aa6cad2a1f118afee348f151a48445a25ff54f1b9",
-            "url": "https://tevy.dev/models/flat-bottomed-boat/v1/lod2.glb"
+            "url": "https://tevy.dev/models/flat-bottom-boat/v1/lod2.glb"
           }
         ]
       }
