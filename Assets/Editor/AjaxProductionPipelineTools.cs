@@ -45,6 +45,7 @@ namespace DeadEarth.Editor
             public int rigLayerCount;
             public int twoBoneConstraintCount;
             public int multiAimConstraintCount;
+            public int pelvisBalanceConstraintCount;
             public bool motionMatchingBuilt;
             public int motionMatchingClipCount;
             public int motionMatchingSampleCount;
@@ -183,10 +184,13 @@ namespace DeadEarth.Editor
                 animator.GetComponentsInChildren<TwoBoneIKConstraint>(true);
             MultiAimConstraint[] aimConstraints =
                 animator.GetComponentsInChildren<MultiAimConstraint>(true);
+            MultiPositionConstraint[] pelvisConstraints =
+                animator.GetComponentsInChildren<MultiPositionConstraint>(true);
             int validLimbConstraints = limbConstraints.Count(item => item && item.IsValid());
             int validAimConstraints = aimConstraints.Count(item => item && item.IsValid());
+            int validPelvisConstraints = pelvisConstraints.Count(item => item && item.IsValid());
             if (!rigBuilder || !rigRuntime || !rigRuntime.enabled ||
-                validLimbConstraints != 4 || validAimConstraints < 2 ||
+                validLimbConstraints != 4 || validAimConstraints < 2 || validPelvisConstraints != 1 ||
                 rigBuilder.layers.Count == 0)
                 throw new InvalidOperationException(
                     "AjaxRigged does not contain a valid four-limb Animation Rigging layer and torso aim distribution.");
@@ -259,6 +263,7 @@ namespace DeadEarth.Editor
                 rigLayerCount = rigBuilder.layers.Count,
                 twoBoneConstraintCount = validLimbConstraints,
                 multiAimConstraintCount = validAimConstraints,
+                pelvisBalanceConstraintCount = validPelvisConstraints,
                 motionMatchingBuilt = motionMatchingRuntime != null &&
                     motionMatchingRuntime.Database == motionMatchingDatabase,
                 motionMatchingClipCount = motionMatchingDatabase.Clips.Length,
