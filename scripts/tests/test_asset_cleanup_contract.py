@@ -20,10 +20,12 @@ class RepositoryCleanupContractTests(unittest.TestCase):
 
     def test_all_campaign_weapon_visual_references_resolve_to_glb_payloads(self):
         expected = {
-            "ViperSMG": "q-guns50-submachinegun-1",
-            "Breach12": "q-guns50-shotgun-1",
-            "SentinelAR": "q-guns50-assaultrifle2-1",
-            "Longwatch": "q-guns50-sniperrifle-1",
+            "K9": "K9",
+            "AR4": "AR4",
+            "ViperSMG": "ViperSMG",
+            "Breach12": "Breach12",
+            "SentinelAR": "SentinelAR",
+            "Longwatch": "Longwatch",
         }
         weapons = ROOT / "Assets" / "Resources" / "Weapons"
         models = ROOT / "Assets" / "Resources" / "Models" / "Imported" / "Weapons"
@@ -39,9 +41,18 @@ class RepositoryCleanupContractTests(unittest.TestCase):
                 self.assertTrue(payload.is_file(), f"Missing runtime model: {payload}")
                 self.assertEqual(payload.read_bytes()[:4], b"glTF")
 
-    def test_runtime_loader_uses_the_imported_weapon_resource_path(self):
+    def test_knife_and_grenades_resolve_to_runtime_combat_item_payloads(self):
+        models = ROOT / "Assets" / "Resources" / "Models" / "Imported" / "CombatItems"
+        for item_id in ("CombatKnife", "FragGrenade", "SmokeGrenade", "FlashGrenade"):
+            with self.subTest(item=item_id):
+                payload = models / f"{item_id}.glb"
+                self.assertTrue(payload.is_file(), f"Missing combat-item model: {payload}")
+                self.assertEqual(payload.read_bytes()[:4], b"glTF")
+
+    def test_runtime_loader_resolves_weapon_and_combat_item_resource_paths(self):
         source = (ROOT / "Assets" / "Scripts" / "World" / "FieldModels.cs").read_text(encoding="utf-8")
         self.assertIn('Resources.Load<GameObject>("Models/Imported/Weapons/" + name)', source)
+        self.assertIn('Resources.Load<GameObject>("Models/Imported/CombatItems/" + name)', source)
 
     def test_destructive_red_bay_builders_use_the_fail_closed_editor_guard(self):
         guard = ROOT / "Assets" / "Editor" / "EditorDestructiveOperationGuard.cs"
