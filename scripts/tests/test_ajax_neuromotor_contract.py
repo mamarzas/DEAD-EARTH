@@ -101,6 +101,18 @@ class AjaxNeuroMotorContractTests(unittest.TestCase):
         self.assertIn("ReloadDexterity", embodiment)
         self.assertIn("weaponReloadProgress", embodiment)
 
+    def test_neuromotor_aim_stability_is_connected_to_ballistic_spread(self):
+        weapon = source("Assets/Scripts/Combat/WeaponController.cs")
+        tuning = source("Assets/Scripts/Combat/WeaponAccuracyTuning.cs")
+        embodiment = source("Assets/Scripts/Characters/ActorEmbodiment.cs")
+        self.assertIn("public float AimStability", embodiment)
+        self.assertIn("WeaponAccuracyTuning.ApplyAimStability", weapon)
+        self.assertIn("ownerEmbodiment.AimStability", weapon)
+        self.assertIn("baseSpread", weapon)
+        self.assertIn("MinimumAimSpreadMultiplier", tuning)
+        self.assertIn("MaximumAimSpreadMultiplier", tuning)
+        self.assertIn("if (!isAiming)", tuning)
+
     def test_neuromotor_regression_suite_exercises_physiology_reflexes_and_determinism(self):
         tests = source("Assets/Tests/EditMode/ActorNeuroMotorSystemTests.cs")
         for token in (

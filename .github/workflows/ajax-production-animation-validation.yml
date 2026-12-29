@@ -13,6 +13,7 @@ on:
       - "scripts/tests/test_ajax_neuromotor_contract.py"
       - "Assets/Scripts/Characters/FieldActor.cs"
       - "Assets/Scripts/Combat/WeaponController.cs"
+      - "Assets/Scripts/Combat/WeaponAccuracyTuning.cs"
       - "Assets/Editor/AjaxRiggedCandidateTools.cs"
       - "Assets/Editor/AjaxAnimationLibraryTools.cs"
       - "Assets/Editor/AjaxProductionPipelineTools.cs"

@@ -363,6 +363,28 @@ for (int i = 0; i < 90; i++)
 Near(recoveredFire.WeaponRecoilPitchDegrees, 0f,
     "Weapon recoil must return to baseline", 0.1f);
 
+
+Near(WeaponAccuracyTuning.ApplyAimStability(3f, 1f, true), 2.34f,
+    "Full neuromotor aim stability spread");
+Near(WeaponAccuracyTuning.ApplyAimStability(3f, 0f, true), 3.36f,
+    "Unstable aim spread");
+Near(WeaponAccuracyTuning.ApplyAimStability(3f, 0.5f, true), 2.85f,
+    "Midpoint aim spread");
+Near(WeaponAccuracyTuning.ApplyAimStability(3f, 1f, false), 3f,
+    "Hip-fire spread stays independent of aim stabilisation");
+Near(WeaponAccuracyTuning.ApplyAimStability(3f, float.NaN, true), 3.36f,
+    "Invalid aim-stability input falls back to unstable hold");
+Near(WeaponAccuracyTuning.ApplyAimStability(float.NaN, 1f, true), 0f,
+    "Non-finite base spread fails closed");
+Require(
+    WeaponAccuracyTuning.ApplyAimStability(4f, 0.2f, true) >
+    WeaponAccuracyTuning.ApplyAimStability(4f, 0.5f, true),
+    "Aim spread must decrease monotonically as neuromotor stability improves");
+Require(
+    WeaponAccuracyTuning.ApplyAimStability(4f, 0.5f, true) >
+    WeaponAccuracyTuning.ApplyAimStability(4f, 0.8f, true),
+    "Aim spread must continue decreasing with improved stability");
+
 var allocationController = new ActorNeuroMotorSystem();
 for (int i = 0; i < 1000; i++)
     allocationController.Step(1f / 60f, i * 0.05f, 3f, Vector3.zero,
@@ -379,4 +401,5 @@ Require(allocationsAfter == allocationsBefore,
 
 Console.WriteLine("Ajax animation tuning: 17 deterministic contracts passed.");
 Console.WriteLine("Ajax neuro-musculoskeletal controller: 18 behavioral contracts passed; 5000-step allocation check passed.");
+Console.WriteLine("Weapon aim-accuracy transfer: 8 deterministic math contracts passed.");
 
