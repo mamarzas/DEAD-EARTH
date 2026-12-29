@@ -41,20 +41,20 @@ def main() -> int:
         return 2
     tracked_binary_paths = [
         item.decode("utf-8", errors="strict")
-        for item in tracked_result.stdout.split(b"\\0")
+        for item in tracked_result.stdout.split(b"\0")
         if item
     ]
     if tracked_binary_paths:
         attr_result = subprocess.run(
             ["git", "-C", str(root), "check-attr", "--stdin", "-z", "filter"],
-            input=b"\\0".join(path.encode("utf-8") for path in tracked_binary_paths) + b"\\0",
+            input=b"\0".join(path.encode("utf-8") for path in tracked_binary_paths) + b"\0",
             check=False,
             capture_output=True,
         )
         if attr_result.returncode != 0:
             print("ERROR: git check-attr for binary assets failed:", file=sys.stderr)
             return 2
-        fields = attr_result.stdout.split(b"\\0")
+        fields = attr_result.stdout.split(b"\0")
         attribute_map = {}
         for index in range(0, len(fields) - 2, 3):
             path, attribute, value = fields[index:index + 3]
