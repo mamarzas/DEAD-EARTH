@@ -1,0 +1,280 @@
+using UnityEngine;
+
+namespace DeadEarth.Characters
+{
+    /// <summary>
+    /// Runtime query adapter for the offline-baked motion matching database.
+    /// FieldActor remains responsible for semantic state selection and root
+    /// translation. This component only chooses a compatible in-place motion clip.
+    /// </summary>
+    [DefaultExecutionOrder(12000)]
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(Animator))]
+    public sealed class ActorMotionMatchingRuntime : MonoBehaviour
+    {
+        private const float SearchIntervalSeconds = 0.10f;
+        private const float TransitionSeconds = 0.12f;
+        private const float MinimumSearchSpeed = 0.12f;
+
+        [SerializeField] private MotionMatchingDatabase database;
+        [SerializeField, Min(0f)] private float poseWeight = 1f;
+        [SerializeField, Min(0f)] private float velocityWeight = 0.35f;
+        [SerializeField, Min(0f)] private float trajectoryWeight = 1.8f;
+        [SerializeField, Min(0f)] private float contactWeight = 4.5f;
+        [SerializeField, Min(0f)] private float continuityWeight = 0.65f;
+        [SerializeField, Min(0.01f)] private float minimumSameClipSeparation = 0.12f;
+
+        private Animator animator;
+        private ActorEmbodiment embodiment;
+        private ThirdPersonExplorer movement;
+        private ActorHumanoidContactIK contactIk;
+        private Transform[] poseTransforms;
+        private MotionMatchingCandidate[] candidates;
+        private float[] pose;
+        private float[] velocity;
+        private float[] trajectory;
+        private float[] previousPose;
+        private bool hasPreviousPose;
+        private Quaternion previousRootRotation;
+        private bool hasPreviousRootRotation;
+        private float nextSearchTime;
+        private int currentClipIndex = -1;
+        private float currentClipTime;
+
+        public bool IsDatabaseReady { get; private set; }
+        public int CurrentClipIndex => currentClipIndex;
+
+        private void Awake()
+        {
+            animator = GetComponent<Animator>();
+            embodiment = GetComponentInParent<ActorEmbodiment>();
+            movement = GetComponentInParent<ThirdPersonExplorer>();
+            contactIk = GetComponent<ActorHumanoidContactIK>();
+            InitializeDatabase();
+        }
+
+        private void InitializeDatabase()
+        {
+            IsDatabaseReady = false;
+            if (!database || !animator || !animator.avatar ||
+                !animator.avatar.isValid || !animator.avatar.isHuman ||
+                !database.Validate(out string error))
+            {
+                if (database)
+                    Debug.LogWarning("[Motion Matching] Database rejected: " +
+                        (database.Validate(out error) ? "unknown error" : error), this);
+                return;
+            }
+
+            HumanBodyBones[] bones = database.PoseBones;
+            poseTransforms = new Transform[bones.Length];
+            for (int i = 0; i < bones.Length; i++)
+            {
+                poseTransforms[i] = animator.GetBoneTransform(bones[i]);
+                if (!poseTransforms[i])
+                {
+                    Debug.LogWarning("[Motion Matching] Avatar is missing mapped pose bone " +
+                        bones[i] + "; search disabled.", this);
+                    return;
+                }
+            }
+
+            try
+            {
+                candidates = database.CreateCandidateCache();
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning("[Motion Matching] Candidate cache rejected: " +
+                    exception.Message, this);
+                return;
+            }
+
+            pose = new float[database.PoseDimension];
+            velocity = new float[database.VelocityDimension];
+            trajectory = new float[database.TrajectoryDimension];
+            previousPose = new float[database.PoseDimension];
+            IsDatabaseReady = true;
+        }
+
+        public void Bind(MotionMatchingDatabase value)
+        {
+            database = value;
+            InitializeDatabase();
+        }
+
+        private void Update()
+        {
+            if (!IsDatabaseReady || !animator || !animator.isHuman ||
+                !animator.runtimeAnimatorController || !embodiment)
+                return;
+
+            ActorAction action = embodiment.CurrentAction;
+            if (!embodiment.IsGrounded ||
+                (action != ActorAction.Walk && action != ActorAction.Run &&
+                 action != ActorAction.Crouch))
+            {
+                hasPreviousPose = false;
+                hasPreviousRootRotation = false;
+                return;
+            }
+
+            float speed = movement ? movement.MeasuredGroundSpeed : embodiment.GroundSpeed;
+            if (speed < MinimumSearchSpeed)
+            {
+                hasPreviousPose = false;
+                return;
+            }
+
+            float deltaTime = Mathf.Max(Time.deltaTime, 0.0001f);
+            CapturePose();
+            if (hasPreviousPose)
+            {
+                for (int i = 0; i < pose.Length; i++)
+                    velocity[i] = (pose[i] - previousPose[i]) / deltaTime;
+            }
+            else
+            {
+                System.Array.Clear(velocity, 0, velocity.Length);
+            }
+
+            BuildTrajectory(speed, deltaTime);
+            database.NormalizeQuery(pose, velocity, trajectory);
+            System.Array.Copy(pose, previousPose, pose.Length);
+            hasPreviousPose = true;
+
+            if (Time.time < nextSearchTime)
+                return;
+            nextSearchTime = Time.time + SearchIntervalSeconds;
+
+            int actionTag = action == ActorAction.Crouch ? 3 :
+                speed >= 2.8f ? 2 : 1;
+            MotionMatchingWeights weights = new MotionMatchingWeights(
+                poseWeight, velocityWeight, trajectoryWeight,
+                contactWeight, continuityWeight);
+
+            MotionContactMask contacts = contactIk
+                ? contactIk.CurrentContactMask : MotionContactMask.None;
+
+            float normalizedCurrentTime = 0f;
+            if (currentClipIndex >= 0 && currentClipIndex < database.Clips.Length)
+            {
+                MotionMatchingClipRecord current = database.Clips[currentClipIndex];
+                normalizedCurrentTime = currentClipTime;
+            }
+
+            if (!MotionMatchingSearchCore.TryFindBestMatch(
+                pose, velocity, trajectory, contacts,
+                database.PoseFeatures, database.VelocityFeatures,
+                database.TrajectoryFeatures, candidates,
+                database.PoseDimension, database.VelocityDimension,
+                database.TrajectoryDimension, actionTag,
+                currentClipIndex, normalizedCurrentTime,
+                minimumSameClipSeparation, weights,
+                out MotionMatchingMatch match))
+                return;
+
+            ApplyMatch(match);
+        }
+
+        private void CapturePose()
+        {
+            Transform root = animator.transform;
+            Quaternion inverseRoot = Quaternion.Inverse(root.rotation);
+            int cursor = 0;
+
+            for (int i = 0; i < poseTransforms.Length; i++)
+            {
+                Transform bone = poseTransforms[i];
+                Vector3 localPosition = root.InverseTransformPoint(bone.position);
+                Quaternion localRotation = inverseRoot * bone.rotation;
+                Vector3 rotationVector = QuaternionToRotationVector(localRotation);
+
+                pose[cursor++] = localPosition.x;
+                pose[cursor++] = localPosition.y;
+                pose[cursor++] = localPosition.z;
+                pose[cursor++] = rotationVector.x;
+                pose[cursor++] = rotationVector.y;
+                pose[cursor++] = rotationVector.z;
+            }
+        }
+
+        private void BuildTrajectory(float speed, float deltaTime)
+        {
+            Transform root = animator.transform;
+            float yawRate = 0f;
+            if (hasPreviousRootRotation)
+                yawRate = Mathf.DeltaAngle(
+                    previousRootRotation.eulerAngles.y, root.eulerAngles.y) / deltaTime;
+            previousRootRotation = root.rotation;
+            hasPreviousRootRotation = true;
+
+            Vector3 localVelocity = root.InverseTransformDirection(root.forward * speed);
+            const float h0 = 0.20f;
+            const float h1 = 0.40f;
+            const float h2 = 0.60f;
+            WriteTrajectoryHorizon(0, localVelocity, yawRate, h0);
+            WriteTrajectoryHorizon(3, localVelocity, yawRate, h1);
+            WriteTrajectoryHorizon(6, localVelocity, yawRate, h2);
+        }
+
+        private void WriteTrajectoryHorizon(
+            int offset, Vector3 localVelocity, float yawRate, float horizon)
+        {
+            trajectory[offset] = localVelocity.x * horizon;
+            trajectory[offset + 1] = localVelocity.z * horizon;
+            trajectory[offset + 2] = yawRate * Mathf.Deg2Rad * horizon;
+        }
+
+        private void ApplyMatch(MotionMatchingMatch match)
+        {
+            if (match.ClipIndex < 0 || match.ClipIndex >= database.Clips.Length)
+                return;
+
+            MotionMatchingClipRecord clip = database.Clips[match.ClipIndex];
+            int stateHash = Animator.StringToHash(clip.stateName);
+            if (!animator.HasState(0, stateHash))
+                return;
+
+            AnimatorStateInfo current = animator.GetCurrentAnimatorStateInfo(0);
+            bool alreadyPlaying = current.fullPathHash == stateHash ||
+                current.shortNameHash == stateHash;
+            float targetNormalizedTime = Mathf.Clamp01(
+                match.TimeSeconds / Mathf.Max(0.01f, clip.durationSeconds));
+
+            if (!alreadyPlaying)
+            {
+                animator.CrossFadeInFixedTime(
+                    stateHash, TransitionSeconds, 0, targetNormalizedTime);
+            }
+            else if (Mathf.Abs(current.normalizedTime - targetNormalizedTime) > 0.32f)
+            {
+                animator.CrossFadeInFixedTime(
+                    stateHash, TransitionSeconds * 0.5f, 0, targetNormalizedTime);
+            }
+
+            currentClipIndex = match.ClipIndex;
+            currentClipTime = match.TimeSeconds;
+        }
+
+        private static Vector3 QuaternionToRotationVector(Quaternion rotation)
+        {
+            rotation.ToAngleAxis(out float angleDegrees, out Vector3 axis);
+            if (angleDegrees > 180f)
+                angleDegrees -= 360f;
+            if (axis.sqrMagnitude < 0.000001f || float.IsNaN(angleDegrees) ||
+                float.IsInfinity(angleDegrees))
+                return Vector3.zero;
+            return axis.normalized * (angleDegrees * Mathf.Deg2Rad);
+        }
+
+        private void OnDisable()
+        {
+            IsDatabaseReady = false;
+            hasPreviousPose = false;
+            hasPreviousRootRotation = false;
+            currentClipIndex = -1;
+            nextSearchTime = 0f;
+        }
+    }
+}
