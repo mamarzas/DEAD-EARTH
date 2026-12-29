@@ -87,6 +87,9 @@ namespace DeadEarth.Encounters
                 return "At least two encounter waves are required.";
 
             HashSet<string> profileIds = new HashSet<string>(StringComparer.Ordinal);
+            string sharedSquadId = null;
+            string sharedCommandGroupId = null;
+            int commanderCount = 0;
             for (int i = 0; i < profiles.Length; i++)
             {
                 EnemyCharacterProfile profile = profiles[i];
@@ -97,6 +100,17 @@ namespace DeadEarth.Encounters
                     return "Every profile needs a unique id, callSign, squadId and commandGroupId.";
                 if (!profileIds.Add(profile.id))
                     return "Duplicate enemy profile ID: " + profile.id + ".";
+                if (sharedSquadId == null)
+                {
+                    sharedSquadId = profile.squadId;
+                    sharedCommandGroupId = profile.commandGroupId;
+                }
+                else if (!string.Equals(sharedSquadId, profile.squadId, StringComparison.Ordinal) ||
+                         !string.Equals(sharedCommandGroupId, profile.commandGroupId, StringComparison.Ordinal))
+                {
+                    return "Encounter profiles must share one squadId and one commandGroupId.";
+                }
+                if (profile.isCommander) commanderCount++;
                 if (string.IsNullOrWhiteSpace(profile.displayNameEn) ||
                     string.IsNullOrWhiteSpace(profile.displayNameFa) ||
                     string.IsNullOrWhiteSpace(profile.contactEn) ||
@@ -152,6 +166,8 @@ namespace DeadEarth.Encounters
 
             if (!hasStart || !hasDetaineeRelease)
                 return "Scenario must contain both on_start and detainee_released waves.";
+            if (commanderCount != 1)
+                return "The encounter squad must declare exactly one commander profile.";
             if (usedProfileIds.Count != profiles.Length)
                 return "Every profile must be assigned to exactly one hostile actor.";
             return string.Empty;

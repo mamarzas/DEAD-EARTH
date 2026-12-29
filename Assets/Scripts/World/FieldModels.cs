@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using DeadEarth.Settings;
 using Object = UnityEngine.Object;
 
 namespace DeadEarth.World
@@ -60,11 +61,49 @@ namespace DeadEarth.World
             }
         }
 
+        private static string ResolveMobileVariant(string modelName)
+        {
+            if (!Application.isMobilePlatform || string.IsNullOrWhiteSpace(modelName) ||
+                modelName.EndsWith("Mobile", StringComparison.Ordinal))
+                return modelName;
+
+            // Performance is an explicit content-tier request. The runtime budget
+            // governor separately adjusts LOD bias/shadows and never changes saved settings.
+            if (GameSettings.Current == null || GameSettings.Current.qualityLevel > 0)
+                return modelName;
+
+            switch (modelName)
+            {
+                case "Airman":
+                case "Eldraski":
+                case "Sentry":
+                case "Warden":
+                case "Blaze":
+                case "Crow":
+                case "Cypher":
+                case "Marlowe":
+                case "Medix":
+                case "Shadow":
+                    break;
+                default:
+                    return modelName;
+            }
+
+            string mobileName = modelName + "Mobile";
+            if (Resources.Load<GameObject>("Models/Imported/Characters/" + mobileName) ||
+                Resources.Load<TextAsset>("Models/" + mobileName))
+                return mobileName;
+            return modelName;
+        }
+
         public GameObject Spawn(string name, Transform parent = null)
         {
             if (disposed)
                 throw new System.ObjectDisposedException(nameof(FieldModels),
                     "A disposed field-model library cannot create new instances.");
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException("A model Resource name is required.", nameof(name));
+            name = ResolveMobileVariant(name);
 
             if (instancePools.TryGetValue(name, out var pool) && pool.Count > 0)
             {

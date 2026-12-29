@@ -51,7 +51,6 @@ namespace DeadEarth.Encounters
         private bool initialized;
         private bool cleanedUp;
         private float alertLevel;
-        private float lastCalloutAt;
         private Coroutine respawnRoutine;
 
         public int Phase => phase;
@@ -136,6 +135,7 @@ namespace DeadEarth.Encounters
             Debug.Log(
                 "Quarantine Docks Encounter Lab initialized: " + scenario.scenarioId +
                 " | wave count: " + scenario.waves.Length +
+                " | profiles: " + scenario.profiles.Length +
                 " | initial hostiles: " + hostiles.Count +
                 " | shared squad: qd-perimeter / quarantine-ops" +
                 " | NavMesh validated | campaign persistence disabled.", this);
@@ -199,6 +199,10 @@ namespace DeadEarth.Encounters
                 EnemyCharacterProfile profile = scenario.FindProfile(spawnSpec.profileId);
                 if (profile == null)
                     throw new InvalidOperationException("Missing runtime profile " + spawnSpec.profileId + ".");
+                if (string.IsNullOrWhiteSpace(profile.squadId) ||
+                    string.IsNullOrWhiteSpace(profile.commandGroupId))
+                    throw new InvalidOperationException(
+                        "Profile " + profile.id + " has no tactical squad or command-group identity.");
 
                 if (!TrySample(spawnSpec.spawn.Position, out Vector3 spawn))
                     throw new InvalidOperationException("Hostile spawn " + spawnSpec.patrolId + " has no NavMesh sample.");
@@ -284,7 +288,6 @@ namespace DeadEarth.Encounters
             if (float.IsNaN(gain) || float.IsInfinity(gain))
                 return;
             alertLevel = Mathf.Clamp(alertLevel + gain, 0f, 100f);
-            lastCalloutAt = Time.unscaledTime;
         }
 
         private void CreateObjectives(Vector3 relayPosition, Vector3 detaineePosition, Vector3 extractionPosition)

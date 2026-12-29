@@ -65,9 +65,9 @@ class QuarantineDocksNextGenScenarioContracts(unittest.TestCase):
         data = json.loads(read("Assets/Resources/Encounters/QuarantineDocksEncounterLab.json"))
         points = [
             data["playerSpawn"],
-            data["objectives"]["signalRelay"],
-            data["objectives"]["detainee"],
-            data["objectives"]["extraction"],
+            data["signalRelay"],
+            data["detainee"],
+            data["extraction"],
         ]
         for wave in data["waves"]:
             for hostile in wave["hostiles"]:
@@ -80,9 +80,14 @@ class QuarantineDocksNextGenScenarioContracts(unittest.TestCase):
         runtime = read("Assets/Scripts/Encounters/QuarantineDocksEncounterLab.cs")
         self.assertIn('Resources.Load<TextAsset>("Encounters/QuarantineDocksEncounterLab")', runtime)
         self.assertIn("scenario.profiles", runtime)
+        self.assertIn("scenario.FindProfile", runtime)
         self.assertIn("profile.squadId", runtime)
+        self.assertIn("profile.commandGroupId", runtime)
         self.assertRegex(runtime, r"\.Enemy\([^;]+profile")
         self.assertIn("CalloutRaised +=", runtime)
+        scenario = read("Assets/Scripts/Encounters/QuarantineDocksEncounterScenario.cs")
+        self.assertIn("sharedSquadId", scenario)
+        self.assertIn("sharedCommandGroupId", scenario)
         self.assertIn("detainee_released", runtime)
         self.assertIn("HashSet<string>", runtime)
 
