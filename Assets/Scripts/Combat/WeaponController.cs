@@ -248,10 +248,11 @@ namespace DeadEarth.Combat
         public bool StartReloadAudio(double targetDspTime = double.NaN)
         {
             if (!reloading || reloadAudioStarted) return LastReloadAudioHandled;
-            if (mechanicsRuntime && mechanicsRuntime.HasDedicatedAudio)
+            if (mechanicsRuntime && mechanicsRuntime.HasCompleteReloadSequence)
             {
-                // Dedicated mechanical events are emitted from the shared reload phase.
-                // Suppress the legacy monolithic reload cue to avoid double-triggering.
+                // A full magazine + bolt sequence replaces the legacy monolithic reload cue.
+                // Incomplete mechanisms (for example the tube-fed Breach12 without a removable
+                // magazine mesh) keep the broad reload Foley in addition to the verified bolt cues.
                 reloadAudioStarted = true;
                 LastReloadAudioHandled = true;
                 return true;

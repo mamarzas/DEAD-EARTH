@@ -52,6 +52,8 @@ namespace DeadEarth.Tests.EditMode
                 Assert.AreEqual(expectedCueCount, runtime.CueCount,
                     weaponId + " must only create cues for existing mechanical nodes.");
                 Assert.IsTrue(runtime.HasDedicatedAudio);
+                Assert.AreEqual(expectMagazine && expectBolt, runtime.HasCompleteReloadSequence,
+                    weaponId + " complete-sequence decision must follow actual mesh coverage.");
 
                 if (expectMagazine)
                     Assert.That(runtime.MagazineTravelMeters, Is.InRange(0.018f, 0.052f));

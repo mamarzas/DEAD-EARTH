@@ -27,6 +27,7 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
         self.assertIn("mechanicsRuntime.UpdateFallback(Time.time, AudioSettings.dspTime)", weapon)
         self.assertIn("mechanicsRuntime.CompleteReload()", weapon)
         self.assertIn("mechanicsRuntime.CancelAndReset()", weapon)
+        self.assertIn("mechanicsRuntime.HasCompleteReloadSequence", weapon)
 
     def test_legacy_animation_and_animator_both_report_real_reload_phase(self):
         actor = read("Assets/Scripts/Characters/FieldActor.cs")
@@ -43,6 +44,9 @@ class WeaponMechanicsAudioSyncContracts(unittest.TestCase):
         self.assertIn("if (magazine.IsValid)", runtime)
         self.assertIn("if (bolt.IsValid)", runtime)
         self.assertIn("no detachable-magazine node", runtime.lower())
+        self.assertIn("chargingHandle.IsChildOf(boltNode)", runtime)
+        self.assertIn("boltNode.IsChildOf(handleNode)", runtime)
+        self.assertIn("HasCompleteReloadSequence", runtime)
 
     def test_red_bay_mechanical_cues_use_existing_foley_bus_and_pooled_director(self):
         runtime = read("Assets/Scripts/Combat/WeaponMechanicsAudioRuntime.cs")

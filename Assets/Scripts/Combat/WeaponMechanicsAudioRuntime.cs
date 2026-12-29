@@ -37,6 +37,7 @@ namespace DeadEarth.Combat
         private MovingPart magazine;
         private MovingPart bolt;
         private MovingPart chargingHandle;
+        private bool chargingHandleFollowsBolt;
         private CueState[] cues = new CueState[0];
         private string weaponId = string.Empty;
         private float reloadDuration;
@@ -48,12 +49,16 @@ namespace DeadEarth.Combat
         public bool HasDedicatedAudio { get; private set; }
         public bool HasMagazineMotion => magazine.IsValid;
         public bool HasBoltMotion => bolt.IsValid;
-        public bool HasChargingHandleMotion => chargingHandle.IsValid;
+        public bool HasChargingHandleMotion => chargingHandle.IsValid || chargingHandleFollowsBolt;
+        public bool HasCompleteReloadSequence =>
+            HasMagazineMotion && HasBoltMotion && HasDedicatedAudio;
         public int CueCount => cues != null ? cues.Length : 0;
         public string BoundWeaponId => weaponId;
         public float MagazineTravelMeters => WorldTravel(magazine);
         public float BoltTravelMeters => WorldTravel(bolt);
-        public float ChargingHandleTravelMeters => WorldTravel(chargingHandle);
+        public float ChargingHandleTravelMeters => chargingHandle.IsValid
+            ? WorldTravel(chargingHandle)
+            : chargingHandleFollowsBolt ? WorldTravel(bolt) : 0f;
 
         private static float WorldTravel(MovingPart part)
         {
@@ -75,6 +80,7 @@ namespace DeadEarth.Combat
             magazine = default;
             bolt = default;
             chargingHandle = default;
+            chargingHandleFollowsBolt = false;
             muzzle = null;
             HasDedicatedAudio = false;
 
@@ -90,6 +96,20 @@ namespace DeadEarth.Combat
             Transform boltNode = FindExact(nodes, "bolt", "boltcarrier", "slide");
             Transform handleNode = FindExact(nodes, "charginghandle", "charginghandlelever");
 
+            // Some GLB authoring hierarchies attach the handle to the bolt (or the bolt
+            // to the handle). In either case animate the parent assembly once; never apply
+            // the same translation independently to an ancestor and its child.
+            if (boltNode && handleNode)
+            {
+                if (handleNode.IsChildOf(boltNode))
+                    chargingHandleFollowsBolt = true;
+                else if (boltNode.IsChildOf(handleNode))
+                {
+                    boltNode = handleNode;
+                    chargingHandleFollowsBolt = true;
+                }
+            }
+
             magazine = BindPart(magNode, weaponRoot.TransformDirection(Vector3.down),
                 0.018f, 0.052f, 0.28f);
             Vector3 muzzleDirection = muzzle
@@ -97,7 +117,9 @@ namespace DeadEarth.Combat
                 : weaponRoot.forward;
             Vector3 rearward = -muzzleDirection;
             bolt = BindPart(boltNode, rearward, 0.008f, 0.031f, 0.22f);
-            chargingHandle = BindPart(handleNode, rearward, 0.006f, 0.022f, 0.20f);
+            chargingHandle = chargingHandleFollowsBolt
+                ? default
+                : BindPart(handleNode, rearward, 0.006f, 0.022f, 0.20f);
 
             BuildCueTimeline();
         }
