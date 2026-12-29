@@ -18,139 +18,239 @@
   },
   "route_profiles": {
     "main_mission": [
-      {"z_m": -15.0, "height_m": 2.35},
-      {"z_m": 0.0, "height_m": 2.40},
-      {"z_m": 62.0, "height_m": 3.80},
-      {"z_m": 73.0, "height_m": 4.30},
-      {"z_m": 91.0, "height_m": 5.00},
-      {"z_m": 117.0, "height_m": 6.60},
-      {"z_m": 130.0, "height_m": 7.30},
-      {"z_m": 147.0, "height_m": 8.00},
-      {"z_m": 164.0, "height_m": 8.30},
-      {"z_m": 176.0, "height_m": 8.10},
-      {"z_m": 196.0, "height_m": 7.50},
-      {"z_m": 224.0, "height_m": 6.60},
-      {"z_m": 247.0, "height_m": 5.50},
-      {"z_m": 278.0, "height_m": 4.60},
-      {"z_m": 288.0, "height_m": 4.40}
+      {
+        "z_m": -15,
+        "height_m": 2.35
+      },
+      {
+        "z_m": 0,
+        "height_m": 2.4
+      },
+      {
+        "z_m": 62,
+        "height_m": 3.8
+      },
+      {
+        "z_m": 73,
+        "height_m": 4.3
+      },
+      {
+        "z_m": 91,
+        "height_m": 5
+      },
+      {
+        "z_m": 117,
+        "height_m": 6.6
+      },
+      {
+        "z_m": 130,
+        "height_m": 7.3
+      },
+      {
+        "z_m": 147,
+        "height_m": 8
+      },
+      {
+        "z_m": 164,
+        "height_m": 8.3
+      },
+      {
+        "z_m": 176,
+        "height_m": 8.1
+      },
+      {
+        "z_m": 196,
+        "height_m": 7.5
+      },
+      {
+        "z_m": 224,
+        "height_m": 6.6
+      },
+      {
+        "z_m": 247,
+        "height_m": 5.5
+      },
+      {
+        "z_m": 278,
+        "height_m": 4.6
+      },
+      {
+        "z_m": 288,
+        "height_m": 4.4
+      }
     ],
     "north_ridge": [
-      {"z_m": 288.0, "height_m": 4.40},
-      {"z_m": 465.0, "height_m": 12.00},
-      {"z_m": 670.0, "height_m": 26.00},
-      {"z_m": 825.0, "height_m": 39.00}
+      {
+        "z_m": 288,
+        "height_m": 4.4
+      },
+      {
+        "z_m": 465,
+        "height_m": 12
+      },
+      {
+        "z_m": 670,
+        "height_m": 26
+      },
+      {
+        "z_m": 825,
+        "height_m": 39
+      }
     ],
     "west_cove": [
-      {"z_m": 91.0, "height_m": 5.00},
-      {"z_m": 125.0, "height_m": 5.60},
-      {"z_m": 150.0, "height_m": 4.80},
-      {"z_m": 250.0, "height_m": 4.60},
-      {"z_m": 355.0, "height_m": 8.50}
+      {
+        "z_m": 91,
+        "height_m": 5
+      },
+      {
+        "z_m": 125,
+        "height_m": 5.6
+      },
+      {
+        "z_m": 150,
+        "height_m": 4.8
+      },
+      {
+        "z_m": 225,
+        "height_m": 5.9
+      },
+      {
+        "z_m": 250,
+        "height_m": 5.3
+      },
+      {
+        "z_m": 355,
+        "height_m": 8.5
+      }
     ],
     "western_flank": [
-      {"z_m": 105.0, "height_m": 5.70},
-      {"z_m": 130.0, "height_m": 6.80},
-      {"z_m": 158.0, "height_m": 7.90},
-      {"z_m": 180.0, "height_m": 8.60}
+      {
+        "z_m": 105,
+        "height_m": 5.7
+      },
+      {
+        "z_m": 130,
+        "height_m": 6.8
+      },
+      {
+        "z_m": 158,
+        "height_m": 7.9
+      },
+      {
+        "z_m": 180,
+        "height_m": 8.6
+      }
     ],
     "eastern_flank": [
-      {"z_m": 105.0, "height_m": 6.10},
-      {"z_m": 126.0, "height_m": 7.50},
-      {"z_m": 153.0, "height_m": 8.60},
-      {"z_m": 178.0, "height_m": 8.20}
+      {
+        "z_m": 105,
+        "height_m": 6.1
+      },
+      {
+        "z_m": 126,
+        "height_m": 7.5
+      },
+      {
+        "z_m": 153,
+        "height_m": 8.6
+      },
+      {
+        "z_m": 178,
+        "height_m": 8.2
+      }
     ]
   },
   "landforms": {
     "hills": [
       {
         "id": "west_hyrcanian_foothill",
-        "x_center_m": -145.0,
-        "z_center_m": 175.0,
-        "sigma_x_m": 110.0,
-        "sigma_z_m": 95.0,
-        "amplitude_m": 14.0,
-        "z_start_m": 45.0,
-        "z_full_start_m": 105.0,
-        "z_full_end_m": 265.0,
-        "z_end_m": 345.0
+        "x_center_m": -145,
+        "z_center_m": 175,
+        "sigma_x_m": 110,
+        "sigma_z_m": 95,
+        "amplitude_m": 14,
+        "z_start_m": 45,
+        "z_full_start_m": 105,
+        "z_full_end_m": 265,
+        "z_end_m": 345
       },
       {
         "id": "east_hyrcanian_foothill",
-        "x_center_m": 100.0,
-        "z_center_m": 205.0,
-        "sigma_x_m": 100.0,
-        "sigma_z_m": 85.0,
-        "amplitude_m": 11.0,
-        "z_start_m": 45.0,
-        "z_full_start_m": 105.0,
-        "z_full_end_m": 265.0,
-        "z_end_m": 345.0
+        "x_center_m": 100,
+        "z_center_m": 205,
+        "sigma_x_m": 100,
+        "sigma_z_m": 85,
+        "amplitude_m": 11,
+        "z_start_m": 45,
+        "z_full_start_m": 105,
+        "z_full_end_m": 265,
+        "z_end_m": 345
       }
     ],
     "ridges": [
       {
         "id": "black_ridge_primary_spine",
-        "x_intercept_m": 235.0,
-        "z_reference_m": 600.0,
+        "x_intercept_m": 235,
+        "z_reference_m": 600,
         "x_slope_per_m": 0.22,
-        "sine_amplitude_m": 16.0,
+        "sine_amplitude_m": 16,
         "sine_frequency_per_m": 0.009,
-        "phase_rad": 0.0,
-        "core_amplitude_m": 38.0,
-        "core_sigma_m": 72.0,
-        "shoulder_amplitude_m": 9.0,
-        "shoulder_sigma_m": 145.0,
-        "z_start_m": 430.0,
-        "z_full_start_m": 600.0,
-        "z_full_end_m": 910.0,
-        "z_end_m": 985.0
+        "phase_rad": 0,
+        "core_amplitude_m": 38,
+        "core_sigma_m": 72,
+        "shoulder_amplitude_m": 9,
+        "shoulder_sigma_m": 145,
+        "z_start_m": 430,
+        "z_full_start_m": 600,
+        "z_full_end_m": 910,
+        "z_end_m": 985
       },
       {
         "id": "black_ridge_northeast_spur",
-        "x_intercept_m": 390.0,
-        "z_reference_m": 650.0,
+        "x_intercept_m": 390,
+        "z_reference_m": 650,
         "x_slope_per_m": 0.11,
-        "sine_amplitude_m": 12.0,
+        "sine_amplitude_m": 12,
         "sine_frequency_per_m": 0.013,
-        "phase_rad": 0.0,
-        "core_amplitude_m": 22.0,
-        "core_sigma_m": 56.0,
-        "shoulder_amplitude_m": 0.0,
-        "shoulder_sigma_m": 110.0,
-        "z_start_m": 430.0,
-        "z_full_start_m": 600.0,
-        "z_full_end_m": 910.0,
-        "z_end_m": 985.0
+        "phase_rad": 0,
+        "core_amplitude_m": 22,
+        "core_sigma_m": 56,
+        "shoulder_amplitude_m": 0,
+        "shoulder_sigma_m": 110,
+        "z_start_m": 430,
+        "z_full_start_m": 600,
+        "z_full_end_m": 910,
+        "z_end_m": 985
       }
     ],
     "gullies": [
       {
         "id": "west_forest_drainage",
-        "x_intercept_m": -92.0,
-        "z_reference_m": 90.0,
+        "x_intercept_m": -92,
+        "z_reference_m": 90,
         "x_slope_per_m": 0.45,
-        "sine_amplitude_m": 7.0,
+        "sine_amplitude_m": 7,
         "sine_frequency_per_m": 0.017,
         "width_m": 6.5,
         "depth_m": 3.2,
-        "z_start_m": 85.0,
-        "z_full_start_m": 115.0,
-        "z_full_end_m": 195.0,
-        "z_end_m": 225.0
+        "z_start_m": 85,
+        "z_full_start_m": 115,
+        "z_full_end_m": 195,
+        "z_end_m": 225
       },
       {
         "id": "east_forest_drainage",
-        "x_intercept_m": 100.0,
-        "z_reference_m": 100.0,
+        "x_intercept_m": 100,
+        "z_reference_m": 100,
         "x_slope_per_m": 0.12,
-        "sine_amplitude_m": 8.0,
+        "sine_amplitude_m": 8,
         "sine_frequency_per_m": 0.016,
-        "width_m": 5.0,
+        "width_m": 5,
         "depth_m": 2.4,
-        "z_start_m": 90.0,
-        "z_full_start_m": 130.0,
-        "z_full_end_m": 250.0,
-        "z_end_m": 290.0
+        "z_start_m": 90,
+        "z_full_start_m": 130,
+        "z_full_end_m": 250,
+        "z_end_m": 290
       }
     ]
   },
