@@ -29,18 +29,24 @@
 - مخزن حدود 4.1GB است؛ دریافت کل مخزن ممنوع/غیرضروری است.
 - FBX مدل پایه Male_Adult_01 حدود 0.52MB است؛ فایل facial حدود 1.96MB. هر نقشهٔ TGA بدنه/سر حدود 12.6MB و opacity حدود 16.8MB است. به همین علت فقط یک Avatar probe در مرحلهٔ اول دریافت می‌شود، نه 115 کاراکتر.
 
-## ابزار اجرایی جدید
-فایل `.github/workflows/acquire-rocketbox-probe.yml` به این Branch اضافه شد.
+## ابزار اجرایی جدید — نسخهٔ سخت‌سازی‌شده
+فایل `.github/workflows/acquire-rocketbox-probe.yml` در همین Branch آماده شده و چند بار اصلاح شده است.
 
-رفتار آن:
-1. فقط با `workflow_dispatch` و انتخاب صریح یک Avatar اجرا می‌شود.
-2. از `git clone --filter=blob:none --sparse` استفاده می‌کند تا کل 4.1GB دریافت نشود.
-3. فقط یک پوشهٔ Avatar منتخب، FBX پایه، نقشه‌های رنگ/Normal/Specular/Opacity و فایل‌های مجوز/README را کپی می‌کند.
-4. برای تک‌تک فایل‌ها SHA-256 و اندازه ثبت می‌کند.
-5. فایل‌ها را در `AssetStaging/Community/Microsoft-Rocketbox/<Avatar>` می‌گذارد، نه در Runtime.
-6. یک PR جداگانه برای بررسی انسانی می‌سازد؛ هیچ Scene، Prefab، Animator Controller، GUID یا Ajax تغییر نمی‌کند.
+رفتار نسخهٔ فعلی:
+1. فقط با `workflow_dispatch`، انتخاب یک Avatar و ورودی `include_facial` (پیش‌فرض روشن) اجرا می‌شود.
+2. مخزن Microsoft Rocketbox روی Commit ثابت `0943055db6ec570bcef9f2c8b41c9e5467c808f9` دریافت می‌شود؛ دیگر به `master` متغیر متکی نیست.
+3. Sparse checkout فقط پوشهٔ Avatar انتخابی و فایل‌های ریشهٔ مجوز/README را می‌گیرد؛ کل کتابخانه دانلود نمی‌شود.
+4. FBX اصلی، FBX Facial دارای Blendshape، Textureهای اصلی TGA، Preview، MIT License و README در صورت درخواست جمع می‌شوند.
+5. Signature فایل FBX و PNG و ابعاد/Bit-depth نقشه‌های TGA بررسی می‌شود؛ برای هر فایل اندازه و SHA-256 ثبت می‌شود.
+6. فایل‌های FBX/TGA از Git LFS عبور می‌کنند. `.gitattributes` اکنون `*.tga` را هم مانند FBX/GLB با LFS دنبال می‌کند.
+7. Checkout مخزن DEAD-EARTH در این Workflow با `lfs:false` انجام می‌شود تا آرشیوهای LFS نامرتبط موجود در AssetStaging جلوی Intake یک Avatar را نگیرند.
+8. خروجی همچنان فقط در `AssetStaging/Community/Microsoft-Rocketbox/<Avatar>` می‌ماند و برای بررسی انسانی PR مستقل می‌سازد؛ هیچ Scene، Prefab، Animator Controller، GUID، Runtime یا Ajax را تغییر نمی‌دهد.
 
-این Workflow هنوز اجرا نشده است؛ چون PR تحقیقاتی هنوز Draft است و قبل از Merge/اجرای دستی باید کد Workflow بازبینی شود. افزودن Workflow به Branch به معنی دریافت فایل باینری نیست.
+این Workflow هنوز اجرا نشده است؛ PR #143 همچنان Draft است. بنابراین تا زمان Merge یا اجرای مجاز روی default branch هیچ Binary جدیدی در پروژه نیست. افزودن و سخت‌سازی Workflow به معنی دریافت یا تست مدل نیست.
+
+## مسیر جایگزین بهینه‌سازی Rocketbox — فعلاً مسدود در Compatibility Gate
+یک Repository مستقل و MIT با نام `ch-bas/rocketbox-threejs` یافته شد که 115 آواتار Microsoft Rocketbox را به GLBهای فشرده تبدیل کرده و Release `v0.3.0` را در 2026-12-24 منتشر کرده است. گزارش آن 25 کلیپ مشترک را اعلام می‌کند و بسته‌های Low/Mid به‌ترتیب حدود 38 و 102.4 MiB هستند. SHA-256 و Release metadata در Manifest اصلی ثبت شده‌اند.
+این خروجی برای Android امیدوارکننده است، اما GLBها از `EXT_texture_webp` استفاده می‌کنند. طبق جدول رسمی glTFast، نسخهٔ فعلی از `EXT_meshopt_compression` و `KHR_mesh_quantization` پشتیبانی دارد، اما `EXT_texture_webp` ندارد؛ نمونهٔ Add-on هم به Native `libwebp` برای پلتفرم‌های هدف نیاز دارد. بنابراین Import مستقیم ممنوع است. فعلاً FBX/TGA خام Microsoft مسیر Probe انتخابی است؛ GLBهای بهینه فقط پس از تبدیل WebP به PNG یا KTX2 و تست Morph/Animation قابل بررسی‌اند.
 
 ## Acceptance Gate برای Avatar Probe
 - FBX parse و hierarchy بررسی شود.
@@ -55,6 +61,11 @@
 
 ## دارایی‌های محیطی
 مخزن 3,309 مدل Kenney/Quaternius دارای گزینه‌های زیادی برای کارخانه، راه، حصار، سازه و Prop است، اما بخش عمدهٔ آن Stylized است. این‌ها را برای Blockout و Layout فقط در صورت نیاز نگه می‌داریم. برای نسخهٔ نهایی باید از مدل‌های واقع‌گرایانه‌تر Poly Haven/BlenderKit با مجوز روشن و از Propهای فعلی Red Bay که از قبل در پروژه هستند جلوگیری از تکرار کنیم.
+
+## مانع CI پیدا شده در بررسی عملی
+در اجرای Unity CI با شناسهٔ `52419823683`، زمان `2026-12-29 00:47:59 UTC`، دو Job پیش از اجرای هر تست در `actions/checkout@v4` متوقف شدند. لاگ صریحاً 20 شناسهٔ LFS مختلف را با پیام `Object does not exist on the server: [404]` گزارش می‌کند. در میان pointerهای تطبیق‌داده‌شده، نمونه‌ها شامل `combine_hazmat.glb`، `abandoned_city_street_for_games.glb`، `boeing_ch-47_chinook_military_transport_aircraft.glb`، `a_pile_of_clay.glb`، `med-kit.glb`، `office_is_old_abandoned_free.glb`، `overwatch_-_sentinel_gun_sombra.glb` و `soldier_character.glb` در `AssetStaging/SourceAssets` هستند.
+این‌ها در آرشیو SourceAssets قرار دارند، نه زیر `Assets/` و نه در Runtime build. بنابراین سه Checkout در `unity-ci.yml` به `lfs:false` تغییر داده شدند تا C# syntax gate و Repository/Unity validation به‌خاطر دانلود آرشیو غیر Runtime متوقف نشوند. Workflow مجزای `asset-forensic-audit.yml` همچنان LFS را عمداً دریافت می‌کند، چون وظیفه‌اش بررسی همان SourceAssets است.
+نکتهٔ مهم: اجرای قبلی هیچ تست C#، Repository invariant یا Unity test را اجرا نکرد؛ همگی در نتیجهٔ شکست Checkout Skip شدند. تغییر جدید باید در اجرای بعدی CI را از Checkout عبور دهد؛ تا مشاهدهٔ نتیجهٔ واقعی، Pass اعلام نمی‌شود. 20 شیء LFS مفقود نیز هنوز در آرشیو SourceAssets یک مشکل جداگانه‌اند و برای Forensic audit باید بازیابی یا با تصمیم مستند از آرشیو حذف/جایگزین شوند.
 
 ## محدودیت اجرایی صادقانه
 در این مرحله:
