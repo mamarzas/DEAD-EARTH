@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import importlib.metadata
 import json
 import math
 import os
@@ -402,6 +401,25 @@ def _discover_outputs(root: Path, report_directory: Path) -> list[dict[str, Any]
     return outputs
 
 
+def probe_pose2sim_version(python_executable: Path) -> str:
+    """Read the package version from the exact external interpreter that ran Pose2Sim."""
+    probe = subprocess.run(
+        [
+            str(python_executable.resolve()),
+            "-c",
+            "import importlib.metadata; print(importlib.metadata.version('pose2sim'))",
+        ],
+        check=False,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+    )
+    if probe.returncode != 0:
+        return "unknown"
+    version = probe.stdout.strip().splitlines()
+    return version[-1] if version else "unknown"
+
+
 def run_pose2sim(
     take_root: Path,
     audited: dict[str, Any],
@@ -442,10 +460,7 @@ def run_pose2sim(
         if current_hash != expected_hash:
             raise MocapValidationError(f"Source video changed during Pose2Sim processing: {relative_path}")
 
-    try:
-        pose2sim_version = importlib.metadata.version("pose2sim")
-    except importlib.metadata.PackageNotFoundError:
-        pose2sim_version = "unknown"
+    pose2sim_version = probe_pose2sim_version(python)
     outputs = _discover_outputs(root, output_dir)
     return {
         "pose2SimVersion": pose2sim_version,
