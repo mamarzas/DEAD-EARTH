@@ -55,6 +55,61 @@
       "status": "DISCOVERED_LICENSED_NOT_FETCHED"
     },
     {
+      "id": "rocketbox-threejs-preoptimized",
+      "category": "preoptimized_humanoid_glb_and_shared_animation_pipeline",
+      "sourceRepository": "https://github.com/ch-bas/rocketbox-threejs",
+      "converterLicense": "MIT",
+      "upstreamModelSource": "microsoft/Microsoft-Rocketbox",
+      "upstreamModelLicense": "MIT",
+      "release": {
+        "tag": "v0.3.0",
+        "commit": "e90d84a620e9b12c1ffd77ad77fed8bf0d0ec0a6",
+        "publishedAt": "2026-12-24",
+        "avatarCount": 115,
+        "sharedAnimationClipCount": 25,
+        "archives": {
+          "low": {
+            "file": "rocketbox-threejs-low.zip",
+            "bytes": 39796484,
+            "sha256": "e7cf6ef569bda64f103b7ea032a7c9f5e650cbe448faf0b6bedf832efb9c44c8"
+          },
+          "mid": {
+            "file": "rocketbox-threejs-mid.zip",
+            "bytes": 107382884,
+            "sha256": "8c439c2edc230d625e754d7a4c3e6b621f603515d426d1410111dd0d4c6bb59f"
+          },
+          "animations": {
+            "file": "rocketbox-threejs-animations.zip",
+            "bytes": 1834129,
+            "sha256": "7a7393b4a99b693ed82b77b6f24e0bed4c73ed591253f4b87b5b5aaf144e1d63"
+          }
+        }
+      },
+      "extensions": {
+        "uses": [
+          "EXT_texture_webp",
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization"
+        ],
+        "gltfast6210": {
+          "EXT_texture_webp": "UNSUPPORTED",
+          "EXT_meshopt_compression": "SUPPORTED_WITH_OPTIONAL_MESHOPT_PACKAGE",
+          "KHR_mesh_quantization": "SUPPORTED"
+        }
+      },
+      "intendedUse": [
+        "evaluate compact low/mid LOD human bases for mobile NPCs",
+        "evaluate shared animation source after extension conversion"
+      ],
+      "integrationConstraints": [
+        "Do not import the release GLB files directly into the current glTFast 6.21.0 project because EXT_texture_webp is unsupported.",
+        "Convert WebP textures to a verified Unity-compatible format (PNG or KTX2 with the required package) before import.",
+        "Preserve facial morph targets, original Microsoft Rocketbox copyright, MIT licenses and converter credits.",
+        "Verify animation retargeting, Android texture memory, skin deformation and LOD transitions before runtime approval."
+      ],
+      "status": "DISCOVERED_MIT_RELEASED_BLOCKED_EXT_TEXTURE_WEBP"
+    },
+    {
       "id": "ara-3d-gen",
       "category": "free_character_generation_tool",
       "sourceRepository": "https://github.com/olatunde85/3d-gen",
@@ -246,6 +301,40 @@
     "prefabIntegrationRun": false,
     "androidBuildRun": false,
     "runtimePerformanceVerified": false,
-    "note": "This manifest records research only. Binary transfer to Git LFS and Unity/Blender validation were not available in the current execution environment."
+    "note": "The pinned-source acquisition workflow has been hardened for a one-avatar, Git-LFS intake, but the workflow remains in a draft PR and has not been dispatched. No Rocketbox binary has yet been committed or imported; Unity/Blender validation and Android profiling remain pending."
+  },
+  "repoAudit": {
+    "baselineCommit": "15134df08dfc5cd297affd42e7a76525e047892a",
+    "existingAssetsThatMustNotBeDuplicated": [
+      {
+        "path": "Assets/ArtSource/Characters/ExternalUnreviewed/ArmyCharacter1/army_character_1.glb",
+        "status": "EXISTS_PROVENANCE_AND_RIG_REVIEW_PENDING"
+      },
+      {
+        "path": "Assets/ArtSource/Weapons/Candidates/RocketsGun/rockets_gun.glb",
+        "status": "EXISTS_CANDIDATE"
+      },
+      {
+        "path": "Assets/Resources/Environment/RedBay/Models",
+        "status": "EXISTING_17_MODULAR_ENVIRONMENT_MESHES"
+      },
+      {
+        "path": "Assets/GameArt/CC0ShooterLibrary/Environment",
+        "status": "EXISTING_STYLIZED_KENNEY_QUATERNIUS_ENVIRONMENT_KIT"
+      },
+      {
+        "path": "Assets/Resources/Audio",
+        "status": "EXISTING_AMBIENCE_MUSIC_SFX_AND_DIALOGUE"
+      }
+    ],
+    "lfsRuleAdded": "*.tga filter=lfs diff=lfs merge=lfs -text",
+    "ciBlocker": {
+      "workflowRunId": 52419823683,
+      "headCommit": "07bc7deed58e0866e4fecddf58cfd8e41d983a99",
+      "failureStage": "actions/checkout@v4 Git LFS fetch",
+      "observedError": "Multiple Git LFS objects returned HTTP 404 Object does not exist on the server.",
+      "testsExecuted": false,
+      "interpretation": "The run stopped before repository tests, Roslyn validation or Unity build. The exact missing source-object mapping must be repaired or explicitly quarantined before a full LFS checkout can pass."
+    }
   }
 }
