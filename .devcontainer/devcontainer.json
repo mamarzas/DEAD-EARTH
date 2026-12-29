@@ -1,0 +1,14 @@
+{
+  "name": "DEAD-EARTH LFS Transfer",
+  "customizations": {
+    "codespaces": {
+      "repositories": {
+        "mamarzas/DEAD-EARTH-ASSET-STAGING": {
+          "permissions": {
+            "contents": "read"
+          }
+        }
+      }
+    }
+  }
+}
