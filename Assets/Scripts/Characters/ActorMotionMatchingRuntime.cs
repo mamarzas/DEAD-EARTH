@@ -56,6 +56,14 @@ namespace DeadEarth.Characters
         private void InitializeDatabase()
         {
             IsDatabaseReady = false;
+            if (!animator)
+                animator = GetComponent<Animator>();
+            if (!embodiment)
+                embodiment = GetComponentInParent<ActorEmbodiment>();
+            if (!movement)
+                movement = GetComponentInParent<ThirdPersonExplorer>();
+            if (!contactIk)
+                contactIk = GetComponent<ActorHumanoidContactIK>();
             if (!database || !animator || !animator.avatar ||
                 !animator.avatar.isValid || !animator.avatar.isHuman ||
                 !database.Validate(out string error))
@@ -138,10 +146,12 @@ namespace DeadEarth.Characters
                 System.Array.Clear(velocity, 0, velocity.Length);
             }
 
-            BuildTrajectory(speed, deltaTime);
-            database.NormalizeQuery(pose, velocity, trajectory);
+            // Preserve raw, root-relative pose for the next finite-difference step.
+            // Query normalization is applied only after the history buffer is updated.
             System.Array.Copy(pose, previousPose, pose.Length);
             hasPreviousPose = true;
+            BuildTrajectory(speed, deltaTime);
+            database.NormalizeQuery(pose, velocity, trajectory);
 
             if (Time.time < nextSearchTime)
                 return;
@@ -156,11 +166,17 @@ namespace DeadEarth.Characters
             MotionContactMask contacts = contactIk
                 ? contactIk.CurrentContactMask : MotionContactMask.None;
 
-            float normalizedCurrentTime = 0f;
+            float currentClipTime = 0f;
             if (currentClipIndex >= 0 && currentClipIndex < database.Clips.Length)
             {
-                MotionMatchingClipRecord current = database.Clips[currentClipIndex];
-                normalizedCurrentTime = currentClipTime;
+                MotionMatchingClipRecord currentClip = database.Clips[currentClipIndex];
+                AnimatorStateInfo playback = animator.IsInTransition(0)
+                    ? animator.GetNextAnimatorStateInfo(0)
+                    : animator.GetCurrentAnimatorStateInfo(0);
+                if (playback.shortNameHash == Animator.StringToHash(currentClip.stateName) ||
+                    playback.fullPathHash == Animator.StringToHash(currentClip.stateName))
+                    currentClipTime = Mathf.Repeat(playback.normalizedTime, 1f) *
+                        currentClip.durationSeconds;
             }
 
             if (!MotionMatchingSearchCore.TryFindBestMatch(
@@ -169,7 +185,7 @@ namespace DeadEarth.Characters
                 database.TrajectoryFeatures, candidates,
                 database.PoseDimension, database.VelocityDimension,
                 database.TrajectoryDimension, actionTag,
-                currentClipIndex, normalizedCurrentTime,
+                currentClipIndex, currentClipTime,
                 minimumSameClipSeparation, weights,
                 out MotionMatchingMatch match))
                 return;
@@ -254,7 +270,6 @@ namespace DeadEarth.Characters
             }
 
             currentClipIndex = match.ClipIndex;
-            currentClipTime = match.TimeSeconds;
         }
 
         private static Vector3 QuaternionToRotationVector(Quaternion rotation)
