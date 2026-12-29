@@ -122,9 +122,13 @@ The 48 targeted EditMode test methods are authored across five fixtures (12 beli
 
 | Gate | State |
 |---|---|
-| Source integration and read-back | Implemented on feature branch; final commit read-back required |
-| Roslyn syntax CI | Prior branch-head pass: 180 C# source files parsed; latest source/test revision requires a fresh rerun |
-| Repository invariant audit | Previous attempt blocked at LFS hydration (HTTP 404); this source-only AI branch now uses pointer-only checkout for static auditing, with a fresh run pending |
+| Source integration and read-back | Implemented on feature/blacktide-adaptive-intelligence-v2; PR #147 is open as draft |
+| Roslyn syntax CI | PASS — Roslyn parsed 180 C# source files on commit 763c65874142d20865f99fb5fea28167b958677b (Unity CI run #1642) |
+| Python static contract suites | PASS — 13 CausalWorldMemory tests, 238 repository tests and 6 route-graph tests |
+| Repository data audits | PASS — enemy roster, character catalogue, campaign scripts, audio/loot manifests, mission layouts, world scale and Unity structure checks |
+| Repository readiness gate | BLOCKED by existing project state — QuietLanding stable-objective-ID contract, missing Packages/packages-lock.json and missing Editor-generated ProjectSettings/ProjectSettings.asset |
+| Unity structure warnings | 508 .meta files / 508 unique GUIDs / 0 duplicate GUIDs; 48 imported payloads still lack .meta files and require Editor review |
+| Unity 6000.7.1f1 compilation | Not run |
 | Unity 6000.7.1f1 compilation | Not run |
 | EditMode suite | Not run |
 | PlayMode / three Chapter 01 encounter scenarios | Not run |
@@ -132,7 +136,7 @@ The 48 targeted EditMode test methods are authored across five fixtures (12 beli
 | Android IL2CPP development build | Not run |
 | Device CPU, GC, memory and thermal profiling | Not run |
 
-Do not mark BAI-01–04 production-ready until the Unity, encounter and Android gates are complete. Existing CI uses LFS-backed source assets; run 1530 on the BAI-01 commit failed during checkout because the server returned 404 for referenced LFS objects, before repository tests or Roslyn parsing executed. The Roslyn-only checkout is therefore configured not to hydrate unrelated LFS assets; repository audit and actual Unity build still require repair of the missing LFS payloads.
+Do not mark BAI-01–04 production-ready until the Unity, encounter and Android gates are complete. Latest evidence is Unity CI run #1642 on commit 763c65874142d20865f99fb5fea28167b958677b: all 13 + 238 + 6 Python static suites passed, the repository data audits passed and Roslyn parsed all 180 C# files. The final scripts/validate_repo.py readiness gate still fails on the pre-existing QuietLanding stable-ID contract plus the absent Editor-generated package lock and project settings. The source-only static audit uses a pointer-only LFS checkout for this branch; it cannot verify external binary payload contents. The Unity EditMode/PlayMode runner was skipped, so none of the 48 new/extended NUnit tests have executed. No Unity semantic compilation, NavMesh runtime, Android IL2CPP or physical-device performance result is claimed.
 
 ## 10. Canon and compatibility
 

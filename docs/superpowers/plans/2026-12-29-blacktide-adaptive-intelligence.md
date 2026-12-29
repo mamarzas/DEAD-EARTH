@@ -80,6 +80,8 @@
 
 - [x] Keep the Roslyn syntax-only job independent of unavailable LFS binary payloads.
 - [x] Document math, ownership, information boundaries and validation status.
-- [ ] Run Roslyn CI and repository audit on the resulting commit.
-- [ ] Run Unity compilation/EditMode/PlayMode and Android IL2CPP/device validation when the LFS and Unity-license gates are available.
+- [x] Run Roslyn syntax CI: 180 C# files parsed; Python static suites passed (13 CausalWorldMemory + 238 repository + 6 Route Graph tests).
+- [x] Run repository data audits; the final readiness gate exposed existing blockers (QuietLanding stable objective IDs, missing package lock and Editor-generated project settings).
+- [ ] Resolve those repository readiness blockers through the owning campaign/Unity Editor workflows.
+- [ ] Run Unity semantic compilation, the 48 BAI EditMode tests, PlayMode/NavMesh encounter validation and Android IL2CPP/device profiling.
 

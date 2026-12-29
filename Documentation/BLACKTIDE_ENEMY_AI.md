@@ -1,6 +1,6 @@
 # BLACKTIDE — Chapter 01 Living Enemy Intelligence
 
-**Status:** the existing deterministic squad AI plus BAI-01–04 adaptive intelligence are source-integrated on feature/blacktide-adaptive-belief-search-v1. New and existing EditMode tests are authored but not executed. Unity compilation, Play Mode, NavMesh and Android/device validation remain unverified.  
+**Status:** the existing deterministic squad AI plus BAI-01–04 adaptive intelligence are source-integrated on feature/blacktide-adaptive-intelligence-v2 (draft PR #147). The 48 BAI-focused EditMode test methods are authored but not executed. Static Python contract suites and Roslyn syntax parsing pass; the repository readiness gate reports existing project blockers. Unity compilation, Play Mode, NavMesh and Android/device validation remain unverified.  
 **Target:** Unity 6000.7.1f1, URP, Android, offline single-player.  
 **Canonical scope:** Chapter 01 missions 01-01, 01-02 and 01-03. The design preserves the existing Dead Earth / Red Bay / Eldraski narrative and does not add the previously improvised Harlan/Neda plot as canon.
 
@@ -171,3 +171,18 @@ Detailed equations, Bayesian priors, buffer limits, cue resolution windows, life
 [Documentation/BLACKTIDE_ADAPTIVE_INTELLIGENCE_V2_FA.md](BLACKTIDE_ADAPTIVE_INTELLIGENCE_V2_FA.md).
 
 **Validation boundary:** source and regression tests are authored on the branch. They have not been executed in Unity. The last observed Unity CI run failed before tests/compilation because Git LFS objects referenced by the checkout returned HTTP 404. Unity EditMode/PlayMode, NavMesh, Android IL2CPP, sensory fairness and physical-device performance remain open gates.
+
+## Latest automated validation evidence
+
+Unity CI run #1642 on commit 763c65874142d20865f99fb5fea28167b958677b produced the following results:
+
+- **PASS:** 13 CausalWorldMemory reference-model tests.
+- **PASS:** 238 repository Python regression/contract tests.
+- **PASS:** 6 Route Graph contract tests.
+- **PASS:** enemy roster and profile mapping, 34-entry character catalogue, campaign director scripts, audio/loot catalogues, physiological audio contract, cinematic manifest, mission scene/layout data, world scale and Unity structure audits.
+- **PASS:** Roslyn syntax parser across 180 C# files.
+- **PASS with warnings:** Unity structure audit found 508 .meta files with 508 unique GUIDs and zero duplicates, but 48 imported payloads still require Unity-generated/reviewed metadata.
+- **BLOCKED:** the final repository-readiness gate detects a pre-existing QuietLanding requirement to use stable objective IDs instead of array positions, plus missing Editor-generated Packages/packages-lock.json and ProjectSettings/ProjectSettings.asset.
+- **NOT RUN:** Unity Editor semantic compilation, the 48 BAI EditMode tests, PlayMode encounter tests, NavMesh runtime QA, Android IL2CPP and device profiling.
+
+The CI source-only checkout intentionally skips external LFS hydration for this C#-only branch. The Unity player-validation job remains a full project/LFS checkout and was skipped because the repository-readiness job did not pass. These static results do not imply that binary asset payloads or Unity runtime behavior were verified.
