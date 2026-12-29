@@ -726,7 +726,7 @@ namespace DeadEarth.Characters
             if(embodiment)
             {
                 ActorAction action = next switch {
-                    "Run" => ActorAction.Run,
+                    "Run" or "Sprint" => ActorAction.Run,
                     "Walk" or "Strafe" => ActorAction.Walk,
                     "Stalk" or "Low" => ActorAction.Crouch,
                     "Aim" => ActorAction.Alert,
