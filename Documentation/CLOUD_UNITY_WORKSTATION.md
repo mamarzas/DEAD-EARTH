@@ -45,6 +45,10 @@ The free compute assessment is the authoritative matrix of service limits, costs
 
 Unity Editor روی Linux به محیط Desktop سازگار و GPU پشتیبانی‌شده نیاز دارد؛ برای Headless Editor نیز License معتبر و سازگاری Runtime باید جداگانه اثبات شود. Codespaces فعلی را به‌عنوان محیط CPU/headless-experiment ثبت می‌کنیم، نه یک Workstation کامل Production.
 
+### Legacy binary asset / Git LFS attribute correction
+
+A clean-runner rehearsal of the exact Codespaces bootstrap exposed 81 already-committed `.glb`, `.fbx`, and `.bytes` assets whose Git attributes requested `filter=lfs` even though their Git index entries were ordinary blobs. That mismatch made the files appear locally modified despite no asset being edited or any LFS payload being fetched. The current branch records exact per-file `-filter -diff -merge -text` exceptions for those 81 legacy blobs; new binary assets at new paths still follow the extension-wide LFS rules. The LFS boundary validator now compares Git's effective filter attributes with the actual LFS pointer index and fails closed on future mismatches. No binary file contents or Git history were rewritten.
+
 ## Workstation پیشنهادی
 
 **انتخاب پیشنهادی اول: Shadow PC Pro — Expert Pro در منطقهٔ اروپا.**
