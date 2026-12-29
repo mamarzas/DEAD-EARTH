@@ -77,6 +77,8 @@ class AjaxProductionAnimationContractTests(unittest.TestCase):
         self.assertIn("Assets/Resources/Models/Imported/Characters/AjaxRigged.prefab", source)
         self.assertIn("source-manifest.json", source)
         self.assertIn("ComputeSha256(StagedFbxPath)", source)
+        self.assertIn("upstreamEvidence.IndexOf(\"CC0 1.0\"", source)
+        self.assertIn('archiveReadmePath, "README.txt"', source)
         self.assertIn("ExpectedArchiveSha256", source)
         self.assertIn("AjaxRiggedPrefabPath", source)
         self.assertNotIn('LoadPrefabContents("Assets/Prefabs/Player/Ajax.prefab")', source)
