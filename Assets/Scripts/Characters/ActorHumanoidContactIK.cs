@@ -379,6 +379,8 @@ namespace DeadEarth.Characters
         private void OnDisable()
         {
             ResetFootStates();
+            if (animationRiggingRuntime)
+                animationRiggingRuntime.ResetLimbWeights();
         }
     }
 }
