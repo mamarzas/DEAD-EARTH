@@ -156,8 +156,62 @@ namespace DeadEarth.EditorTools
                         treePrototypes + " tree prototypes; target is 3 or more.");
 
                     int detailPrototypes = data.detailPrototypes == null ? 0 : data.detailPrototypes.Length;
-                    Check("Understory detail prototypes", detailPrototypes >= 2,
-                        detailPrototypes + " detail prototypes; target is at least 2.");
+                    Check("Understory detail prototypes", detailPrototypes >= 3,
+                        detailPrototypes + " detail prototypes; target is grass, fern and riparian reed.");
+
+                    if (detailPrototypes >= 3 && data.detailResolution > 0)
+                    {
+                        int detailResolution = data.detailResolution;
+                        int[,] grassLayer = data.GetDetailLayer(0, 0, detailResolution, detailResolution, 0);
+                        int[,] fernLayer = data.GetDetailLayer(0, 0, detailResolution, detailResolution, 1);
+                        int[,] reedLayer = data.GetDetailLayer(0, 0, detailResolution, detailResolution, 2);
+                        long grassInstances = 0, fernInstances = 0, reedInstances = 0;
+                        int eligibleForestCells = 0, coveredForestCells = 0;
+                        const int sampleStride = 4;
+                        for (int z = 0; z < detailResolution; z++)
+                        for (int x = 0; x < detailResolution; x++)
+                        {
+                            grassInstances += grassLayer[z, x];
+                            fernInstances += fernLayer[z, x];
+                            reedInstances += reedLayer[z, x];
+                            if (x % sampleStride != 0 || z % sampleStride != 0) continue;
+
+                            float worldX = -512f + (x + .5f) * 1024f / detailResolution;
+                            float worldZ = -60f + (z + .5f) * 1024f / detailResolution;
+                            float forestX = Mathf.SmoothStep(-55f, 35f, worldX) *
+                                (1f - Mathf.SmoothStep(395f, 465f, worldX));
+                            float forestZ = Mathf.SmoothStep(45f, 115f, worldZ) *
+                                (1f - Mathf.SmoothStep(850f, 950f, worldZ));
+                            if (forestX * forestZ < .65f) continue;
+                            float steepness = data.GetSteepness(
+                                x / (float)(detailResolution - 1),
+                                z / (float)(detailResolution - 1));
+                            if (steepness >= 26f) continue;
+
+                            eligibleForestCells++;
+                            if (grassLayer[z, x] > 0) coveredForestCells++;
+                        }
+
+                        float forestGrassCoverage = eligibleForestCells > 0
+                            ? coveredForestCells / (float)eligibleForestCells : 0f;
+                        Check("Forest-floor grass coverage",
+                            eligibleForestCells > 0 && forestGrassCoverage >= .55f,
+                            (forestGrassCoverage * 100f).ToString("F1") + "% of sampled, low-slope forest-floor cells contain grass; " +
+                            coveredForestCells + "/" + eligibleForestCells + " eligible samples.");
+                        Check("Riparian reed layer",
+                            reedInstances > 0,
+                            reedInstances + " reed instances across the 2 m density grid.");
+                        report.AppendLine("- **INFO — Understory instance totals:** grass=" + grassInstances +
+                            ", fern=" + fernInstances + ", reed=" + reedInstances +
+                            "; coverage sampled every " + sampleStride + " detail cells.");
+                    }
+                    else
+                    {
+                        Check("Forest-floor grass coverage", false,
+                            "Cannot audit density because the 512-cell detail grid or three ecological prototypes are missing.");
+                        Check("Riparian reed layer", false,
+                            "The riparian reed detail prototype/layer is missing.");
+                    }
 
                     int holes = 0;
                     int resolution = data.holesResolution;
