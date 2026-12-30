@@ -25,7 +25,9 @@ namespace DeadEarth.EditorTools
         private const string DressingRootName = "RED BAY | CC0 Supplemental Assets";
         private const string StagingRootName = DressingRootName + " | STAGING";
         private const string RollbackRootName = DressingRootName + " | ROLLBACK";
+        private const int ExpectedRegistryCandidates = 11;
         private const int ExpectedCandidateFamilies = 9;
+        private const int ExpectedUndownloadedTextureCandidates = 2;
         private const int ExpectedWorldInstances = 35;
 
         [Serializable] private sealed class RegistryDocument { public int schemaVersion; public Candidate[] assets; }
@@ -101,6 +103,7 @@ namespace DeadEarth.EditorTools
                 long bytes = 0;
                 foreach (Candidate candidate in registry.assets)
                 {
+                    if (candidate.format != "GLB") continue;
                     foreach (DownloadRecord source in candidate.sourceIntegrity.downloadFiles)
                     {
                         VerifySourcePayload(candidate, source);
@@ -109,7 +112,7 @@ namespace DeadEarth.EditorTools
                     }
                 }
 
-                Debug.Log("[Red Bay CC0] PREFLIGHT PASS: " + registry.assets.Length +
+                Debug.Log("[Red Bay CC0] PREFLIGHT PASS: " + ExpectedCandidateFamilies +
                     " CC0 model families, " + files + " SHA-256 verified GLB files, " +
                     bytes.ToString("N0") + " source bytes, " + placement.expectedWorldInstances +
                     " deterministic visual-only placements. No Unity import, prefab write or scene mutation occurred.");
@@ -150,17 +153,20 @@ namespace DeadEarth.EditorTools
             foreach (Candidate candidate in registry.assets)
             {
                 if (!requiredIds.Contains(candidate.id))
-                    throw new InvalidOperationException("Unreferenced CC0 source family: " + candidate.id);
+                    continue; // Undownloaded texture candidates remain catalog-only.
                 foreach (DownloadRecord source in candidate.sourceIntegrity.downloadFiles)
                     VerifySourcePayload(candidate, source);
             }
 
             foreach (Candidate candidate in registry.assets)
-                ValidateAndImportSource(candidate);
+                if (requiredIds.Contains(candidate.id))
+                    ValidateAndImportSource(candidate);
 
             int built = 0;
             foreach (Candidate candidate in registry.assets)
             {
+                if (!requiredIds.Contains(candidate.id))
+                    continue;
                 BuildLodPrefab(candidate);
                 built++;
             }
@@ -421,9 +427,9 @@ namespace DeadEarth.EditorTools
         private static HashSet<string> ValidateCatalog(RegistryDocument registry, PlacementDocument spec)
         {
             if (registry == null || registry.schemaVersion != 1 || registry.assets == null ||
-                registry.assets.Length != ExpectedCandidateFamilies)
+                registry.assets.Length != ExpectedRegistryCandidates)
                 throw new InvalidDataException("Expected the version 1 registry with exactly " +
-                    ExpectedCandidateFamilies + " CC0 candidate families.");
+                    ExpectedRegistryCandidates + " candidate records (nine GLB families and two undownloaded PBR texture sets).");
             if (spec == null || spec.schemaVersion != 1 || spec.constraints == null ||
                 spec.constraints.bounds == null || spec.placementSets == null ||
                 spec.reviewOnly == null || spec.constraints.routes == null ||
@@ -437,30 +443,49 @@ namespace DeadEarth.EditorTools
             WorldBounds bounds = spec.constraints.bounds;
             if (!IsFinite(bounds.minX) || !IsFinite(bounds.maxX) ||
                 !IsFinite(bounds.minZ) || !IsFinite(bounds.maxZ) ||
-                bounds.minX >= bounds.maxX || bounds.minZ >= bounds.maxZ)
-                throw new InvalidDataException("CC0 world bounds are invalid.");
+                bounds.minX >= bounds.maxX || bounds.minZ >= bounds.maxZ ||
+                Mathf.Abs((bounds.maxX - bounds.minX) - 1024f) > 0.01f ||
+                Mathf.Abs((bounds.maxZ - bounds.minZ) - 1024f) > 0.01f)
+                throw new InvalidDataException("CC0 world bounds must describe the canonical 1,024 x 1,024 m map.");
 
             var candidateIds = new HashSet<string>(StringComparer.Ordinal);
+            var modelIds = new HashSet<string>(StringComparer.Ordinal);
             var integrationTargets = new HashSet<string>(StringComparer.Ordinal);
+            int textureCandidates = 0;
             foreach (Candidate candidate in registry.assets)
             {
                 if (candidate == null || !IsSafeId(candidate.id) || string.IsNullOrEmpty(candidate.name))
                     throw new InvalidDataException("CC0 registry contains an invalid candidate identity.");
                 if (!candidateIds.Add(candidate.id))
                     throw new InvalidDataException("Duplicate CC0 candidate ID: " + candidate.id);
-                if (candidate.format != "GLB" || candidate.license == null ||
-                    candidate.license.spdx != "CC0-1.0")
-                    throw new InvalidDataException("Only explicitly CC0-1.0 GLB candidates may enter this pipeline: " + candidate.id);
-                if (candidate.status != "DOWNLOADED_SHA256_VERIFIED" || !candidate.downloaded ||
-                    candidate.imported || candidate.runtimePromotionAllowed)
-                    throw new InvalidOperationException("CC0 source is not in the verified/not-yet-promoted lifecycle state: " + candidate.id);
-                if (!IsSafeSourceTarget(candidate.integrationTarget) ||
+                if (candidate.license == null || candidate.license.spdx != "CC0-1.0")
+                    throw new InvalidDataException("Only explicitly CC0-1.0 candidates may enter this catalog: " + candidate.id);
+                if (string.IsNullOrEmpty(candidate.integrationTarget) ||
+                    !IsSafeSourceTarget(candidate.integrationTarget) ||
                     !integrationTargets.Add(candidate.integrationTarget))
                     throw new InvalidDataException("Unsafe or duplicate CC0 source target: " + candidate.integrationTarget);
+                if (candidate.imported || candidate.runtimePromotionAllowed)
+                    throw new InvalidOperationException("Catalog candidates must not self-authorize Unity import or runtime promotion: " + candidate.id);
+
+                if (candidate.format == "PBR texture set")
+                {
+                    textureCandidates++;
+                    if (candidate.status != "DISCOVERED_NOT_DOWNLOADED" || candidate.downloaded ||
+                        candidate.lods != null || candidate.sourceIntegrity != null)
+                        throw new InvalidOperationException(
+                            "Undownloaded PBR texture candidates must remain catalog-only until a separate verified ingest: " + candidate.id);
+                    continue;
+                }
+
+                if (candidate.format != "GLB" || candidate.status != "DOWNLOADED_SHA256_VERIFIED" ||
+                    !candidate.downloaded)
+                    throw new InvalidDataException("Unsupported or incorrectly-stated CC0 candidate format/lifecycle: " + candidate.id);
+                if (!modelIds.Add(candidate.id))
+                    throw new InvalidDataException("Duplicate CC0 model family: " + candidate.id);
                 if (candidate.lods == null || candidate.lods.Length != 3 ||
                     candidate.sourceIntegrity == null || candidate.sourceIntegrity.downloadFiles == null ||
                     candidate.sourceIntegrity.downloadFiles.Length != 3)
-                    throw new InvalidDataException("Every CC0 candidate requires exactly three pinned LOD sources: " + candidate.id);
+                    throw new InvalidDataException("Every CC0 model family requires exactly three pinned LOD sources: " + candidate.id);
 
                 var lodLevels = new HashSet<int>();
                 foreach (LodRecord lod in candidate.lods)
@@ -488,7 +513,25 @@ namespace DeadEarth.EditorTools
 
                 if (lodLevels.Count != 3 || downloadLevels.Count != 3)
                     throw new InvalidDataException("Candidate does not contain LOD0/LOD1/LOD2: " + candidate.id);
+
+                if (candidate.downloadedFiles == null || candidate.downloadedFiles.Length != 3)
+                    throw new InvalidDataException("Every model family requires three canonical downloadedFiles records: " + candidate.id);
+                foreach (DownloadRecord source in candidate.sourceIntegrity.downloadFiles)
+                {
+                    LodRecord lod = Array.Find(candidate.lods, item => item != null && item.level == source.lod);
+                    string expectedPath = candidate.integrationTarget.TrimEnd('/') + "/LOD" + source.lod + ".glb";
+                    // JsonUtility maps the downloadedFiles records into the same lightweight shape.
+                    DownloadRecord downloaded = Array.Find(candidate.downloadedFiles, item =>
+                        item != null && item.lod == source.lod);
+                    if (downloaded == null || downloaded.bytes != source.bytes ||
+                        !string.Equals(downloaded.sha256, source.sha256, StringComparison.Ordinal))
+                        throw new InvalidDataException("Downloaded payload metadata mismatch: " + candidate.id + " LOD" + source.lod);
+                }
             }
+
+            if (modelIds.Count != ExpectedCandidateFamilies ||
+                textureCandidates != ExpectedUndownloadedTextureCandidates)
+                throw new InvalidDataException("Expected exactly nine verified GLB families and two undownloaded PBR texture candidates.");
 
             var requiredIds = new HashSet<string>(StringComparer.Ordinal);
             int placementCount = 0;
@@ -499,10 +542,18 @@ namespace DeadEarth.EditorTools
                     !IsFinite(route.clearanceM) || route.clearanceM < 0f ||
                     route.points == null || route.points.Length < 2)
                     throw new InvalidDataException("Invalid CC0 route-exclusion record.");
-                foreach (Point2 point in route.points)
+                for (int i = 0; i < route.points.Length; i++)
                 {
+                    Point2 point = route.points[i];
                     if (point == null || !IsFinite(point.x) || !IsFinite(point.z))
                         throw new InvalidDataException("Non-finite point in CC0 route exclusion: " + route.id);
+                    if (i > 0)
+                    {
+                        Vector2 delta = new Vector2(point.x - route.points[i - 1].x,
+                            point.z - route.points[i - 1].z);
+                        if (delta.sqrMagnitude <= 0.00000001f)
+                            throw new InvalidDataException("Degenerate route segment in CC0 route exclusion: " + route.id);
+                    }
                 }
             }
 
@@ -516,7 +567,7 @@ namespace DeadEarth.EditorTools
 
             foreach (PlacementGroup group in spec.placementSets)
             {
-                if (group == null || !candidateIds.Contains(group.assetId) ||
+                if (group == null || !modelIds.Contains(group.assetId) ||
                     !requiredIds.Add(group.assetId) || string.IsNullOrEmpty(group.role) ||
                     group.placements == null || group.count != group.placements.Length ||
                     !IsFinite(group.minRiverDistanceM) || group.minRiverDistanceM < 0f ||
@@ -531,15 +582,16 @@ namespace DeadEarth.EditorTools
                         !IsFinite(placement.yaw) || !IsFinite(placement.scale) ||
                         placement.x < bounds.minX || placement.x > bounds.maxX ||
                         placement.z < bounds.minZ || placement.z > bounds.maxZ ||
+                        placement.yaw < 0f || placement.yaw >= 360f ||
                         placement.scale < 0.5f || placement.scale > 1.5f)
                         throw new InvalidDataException("Invalid, non-finite or out-of-bounds CC0 placement for " + group.assetId);
-                }
+            }
             }
 
             var reviewIds = new HashSet<string>(StringComparer.Ordinal);
             foreach (ReviewRecord review in spec.reviewOnly)
             {
-                if (review == null || !candidateIds.Contains(review.assetId) ||
+                if (review == null || !modelIds.Contains(review.assetId) ||
                     !reviewIds.Add(review.assetId) || !requiredIds.Add(review.assetId) ||
                     string.IsNullOrEmpty(review.reason))
                     throw new InvalidDataException("Invalid, duplicate or already-placed CC0 review-only candidate.");
@@ -548,9 +600,8 @@ namespace DeadEarth.EditorTools
             if (placementCount != ExpectedWorldInstances || placementCount != spec.expectedWorldInstances)
                 throw new InvalidDataException("CC0 authored placement total is " + placementCount +
                     ", expected " + spec.expectedWorldInstances + ".");
-            if (!requiredIds.SetEquals(candidateIds))
-                throw new InvalidDataException("The placement/review registry must account for every one of the nine source families exactly once.");
-
+            if (!requiredIds.SetEquals(modelIds))
+                throw new InvalidDataException("The placement/review registry must account for all nine GLB model families exactly once.");
             return requiredIds;
         }
 
