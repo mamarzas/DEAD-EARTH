@@ -176,3 +176,39 @@ At this baseline, Packages/packages-lock.json and ProjectSettings/ProjectSetting
 ## Update — current-main BLACKTIDE reconciliation
 
 PR #181 (`integration/blacktide-bai-mainline-2026-12-30`) has been created as a separate draft from the same current-main baseline. It replaces the unsafe direct merge of stale #147 with a 33-file reviewed port. The refreshed branch includes the four BAI models, search completion rules, EnemyCombatBrain/EnemyTacticalUtility integration, EditMode fixtures, Persian specs and a new source-provenance guard. The guard prevents environmental/world-interactable sounds from training player acoustic behavior while preserving their normal tactical investigation effect. Current PR #181 CI evidence: repository static job success (332 Python tests and 24 route-graph tests), Roslyn syntax success (204 C# files, syntax only), and Unity/Android validation skipped. See https://github.com/mamarzas/DEAD-EARTH/pull/181.
+
+
+## Current-main synchronization and CI evidence — 2026-12-30
+
+The canonical main head advanced after the first feature branches were created. Both architecture candidates have now been synchronized with the latest mainline through explicit two-parent merge commits; no force update was used.
+
+- Current main: `d0ab4c24a0b71203a211e2bf87aeb891eb6f0b09`.
+- PR #180 branch head: `6daa77eb7c4f4670c97b18564293d0e4c5dfc65a`; merge base equals current main; 15 commits ahead / 0 behind; 7 changed files; GitHub reports mergeable.
+- PR #181 branch head: `74f897e656e5e1110e3d78e99ddeb034e38ef5c3`; merge base equals current main; 39 commits ahead / 0 behind; 33 changed files; GitHub reports mergeable.
+
+### Exact-head validation
+
+**PR #180 — Unity CI run 52681702674**
+- Repository invariants/readiness: success.
+- Architecture contract validator: PASS.
+- Architecture-specific Python suite: 13 tests passed.
+- Full repository Python suite: 340 tests passed.
+- Route graph suite: 24 tests passed.
+- Roslyn syntax: PASS, 192 C# files parsed; syntax only.
+- Encounter policy harness: 333 assertions passed.
+- Mobile runtime budget harness: 22 assertions passed.
+- Gated Unity Editor tests / Android build: skipped.
+
+**PR #181 — Unity CI run 52681716959**
+- Repository invariants/readiness: success.
+- BAI acoustic source-ownership Python checks: all 3 passed.
+- Full repository Python suite: 332 tests passed.
+- Route graph suite: 24 tests passed.
+- Roslyn syntax: PASS, 204 C# files parsed; syntax only.
+- Encounter policy harness: 333 assertions passed.
+- Mobile runtime budget harness: 22 assertions passed.
+- Gated Unity Editor tests / Android build: skipped.
+
+A separate physiology-model CI job on the #181 branch also completed successfully (run 52681716929). This is a source/model compile harness, not Unity Editor semantic compilation or physiological audio listening QA.
+
+The Unity jobs remain skipped because generated project state/package lock and licensed Editor/device validation have not been established. These successful checks are repository/static evidence only. Both PRs remain **Draft** and unmerged.
