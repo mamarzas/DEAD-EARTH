@@ -142,7 +142,7 @@ class ArchitectureContractTests(unittest.TestCase):
         self.assertTrue(any("GameFlowController" in item for item in errors), errors)
 
     def test_rejects_duplicate_owner_declaration(self):
-        self._write_owner("Assets/Scripts/Legacy/OldFlow.cs", "DeadEarth.Legacy", "GameFlowController")
+        self._write_owner("Assets/Scripts/Legacy/OldFlow.cs", "DeadEarth.App", "GameFlowController")
         errors = audit_repository(self.root)
         self.assertTrue(any("GameFlowController" in item and "exactly once" in item for item in errors), errors)
 
