@@ -171,6 +171,7 @@ namespace DeadEarth.EditorTools
                 Root,
                 "Assets/Generated/RedBayRealism",
                 "Assets/Generated/RedBayPropPack",
+                "Assets/Generated/RedBayCC0",
                 "Assets/Scenes/(currently open scene — generated world root)",
                 Root + "/RedBay_OpenWorld.prefab"))
                 return;
@@ -180,8 +181,12 @@ namespace DeadEarth.EditorTools
 
         private static void BuildInternal()
         {
-            // Fail before removing the previous world if a required hero source asset cannot be prepared.
+            // Fail before removing the previous world if a required source asset or
+            // the versioned mathematical terrain profile cannot be prepared.
             RedBayChapter01SourceModelPipeline.EnsureWorldPrefabsBuilt();
+            RedBayTerrainMorphology.ReloadAndValidate();
+            // Verify every CC0 source hash and generate LOD prefabs before the current world is touched.
+            RedBayCC0AssetPipeline.EnsurePrefabsBuilt();
             GameObject previousWorld = GameObject.Find("RED BAY | 1 km Open World");
             if (previousWorld) UnityEngine.Object.DestroyImmediate(previousWorld);
 
@@ -243,6 +248,7 @@ namespace DeadEarth.EditorTools
             AddStormWeather(root.transform);
             RedBayEnvironmentalFrameworkBuilder.Install(root.transform, terrainObject.GetComponent<Terrain>());
             ShoreLandingArtPassBuilder.Build(root.transform);
+            int supplementalCc0Count = RedBayCC0AssetPipeline.InstallIntoWorld(root.transform, terrain);
 
             var terrainNavExclusions = new List<Bounds>();
             var additionalNavSources = new List<NavMeshBuildSource>();
@@ -274,7 +280,7 @@ namespace DeadEarth.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            Debug.Log("RED BAY assembled: continuous 1,024 x 1,024 m Terrain, five diffuse/normal/mask biome sets, three Hyrcanian tree silhouettes, instanced understory, 500-point biome dressing, eight story architecture prefabs, 12 LOD prop families, modular outpost, five landmarks, Caspian/river water and full-world baked NavMesh. Run the structural audit, Play Mode and Android profiling before release.");
+            Debug.Log("RED BAY assembled: continuous 1,024 x 1,024 m Terrain, five diffuse/normal/mask biome sets, three canonical Hyrcanian tree silhouettes, instanced understory, 500-point biome dressing, eight story architecture prefabs, 12 LOD prop families, modular outpost, five landmarks, Caspian/river water, " + supplementalCc0Count + " SHA-verified CC0 visual-only source instances with three LODs and full-world baked NavMesh. Run the structural audit, Game-view review, Play Mode and Android profiling before release.");
         }
 
         [MenuItem("DEAD-EARTH/World/Build + Install Red Bay into Chapter 01")]
@@ -285,13 +291,18 @@ namespace DeadEarth.EditorTools
                 throw new FileNotFoundException("Chapter 01 scene is missing.", chapterScenePath);
             if (!DeadEarthUrpProjectBootstrapper.EnsureProjectPipelineForBuild())
                 return;
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            // The production CI entry point runs only in a fresh batch-mode Editor process
+            // with explicit destructive-operation authorization. There is no interactive
+            // unsaved-scene prompt in that environment; interactive users retain the prompt.
+            if (!Application.isBatchMode &&
+                !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
             if (!EditorDestructiveOperationGuard.Confirm(
                 "Rebuild generated Red Bay world, realism/prop libraries and install the new world into the authored Chapter 01 scene.",
                 Root,
                 "Assets/Generated/RedBayRealism",
                 "Assets/Generated/RedBayPropPack",
+                "Assets/Generated/RedBayCC0",
                 chapterScenePath,
                 Root + "/RedBay_OpenWorld.prefab"))
                 return;
@@ -551,32 +562,93 @@ namespace DeadEarth.EditorTools
             float east = Mathf.SmoothStep(-95f, 410f, wx);
             float h = 3.5f + east * (8f + broad * 86f + detail * 16f + ridge * 42f);
 
+            // Structured Hyrcanian foothills, a curved Black Ridge spine and incised
+            // tributary gullies add coherent geomorphology on top of the existing
+            // deterministic macro field. Parameters live in the versioned JSON profile.
+            h += RedBayTerrainMorphology.EvaluateLandformRelief(wx, wz);
+
             float riverDistance = Mathf.Abs(wx - RiverCenterX(wz));
             h -= (1f - Mathf.SmoothStep(9f, 62f, riverDistance)) * 18f;
 
             float coast = 1f - Mathf.SmoothStep(-430f, -300f, wx);
             h = Mathf.Lerp(h, 2.2f + detail * 1.8f, coast * .92f);
 
-            // The Chapter 01 insertion is on the southern shore, not 300 m inland.
-            // Match the southern beach edge to the 1.75 m sea plane while keeping the
-            // opening service route safely above water after TerrainY is applied.
+            // The Chapter 01 insertion is on the southern shore. Match the southern
+            // beach edge to the 1.75 m sea plane (2.05 m TerrainData-local elevation).
             float southCoast = 1f - Mathf.SmoothStep(-60f, 55f, wz);
             h = Mathf.Lerp(h, 2.05f + detail * .55f, southCoast * .92f);
 
-            float route = Mathf.Max(
-                RouteInfluence(wx, wz, new Vector2(0f, -15f), new Vector2(0f, 288f), 19f),
-                RouteInfluence(wx, wz, new Vector2(0f, 250f), new Vector2(-155f, 355f), 15f));
-            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(-155f, 355f), new Vector2(-350f, 150f), 14f));
-            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(-9f, 91f), new Vector2(-155f, 125f), 13f));
-            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(-155f, 125f), new Vector2(-350f, 150f), 12f));
-            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(0f, 288f), new Vector2(115f, 465f), 16f));
-            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(115f, 465f), new Vector2(290f, 670f), 13f));
-            route = Mathf.Max(route, RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 12f));
-            float routeHeight = Mathf.Lerp(2.35f, 30f, Mathf.InverseLerp(288f, 825f, wz));
+            // Each authored route receives its own vertical profile. This removes the
+            // former 2.35 m constant-height shelf across the entire 300 m mission spine,
+            // while preserving distinct elevations for the western cove and both flanks.
+            float mainRoute = RouteInfluence(
+                wx, wz, new Vector2(0f, -15f), new Vector2(0f, 288f), 19f);
+
+            float westCoveRoute = Mathf.Max(
+                RouteInfluence(wx, wz, new Vector2(0f, 250f), new Vector2(-155f, 355f), 15f),
+                RouteInfluence(wx, wz, new Vector2(-155f, 355f), new Vector2(-350f, 150f), 14f));
+            westCoveRoute = Mathf.Max(westCoveRoute,
+                RouteInfluence(wx, wz, new Vector2(-9f, 91f), new Vector2(-155f, 125f), 13f));
+            westCoveRoute = Mathf.Max(westCoveRoute,
+                RouteInfluence(wx, wz, new Vector2(-155f, 125f), new Vector2(-350f, 150f), 12f));
+
+            float westFlankRoute = Mathf.Max(
+                RouteInfluence(wx, wz, WesternForestFlankRoute[0], WesternForestFlankRoute[1], 13f),
+                RouteInfluence(wx, wz, WesternForestFlankRoute[1], WesternForestFlankRoute[2], 13f));
+            westFlankRoute = Mathf.Max(westFlankRoute,
+                RouteInfluence(wx, wz, WesternForestFlankRoute[2], WesternForestFlankRoute[3], 13f));
+
+            float eastFlankRoute = Mathf.Max(
+                RouteInfluence(wx, wz, EasternUtilityFlankRoute[0], EasternUtilityFlankRoute[1], 13f),
+                RouteInfluence(wx, wz, EasternUtilityFlankRoute[1], EasternUtilityFlankRoute[2], 13f));
+            eastFlankRoute = Mathf.Max(eastFlankRoute,
+                RouteInfluence(wx, wz, EasternUtilityFlankRoute[2], EasternUtilityFlankRoute[3], 13f));
+
+            float northRoute = Mathf.Max(
+                RouteInfluence(wx, wz, new Vector2(0f, 288f), new Vector2(115f, 465f), 16f),
+                RouteInfluence(wx, wz, new Vector2(115f, 465f), new Vector2(290f, 670f), 13f));
+            northRoute = Mathf.Max(northRoute,
+                RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 12f));
+
+            float route = Mathf.Max(mainRoute, westCoveRoute);
+            route = Mathf.Max(route, westFlankRoute);
+            route = Mathf.Max(route, eastFlankRoute);
+            route = Mathf.Max(route, northRoute);
+
+            float profileWeight = 0f;
+            float profileHeightSum = 0f;
+            if (mainRoute > .0001f)
+            {
+                profileWeight += mainRoute;
+                profileHeightSum += mainRoute * RedBayTerrainMorphology.SampleMainMissionGrade(wz);
+            }
+            if (westCoveRoute > .0001f)
+            {
+                profileWeight += westCoveRoute;
+                profileHeightSum += westCoveRoute * RedBayTerrainMorphology.SampleWestCoveGrade(wz);
+            }
+            if (westFlankRoute > .0001f)
+            {
+                profileWeight += westFlankRoute;
+                profileHeightSum += westFlankRoute * RedBayTerrainMorphology.SampleWesternFlankGrade(wz);
+            }
+            if (eastFlankRoute > .0001f)
+            {
+                profileWeight += eastFlankRoute;
+                profileHeightSum += eastFlankRoute * RedBayTerrainMorphology.SampleEasternFlankGrade(wz);
+            }
+            if (northRoute > .0001f)
+            {
+                profileWeight += northRoute;
+                profileHeightSum += northRoute * RedBayTerrainMorphology.SampleNorthRidgeGrade(wz);
+            }
+            float routeHeight = profileWeight > .0001f ? profileHeightSum / profileWeight : h;
             h = Mathf.Lerp(h, routeHeight, route);
 
             float saddle = RouteInfluence(wx, wz, new Vector2(290f, 670f), new Vector2(365f, 825f), 28f);
-            h = Mathf.Lerp(h, Mathf.Min(h, routeHeight + 1.5f), saddle * .45f);
+            h = Mathf.Lerp(h,
+                Mathf.Min(h, RedBayTerrainMorphology.SampleNorthRidgeGrade(wz) + 1.5f),
+                saddle * .45f);
             return h;
         }
 
@@ -1047,8 +1119,9 @@ namespace DeadEarth.EditorTools
         static void AddTerrainDetails(TerrainData data)
         {
             // At 512 samples over 1,024 m, each density cell represents 2 m x 2 m.
-            // Detail masks are ecological: broad forest-floor grass, moisture-biased ferns,
-            // and a narrow bank-only reed belt. Routes and steep ground remain clear.
+            // Ecological layers separate broad forest grass, moisture-biased ferns,
+            // near-channel reeds and higher-bank floodplain sedge. Routes, bridge/pump
+            // access and steep ground remain clear.
             const int resolution = 512;
             data.SetDetailResolution(resolution, 16);
 
@@ -1069,7 +1142,13 @@ namespace DeadEarth.EditorTools
             AssetDatabase.ImportAsset(reedPath, ImportAssetOptions.ForceUpdate);
             ConfigureTextureImport(reedPath, false, true);
             Texture2D reedTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(reedPath);
-
+            
+            string sedgePath = Vegetation + "/DT_Floodplain_Sedge.png";
+            File.WriteAllBytes(sedgePath, MakeSedgeDetailTexture().EncodeToPNG());
+            AssetDatabase.ImportAsset(sedgePath, ImportAssetOptions.ForceUpdate);
+            ConfigureTextureImport(sedgePath, false, true);
+            Texture2D sedgeTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(sedgePath);
+            
             data.detailPrototypes = new[]
             {
                 new DetailPrototype
@@ -1107,12 +1186,25 @@ namespace DeadEarth.EditorTools
                     noiseSpread = .34f,
                     usePrototypeMesh = false,
                     useInstancing = true
+                },
+                new DetailPrototype
+                {
+                    prototypeTexture = sedgeTexture,
+                    renderMode = DetailRenderMode.GrassBillboard,
+                    healthyColor = new Color(.31f,.40f,.22f),
+                    dryColor = new Color(.43f,.39f,.25f),
+                    minWidth = .38f, maxWidth = .82f,
+                    minHeight = .42f, maxHeight = .92f,
+                    noiseSpread = .42f,
+                    usePrototypeMesh = false,
+                    useInstancing = true
                 }
-            };
+                };
 
             var grass = new int[resolution, resolution];
             var ferns = new int[resolution, resolution];
             var reeds = new int[resolution, resolution];
+            var sedges = new int[resolution, resolution];
             for (int z = 0; z < resolution; z++)
             for (int x = 0; x < resolution; x++)
             {
@@ -1139,10 +1231,11 @@ namespace DeadEarth.EditorTools
                 float riparianMask = wz >= 292f
                     ? 1f - Mathf.SmoothStep(14f, 86f, riverDistance)
                     : 0f;
-                // Reeds occupy the exposed bank transition, never the active channel.
+                // Tall reeds occupy the immediate channel margin. The active water
+                // strip remains clear; the shorter sedge layer occupies the upper bank.
                 float riverBankMask = wz >= 292f
-                    ? Mathf.SmoothStep(7f, 18f, riverDistance) *
-                      (1f - Mathf.SmoothStep(70f, 105f, riverDistance))
+                    ? Mathf.SmoothStep(9f, 18f, riverDistance) *
+                      (1f - Mathf.SmoothStep(24f, 38f, riverDistance))
                     : 0f;
 
                 float forestFloor = forest * slopeMask * (1f - route);
@@ -1166,11 +1259,30 @@ namespace DeadEarth.EditorTools
                 // traversability mask as grass and ferns.
                 reeds[z,x] = Mathf.RoundToInt(
                     2.2f * forestFloor * riverBankMask * reedPatch);
-            }
-
-            data.SetDetailLayer(0, 0, 0, grass);
-            data.SetDetailLayer(0, 0, 1, ferns);
-            data.SetDetailLayer(0, 0, 2, reeds);
+                
+                // Floodplain sedge occupies the outer, higher bank in the later
+                // Flooded Valley. It is not generic meadow fill: longitudinal,
+                // cross-channel, slope, route and landmark masks all constrain it.
+                float floodplainZ = Mathf.SmoothStep(315f, 355f, wz) *
+                    (1f - Mathf.SmoothStep(590f, 650f, wz));
+                float wetlandSlope = 1f - Mathf.SmoothStep(18f, 30f, slope);
+                float wetlandBankMask = Mathf.SmoothStep(38f, 46f, riverDistance) *
+                    (1f - Mathf.SmoothStep(56f, 76f, riverDistance));
+                float crossingClearance = Mathf.SmoothStep(9f, 18f,
+                    Vector2.Distance(new Vector2(wx, wz), new Vector2(90f, 455f)));
+                float pumpHouseClearance = Mathf.SmoothStep(8f, 15f,
+                    Vector2.Distance(new Vector2(wx, wz), new Vector2(160f, 510f)));
+                float wetlandPatch = .40f + .60f * Noise(wx, wz, .023f, 313f);
+                float wetlandFloor = forestX * floodplainZ * wetlandSlope *
+                    wetlandBankMask * (1f - route) *
+                    Mathf.Min(crossingClearance, pumpHouseClearance);
+                sedges[z,x] = Mathf.RoundToInt(2.0f * wetlandFloor * wetlandPatch);
+                }
+                
+                data.SetDetailLayer(0, 0, 0, grass);
+                data.SetDetailLayer(0, 0, 1, ferns);
+                data.SetDetailLayer(0, 0, 2, reeds);
+                data.SetDetailLayer(0, 0, 3, sedges);
         }
 
         static Texture2D MakeReedDetailTexture()
@@ -1208,6 +1320,50 @@ namespace DeadEarth.EditorTools
             return texture;
         }
 
+        static Texture2D MakeSedgeDetailTexture()
+        {
+            const int width = 64, height = 128;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, true, false);
+            var pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                float t = y / (float)(height - 1);
+                float alpha = 0f;
+                for (int stem = 0; stem < 8; stem++)
+                {
+                    float baseX = 7.5f + stem * 7.0f;
+                    float sway = Mathf.Sin(stem * 1.61f + t * 2.4f) * 3.0f * t;
+                    float center = baseX + sway - 1.8f * t;
+                    float halfWidth = Mathf.Lerp(1.35f, .32f, t);
+                    if (y > 4 && Mathf.Abs(x - center) <= halfWidth)
+                        alpha = 1f;
+        
+                    // Broad, arching sedge blades distinguish this low wetland
+                    // silhouette from the taller vertical reed seed heads.
+                    for (int blade = 0; blade < 2; blade++)
+                    {
+                        float side = blade == 0 ? -1f : 1f;
+                        float bladeT = Mathf.Clamp01((t - .12f) / .78f);
+                        float bladeX = center + side * (1.0f + 7.0f * bladeT) +
+                            Mathf.Sin(bladeT * 2.7f + stem) * 1.8f;
+                        float bladeY = 18f + bladeT * 82f + stem % 3 * 2.5f;
+                        float dx = (x - bladeX) / Mathf.Lerp(1.2f, .42f, bladeT);
+                        float dy = (y - bladeY) / 13.0f;
+                        float bladeAlpha = 1f - dx * dx - dy * dy;
+                        if (bladeAlpha > 0f && y > 12)
+                            alpha = Mathf.Max(alpha, bladeAlpha);
+                    }
+                }
+                pixels[y * width + x] = new Color32(
+                    255,255,255,(byte)Mathf.RoundToInt(Mathf.Clamp01(alpha) * 255f));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply(true, false);
+            return texture;
+        }
+        
+        
         static Texture2D MakeDetailTexture(bool fern)
         {
             const int width = 64, height = 128;
@@ -1277,8 +1433,8 @@ namespace DeadEarth.EditorTools
         /// </summary>
         static void AddOptionalFlankRoutes(Transform worldRoot, TerrainData data)
         {
-            Material forestSoil = CreateMaterial(
-                "Wet Hyrcanian Footpath", new Color(.17f,.17f,.12f), .015f);
+            Material forestSoil = RedBayRealismAssetBuilder.GetSurfaceMaterial("WetCaspianSilt") ??
+                CreateMaterial("Wet Hyrcanian Footpath", new Color(.17f,.17f,.12f), .015f);
             Material utilityGravel = CreateMaterial(
                 "Quarantine Utility Gravel", new Color(.25f,.24f,.20f), .035f);
             Material timber = RedBayRealismAssetBuilder.GetSurfaceMaterial("WeatheredTimber") ??
@@ -1579,6 +1735,10 @@ namespace DeadEarth.EditorTools
             Material timber = RedBayRealismAssetBuilder.GetSurfaceMaterial("WeatheredTimber") ??
                 CreateMaterial("Weathered Timber", new Color(.31f,.22f,.13f), .02f);
             Material warning = CreateMaterial("Faded Signal Paint", new Color(.48f,.34f,.12f), .08f);
+            Material saltCrust = RedBayRealismAssetBuilder.GetSurfaceMaterial("SaltCrustEfflorescence") ??
+                CreateMaterial("Caspian salt efflorescence", new Color(.66f,.63f,.54f), .0f);
+            Material riverStone = RedBayRealismAssetBuilder.GetSurfaceMaterial("RiverBiofilmStone") ??
+                CreateMaterial("River biofilm limestone", new Color(.24f,.28f,.22f), .02f);
 
             // 1. Fisherman's cove: jetty, net racks and beached skiff; house/shed are supplied by the story architecture kit.
             Vector3 cove = TerrainPoint(data, -350f, 150f);
@@ -1614,7 +1774,7 @@ namespace DeadEarth.EditorTools
             AddBox(bridge.transform, "Broken span", new Vector3(17,2.55f,3), new Vector3(8,.8f,7), rust);
             AddBox(bridge.transform, "Guard rail A", new Vector3(0,3.0f,-4), new Vector3(24,.45f,.45f), rust);
             AddBox(bridge.transform, "Guard rail B", new Vector3(0,3.0f,4), new Vector3(24,.45f,.45f), rust);
-            AddCylinder(bridge.transform, "Culvert pipe", new Vector3(-10,.2f,0), new Vector3(2.2f,4f,2.2f), rust);
+            AddCylinder(bridge.transform, "Culvert pipe", new Vector3(-10,.2f,0), new Vector3(2.2f,4f,2.2f), riverStone);
 
             // 4. Ridge watchtower and cable relay.
             Vector3 tower = TerrainPoint(data, 285f, 670f);
@@ -1632,10 +1792,10 @@ namespace DeadEarth.EditorTools
             var ship = new GameObject("POI 05 | The Salt Wreck");
             ship.transform.SetParent(root, false);
             ship.transform.localPosition = wreck;
-            AddBox(ship.transform, "Broken hull", Vector3.up * 1.2f, new Vector3(30,2.4f,8), rust);
+            AddBox(ship.transform, "Broken hull", Vector3.up * 1.2f, new Vector3(30,2.4f,8), saltCrust);
             AddBox(ship.transform, "Raised bow", new Vector3(-12,3.2f,0), new Vector3(7,4f,8), concrete);
             AddBox(ship.transform, "Cargo container", new Vector3(7,2.1f,2), new Vector3(8,4.2f,5), warning);
-            AddCylinder(ship.transform, "Mast", new Vector3(0,7,-2), new Vector3(.25f,5f,.25f), rust);
+            AddCylinder(ship.transform, "Mast", new Vector3(0,7,-2), new Vector3(.25f,5f,.25f), saltCrust);
         }
 
         static List<NavMeshBuildSource> AddLandmarkNavigationSources(

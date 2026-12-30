@@ -25,16 +25,16 @@ The transfer script attempted to dispatch the forensic workflow automatically, b
 
 The first post-transfer dispatch, run **#3** ([52429881080](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52429881080)), remained queued. The workflow uses the concurrency group `dead-earth-asset-forensics` with `cancel-in-progress: false`, so overlapping forensic runs are serialized rather than cancelling each other.
 
-A second run, **#4** ([52431329154](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52431329154)), was dispatched on `main` at commit `b7afc2c2b3a7f058f898027ccec967ffdaa1c02f`. At the latest recorded checkpoint:
+The final destination audit, **run #4** ([52431329154](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52431329154)), completed successfully on `main` at commit `b7afc2c2b3a7f058f898027ccec967ffdaa1c02f`.
 
-- Full-LFS checkout of the source packages: **passed**.
-- Explicit check that the source payloads are hydrated and no top-level LFS pointer text remains: **passed**.
-- Bounded package extraction and inspection: **passed**.
+- Full-LFS checkout of all source packages: **passed**.
+- Explicit hydration check (no top-level LFS pointer text): **passed**.
+- Bounded extraction and inspection of all 29 packages: **passed; 382 extracted files; zero extraction errors**.
 - Preview pipeline syntax validation: **passed**.
-- Model preview rendering: **in progress**.
-- Final forensic report artifact: **not yet available**.
+- Diagnostic geometry previews: **29/29 rendered; 0 failed**.
+- Final report artifact: **uploaded** as artifact `18106493348`, 12,577,178 bytes.
 
-The audit is therefore not accepted yet. Recheck the run and its artifact before closing the migration or retiring the private staging repository.
+This closes the **binary transfer and source-integrity gate only**. It does not approve any package for redistribution, DCC visual sign-off, Unity import, runtime use or Android release. See `Documentation/Production/ASSET_INTAKE_29_SKETCHFAB_2026-12-27.json` for the per-package seven-gate state. The original private source repository remains preserved.
 
 ## Current Unity CI and LFS separation
 

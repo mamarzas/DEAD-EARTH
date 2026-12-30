@@ -58,6 +58,14 @@ class RedBayRealismUpgradeTests(unittest.TestCase):
         self.assertIn("_MetallicGlossMap", self.builder)
         self.assertIn("Universal Render Pipeline/Lit", self.builder)
 
+    def test_caspian_and_river_pbr_surfaces_are_bound_to_story_locations(self):
+        for surface in ("WetCaspianSilt", "SaltCrustEfflorescence", "RiverBiofilmStone"):
+            self.assertIn('CreateSurface("' + surface + '"', self.builder)
+            self.assertIn('GetSurfaceMaterial("' + surface + '")', self.world_builder)
+        self.assertIn('"Culvert pipe"', self.world_builder)
+        self.assertIn('"Broken hull"', self.world_builder)
+        self.assertIn('"Wet Hyrcanian Footpath"', self.world_builder)
+
     def test_detail_pass_has_exactly_500_deterministic_placements(self):
         counts = [int(v) for v in re.findall(r"Count=(\d+)", self.builder)]
         self.assertEqual([110, 90, 150, 65, 85], counts)

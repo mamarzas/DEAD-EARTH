@@ -30,6 +30,8 @@ namespace DeadEarth.EditorTools
             public float ReliefScale;
             public float Grain;
             public float PoreStrength;
+            public float SaltDeposit;
+            public float Biofilm;
         }
 
         internal static SurfaceMaps Generate(
@@ -98,6 +100,12 @@ namespace DeadEarth.EditorTools
                     broad * 0.58f + medium * 0.42f) * profile.Corrosion;
                 float damp = Mathf.SmoothStep(0.44f, 0.78f,
                     weather * 0.55f + medium * 0.45f) * profile.WetResponse;
+                // Caspian shoreline chemistry: salt crystallizes on exposed drying faces;
+                // river biofilm is biased toward persistent moisture. All fields are periodic.
+                float saltDeposit = Mathf.SmoothStep(0.58f, 0.84f,
+                    broad * 0.57f + weather * 0.43f) * profile.SaltDeposit * (1f - damp * 0.72f);
+                float biofilm = Mathf.SmoothStep(0.42f, 0.76f,
+                    weather * 0.64f + medium * 0.36f) * profile.Biofilm;
                 poreValues[y * size + x] = pores;
 
                 float microVariation = (broad - 0.5f) * 0.24f +
@@ -113,6 +121,9 @@ namespace DeadEarth.EditorTools
                     Color oxide = new Color(0.31f, 0.16f, 0.095f, 1f);
                     varied = Color.Lerp(varied, oxide, rustCoverage * 0.48f);
                 }
+                // Pale mineral efflorescence and darker olive river biofilm.
+                varied = Color.Lerp(varied, new Color(0.70f, 0.67f, 0.57f, 1f), saltDeposit * 0.46f);
+                varied = Color.Lerp(varied, new Color(0.12f, 0.18f, 0.105f, 1f), biofilm * 0.42f);
                 maps.BaseColor[y * size + x] = ToColor32(varied);
 
                 float height = Mathf.Clamp01(
@@ -121,14 +132,15 @@ namespace DeadEarth.EditorTools
                     (medium - 0.5f) * 0.31f +
                     (fine - 0.5f) * 0.14f +
                     (grain - 0.5f) * 0.08f -
-                    pit * 0.07f);
+                    pit * 0.07f + saltDeposit * 0.025f + biofilm * 0.012f);
                 heights[y * size + x] = height;
 
                 float metal = metallic * (1f - rustCoverage * 0.82f);
                 metalValues[y * size + x] = Mathf.Clamp01(metal);
                 smoothValues[y * size + x] = Mathf.Clamp01(
                     smoothness + damp * 0.38f - rustCoverage * 0.24f -
-                    pit * 0.08f + (fine - 0.5f) * 0.025f);
+                    pit * 0.08f - saltDeposit * 0.055f + biofilm * 0.045f +
+                    (fine - 0.5f) * 0.025f);
             }
 
             // Curvature/cavity estimate from a 4-neighbour wrapped stencil. It is
@@ -208,6 +220,30 @@ namespace DeadEarth.EditorTools
                     Secondary = new Color(0.19f, 0.18f, 0.13f, 1f),
                     ColorVariation = 0.34f, WetResponse = 0.62f, Corrosion = 0f,
                     ReliefScale = 12f, Grain = 0.58f, PoreStrength = 0.22f
+                };
+            if (lower.Contains("saltcrust") || lower.Contains("efflorescence"))
+                return new StyleProfile
+                {
+                    Secondary = new Color(0.70f, 0.66f, 0.55f, 1f),
+                    ColorVariation = 0.55f, WetResponse = 0.30f, Corrosion = 0f,
+                    ReliefScale = 21f, Grain = 0.34f, PoreStrength = 0.88f,
+                    SaltDeposit = 0.86f, Biofilm = 0f
+                };
+            if (lower.Contains("biofilm") || lower.Contains("riverstone"))
+                return new StyleProfile
+                {
+                    Secondary = new Color(0.22f, 0.27f, 0.21f, 1f),
+                    ColorVariation = 0.48f, WetResponse = 0.92f, Corrosion = 0f,
+                    ReliefScale = 15f, Grain = 0.24f, PoreStrength = 0.64f,
+                    SaltDeposit = 0.04f, Biofilm = 0.78f
+                };
+            if (lower.Contains("wetsilt") || lower.Contains("caspiansilt"))
+                return new StyleProfile
+                {
+                    Secondary = new Color(0.13f, 0.145f, 0.105f, 1f),
+                    ColorVariation = 0.57f, WetResponse = 0.96f, Corrosion = 0f,
+                    ReliefScale = 18f, Grain = 0.72f, PoreStrength = 0.62f,
+                    SaltDeposit = 0f, Biofilm = 0.12f
                 };
             if (lower.Contains("glass"))
                 return new StyleProfile

@@ -88,7 +88,7 @@ Do not treat primitive blockout meshes as final assets. Every hero asset needs a
 - Terrain: 1,024 × 1,024 m; heightmap 1,025 × 1,025.
 - Five biome layers: Caspian pebble, wet sand, forest soil, Hyrcanian grass and exposed limestone.
 - Each terrain layer uses a diffuse map, normal map and linear mask map (metallic / AO / height / smoothness channels); current generator targets 512 px tiling textures as a mobile-conscious baseline.
-- Story architecture uses seven shared URP/Lit PBR material families with 1K base-colour, normal and metallic/gloss maps.
+- Story architecture uses ten shared URP/Lit PBR material families with 1K base-colour, normal and metallic/gloss maps.
 - The 500-point detail pass is combined into 24 m sector meshes; the 28 placed prop instances use LODGroup-based distance transitions.
 - Terrain understory uses a 512 × 512 density grid over the 1,024 m terrain (2 m per cell), with separate grass, fern and reed layers. The grass mask is bounded by the Hyrcanian forest's X/Z biome extents and slope mask; it is deliberately not multiplied by river proximity. Fern density uses a smooth riparian-moisture factor, while reeds use a bank band approximately 7–105 m from the river centerline and never the active channel. A common route mask is applied to all three layers. The runtime keeps the existing 78 m detail draw distance and GPU-instanced billboard rendering.
 - Terrain must have no legacy corridor holes.
@@ -118,6 +118,12 @@ The implementation contract and runtime boundaries are specified in [RED_BAY_ENV
 
 This is an offline **utility-based environmental game AI**, not a cloud LLM or a trained deep-learning model. It does not mutate campaign/save state, spawn encounters, reveal hidden player/objective state or bypass line-of-sight rules. The procedural HDR sky is a generated RGBAHalf cubemap rather than a photographed location HDRI. Light shafts remain a geometric approximation; the additional local fog volumes use an eight-step depth-clipped ray integration and still require visual and device validation. SkinSSS is a mobile single-scattering approximation, not a multi-layer diffusion profile.
 
+### 5C. Terrain morphology and route elevation
+
+The continuous 1,024 m Terrain uses the versioned profile Documentation/Production/RED_BAY_TERRAIN_MORPHOLOGY_V1.json as the single source for authored coefficients and route centerlines. RedBayTerrainMorphology evaluates anisotropic Gaussian foothills, curved ridge cores/shoulders and perpendicular-distance drainage incision, then blends monotone cubic-Hermite elevation profiles into the five canonical routes: main mission, west cove, western forest flank, eastern utility flank and north ridge. The numerical source reference is Tools/red_bay_terrain_reference.py; its tests assert objective-anchor preservation, bounded relief, gully clearance and a 12% maximum analytical route-grade target.
+
+The Editor audit samples the generated TerrainData along actual authored route polylines at no more than 0.5 m spacing and records a 65 × 65 Terrain-only slope distribution. These are source-authored acceptance checks, not evidence that TerrainData, route colliders or NavMesh have already passed in a licensed Unity Editor. The 12% bound describes the Terrain heightfield target; final walkable surfaces must still be measured after road/mesh blending and collider generation.
+
 ## 6. Mobile performance guardrails
 
 These are provisional engineering budgets, not measured performance claims. Final values must be calibrated on the minimum supported Android device.
@@ -137,6 +143,28 @@ These are provisional engineering budgets, not measured performance claims. Fina
 | Streaming | Sector-based prop activation; keep distant world visuals static and low-cost |
 
 A structurally passing Editor audit is not a substitute for Unity Profiler, Frame Debugger, Memory Profiler or device captures.
+
+## 6.1 Floodplain micro-ecology
+
+The later Flooded Valley uses a distinct low wetland-sedge layer rather than increasing tree density or filling the active river. With world position `(x,z)`, river centerline
+
+`x_r(z)=118+55\sin(0.008z)+13\sin(0.021z)`
+
+and lateral distance `d=|x-x_r(z)|`, the sedge density mask is:
+
+`B_s(d)=S(38,46,d)\,[1-S(56,76,d)]`
+
+`F_z(z)=S(315,355,z)\,[1-S(590,650,z)]`
+
+`S_\theta(\theta)=1-S(18^\circ,30^\circ,\theta)`
+
+`C(x,z)=[1-R(x,z)]\min(S(9,18,r_c),S(8,15,r_p))`
+
+`\rho_s(x,z)=2.0\,F_z(z)\,B_s(d)\,S_\theta(\theta)\,C(x,z)\,[0.40+0.60N(x,z)]`
+
+where `S(a,b,t)` is clamped cubic smoothstep, `R` is the existing route-influence mask, `r_c` and `r_p` are distances to the crossing and pump-house anchors, and `N\in[0,1]` is deterministic Perlin patch noise. The 512×512 terrain-detail grid gives 2 m cells. Density is integer-rounded to 0–2 GPU-instanced billboard clumps per cell. The near-channel reed band occupies 9–38 m; sedge begins only beyond that band and ramps in from 38–46 m before occupying the higher outer bank through 56 m and fading out by 76 m. The two density masks have no overlap, and the active water strip remains clear. A 9–18 m crossing clearance and 8–15 m pump-house clearance prevent the low plants from blocking the two later-world access footprints.
+
+This is a low ground-cover layer, not a tree/prop multiplier. The Editor audit samples every fourth detail cell and requires at least 45% coverage among eligible low-slope outer-bank cells; it also retains the existing 55% forest-floor grass criterion and non-empty near-bank reed criterion.
 
 ## 7. Audio zones
 
@@ -162,12 +190,13 @@ Acceptance gates:
 2. TerrainData is 1,024 × 1,024 m with 1,025 height samples per axis.
 3. All five terrain layers have diffuse and normal maps.
 4. Three tree prototypes and at least 2,500 tree instances are present.
-5. Two or more sparse understory detail prototypes are present.
-6. Full-world NavMesh asset is assigned and activated.
-7. Player movement, enemy pathing, interactions and objective locations are checked in Play Mode.
-8. Coast, forest, river and landmarks are reviewed in Game view at all quality tiers.
-9. CPU, GPU, memory, draw calls, overdraw and texture residency are profiled on Android.
-10. Screenshots and profiler captures are stored with the release candidate.
+5. Four ecological detail prototypes are present: continuous forest-floor grass, moisture-biased ferns, near-channel reeds and low floodplain sedge.
+6. The Editor density audit verifies at least 55% low-slope forest-floor grass coverage and at least 45% eligible outer-bank floodplain sedge coverage; river channel, traversable routes, crossing and pump-house access remain clear.
+7. Full-world NavMesh asset is assigned and activated.
+8. Player movement, enemy pathing, interactions and objective locations are checked in Play Mode.
+9. Coast, forest, river and landmarks are reviewed in Game view at all quality tiers.
+10. CPU, GPU, memory, draw calls, overdraw and texture residency are profiled on Android.
+11. Screenshots and profiler captures are stored with the release candidate.
 
 ## 9. Known scope boundary
 

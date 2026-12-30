@@ -61,12 +61,11 @@ namespace DeadEarth.EditorTools
 
             if (activePipeline != null && urp == null)
             {
-                EditorUtility.DisplayDialog(
+                ShowBlockingError(
                     "DEAD-EARTH requires URP",
                     "The active render pipeline is " + activePipeline.GetType().Name +
                     ". Red Bay uses URP 17 shaders, URP Volumes, URP camera data and URP render requests. " +
-                    "The existing pipeline will not be overwritten. Switch the project to URP explicitly, then rebuild.",
-                    "Close");
+                    "The existing pipeline will not be overwritten. Switch the project to URP explicitly, then rebuild.");
                 return false;
             }
 
@@ -75,21 +74,26 @@ namespace DeadEarth.EditorTools
                 RenderPipelineAsset configuredDefault = GraphicsSettings.defaultRenderPipeline;
                 if (configuredDefault != null && !(configuredDefault is UniversalRenderPipelineAsset))
                 {
-                    EditorUtility.DisplayDialog(
+                    ShowBlockingError(
                         "DEAD-EARTH requires URP",
-                        "Graphics Settings already reference a non-URP pipeline asset. It will not be replaced automatically.",
-                        "Close");
+                        "Graphics Settings already reference a non-URP pipeline asset. It will not be replaced automatically.");
                     return false;
                 }
 
-                bool approved = EditorUtility.DisplayDialog(
-                    "Create missing URP project settings?",
+                const string approvalMessage =
                     "This repository contains the URP 17.7 package and URP shaders, but no assigned project render pipeline was detected.\n\n" +
                     "Create a UniversalRendererData asset and a UniversalRenderPipelineAsset, enable HDR/depth/SRP batching, " +
                     "and assign the URP asset to Graphics Settings?\n\n" +
-                    "No scenes, materials, meshes, campaign data or player settings will be deleted.",
-                    "Create + Assign URP",
-                    "Cancel");
+                    "No scenes, materials, meshes, campaign data or player settings will be deleted.";
+                bool approved = Application.isBatchMode
+                    ? EditorDestructiveOperationGuard.Confirm(
+                        "Create missing URP project settings?\n" + approvalMessage,
+                        RendererPath, PipelinePath, "ProjectSettings/GraphicsSettings.asset")
+                    : EditorUtility.DisplayDialog(
+                        "Create missing URP project settings?",
+                        approvalMessage,
+                        "Create + Assign URP",
+                        "Cancel");
 
                 if (!approved)
                     return false;
@@ -109,12 +113,11 @@ namespace DeadEarth.EditorTools
 
             if (!EnsureScreenSpaceAmbientOcclusionRendererFeature(urp))
             {
-                EditorUtility.DisplayDialog(
+                ShowBlockingError(
                     "DEAD-EARTH SSAO setup failed",
                     "The active URP default renderer could not be configured with the required Screen Space Ambient Occlusion Renderer Feature. " +
                     "The world build is blocked to prevent a false-ready environment stack. " +
-                    "Inspect the Console and the active Universal Renderer asset.",
-                    "Close");
+                    "Inspect the Console and the active Universal Renderer asset.");
                 return false;
             }
 
@@ -125,11 +128,10 @@ namespace DeadEarth.EditorTools
                 GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
             if (!activeAfterAssignment)
             {
-                EditorUtility.DisplayDialog(
+                ShowBlockingError(
                     "URP assignment needs review",
                     "The URP asset was created/updated, but the active quality level still resolves to a different pipeline. " +
-                    "Open Project Settings > Graphics and Project Settings > Quality, then remove any conflicting per-quality pipeline override.",
-                    "Close");
+                    "Open Project Settings > Graphics and Project Settings > Quality, then remove any conflicting per-quality pipeline override.");
                 return false;
             }
 
@@ -139,15 +141,25 @@ namespace DeadEarth.EditorTools
                 !activeAfterAssignment.supportsMainLightShadows ||
                 !activeAfterAssignment.supportsSoftShadows)
             {
-                EditorUtility.DisplayDialog(
+                ShowBlockingError(
                     "URP feature validation failed",
                     "The active URP asset does not expose every required capability. " +
-                    "HDR, camera depth, SRP Batcher, main-light shadows and soft shadows are required by the Red Bay rendering stack.",
-                    "Close");
+                    "HDR, camera depth, SRP Batcher, main-light shadows and soft shadows are required by the Red Bay rendering stack.");
                 return false;
             }
 
             return true;
+        }
+
+        private static void ShowBlockingError(string title, string message)
+        {
+            if (Application.isBatchMode)
+            {
+                Debug.LogError("[DEAD-EARTH URP] " + title + ": " + message);
+                return;
+            }
+
+            EditorUtility.DisplayDialog(title, message, "Close");
         }
 
         private static bool EnsureScreenSpaceAmbientOcclusionRendererFeature(
@@ -305,11 +317,10 @@ namespace DeadEarth.EditorTools
                 Debug.LogException(exception);
                 if (createdRenderer)
                     AssetDatabase.DeleteAsset(RendererPath);
-                EditorUtility.DisplayDialog(
+                ShowBlockingError(
                     "URP asset creation failed",
                     "Unity could not create the URP renderer/pipeline assets. See the Console for the full exception.\n\n" +
-                    exception.Message,
-                    "Close");
+                    exception.Message);
                 return null;
             }
         }

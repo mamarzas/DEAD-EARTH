@@ -1,0 +1,810 @@
+{
+  "schemaVersion": 1,
+  "title": "DEAD-EARTH Asset-to-Lore and Map Placement Registry",
+  "createdAt": "2026-12-29",
+  "status": "DESIGN_REGISTRY_PROPOSED_NOT_RUNTIME_PROMOTED",
+  "sourceManifest": "Documentation/Production/ASSET_INTAKE_29_SKETCHFAB_2026-12-27.json",
+  "canonicalMap": "Documentation/Production/RED_BAY_CHAPTER01_MAP_LAYOUT_V2.json",
+  "forensicEvidence": {
+    "runId": 52431329154,
+    "artifactId": 18106493348,
+    "sourcePackages": 29,
+    "sha256Pass": 29,
+    "extractedFiles": 382,
+    "extractionErrors": 0,
+    "diagnosticPreviews": 29,
+    "previewQualification": "Geometry/layout diagnosis only; not DCC art approval, material fidelity, Unity import, scene placement or runtime proof."
+  },
+  "coordinateRules": {
+    "units": "metres",
+    "origin": "Red Bay world-root local origin",
+    "axes": "X east-positive; Z north-positive",
+    "rule": "Map anchors reference canonical landmarks/objectives only. They are not final object transforms. No unapproved offsets or new objective coordinates are encoded here."
+  },
+  "promotionBoundary": {
+    "runtimePromotionAllowed": false,
+    "newObjectivesAllowed": false,
+    "missionIdsMayChange": false,
+    "sourcePackagesImmutable": true,
+    "quarantinedSourcePath": "AssetStaging/SourceAssets/",
+    "editorVersion": "6000.7.1f1",
+    "rules": [
+      "All 29 source packages remain immutable and quarantined.",
+      "Every map anchor is a reference point, not a final transform.",
+      "No new mandatory mission, objective, save identifier, patrol, character identity or canon event is created by this registry.",
+      "Only explicitly rights-cleared candidates may proceed to DCC and Unity import.",
+      "Third-party franchise sources receive no derivative work or runtime placement.",
+      "Unity must generate all .meta files and GUIDs; never fabricate them.",
+      "Unity import, scene generation, Game View, Play Mode, NavMesh and Android validation remain separate required gates."
+    ]
+  },
+  "assets": [
+    {
+      "id": "A01",
+      "file": "72-roof.zip",
+      "decision": "QUARANTINE_RIGHTS_HOLD",
+      "map": {
+        "region": "Fisherman's Cove civilian settlement",
+        "anchor": {
+          "kind": "landmark",
+          "id": "fishermans_cove",
+          "x": -350,
+          "z": 150
+        },
+        "placement": "Conceptual roof-style reference only; do not place source mesh."
+      },
+      "chapter": "01",
+      "mission": "Optional Fisherman's Cove exploration",
+      "story": "A weathered Caspian fishing-house roof can communicate ordinary life before the quarantine. The current source is suspected to be an SFM/Workshop port, so the in-game roof must be authored independently unless upstream rights are established.",
+      "playerCue": "A patchwork of locally repaired roof tiles, tarred timber and rain channels contrasts with later military metal roofing.",
+      "implementation": "Create a project-owned modular roof kit using the Red Bay architecture language; use this package only as quarantined comparative reference.",
+      "rights": "CC BY label observed, but underlying SFM/Steam Workshop rights and uploader authority are unresolved.",
+      "technical": "GLB-in-ZIP; 6,644 vertices; 3,384 triangles; 8 materials; tangents absent; scale/pivot unverified.",
+      "constraints": [
+        "No source import, retopology or derivative while upstream rights are unresolved.",
+        "Do not replace canonical building prefabs.",
+        "Any original roof kit requires UV, normal/tangent, rain runoff, collision, LOD and Android validation."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A02",
+      "file": "Stormtrooper_Imperial_Helmet_Oscar_creativo.usdz",
+      "decision": "QUARANTINE_THIRD_PARTY_IP",
+      "map": {
+        "region": null,
+        "anchor": null,
+        "placement": "No DEAD-EARTH placement."
+      },
+      "chapter": null,
+      "mission": null,
+      "story": "The source is a Star Wars Stormtrooper helmet. It has no credible role in DEAD-EARTH's grounded quarantine-island fiction and is not to be repurposed as a generic military helmet.",
+      "playerCue": "None. Do not introduce franchise visual language into the island.",
+      "implementation": "No source use or derivative. When a helmet is needed, create an original contemporary protective helmet based on the project's own military art direction.",
+      "rights": "Third-party franchise IP; exact source UID and permission are not established.",
+      "technical": "USDZ; 793,344 triangles; 445,305 points; no USD st primvar/UV found on 8/8 meshes; unsuitable for mobile prop budget.",
+      "constraints": [
+        "No runtime use, derivative edit, retexture or credit substitution.",
+        "Do not put the helmet in environmental storytelling."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A03",
+      "file": "a-map-for-a-shooter-a-city-with-streets.zip",
+      "decision": "SOURCE_ONLY_UNASSIGNED",
+      "map": {
+        "region": "Unassigned future urban environment",
+        "anchor": null,
+        "placement": "Do not assign to a canonical chapter or replace any existing blockout."
+      },
+      "chapter": null,
+      "mission": null,
+      "story": "A large urban map could support a later city chapter, but the current campaign's Red Bay island is a modest coastal settlement and forest corridor. The city asset must not inflate Red Bay or silently become the Quarantine Docks.",
+      "playerCue": "No current player-facing use; hold for a separate urban level-design study.",
+      "implementation": "First identify the exact source model and licence, then unpack and modularize only with verified scale, axis, hierarchy, materials, collision, navmesh and sector plan.",
+      "rights": "Canonical model page, UID, creator and licence unresolved.",
+      "technical": "FBX package with 86 images; preview import about 285,302 triangles and extreme importer-space dimensions (35,598.977 × 27,775.115 × 2,604.615 units); units not metres.",
+      "constraints": [
+        "No chapter assignment until a dedicated urban map brief exists.",
+        "Do not replace Chapter 02 — Quarantine Docks blockout.",
+        "No coordinate or transform may be inferred from importer units."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A04",
+      "file": "a_pile_of_clay.glb",
+      "decision": "CONDITIONAL_ENVIRONMENT_CANDIDATE",
+      "map": {
+        "region": "Flooded Valley / outer river bank",
+        "anchor": {
+          "kind": "landmark",
+          "id": "flooded_river_crossing",
+          "x": 90,
+          "z": 455
+        },
+        "placement": "Reference anchor only; place on a surveyed bank/erosion pocket, never in the active channel or on the crossing approach."
+      },
+      "chapter": "01",
+      "mission": "Later optional exploration of Flooded Valley; not a new objective",
+      "story": "A rain-cut bank has slumped beside an old drainage outlet. A compact clay mass and shallow runnels show that the storm has reworked the soil after the evacuation. It supports the geography rather than acting as loot or a narrative prop.",
+      "playerCue": "The clay is visible where the path narrows near the bank; its damp edge blends into the native silt instead of reading as a repeated sculpted mound.",
+      "implementation": "Use as low-frequency set dressing only after comparing against native terrain deformation and WetCaspianSilt; make a simplified non-concave collision proxy only if it blocks movement.",
+      "rights": "Creator identified as 3dhdscan; exact asset UID and licence match still pending.",
+      "technical": "GLB; 13,278 vertices; 24,497 triangles; three 4K textures; alpha blend; source scale and alpha sorting need review.",
+      "constraints": [
+        "Do not use the 4K scan as a runtime collider.",
+        "Avoid alpha overdraw; make a simplified opaque/cutout derivative only if visually justified and licensed.",
+        "Keep the crossing clearance open."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A05",
+      "file": "aaa-crate-finished.zip",
+      "decision": "CONDITIONAL_OBJECTIVE_PRESENTATION_CANDIDATE",
+      "map": {
+        "region": "South landing equipment cluster",
+        "anchor": {
+          "kind": "objective",
+          "id": "shore.cache",
+          "x": -1,
+          "z": 30
+        },
+        "placement": "Candidate outer shell for the existing cache only; preserve the current objective transform and interaction contract."
+      },
+      "chapter": "01",
+      "mission": "01-01 Shore Landing",
+      "story": "The recovered supply crate has a field inventory stencil and a waterline tide mark. One seal has been cut before Ajax reaches it. The contents remain the existing canonical weapon cache; the crate does not create a new gameplay reward or mission branch.",
+      "playerCue": "An intact corner is wedged beneath helicopter debris; the lid can be read from the approach but must not obscure the cache interaction prompt.",
+      "implementation": "Compare against current FieldSupplyChest/weapon-cache visuals; if selected, replace only the presentation mesh while retaining existing objective IDs, contents, save state and interaction component.",
+      "rights": "Source page and redistribution licence unresolved.",
+      "technical": "FBX in ZIP; about 4,694 triangles; BaseColor/Normal/Metallic/Roughness at 2K; importer dimensions require metric calibration.",
+      "constraints": [
+        "No second cache or duplicate pickup.",
+        "Do not move shore.cache (-1,30).",
+        "Require pivot/scale, PBR channel semantics, collider, LOD and Unity import QA."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A06",
+      "file": "abandoned_city_street_for_games.glb",
+      "decision": "FUTURE_URBAN_LEVEL_CANDIDATE",
+      "map": {
+        "region": "Future urban map study; chapter intentionally unassigned",
+        "anchor": null,
+        "placement": "Do not place in Chapter 01 or replace Chapter 02 — Quarantine Docks."
+      },
+      "chapter": null,
+      "mission": null,
+      "story": "A compact abandoned street segment could become one block of a later urban traversal space. It should tell a different story from Red Bay: evacuation notices layered over commercial signage, damaged façades, blocked side streets and evidence of an organized search.",
+      "playerCue": "The player reads the street as a former civilian route repurposed into a controlled corridor, not as a ready-made full city.",
+      "implementation": "Retain as a selected map source candidate. Build a modular level around it only after Level Design assigns a district and confirms route topology; do not mistake the 22.76 × 5.51 × 28 unit source bounds for a complete map.",
+      "rights": "Sketchfab Standard shown; retain the exact licence and creator attribution; review uploader rights and third-party IP.",
+      "technical": "GLB; 181 nodes; 92 meshes; 15,767 triangles; six materials; normals/UV0 present on all primitives; tangents absent on 14.",
+      "constraints": [
+        "No Chapter 01 placement.",
+        "Do not replace existing Chapter 02 Quarantine Docks blockout.",
+        "Need glTF validation, scale/pivot, material audit, colliders, LOD, occlusion and Android memory/render tests."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A07",
+      "file": "bell-boeing-v-22-osprey-military-helicopter.zip",
+      "decision": "ARCHIVE_ALTERNATE_AIRFRAME",
+      "map": {
+        "region": "No current placement",
+        "anchor": null,
+        "placement": "Do not add alongside the CH-47 candidate; retain as alternate reference only."
+      },
+      "chapter": null,
+      "mission": null,
+      "story": "A V-22 would add a second distinctive transport-aircraft silhouette without a separate authored reason. The Red Bay logistics story needs one aircraft language, not a collection of unrelated military wrecks.",
+      "playerCue": "None unless future mission fiction explicitly distinguishes its transport role.",
+      "implementation": "Keep archived while the CH-47 is evaluated as the single logistics set-piece candidate. Reopen only if Level Design gives the V-22 a distinct role.",
+      "rights": "Likely CC BY match but direct source page, exact licence and rights must be confirmed.",
+      "technical": "OBJ in nested ZIP; 11,311 preview triangles; source-unit bounds are not calibrated.",
+      "constraints": [
+        "Do not ship both aircraft as generic clutter.",
+        "No aircraft animation or flight behavior is implied.",
+        "Require scale/axis, OBJ/MTL path, texture and collision review if reactivated."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A08",
+      "file": "bird-footprint-soft-mud-raby-wirral-2.zip",
+      "decision": "CONDITIONAL_DECAL_RESEARCH_ONLY",
+      "map": {
+        "region": "South beach wet sand / mud transition",
+        "anchor": {
+          "kind": "landmark",
+          "id": "south_landing_beach",
+          "x": 0,
+          "z": 0
+        },
+        "placement": "Reference area only; no exact decal transform until fauna and ground direction are approved."
+      },
+      "chapter": "01",
+      "mission": "01-01 Shore Landing optional environmental observation",
+      "story": "A small sequence of bird tracks crosses a wet sediment shelf and fades where the tide washed the surface. It quietly communicates that the coast still has ordinary ecological activity after the evacuation.",
+      "playerCue": "The print sequence should be subtle and partially eroded; it must not be a clue to a specific human faction or a new objective.",
+      "implementation": "Do not import the 1.4M-triangle scan as a mesh. If the track morphology is identified as a plausible local bird, bake a low-cost decal/height stamp from a reviewed derivative; otherwise reject the biological motif.",
+      "rights": "Creator profile identified as Peter Falkingham; exact asset UID and licence are unverified.",
+      "technical": "PLY scan preview about 1,423,808 triangles; two 4K images; metric scale/orientation and species not established.",
+      "constraints": [
+        "No runtime scan mesh.",
+        "Do not label the track as a native species without ecology review.",
+        "Use a terrain-conforming decal with bounded overdraw and distance fade."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A09",
+      "file": "blacktail.zip",
+      "decision": "QUARANTINE_THIRD_PARTY_IP",
+      "map": {
+        "region": null,
+        "anchor": null,
+        "placement": "No DEAD-EARTH placement."
+      },
+      "chapter": null,
+      "mission": null,
+      "story": "The model is identified as a probable Capcom/Resident Evil SFM port. It has no approved identity within the project's weapon catalogue.",
+      "playerCue": "None.",
+      "implementation": "No source use. Use an existing canonical DEAD-EARTH weapon or create a project-owned weapon design through the weapon pipeline.",
+      "rights": "Third-party IP; CC BY label does not establish permission for the underlying Capcom model.",
+      "technical": "GLB in ZIP; 24,503 triangles; one skin with eight joints but no animation clips.",
+      "constraints": [
+        "No import, retexture, rig, retopology or runtime assignment.",
+        "Do not add it to Ajax's inventory or enemy equipment."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A10",
+      "file": "blue-archive-kaiser-pmc-military-robots.zip",
+      "decision": "QUARANTINE_THIRD_PARTY_IP",
+      "map": {
+        "region": null,
+        "anchor": null,
+        "placement": "No DEAD-EARTH placement."
+      },
+      "chapter": null,
+      "mission": null,
+      "story": "The Kaiser PMC robot is a Blue Archive derivative and its stylized silhouette conflicts with the grounded military/scientific threat language of DEAD-EARTH.",
+      "playerCue": "None.",
+      "implementation": "If a later chapter needs an unmanned containment machine, design an original industrial sensor/maintenance platform with restrained proportions and project-specific markings; do not remodel this source.",
+      "rights": "Third-party franchise derivative; CC BY status suspected but not verified and does not resolve underlying rights.",
+      "technical": "OBJ in nested ZIP; preview 55,509 triangles; scale/materials unresolved.",
+      "constraints": [
+        "No import or derivative from the source.",
+        "No new robot enemy is added to the Chapter 01 roster."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A11",
+      "file": "boeing_ch-47_chinook_military_transport_aircraft.glb",
+      "decision": "CONDITIONAL_SINGLE_AIRCRAFT_SETPIECE",
+      "map": {
+        "region": "Red Bay Harbor logistics apron (district-level only)",
+        "anchor": null,
+        "placement": "Distant silhouette or stationary grounded logistics aircraft only; no exact coordinate or playable access assigned."
+      },
+      "chapter": "01 world foreshadow / later Harbor access",
+      "mission": null,
+      "story": "One heavy transport aircraft may explain how sealed containers and environmental-monitoring equipment continued to move after civilian evacuation. The airframe is grounded, quiet and partially serviced; it is evidence of sustained logistics, not an active combat vehicle.",
+      "playerCue": "Seen far across the industrial harbour or from a controlled vista; a close approach belongs to a later level-design pass.",
+      "implementation": "Preferred over the V-22 as the sole aircraft candidate because its transport role better supports the logistics narrative. Keep it as a static set-piece; no rotor simulation, pilot, flight path or new encounter is implied.",
+      "rights": "Likely CC BY match; official page, creator permission/attribution and aircraft/brand rights require review.",
+      "technical": "GLB; 15,386 triangles; eight materials; BaseColor present, normal/metal-rough/AO absent; unit scale and axes need review.",
+      "constraints": [
+        "Select at most one of CH-47 and V-22 unless a separate mission role is authored.",
+        "No exact map coordinate until Harbor layout is approved.",
+        "Needs PBR review, collision proxy, LOD and silhouette tests."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A12",
+      "file": "clone-vulcanic-shock-trooper-phase-ii.zip",
+      "decision": "QUARANTINE_THIRD_PARTY_IP",
+      "map": {
+        "region": null,
+        "anchor": null,
+        "placement": "No DEAD-EARTH placement."
+      },
+      "chapter": null,
+      "mission": null,
+      "story": "The source is a Star Wars Clone Trooper derivative. DEAD-EARTH's armed personnel must read as contemporary human units belonging to General Crow's field command, not franchise armor.",
+      "playerCue": "None.",
+      "implementation": "No source use. A future protective uniform must be authored from the DEAD-EARTH military art bible and pass realistic anatomy, skin, cloth and equipment review.",
+      "rights": "Third-party franchise IP; no underlying permission established.",
+      "technical": "FBX; about 39,180 triangles; preview reports 117,540 split vertices and many 4K maps; rig/deformation not validated.",
+      "constraints": [
+        "No import, retarget, retexture or derivative.",
+        "No use as a hostile NPC or static body."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A13",
+      "file": "clover_spring.glb",
+      "decision": "CONDITIONAL_VEGETATION_CANDIDATE",
+      "map": {
+        "region": "Black Pine / Hyrcanian forest clearings",
+        "anchor": null,
+        "placement": "Use only in small, ecologically reviewed patches; never as blanket ground cover."
+      },
+      "chapter": "01-02 Fog Forest",
+      "mission": "01-02 Fog Forest optional visual dressing",
+      "story": "A low flowering ground-cover patch can distinguish a small sheltered clearing from the wet trail. It should suggest persistent local ecology, not a manicured garden or a universal forest species.",
+      "playerCue": "A few naturally bounded clumps appear where canopy gaps admit light; footprints and mission routes remain clear.",
+      "implementation": "Repair BaseColor bindings; identify species and seasonal fit; extract small clumps and build LOD/impostor/GPU-instanced derivatives. Compare with simple_grass_chunks before selecting either or both.",
+      "rights": "CC BY shown; verify exact model UID and creator authority, and retain Deni/3dhdscan attribution as supported by source evidence.",
+      "technical": "14 meshes; 395,689 vertices; 635,320 triangles; six 4K images; BaseColor slots unbound in parsed materials; UV flags need inspection.",
+      "constraints": [
+        "No raw dense GLB in runtime.",
+        "No species claim until botanical review.",
+        "Profile alpha overdraw, draw calls, LOD pop and density against the existing foliage system."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A14",
+      "file": "combine_hazmat.glb",
+      "decision": "QUARANTINE_THIRD_PARTY_IP_AND_STYLE",
+      "map": {
+        "region": null,
+        "anchor": null,
+        "placement": "No source placement."
+      },
+      "chapter": null,
+      "mission": null,
+      "story": "The suit appears to derive from Half-Life/Combine and its 117-joint sci-fi construction is not an approved DEAD-EARTH human or infected character.",
+      "playerCue": "None.",
+      "implementation": "For the Black Site, create original research PPE with practical sealed seams, worn polymer, condensation, readable labels and a believable human silhouette. Preserve natural skin/face detail where exposed; do not reuse this model.",
+      "rights": "Underlying third-party IP and source page unresolved.",
+      "technical": "GLB; 17 materials; 117 joints; no animation clips; UV flags and material count are problematic for mobile.",
+      "constraints": [
+        "No import, retarget or derivative.",
+        "Do not add a sci-fi hazmat enemy to Chapter 01."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A15",
+      "file": "crash-of-a-b-17.zip",
+      "decision": "ARCHIVE_HISTORICAL_REFERENCE_ONLY",
+      "map": {
+        "region": null,
+        "anchor": null,
+        "placement": "No current map placement."
+      },
+      "chapter": null,
+      "mission": null,
+      "story": "A World War II B-17 crash would imply a historical layer not established by the contemporary quarantined-island story. Adding it to Red Bay would create a new piece of island history and distract from the existing transport-crash opening.",
+      "playerCue": "None in the current campaign.",
+      "implementation": "Retain for archive/research only. Reopen only if a future approved narrative introduces a historical aviation record or flashback.",
+      "rights": "Probable CC BY title match; verify exact source file and creator rights before any future use.",
+      "technical": "FBX with six 4K textures; preview approximately 104,205 triangles; scale not calibrated.",
+      "constraints": [
+        "Do not place as a second crash site.",
+        "Do not infer a WWII backstory for the island."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A16",
+      "file": "dry-mud-pbr-material.zip",
+      "decision": "MATERIAL_BENCHMARK_ONLY",
+      "map": {
+        "region": "Dry shoulders of the southern service route",
+        "anchor": {
+          "kind": "landmark",
+          "id": "south_landing_beach",
+          "x": 0,
+          "z": 0
+        },
+        "placement": "Surface-comparison region only; no material asset is approved."
+      },
+      "chapter": "01",
+      "mission": "01-01 Shore Landing / transition toward 01-02",
+      "story": "Exposed shoulders retain compacted, cracked sediment while sheltered depressions remain damp. The dry/wet contrast provides readable weather history and helps the player distinguish firm footing from mud.",
+      "playerCue": "A narrow transition band along disturbed track shoulders; not a full map-wide tiling layer.",
+      "implementation": "Benchmark the source maps against native Red Bay pebble, wet sand, forest soil and WetCaspianSilt. Promote at most one superior derivative into the shared material library.",
+      "rights": "Creator profile identified as kiksart; exact UID/licence still unverified.",
+      "technical": "PBR maps include BaseColor, Roughness, Height, Metallic, AO and Normal at 2K; FBX preview sphere is not production geometry.",
+      "constraints": [
+        "Do not create a duplicate material family before comparative seam/channel tests.",
+        "Verify normal convention, height range, roughness response and ASTC memory."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A17",
+      "file": "girl-cartoon-cyber-by-oscar-creativo.zip",
+      "decision": "QUARANTINE_CONFLICTING_TERMS_AND_ART_DIRECTION",
+      "map": {
+        "region": null,
+        "anchor": null,
+        "placement": "No DEAD-EARTH placement."
+      },
+      "chapter": null,
+      "mission": null,
+      "story": "The cyber-cartoon character is inconsistent with the project's grounded human realism and the creator terms reportedly conflict with the CC BY label.",
+      "playerCue": "None.",
+      "implementation": "No import, derivative, rigging or retexture. Any future human character must be designed through the canonical anatomy/skin pipeline.",
+      "rights": "Conflicting personal-use/all-rights-reserved creator terms; source is blocked.",
+      "technical": "About 574,360 triangles and 1.15M importer vertices; oversized image set and duplicate hashes.",
+      "constraints": [
+        "Do not use or create a derivative from this source.",
+        "Do not use as an NPC, portrait or promotional art."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A18",
+      "file": "gravel-rally-tree-pack-27-trees-3-seasons.zip",
+      "decision": "CONDITIONAL_TREE_SPECIES_SOURCE",
+      "map": {
+        "region": "Black Pine / Hyrcanian forest and riparian transition",
+        "anchor": null,
+        "placement": "Species-selected clusters only after botanical identity; no blanket replacement of current tree prototypes."
+      },
+      "chapter": "01-02 Fog Forest",
+      "mission": "01-02 Fog Forest and later forest districts",
+      "story": "The forest canopy should feel varied by age, moisture and human disturbance. A small subset of locally plausible broadleaf species may diversify silhouettes around clearings and wet drainage edges without turning the region into a temperate conifer plantation.",
+      "playerCue": "Use height and canopy shape to reveal/occlude patrol sightlines deliberately; preserve primary sight lanes and objective visibility.",
+      "implementation": "Identify each tree's species and seasonal variant; select only candidates matching Persian ironwood, hornbeam or alder ecology; create hierarchical LODs, billboards/impostors, GPU instancing and species density masks.",
+      "rights": "CC BY 4.0 shown; retain Deni S. attribution and exact source-page record.",
+      "technical": "27-tree/3-season pack; 81 meshes; 499,583 vertices; 412,254 triangles; 17 materials; normal maps on 8/17; no metal/rough or AO in parsed slots.",
+      "constraints": [
+        "Do not import all 27 trees as independent runtime prefabs.",
+        "Do not obscure route corridors, open negative spaces or objectives.",
+        "Profile overdraw, billboard transition, wind response and draw calls."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A19",
+      "file": "gray-big-rock.zip",
+      "decision": "CONDITIONAL_GEOLOGY_CANDIDATE",
+      "map": {
+        "region": "Fisherman's Cove / river valley rock margins",
+        "anchor": {
+          "kind": "landmark",
+          "id": "fishermans_cove",
+          "x": -350,
+          "z": 150
+        },
+        "placement": "Reference anchor only; exact instances require terrain/line-of-sight and negative-space review."
+      },
+      "chapter": "01",
+      "mission": "Optional Fisherman's Cove or later Flooded Valley traversal",
+      "story": "A large water-worn rock mass can frame a hidden fishing path or narrow a riverbank route. Its silhouette should create a meaningful view break or shelter pocket, not fill open beach or valley space.",
+      "playerCue": "A single coherent geological formation with smaller project-authored scatter at its foot; no repeated identical scan copies.",
+      "implementation": "Retain source maps, verify physical scale and scan decimation, make a clean LOD chain and simplified collision proxy; compare against existing rock silhouettes before promotion.",
+      "rights": "CC BY shown; verify exact creator/source mapping and preserve attribution.",
+      "technical": "FBX nested ZIP; about 34,969 preview triangles; six 4K maps; metric scale and normals require DCC inspection.",
+      "constraints": [
+        "No high-poly concave collider.",
+        "Respect intentional negative space from Revision-64 map audit.",
+        "Do not scatter rocks randomly to increase density."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A20",
+      "file": "grundig-radio-fr-250-free-am-fm-sw.zip",
+      "decision": "CONDITIONAL_OPTIONAL_NARRATIVE_PROP",
+      "map": {
+        "region": "Fisherman's Cove fishing settlement",
+        "anchor": {
+          "kind": "landmark",
+          "id": "fishermans_cove",
+          "x": -350,
+          "z": 150
+        },
+        "placement": "One optional radio in a fishing-house/workshop interior or covered window; no exact transform approved."
+      },
+      "chapter": "01",
+      "mission": "01-01 Shore Landing optional exploration via Route B",
+      "story": "A portable shortwave set has been left on a shelf above a damp ledger. When powered, it yields a broken evacuation fragment: '...southern access closed... second group still...' before static and three physical knocks on the housing. The message creates a question, not proof; a later physical log must corroborate it.",
+      "playerCue": "The radio is silent until the player interacts; tune/static is spatialized and the transcript is marked incomplete/reconstructed. This is optional and cannot gate Shore Landing.",
+      "implementation": "Compare with the existing canonical Radio.bytes and authored Radio prop first. If selected, make a presentation variant only; use a new optional evidence definition only after campaign authoring approval, not a new mandatory objective.",
+      "rights": "Likely CC BY evidence found; official page and exact licence/creator rights must be verified; review Grundig trademark/logo treatment.",
+      "technical": "FBX; 15,226 preview triangles; BaseColor/Normal/Roughness/Metallic/AO/Emission/Opacity; source dimensions in importer units and physical scale unverified.",
+      "constraints": [
+        "Do not overwrite existing Radio.bytes or mission radio systems.",
+        "Do not assert the signal's source or date as fact.",
+        "No new mandatory objective or campaign ID."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A21",
+      "file": "laser-headphones.zip",
+      "decision": "NO_USE_ART_DIRECTION_MISMATCH",
+      "map": {
+        "region": null,
+        "anchor": null,
+        "placement": "No current production use."
+      },
+      "chapter": null,
+      "mission": null,
+      "story": "The neon/cyber wearable has no grounded civilian or military purpose in the present island narrative. It would read as a genre error rather than an environmental clue.",
+      "playerCue": "None.",
+      "implementation": "Keep out of the production asset set. If consumer electronics are needed, source/create a period-appropriate ordinary headset or ear protection with a separate approved identity.",
+      "rights": "Source page/redistribution terms unresolved.",
+      "technical": "GLB; 10,956 triangles; 6 materials; 3 joints; physical scale/skin use not validated.",
+      "constraints": [
+        "No runtime use until a specific civilian purpose and matching visual treatment exist."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A22",
+      "file": "med-kit.glb",
+      "decision": "CONDITIONAL_EXISTING_OBJECTIVE_PRESENTATION",
+      "map": {
+        "region": "South landing equipment cluster",
+        "anchor": {
+          "kind": "objective",
+          "id": "shore.medkit",
+          "x": 5,
+          "z": 17
+        },
+        "placement": "Visual mesh candidate for the existing medkit objective only; preserve canonical pickup behavior."
+      },
+      "chapter": "01",
+      "mission": "01-01 Shore Landing",
+      "story": "A compact trauma case has been partially trapped under wet seat framing near the crash. The exterior has salt spray, a damaged seal and the project's fictional medical markings. Its condition supports Ajax's vulnerability without changing the existing medkit reward.",
+      "playerCue": "The case is readable in silhouette from the approach; it must remain reachable and not be hidden beneath wreckage.",
+      "implementation": "Compare with current canonical medical kit and field supplies; only replace the visual mesh if quality is demonstrably better. Keep the existing objective ID, inventory effect, save contract and interaction component.",
+      "rights": "Two possible similarly named CC BY source pages exist; exact source-to-model match is ambiguous.",
+      "technical": "GLB; 1,762 triangles; 1,955 vertices; one material; four 4K maps; technical potential is good but resolution must be justified by texel density.",
+      "constraints": [
+        "Do not create a second healing pickup.",
+        "Do not move shore.medkit (5,17).",
+        "Preserve source maps; derive only after rights and screen-space/memory profiling."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A23",
+      "file": "mud-material.zip",
+      "decision": "MATERIAL_BENCHMARK_ONLY",
+      "map": {
+        "region": "Flooded Valley outer river bank / drainage shelf",
+        "anchor": {
+          "kind": "landmark",
+          "id": "flooded_river_crossing",
+          "x": 90,
+          "z": 455
+        },
+        "placement": "Material evaluation region only; not a separate live material by default."
+      },
+      "chapter": "01",
+      "mission": "Later optional exploration of Flooded Valley",
+      "story": "The wet bank darkens close to the channel and dries toward the service path. This moisture gradient can support navigation readability and make the crossing look recently flooded.",
+      "playerCue": "Wetness changes gradually across the bank and remains distinct from the active river surface.",
+      "implementation": "Compare against the native WetCaspianSilt and RiverBiofilmStone families being added to the shared Red Bay PBR generator. Keep only the best non-duplicative source-derived surface, if licensed and technically superior.",
+      "rights": "Source page/licence unresolved.",
+      "technical": "Texture set is 2K BaseColor/Normal/AO/Roughness; FBX preview plane is not production geometry.",
+      "constraints": [
+        "Do not add a redundant material family.",
+        "Validate seamless tiling, channel semantics and wet/dry response under actual URP lighting."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A24",
+      "file": "office_is_old_abandoned_free.glb",
+      "decision": "FUTURE_INTERIOR_LEVEL_CANDIDATE",
+      "map": {
+        "region": "Black Site — Ash Archive interior candidate",
+        "anchor": null,
+        "placement": "Conceptual Chapter 03 interior only; no map coordinate or room layout is approved."
+      },
+      "chapter": "03",
+      "mission": "03-02 Ash Archive (candidate only)",
+      "story": "The office shell could become one administrative archive where ordinary evacuation records were kept beside restricted project paperwork. The player notices two versions of a transfer log: the public evacuation ledger and a sealed internal copy with conflicting timestamps. Echo Trace may reconstruct fragments, but the physical paperwork remains necessary to corroborate it.",
+      "playerCue": "A partially searched office with desk islands, locked filing/storage rooms, abandoned maintenance lights and one recently emptied records bay; the player should navigate and inspect, not walk through a single static mesh.",
+      "implementation": "Use as a level-design source, not a drop-in prefab. Split large meshes into room-sized modules, repair UV/lightmap channels and PBR, create collision/occlusion and an authored traversal plan. Keep the office layout separate from any existing Black Site blockout until approved.",
+      "rights": "CC BY shown; verify exact UID, uploader authority and attribution.",
+      "technical": "GLB; 47 meshes; 59,782 triangles; 18 materials; normal/metal-rough/AO coverage sparse; UV flags on 9 meshes.",
+      "constraints": [
+        "Chapter 03 placement is proposed, not canonized or implemented.",
+        "No replacement of existing mission scene/blockout without a separate map brief.",
+        "Must include readable room flow, collision, lighting, evidence interaction and Android performance QA."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A25",
+      "file": "old-tin-barrel.zip",
+      "decision": "CONDITIONAL_INDUSTRIAL_PROP_VARIANT",
+      "map": {
+        "region": "Coastal Maintenance Warehouse / industrial service yard",
+        "anchor": {
+          "kind": "landmark",
+          "id": "maintenance_warehouse",
+          "x": 405,
+          "z": 850
+        },
+        "placement": "Later district anchor only; compare against existing OxideFuelDrum and do not duplicate fuel-storage silhouettes."
+      },
+      "chapter": "01 world foreshadow / later access",
+      "mission": null,
+      "story": "A weathered empty drum stands beside an old maintenance service point. Its faded inspection stencil and missing cap imply the yard was used before and during the quarantine, but it does not identify a hazardous substance or create a gameplay hazard.",
+      "playerCue": "One or two asymmetrical placements in a sheltered service corner, never a repeated barrel field.",
+      "implementation": "Treat as a candidate alternate visual for the current OxideFuelDrum family only if it adds a distinct shape/material. Preserve existing prop IDs and choose one authoritative map set from the source's duplicates.",
+      "rights": "CC BY shown; preserve 3dhdscan attribution and verify exact file/source mapping.",
+      "technical": "FBX in nested ZIP; about 11,390 preview triangles; multiple map sets and duplicates; metric scale/pivot unresolved.",
+      "constraints": [
+        "Do not imply explosive/toxic contents.",
+        "Do not duplicate the current OxideFuelDrum family without a clear visual use.",
+        "Create LOD and simple collision only after source review."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A26",
+      "file": "overwatch_-_sentinel_gun_sombra.glb",
+      "decision": "QUARANTINE_THIRD_PARTY_IP",
+      "map": {
+        "region": null,
+        "anchor": null,
+        "placement": "No DEAD-EARTH placement."
+      },
+      "chapter": null,
+      "mission": null,
+      "story": "The weapon is an Overwatch/Sombra derivative and does not belong in the project's original weapon catalogue.",
+      "playerCue": "None.",
+      "implementation": "No import or derivative. Use canonical DEAD-EARTH weapons and weapon attachment sockets only.",
+      "rights": "Third-party franchise IP; source identity and underlying rights unresolved.",
+      "technical": "GLB; 86,818 triangles; 62 meshes; nine 4K images; far beyond a standard Android weapon budget.",
+      "constraints": [
+        "No import, retexture, retopology, attachment or gameplay use."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A27",
+      "file": "sig-sauer-mpx.zip",
+      "decision": "QUARANTINE_CREATOR_PERMISSION_AND_BRAND_REVIEW",
+      "map": {
+        "region": null,
+        "anchor": null,
+        "placement": "No current placement."
+      },
+      "chapter": null,
+      "mission": null,
+      "story": "A branded real-world firearm is not automatically suitable as a DEAD-EARTH weapon. The source has unusual bounds and the creator's usage conditions require direct clarification.",
+      "playerCue": "None until a project-owned weapon decision and legal review are complete.",
+      "implementation": "Do not import into the weapon catalogue. If a similar functional role is needed, use an existing approved weapon or commission an original fictional design that follows the game's weapon contracts.",
+      "rights": "Creator asks to be notified; written permission and trademark/brand review pending.",
+      "technical": "Nested RAR in ZIP; 30,606 preview triangles; unusual importer dimensions; scale, axes, MTL and weapon attachment contract unresolved.",
+      "constraints": [
+        "No use before written creator response and legal review.",
+        "No fake CC permission inferred from a visible label.",
+        "No weapon behavior or balancing work is implied."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A28",
+      "file": "simple_grass_chunks.glb",
+      "decision": "CONDITIONAL_GROUND_COVER_CANDIDATE",
+      "map": {
+        "region": "Black Pine forest floor / sheltered clearings",
+        "anchor": null,
+        "placement": "Use only as a low-density instanced ground-cover derivative after comparing with clover_spring and native fern/grass layers."
+      },
+      "chapter": "01-02 Fog Forest",
+      "mission": "01-02 Fog Forest optional visual dressing",
+      "story": "Low grass clumps interrupt leaf litter at the edges of clearings and along sheltered paths. They help the forest read as living ground cover without obscuring foot placement, patrol silhouettes or the foggy sightline.",
+      "playerCue": "Small, irregular patches with slope and route masks; avoid grass along objective interaction pads and primary traversal corridors.",
+      "implementation": "Repair BaseColor bindings, identify species/season and create a low-face clump with alpha-clip, LOD/impostor and GPU instancing. Compare with clover_spring and current native foliage; keep only distinct ecological roles.",
+      "rights": "Exact source page/licence not captured; creator profile-level match is not enough for promotion.",
+      "technical": "GLB; eight meshes; 77,966 triangles; 4 materials; BaseColor bindings missing; 9 images are 4K; UV and overdraw review required.",
+      "constraints": [
+        "No high-density raw mesh import.",
+        "Do not use as an excuse to fill intentional open beach, valley or ridge space.",
+        "Must pass route-clearance, overdraw and mobile profiling."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    },
+    {
+      "id": "A29",
+      "file": "soldier_character.glb",
+      "decision": "STATIC_CHARACTER_REFERENCE_ONLY",
+      "map": {
+        "region": "Quarantine checkpoint — later optional district",
+        "anchor": {
+          "kind": "landmark",
+          "id": "quarantine_checkpoint",
+          "x": 42,
+          "z": 310
+        },
+        "placement": "Conceptual staging anchor only; no body/pose/scene instance approved."
+      },
+      "chapter": "01 world foreshadow / later optional access",
+      "mission": null,
+      "story": "The model may be evaluated as a static human silhouette in a later checkpoint vignette, but it must not be presented as an enemy, ally or playable soldier. The scene's narrative purpose would be to show that a checkpoint was abandoned in haste, with equipment left behind and a human presence implied rather than explained.",
+      "playerCue": "Only after a custom reviewed static pose, anatomy/material pass and non-graphic environmental framing; no active combat behavior.",
+      "implementation": "No runtime actor. If later approved, create a separate static posed derivative from the preserved source, then verify proportions, topology, clothing/skin materials, pose, contact shadows and mobile LOD. Prefer a purpose-built DEAD-EARTH human if the source cannot meet the realism bar.",
+      "rights": "CC BY source match probable; verify exact source page, author authority and attribution.",
+      "technical": "GLB; 22,793 triangles; five materials; no skin, skeleton or animation clips; metallic/roughness/AO coverage incomplete.",
+      "constraints": [
+        "Never label or spawn as a playable/enemy character.",
+        "Do not imply a death or named character without narrative approval.",
+        "No automatic rigging claim; source is unrigged."
+      ],
+      "sourceUseAllowedNow": false,
+      "derivativeAllowedNow": false,
+      "runtimePromotionAllowed": false
+    }
+  ]
+}

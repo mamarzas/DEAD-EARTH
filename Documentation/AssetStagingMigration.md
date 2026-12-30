@@ -73,3 +73,16 @@ Do **not** run `git push --mirror` or force-push any refs to the destination. Af
 ## Repository deletion capability
 
 The connected GitHub toolset used for this migration supports repository reads, Git object writes, branch creation and PR creation, but exposes no repository-delete operation. The source repository has intentionally been left untouched. Once the LFS transfer and destination audit are successful, an administrator must delete it through GitHub: repository **Settings → General → Danger Zone → Delete this repository**. This deletion step was not performed by this migration.
+
+## Final transfer closure — 2026-12-29
+
+The historical LFS 404 blocker described above was resolved after the migration snapshot. The final destination-side full-LFS checkout and verification completed in forensic run [#4](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52431329154) at commit `b7afc2c2b3a7f058f898027ccec967ffdaa1c02f`:
+
+- 29/29 LFS objects hydrated in the canonical repository.
+- 1,642,106,429 aggregate source bytes.
+- 29/29 SHA-256 checks passed after fetching the destination objects.
+- 382 extracted files, zero extraction errors.
+- 29/29 diagnostic model previews rendered.
+- Forensic Artifact `18106493348` uploaded (12,577,178 bytes).
+
+This supersedes the earlier "blocker confirmed" status for binary transfer only. It does not change the production-acceptance boundary: source packages remain in `AssetStaging/SourceAssets/`, the original private source repository remains preserved, and no package is approved for Unity Runtime or redistribution. See `Documentation/Production/ASSET_INTAKE_29_SKETCHFAB_2026-12-27.json` for all seven per-asset gates.

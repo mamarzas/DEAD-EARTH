@@ -107,48 +107,90 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn('float grassDensity = 3.0f * forestFloor * macroPatch', self.builder)
         self.assertIn('float fernMoisture = .16f + .84f * riparianMask', self.builder)
         self.assertIn('float riverBankMask = wz >= 292f', self.builder)
+        self.assertIn('float wetlandBankMask = Mathf.SmoothStep(38f, 46f, riverDistance)', self.builder)
+        self.assertIn('float floodplainZ = Mathf.SmoothStep(315f, 355f, wz)', self.builder)
+        self.assertIn('crossingClearance', self.builder)
+        self.assertIn('pumpHouseClearance', self.builder)
         self.assertIn('DT_Caspian_River_Reed.png', self.builder)
-        self.assertIn('MakeReedDetailTexture()', self.builder)
-        self.assertIn('data.SetDetailLayer(0, 0, 2, reeds)', self.builder)
+        self.assertIn('DT_Floodplain_Sedge.png', self.builder)
+        self.assertIn('data.SetDetailLayer(0, 0, 3, sedges)', self.builder)
         self.assertNotIn('forest * slopeMask * riverMask', self.builder)
 
         def smoothstep(edge0, edge1, value):
             t = max(0.0, min(1.0, (value - edge0) / (edge1 - edge0)))
             return t * t * (3.0 - 2.0 * t)
 
-        def sample(wx, wz, slope, river_distance, route=0.0, macro_patch=0.70, local_patch=0.80):
+        def sample(wx, wz, slope, river_distance, route=0.0,
+                   macro_patch=0.70, local_patch=0.80,
+                   crossing_distance=100.0, pump_distance=100.0):
             forest_x = smoothstep(-55.0, 35.0, wx) * (1.0 - smoothstep(395.0, 465.0, wx))
             forest_z = smoothstep(45.0, 115.0, wz) * (1.0 - smoothstep(850.0, 950.0, wz))
             forest = forest_x * forest_z
             slope_mask = 1.0 - smoothstep(26.0, 42.0, slope)
             floor_mask = forest * slope_mask * (1.0 - route)
             riparian = 1.0 - smoothstep(14.0, 86.0, river_distance) if wz >= 292.0 else 0.0
-            bank = (
-                smoothstep(7.0, 18.0, river_distance)
-                * (1.0 - smoothstep(70.0, 105.0, river_distance))
+            reed_bank = (
+                smoothstep(9.0, 18.0, river_distance)
+                * (1.0 - smoothstep(24.0, 38.0, river_distance))
                 if wz >= 292.0 else 0.0
             )
             grass = round(3.0 * floor_mask * macro_patch * (1.0 - riparian * 0.18))
             fern = round(2.6 * floor_mask * (0.16 + 0.84 * riparian) * (0.35 + 0.65 * local_patch))
-            reed = round(2.2 * floor_mask * bank * (0.25 + 0.75 * local_patch))
-            return grass, fern, reed
+            reed = round(2.2 * floor_mask * reed_bank * (0.25 + 0.75 * local_patch))
+
+            floodplain_z = smoothstep(315.0, 355.0, wz) * (1.0 - smoothstep(590.0, 650.0, wz))
+            wetland_slope = 1.0 - smoothstep(18.0, 30.0, slope)
+            wetland_bank = (
+                smoothstep(38.0, 46.0, river_distance)
+                * (1.0 - smoothstep(56.0, 76.0, river_distance))
+            )
+            crossing_clearance = smoothstep(9.0, 18.0, crossing_distance)
+            pump_clearance = smoothstep(8.0, 15.0, pump_distance)
+            wetland_floor = (
+                forest_x * floodplain_z * wetland_slope * wetland_bank
+                * (1.0 - route) * min(crossing_clearance, pump_clearance)
+            )
+            sedge = round(2.0 * wetland_floor * (0.40 + 0.60 * local_patch))
+            return grass, fern, reed, sedge
 
         far_from_river = sample(120.0, 500.0, 12.0, 120.0)
-        on_riparian_bank = sample(120.0, 500.0, 12.0, 40.0)
-        on_steep_slope = sample(120.0, 500.0, 48.0, 40.0)
-        on_route = sample(120.0, 500.0, 12.0, 40.0, route=1.0)
+        on_near_bank = sample(120.0, 500.0, 12.0, 15.0)
+        on_outer_wet_bank = sample(120.0, 500.0, 12.0, 45.0)
+        outside_floodplain = sample(120.0, 200.0, 12.0, 45.0)
+        active_channel = sample(120.0, 500.0, 12.0, 5.0)
+        on_steep_slope = sample(120.0, 500.0, 48.0, 45.0)
+        on_route = sample(120.0, 500.0, 12.0, 45.0, route=1.0)
+        crossing_clear = sample(120.0, 500.0, 12.0, 45.0, crossing_distance=7.0)
+        pump_clear = sample(120.0, 500.0, 12.0, 45.0, pump_distance=6.0)
 
         self.assertGreater(far_from_river[0], 0, "Forest-floor grass must exist away from streams.")
-        self.assertGreater(on_riparian_bank[1], far_from_river[1], "Fern density must rise in moist river margins.")
-        self.assertGreater(on_riparian_bank[2], 0, "Reeds must populate the riparian bank band.")
-        self.assertEqual(0, on_steep_slope[0] + on_steep_slope[1] + on_steep_slope[2])
-        self.assertEqual(0, on_route[0] + on_route[1] + on_route[2])
+        self.assertGreater(on_near_bank[2], 0, "Near-channel reeds must occupy only the shallow bank.")
+        self.assertEqual(0, on_near_bank[3], "Sedge starts on the higher outer bank, not the channel edge.")
+        self.assertGreater(on_outer_wet_bank[3], 0, "The Flooded Valley upper bank must receive wetland sedge.")
+        self.assertEqual(0, on_outer_wet_bank[2], "The tall reed belt must not fill the entire floodplain.")
 
-    def test_open_world_route_remains_sculpted_into_terrain(self):
-        self.assertRegex(
-            self.builder,
-            r"routeHeight\s*=\s*Mathf\.Lerp\(2\.35f,\s*30f,\s*Mathf\.InverseLerp\(288f,\s*825f,\s*wz\)\)",
-        )
+        # The near-channel reed and higher-bank sedge response curves must never
+        # be active in the same 2 m density cell at the same river distance.
+        for distance in range(0, 101):
+            sample_result = sample(120.0, 500.0, 12.0, float(distance))
+            self.assertEqual(0, sample_result[2] * sample_result[3],
+                             f"Reed and sedge density overlap at lateral distance {distance} m.")
+        self.assertEqual(0, outside_floodplain[3], "Sedge must remain inside the authored floodplain envelope.")
+        self.assertEqual(0, active_channel[2] + active_channel[3], "The active channel must remain clear.")
+        self.assertEqual(0, on_steep_slope[0] + on_steep_slope[1] + on_steep_slope[2] + on_steep_slope[3])
+        self.assertEqual(0, on_route[0] + on_route[1] + on_route[2] + on_route[3])
+        self.assertEqual(0, crossing_clear[3], "Keep the crossing approach clear.")
+        self.assertEqual(0, pump_clear[3], "Keep pump-house access clear.")
+
+    def test_open_world_route_uses_versioned_morphology_and_distinct_grade_profiles(self):
+        self.assertIn("RedBayTerrainMorphology.ReloadAndValidate();", self.builder)
+        self.assertIn("RedBayTerrainMorphology.EvaluateLandformRelief(wx, wz)", self.builder)
+        self.assertIn("RedBayTerrainMorphology.SampleMainMissionGrade(wz)", self.builder)
+        self.assertIn("RedBayTerrainMorphology.SampleWestCoveGrade(wz)", self.builder)
+        self.assertIn("RedBayTerrainMorphology.SampleWesternFlankGrade(wz)", self.builder)
+        self.assertIn("RedBayTerrainMorphology.SampleEasternFlankGrade(wz)", self.builder)
+        self.assertIn("RedBayTerrainMorphology.SampleNorthRidgeGrade(wz)", self.builder)
+        self.assertIn("h = Mathf.Lerp(h, routeHeight, route);", self.builder)
         self.assertIn("Build + Install Red Bay into Chapter 01", self.builder)
         self.assertIn("new Vector2(0f, -15f)", self.builder)
 
@@ -176,6 +218,8 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("detailPrototypes", self.audit)
         self.assertIn("Full-world baked NavMesh", self.audit)
         self.assertIn("RED_BAY_WORLD_AUDIT.md", self.audit)
+        self.assertIn("RouteInfluence(samplePoint", self.audit)
+        self.assertIn("routeMask >= .15f", self.audit)
 
 
     def test_obsolete_small_terrain_builder_is_removed(self):
@@ -191,7 +235,8 @@ class RedBayWorldBuilderTests(unittest.TestCase):
         self.assertIn("new Vector2(0f, -150f)", self.builder)
         self.assertIn("new Vector2(1300f, 180f)", self.builder)
         self.assertIn('Caspian Sea | southern landing shelf', self.builder)
-        self.assertIn("Mathf.Lerp(2.35f, 30f", self.builder)
+        self.assertIn("h = Mathf.Lerp(h, 2.05f + detail * .55f, southCoast * .92f);", self.builder)
+        self.assertIn('"sea_local_height_m": 2.05', (ROOT / "Documentation" / "Production" / "RED_BAY_TERRAIN_MORPHOLOGY_V1.json").read_text(encoding="utf-8"))
         self.assertIn("float path = Mathf.Max(", self.builder)
         self.assertIn("float w2 = Mathf.Max(forest * .72f, path * .68f)", self.builder)
 

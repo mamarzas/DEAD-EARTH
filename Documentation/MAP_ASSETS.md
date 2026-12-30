@@ -17,7 +17,7 @@ The source pack contains 38 modular meshes (approximately 40,600 triangles acros
 
 The world builder also consumes the Red Bay production libraries:
 
-- `RedBayRealismAssetBuilder` generates eight named story buildings, seven shared URP PBR surface families, eleven bounded VFX prefabs and a deterministic 500-point environmental detail pass.
+- `RedBayRealismAssetBuilder` generates eight named story buildings, ten shared URP PBR surface families, eleven bounded VFX prefabs and a deterministic 500-point environmental detail pass.
 - `RedBayPropPackBuilder` generates twelve reusable LOD0/LOD1 prop prefabs with root BoxColliders. The world layout places 28 instances around Fisherman's Cove, The Salt Wreck, the communications outpost, Flooded River Crossing, Ridge Watchtower and Black Pine Radar Station.
 - Ten concept sheets are stored in `Assets/ArtSource/RedBay/ConceptSheets/` as visual references only.
 - The 8.2 MB Caspian fishing-skiff GLB is staged under `Assets/ArtSource/RedBay/Generated/`. It is not placed in runtime because the source wrapper intentionally has no fabricated LODGroup or collision proxy.

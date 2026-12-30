@@ -101,7 +101,8 @@ class RedBaySurfaceTextureGeneratorTests(unittest.TestCase):
         self.assertIn("TextureSize = 1024", self.realism)
         for surface in (
             "SaltPlaster", "WeatheredTimber", "OxideSteel", "SaltConcrete",
-            "TerracottaTile", "WetCanvas", "SmokedGlass",
+            "TerracottaTile", "WetCanvas", "SmokedGlass", "WetCaspianSilt",
+            "SaltCrustEfflorescence", "RiverBiofilmStone",
         ):
             self.assertIn('CreateSurface("' + surface + '"', self.realism)
 
@@ -116,6 +117,18 @@ class RedBaySurfaceTextureGeneratorTests(unittest.TestCase):
         self.assertIn("TextureWrapMode.Repeat", self.world)
         self.assertIn("importer.mipmapEnabled = true", self.world)
         self.assertIn("importer.anisoLevel = normalMap ? 8 : 4", self.world)
+
+    def test_caspian_salt_and_river_biofilm_are_bounded_periodic_material_terms(self):
+        self.assertIn("public float SaltDeposit", self.generator)
+        self.assertIn("public float Biofilm", self.generator)
+        self.assertIn("float saltDeposit = Mathf.SmoothStep", self.generator)
+        self.assertIn("float biofilm = Mathf.SmoothStep", self.generator)
+        self.assertIn("1f - damp * 0.72f", self.generator)
+        self.assertIn('lower.Contains("saltcrust")', self.generator)
+        self.assertIn('lower.Contains("biofilm")', self.generator)
+        self.assertIn('lower.Contains("wetsilt")', self.generator)
+        self.assertNotIn("UnityEngine.Random", self.generator)
+        self.assertNotIn("Mathf.PerlinNoise", self.generator)
 
     def test_editor_audit_requires_dedicated_ao_and_versioned_periodic_maps(self):
         self.assertIn('material.GetTexture("_OcclusionMap")', self.audit)
