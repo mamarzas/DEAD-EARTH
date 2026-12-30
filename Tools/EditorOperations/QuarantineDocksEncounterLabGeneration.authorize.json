@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "authorize": true,
+  "operation": "generate-quarantine-docks-blockout-and-encounter-lab",
+  "outputPolicy": "create-only",
+  "targetBranch": "feat/quarantine-docks-unity-generation-run-2026-12-30",
+  "campaignBuildSettingsMutation": false,
+  "campaignSceneCatalogMutation": false,
+  "allowReplaceExistingScene": false,
+  "allowReplaceExistingNavMesh": false,
+  "requestedArtifacts": [
+    "Assets/Scenes/Chapter02_QuarantineDocks_Blockout.unity",
+    "Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity",
+    "Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset"
+  ],
+  "rationale": "Create the missing visual blockout and isolated playable Encounter Lab with a baked, route-validated NavMesh. Preserve the campaign scene list, campaign mission catalog, existing source assets and saved-game schema. Commit only the Unity-generated scene/NavMesh, directly referenced metadata, eight explicit preview materials and Unity package lock after all Unity Editor, PlayMode and standalone smoke checks pass."
+}

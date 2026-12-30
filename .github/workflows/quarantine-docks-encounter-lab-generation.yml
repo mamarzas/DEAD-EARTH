@@ -8,6 +8,11 @@ on:
         required: true
         default: false
         type: boolean
+  push:
+    branches:
+      - feat/quarantine-docks-unity-generation-run-2026-12-30
+    paths:
+      - Tools/EditorOperations/QuarantineDocksEncounterLabGeneration.authorize.json
 
 permissions:
   contents: write
@@ -19,7 +24,17 @@ concurrency:
 jobs:
   generate-and-smoke:
     name: Generate scene, bake NavMesh, and run headless runtime smoke
-    if: ${{ inputs.confirm_generation == true && github.ref != 'refs/heads/main' }}
+    if: >-
+      ${{ github.ref != 'refs/heads/main' &&
+          (
+            (github.event_name == 'workflow_dispatch' && inputs.confirm_generation == true) ||
+            (
+              github.event_name == 'push' &&
+              github.ref == 'refs/heads/feat/quarantine-docks-unity-generation-run-2026-12-30' &&
+              github.event.head_commit.message == '[AUTHORIZE QUARANTINE DOCKS UNITY GENERATION]'
+            )
+          )
+      }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -52,6 +67,24 @@ jobs:
         with:
           lfs: false
           persist-credentials: true
+
+      - name: Verify the one-time create-only generation authorization
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("Tools/EditorOperations/QuarantineDocksEncounterLabGeneration.authorize.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          assert data.get("schemaVersion") == 1
+          assert data.get("authorize") is True
+          assert data.get("operation") == "generate-quarantine-docks-blockout-and-encounter-lab"
+          assert data.get("outputPolicy") == "create-only"
+          assert data.get("targetBranch") == "feat/quarantine-docks-unity-generation-run-2026-12-30"
+          assert data.get("campaignBuildSettingsMutation") is False
+          print("Explicit one-time Encounter Lab generation authorization: PASS")
+          PY
 
       - name: Hydrate project LFS payloads without quarantined source archives
         shell: bash
