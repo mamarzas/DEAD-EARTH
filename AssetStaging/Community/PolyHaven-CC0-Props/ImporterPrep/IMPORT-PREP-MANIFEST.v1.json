@@ -1,0 +1,965 @@
+{
+  "schemaVersion": 1,
+  "project": "DEAD-EARTH",
+  "sourceRoot": "PolyHaven-CC0-Props",
+  "outputRoot": "ImporterPrep",
+  "assetCount": 18,
+  "convertedWebpImageCount": 60,
+  "webpExtensionRemaining": false,
+  "remainingExtensions": [
+    "KHR_materials_emissive_strength",
+    "KHR_materials_specular"
+  ],
+  "materialExtensionsRetainedForReview": [
+    "KHR_materials_emissive_strength",
+    "KHR_materials_specular"
+  ],
+  "unityImported": 0,
+  "runtimeApproved": 0,
+  "assets": [
+    {
+      "id": "ammo-box",
+      "source": "ammo-box/model.glb",
+      "sourceBytes": 336924,
+      "sourceSha256": "d7b2d600339bc260c9ada34f293bdd1a79dd3b45f4051a5ec4bd536d540dafcc",
+      "importPrepDerivative": "ImporterPrep/ammo-box/model.glb",
+      "derivativeBytes": 2283488,
+      "derivativeSha256": "712a3f796683f2b28ccdaff21f4e3fdf6ac126cc8df307ce44b96a1a39f7108c",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 17648,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 9,
+          "targetBytes": 175830
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 59126,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 10,
+          "targetBytes": 765709
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 101560,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 11,
+          "targetBytes": 1005045
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "bench-vice",
+      "source": "bench-vice/model.glb",
+      "sourceBytes": 736748,
+      "sourceSha256": "4c78ae5da2462e687bd8a52154a461d5ed47823231ce0a1b85c932e753c3ba1a",
+      "importPrepDerivative": "ImporterPrep/bench-vice/model.glb",
+      "derivativeBytes": 5230740,
+      "derivativeSha256": "75c8b3993ffe9c0e494bc409282221b92b187dd1e5acf464bac7229ddde73eaa",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 279900,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 9,
+          "targetBytes": 1808234
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 174054,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 10,
+          "targetBytes": 1421729
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 144562,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 11,
+          "targetBytes": 1264043
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "caged-ceiling-light",
+      "source": "caged-ceiling-light/model.glb",
+      "sourceBytes": 1273328,
+      "sourceSha256": "605477785d46d5419eb4fb0deb65c76a55d879a3b96cf87599774ded3828e84b",
+      "importPrepDerivative": "ImporterPrep/caged-ceiling-light/model.glb",
+      "derivativeBytes": 5459664,
+      "derivativeSha256": "9db56ddd5de0e240528d0551f1b0bba3d5e9a19a6313b904b495c141ecfa0a14",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 9288,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 6,
+          "targetBytes": 83198
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 187348,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 7,
+          "targetBytes": 1313097
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 99896,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 8,
+          "targetBytes": 1061537
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 263538,
+          "imageIndex": 3,
+          "oldBufferView": 3,
+          "newBufferView": 9,
+          "targetBytes": 1728508
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "cement-bag",
+      "source": "cement-bag/model.glb",
+      "sourceBytes": 198216,
+      "sourceSha256": "4202eab89bc32e0a7a1cb1a9ca9195251edf669e26ba28dfed96d87886edd86e",
+      "importPrepDerivative": "ImporterPrep/cement-bag/model.glb",
+      "derivativeBytes": 1928192,
+      "derivativeSha256": "ac7d0126faec6aca753b0a9e63f6ed3783cb9aad36f5b68717c0cfda6de7034c",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 60214,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 5,
+          "targetBytes": 599474
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 90964,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 6,
+          "targetBytes": 892259
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 22844,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 7,
+          "targetBytes": 238271
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "crowbar",
+      "source": "crowbar/model.glb",
+      "sourceBytes": 399884,
+      "sourceSha256": "b3be3cf7b2d5b1251b435a1479a844b9c5caf8b673296e015735a7dec2534c9f",
+      "importPrepDerivative": "ImporterPrep/crowbar/model.glb",
+      "derivativeBytes": 3068780,
+      "derivativeSha256": "5f2ef67115a5d42b3dd05279bb4648aded35789572c43ce6a2d70f7d68d972ae",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 141306,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 5,
+          "targetBytes": 925299
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 101820,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 6,
+          "targetBytes": 896837
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 96176,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 7,
+          "targetBytes": 846782
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "crutches",
+      "source": "crutches/model.glb",
+      "sourceBytes": 615900,
+      "sourceSha256": "af8e794ea82d4124cdb3ddfc82b1f333ff48dc93e9b2142f9099d31e95aca624",
+      "importPrepDerivative": "ImporterPrep/crutches/model.glb",
+      "derivativeBytes": 3689852,
+      "derivativeSha256": "e397fd4e6e0fa1645f173e5ce09606acca27fda4a92543904d46e2aa82adab19",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 128530,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 6,
+          "targetBytes": 1018499
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 108834,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 7,
+          "targetBytes": 1064008
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 104172,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 8,
+          "targetBytes": 991469
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "dead-tree",
+      "source": "dead-tree/model.glb",
+      "sourceBytes": 1077948,
+      "sourceSha256": "b33dfa4735fa299f21f6baaba2c566b69e78a7d32614153122581b44d0d6a818",
+      "importPrepDerivative": "ImporterPrep/dead-tree/model.glb",
+      "derivativeBytes": 6666872,
+      "derivativeSha256": "e689531cc443976eb6e5591d3ae97523082ddbe7f08c2f14a199f1af331dcca8",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 459140,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 5,
+          "targetBytes": 2274778
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 283570,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 6,
+          "targetBytes": 1944403
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 158932,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 7,
+          "targetBytes": 1369764
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "generator",
+      "source": "generator/model.glb",
+      "sourceBytes": 1092908,
+      "sourceSha256": "779356df3cd456537246fd68d15ebedfc3eed404812d33f1cbede42b69ac084b",
+      "importPrepDerivative": "ImporterPrep/generator/model.glb",
+      "derivativeBytes": 5404336,
+      "derivativeSha256": "2d3e4bd4da02b261c76ad5b4ec238d834dfbe61d7779972dfb299af132afe427",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 4794,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 10,
+          "targetBytes": 26113
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 208852,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 11,
+          "targetBytes": 1317580
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 166182,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 12,
+          "targetBytes": 1393122
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 193062,
+          "imageIndex": 3,
+          "oldBufferView": 3,
+          "newBufferView": 13,
+          "targetBytes": 1574589
+        }
+      ],
+      "extensionsUsedAfterTranscode": [
+        "KHR_materials_specular"
+      ],
+      "materialExtensionsRetainedForReview": [
+        "KHR_materials_specular"
+      ],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "hand-truck",
+      "source": "hand-truck/model.glb",
+      "sourceBytes": 1265192,
+      "sourceSha256": "51ed9ac275cb83ce9e0d7585bacbf6913dfcf52aa2e1241292472454aab13db8",
+      "importPrepDerivative": "ImporterPrep/hand-truck/model.glb",
+      "derivativeBytes": 6187532,
+      "derivativeSha256": "a05f9d04860004df4ae727aaeee9aae2aa08c5c04fc7e655f02d2223ba10c51d",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 323280,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 5,
+          "targetBytes": 1856502
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 183970,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 6,
+          "targetBytes": 1495932
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 220312,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 7,
+          "targetBytes": 1569930
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "hospital-bed",
+      "source": "hospital-bed/model.glb",
+      "sourceBytes": 950884,
+      "sourceSha256": "ec19e291c647c1f8dd3d003bf4bd55f7f06076bf784172f597f4e5df888403f5",
+      "importPrepDerivative": "ImporterPrep/hospital-bed/model.glb",
+      "derivativeBytes": 4882944,
+      "derivativeSha256": "3b62c0f1e4556a92cb66cfb79a17e61c96910424569bfb97679bf3bd4a6cbae9",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 147644,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 5,
+          "targetBytes": 1120674
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 165828,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 6,
+          "targetBytes": 1385660
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 181282,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 7,
+          "targetBytes": 1425751
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "metal-jerrycan",
+      "source": "metal-jerrycan/model.glb",
+      "sourceBytes": 1159092,
+      "sourceSha256": "61460d935c37d06bc87d498deb9057cc96ad8c97e6132f0429db33b8289c78f3",
+      "importPrepDerivative": "ImporterPrep/metal-jerrycan/model.glb",
+      "derivativeBytes": 5825336,
+      "derivativeSha256": "c781f41c7b8567e64b2b4e9e7a156595033626076dd68cf2fbc8e9ad4f822741",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 286330,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 5,
+          "targetBytes": 1769834
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 97412,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 6,
+          "targetBytes": 1153972
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 288722,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 7,
+          "targetBytes": 1742458
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "office-desk",
+      "source": "office-desk/model.glb",
+      "sourceBytes": 423648,
+      "sourceSha256": "571993f25056e0dd292c2d032bf0ef7e3e982eb5d83ac2fb1188817e44d92b95",
+      "importPrepDerivative": "ImporterPrep/office-desk/model.glb",
+      "derivativeBytes": 2339120,
+      "derivativeSha256": "2069d0784b505e49392740e1de121bf08dc2b9b257ef0a35d043afa6d64617d5",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 25840,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 13,
+          "targetBytes": 183633
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 55954,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 14,
+          "targetBytes": 632557
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 113416,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 15,
+          "targetBytes": 1099297
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "power-box",
+      "source": "power-box/model.glb",
+      "sourceBytes": 833240,
+      "sourceSha256": "5be828a698d724e44a858101db107c5ac28d511c8b9535e719788368c8c2037e",
+      "importPrepDerivative": "ImporterPrep/power-box/model.glb",
+      "derivativeBytes": 3540056,
+      "derivativeSha256": "c880783dbd5779fca464d2c11182492763a58f4fe7396cf7486aaaf5e0e23585",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 113078,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 6,
+          "targetBytes": 856323
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 67520,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 7,
+          "targetBytes": 540303
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 150072,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 8,
+          "targetBytes": 1310216
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "steel-shelves",
+      "source": "steel-shelves/model.glb",
+      "sourceBytes": 365976,
+      "sourceSha256": "278d844b959c8fc7501f63aa0108be3169a217fb8c3f42f226e5150f6374fd74",
+      "importPrepDerivative": "ImporterPrep/steel-shelves/model.glb",
+      "derivativeBytes": 2471736,
+      "derivativeSha256": "2a9e1bb1af42f868f3529d311da20adc77d05435e9faacbb58004608f7e835c5",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 35116,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 5,
+          "targetBytes": 341048
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 79340,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 6,
+          "targetBytes": 751778
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 107218,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 7,
+          "targetBytes": 1012959
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "tree-stump",
+      "source": "tree-stump/model.glb",
+      "sourceBytes": 1047064,
+      "sourceSha256": "934d9b93dcfab234c6ad931cc826a2508940adf156801a297494c5f944eb9853",
+      "importPrepDerivative": "ImporterPrep/tree-stump/model.glb",
+      "derivativeBytes": 6700544,
+      "derivativeSha256": "762983e19547fcc01e242df6e76f172b6f02ab5c9c6fc6bc318f45c1f4c20473",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 476308,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 5,
+          "targetBytes": 2238437
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 288112,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 6,
+          "targetBytes": 1960507
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 169198,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 7,
+          "targetBytes": 1454557
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "utility-box",
+      "source": "utility-box/model.glb",
+      "sourceBytes": 504432,
+      "sourceSha256": "2c9e62364cd259c621e78b73f8a09374eb2be3295097e5f79231304db51539ef",
+      "importPrepDerivative": "ImporterPrep/utility-box/model.glb",
+      "derivativeBytes": 3336960,
+      "derivativeSha256": "a2caa9a5e4d897c63617f1fc823f0e27eb87a63615478febb13a7f7e2e6f465a",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 96992,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 5,
+          "targetBytes": 780816
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 83016,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 6,
+          "targetBytes": 871046
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 122724,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 7,
+          "targetBytes": 1180690
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "wall-lamp",
+      "source": "wall-lamp/model.glb",
+      "sourceBytes": 840356,
+      "sourceSha256": "b58a50085366ddcd654d9e115a61dca5bda7cfef2f9a0226cb091c2743210cc0",
+      "importPrepDerivative": "ImporterPrep/wall-lamp/model.glb",
+      "derivativeBytes": 6958984,
+      "derivativeSha256": "75880d2e01635dfa89c59011c440ab784daeb7a6e816570538f30195de1882ea",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 9320,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 10,
+          "targetBytes": 91783
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 144172,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 11,
+          "targetBytes": 1154042
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 118098,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 12,
+          "targetBytes": 1206950
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 169418,
+          "imageIndex": 3,
+          "oldBufferView": 3,
+          "newBufferView": 13,
+          "targetBytes": 1287706
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 123460,
+          "imageIndex": 4,
+          "oldBufferView": 4,
+          "newBufferView": 14,
+          "targetBytes": 1062742
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 27348,
+          "imageIndex": 5,
+          "oldBufferView": 5,
+          "newBufferView": 15,
+          "targetBytes": 393275
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 103188,
+          "imageIndex": 6,
+          "oldBufferView": 6,
+          "newBufferView": 16,
+          "targetBytes": 922052
+        }
+      ],
+      "extensionsUsedAfterTranscode": [
+        "KHR_materials_emissive_strength"
+      ],
+      "materialExtensionsRetainedForReview": [
+        "KHR_materials_emissive_strength"
+      ],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    },
+    {
+      "id": "wheelchair",
+      "source": "wheelchair/model.glb",
+      "sourceBytes": 778180,
+      "sourceSha256": "24273ef70f8f6ee7531a63dc820854de9ab31161a80c723a1b9e224558bc3075",
+      "importPrepDerivative": "ImporterPrep/wheelchair/model.glb",
+      "derivativeBytes": 3778396,
+      "derivativeSha256": "27eb8fa4dd754b93ac535ed2eb50020a31c0a1abd9290f0f6202482fa2a1c267",
+      "images": [
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 151862,
+          "imageIndex": 0,
+          "oldBufferView": 0,
+          "newBufferView": 5,
+          "targetBytes": 1029266
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 63690,
+          "imageIndex": 1,
+          "oldBufferView": 1,
+          "newBufferView": 6,
+          "targetBytes": 644303
+        },
+        {
+          "width": 1024,
+          "height": 1024,
+          "sourceFormat": "WEBP",
+          "targetFormat": "PNG",
+          "sourceBytes": 150196,
+          "imageIndex": 2,
+          "oldBufferView": 2,
+          "newBufferView": 7,
+          "targetBytes": 1326669
+        }
+      ],
+      "extensionsUsedAfterTranscode": [],
+      "materialExtensionsRetainedForReview": [],
+      "status": "source_derived_import_prep_not_unity_imported",
+      "runtimeApproved": false
+    }
+  ],
+  "warnings": [
+    "Original pinned CC0 source GLBs remain untouched beside these derivatives.",
+    "PNG conversion preserves decoded pixel samples but can increase package size; it does not reduce GPU texture memory by itself.",
+    "Non-WebP material extensions are preserved without approximation and must be reviewed before Unity import.",
+    "Unity import, material response, color-space, normal-map handling, scale, pivots, LODs, colliders and Android profiling remain unverified."
+  ]
+}

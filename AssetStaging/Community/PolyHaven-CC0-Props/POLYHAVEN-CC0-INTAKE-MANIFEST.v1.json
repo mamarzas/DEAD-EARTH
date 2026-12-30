@@ -1,0 +1,2054 @@
+{
+  "schemaVersion": 1,
+  "manifestId": "dead-earth-polyhaven-cc0-prop-intake-v1",
+  "project": "DEAD-EARTH",
+  "sourceRepository": "je55pr/zombonz",
+  "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+  "sourceManifestPath": "public/assets/props/manifest.json",
+  "sourceManifestBlobSha1": "8836d152669ab7e894e2d746bccd4e621e042e57",
+  "license": "CC0-1.0",
+  "licenseEvidence": "https://polyhaven.com/en/license",
+  "candidateCount": 18,
+  "runtimeApprovedCount": 0,
+  "assets": [
+    {
+      "id": "metal-jerrycan",
+      "sourceAssetId": "metal_jerrycan",
+      "path": "metal-jerrycan/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/metal_jerrycan",
+      "purpose": "Weathered military/industrial fuel can",
+      "intendedDEADEARTHUse": "Power room / fuel cache",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "e809680d60e81a75eb5e5f72f77bf1fa129faff7",
+      "bytes": 1159092,
+      "sha256": "61460d935c37d06bc87d498deb9057cc96ad8c97e6132f0429db33b8289c78f3",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 1,
+        "triangleCount": 20022,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 1,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.17016199231147766,
+              1.3880239748687018e-05,
+              -0.0886126458644867
+            ],
+            "max": [
+              0.18016786873340607,
+              0.4551738500595093,
+              0.08313124626874924
+            ],
+            "dimensions": [
+              0.35032986104488373,
+              0.4551599698197606,
+              0.17174389213323593
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 286330,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 97412,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 288722,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "needs_lod_or_simplification",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "ammo-box",
+      "sourceAssetId": "ammo_box",
+      "path": "ammo-box/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/ammo_box",
+      "purpose": "Olive drab metal ammunition box",
+      "intendedDEADEARTHUse": "BLACKTIDE/field supply dressing",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "08f64b0f7a7fc1fba5634d81e85387f59dcb5c41",
+      "bytes": 336924,
+      "sha256": "d7b2d600339bc260c9ada34f293bdd1a79dd3b45f4051a5ec4bd536d540dafcc",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 5,
+        "primitiveCount": 5,
+        "triangleCount": 4382,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 5,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.013087633065879345,
+              -0.0005262902704998851,
+              -0.0005489541799761355
+            ],
+            "max": [
+              0.013090550899505615,
+              0.01931617595255375,
+              0.009267276152968407
+            ],
+            "dimensions": [
+              0.02617818396538496,
+              0.019842466223053634,
+              0.009816230332944542
+            ]
+          },
+          {
+            "min": [
+              -0.0432816818356514,
+              0.0,
+              -0.12876272201538086
+            ],
+            "max": [
+              0.04328175634145737,
+              0.15947368741035461,
+              0.12911562621593475
+            ],
+            "dimensions": [
+              0.08656343817710876,
+              0.15947368741035461,
+              0.2578783482313156
+            ]
+          },
+          {
+            "min": [
+              -0.013087633065879345,
+              -0.0005972990766167641,
+              -0.020910875871777534
+            ],
+            "max": [
+              0.013090550899505615,
+              0.004273728001862764,
+              0.00044274053652770817
+            ],
+            "dimensions": [
+              0.02617818396538496,
+              0.004871027078479528,
+              0.021353616408305243
+            ]
+          },
+          {
+            "min": [
+              -0.03611455857753754,
+              -0.021042361855506897,
+              -0.0006155367009341717
+            ],
+            "max": [
+              0.036117665469646454,
+              0.00047750238445587456,
+              0.0035838261246681213
+            ],
+            "dimensions": [
+              0.07223222404718399,
+              0.02151986423996277,
+              0.004199362825602293
+            ]
+          },
+          {
+            "min": [
+              -0.010288816876709461,
+              -0.008386150002479553,
+              -0.040710438042879105
+            ],
+            "max": [
+              0.010288816876709461,
+              0.008496120572090149,
+              0.04059024900197983
+            ],
+            "dimensions": [
+              0.020577633753418922,
+              0.016882270574569702,
+              0.08130068704485893
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 17648,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 59126,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 101560,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "generator",
+      "sourceAssetId": "portable_generator",
+      "path": "generator/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/portable_generator",
+      "purpose": "Portable generator",
+      "intendedDEADEARTHUse": "Red Bay power room / outpost",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "ce2f727f6140e838bd73a66444723112415de5f6",
+      "bytes": 1092908,
+      "sha256": "779356df3cd456537246fd68d15ebedfc3eed404812d33f1cbede42b69ac084b",
+      "extensionsUsed": [
+        "EXT_texture_webp",
+        "KHR_materials_specular"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 4,
+        "primitiveCount": 5,
+        "triangleCount": 12025,
+        "materialCount": 2,
+        "usedMaterialCount": 2,
+        "imageCount": 4,
+        "textureCount": 4,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 4,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.41451746225357056,
+              0.001752704381942749,
+              -0.28200000524520874
+            ],
+            "max": [
+              0.40237957239151,
+              0.5769813060760498,
+              0.28200000524520874
+            ],
+            "dimensions": [
+              0.8168970346450806,
+              0.5752286016941071,
+              0.5640000104904175
+            ]
+          },
+          {
+            "min": [
+              0.06629876792430878,
+              0.40392258763313293,
+              0.22980175912380219
+            ],
+            "max": [
+              0.11820489168167114,
+              0.4554436504840851,
+              0.24558435380458832
+            ],
+            "dimensions": [
+              0.051906123757362366,
+              0.05152106285095215,
+              0.015782594680786133
+            ]
+          },
+          {
+            "min": [
+              -0.0033062135335057974,
+              -0.003314283210784197,
+              -0.0019415192073211074
+            ],
+            "max": [
+              0.007228550035506487,
+              0.02711115963757038,
+              0.0033472839277237654
+            ],
+            "dimensions": [
+              0.010534763569012284,
+              0.030425442848354578,
+              0.005288803135044873
+            ]
+          },
+          {
+            "min": [
+              -0.013297284953296185,
+              -0.009099133312702179,
+              -0.021281467750668526
+            ],
+            "max": [
+              0.013297338038682938,
+              0.010860837064683437,
+              0.016947824507951736
+            ],
+            "dimensions": [
+              0.026594622991979122,
+              0.019959970377385616,
+              0.03822929225862026
+            ]
+          },
+          {
+            "min": [
+              -0.004067804664373398,
+              -0.003990439232438803,
+              -0.0013534952886402607
+            ],
+            "max": [
+              0.004067804664373398,
+              0.003990439232438803,
+              0.012876811437308788
+            ],
+            "dimensions": [
+              0.008135609328746796,
+              0.007980878464877605,
+              0.014230306725949049
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 4794,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 208852,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 166182,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 3,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 193062,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "crowbar",
+      "sourceAssetId": "crowbar_01",
+      "path": "crowbar/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/crowbar_01",
+      "purpose": "Rusty crowbar/tool",
+      "intendedDEADEARTHUse": "Loot and environmental storytelling",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "1dfd1274034f2413fef5b945a4d9085c2f2e2774",
+      "bytes": 399884,
+      "sha256": "b3be3cf7b2d5b1251b435a1479a844b9c5caf8b673296e015735a7dec2534c9f",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 1,
+        "triangleCount": 2300,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 1,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.015462018549442291,
+              -0.2959069311618805,
+              -0.03288117051124573
+            ],
+            "max": [
+              0.024949701502919197,
+              0.2594568431377411,
+              0.09470745921134949
+            ],
+            "dimensions": [
+              0.04041172005236149,
+              0.5553637742996216,
+              0.12758862972259521
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 141306,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 101820,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 96176,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "wall-lamp",
+      "sourceAssetId": "industrial_wall_lamp",
+      "path": "wall-lamp/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/industrial_wall_lamp",
+      "purpose": "Rusted caged bunker wall lamp",
+      "intendedDEADEARTHUse": "Industrial interior lighting fixture",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "33088952c21ab94d59dddd85dc34cb2d6faef856",
+      "bytes": 840356,
+      "sha256": "b58a50085366ddcd654d9e115a61dca5bda7cfef2f9a0226cb091c2743210cc0",
+      "extensionsUsed": [
+        "EXT_texture_webp",
+        "KHR_materials_emissive_strength"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 2,
+        "triangleCount": 4446,
+        "materialCount": 2,
+        "usedMaterialCount": 2,
+        "imageCount": 7,
+        "textureCount": 7,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 1,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.13672421872615814,
+              -0.21495330333709717,
+              1.702955643168025e-08
+            ],
+            "max": [
+              0.13673660159111023,
+              0.21495330333709717,
+              0.1403784602880478
+            ],
+            "dimensions": [
+              0.27346082031726837,
+              0.42990660667419434,
+              0.14037844325849136
+            ]
+          },
+          {
+            "min": [
+              -0.09193135797977448,
+              -0.17007310688495636,
+              0.027410930022597313
+            ],
+            "max": [
+              0.09193140268325806,
+              0.170073002576828,
+              0.12477032840251923
+            ],
+            "dimensions": [
+              0.18386276066303253,
+              0.34014610946178436,
+              0.09735939837992191
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 9320,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 144172,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 118098,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 3,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 169418,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 4,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 123460,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 5,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 27348,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 6,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 103188,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "hand-truck",
+      "sourceAssetId": "hand_truck",
+      "path": "hand-truck/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/hand_truck",
+      "purpose": "Weathered industrial hand truck",
+      "intendedDEADEARTHUse": "Cargo/logistics dressing",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "ce080be03390059cb18585809e318c94c1a4e1dd",
+      "bytes": 1265192,
+      "sha256": "51ed9ac275cb83ce9e0d7585bacbf6913dfcf52aa2e1241292472454aab13db8",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 1,
+        "triangleCount": 13220,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 1,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.2966264486312866,
+              -4.776567220687866e-05,
+              -0.09563499689102173
+            ],
+            "max": [
+              0.29662641882896423,
+              1.4024649858474731,
+              0.5968921184539795
+            ],
+            "dimensions": [
+              0.5932528674602509,
+              1.40251275151968,
+              0.6925271153450012
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 323280,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 183970,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 220312,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "wheelchair",
+      "sourceAssetId": "wheelchair_01",
+      "path": "wheelchair/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/wheelchair_01",
+      "purpose": "Old wheelchair",
+      "intendedDEADEARTHUse": "Field clinic / sanatorium narrative prop",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "4f5b26ad3f0310d6880b97e78d98011b3d8b28db",
+      "bytes": 778180,
+      "sha256": "24273ef70f8f6ee7531a63dc820854de9ab31161a80c723a1b9e224558bc3075",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 1,
+        "triangleCount": 11992,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 1,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.41369134187698364,
+              0.005778669845312834,
+              -0.4856697618961334
+            ],
+            "max": [
+              0.4103996157646179,
+              1.1083183288574219,
+              0.6051971316337585
+            ],
+            "dimensions": [
+              0.8240909576416016,
+              1.102539659012109,
+              1.090866893529892
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 151862,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 63690,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 150196,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "crutches",
+      "sourceAssetId": "vintage_crutches_01",
+      "path": "crutches/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/vintage_crutches_01",
+      "purpose": "Wooden crutches",
+      "intendedDEADEARTHUse": "Field clinic / survivor narrative prop",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "b3345e63dc331b48f40cda78bf0ce66d8fd910c5",
+      "bytes": 615900,
+      "sha256": "af8e794ea82d4124cdb3ddfc82b1f333ff48dc93e9b2142f9099d31e95aca624",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 2,
+        "primitiveCount": 2,
+        "triangleCount": 10628,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 2,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.042187727987766266,
+              -0.0010433202842250466,
+              -0.12036406993865967
+            ],
+            "max": [
+              0.042187727987766266,
+              1.5989567041397095,
+              0.11989828199148178
+            ],
+            "dimensions": [
+              0.08437545597553253,
+              1.6000000244239345,
+              0.24026235193014145
+            ]
+          },
+          {
+            "min": [
+              -0.042187727987766266,
+              -0.0010433309944346547,
+              -0.12036406993865967
+            ],
+            "max": [
+              0.042187727987766266,
+              1.598973035812378,
+              0.11989828199148178
+            ],
+            "dimensions": [
+              0.08437545597553253,
+              1.6000163668068126,
+              0.24026235193014145
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 128530,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 108834,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 104172,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "power-box",
+      "sourceAssetId": "power_box_01",
+      "path": "power-box/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/power_box_01",
+      "purpose": "Lever power box",
+      "intendedDEADEARTHUse": "Power routing / breaker interaction candidate",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "e2f2eeb865e2a49a6fd14e534d4ae872eb72b03f",
+      "bytes": 833240,
+      "sha256": "5be828a698d724e44a858101db107c5ac28d511c8b9535e719788368c8c2037e",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 2,
+        "primitiveCount": 2,
+        "triangleCount": 11998,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 2,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.003137260675430298,
+              -0.24546650052070618,
+              -0.003059621900320053
+            ],
+            "max": [
+              0.32854655385017395,
+              0.2415962517261505,
+              0.016477327793836594
+            ],
+            "dimensions": [
+              0.33168381452560425,
+              0.4870627522468567,
+              0.019536949694156647
+            ]
+          },
+          {
+            "min": [
+              -0.17049908638000488,
+              -0.251571387052536,
+              -0.04748108983039856
+            ],
+            "max": [
+              0.1750074177980423,
+              0.251571387052536,
+              0.04702533781528473
+            ],
+            "dimensions": [
+              0.3455065041780472,
+              0.503142774105072,
+              0.09450642764568329
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 113078,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 67520,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 150072,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "utility-box",
+      "sourceAssetId": "utility_box_02",
+      "path": "utility-box/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/utility_box_02",
+      "purpose": "Metal utility box",
+      "intendedDEADEARTHUse": "Industrial switch / trap dressing",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "d43290696ef3c6fbe84b68377bcf89a605ceed6b",
+      "bytes": 504432,
+      "sha256": "2c9e62364cd259c621e78b73f8a09374eb2be3295097e5f79231304db51539ef",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 1,
+        "triangleCount": 6268,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 1,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.46000003814697266,
+              0.0,
+              -0.20999999344348907
+            ],
+            "max": [
+              0.4600001573562622,
+              1.1203334331512451,
+              0.22200000286102295
+            ],
+            "dimensions": [
+              0.9200001955032349,
+              1.1203334331512451,
+              0.431999996304512
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 96992,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 83016,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 122724,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "dead-tree",
+      "sourceAssetId": "dead_tree_trunk_02",
+      "path": "dead-tree/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/dead_tree_trunk_02",
+      "purpose": "Bare dead tree",
+      "intendedDEADEARTHUse": "Foggy Red Bay treeline dressing",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "48d1b79819b532d8c5ce45550cfe9cdd95240432",
+      "bytes": 1077948,
+      "sha256": "b33dfa4735fa299f21f6baaba2c566b69e78a7d32614153122581b44d0d6a818",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 1,
+        "triangleCount": 5988,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 1,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -1.9227327108383179,
+              -0.32700052857398987,
+              -0.49890759587287903
+            ],
+            "max": [
+              2.1248886585235596,
+              0.7263616323471069,
+              0.5537870526313782
+            ],
+            "dimensions": [
+              4.047621369361877,
+              1.0533621609210968,
+              1.0526946485042572
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 459140,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 283570,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 158932,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "tree-stump",
+      "sourceAssetId": "tree_stump_01",
+      "path": "tree-stump/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/tree_stump_01",
+      "purpose": "Broken tree stump",
+      "intendedDEADEARTHUse": "Forest ground dressing",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "707a7ad0d12316a8bea9df8b1bded66fcc873c70",
+      "bytes": 1047064,
+      "sha256": "934d9b93dcfab234c6ad931cc826a2508940adf156801a297494c5f944eb9853",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 1,
+        "triangleCount": 3999,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 1,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.7843959331512451,
+              -0.19281011819839478,
+              -0.75874263048172
+            ],
+            "max": [
+              0.6411310434341431,
+              0.3781428933143616,
+              0.8298710584640503
+            ],
+            "dimensions": [
+              1.4255269765853882,
+              0.5709530115127563,
+              1.5886136889457703
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 476308,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 288112,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 169198,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "hospital-bed",
+      "sourceAssetId": "old_bed_frame",
+      "path": "hospital-bed/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/old_bed_frame",
+      "purpose": "Rusted iron bed frame",
+      "intendedDEADEARTHUse": "Sanatorium / field clinic dressing",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "93d41277c7a40b4c0b25167ea6444d7e40e5d0c9",
+      "bytes": 950884,
+      "sha256": "ec19e291c647c1f8dd3d003bf4bd55f7f06076bf784172f597f4e5df888403f5",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 1,
+        "triangleCount": 11905,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 1,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.44760647416114807,
+              5.0353154534832356e-08,
+              -0.9984514713287354
+            ],
+            "max": [
+              0.4570513665676117,
+              1.2014838457107544,
+              1.0032745599746704
+            ],
+            "dimensions": [
+              0.9046578407287598,
+              1.2014837953575999,
+              2.0017260313034058
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 147644,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 165828,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 181282,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "steel-shelves",
+      "sourceAssetId": "steel_frame_shelves_01",
+      "path": "steel-shelves/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/steel_frame_shelves_01",
+      "purpose": "Steel storage shelves",
+      "intendedDEADEARTHUse": "Industrial storage / outpost dressing",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "0e091c1409e2b0f29367f24762c778ff884c3a2f",
+      "bytes": 365976,
+      "sha256": "278d844b959c8fc7501f63aa0108be3169a217fb8c3f42f226e5150f6374fd74",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 1,
+        "triangleCount": 4348,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 1,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -5.48686408996582,
+              -0.010678904131054878,
+              -2.510587692260742
+            ],
+            "max": [
+              5.487281322479248,
+              21.39432716369629,
+              2.510587692260742
+            ],
+            "dimensions": [
+              10.974145412445068,
+              21.405006067827344,
+              5.021175384521484
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 35116,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 79340,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 107218,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "office-desk",
+      "sourceAssetId": "metal_office_desk",
+      "path": "office-desk/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/metal_office_desk",
+      "purpose": "Metal office desk",
+      "intendedDEADEARTHUse": "Command room / industrial office dressing",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "1f421131c266f5e2ca17f6edb9d7e018dcedb389",
+      "bytes": 423648,
+      "sha256": "571993f25056e0dd292c2d032bf0ef7e3e982eb5d83ac2fb1188817e44d92b95",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 9,
+        "primitiveCount": 9,
+        "triangleCount": 6898,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 9,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.9234539866447449,
+              0.22182446718215942,
+              -0.30513879656791687
+            ],
+            "max": [
+              -0.5121210217475891,
+              0.38375240564346313,
+              0.47354644536972046
+            ],
+            "dimensions": [
+              0.41133296489715576,
+              0.1619279384613037,
+              0.7786852419376373
+            ]
+          },
+          {
+            "min": [
+              -0.9245937466621399,
+              0.7276765704154968,
+              -0.112893246114254
+            ],
+            "max": [
+              -0.5111402273178101,
+              0.7504372596740723,
+              0.4390096664428711
+            ],
+            "dimensions": [
+              0.41345351934432983,
+              0.02276068925857544,
+              0.5519029125571251
+            ]
+          },
+          {
+            "min": [
+              -1.0000008344650269,
+              0.0,
+              -0.4691101610660553
+            ],
+            "max": [
+              0.9999995231628418,
+              0.7875000238418579,
+              0.4479723274707794
+            ],
+            "dimensions": [
+              2.0000003576278687,
+              0.7875000238418579,
+              0.9170824885368347
+            ]
+          },
+          {
+            "min": [
+              -0.9234539866447449,
+              0.5472996234893799,
+              -0.3024718463420868
+            ],
+            "max": [
+              -0.5121210217475891,
+              0.7092275619506836,
+              0.4762135446071625
+            ],
+            "dimensions": [
+              0.41133296489715576,
+              0.1619279384613037,
+              0.7786853909492493
+            ]
+          },
+          {
+            "min": [
+              0.512119710445404,
+              0.22182446718215942,
+              -0.3051392734050751
+            ],
+            "max": [
+              0.9234526753425598,
+              0.38375240564346313,
+              0.47354596853256226
+            ],
+            "dimensions": [
+              0.41133296489715576,
+              0.1619279384613037,
+              0.7786852419376373
+            ]
+          },
+          {
+            "min": [
+              -0.9233784079551697,
+              0.38426628708839417,
+              -0.30513879656791687
+            ],
+            "max": [
+              -0.5120454430580139,
+              0.5461941957473755,
+              0.47354647517204285
+            ],
+            "dimensions": [
+              0.41133296489715576,
+              0.16192790865898132,
+              0.7786852717399597
+            ]
+          },
+          {
+            "min": [
+              0.513266384601593,
+              0.38690727949142456,
+              -0.30223533511161804
+            ],
+            "max": [
+              0.9245993494987488,
+              0.5488352179527283,
+              0.4764499366283417
+            ],
+            "dimensions": [
+              0.41133296489715576,
+              0.1619279384613037,
+              0.7786852717399597
+            ]
+          },
+          {
+            "min": [
+              0.512235701084137,
+              0.5503316521644592,
+              -0.30058202147483826
+            ],
+            "max": [
+              0.9235686659812927,
+              0.7122595310211182,
+              0.478103369474411
+            ],
+            "dimensions": [
+              0.41133296489715576,
+              0.16192787885665894,
+              0.7786853909492493
+            ]
+          },
+          {
+            "min": [
+              0.5111696124076843,
+              0.7276765704154968,
+              -0.11541026830673218
+            ],
+            "max": [
+              0.9246230125427246,
+              0.7504372596740723,
+              0.4364926815032959
+            ],
+            "dimensions": [
+              0.4134534001350403,
+              0.02276068925857544,
+              0.5519029498100281
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 25840,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 55954,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 113416,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "bench-vice",
+      "sourceAssetId": "bench_vice_01",
+      "path": "bench-vice/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/bench_vice_01",
+      "purpose": "Rusty workshop bench vice",
+      "intendedDEADEARTHUse": "Maintenance workshop dressing",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "aaa26e9e06eacb461bd554f4b7d0f00f2b274f56",
+      "bytes": 736748,
+      "sha256": "4c78ae5da2462e687bd8a52154a461d5ed47823231ce0a1b85c932e753c3ba1a",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 4,
+        "primitiveCount": 4,
+        "triangleCount": 2864,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3,
+        "skinCount": 1,
+        "animationCount": 0,
+        "nodeCount": 16,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.10035783052444458,
+              4.147888103034347e-05,
+              -0.11142831295728683
+            ],
+            "max": [
+              0.1001245379447937,
+              0.19956251978874207,
+              0.1617548167705536
+            ],
+            "dimensions": [
+              0.20048236846923828,
+              0.19952104090771172,
+              0.2731831297278404
+            ]
+          },
+          {
+            "min": [
+              -0.06699169427156448,
+              0.039959825575351715,
+              -0.18122732639312744
+            ],
+            "max": [
+              0.06675834208726883,
+              0.1919715851545334,
+              0.18524481356143951
+            ],
+            "dimensions": [
+              0.1337500363588333,
+              0.15201175957918167,
+              0.36647213995456696
+            ]
+          },
+          {
+            "min": [
+              -0.016807645559310913,
+              0.0626416727900505,
+              0.1818305104970932
+            ],
+            "max": [
+              0.012769464403390884,
+              0.09159380942583084,
+              0.21449433267116547
+            ],
+            "dimensions": [
+              0.029577109962701797,
+              0.028952136635780334,
+              0.032663822174072266
+            ]
+          },
+          {
+            "min": [
+              -0.010754038579761982,
+              -0.08558614552021027,
+              0.18863877654075623
+            ],
+            "max": [
+              0.007166944909840822,
+              0.11370384693145752,
+              0.20642271637916565
+            ],
+            "dimensions": [
+              0.017920983489602804,
+              0.19928999245166779,
+              0.017783939838409424
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 279900,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 174054,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 144562,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "cement-bag",
+      "sourceAssetId": "cement_bag",
+      "path": "cement-bag/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/cement_bag",
+      "purpose": "Worn construction bag",
+      "intendedDEADEARTHUse": "Construction / collapse debris dressing",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "c5031d747847e71f0214d0a5d11a816f8a101d0b",
+      "bytes": 198216,
+      "sha256": "4202eab89bc32e0a7a1cb1a9ca9195251edf669e26ba28dfed96d87886edd86e",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 1,
+        "triangleCount": 844,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 3,
+        "textureCount": 3,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 1,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.22885453701019287,
+              0.0012853443622589111,
+              -0.348199725151062
+            ],
+            "max": [
+              0.23361928761005402,
+              0.1811952143907547,
+              0.35138440132141113
+            ],
+            "dimensions": [
+              0.4624738246202469,
+              0.1799098700284958,
+              0.6995841264724731
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 60214,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 90964,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 22844,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "within_target",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    },
+    {
+      "id": "caged-ceiling-light",
+      "sourceAssetId": "caged_hanging_light",
+      "path": "caged-ceiling-light/model.glb",
+      "sourceUrl": "https://polyhaven.com/a/caged_hanging_light",
+      "purpose": "Industrial hanging caged light",
+      "intendedDEADEARTHUse": "Factory/sanatorium interior fixture",
+      "license": "CC0-1.0",
+      "sourceCommit": "00ab4b23fd9770b6a9f4c7db069b5acd5fb1fb60",
+      "sourceBlobSha1": "228e29bfa6169987bfe5fe68dddc90854287106b",
+      "bytes": 1273328,
+      "sha256": "605477785d46d5419eb4fb0deb65c76a55d879a3b96cf87599774ded3828e84b",
+      "extensionsUsed": [
+        "EXT_texture_webp"
+      ],
+      "blockedExtensionsForCurrentImporter": [
+        "EXT_texture_webp"
+      ],
+      "geometry": {
+        "meshCount": 1,
+        "primitiveCount": 1,
+        "triangleCount": 22893,
+        "materialCount": 1,
+        "usedMaterialCount": 1,
+        "imageCount": 4,
+        "textureCount": 4,
+        "skinCount": 0,
+        "animationCount": 0,
+        "nodeCount": 1,
+        "rawPositionAccessorBounds": [
+          {
+            "min": [
+              -0.5802958011627197,
+              -0.7500965595245361,
+              -0.15747122466564178
+            ],
+            "max": [
+              0.581538200378418,
+              5.960464477539063e-08,
+              0.15742482244968414
+            ],
+            "dimensions": [
+              1.1618340015411377,
+              0.7500966191291809,
+              0.3148960471153259
+            ]
+          }
+        ],
+        "nonTrianglePrimitiveModes": []
+      },
+      "images": [
+        {
+          "index": 0,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 9288,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 1,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 187348,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 2,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 99896,
+          "mobileTextureStatus": "within_4k_source_limit"
+        },
+        {
+          "index": 3,
+          "width": 1024,
+          "height": 1024,
+          "format": "WEBP",
+          "mimeType": "image/webp",
+          "bytes": 263538,
+          "mobileTextureStatus": "within_4k_source_limit"
+        }
+      ],
+      "mobileBudgetReview": {
+        "triangleTarget": 20000,
+        "materialTarget": 4,
+        "triangleStatus": "needs_lod_or_simplification",
+        "materialStatus": "within_target",
+        "textureStatus": "all_textures_within_4k"
+      },
+      "status": "source_candidate_not_unity_imported",
+      "productionApproval": false
+    }
+  ],
+  "globalWarnings": [
+    "All 18 files are original pinned GLB payloads from the Zombonz manifest's Poly Haven per-asset CC0 entries.",
+    "No Unity .meta files, GUIDs, Prefabs, Scenes, colliders, LODs or Runtime references are fabricated.",
+    "Source geometry bounds are local accessor bounds only; Unity unit scale, axes, pivots and ground contact need Editor verification.",
+    "All candidates remain source-only until glTFast 6.21.0 import, URP materials, LOD, collision, draw-call and Android memory profiling pass.",
+    "Existing Red Bay barrel, crate, pipe and FieldRadio assets are deliberately excluded to avoid semantic duplication."
+  ]
+}
