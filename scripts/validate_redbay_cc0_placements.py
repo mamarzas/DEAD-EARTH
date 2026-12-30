@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Fail-closed provenance, geometry and payload validator for Red Bay CC0 assets.
+"""Fail-closed provenance, geometry and hydrated-payload validator for Red Bay CC0 assets.
 
-Metadata mode is exposed as validate_documents() for fast mutation tests.
-The command-line workflow also verifies every hydrated Git LFS GLB byte-for-byte.
-This is not a substitute for Unity Editor import, scene, visual or device validation.
+The registry intentionally contains nine downloaded GLB model families plus two
+undownloaded PBR texture candidates. Only the nine GLB families participate in
+the current prefab/placement pipeline. This tool validates source metadata,
+map constraints and (in CI command mode) the actual 27 hydrated LFS payloads.
+It does not replace Unity Editor, PlayMode, visual or device validation.
 """
 from __future__ import annotations
 
@@ -21,11 +23,13 @@ REGISTRY = ROOT / "Documentation/Production/REDBAY_CC0_CANDIDATES_2026-12-30.jso
 PLACEMENTS = ROOT / "Documentation/Production/REDBAY_CC0_PLACEMENTS_V1.json"
 
 EXPECTED_SCHEMA = 1
-EXPECTED_FAMILIES = 9
+EXPECTED_REGISTRY_CANDIDATES = 11
+EXPECTED_MODEL_FAMILIES = 9
+EXPECTED_UNDOWNLOADED_TEXTURES = 2
 EXPECTED_PLACEMENTS = 35
 EXPECTED_SOURCE_FILES = 27
 EXPECTED_SOURCE_BYTES = 19_582_972
-EXPECTED_MAP_WIDTH_M = 1_024.0
+EXPECTED_MAP_EXTENT_M = 1_024.0
 EXPECTED_LOD_LEVELS = {0, 1, 2}
 EXPECTED_POLICY = {
     "sourceLicense": "CC0-1.0",
@@ -83,7 +87,6 @@ def _sha256_file(path: Path) -> str:
 def verify_payload_file(root: Path, relative_path: str, expected_bytes: int, expected_sha256: str) -> None:
     root = root.resolve()
     candidate = root / relative_path
-    # Reject symlinks in every existing component, then confirm canonical containment.
     cursor = root
     for part in Path(relative_path).parts:
         cursor = cursor / part
@@ -122,14 +125,20 @@ def _point_segment_distance(point: dict[str, float], a: dict[str, float], b: dic
     return math.hypot(point["x"] - (a["x"] + t * dx), point["z"] - (a["z"] + t * dz))
 
 
-def _validate_candidate_registry(registry: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], int, int]:
+def _validate_candidate_registry(
+    registry: dict[str, Any],
+) -> tuple[dict[str, dict[str, Any]], set[str], int, int]:
     if not isinstance(registry, dict) or registry.get("schemaVersion") != EXPECTED_SCHEMA:
         raise ValidationError(f"Candidate registry schemaVersion must be {EXPECTED_SCHEMA}.")
     assets = registry.get("assets")
-    if not isinstance(assets, list) or len(assets) != EXPECTED_FAMILIES:
-        raise ValidationError(f"Expected exactly {EXPECTED_FAMILIES} CC0 source families.")
+    if not isinstance(assets, list) or len(assets) != EXPECTED_REGISTRY_CANDIDATES:
+        raise ValidationError(
+            f"Expected {EXPECTED_REGISTRY_CANDIDATES} catalog records: nine GLB families and two undownloaded texture candidates."
+        )
 
     known: dict[str, dict[str, Any]] = {}
+    model_ids: set[str] = set()
+    texture_ids: set[str] = set()
     integration_targets: set[str] = set()
     total_files = 0
     total_bytes = 0
@@ -147,16 +156,8 @@ def _validate_candidate_registry(registry: dict[str, Any]) -> tuple[dict[str, di
 
         if not isinstance(asset.get("name"), str) or not asset["name"].strip():
             raise ValidationError(f"{asset_id}: display name is missing.")
-        if asset.get("format") != "GLB":
-            raise ValidationError(f"{asset_id}: only GLB source payloads are allowed.")
         if asset.get("license", {}).get("spdx") != "CC0-1.0":
             raise ValidationError(f"{asset_id}: source is not explicitly recorded as CC0-1.0.")
-        if asset.get("status") != "DOWNLOADED_SHA256_VERIFIED":
-            raise ValidationError(f"{asset_id}: source lifecycle state is not checksum-verified.")
-        if asset.get("downloaded") is not True or asset.get("imported") is not False:
-            raise ValidationError(f"{asset_id}: downloaded/imported state is inconsistent with authoring intake.")
-        if asset.get("runtimePromotionAllowed") is not False:
-            raise ValidationError(f"{asset_id}: source registry must not self-authorize runtime promotion.")
         source_page = asset.get("sourcePage")
         license_url = asset.get("license", {}).get("evidenceUrl")
         if not isinstance(source_page, str) or not source_page.startswith("https://"):
@@ -168,6 +169,29 @@ def _validate_candidate_registry(registry: dict[str, Any]) -> tuple[dict[str, di
         if target in integration_targets:
             raise ValidationError(f"{asset_id}: duplicate source integration target.")
         integration_targets.add(target)
+
+        # The two PBR texture sets are catalog entries only; they have not been
+        # acquired, hashed or authorized for import and must remain outside the GLB path.
+        if asset.get("format") == "PBR texture set":
+            texture_ids.add(asset_id)
+            if (asset.get("status") != "DISCOVERED_NOT_DOWNLOADED" or
+                    asset.get("downloaded") is not False or
+                    asset.get("imported") is not False or
+                    asset.get("runtimePromotionAllowed") is not False or
+                    any(key in asset for key in ("lods", "sourceIntegrity", "downloadedFiles"))):
+                raise ValidationError(
+                    f"{asset_id}: undownloaded PBR texture candidates must remain catalog-only."
+                )
+            continue
+
+        if asset.get("format") != "GLB":
+            raise ValidationError(f"{asset_id}: unsupported source format {asset.get('format')!r}.")
+        model_ids.add(asset_id)
+        if (asset.get("status") != "DOWNLOADED_SHA256_VERIFIED" or
+                asset.get("downloaded") is not True or
+                asset.get("imported") is not False or
+                asset.get("runtimePromotionAllowed") is not False):
+            raise ValidationError(f"{asset_id}: GLB lifecycle must remain downloaded/verified but not imported/promoted.")
 
         lods = asset.get("lods")
         integrity = asset.get("sourceIntegrity")
@@ -182,10 +206,10 @@ def _validate_candidate_registry(registry: dict[str, Any]) -> tuple[dict[str, di
             if not isinstance(lod, dict):
                 raise ValidationError(f"{asset_id}.lods[{lod_index}] must be an object.")
             level = lod.get("level")
-            if isinstance(level, bool) or level not in EXPECTED_LOD_LEVELS or level in lod_by_level:
+            if isinstance(level, bool) or not isinstance(level, int) or level not in EXPECTED_LOD_LEVELS or level in lod_by_level:
                 raise ValidationError(f"{asset_id}: duplicate or unsupported LOD level {level!r}.")
             size = _positive_int(lod.get("bytes"), f"{asset_id}.lod{level}.bytes")
-            triangles = _positive_int(lod.get("triangles"), f"{asset_id}.lod{level}.triangles")
+            _positive_int(lod.get("triangles"), f"{asset_id}.lod{level}.triangles")
             digest = lod.get("sha256")
             if not isinstance(digest, str) or not SHA256_RE.fullmatch(digest):
                 raise ValidationError(f"{asset_id}.lod{level}: malformed lowercase SHA-256.")
@@ -199,7 +223,7 @@ def _validate_candidate_registry(registry: dict[str, Any]) -> tuple[dict[str, di
             if not isinstance(source, dict):
                 raise ValidationError(f"{asset_id}.sourceIntegrity.downloadFiles[{source_index}] must be an object.")
             level = source.get("lod")
-            if isinstance(level, bool) or level not in EXPECTED_LOD_LEVELS or level in download_by_level:
+            if isinstance(level, bool) or not isinstance(level, int) or level not in EXPECTED_LOD_LEVELS or level in download_by_level:
                 raise ValidationError(f"{asset_id}: duplicate or unsupported source LOD {level!r}.")
             size = _positive_int(source.get("bytes"), f"{asset_id}.download.lod{level}.bytes")
             digest = source.get("sha256")
@@ -220,34 +244,43 @@ def _validate_candidate_registry(registry: dict[str, Any]) -> tuple[dict[str, di
         downloaded_files = asset.get("downloadedFiles")
         if not isinstance(downloaded_files, list) or len(downloaded_files) != 3:
             raise ValidationError(f"{asset_id}: three committed payload path records are required.")
+        seen_paths: set[str] = set()
         for file_record in downloaded_files:
             if not isinstance(file_record, dict):
                 raise ValidationError(f"{asset_id}: malformed downloadedFiles record.")
             path = file_record.get("path")
-            level = file_record.get("path", "").rsplit("/LOD", 1)[-1].removesuffix(".glb") if isinstance(path, str) else None
-            if level not in {"0", "1", "2"}:
+            if not isinstance(path, str) or not path.startswith(target):
+                raise ValidationError(f"{asset_id}: downloadedFiles path escapes its declared source target.")
+            match = re.fullmatch(re.escape(target) + r"LOD([0-2])\.glb", path)
+            if not match:
                 raise ValidationError(f"{asset_id}: downloadedFiles path must identify LOD0/1/2.")
-            lod_level = int(level)
-            source = download_by_level[lod_level]
-            expected_path = target.rstrip("/") + f"/LOD{lod_level}.glb"
-            if path != expected_path or file_record.get("bytes") != source["bytes"] or file_record.get("sha256") != source["sha256"]:
-                raise ValidationError(f"{asset_id}: downloadedFiles record does not match pinned LOD{lod_level}.")
-            if file_record.get("state") != "DOWNLOADED_VERIFIED":
-                raise ValidationError(f"{asset_id}: downloadedFiles must preserve DOWNLOADED_VERIFIED state.")
+            level = int(match.group(1))
+            if path in seen_paths:
+                raise ValidationError(f"{asset_id}: duplicate downloadedFiles path {path}.")
+            seen_paths.add(path)
+            source = download_by_level[level]
+            expected_path = target + f"LOD{level}.glb"
+            if (path != expected_path or
+                    file_record.get("bytes") != source["bytes"] or
+                    file_record.get("sha256") != source["sha256"] or
+                    file_record.get("state") != "DOWNLOADED_VERIFIED"):
+                raise ValidationError(f"{asset_id}: downloadedFiles record does not match pinned LOD{level}.")
 
-    if set(known) != {asset["id"] for asset in assets}:
-        raise ValidationError("Candidate IDs are not unique.")
+    if len(model_ids) != EXPECTED_MODEL_FAMILIES or len(texture_ids) != EXPECTED_UNDOWNLOADED_TEXTURES:
+        raise ValidationError("Catalog must contain exactly nine verified GLB models and two undistributed PBR texture candidates.")
+    if model_ids & texture_ids or len(known) != len(model_ids) + len(texture_ids):
+        raise ValidationError("Candidate format classification is inconsistent.")
     if total_files != EXPECTED_SOURCE_FILES or total_bytes != EXPECTED_SOURCE_BYTES:
         raise ValidationError(
-            f"Expected {EXPECTED_SOURCE_FILES} source GLBs / {EXPECTED_SOURCE_BYTES} bytes; "
+            f"Expected {EXPECTED_SOURCE_FILES} model GLBs / {EXPECTED_SOURCE_BYTES} bytes; "
             f"registry contains {total_files} / {total_bytes}."
         )
-    return known, total_files, total_bytes
+    return known, model_ids, total_files, total_bytes
 
 
 def validate_documents(registry: dict[str, Any], spec: dict[str, Any]) -> list[str]:
     """Validate metadata-only contracts; deterministic and safe for mutation tests."""
-    known, total_files, total_bytes = _validate_candidate_registry(registry)
+    known, model_ids, total_files, total_bytes = _validate_candidate_registry(registry)
 
     if not isinstance(spec, dict) or spec.get("schemaVersion") != EXPECTED_SCHEMA:
         raise ValidationError(f"Placement schemaVersion must be {EXPECTED_SCHEMA}.")
@@ -255,7 +288,7 @@ def validate_documents(registry: dict[str, Any], spec: dict[str, Any]) -> list[s
     if not isinstance(policy, dict):
         raise ValidationError("Placement policy object is missing.")
     for key, expected_value in EXPECTED_POLICY.items():
-        if policy.get(key) is not expected_value and policy.get(key) != expected_value:
+        if policy.get(key) != expected_value:
             raise ValidationError(f"Placement policy {key!r} must remain {expected_value!r}.")
 
     constraints = spec.get("constraints")
@@ -270,10 +303,9 @@ def validate_documents(registry: dict[str, Any], spec: dict[str, Any]) -> list[s
     max_z = _finite_number(bounds.get("maxZ"), "bounds.maxZ")
     if min_x >= max_x or min_z >= max_z:
         raise ValidationError("World bounds must have positive X/Z extents.")
-    if not math.isclose(max_x - min_x, EXPECTED_MAP_WIDTH_M, abs_tol=0.01):
-        raise ValidationError("Map X extent must remain 1,024 metres.")
-    if not math.isclose(max_z - min_z, EXPECTED_MAP_WIDTH_M, abs_tol=0.01):
-        raise ValidationError("Map Z extent must remain 1,024 metres.")
+    if (not math.isclose(max_x - min_x, EXPECTED_MAP_EXTENT_M, abs_tol=0.01) or
+            not math.isclose(max_z - min_z, EXPECTED_MAP_EXTENT_M, abs_tol=0.01)):
+        raise ValidationError("Map extents must remain 1,024 m x 1,024 m.")
 
     routes = constraints.get("routes")
     pois = constraints.get("pointsOfInterest")
@@ -322,7 +354,7 @@ def validate_documents(registry: dict[str, Any], spec: dict[str, Any]) -> list[s
     if not isinstance(groups, list) or not isinstance(review_only, list):
         raise ValidationError("placementSets and reviewOnly must both be arrays.")
     if len(groups) != 6 or len(review_only) != 3:
-        raise ValidationError("The reviewed Red Bay slice requires six placement families and three review-only families.")
+        raise ValidationError("Current Red Bay slice requires six placement families and three review-only families.")
 
     used: set[str] = set()
     placed_points: list[tuple[str, float, float, str]] = []
@@ -332,25 +364,23 @@ def validate_documents(registry: dict[str, Any], spec: dict[str, Any]) -> list[s
         if not isinstance(group, dict):
             raise ValidationError(f"placementSets[{group_index}] must be an object.")
         asset_id = group.get("assetId")
-        if not isinstance(asset_id, str) or asset_id not in known:
-            raise ValidationError(f"Unknown placement candidate: {asset_id!r}")
+        if not isinstance(asset_id, str) or asset_id not in model_ids:
+            raise ValidationError(f"Placement must reference a downloaded GLB family, not {asset_id!r}.")
         if asset_id in used:
             raise ValidationError(f"Duplicate placement set: {asset_id}")
         used.add(asset_id)
 
         asset = known[asset_id]
-        if asset["license"]["spdx"] != "CC0-1.0" or asset["format"] != "GLB":
-            raise ValidationError(f"Runtime placement is not backed by a CC0 GLB: {asset_id}")
         if asset["runtimePromotionAllowed"] is not False or asset["imported"] is not False:
             raise ValidationError(f"Source candidate {asset_id} may not self-approve runtime promotion.")
 
         role = group.get("role")
         if not isinstance(role, str) or not role.strip():
             raise ValidationError(f"{asset_id}: placement role is missing.")
-        minimum_river = _finite_number(group.get("minRiverDistanceM"), f"{asset_id}.minRiverDistanceM")
-        minimum_tree = _finite_number(group.get("minExistingTreeClearanceM"), f"{asset_id}.minExistingTreeClearanceM")
-        minimum_poi = _finite_number(group.get("minPoiClearanceM"), f"{asset_id}.minPoiClearanceM")
-        if min(minimum_river, minimum_tree, minimum_poi) < 0:
+        min_river = _finite_number(group.get("minRiverDistanceM"), f"{asset_id}.minRiverDistanceM")
+        min_tree = _finite_number(group.get("minExistingTreeClearanceM"), f"{asset_id}.minExistingTreeClearanceM")
+        min_poi = _finite_number(group.get("minPoiClearanceM"), f"{asset_id}.minPoiClearanceM")
+        if min(min_river, min_tree, min_poi) < 0:
             raise ValidationError(f"{asset_id}: clearance constraints cannot be negative.")
 
         placements = group.get("placements")
@@ -389,15 +419,15 @@ def validate_documents(registry: dict[str, Any], spec: dict[str, Any]) -> list[s
 
             for poi in pois:
                 clearance = math.hypot(x - float(poi["x"]), z - float(poi["z"])) - float(poi["radiusM"])
-                if clearance + 1e-6 < minimum_poi:
+                if clearance + 1e-6 < min_poi:
                     raise ValidationError(
-                        f"{tag}: POI clearance {clearance:.2f}m < {minimum_poi:.2f}m at {poi['id']}."
+                        f"{tag}: POI clearance {clearance:.2f}m < {min_poi:.2f}m at {poi['id']}."
                     )
 
             river_distance = abs(x - (118.0 + math.sin(z * 0.008) * 55.0 + math.sin(z * 0.021) * 13.0))
-            if river_distance + 1e-6 < minimum_river:
+            if river_distance + 1e-6 < min_river:
                 raise ValidationError(
-                    f"{tag}: active-channel clearance {river_distance:.2f}m < {minimum_river:.2f}m."
+                    f"{tag}: active-channel clearance {river_distance:.2f}m < {min_river:.2f}m."
                 )
 
             placed_points.append((asset_id, x, z, tag))
@@ -407,24 +437,24 @@ def validate_documents(registry: dict[str, Any], spec: dict[str, Any]) -> list[s
         if not isinstance(review, dict):
             raise ValidationError(f"reviewOnly[{index}] must be an object.")
         asset_id = review.get("assetId")
-        if not isinstance(asset_id, str) or asset_id not in known:
-            raise ValidationError(f"reviewOnly[{index}] references unknown source {asset_id!r}.")
+        if not isinstance(asset_id, str) or asset_id not in model_ids:
+            raise ValidationError(f"reviewOnly[{index}] must reference an unplaced GLB family.")
         if asset_id in used or asset_id in review_ids:
             raise ValidationError(f"{asset_id}: candidate is duplicated or both placed and review-only.")
         if not isinstance(review.get("reason"), str) or not review["reason"].strip():
             raise ValidationError(f"{asset_id}: review-only reason is required.")
         review_ids.add(asset_id)
 
-    if used | review_ids != set(known):
-        missing = sorted(set(known) - used - review_ids)
-        extra = sorted((used | review_ids) - set(known))
-        raise ValidationError(f"Placement/review disposition must cover all nine sources exactly once; missing={missing}, extra={extra}.")
+    if used | review_ids != model_ids:
+        missing = sorted(model_ids - used - review_ids)
+        extra = sorted((used | review_ids) - model_ids)
+        raise ValidationError(f"All nine GLB families need exactly one map/review disposition; missing={missing}, extra={extra}.")
     if actual_total != EXPECTED_PLACEMENTS or spec.get("expectedWorldInstances") != EXPECTED_PLACEMENTS:
-        raise ValidationError(
-            f"Expected {EXPECTED_PLACEMENTS} world placements, found {actual_total}."
-        )
+        raise ValidationError(f"Expected {EXPECTED_PLACEMENTS} world placements, found {actual_total}.")
 
-    minimum_spacing = _finite_number(spec.get("minimumSupplementalInstanceSpacingM"), "minimumSupplementalInstanceSpacingM")
+    minimum_spacing = _finite_number(
+        spec.get("minimumSupplementalInstanceSpacingM"), "minimumSupplementalInstanceSpacingM"
+    )
     if minimum_spacing <= 0:
         raise ValidationError("minimumSupplementalInstanceSpacingM must be positive.")
     for index, first in enumerate(placed_points):
@@ -437,34 +467,35 @@ def validate_documents(registry: dict[str, Any], spec: dict[str, Any]) -> list[s
                 )
 
     return [
-        f"PASS: {len(known)} unique CC0 families; {total_files} pinned GLB LODs; {total_bytes:,} source bytes.",
-        "PASS: every LOD has matching byte length, SHA-256, HTTPS provenance and canonical download path.",
-        f"PASS: {actual_total} deterministic placements across {len(used)} map families; {len(review_ids)} families remain review-only.",
+        f"PASS: {len(model_ids)} verified CC0 GLB model families plus {len(known) - len(model_ids)} undownloaded PBR texture candidates.",
+        f"PASS: {total_files} pinned GLB LODs and {total_bytes:,} source bytes; path/hash/byte records agree.",
+        f"PASS: {actual_total} deterministic placements across {len(used)} map families; {len(review_ids)} model families remain review-only.",
         f"PASS: 1,024m x 1,024m world bounds, all route corridors, POI buffers, active-channel clearance and {minimum_spacing:.1f}m peer spacing.",
-        "PASS: no candidate self-authorizes runtime promotion; the source registry remains authoring-only.",
-        "LIMIT: actual Terrain slope, existing Terrain tree overlap, renderer bounds/contact, Unity importer output and visual quality require Unity Editor execution.",
+        "PASS: no candidate self-authorizes runtime promotion; undistributed textures and review-only models remain outside map placement.",
+        "LIMIT: Terrain slope, existing Terrain tree overlap, renderer bounds/contact, Unity importer output and visual quality require Unity Editor execution.",
     ]
 
 
 def validate_payloads(registry: dict[str, Any], project_root: Path = ROOT) -> list[str]:
-    checked = 0
+    verified = 0
     for asset in registry["assets"]:
+        if asset.get("format") != "GLB":
+            continue
         target = asset["integrationTarget"]
         for source in asset["sourceIntegrity"]["downloadFiles"]:
             relative = target + f"LOD{source['lod']}.glb"
             verify_payload_file(project_root, relative, source["bytes"], source["sha256"])
-            checked += 1
-    if checked != EXPECTED_SOURCE_FILES:
-        raise ValidationError(f"Expected to hash {EXPECTED_SOURCE_FILES} source GLBs, verified {checked}.")
-    return [f"PASS: {checked} hydrated GLB payloads match byte lengths and SHA-256."]
+            verified += 1
+    if verified != EXPECTED_SOURCE_FILES:
+        raise ValidationError(f"Expected to hash {EXPECTED_SOURCE_FILES} source GLBs, verified {verified}.")
+    return [f"PASS: all {verified} hydrated Git LFS GLB payloads match byte lengths and SHA-256."]
 
 
-def validate() -> list[str]:
-    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    spec = json.loads(PLACEMENTS.read_text(encoding="utf-8"))
-    messages = validate_documents(registry, spec)
-    messages.extend(validate_payloads(registry, ROOT))
-    return messages
+def _load_documents() -> tuple[dict[str, Any], dict[str, Any]]:
+    return (
+        json.loads(REGISTRY.read_text(encoding="utf-8")),
+        json.loads(PLACEMENTS.read_text(encoding="utf-8")),
+    )
 
 
 def main() -> int:
@@ -473,8 +504,7 @@ def main() -> int:
                         help="Validate registry and placement contracts without reading Git LFS payload bytes.")
     args = parser.parse_args()
     try:
-        registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
-        spec = json.loads(PLACEMENTS.read_text(encoding="utf-8"))
+        registry, spec = _load_documents()
         messages = validate_documents(registry, spec)
         if not args.metadata_only:
             messages.extend(validate_payloads(registry, ROOT))
