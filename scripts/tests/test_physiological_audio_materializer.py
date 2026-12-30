@@ -244,6 +244,23 @@ class PhysiologicalAudioMaterializerTests(unittest.TestCase):
         self.assertEqual(path.read_bytes(), b"artist-master")
         self.assertEqual(len(list(self.project_root.rglob("*.wav"))), 1)
 
+
+    def test_refuses_symlinked_resource_directory_before_writing_outside_project(self):
+        outside = tempfile.TemporaryDirectory()
+        self.addCleanup(outside.cleanup)
+        player_root = (
+            self.project_root /
+            "Assets/Resources/Audio/DEAD-EARTH_AUDIO/PLAYER"
+        )
+        player_root.mkdir(parents=True, exist_ok=True)
+        breathing = player_root / "BREATHING"
+        breathing.symlink_to(Path(outside.name), target_is_directory=True)
+
+        with self.assertRaises(ValueError):
+            self.build_and_materialize()
+
+        self.assertEqual(list(Path(outside.name).rglob("*.wav")), [])
+
     def test_rejects_zip_path_traversal_and_duplicate_entries(self):
         with self.assertRaises(ValueError):
             self.build_and_materialize(add_traversal=True)
