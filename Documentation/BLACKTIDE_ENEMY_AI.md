@@ -142,3 +142,17 @@ Do not run these during the asset-production phase:
 - visual QA and animation deformation review inside Unity.
 
 Those are final integration gates. Repository JSON/Python static validation is allowed now. No claim of Unity-verified or device-verified behavior is made.
+
+
+## BAI-01–04 — adaptive intelligence extension
+
+The current source integration adds four bounded actor-local capabilities to the existing EnemyCombatBrain/FSM:
+
+- Probabilistic XZ belief with channel-specific observation uncertainty, confidence decay and a capped prediction horizon.
+- Player turn-pattern memory trained only from spaced direct-visual samples.
+- Expected information gain for already feasible cover, flank and advance viewpoints.
+- Causal acoustic cue calibration per enemy, linking heard cues to later direct visual confirmation or a completed bounded local-search miss.
+
+The existing enemy FSM, evidence provenance, delayed squad/commander relay, NavMesh feasibility gates and direct-LOS authorization for precise aim/fire remain authoritative. The feature adds no second brain, network service, LLM, campaign/save owner or durable hidden-world knowledge.
+
+The new NUnit/EditMode fixtures are authored in Assets/Tests/EditMode. They are not yet executed by the Unity Editor on this branch. Semantic Unity compilation, encounter PlayMode/NavMesh behavior, Android IL2CPP and device profiling remain separate acceptance gates. See the [BAI-01–04 technical specification](BLACKTIDE_ADAPTIVE_INTELLIGENCE_V2_FA.md) for equations, bounds and integration constraints.
