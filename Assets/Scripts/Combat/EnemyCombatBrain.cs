@@ -678,9 +678,12 @@ namespace DeadEarth.Combat
                 : null;
             // Friendly BLACKTIDE weapon/impact emissions remain valid tactical audio,
             // but they are not evidence about the player's acoustic behavior.
-            if (!sourceBrain)
+            // Only a stimulus emitted by the actual player actor can train the
+            // player's acoustic signature. World props and null/unknown emitters remain
+            // valid investigation evidence but are not player-behavior observations.
+            if (!sourceBrain && EnemyAcousticSourceRules.IsPlayerSource(source))
                 causalMemory.ObserveCue(
-                    kind, position, radius, Time.time, source ? source.GetInstanceID() : 0);
+                    kind, position, radius, Time.time, source.GetInstanceID());
 
             float measurementStdDev = Mathf.Clamp(
                 2f + (1f - strength) * 3.2f + (1f - transmission) * 2.5f,
