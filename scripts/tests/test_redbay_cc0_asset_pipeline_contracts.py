@@ -111,6 +111,10 @@ class RedBayCc0AssetPipelineContracts(unittest.TestCase):
         self.assertIn("renderer.bounds", validator)
         self.assertIn("cullThreshold >= previousThreshold", validator)
         self.assertIn("previousRoot.gameObject.SetActive(true)", method)
+        self.assertIn("dimensionsMeters", self.pipeline)
+        self.assertIn("HasFootprintClearance(candidate, placement", self.pipeline)
+        self.assertIn("IsFootprintSeparated", self.pipeline)
+        self.assertIn("MinimumFootprintClearanceM = 0.25f", self.pipeline)
         self.assertGreater(method.index("ValidateDressingRoot(stagingRoot.transform, expected, \"replacement\")"),
                            method.index("previousRoot.gameObject.SetActive(false)"))
         self.assertGreater(method.index("DestroyImmediate(previousRoot.gameObject)"),
