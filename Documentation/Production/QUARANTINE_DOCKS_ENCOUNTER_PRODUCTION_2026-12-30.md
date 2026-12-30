@@ -3,7 +3,7 @@
 **Project:** DEAD-EARTH / BLACKTIDE Coastal Quarantine Operation  
 **Unity:** 6000.7.1f1 / URP  
 **Scenario:** qd-encounter-lab-v3  
-**Status:** Source implementation and static contracts authored; Unity Editor/PlayMode and Android device gates remain unverified.
+**Status:** Source implementation and static contracts merged into canonical `main`; Unity Editor/PlayMode and Android device gates remain unverified.
 
 ## Design direction
 
@@ -104,12 +104,12 @@ The reference target is 30 FPS:
 
 T_frame = 1000 / 30 = 33.333 ms
 
-The governor keeps a preallocated rolling window (120 CPU samples, 120 GPU samples) and records p50/p95/p99 frame-time percentiles. It samples Android thermal status only where API 29+ exposes the PowerManager method. Unsupported data is NOT_AVAILABLE, never zero.
+The governor keeps a preallocated rolling window (120 CPU samples, 120 GPU samples) and records p50/p95/p99 frame-time percentiles. It samples Android thermal status only where API 29+ exposes the PowerManager method. Unsupported data is NOT_AVAILABLE, never zero. CPU and GPU sources are evaluated independently: valid GPU timing remains usable when CPU timing is unavailable, and vice versa. Recovery requires at least one valid timing source and requires every available source to remain below the recovery threshold; missing, duplicate, non-finite or unsupported samples are not substituted with zero.
 
 - Pressure: CPU or GPU p95 > 90% of the target frame budget, or Android thermal state Severe+.
 - Degradation hold: 5 seconds; ordinary pressure degrades one tier.
 - Critical thermal: a two-tier emergency drop.
-- Recovery: CPU/GPU p95 < 68% of frame budget and safe thermal state sustained for 30 seconds; recover one tier.
+- Recovery: at least one valid CPU/GPU timing source exists; every available source has p95 < 68% of frame budget and thermal state is safe for 30 seconds; recover one tier.
 - Tier effects: LOD bias scales 1.00 / 0.86 / 0.72 / 0.56; shadow distance 1.00 / 0.86 / 0.70 / 0.50; shadows disable only at emergency tier 3.
 - User GraphicsPreset and target FPS are not overwritten. Original QualitySettings values are restored when the governor is disabled.
 - Runtime report path: Application.persistentDataPath/DEAD-EARTH/mobile-runtime-budget.json.
@@ -124,8 +124,13 @@ The Android TextureImporter audit records source dimensions, Android maxTextureS
 4. Open Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity.
 5. Enter Play Mode and validate insertion, all complete routes, individual profile identity/shared squad registration, sight/acoustic investigation, reserve dispatch after detainee release, sustained high-alert interdiction after 66/100 for 3.00 seconds, alert-drop reset, transactional failure cleanup, objective gating, death/respawn, touch control and extraction.
 6. On target Android devices, create Development/IL2CPP builds and capture at least 10 minutes of identical encounter play. Record CPU/GPU p50/p95/p99, device/SoC/OS/resolution/API/Gfx backend, thermal state, graphics memory, sustained FPS, character count and test route/camera.
-7. Keep this PR Draft until Unity Editor/EditMode/PlayMode and named-device Android evidence are available.
+7. Do not sign off production readiness until Unity Editor/EditMode/PlayMode and named-device Android evidence are recorded against the same main commit and asset set.
 
 ## External dependencies
 
 No new Unity package was installed. Built-in Unity AI Navigation remains in use, the project's custom .bytes loader remains the runtime path for these six Mobile payloads, and glTFast remains the existing path for native imported GLB prefabs. The current native navigation/AI systems already cover the encounter's requirements; replacing them with third-party frameworks would duplicate state and widen integration risk.
+
+
+## Static validation record — 2026-12-30
+
+Main commit `05d1475184319be973fe634ac9f41e2c1b338d4e` passed the repository static gate (310 Python tests), Roslyn syntax parsing (192 C# files), the linked-source encounter policy harness (333 assertions) and the linked-source mobile telemetry policy harness (14 assertions). The gated Unity/Android job was skipped: `Packages/packages-lock.json` and `ProjectSettings/ProjectSettings.asset` are absent, and no licensed Unity Editor/device run was available. These results validate repository contracts and the two isolated C# policy sources; they do not prove Unity semantic compilation, scene generation, NavMesh bake, PlayMode interaction or physical-device performance.

@@ -97,4 +97,4 @@ Upgrade the existing Quarantine Docks Encounter Lab from a hard-coded smoke-test
 
 ## Rollback
 
-All changes remain on the existing Draft feature branch. Remove the newly added scenario, alert director and .NET policy harness, governor, admission tool and associated LOD assets from the branch to revert this upgrade. The original visual-only blockout and canonical campaign scene catalog remain unchanged. No save-schema migration or dependency lock change is introduced.
+The source implementation is merged into canonical `main` through PR #167, with reliability and telemetry follow-ups in PRs #171 and #172. Rollback must use a reviewed revert PR against the specific merged change set; do not delete the historical feature branch or staging/source repositories as a substitute. The original visual-only blockout and canonical campaign scene catalog remain unchanged. No save-schema migration or dependency lock change is introduced.

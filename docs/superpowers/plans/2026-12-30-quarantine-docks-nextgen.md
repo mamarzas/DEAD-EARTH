@@ -1,6 +1,6 @@
 # Quarantine Docks Next-Generation Upgrade Implementation Plan
 
-> **Execution:** Native implementation on feat/quarantine-docks-encounter-mobile-2026-12-30. Do not merge to main.
+> **Execution:** The implementation was merged into canonical `main` through PR #167. PR #171 repaired the Editor-tool inventory contract and PR #172 fixed GPU-only mobile timing decisions; both follow-up PRs are also merged. Source merge is not a production-readiness claim while Unity and named-device gates remain open.
 
 **Goal:** Deliver a data-driven tactical Quarantine Docks encounter, six verified mobile character LOD payloads, and an evidence-aware adaptive mobile runtime budget.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Canonical branch is feat/quarantine-docks-encounter-mobile-2026-12-30, with main as base.
+- Canonical working branch is `main`; the original implementation branch was `feat/quarantine-docks-encounter-mobile-2026-12-30`.
 - Preserve Chapter02_QuarantineDocks_Blockout.unity, campaign scene catalog, Build Settings, Lore and save format.
 - Unity version is 6000.7.1f1; keep Packages/manifest.json unchanged.
 - Existing runtime AI and custom .bytes/glTFast pipelines remain authoritative.
@@ -124,7 +124,7 @@
 - [x] Add a scenario→NavMesh→profile→wave→objective acceptance matrix.
 - [x] Verify no changes to mission catalog, Build Settings, manifest/lockfiles or story save schema.
 - [x] Run focused Python test files through CI, then the complete repository static test gate and Roslyn syntax gate.
-- [x] Inspect workflow artifacts/logs; keep PR Draft while Unity Editor, PlayMode and target Android evidence are missing.
+- [x] Inspect workflow artifacts/logs; merge the source implementation with Unity Editor, PlayMode and target Android evidence explicitly retained as open production gates.
 - [x] Record all unrun device/Unity gates as Blocked/Not Run, not Passed.
 
 ## Completion gates
@@ -143,11 +143,12 @@
 - [x] Six original LFS-backed Mobile tiers adopted without re-encoding payloads or changing source GUIDs.
 - [x] FieldModels selects Mobile payloads on a mobile Performance preset and when the runtime governor requests a Mobile tier for subsequent spawns. Missing tiers fall back to full detail.
 - [x] Runtime governor has bounded timing buffers, CPU/GPU p50/p95/p99, Android API 29+ thermal status, hysteresis, reversible tier changes and telemetry.
+- [x] Mobile telemetry now evaluates CPU, GPU and thermal availability independently; valid GPU-only samples can trigger pressure decisions and GPU-only p95 can qualify recovery when CPU timing is unavailable. Every available timing source must be under the recovery threshold.
 - [x] CI runs the binary character-pair admission audit after LFS hydration.
 - [ ] Unity 6000.7.1f1 semantic compilation, Editor/EditMode/PlayMode, generated NavMesh/scene inspection and actual AI/interaction/high-alert-wave playback.
 - [ ] Named-device Android Development/IL2CPP profiling on low-tier and target-tier hardware, including a 10-minute sustained encounter loop.
 
-**PR #167 remains Draft until both blocked evidence gates pass.**
+**Merge status:** PR #167 and follow-up PRs #171/#172 are merged into `main`. This is source/repository integration only; Unity semantic compile, EditMode/PlayMode, NavMesh bake/playback and named-device Android validation remain open.
 
 
 ## Execution ledger — high-alert tactical director
@@ -162,3 +163,12 @@
 - [x] Repository readiness/static invariants passed; CI keeps all generated project artifacts untouched.
 - [ ] Unity semantic compilation, Unity NUnit EditMode/PlayMode, generated NavMesh and in-game encounter playback remain blocked/not run; static readiness says no because Unity-generated packages lock and ProjectSettings files are absent.
 - [ ] Named-device Android IL2CPP build and sustained performance/thermal capture remain not run.
+
+
+## Execution ledger — mobile telemetry correction (PR #172)
+
+- [x] RED reproduced on commit `ff210447070b3c34e538835dc55d03d81cf8285c`: the linked-source CI harness failed when a GPU-only timing sample was the sole available frame metric.
+- [x] GREEN implementation on commit `b5f9ea5df3726ad8fc649f03ab7fe73b670df09b`: CPU-only, GPU-only, combined, thermal-only, unavailable and invalid-data cases covered by a platform-independent C# policy linked directly into the .NET 8 CI harness.
+- [x] Mobile policy harness passed 14 assertions; repository suite passed 310 Python tests; Roslyn parsed 192 C# files; encounter AlertDirector harness passed 333 assertions.
+- [x] PR #172 merged to `main` as `05d1475184319be973fe634ac9f41e2c1b338d4e`; main push CI run #52655856001 passed the repository and Roslyn jobs.
+- [ ] Unity NUnit EditMode/PlayMode and named-device Android profiling remain not run.
