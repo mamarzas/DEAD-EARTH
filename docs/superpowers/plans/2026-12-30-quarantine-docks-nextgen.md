@@ -155,5 +155,6 @@
 - [x] RED: CI discovered two failing Python contracts on commit 1fd03fba2bf581a0327f8286190b6a3e5b5daf85: scenario schemaVersion 1 vs 2 and six profiles vs eight.
 - [x] GREEN implementation authored: schema v2 / scenario v3, alert threshold 66.0, continuous hold 3.00 s, two additional profile-backed flanking actors, and the third high_alert wave.
 - [x] Transactional spawn path preflights every profile and NavMesh point; commits wave membership only after all actors initialize; destroys partial actors and leaves the trigger unconsumed on exception.
-- [ ] CI re-run and C# syntax gate for implementation commit.
+- [x] Python repository test gate passed after updating all versioned-scenario contracts on commit 5e66e61fb7360831d7bb4a950d05102bc46c0ffa (273 tests; final count pending next run).
+- [ ] C# syntax gate is being re-run after fixing a missing semicolon reported by Roslyn on commit 5e66e61fb7360831d7bb4a950d05102bc46c0ffa.
 - [ ] Unity EditMode/PlayMode, actual NavMesh bake and in-game reinforcement sequence (blocked by Editor environment).

@@ -83,7 +83,7 @@ namespace DeadEarth.Encounters
             if (!IsFinite(highAlertThreshold) || highAlertThreshold < 50f || highAlertThreshold > 95f)
                 return "highAlertThreshold must be finite and between 50 and 95.";
             if (!IsFinite(highAlertHoldSeconds) || highAlertHoldSeconds < 1f || highAlertHoldSeconds > 10f)
-                return "highAlertHoldSeconds must be finite and between 1 and 10 seconds."
+                return "highAlertHoldSeconds must be finite and between 1 and 10 seconds.";
             if (!IsValidPoint(playerSpawn) || !IsValidPoint(signalRelay) ||
                 !IsValidPoint(detainee) || !IsValidPoint(extraction))
                 return "Player spawn and all three objective points must contain finite coordinates.";

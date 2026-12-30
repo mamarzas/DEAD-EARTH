@@ -1,4 +1,4 @@
-# Quarantine Docks Encounter Production Specification — Revision 2
+# Quarantine Docks Encounter Production Specification — Revision 3
 
 **Project:** DEAD-EARTH / BLACKTIDE Coastal Quarantine Operation  
 **Unity:** 6000.7.1f1 / URP  
@@ -9,7 +9,7 @@
 
 The Encounter Lab is a standalone tactical rehearsal environment, not a new campaign mission. Its visual-only Blockout is copied to a dedicated scene by the Editor builder. The main campaign mission catalog, canonical 02-02 narrative, save schema and Build Settings remain untouched.
 
-The environment is staged around three operational spaces: the western service insertion lane, the central industrial processing yard and the riverside extraction route. The player first disrupts the communications relay, then releases the detainee; that confirmed action raises the BLACKTIDE perimeter alert and dispatches a reserve wave to contest the river approach.
+The environment is staged around three operational spaces: the western service insertion lane, the central industrial processing yard and the riverside extraction route. The player first disrupts the communications relay, then releases the detainee; that confirmed action raises the BLACKTIDE perimeter alert and dispatches a reserve wave to contest the river approach. If the player remains exposed long enough to sustain a 66/100 alert for 3.00 continuous seconds during the perimeter hold, a second two-actor interdiction cell closes the western and eastern lateral escape routes.
 
 ## Versioned scenario
 
@@ -55,9 +55,9 @@ Every hostile receives its own EnemyCharacterProfile, but all eight profiles sha
 
 ## Encounter state machine
 
-INSERTION → DISABLE RELAY → RELEASE DETAINEE → PERIMETER HOLD → EXTRACTION → COMPLETE
+INSERTION → DISABLE RELAY → RELEASE DETAINEE → PERIMETER HOLD → [conditional sustained-alert interdiction] → EXTRACTION → COMPLETE
 
-The initial wave triggers once on scenario start. The second wave triggers once, only after detainee release. The extraction marker stays unavailable until all spawned hostile actors are dead. The Encounter Lab never calls CampaignDirector progression or commits the Campaign Save.
+The initial wave triggers once on scenario start. The reserve wave triggers once after detainee release. During phase 2, the conditional interdiction wave can trigger once only after the alert remains ≥66/100 for 3.00 continuous seconds; any dip below 66 resets the hold. All three wave IDs are committed only after their actors initialize successfully. The extraction marker stays unavailable until every spawned hostile actor is dead. The Encounter Lab never calls CampaignDirector progression or commits the Campaign Save.
 
 ### Alert model
 
@@ -122,7 +122,7 @@ The Android TextureImporter audit records source dimensions, Android maxTextureS
 2. Generate the visual Quarantine Docks source scene with the existing Blockout builder.
 3. Run DEAD-EARTH → Maps → Generate Chapter 02 - Quarantine Docks Encounter Lab.
 4. Open Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity.
-5. Enter Play Mode and validate insertion, all complete routes, individual profile identity/shared squad registration, sight/acoustic investigation, wave dispatch after detainee release, objective gating, death/respawn, touch control and extraction.
+5. Enter Play Mode and validate insertion, all complete routes, individual profile identity/shared squad registration, sight/acoustic investigation, reserve dispatch after detainee release, sustained high-alert interdiction after 66/100 for 3.00 seconds, alert-drop reset, transactional failure cleanup, objective gating, death/respawn, touch control and extraction.
 6. On target Android devices, create Development/IL2CPP builds and capture at least 10 minutes of identical encounter play. Record CPU/GPU p50/p95/p99, device/SoC/OS/resolution/API/Gfx backend, thermal state, graphics memory, sustained FPS, character count and test route/camera.
 7. Keep this PR Draft until Unity Editor/EditMode/PlayMode and named-device Android evidence are available.
 

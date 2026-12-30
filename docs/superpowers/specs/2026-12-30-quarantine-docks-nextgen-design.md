@@ -70,7 +70,7 @@ Upgrade the existing Quarantine Docks Encounter Lab from a hard-coded smoke-test
 | QD-01 | Scenario Resource is versioned, parses, and contains three triggerable waves: on_start, detainee_released and high_alert | Python schema/contract test |
 | QD-02 | Every spawned hostile resolves a real profile, shared squad and command group | Runtime source contract + EditMode tests |
 | QD-03 | All scenario spawns, patrol endpoints, objectives and critical routes are NavMesh-valid | Unity EditMode/PlayMode tests after Unity execution |
-| QD-04 | Wave transition, objective ordering, alert bounds and completion are deterministic | Pure policy tests + PlayMode
+| QD-04 | Wave transition, objective ordering, alert bounds and completion are deterministic | Pure policy tests + PlayMode |
 | QD-05 | High-alert wave requires phase 2 and a continuous 3.00-second threshold hold; threshold drop resets it | Alert director EditMode tests + PlayMode
 | QD-06 | Failed reinforcement spawn leaves no partial actors and does not consume the trigger | Transactional spawn source review + PlayMode failure injection |
 | CHAR-01 | Six LOD payloads and sidecars are present and runtime-resolvable | LFS-hydrated GLB audit + meta checks |
