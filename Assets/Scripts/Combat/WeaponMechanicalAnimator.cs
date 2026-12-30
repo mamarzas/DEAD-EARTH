@@ -210,7 +210,7 @@ namespace DeadEarth.Combat
 
             if (actionActive && !reloadActive) UpdateActionCycle(dt);
             if (triggerPart) triggerPart.localRotation =
-                triggerBaseRotation*Quaternion.Euler(-profile.ActionDuration*55f*triggerPulse,0f,0f);
+                triggerBaseRotation*Quaternion.Euler(-6.5f*triggerPulse,0f,0f);
         }
 
         private void UpdateActionCycle(float dt)

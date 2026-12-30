@@ -31,6 +31,8 @@ class WeaponHandlingContractTests(unittest.TestCase):
         self.assertIn("CommitReloadAmmo", source)
         self.assertIn("CommitReloadShell", source)
         self.assertIn("SetReloadProgress(progress, reloadShellCount)", source)
+        self.assertIn("reloadShellsCommitted", source)
+        self.assertIn("AdvanceReloadTimeline()", source)
         self.assertIn("WeaponHandlingMath.QuantizeCentisecond", source)
         self.assertIn("StepSecondOrder", source)
         self.assertIn("UpdateCameraMotion", source)
