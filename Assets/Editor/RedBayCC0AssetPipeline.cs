@@ -236,13 +236,15 @@ namespace DeadEarth.EditorTools
 
             // Validate the currently installed root before creating a replacement.
             // Unknown/manual content is never treated as disposable pipeline output.
+            Transform unexpectedRollback = worldRoot.Find(RollbackRootName);
+            Transform unexpectedStaging = worldRoot.Find(StagingRootName);
+            if (unexpectedRollback || unexpectedStaging)
+                throw new InvalidOperationException(
+                    "A previous CC0 rollback/staging root exists; inspect it before rebuilding.");
+
             Transform previousRoot = worldRoot.Find(DressingRootName);
             if (previousRoot)
-            {
                 ValidateDressingRoot(previousRoot, expected, "existing");
-                if (worldRoot.Find(RollbackRootName) || worldRoot.Find(StagingRootName))
-                    throw new InvalidOperationException("A previous CC0 rollback/staging root exists; inspect it before rebuilding.");
-            }
 
             GameObject stagingRoot = null;
             var spawned = new List<GameObject>(expected);
