@@ -57,7 +57,7 @@ class RedBayCc0PlacementValidatorTests(unittest.TestCase):
             registry["assets"][0]["integrationTarget"] = "Assets/ArtSource/RedBay/CC0/../../Outside/"
         self.assert_contract_rejected(mutate)
 
-    def test_duplicate_lod_and_hash_mismatch_are_rejected(self):
+    def test_duplicate_lod_hash_mismatch_and_non_monotonic_budgets_are_rejected(self):
         def duplicate_lod(registry, _):
             registry["assets"][0]["lods"][1]["level"] = 0
         self.assert_contract_rejected(duplicate_lod)
@@ -65,6 +65,14 @@ class RedBayCc0PlacementValidatorTests(unittest.TestCase):
         def mismatched_hash(registry, _):
             registry["assets"][0]["sourceIntegrity"]["downloadFiles"][0]["sha256"] = "0" * 64
         self.assert_contract_rejected(mismatched_hash)
+
+        def triangle_budget_increases(registry, _):
+            registry["assets"][0]["lods"][2]["triangles"] = registry["assets"][0]["lods"][1]["triangles"] + 1
+        self.assert_contract_rejected(triangle_budget_increases)
+
+        def byte_budget_increases(registry, _):
+            registry["assets"][0]["lods"][1]["bytes"] = registry["assets"][0]["lods"][0]["bytes"] + 1
+        self.assert_contract_rejected(byte_budget_increases)
 
     def test_downloaded_payload_path_must_match_manifest(self):
         def mutate(registry, _):
@@ -140,6 +148,20 @@ class RedBayCc0PlacementValidatorTests(unittest.TestCase):
             )
             with self.assertRaises(validator.ValidationError):
                 validator.verify_payload_file(root, path, destination.stat().st_size, digest)
+
+    def test_symlinked_source_payload_is_rejected(self):
+        payload = b"trusted payload"
+        digest = hashlib.sha256(payload).hexdigest()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            external = root / "outside.glb"
+            external.write_bytes(payload)
+            target = root / "Assets/ArtSource/RedBay/CC0/Test/LOD0.glb"
+            target.parent.mkdir(parents=True)
+            target.symlink_to(external)
+            with self.assertRaises(validator.ValidationError):
+                validator.verify_payload_file(root, "Assets/ArtSource/RedBay/CC0/Test/LOD0.glb",
+                                              len(payload), digest)
 
 
 if __name__ == "__main__":
