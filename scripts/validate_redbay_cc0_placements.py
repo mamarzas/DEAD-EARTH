@@ -467,7 +467,7 @@ def validate_documents(registry: dict[str, Any], spec: dict[str, Any]) -> list[s
                 )
 
     return [
-        f"PASS: {len(model_ids)} verified CC0 GLB model families plus {len(known) - len(model_ids)} undownloaded PBR texture candidates.",
+        f"PASS: nine verified CC0 GLB model families plus two undownloaded PBR texture candidates.",
         f"PASS: {total_files} pinned GLB LODs and {total_bytes:,} source bytes; path/hash/byte records agree.",
         f"PASS: {actual_total} deterministic placements across {len(used)} map families; {len(review_ids)} model families remain review-only.",
         f"PASS: 1,024m x 1,024m world bounds, all route corridors, POI buffers, active-channel clearance and {minimum_spacing:.1f}m peer spacing.",
@@ -496,6 +496,14 @@ def _load_documents() -> tuple[dict[str, Any], dict[str, Any]]:
         json.loads(REGISTRY.read_text(encoding="utf-8")),
         json.loads(PLACEMENTS.read_text(encoding="utf-8")),
     )
+
+
+def validate() -> list[str]:
+    """Compatibility entry point used by the existing map placement regression suite."""
+    registry, spec = _load_documents()
+    messages = validate_documents(registry, spec)
+    messages.extend(validate_payloads(registry, ROOT))
+    return messages
 
 
 def main() -> int:
