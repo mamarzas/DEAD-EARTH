@@ -70,6 +70,23 @@ class QuarantineDocksEncounterLabContractTests(unittest.TestCase):
             with self.subTest(contract=contract):
                 self.assertIn(contract, runtime)
 
+    def test_detainee_wave_commits_before_advancing_phase_and_failure_keeps_retryable_objective(self):
+        runtime = source("Assets/Scripts/Encounters/QuarantineDocksEncounterLab.cs")
+        start = runtime.index("internal void InteractObjective(")
+        end = runtime.index("private void RefreshObjectiveState()", start)
+        interaction = runtime[start:end]
+        spawn = interaction.index('SpawnWave("detainee_released")')
+        phase_commit = interaction.index("phase = 2;", spawn)
+        self.assertLess(
+            spawn, phase_commit,
+            "The objective phase must not advance until the transactional reinforcement wave commits.",
+        )
+        self.assertIn("catch (Exception exception)", interaction)
+        failure_path = interaction[interaction.index("catch (Exception exception)"):phase_commit]
+        self.assertIn("return;", failure_path)
+        self.assertNotIn("SetActive(false)", failure_path,
+            "On spawn failure the detainee interaction must remain available for retry.")
+
     def test_sandbox_player_and_hostiles_cannot_write_campaign_save(self):
         actor = source("Assets/Scripts/Characters/FieldActor.cs")
         runtime = source("Assets/Scripts/Encounters/QuarantineDocksEncounterLab.cs")
