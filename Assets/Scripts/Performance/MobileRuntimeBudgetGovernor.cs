@@ -225,18 +225,36 @@ namespace DeadEarth.Performance
 
         private void AddCpuSample(float sample)
         {
+            float now = Time.unscaledTime;
+            if (MobileRuntimeBudgetPolicy.ShouldResetSampleWindow(
+                    cpuSampleCount > 0, now, lastCpuSampleAt, TimingSampleFreshnessSeconds))
+            {
+                // A new sample must not make an old percentile window appear fresh again.
+                cpuWriteIndex = 0;
+                cpuSampleCount = 0;
+            }
+
             cpuSamples[cpuWriteIndex] = sample;
             cpuWriteIndex = (cpuWriteIndex + 1) % SampleCapacity;
             cpuSampleCount = Mathf.Min(SampleCapacity, cpuSampleCount + 1);
-            lastCpuSampleAt = Time.unscaledTime;
+            lastCpuSampleAt = now;
         }
 
         private void AddGpuSample(float sample)
         {
+            float now = Time.unscaledTime;
+            if (MobileRuntimeBudgetPolicy.ShouldResetSampleWindow(
+                    gpuSampleCount > 0, now, lastGpuSampleAt, TimingSampleFreshnessSeconds))
+            {
+                // Keep CPU/GPU sample ages independent; one source may recover before the other.
+                gpuWriteIndex = 0;
+                gpuSampleCount = 0;
+            }
+
             gpuSamples[gpuWriteIndex] = sample;
             gpuWriteIndex = (gpuWriteIndex + 1) % SampleCapacity;
             gpuSampleCount = Mathf.Min(SampleCapacity, gpuSampleCount + 1);
-            lastGpuSampleAt = Time.unscaledTime;
+            lastGpuSampleAt = now;
         }
 
         private static float Percentile(float[] samples, int count, float percentile, float[] scratch)
