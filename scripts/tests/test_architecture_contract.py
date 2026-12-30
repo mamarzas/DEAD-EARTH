@@ -22,6 +22,7 @@ class ArchitectureContractTests(unittest.TestCase):
         self._write_asmdefs()
         self._write_owner("Assets/Scripts/App/GameFlowController.cs", "DeadEarth.App", "GameFlowController")
         self._write_owner("Assets/Scripts/Story/CampaignDirector.cs", "DeadEarth.Story", "CampaignDirector")
+        self._write_owner("Assets/Scripts/Save/AdventureSaveSystem.cs", "", "AdventureSaveSystem")
         self._write_contract()
 
     def tearDown(self):
@@ -84,6 +85,7 @@ class ArchitectureContractTests(unittest.TestCase):
             "systems": [
                 {"id": "app-flow", "owner": "DeadEarth.App.GameFlowController", "path": "Assets/Scripts/App/GameFlowController.cs"},
                 {"id": "campaign", "owner": "DeadEarth.Story.CampaignDirector", "path": "Assets/Scripts/Story/CampaignDirector.cs"},
+                {"id": "save", "owner": "AdventureSaveSystem", "path": "Assets/Scripts/Save/AdventureSaveSystem.cs"},
             ],
         }
         path = self.root / "Documentation/Architecture/OWNERSHIP_CONTRACT.json"
