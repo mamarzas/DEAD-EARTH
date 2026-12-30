@@ -39,4 +39,41 @@ namespace DeadEarth.Tests
             Assert.AreEqual(3, MobileRuntimeBudgetMath.EvaluateNextTier(3, false, false, false));
         }
     }
+
+    public sealed class MobileRuntimeBudgetPolicyUnityTests
+    {
+        [Test]
+        public void GpuOnlyEvidenceCanDriveEvaluationAndRecovery()
+        {
+            Assert.IsTrue(MobileRuntimeBudgetPolicy.CanEvaluateBudget(false, true, false));
+            Assert.IsTrue(MobileRuntimeBudgetPolicy.HasStableFrameTime(
+                false, -1f, true, 20f, 1000f / 30f, 0.68f));
+            Assert.IsFalse(MobileRuntimeBudgetPolicy.HasStableFrameTime(
+                false, -1f, true, 23f, 1000f / 30f, 0.68f));
+        }
+
+        [Test]
+        public void EveryAvailableTimingSourceMustBeStableForRecovery()
+        {
+            Assert.IsTrue(MobileRuntimeBudgetPolicy.HasStableFrameTime(
+                true, 20f, true, 21f, 1000f / 30f, 0.68f));
+            Assert.IsFalse(MobileRuntimeBudgetPolicy.HasStableFrameTime(
+                true, 20f, true, 23f, 1000f / 30f, 0.68f));
+            Assert.IsFalse(MobileRuntimeBudgetPolicy.HasStableFrameTime(
+                true, 23f, true, 20f, 1000f / 30f, 0.68f));
+        }
+
+        [Test]
+        public void MissingOrCorruptTimingEvidenceFailsClosed()
+        {
+            Assert.IsFalse(MobileRuntimeBudgetPolicy.CanEvaluateBudget(false, false, false));
+            Assert.IsTrue(MobileRuntimeBudgetPolicy.CanEvaluateBudget(false, false, true));
+            Assert.IsFalse(MobileRuntimeBudgetPolicy.HasStableFrameTime(
+                false, -1f, false, -1f, 1000f / 30f, 0.68f));
+            Assert.IsFalse(MobileRuntimeBudgetPolicy.HasStableFrameTime(
+                false, -1f, true, float.NaN, 1000f / 30f, 0.68f));
+            Assert.IsFalse(MobileRuntimeBudgetPolicy.HasStableFrameTime(
+                false, -1f, true, 20f, 1000f / 30f, 1f));
+        }
+    }
 }

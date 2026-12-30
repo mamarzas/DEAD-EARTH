@@ -286,7 +286,9 @@ namespace DeadEarth.Performance
 
             bool enoughCpu = cpuSampleCount >= Mathf.Max(8, minimumSamplesForDecision);
             bool enoughGpu = gpuSampleCount >= Mathf.Max(8, minimumSamplesForDecision / 2);
-            if (!enoughCpu && thermalStatus == ThermalNotAvailable)
+            bool thermalAvailable = thermalStatus != ThermalNotAvailable;
+            if (!MobileRuntimeBudgetPolicy.CanEvaluateBudget(
+                    enoughCpu, enoughGpu, thermalAvailable))
                 return;
 
             float budget = TargetFrameBudgetMilliseconds;
@@ -298,8 +300,8 @@ namespace DeadEarth.Performance
             bool thermalPressure = thermalStatus >= 3;
             bool sustainedPressure = cpuPressure || gpuPressure || thermalPressure;
 
-            bool stableFrameTime = enoughCpu && cpu95 >= 0f && cpu95 < budget * recoveryThreshold &&
-                (!enoughGpu || gpu95 < budget * recoveryThreshold);
+            bool stableFrameTime = MobileRuntimeBudgetPolicy.HasStableFrameTime(
+                enoughCpu, cpu95, enoughGpu, gpu95, budget, recoveryThreshold);
             bool stableThermal = thermalStatus == ThermalNotAvailable || thermalStatus <= 1;
             float now = Time.unscaledTime;
 

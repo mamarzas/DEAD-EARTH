@@ -60,6 +60,9 @@ static class Program
         Check(!MobileRuntimeBudgetPolicy.HasStableFrameTime(
                 false, -1f, true, 20f, float.PositiveInfinity, 0.68f),
             "invalid frame budget must fail closed");
+        Check(!MobileRuntimeBudgetPolicy.HasStableFrameTime(
+                true, 20f, false, -1f, 1000f / 30f, float.NaN),
+            "invalid recovery threshold must fail closed");
     }
 
     public static void Main()
