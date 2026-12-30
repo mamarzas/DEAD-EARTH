@@ -1,0 +1,190 @@
+name: Quarantine Docks Encounter Lab Generation
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_generation:
+        description: "Create the isolated Encounter Lab scene, bake and validate NavMesh, and build a Linux smoke player."
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: quarantine-docks-encounter-lab-generation-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate-and-smoke:
+    name: Generate scene, bake NavMesh, and run headless runtime smoke
+    if: \${{ inputs.confirm_generation == true && github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      UNITY_LICENSE: \${{ secrets.UNITY_LICENSE }}
+      UNITY_SERIAL: \${{ secrets.UNITY_SERIAL }}
+      UNITY_EMAIL: \${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: \${{ secrets.UNITY_PASSWORD }}
+    steps:
+      - name: Require licensed Unity 6000.7.1f1 credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+          [[ -n "\${UNITY_EMAIL//[[:space:]]/}" ]] || missing+=("UNITY_EMAIL")
+          [[ -n "\${UNITY_PASSWORD//[[:space:]]/}" ]] || missing+=("UNITY_PASSWORD")
+          personal=0
+          professional=0
+          [[ -n "\${UNITY_LICENSE//[[:space:]]/}" ]] && personal=1
+          [[ -n "\${UNITY_SERIAL//[[:space:]]/}" ]] && professional=1
+          if (( personal == 0 && professional == 0 )); then
+            missing+=("UNITY_LICENSE or UNITY_SERIAL")
+          fi
+          if (( \${#missing[@]} > 0 )); then
+            printf '::error::Unity Encounter Lab generation is blocked; configure Actions secrets: %s.\n' "\${missing[*]}"
+            exit 1
+          fi
+
+      - name: Checkout the selected feature branch
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          persist-credentials: true
+
+      - name: Hydrate project LFS payloads without quarantined source archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs install --local
+          git lfs fetch --exclude="AssetStaging/SourceAssets/**" origin HEAD
+          git lfs checkout
+
+      - name: Refuse main, dirty worktrees, and existing generated outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
+            echo "::error::Encounter Lab generation is restricted to a reviewed feature branch."
+            exit 1
+          fi
+          if [[ -e Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity ||
+                -e Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset ]]; then
+            echo "::error::This is a create-only workflow. Use a fresh feature branch; existing scene/NavMesh outputs will not be overwritten."
+            exit 1
+          fi
+          git diff --check
+          if [[ -n "$(git status --porcelain)" ]]; then
+            echo "::error::The checkout is not clean before Unity starts."
+            git status --short
+            exit 1
+          fi
+
+      - name: Generate and route-validate Encounter Lab in Unity Editor
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: \${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: \${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: \${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: \${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: 6000.7.1f1
+          targetPlatform: StandaloneLinux64
+          buildMethod: DeadEarth.Editor.QuarantineDocksEncounterLabBuilder.GenerateForCIAndBuild
+          customParameters: -deadEarthGenerateQuarantineDocksLab -deadEarthAllowDestructiveEditorOperations
+          buildsPath: build
+          buildName: DEAD-EARTH-QuarantineDocks-EncounterLab
+          containerRegistryImageVersion: "4"
+
+      - name: Run Unity EditMode and PlayMode test assemblies
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: \${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: \${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: \${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: \${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: 6000.7.1f1
+          githubToken: \${{ secrets.GITHUB_TOKEN }}
+          testMode: all
+          containerRegistryImageVersion: "4"
+
+      - name: Run the built Encounter Lab in headless mode and verify runtime initialization
+        shell: bash
+        run: |
+          set -euo pipefail
+          PLAYER="build/QuarantineDocksEncounterLab/DEAD-EARTH-QuarantineDocks-EncounterLab"
+          LOG="build/QuarantineDocksEncounterLab/runtime-smoke.log"
+          test -x "$PLAYER"
+          set +e
+          timeout --signal=TERM --kill-after=5s 20s "$PLAYER" -batchmode -nographics -logFile "$LOG"
+          status=$?
+          set -e
+          if (( status != 0 && status != 124 && status != 137 && status != 143 )); then
+            cat "$LOG" || true
+            echo "::error::The headless Encounter Lab player exited unexpectedly with status $status."
+            exit 1
+          fi
+          if ! grep -Fq "Quarantine Docks Encounter Lab initialized:" "$LOG"; then
+            cat "$LOG" || true
+            echo "::error::The Encounter Lab runtime did not report successful initialization."
+            exit 1
+          fi
+          if grep -Eq "NullReferenceException|MissingReferenceException|NavMeshData could not be activated|disconnected in the baked NavMesh|Encounter Lab initialization failed" "$LOG"; then
+            cat "$LOG" || true
+            echo "::error::The Encounter Lab runtime smoke log contains a fatal initialization failure."
+            exit 1
+          fi
+          echo "Headless Encounter Lab runtime smoke: PASS (status=$status)."
+
+      - name: Validate generated scene dependencies and stage only Unity-generated dependency metadata
+        run: |
+          set -euo pipefail
+          python scripts/audit_encounter_scene_references.py --stage-referenced-metas
+          test -s Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity
+          test -s Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity.meta
+          test -s Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset
+          test -s Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset.meta
+          test -s Library/DEAD-EARTH/Reports/QuarantineDocksEncounterLabGeneration.json
+          git diff --check
+
+      - name: Upload generated scene, NavMesh, build, Unity tests and forensic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEAD-EARTH-QuarantineDocks-EncounterLab-\${{ github.run_number }}
+          path: |
+            Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity
+            Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity.meta
+            Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset
+            Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset.meta
+            Library/DEAD-EARTH/Reports/QuarantineDocksEncounterLabGeneration.json
+            build/QuarantineDocksEncounterLab
+            artifacts
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit only the generated Encounter Lab and referenced Unity metadata
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- \
+            Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity \
+            Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity.meta \
+            Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset \
+            Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset.meta
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo "::error::The Unity generation run did not produce the expected canonical scene/NavMesh files."
+            exit 1
+          fi
+          git diff --cached --stat
+          git commit -m "build(encounter): add validated Quarantine Docks Encounter Lab scene"
+          git push origin "HEAD:\${GITHUB_REF}"
+

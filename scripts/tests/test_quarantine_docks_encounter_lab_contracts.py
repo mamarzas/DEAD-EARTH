@@ -87,6 +87,30 @@ class QuarantineDocksEncounterLabContractTests(unittest.TestCase):
         self.assertNotIn("SetActive(false)", failure_path,
             "On spawn failure the detainee interaction must remain available for retry.")
 
+    def test_encounter_lab_generation_contracts_are_explicit_and_fail_closed(self):
+        builder = source("Assets/Editor/QuarantineDocksEncounterLabBuilder.cs")
+        self.assertIn("GenerateForCIAndBuild", builder)
+        self.assertIn("-deadEarthGenerateQuarantineDocksLab", builder)
+        self.assertIn("-deadEarthAllowDestructiveEditorOperations", builder)
+        self.assertIn("CI Encounter Lab generation is create-only", builder)
+        self.assertIn("ValidateScenarioRoutes(navigation)", builder)
+        self.assertIn("NavMeshPathStatus.PathComplete", builder)
+        self.assertIn("BuildSettingsUnchanged", builder)
+        workflow = source(".github/workflows/quarantine-docks-encounter-lab-generation.yml")
+        self.assertIn("workflow_dispatch", workflow)
+        self.assertIn("confirm_generation", workflow)
+        self.assertIn("github.ref != 'refs/heads/main'", workflow)
+        self.assertIn("UNITY_LICENSE", workflow)
+        self.assertIn("GenerateForCIAndBuild", workflow)
+        self.assertIn("--stage-referenced-metas", workflow)
+
+    def test_generated_encounter_scene_reference_audit_stages_only_referenced_unity_metas(self):
+        audit = source("scripts/audit_encounter_scene_references.py")
+        self.assertIn("git ls-files", audit)
+        self.assertIn("git add", audit)
+        self.assertIn("AssetStaging", audit)
+        self.assertNotIn("git add -A", audit)
+
     def test_sandbox_player_and_hostiles_cannot_write_campaign_save(self):
         actor = source("Assets/Scripts/Characters/FieldActor.cs")
         runtime = source("Assets/Scripts/Encounters/QuarantineDocksEncounterLab.cs")
