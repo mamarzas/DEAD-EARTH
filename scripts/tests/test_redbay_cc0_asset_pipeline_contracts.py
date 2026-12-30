@@ -70,13 +70,18 @@ class RedBayCc0AssetPipelineContracts(unittest.TestCase):
             self.assertIn(invariant, method)
 
     def test_all_source_hashes_are_verified_before_any_glb_import_or_prefab_rewrite(self):
-        verify = self.pipeline.index("VerifySourcePayload(candidate, source);")
-        first_import = self.pipeline.index("ValidateAndImportSource(candidate);")
-        first_prefab = self.pipeline.index("BuildLodPrefab(candidate);")
+        start = self.pipeline.index("public static int EnsurePrefabsBuilt()")
+        end = self.pipeline.index("public static int InstallIntoWorld(", start)
+        method = self.pipeline[start:end]
+        verify = method.index("VerifySourcePayload(candidate, source);")
+        first_import = method.index("ValidateAndImportSource(candidate);")
+        first_prefab = method.index("BuildLodPrefab(candidate);")
         self.assertLess(verify, first_import)
         self.assertLess(first_import, first_prefab)
         self.assertIn("CountUniqueTriangles(model)", self.pipeline)
         self.assertIn("maximumTriangles", self.pipeline)
+        self.assertIn('candidate.format == "PBR texture set"', self.pipeline)
+        self.assertIn("candidate.status != \"DISCOVERED_NOT_DOWNLOADED\"", self.pipeline)
 
     def test_scene_installation_uses_a_staged_transaction_and_restores_old_root(self):
         start = self.pipeline.index("public static int InstallIntoWorld(")
