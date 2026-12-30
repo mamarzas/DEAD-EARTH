@@ -73,6 +73,8 @@ Upgrade the existing Quarantine Docks Encounter Lab from a hard-coded smoke-test
 | QD-04 | Wave transition, objective ordering, alert bounds and completion are deterministic | Pure policy tests + PlayMode |
 | QD-05 | High-alert wave requires phase 2 and a continuous 3.00-second threshold hold; threshold drop resets it | Alert director EditMode tests + PlayMode
 | QD-06 | Failed reinforcement spawn leaves no partial actors and does not consume the trigger | Transactional spawn source review + PlayMode failure injection |
+| ALT-01 | Alert samples stay in [0,100], thresholds/holds remain bounded, and corrupt timing state fails closed | .NET 8 linked-source harness + NUnit EditMode |
+| ALT-02 | Continuous hold qualifies at exactly 3.00 s; 2.99 s does not; a threshold drop resets it | 100 Hz .NET 8 production-source sweep + NUnit EditMode |
 | CHAR-01 | Six LOD payloads and sidecars are present and runtime-resolvable | LFS-hydrated GLB audit + meta checks |
 | CHAR-02 | Every admitted Mobile pair preserves rig/hierarchy and animation clip/channel contracts | GLB pair audit |
 | CHAR-03 | Base-family and LOD-variant counts are reported separately | Character admission report |
@@ -87,6 +89,7 @@ Upgrade the existing Quarantine Docks Encounter Lab from a hard-coded smoke-test
 - QuarantineDocksEncounterLab: runtime bootstrap, scenario consumption, wave/phase orchestration, objective interactions, and tactical HUD.
 - QuarantineDocksEncounterScenario: serializable scenario schema and validation helpers; Resource JSON is the source of truth for coordinates, profiles and high-alert trigger parameters.
 - QuarantineDocksAlertDirector: allocation-free phase/threshold/hold gate; marks deployment only after wave spawn commits.
+- Tools/QuarantineDocksPolicyTests: .NET 8 executable contract harness that links the production C# source directly (not a reimplementation), including a 100 Hz timing-boundary sweep; invoked by Unity CI.
 - EnemyCharacterProfile / EnemySquadCoordinator: source of truth for per-agent identity, shared squad/command channel, role allocation, radio intel and cover claims.
 - MobileRuntimeBudgetGovernor: runtime FrameTiming/thermal sampling, hysteresis, reversible QualitySettings overrides and compact telemetry.
 - QuarantineDocksMobileBudgetAudit: static Editor report of render/texture complexity and Android import policy.
@@ -94,4 +97,4 @@ Upgrade the existing Quarantine Docks Encounter Lab from a hard-coded smoke-test
 
 ## Rollback
 
-All changes remain on the existing Draft feature branch. Remove the newly added scenario, governor, admission tool and associated LOD assets from the branch to revert this upgrade. The original visual-only blockout and canonical campaign scene catalog remain unchanged. No save-schema migration or dependency lock change is introduced.
+All changes remain on the existing Draft feature branch. Remove the newly added scenario, alert director and .NET policy harness, governor, admission tool and associated LOD assets from the branch to revert this upgrade. The original visual-only blockout and canonical campaign scene catalog remain unchanged. No save-schema migration or dependency lock change is introduced.

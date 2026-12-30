@@ -4,9 +4,9 @@
 
 **Goal:** Deliver a data-driven tactical Quarantine Docks encounter, six verified mobile character LOD payloads, and an evidence-aware adaptive mobile runtime budget.
 
-**Architecture:** Extend the project's existing FieldActor, EnemyCharacterProfile, EnemyCombatBrain, EnemySquadCoordinator, FieldModels, and GameSettingsService. Add a Resource scenario, a bounded mobile governor, and Python GLB admission/measurement tools; no new Unity package.
+**Architecture:** Extend the project's existing FieldActor, EnemyCharacterProfile, EnemyCombatBrain, EnemySquadCoordinator, FieldModels, and GameSettingsService. Add a Resource scenario, a bounded mobile governor, Python GLB admission/measurement tools, and a dependency-free .NET 8 harness that links the production AlertDirector source; no new Unity package.
 
-**Tech Stack:** Unity 6000.7.1f1 / C# / URP / Unity NavMesh / FrameTimingManager / Android PowerManager API 29+ / Python 3.12 / Git LFS.
+**Tech Stack:** Unity 6000.7.1f1 / C# / URP / Unity NavMesh / FrameTimingManager / Android PowerManager API 29+ / .NET 8 linked-source policy harness / Python 3.12 / Git LFS.
 
 **Spec:** docs/superpowers/specs/2026-12-30-quarantine-docks-nextgen-design.md
 
@@ -25,7 +25,7 @@
 - Malformed or missing scenario Resource: fail closed with one actionable diagnostic; never spawn partial encounters.
 - Duplicate profile/patrol IDs or a missing profile: reject before runtime spawning.
 - Disconnected/NavMesh-off-mesh spawn, patrol or objective: reject before spawning actors.
-- Alert meter NaN/infinity and wave retrigger/re-entrancy: clamp and guarantee each wave fires at most once.
+- Alert meter NaN/infinity/out-of-range samples, corrupted hold timestamp, clock rewind, and wave retrigger/re-entrancy: fail closed, reset invalid holds and guarantee each wave fires at most once.
 - Unsupported timing/thermal APIs, zero/duplicate timing samples and thermal-service exceptions: report unavailable without applying unsupported decisions.
 - Missing or corrupt LFS model payload/sidecar, hierarchy mismatch or animation channel drift: fail character admission and do not count it.
 
@@ -157,7 +157,8 @@
 - [x] Transactional spawn path preflights every profile and NavMesh point; commits wave membership only after all actors initialize; destroys partial actors and leaves the trigger unconsumed on exception.
 - [x] Python repository test gate passed on final implementation commit d5bdb7fb4df11014ce5a4b2183339abc5ce67c4f: 273 tests passed; the Route Graph suite also passed 14 tests.
 - [x] Repository static validation passed, including character LOD admission, mission/world contracts, GUID integrity and repository readiness report.
-- [x] Roslyn syntax gate passed on final implementation commit d5bdb7fb4df11014ce5a4b2183339abc5ce67c4f: all 183 C# files parsed.
-- [ ] Unity semantic compilation, EditMode/PlayMode, generated NavMesh and in-game encounter playback remain blocked/not run; static readiness says no because Unity-generated packages lock and ProjectSettings files are absent.
+- [x] Final Unity CI run #2288 passed on commit 051217ac7a8f922fa3e6d5d4374d08be1503db2a: 273 repository Python tests, 14 Route Graph tests, C# syntax across 184 files, and 333 assertions executed against the production AlertDirector C# source in the standalone .NET 8 harness.
+- [x] Character LOD admission passed after LFS hydration for all six full/Mobile pairs; the six are render tiers of existing identities, not six new base families.
+- [x] Repository readiness/static invariants passed; CI keeps all generated project artifacts untouched.
+- [ ] Unity semantic compilation, Unity NUnit EditMode/PlayMode, generated NavMesh and in-game encounter playback remain blocked/not run; static readiness says no because Unity-generated packages lock and ProjectSettings files are absent.
 - [ ] Named-device Android IL2CPP build and sustained performance/thermal capture remain not run.
-- [ ] Unity EditMode/PlayMode, actual NavMesh bake and in-game reinforcement sequence (blocked by Editor environment).
