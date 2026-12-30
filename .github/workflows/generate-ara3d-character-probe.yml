@@ -67,7 +67,7 @@ jobs:
           echo "ARA3D_ROOT=$ARA_ROOT" >> "$GITHUB_ENV"
           git clone --filter=blob:none --no-checkout https://github.com/olatunde85/3d-gen.git "$ARA_ROOT"
           git -C "$ARA_ROOT" sparse-checkout init --cone
-          git -C "$ARA_ROOT" sparse-checkout set package.json package-lock.json scripts src
+          git -C "$ARA_ROOT" sparse-checkout set package.json package-lock.json packages scripts src
           git -C "$ARA_ROOT" fetch --depth 1 origin "$ARA3D_SOURCE_COMMIT"
           git -C "$ARA_ROOT" checkout --detach FETCH_HEAD
           test "$(git -C "$ARA_ROOT" rev-parse HEAD)" = "$ARA3D_SOURCE_COMMIT"
