@@ -111,6 +111,21 @@ class QuarantineDocksEncounterLabContractTests(unittest.TestCase):
         self.assertIn("AssetStaging", audit)
         self.assertNotIn("git add -A", audit)
 
+    def test_ci_generation_builds_visual_blockout_before_encounter_lab_without_adding_campaign_scene(self):
+        blockout = source("Assets/Editor/QuarantineDocksBlockoutBuilder.cs")
+        self.assertIn("GenerateForCI()", blockout)
+        self.assertIn("ExpectedPlacedModelNames.Length", blockout)
+        self.assertIn("ExpectedMaterialNames.Length", blockout)
+        self.assertIn("GetBuildSettingsSignature", blockout)
+        lab = source("Assets/Editor/QuarantineDocksEncounterLabBuilder.cs")
+        self.assertIn("-deadEarthGenerateQuarantineDocksBlockout", lab)
+        self.assertIn("QuarantineDocksBlockoutBuilder.GenerateForCI()", lab)
+        workflow = source(".github/workflows/quarantine-docks-encounter-lab-generation.yml")
+        self.assertIn("-deadEarthGenerateQuarantineDocksBlockout", workflow)
+        self.assertIn("Chapter02_QuarantineDocks_Blockout.unity", workflow)
+        self.assertIn("Blockout_Ground.mat", workflow)
+        self.assertIn("Packages/packages-lock.json", workflow)
+
     def test_sandbox_player_and_hostiles_cannot_write_campaign_save(self):
         actor = source("Assets/Scripts/Characters/FieldActor.cs")
         runtime = source("Assets/Scripts/Encounters/QuarantineDocksEncounterLab.cs")

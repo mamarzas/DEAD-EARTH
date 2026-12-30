@@ -33,17 +33,17 @@ jobs:
         run: |
           set -euo pipefail
           missing=()
-          [[ -n "\${UNITY_EMAIL//[[:space:]]/}" ]] || missing+=("UNITY_EMAIL")
-          [[ -n "\${UNITY_PASSWORD//[[:space:]]/}" ]] || missing+=("UNITY_PASSWORD")
+          [[ -n "${UNITY_EMAIL//[[:space:]]/}" ]] || missing+=("UNITY_EMAIL")
+          [[ -n "${UNITY_PASSWORD//[[:space:]]/}" ]] || missing+=("UNITY_PASSWORD")
           personal=0
           professional=0
-          [[ -n "\${UNITY_LICENSE//[[:space:]]/}" ]] && personal=1
-          [[ -n "\${UNITY_SERIAL//[[:space:]]/}" ]] && professional=1
+          [[ -n "${UNITY_LICENSE//[[:space:]]/}" ]] && personal=1
+          [[ -n "${UNITY_SERIAL//[[:space:]]/}" ]] && professional=1
           if (( personal == 0 && professional == 0 )); then
             missing+=("UNITY_LICENSE or UNITY_SERIAL")
           fi
-          if (( \${#missing[@]} > 0 )); then
-            printf '::error::Unity Encounter Lab generation is blocked; configure Actions secrets: %s.\n' "\${missing[*]}"
+          if (( ${#missing[@]} > 0 )); then
+            printf '::error::Unity Encounter Lab generation is blocked; configure Actions secrets: %s.\n' "${missing[*]}"
             exit 1
           fi
 
@@ -93,7 +93,7 @@ jobs:
           unityVersion: 6000.7.1f1
           targetPlatform: StandaloneLinux64
           buildMethod: DeadEarth.Editor.QuarantineDocksEncounterLabBuilder.GenerateForCIAndBuild
-          customParameters: -deadEarthGenerateQuarantineDocksLab -deadEarthAllowDestructiveEditorOperations
+          customParameters: -deadEarthGenerateQuarantineDocksBlockout -deadEarthGenerateQuarantineDocksLab -deadEarthAllowDestructiveEditorOperations
           buildsPath: build
           buildName: DEAD-EARTH-QuarantineDocks-EncounterLab
           containerRegistryImageVersion: "4"
@@ -144,11 +144,14 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/audit_encounter_scene_references.py --stage-referenced-metas
+          test -s Assets/Scenes/Chapter02_QuarantineDocks_Blockout.unity
+          test -s Assets/Scenes/Chapter02_QuarantineDocks_Blockout.unity.meta
           test -s Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity
           test -s Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity.meta
           test -s Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset
           test -s Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset.meta
           test -s Library/DEAD-EARTH/Reports/QuarantineDocksEncounterLabGeneration.json
+          test -s Packages/packages-lock.json
           git diff --check
 
       - name: Upload generated scene, NavMesh, build, Unity tests and forensic report
@@ -157,6 +160,9 @@ jobs:
         with:
           name: DEAD-EARTH-QuarantineDocks-EncounterLab-${{ github.run_number }}
           path: |
+            Assets/Scenes/Chapter02_QuarantineDocks_Blockout.unity
+            Assets/Scenes/Chapter02_QuarantineDocks_Blockout.unity.meta
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials
             Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity
             Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity.meta
             Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset
@@ -175,6 +181,26 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- \
+            Assets/Scenes/Chapter02_QuarantineDocks_Blockout.unity \
+            Assets/Scenes/Chapter02_QuarantineDocks_Blockout.unity.meta \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials.meta \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Ground.mat \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Ground.mat.meta \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Asphalt.mat \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Asphalt.mat.meta \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Concrete.mat \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Concrete.mat.meta \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Cargo.mat \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Cargo.mat.meta \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Water.mat \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Water.mat.meta \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Insertion.mat \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Insertion.mat.meta \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Objective.mat \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Objective.mat.meta \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Extraction.mat \
+            Assets/GameArt/CC0ShooterLibrary/MapPreviewMaterials/Blockout_Extraction.mat.meta \
+            Packages/packages-lock.json \
             Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity \
             Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity.meta \
             Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset \
@@ -186,5 +212,5 @@ jobs:
           fi
           git diff --cached --stat
           git commit -m "build(encounter): add validated Quarantine Docks Encounter Lab scene"
-          git push origin "HEAD:\${GITHUB_REF}"
+          git push origin "HEAD:${GITHUB_REF}"
 
