@@ -99,6 +99,8 @@ jobs:
           dotnet-version: 8.0.x
       - name: Parse Unity and tooling C# sources
         run: dotnet run --configuration Release --project Tools/CSharpSyntaxGate/CSharpSyntaxGate.csproj -- .
+      - name: Execute dependency-free encounter alert policy tests
+        run: dotnet run --configuration Release --project Tools/QuarantineDocksPolicyTests/QuarantineDocksPolicyTests.csproj
 
   unity-validation:
     name: Gated Unity tests and Android build
