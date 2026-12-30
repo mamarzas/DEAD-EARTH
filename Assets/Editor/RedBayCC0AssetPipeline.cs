@@ -41,13 +41,19 @@ namespace DeadEarth.EditorTools
             public bool imported;
             public bool runtimePromotionAllowed;
             public string integrationTarget;
+            public string sourcePage;
             public LicenseRecord license;
             public LodRecord[] lods;
             public IntegrityRecord sourceIntegrity;
             public DownloadedFileRecord[] downloadedFiles;
         }
-        [Serializable] private sealed class LicenseRecord { public string spdx; }
-        [Serializable] private sealed class IntegrityRecord { public DownloadRecord[] downloadFiles; }
+        [Serializable] private sealed class LicenseRecord { public string spdx; public string evidenceUrl; }
+        [Serializable] private sealed class IntegrityRecord
+        {
+            public string version;
+            public string manifestSource;
+            public DownloadRecord[] downloadFiles;
+        }
         [Serializable] private sealed class DownloadedFileRecord
         {
             public string path;
@@ -466,8 +472,12 @@ namespace DeadEarth.EditorTools
                     throw new InvalidDataException("CC0 registry contains an invalid candidate identity.");
                 if (!candidateIds.Add(candidate.id))
                     throw new InvalidDataException("Duplicate CC0 candidate ID: " + candidate.id);
-                if (candidate.license == null || candidate.license.spdx != "CC0-1.0")
-                    throw new InvalidDataException("Only explicitly CC0-1.0 candidates may enter this catalog: " + candidate.id);
+                if (candidate.license == null || candidate.license.spdx != "CC0-1.0" ||
+                    string.IsNullOrEmpty(candidate.license.evidenceUrl) ||
+                    !candidate.license.evidenceUrl.StartsWith("https://", StringComparison.Ordinal) ||
+                    string.IsNullOrEmpty(candidate.sourcePage) ||
+                    !candidate.sourcePage.StartsWith("https://", StringComparison.Ordinal))
+                    throw new InvalidDataException("CC0 license evidence and publisher source page must be explicitly pinned: " + candidate.id);
                 if (string.IsNullOrEmpty(candidate.integrationTarget) ||
                     !IsSafeSourceTarget(candidate.integrationTarget) ||
                     !integrationTargets.Add(candidate.integrationTarget))
@@ -492,9 +502,12 @@ namespace DeadEarth.EditorTools
                 if (!modelIds.Add(candidate.id))
                     throw new InvalidDataException("Duplicate CC0 model family: " + candidate.id);
                 if (candidate.lods == null || candidate.lods.Length != 3 ||
-                    candidate.sourceIntegrity == null || candidate.sourceIntegrity.downloadFiles == null ||
+                    candidate.sourceIntegrity == null || candidate.sourceIntegrity.version != "v1" ||
+                    string.IsNullOrEmpty(candidate.sourceIntegrity.manifestSource) ||
+                    !candidate.sourceIntegrity.manifestSource.StartsWith("https://", StringComparison.Ordinal) ||
+                    candidate.sourceIntegrity.downloadFiles == null ||
                     candidate.sourceIntegrity.downloadFiles.Length != 3)
-                    throw new InvalidDataException("Every CC0 model family requires exactly three pinned LOD sources: " + candidate.id);
+                    throw new InvalidDataException("Every CC0 model family requires a pinned v1 publisher manifest and exactly three LOD sources: " + candidate.id);
 
                 var lodLevels = new HashSet<int>();
                 foreach (LodRecord lod in candidate.lods)
