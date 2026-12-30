@@ -92,7 +92,7 @@ The intake README explicitly defines `AssetStaging/SourceAssets` as non-runtime 
 
 | Work item | Current state | Why it does not yet increase the approved runtime count |
 |---|---|---|
-| Ajax GLB / animation integration PR #162 | Open, non-draft, **not mergeable**; 109 commits ahead and 151 behind current main | Contains useful candidate pipeline work but modifies shared FieldActor/ActorEmbodiment/WeaponController/runtime files. A selective rebase/replay is required; do not merge the stale branch wholesale. Its generated candidate still lacks Unity Avatar/PlayMode/Android proof |
+| Ajax GLB / animation integration PR #162 | Open, non-draft, **not mergeable**; 109 commits ahead and 151 behind current main | The candidate source audit reports 291,194 triangles and 155,476 vertices; it modifies shared FieldActor/ActorEmbodiment/WeaponController/runtime files. A selective rebase/replay is required; do not merge the stale branch wholesale. Its generated candidate still lacks Unity Avatar/PlayMode/Android proof |
 | Character LOD PR #140 | Closed as superseded after PR #176 | All six Mobile payloads entered main through #167; the Blender generator, measured reports and current-runtime auditor were recovered in #176. Its history remains available; no outstanding unique payload needs a merge |
 | Rocketbox/animation catalog PRs | Catalog/recipe work | Catalog entries and motion recipes do not supply a licensed, source-controlled, tested model family |
 | Blacktide Scout candidate | Not imported | License confirmation, binary source, import, LOD and runtime gates are incomplete |
