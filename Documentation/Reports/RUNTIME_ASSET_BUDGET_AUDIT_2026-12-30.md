@@ -1,0 +1,37 @@
+# Runtime Asset Budget Audit — DEAD-EARTH
+
+**Date:** 2026-12-30  
+**Baseline:** canonical `main` immediately before this audit-pipeline PR: `d752adea9738b412d0f436b9d145680eaff1a459`  
+**Target:** Unity 6000.7.1f1 / offline Android campaign  
+**Mode:** read-only source audit. No binary model, image, Unity importer metadata or GUID is modified by the audit.
+
+## Scope and reproducibility
+
+This audit is a read-only parser/contract check for the project's custom GLB v2 `.bytes` model reader, full/Mobile character pairs, Unity texture metadata, the Red Bay modular-outpost source/layout contract, and imported weapon GLB resources.
+
+The ten canonical character pairs are four pre-existing approved variants (Airman, Eldraski, Sentry and Warden) plus six generated Mobile variants (Blaze, Crow, Cypher, Marlowe, Medix and Shadow). The six Mobile assets are render tiers, not six additional base-character identities. The generator is `Tools/AssetOptimization/generate_mobile_lods.py`; regeneration is gated behind a manual workflow that refuses to commit on `main`.
+
+## Recorded generation metrics
+
+Across the six generated pairs:
+- Vertices: 119,406 → 50,052 (58.08% reduction).
+- Model payload bytes: 6,095,880 → 3,030,888 (50.28% reduction).
+- Savings: 3,064,992 bytes.
+- Preserved per family: 18 authored animation clips and 216 animation channels.
+
+The Blender generator uses section-specific QEM reduction, boundary/UV/color/sharp-edge protection, bidirectional surface-distance sampling, per-corner color deviation checks and hierarchy/animation payload preservation. Per-family metrics and the historical generation manifest are under `Documentation/Reports/CharacterMobileLOD2026-12-28/`.
+
+## Runtime and source boundaries
+
+- `FieldModels.ResolveMobileVariant` selects a Mobile tier only for an explicit ten-family allowlist and only when its native prefab or `.bytes` payload exists; otherwise it retains the canonical base identity.
+- Ajax remains on its separate identity-protected Low/Medium/full path. No replacement model, retopology or decimation is authorized by this audit.
+- Texture calculations are conservative decoded RGBA8 estimates and read authored mip/max-size/sRGB metadata. They are not Android GPU memory measurements.
+- The Red Bay layout has 67 placements across 17 FBX source families; each imported mesh filter participates in collider and NavMesh generation. Mesh merging/collider removal is not approved by a source-size heuristic.
+- Ten weapon GLB resources use the glTFast Resources path. Missing `.meta` sidecars are reported as importer reproducibility gaps; GUIDs must be created by Unity, not invented by a script.
+- A zero direct reference count is a search lead only; no texture is deleted by this tool.
+
+## Explicit validation limits
+
+The repository audit does **not** prove Unity Editor import/semantic compilation, material/rig fidelity, scene traversal, PlayMode, Android IL2CPP, ASTC/ETC runtime allocations, CPU/GPU timings, overdraw, thermal throttling or resident memory. Those require licensed Unity 6000.7.1f1 and representative Android hardware.
+
+The production CI command writes a fresh machine-generated report to the ignored Unity `Library/DEAD-EARTH/Reports` directory and fails on a broken source contract. The report committed here is the documented scope/baseline, not a claim that the device gates have passed.
