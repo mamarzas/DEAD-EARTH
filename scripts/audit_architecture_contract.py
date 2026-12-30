@@ -140,6 +140,12 @@ def _validate_assemblies(root: Path, contract: dict[str, Any], errors: list[str]
         references = _as_string_list(actual.get("references", []), f"assembly '{name}'.references", errors)
         required = _as_string_list(entry.get("requiredReferences", []), f"contract assembly '{name}'.requiredReferences", errors)
         forbidden = _as_string_list(entry.get("forbiddenReferences", []), f"contract assembly '{name}'.forbiddenReferences", errors)
+        allowed = _as_string_list(entry.get("allowedReferences", []), f"contract assembly '{name}'.allowedReferences", errors)
+        if not set(required).issubset(set(allowed)):
+            errors.append(f"contract assembly '{name}': required references must be included in allowedReferences")
+        unreviewed = sorted(set(references) - set(allowed))
+        if unreviewed:
+            errors.append(f"assembly '{name}': unreviewed reference(s) not present in the architecture allowlist: {', '.join(unreviewed)}")
         missing = sorted(set(required) - set(references))
         if missing:
             errors.append(f"assembly '{name}': missing required reference(s): {', '.join(missing)}")
