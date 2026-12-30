@@ -80,7 +80,7 @@ A later direct visual observation can corroborate at most one nearest pending cu
 
 Each cue class starts with `Beta(2,2)`, uses a 90-second evidence half-life and holds no more than eight effective outcome units. Its resulting scale is bounded to [0.75, 1.10] and adjusts only the confidence of a subsequent acoustic cue of that class before it enters the existing belief/evidence path.
 
-This is not a world-cause query. Enemies never read `WorldMemoryLedger`, `WorldConsequenceRuntime` or campaign truth to learn hidden outcomes. The model learns only from unattributed/environmental or player-originated audio that the actor actually heard, plus that actor's direct visual/search outcomes; friendly BLACKTIDE weapon and impact emissions do not train player-cue reliability. It is transient and does not change saves.
+This is not a world-cause query. Enemies never read `WorldMemoryLedger`, `WorldConsequenceRuntime` or campaign truth to learn hidden outcomes. Causal calibration accepts a cue only when its source hierarchy resolves to the actual player actor (`ThirdPersonExplorer`); a world prop, environmental emitter, null/unknown source or friendly BLACKTIDE actor can still produce a tactical stimulus and be investigated, but cannot train the player's acoustic signature. The model then learns only from the player's directly sourced audio that this actor actually heard, plus that actor's own direct visual/search outcomes. It is transient and does not change saves.
 
 ## 6. Tactical integration
 
