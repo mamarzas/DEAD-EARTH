@@ -125,6 +125,39 @@ def _point_segment_distance(point: dict[str, float], a: dict[str, float], b: dic
     return math.hypot(point["x"] - (a["x"] + t * dx), point["z"] - (a["z"] + t * dz))
 
 
+def _obb_has_clearance(
+    asset_a: dict[str, Any], placement_a: dict[str, float],
+    asset_b: dict[str, Any], placement_b: dict[str, float],
+    required_clearance: float = 0.25,
+) -> bool:
+    """Return whether two rotated source footprints have a separating axis with clearance."""
+    dimensions_a = asset_a["dimensionsMeters"]
+    dimensions_b = asset_b["dimensionsMeters"]
+    angle_a = math.radians(placement_a["yaw"])
+    angle_b = math.radians(placement_b["yaw"])
+    axes_a = ((math.cos(angle_a), math.sin(angle_a)),
+              (-math.sin(angle_a), math.cos(angle_a)))
+    axes_b = ((math.cos(angle_b), math.sin(angle_b)),
+              (-math.sin(angle_b), math.cos(angle_b)))
+    half_a = (dimensions_a["x"] * placement_a["scale"] * 0.5,
+              dimensions_a["z"] * placement_a["scale"] * 0.5)
+    half_b = (dimensions_b["x"] * placement_b["scale"] * 0.5,
+              dimensions_b["z"] * placement_b["scale"] * 0.5)
+    center_delta = (placement_b["x"] - placement_a["x"],
+                    placement_b["z"] - placement_a["z"])
+
+    def dot(first: tuple[float, float], second: tuple[float, float]) -> float:
+        return first[0] * second[0] + first[1] * second[1]
+
+    for axis in (*axes_a, *axes_b):
+        center_projection = abs(dot(center_delta, axis))
+        radius_a = half_a[0] * abs(dot(axis, axes_a[0])) + half_a[1] * abs(dot(axis, axes_a[1]))
+        radius_b = half_b[0] * abs(dot(axis, axes_b[0])) + half_b[1] * abs(dot(axis, axes_b[1]))
+        if center_projection - radius_a - radius_b >= required_clearance:
+            return True
+    return False
+
+
 def _validate_candidate_registry(
     registry: dict[str, Any],
 ) -> tuple[dict[str, dict[str, Any]], set[str], int, int]:
@@ -186,6 +219,12 @@ def _validate_candidate_registry(
 
         if asset.get("format") != "GLB":
             raise ValidationError(f"{asset_id}: unsupported source format {asset.get('format')!r}.")
+        dimensions = asset.get("dimensionsMeters")
+        if not isinstance(dimensions, dict):
+            raise ValidationError(f"{asset_id}: physical source dimensions are missing.")
+        for axis in ("x", "y", "z"):
+            if _finite_number(dimensions.get(axis), f"{asset_id}.dimensionsMeters.{axis}") <= 0:
+                raise ValidationError(f"{asset_id}: physical source dimensions must be positive.")
         model_ids.add(asset_id)
         if (asset.get("status") != "DOWNLOADED_SHA256_VERIFIED" or
                 asset.get("downloaded") is not True or
@@ -362,7 +401,7 @@ def validate_documents(registry: dict[str, Any], spec: dict[str, Any]) -> list[s
         raise ValidationError("Current Red Bay slice requires six placement families and three review-only families.")
 
     used: set[str] = set()
-    placed_points: list[tuple[str, float, float, str]] = []
+    placed_points: list[tuple[str, float, float, float, float, str]] = []
     actual_total = 0
 
     for group_index, group in enumerate(groups):
@@ -435,7 +474,7 @@ def validate_documents(registry: dict[str, Any], spec: dict[str, Any]) -> list[s
                     f"{tag}: active-channel clearance {river_distance:.2f}m < {min_river:.2f}m."
                 )
 
-            placed_points.append((asset_id, x, z, tag))
+            placed_points.append((asset_id, x, z, yaw, scale, tag))
 
     review_ids: set[str] = set()
     for index, review in enumerate(review_only):
@@ -468,14 +507,23 @@ def validate_documents(registry: dict[str, Any], spec: dict[str, Any]) -> list[s
             if distance + 1e-6 < minimum_spacing:
                 raise ValidationError(
                     f"Supplemental instances violate {minimum_spacing:.2f}m peer spacing: "
-                    f"{first[3]} / {second[3]} ({distance:.2f}m)."
+                    f"{first[5]} / {second[5]} ({distance:.2f}m)."
+                )
+            placement_a = {"x": first[1], "z": first[2], "yaw": first[3], "scale": first[4]}
+            placement_b = {"x": second[1], "z": second[2], "yaw": second[3], "scale": second[4]}
+            if not _obb_has_clearance(
+                known[first[0]], placement_a, known[second[0]], placement_b, required_clearance=0.25
+            ):
+                raise ValidationError(
+                    f"Supplemental footprints overlap or violate 0.25m clearance: "
+                    f"{first[5]} / {second[5]}."
                 )
 
     return [
         f"PASS: nine verified CC0 GLB model families plus two undownloaded PBR texture candidates.",
         f"PASS: {total_files} pinned GLB LODs and {total_bytes:,} source bytes; path/hash/byte records agree.",
         f"PASS: {actual_total} deterministic placements across {len(used)} map families; {len(review_ids)} model families remain review-only.",
-        f"PASS: 1,024m x 1,024m world bounds, all route corridors, POI buffers, active-channel clearance and {minimum_spacing:.1f}m peer spacing.",
+        f"PASS: 1,024m x 1,024m world bounds, all route corridors, POI buffers, active-channel clearance, {minimum_spacing:.1f}m peer spacing and 0.25m yaw-aware OBB footprint clearance.",
         "PASS: no candidate self-authorizes runtime promotion; undistributed textures and review-only models remain outside map placement.",
         "LIMIT: Terrain slope, existing Terrain tree overlap, renderer bounds/contact, Unity importer output and visual quality require Unity Editor execution.",
     ]
