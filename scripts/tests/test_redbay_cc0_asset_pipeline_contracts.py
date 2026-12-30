@@ -115,6 +115,13 @@ class RedBayCc0AssetPipelineContracts(unittest.TestCase):
         self.assertIn("HasFootprintClearance(candidate, placement", self.pipeline)
         self.assertIn("IsFootprintSeparated", self.pipeline)
         self.assertIn("MinimumFootprintClearanceM = 0.25f", self.pipeline)
+        static_geometry_start = self.pipeline.index("private static void ValidateAuthoredStaticPlacementGeometry(")
+        static_geometry_end = self.pipeline.index("private static bool IsSafeId(", static_geometry_start)
+        static_geometry = self.pipeline[static_geometry_start:static_geometry_end]
+        self.assertIn("DistanceToPolyline(placement, route.points)", static_geometry)
+        self.assertIn("RiverCenterX(placement.z)", static_geometry)
+        self.assertIn("HasFootprintClearance(candidate, placement", static_geometry)
+        self.assertIn("spec.minimumSupplementalInstanceSpacingM", static_geometry)
         self.assertGreater(method.index("ValidateDressingRoot(stagingRoot.transform, expected, \"replacement\")"),
                            method.index("previousRoot.gameObject.SetActive(false)"))
         self.assertGreater(method.index("DestroyImmediate(previousRoot.gameObject)"),
