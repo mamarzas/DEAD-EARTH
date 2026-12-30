@@ -3,7 +3,12 @@ name: Unity CI
 on:
   pull_request:
   push:
-    branches: [main, feature/blacktide-living-enemy-system, feature/red-bay-environment-ai-framework]
+    branches:
+      - main
+      - feature/blacktide-living-enemy-system
+      - feature/red-bay-environment-ai-framework
+      # Opt-in validation lane for the integrated weapon/audio release gate.
+      - "feature/weapon-mechanics-dsp-sync-*"
   workflow_dispatch:
     inputs:
       run_unity_validation:
@@ -102,7 +107,19 @@ jobs:
     name: Gated Unity tests and Android build
     runs-on: ubuntu-latest
     needs: repository-audit
-    if: ${{ always() && needs.repository-audit.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.run_unity_validation == true && github.ref != 'refs/heads/main' }}
+    if: >-
+      ${{
+        always() &&
+        needs.repository-audit.result == 'success' &&
+        (
+          (github.event_name == 'workflow_dispatch' &&
+            inputs.run_unity_validation == true &&
+            github.ref != 'refs/heads/main') ||
+          (github.event_name == 'push' &&
+            startsWith(github.ref, 'refs/heads/feature/weapon-mechanics-dsp-sync-') &&
+            contains(github.event.head_commit.message, '[run-unity-validation]'))
+        )
+      }}
     env:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -120,9 +137,13 @@ jobs:
           git lfs install --local
           git lfs fetch --exclude="AssetStaging/SourceAssets/**" origin HEAD
           git lfs checkout
-      - name: Explain missing Unity license
+      - name: Require licensed Unity Editor for explicit validation
         if: ${{ env.UNITY_LICENSE == '' }}
-        run: echo "::notice::Unity validation was not run because UNITY_LICENSE is not configured."
+        shell: bash
+        run: |
+          echo "::error::Explicit Unity validation was requested, but UNITY_LICENSE is not configured."
+          echo "::error::Configure the repository's licensed Unity Editor credentials; no test or Android build will be reported as passed."
+          exit 1
       - name: Explain missing project prerequisites
         if: ${{ needs.repository-audit.outputs.unity_tests_ready != 'true' }}
         run: echo "::notice::The static readiness audit did not find Editor-generated lock/settings files. If UNITY_LICENSE is configured, Unity will still be launched so Package Manager and the Editor can attempt project bootstrap; review the resulting test/build logs before treating the project as ready."

@@ -41,6 +41,7 @@ namespace DeadEarth.Combat
         private Coroutine reloadRoutine;
         private float reloadDurationSeconds;
         private bool reloadAudioStarted;
+        private WeaponMechanicsAudioRuntime mechanicsRuntime;
         private Quaternion recoilBaseRotation;
         private Vector2 recoilOffset;
         private Vector2 recoilVelocity;
@@ -82,6 +83,9 @@ namespace DeadEarth.Combat
 
         private void Update()
         {
+            if (reloading && mechanicsRuntime && Time.timeScale > 0f)
+                mechanicsRuntime.UpdateFallback(Time.time, AudioSettings.dspTime);
+
             if (Time.timeScale == 0f) return;
             MobileInputService input = MobileInputService.Instance;
             if (!input || !weapon || !aimCamera) return;
@@ -113,6 +117,7 @@ namespace DeadEarth.Combat
 
         public void Configure(WeaponDefinition definition, Camera cameraOverride = null)
         {
+            if (mechanicsRuntime) mechanicsRuntime.CancelAndReset();
             if (reloadRoutine != null) StopCoroutine(reloadRoutine);
             reloadRoutine = null;
             reloading = false;
@@ -143,6 +148,11 @@ namespace DeadEarth.Combat
         public void BindVisuals(Transform weaponRoot, LineRenderer tracerOverride = null)
         {
             if (!weaponRoot) return;
+
+            mechanicsRuntime = weaponRoot.GetComponent<WeaponMechanicsAudioRuntime>();
+            if (!mechanicsRuntime)
+                mechanicsRuntime = weaponRoot.gameObject.AddComponent<WeaponMechanicsAudioRuntime>();
+            mechanicsRuntime.Configure(weaponRoot, weapon ? weapon.Id : string.Empty);
 
             recoilPivot = weaponRoot;
             recoilBaseRotation = weaponRoot.localRotation;
@@ -207,6 +217,8 @@ namespace DeadEarth.Combat
                 survivalFatigue * 0.24f;
             reloadDurationSeconds = NaisTemporalMath.QuantizeSeconds(
                 Mathf.Max(0.01f,weapon.ReloadSeconds*(1f+reloadPenalty)));
+            if (mechanicsRuntime)
+                mechanicsRuntime.BeginReload(reloadDurationSeconds, Time.time, AudioSettings.dspTime);
             ReloadStarted?.Invoke();
             yield return new WaitForSeconds(reloadDurationSeconds);
             if (!weapon)
@@ -222,13 +234,29 @@ namespace DeadEarth.Combat
             reloading = false;
             reloadDurationSeconds = 0f;
             reloadRoutine = null;
+            if (mechanicsRuntime) mechanicsRuntime.CompleteReload();
             PublishAmmo();
             ReloadFinished?.Invoke();
+        }
+
+        public void ReportReloadAnimationProgress(float normalizedPhase, float phaseRate, double dspTime)
+        {
+            if (reloading && mechanicsRuntime)
+                mechanicsRuntime.ReportAnimationProgress(normalizedPhase, phaseRate, dspTime);
         }
 
         public bool StartReloadAudio(double targetDspTime = double.NaN)
         {
             if (!reloading || reloadAudioStarted) return LastReloadAudioHandled;
+            if (mechanicsRuntime && mechanicsRuntime.HasCompleteReloadSequence)
+            {
+                // A full magazine + bolt sequence replaces the legacy monolithic reload cue.
+                // Incomplete mechanisms (for example the tube-fed Breach12 without a removable
+                // magazine mesh) keep the broad reload Foley in addition to the verified bolt cues.
+                reloadAudioStarted = true;
+                LastReloadAudioHandled = true;
+                return true;
+            }
             reloadAudioStarted=true;
             Vector3 position=transform.position+transform.forward*0.22f+Vector3.up*1.25f;
             float volume=reloadAudio?Mathf.Clamp01(reloadAudio.volume):1f;
@@ -402,6 +430,7 @@ namespace DeadEarth.Combat
 
         private void OnDisable()
         {
+            if (mechanicsRuntime) mechanicsRuntime.CancelAndReset();
             if (reloadRoutine != null) StopCoroutine(reloadRoutine);
             reloadRoutine = null;
             reloading = false;
