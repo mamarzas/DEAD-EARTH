@@ -142,7 +142,7 @@ class RuntimeAssetBudgetTests(unittest.TestCase):
             encoding="utf-8"
         )
         prefab = (ROOT / "Assets/Prefabs/Player/Ajax.prefab").read_text(encoding="utf-8")
-        self.assertIn("No mobile reduction is authorized", integration)
+        self.assertIn("lod reduction or removal of any mesh/material/texture/mark is authorized", integration.lower())
         self.assertIn("modelName: Ajax", prefab)
         self.assertTrue(self.audit["ajax_runtime_asset_blocker"],
                         "Missing Ajax runtime source should remain visible as a blocker, not be hidden by an invented substitute.")

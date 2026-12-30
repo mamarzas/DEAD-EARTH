@@ -460,7 +460,7 @@ def run_audit() -> dict[str, Any]:
 
     ajax_doc = (ROOT / "Documentation/CHARACTERS/AJAX_HUMANOID_INTEGRATION.md").read_text(encoding="utf-8")
     ajax_prefab = (ROOT / "Assets/Prefabs/Player/Ajax.prefab").read_text(encoding="utf-8")
-    if "No mobile reduction is authorized" not in ajax_doc or "modelName: Ajax" not in ajax_prefab:
+    if "lod reduction or removal of any mesh/material/texture/mark is authorized" not in ajax_doc.lower() or "modelName: Ajax" not in ajax_prefab:
         raise AssetAuditError("Ajax appearance/identity protection contract changed")
 
     textures = audit_texture_sources()
