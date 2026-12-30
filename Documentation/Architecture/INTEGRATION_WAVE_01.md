@@ -95,7 +95,8 @@ Snapshot is based on GitHub PR metadata, compare results and file-level comparis
 |---|---|---:|---|
 | #147 | BLACKTIDE adaptive enemy intelligence | 17 ahead / 280 behind; diverged | Rebase/recreate onto current main, preserve the bounded BAI-01–04 behavior and tests, then resolve current EnemyCombatBrain/utility overlaps. Do not merge the stale branch directly. |
 | #181 | BLACKTIDE BAI-01–04 refreshed integration | Based on current main 8bd300ce; 33 changed files | Draft PR #181 ports BAI source/test content onto the current mainline, preserves the existing EnemyCombatBrain owner, and adds a stricter player-owned acoustic-source gate. It passes repository static CI and Roslyn syntax; Unity semantic compile/EditMode/PlayMode/NavMesh and Android/device gates remain unverified. |
-| #156 | Physiological breathing/heartbeat payload | 46 ahead / 153 behind; diverged | Rebase/recreate; retain checksum-pinned 16 WAV ingestion and rollback tests. Unity AudioImporter and device playback remain a separate gate. |
+| #156 | Physiological breathing/heartbeat payload — original source PR | 46 ahead / 153 behind; diverged | **Source-only materializer portion reconciled by refreshed PR #184.** Keep #156 as a source reference; do not merge its mixed 24-WAV SFX/score work wholesale. The actual 16 WAV binaries remain a separate materialization/import gate. |
+| #184 | Physiological WAV materializer, symlink-safe current-main port | Based on current main d0ab4c24; 6 ahead / 0 behind; 4 changed files | Draft PR #184 ports the 16-clip checksum/PCM24 materializer, 10 fixture tests, idempotent AudioImporter configuration and production documentation. Repository CI passes (338 Python tests, 24 route tests, Roslyn 192 files); Unity Editor/Android is skipped. Actual WAVs are not yet committed by this source-only PR. |
 | #160 | Red Bay terrain morphology | 27 ahead / 153 behind; diverged | **Superseded in substantial part by merged #168.** Current main and the #160 branch have byte-identical RedBayTerrainMorphology.cs, morphology JSON, Python reference and the two principal reference test files. Current main's builder/audit/world-builder tests have evolved, so do not merge #160 wholesale. Re-audit any small behavior present only in its divergent revisions before closing/retargeting that PR. |
 | #162 | Ajax production animation | 109 ahead / 153 behind; diverged | Its head is an ancestor of integration branch #165. Preserve it as the source workstream; do not merge it separately on top of #165. Reconcile current-main changes to actor and weapon owners during the new integration pass. |
 | #163 | NAIS spatial-temporal audio | 7 ahead / 153 behind; diverged | Its head is also an ancestor of #165. Keep one audio director and one timing scheduler. Do not merge it separately on top of #165. |
@@ -127,11 +128,11 @@ Acceptance: the contract is present and the candidate's repository CI is green. 
 
 ### Wave 1 — independent runtime feature reconciliation
 
-1. Review and complete #181 (refreshed BLACKTIDE BAI-01–04) as the current-main integration candidate; keep original #147 as a source reference.
-2. Rebase/recreate #156 (physiology audio) independently on current main; preserve checksum-pinned 16 WAV ingestion and rollback tests.
+1. Review #181 (refreshed BLACKTIDE BAI-01–04) as the current-main AI integration candidate; keep original #147 as a source reference.
+2. Review #184 for the isolated physiological WAV materializer and importer fix; keep original #156 as a source reference. Materialize the real 16 masters and run the pinned Unity import/listening gates separately.
 3. Compare each exact diff against the owner contract and existing runtime changes.
 4. Run targeted reference tests and full repository static suite on each candidate.
-5. Combine only after both source branches have clean, reviewable diffs and no duplicate owner.
+5. Combine only after each source branch has a clean, reviewable diff and no duplicate owner.
 
 ### Wave 2 — Ajax + NAIS integration
 
@@ -212,3 +213,10 @@ The canonical main head advanced after the first feature branches were created. 
 A separate physiology-model CI job on the #181 branch also completed successfully (run 52681716929). This is a source/model compile harness, not Unity Editor semantic compilation or physiological audio listening QA.
 
 The Unity jobs remain skipped because generated project state/package lock and licensed Editor/device validation have not been established. These successful checks are repository/static evidence only. Both PRs remain **Draft** and unmerged.
+
+
+### Update — physiological audio materializer reconciliation
+
+The source-only portion of original PR #156 has been selectively ported in current-main PR #184 (`integration/physiological-audio-mainline-2026-12-30`). This keeps the materializer for exactly sixteen checksum-pinned player breathing/heartbeat clips, its synthetic archive tests, and the Editor idempotence fix that configures AudioImporter settings when the files already exist. PR #184 intentionally excludes Red Bay SFX/score cue assets and excludes the 16 binary WAV payloads at this stage.
+
+PR #184 exact-head CI evidence (head `ec0b8a346bcb7c8e087ff22d2667ee42587685ae`, run [#52682203088](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52682203088)): repository/readiness PASS, 338 Python tests passed, 24 route graph tests passed, Roslyn syntax PASS (192 C# files), encounter/mobile policy harnesses PASS (333/22 assertions). Unity Editor/Android validation was skipped. The materializer test suite includes the 16-file synthetic archive path and symlink escape protection. The external source archive and real payloads have not yet been materialized in this PR.
