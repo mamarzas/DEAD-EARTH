@@ -67,3 +67,7 @@ These are executable Unity EditMode tests, not yet executed evidence. The pull-r
 ### Additional deterministic-import safeguards
 
 The Unity import boundary now rejects symlink/junction-backed source payload paths as well as missing, resized or SHA-mismatched GLBs. Candidate LOD metadata must be strictly monotonic in both triangle count and source bytes from LOD0 through LOD2; this is checked in both the C# Editor importer and the CI validator, with adversarial tests for upward budget drift. The Editor acceptance suite also rebuilds all nine prefabs and verifies their original Unity asset GUIDs remain stable. Its rollback fault-injection fixture unpacks the already-accepted scene snapshot before mutating a generated source prefab, ensuring the injected collider affects only the staged replacement and genuinely exercises restoration of the previous accepted root.
+
+### Physical-footprint collision preflight
+
+Peer spacing is no longer treated as a sufficient proxy for object separation. The nine downloaded GLB candidates carry pinned physical `dimensionsMeters` metadata. Both the CI validator and Unity placement search now use a yaw-aware 2D oriented-bounding-box (OBB) separating-axis test in the XZ plane, scaled by each instance's authored scale, requiring at least 0.25 m footprint clearance in addition to the 4 m center-to-center minimum. This prevents a long object or broad tree canopy from passing solely because its origin is distant enough. The current 35 placements pass the pairwise OBB contract across all 595 possible instance pairs.
