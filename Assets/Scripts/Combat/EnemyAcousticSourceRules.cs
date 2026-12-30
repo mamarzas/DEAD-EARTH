@@ -11,7 +11,8 @@ namespace DeadEarth.Combat
     {
         public static bool IsPlayerSource(Transform source)
         {
-            return source && source.GetComponentInParent<ThirdPersonExplorer>() != null;
+            if (!source) return false;
+            return source.GetComponentInParent<ThirdPersonExplorer>() != null;
         }
     }
 }
