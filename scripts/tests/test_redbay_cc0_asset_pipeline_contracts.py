@@ -87,6 +87,8 @@ class RedBayCc0AssetPipelineContracts(unittest.TestCase):
         self.assertLess(first_import, first_prefab)
         self.assertIn("CountUniqueTriangles(model)", self.pipeline)
         self.assertIn("maximumTriangles", self.pipeline)
+        self.assertIn("lod0.triangles <= lod1.triangles", self.pipeline)
+        self.assertIn("FileAttributes.ReparsePoint", self.pipeline)
         self.assertIn('candidate.format == "PBR texture set"', self.pipeline)
         self.assertIn("candidate.status != \"DISCOVERED_NOT_DOWNLOADED\"", self.pipeline)
 
