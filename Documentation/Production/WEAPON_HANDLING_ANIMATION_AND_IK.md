@@ -51,9 +51,9 @@ The elbow hint is derived from the current elbow's perpendicular projection onto
 | SentinelAR | bolt, trigger, magazine | bolt cycle and long fore-end support grip |
 | ViperSMG | bolt, charging_handle, trigger, magazine | compact action stroke and close-in support grip |
 | Breach12 | bolt, trigger | semi-automatic action, tube-fed shell-by-shell hand motion; no fictitious detachable magazine node |
-| Longwatch | bolt, trigger, magazine | slower manual-bolt presentation and precision-rifle support grip |
+| Longwatch | bolt, trigger, magazine | slower extended bolt-mesh action presentation and precision-rifle support grip |
 
-Each profile contains its own grip point, grip orientation, reload hand path, mechanical action stroke, action duration and ammo-commit fraction. The muzzle-forward axis in the imported weapon sources is -Z; grip points are specified in model-origin metres and are not screen-space offsets.
+Each profile contains its own grip point, grip orientation, reload hand path, mechanical action stroke, action duration and ammo-commit fraction. The Longwatch bolt mesh has a longer visual stroke; a separate right-hand bolt-handle IK action and manual rechamber gameplay gate are not part of this slice. The muzzle-forward axis in the imported weapon sources is -Z; grip points are specified in model-origin metres and are not screen-space offsets.
 
 ## Animation channels
 

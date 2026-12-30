@@ -32,6 +32,7 @@ class WeaponHandlingContractTests(unittest.TestCase):
         source = read("Assets/Scripts/Combat/WeaponController.cs")
         self.assertIn("CommitReloadAmmo", source)
         self.assertIn("CommitReloadShell", source)
+        self.assertIn("(reloadShellsCommitted + 0.72f)", source)
         self.assertIn("SetReloadProgress(progress, reloadShellCount)", source)
         self.assertIn("reloadShellsCommitted", source)
         self.assertIn("AdvanceReloadTimeline()", source)
@@ -84,6 +85,7 @@ class WeaponHandlingContractTests(unittest.TestCase):
             "Breach12": ("bolt", "trigger"),
             "Longwatch": ("bolt", "trigger"),
         }
+        self.assertIn("ExtendedBoltCycle", source)
         assets = {asset["id"]: asset for asset in manifest["assets"]}
         for weapon_id, expected_nodes in profiles.items():
             with self.subTest(weapon=weapon_id):

@@ -372,8 +372,10 @@ namespace DeadEarth.Combat
             {
                 while (reloadShellsCommitted < reloadShellCount)
                 {
-                    float shellCommitPoint = (reloadShellsCommitted + 1f) /
-                        (reloadShellCount + 1f);
+                    // Match each shell's ammunition commit to the insertion phase
+                    // of that shell's repeating hand cycle (72% of its local phase).
+                    float shellCommitPoint = (reloadShellsCommitted + 0.72f) /
+                        Mathf.Max(1f, reloadShellCount);
                     if (progress < shellCommitPoint) break;
                     if (!CommitReloadShell())
                     {

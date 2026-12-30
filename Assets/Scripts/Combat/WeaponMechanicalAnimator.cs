@@ -8,13 +8,13 @@ namespace DeadEarth.Combat
         public readonly string ActionNode, SecondaryActionNode, TriggerNode, MagazineNode;
         public readonly Vector3 ActionStroke, MagazineEjectOffset, MagazineEjectEuler;
         public readonly float ActionDuration, MagazineCommitPoint;
-        public readonly bool DetachableMagazine, ManualBolt, ShellByShell;
+        public readonly bool DetachableMagazine, ExtendedBoltCycle, ShellByShell;
 
         public WeaponMechanicalProfile(Vector3 leftGrip, Vector3 leftGripEuler, Vector3 reloadGripOffset,
             string actionNode, string secondaryActionNode, string triggerNode, string magazineNode,
             Vector3 actionStroke, Vector3 magazineEjectOffset, Vector3 magazineEjectEuler,
             float actionDuration, float magazineCommitPoint, bool detachableMagazine,
-            bool manualBolt, bool shellByShell)
+            bool extendedBoltCycle, bool shellByShell)
         {
             LeftGrip = leftGrip; LeftGripEuler = leftGripEuler; ReloadGripOffset = reloadGripOffset;
             ActionNode = actionNode; SecondaryActionNode = secondaryActionNode;
@@ -22,7 +22,7 @@ namespace DeadEarth.Combat
             ActionStroke = actionStroke; MagazineEjectOffset = magazineEjectOffset;
             MagazineEjectEuler = magazineEjectEuler; ActionDuration = actionDuration;
             MagazineCommitPoint = magazineCommitPoint; DetachableMagazine = detachableMagazine;
-            ManualBolt = manualBolt; ShellByShell = shellByShell;
+            ExtendedBoltCycle = extendedBoltCycle; ShellByShell = shellByShell;
         }
     }
 
@@ -163,7 +163,7 @@ namespace DeadEarth.Combat
             if (!IsConfigured || !actionPart || reloadActive) return;
             actionElapsed = 0f;
             float cadence = 60f / Mathf.Clamp(roundsPerMinute,60f,1200f);
-            actionDuration = profile.ManualBolt ? profile.ActionDuration :
+            actionDuration = profile.ExtendedBoltCycle ? profile.ActionDuration :
                 Mathf.Clamp(Mathf.Min(profile.ActionDuration,cadence*.9f),.055f,.16f);
             actionActive = true;
             triggerPulse = 1f;

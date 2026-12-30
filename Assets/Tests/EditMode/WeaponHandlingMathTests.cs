@@ -77,7 +77,7 @@ namespace DeadEarth.Tests
             Assert.AreEqual("charging_handle",WeaponMechanicalAnimator.ProfileFor("ViperSMG").SecondaryActionNode);
             Assert.IsTrue(WeaponMechanicalAnimator.ProfileFor("Breach12").ShellByShell);
             Assert.IsFalse(WeaponMechanicalAnimator.ProfileFor("Breach12").DetachableMagazine);
-            Assert.IsTrue(WeaponMechanicalAnimator.ProfileFor("Longwatch").ManualBolt);
+            Assert.IsTrue(WeaponMechanicalAnimator.ProfileFor("Longwatch").ExtendedBoltCycle);
             string[] ids={"K9","AR4","SentinelAR","ViperSMG","Breach12","Longwatch"};
             for(int i=0;i<ids.Length;i++)
             {

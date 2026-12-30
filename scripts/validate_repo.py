@@ -441,7 +441,8 @@ def main():
             "Input, weapon state, mechanical animation and IK targets must update in deterministic pre-RigBuilder order.")
     require("AdvanceReloadTimeline()" in weapon_controller and
             "AdvanceHandlingDynamics(dt)" in weapon_controller and
-            "SetReloadProgress(progress" in weapon_controller,
+            "SetReloadProgress(progress" in weapon_controller and
+            "reloadShellsCommitted + 0.72f" in weapon_controller,
             "Reload and recoil transforms must advance in the same frame before Animation Rigging scene sync.")
     require("RestoreBoneChannel(ActorBone.LeftUpperArm)" in actor_embodiment,
             "Weapon IK ownership must clear stale procedural arm offsets.")
@@ -456,6 +457,8 @@ def main():
             "NPCs must use the shared weapon grip IK and animate mechanical nodes from actual brain shot events.")
     require("if (!weaponPoseOwned)" in actor_embodiment,
             "ActorEmbodiment arm pose channels must not overwrite the IK animation job.")
+    require("ExtendedBoltCycle" in mechanical_animator,
+            "Longwatch's longer bolt-mesh action must be represented explicitly, not mislabelled as hand-operated IK.")
     profile_ids = ("K9", "AR4", "SentinelAR", "ViperSMG", "Breach12", "Longwatch")
     for weapon_id in profile_ids:
         require('case "' + weapon_id + '"' in mechanical_animator,
