@@ -94,6 +94,7 @@ Snapshot is based on GitHub PR metadata, compare results and file-level comparis
 | PR | Workstream | Branch relationship to inspected main | Integration decision |
 |---|---|---:|---|
 | #147 | BLACKTIDE adaptive enemy intelligence | 17 ahead / 280 behind; diverged | Rebase/recreate onto current main, preserve the bounded BAI-01–04 behavior and tests, then resolve current EnemyCombatBrain/utility overlaps. Do not merge the stale branch directly. |
+| #181 | BLACKTIDE BAI-01–04 refreshed integration | Based on current main 8bd300ce; 33 changed files | Draft PR #181 ports BAI source/test content onto the current mainline, preserves the existing EnemyCombatBrain owner, and adds a stricter player-owned acoustic-source gate. It passes repository static CI and Roslyn syntax; Unity semantic compile/EditMode/PlayMode/NavMesh and Android/device gates remain unverified. |
 | #156 | Physiological breathing/heartbeat payload | 46 ahead / 153 behind; diverged | Rebase/recreate; retain checksum-pinned 16 WAV ingestion and rollback tests. Unity AudioImporter and device playback remain a separate gate. |
 | #160 | Red Bay terrain morphology | 27 ahead / 153 behind; diverged | **Superseded in substantial part by merged #168.** Current main and the #160 branch have byte-identical RedBayTerrainMorphology.cs, morphology JSON, Python reference and the two principal reference test files. Current main's builder/audit/world-builder tests have evolved, so do not merge #160 wholesale. Re-audit any small behavior present only in its divergent revisions before closing/retargeting that PR. |
 | #162 | Ajax production animation | 109 ahead / 153 behind; diverged | Its head is an ancestor of integration branch #165. Preserve it as the source workstream; do not merge it separately on top of #165. Reconcile current-main changes to actor and weapon owners during the new integration pass. |
@@ -126,10 +127,11 @@ Acceptance: the contract is present and the candidate's repository CI is green. 
 
 ### Wave 1 — independent runtime feature reconciliation
 
-1. Rebase/recreate #147 (BLACKTIDE) and #156 (physiology audio) on current main independently.
-2. Compare each exact diff against the owner contract and existing runtime changes.
-3. Run targeted reference tests and full repository static suite on each candidate.
-4. Combine only after both source branches have clean, reviewable diffs and no duplicate owner.
+1. Review and complete #181 (refreshed BLACKTIDE BAI-01–04) as the current-main integration candidate; keep original #147 as a source reference.
+2. Rebase/recreate #156 (physiology audio) independently on current main; preserve checksum-pinned 16 WAV ingestion and rollback tests.
+3. Compare each exact diff against the owner contract and existing runtime changes.
+4. Run targeted reference tests and full repository static suite on each candidate.
+5. Combine only after both source branches have clean, reviewable diffs and no duplicate owner.
 
 ### Wave 2 — Ajax + NAIS integration
 
@@ -169,3 +171,8 @@ At this baseline, Packages/packages-lock.json and ProjectSettings/ProjectSetting
 - Core-Game template: https://github.com/CoderGamester/Core-Game
 - Unity DOTS samples: https://github.com/Unity-Technologies/EntityComponentSystemSamples
 - DEAD-EARTH canonical repository: https://github.com/mamarzas/DEAD-EARTH
+
+
+## Update — current-main BLACKTIDE reconciliation
+
+PR #181 (`integration/blacktide-bai-mainline-2026-12-30`) has been created as a separate draft from the same current-main baseline. It replaces the unsafe direct merge of stale #147 with a 33-file reviewed port. The refreshed branch includes the four BAI models, search completion rules, EnemyCombatBrain/EnemyTacticalUtility integration, EditMode fixtures, Persian specs and a new source-provenance guard. The guard prevents environmental/world-interactable sounds from training player acoustic behavior while preserving their normal tactical investigation effect. Current PR #181 CI evidence: repository static job success (332 Python tests and 24 route-graph tests), Roslyn syntax success (204 C# files, syntax only), and Unity/Android validation skipped. See https://github.com/mamarzas/DEAD-EARTH/pull/181.
