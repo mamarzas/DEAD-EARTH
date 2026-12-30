@@ -122,6 +122,8 @@ class RedBayCc0AssetPipelineContracts(unittest.TestCase):
             "RedBayCC0AssetPipeline.EnsurePrefabsBuilt()",
             "SourcePreflightIsReadOnlyAndDoesNotMutateTheActiveScene",
             "EveryModelFamilyProducesThreeOrderedLodsAndAnEmptyCullTail",
+            "RebuildingNativeLodPrefabsPreservesEveryExistingAssetGuid",
+            "UnpackPrefabInstance",
             "WorldInstallIsIdempotentAndRejectsAnOrphanedStagingRootWithoutLosingTheCurrentMap",
             "StagingFailureFromAnUnexpectedColliderPreservesTheExistingCanonicalRoot",
             "EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive)",
