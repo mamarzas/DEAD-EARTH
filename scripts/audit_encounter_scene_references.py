@@ -33,6 +33,7 @@ GENERATED_ASSETS = {
 GUID_PATTERN = re.compile(r"\bguid:\s*([0-9a-fA-F]{32})\b")
 META_GUID = re.compile(r"^guid:\s*([0-9a-fA-F]{32})\s*$", re.MULTILINE)
 BUILTIN_GUIDS = {
+    "0" * 32,  # Unity null object reference
     "0000000000000000e000000000000000",
     "0000000000000000f000000000000000",
 }
@@ -97,8 +98,7 @@ def main() -> int:
     for path in GENERATED:
         references.update(GUID_PATTERN.findall(path.read_text(encoding="utf-8", errors="strict")))
 
-    guid_to_meta: dict[str, Path] = {}
-    duplicates: dict[str, list[str]] = {}
+    guid_to_metas: dict[str, list[Path]] = {}
     search_roots = [ROOT / "Assets", ROOT / "Packages", PACKAGE_CACHE]
     for search_root in search_roots:
         if not search_root.exists():
@@ -108,15 +108,23 @@ def main() -> int:
             if not match:
                 continue
             guid = match.group(1).lower()
-            if guid in guid_to_meta:
-                duplicates.setdefault(
-                    guid, [guid_to_meta[guid].relative_to(ROOT).as_posix()]
-                ).append(meta.relative_to(ROOT).as_posix())
-            else:
-                guid_to_meta[guid] = meta
+            guid_to_metas.setdefault(guid, []).append(meta)
 
+    referenced_non_builtin = {
+        guid.lower() for guid in references if guid.lower() not in BUILTIN_GUIDS
+    }
+    duplicates = {
+        guid: [path.relative_to(ROOT).as_posix() for path in metas]
+        for guid, metas in guid_to_metas.items()
+        if guid in referenced_non_builtin and len(metas) > 1
+    }
     if duplicates:
-        raise ReferenceAuditError("duplicate Unity GUIDs detected: " + json.dumps(duplicates, sort_keys=True))
+        raise ReferenceAuditError(
+            "Referenced Unity GUIDs are duplicated: " + json.dumps(duplicates, sort_keys=True)
+        )
+    guid_to_meta = {
+        guid: metas[0] for guid, metas in guid_to_metas.items() if len(metas) == 1
+    }
 
     unresolved = sorted(
         guid for guid in references

@@ -19,9 +19,10 @@ class EncounterSceneReferenceAuditTests(unittest.TestCase):
         )
 
     def test_only_documented_unity_builtin_guids_are_exempt(self):
+        self.assertIn("0" * 32, BUILTIN_GUIDS)
         self.assertIn("0000000000000000e000000000000000", BUILTIN_GUIDS)
         self.assertIn("0000000000000000f000000000000000", BUILTIN_GUIDS)
-        self.assertEqual(len(BUILTIN_GUIDS), 2)
+        self.assertEqual(len(BUILTIN_GUIDS), 3)
 
     def test_only_eight_preview_materials_are_allowed_as_new_dependency_assets(self):
         self.assertEqual(len(GENERATED_ASSETS), 8)
