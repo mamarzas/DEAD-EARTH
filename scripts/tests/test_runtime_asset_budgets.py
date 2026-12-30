@@ -119,7 +119,7 @@ class RuntimeAssetBudgetTests(unittest.TestCase):
 
     def test_weapon_glb_sources_are_resolved_by_the_native_import_pipeline(self):
         weapons = self.audit["weapon_imports"]
-        self.assertEqual(weapons["count"], 4)
+        self.assertEqual(weapons["count"], 10)
         self.assertEqual(weapons["gltfast_version"], "6.21.0")
         self.assertTrue(weapons["runtime_resources_lookup"])
         self.assertEqual(len(weapons["missing_meta"]), 10)
