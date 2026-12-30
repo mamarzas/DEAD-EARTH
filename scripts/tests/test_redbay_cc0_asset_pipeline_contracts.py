@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BUILDER = ROOT / "Assets/Editor/RedBayOpenWorldBuilder.cs"
 PIPELINE = ROOT / "Assets/Editor/RedBayCC0AssetPipeline.cs"
 AUDIT = ROOT / "Assets/Editor/RedBayOpenWorldAudit.cs"
+EDITOR_TESTS = ROOT / "Assets/Tests/EditMode/RedBayCc0AssetPipelineTests.cs"
 
 
 class RedBayCc0AssetPipelineContracts(unittest.TestCase):
@@ -18,6 +19,7 @@ class RedBayCc0AssetPipelineContracts(unittest.TestCase):
         cls.builder = BUILDER.read_text(encoding="utf-8")
         cls.pipeline = PIPELINE.read_text(encoding="utf-8")
         cls.audit = AUDIT.read_text(encoding="utf-8")
+        cls.editor_tests = EDITOR_TESTS.read_text(encoding="utf-8")
 
     def test_hash_and_prefab_preflight_precedes_world_replacement(self):
         verify = self.builder.index("RedBayCC0AssetPipeline.EnsurePrefabsBuilt();")
@@ -107,6 +109,20 @@ class RedBayCc0AssetPipelineContracts(unittest.TestCase):
         stage = method.index("stagingRoot = new GameObject(StagingRootName)")
         self.assertLess(guard, stage)
         self.assertIn("unexpectedRollback || unexpectedStaging", method)
+
+    def test_unity_editmode_suite_covers_preflight_prefabs_install_and_rollback(self):
+        for contract in (
+            "RedBayCC0AssetPipeline.EnsurePrefabsBuilt()",
+            "SourcePreflightIsReadOnlyAndDoesNotMutateTheActiveScene",
+            "EveryModelFamilyProducesThreeOrderedLodsAndAnEmptyCullTail",
+            "WorldInstallIsIdempotentAndRejectsAnOrphanedStagingRootWithoutLosingTheCurrentMap",
+            "StagingFailureFromAnUnexpectedColliderPreservesTheExistingCanonicalRoot",
+            "EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive)",
+            "RedBayCC0AssetPipeline.InstallIntoWorld(world.transform, terrain)",
+            "PrefabUtility.SaveAsPrefabAsset(prefabContents, damagedPrefabPath)",
+            "RedBayCC0AssetPipeline.EnsurePrefabsBuilt();",
+        ):
+            self.assertIn(contract, self.editor_tests)
 
     def test_install_is_visual_only_and_fails_closed_on_clearance(self):
         self.assertIn("ComputeSha256(absolute)", self.pipeline)
