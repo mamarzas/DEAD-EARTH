@@ -24,7 +24,10 @@ class QuarantineDocksEncounterLabContractTests(unittest.TestCase):
         self.assertIn("Chapter02_QuarantineDocks_EncounterLab.unity", builder)
         self.assertIn("QuarantineDocks_EncounterLab_NavMesh.asset", builder)
         self.assertIn("SaveScene(scene, EncounterScenePath)", builder)
-        self.assertNotIn("EditorBuildSettings.scenes", builder)
+        # Build Settings may be inspected to prove isolation, but never assigned or rewritten.
+        self.assertIn("GetBuildSettingsSignature", builder)
+        self.assertIn("IsSceneListedInBuildSettings", builder)
+        self.assertNotIn("EditorBuildSettings.scenes =", builder)
         self.assertNotIn("CampaignMissionSceneCatalog", builder)
         self.assertIn("original visual blockout file was not overwritten", builder)
 
