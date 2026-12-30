@@ -22,7 +22,7 @@ class Ara3DUnityCandidateImporterContracts(unittest.TestCase):
 
     def test_source_copy_and_candidate_prefabs_are_create_only(self):
         self.assertIn("File.Copy(sourceAbsolute, destination, false)", self.source)
-        self.assertIn("Candidate prefab already exists", self.source)
+        self.assertIn("Existing candidate prefab preserved; no prefab overwrite was attempted.", self.source)
         self.assertIn("candidatePrefabPreserved = true", self.source)
         self.assertNotIn("SaveAsPrefabAsset(instance, identity.", self.source)
 
