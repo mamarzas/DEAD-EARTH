@@ -156,3 +156,8 @@ The current source integration adds four bounded actor-local capabilities to the
 The existing enemy FSM, evidence provenance, delayed squad/commander relay, NavMesh feasibility gates and direct-LOS authorization for precise aim/fire remain authoritative. The feature adds no second brain, network service, LLM, campaign/save owner or durable hidden-world knowledge.
 
 The new NUnit/EditMode fixtures are authored in Assets/Tests/EditMode. They are not yet executed by the Unity Editor on this branch. Semantic Unity compilation, encounter PlayMode/NavMesh behavior, Android IL2CPP and device profiling remain separate acceptance gates. See the [BAI-01–04 technical specification](BLACKTIDE_ADAPTIVE_INTELLIGENCE_V2_FA.md) for equations, bounds and integration constraints.
+
+
+### BAI-04 source ownership refinement
+
+Causal acoustic calibration is trained only when the emitted source hierarchy resolves to the player's `ThirdPersonExplorer` actor. A world interactable can still emit noise, increase enemy awareness and update the belief/search path, but it is not misclassified as the player's own acoustic behavior. Null/unknown emitters and friendly BLACKTIDE actors are also excluded from player-cue learning. The actual player audio stimulus remains available to the tactical investigation system.
