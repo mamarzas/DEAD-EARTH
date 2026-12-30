@@ -24,7 +24,10 @@ class QuarantineDocksEncounterLabContractTests(unittest.TestCase):
         self.assertIn("Chapter02_QuarantineDocks_EncounterLab.unity", builder)
         self.assertIn("QuarantineDocks_EncounterLab_NavMesh.asset", builder)
         self.assertIn("SaveScene(scene, EncounterScenePath)", builder)
-        self.assertNotIn("EditorBuildSettings.scenes", builder)
+        # Build Settings may be inspected to prove isolation, but never assigned or rewritten.
+        self.assertIn("GetBuildSettingsSignature", builder)
+        self.assertIn("IsSceneListedInBuildSettings", builder)
+        self.assertNotIn("EditorBuildSettings.scenes =", builder)
         self.assertNotIn("CampaignMissionSceneCatalog", builder)
         self.assertIn("original visual blockout file was not overwritten", builder)
 
@@ -86,6 +89,48 @@ class QuarantineDocksEncounterLabContractTests(unittest.TestCase):
         self.assertIn("return;", failure_path)
         self.assertNotIn("SetActive(false)", failure_path,
             "On spawn failure the detainee interaction must remain available for retry.")
+
+    def test_encounter_lab_generation_contracts_are_explicit_and_fail_closed(self):
+        builder = source("Assets/Editor/QuarantineDocksEncounterLabBuilder.cs")
+        self.assertIn("GenerateForCIAndBuild", builder)
+        self.assertIn("-deadEarthGenerateQuarantineDocksLab", builder)
+        self.assertIn("-deadEarthAllowDestructiveEditorOperations", builder)
+        self.assertIn("CI Encounter Lab generation is create-only", builder)
+        self.assertIn("ValidateScenarioRoutes(navigation)", builder)
+        self.assertIn("NavMeshPathStatus.PathComplete", builder)
+        self.assertIn("buildSettingsUnchanged", builder)
+        workflow = source(".github/workflows/quarantine-docks-encounter-lab-generation.yml")
+        self.assertIn("workflow_dispatch", workflow)
+        self.assertIn("confirm_generation", workflow)
+        self.assertIn("github.ref != 'refs/heads/main'", workflow)
+        self.assertIn("UNITY_LICENSE", workflow)
+        self.assertIn("GenerateForCIAndBuild", workflow)
+        self.assertIn("--stage-referenced-metas", workflow)
+
+    def test_generated_encounter_scene_reference_audit_stages_only_referenced_unity_metas(self):
+        audit = source("scripts/audit_encounter_scene_references.py")
+        self.assertIn('"ls-files"', audit)
+        self.assertIn('"add"', audit)
+        self.assertIn("AssetStaging", audit)
+        self.assertNotIn("git add -A", audit)
+
+    def test_ci_generation_builds_visual_blockout_before_encounter_lab_without_adding_campaign_scene(self):
+        blockout = source("Assets/Editor/QuarantineDocksBlockoutBuilder.cs")
+        self.assertIn("GenerateForCI()", blockout)
+        self.assertIn("ExpectedPlacedModelNames.Length", blockout)
+        self.assertIn("ExpectedMaterialNames.Length", blockout)
+        self.assertIn("GetBuildSettingsSignature", blockout)
+        lab = source("Assets/Editor/QuarantineDocksEncounterLabBuilder.cs")
+        self.assertIn("-deadEarthGenerateQuarantineDocksBlockout", lab)
+        self.assertIn("QuarantineDocksBlockoutBuilder.GenerateForCI()", lab)
+        workflow = source(".github/workflows/quarantine-docks-encounter-lab-generation.yml")
+        self.assertIn("-deadEarthGenerateQuarantineDocksBlockout", workflow)
+        self.assertIn("Chapter02_QuarantineDocks_Blockout.unity", workflow)
+        self.assertIn("Blockout_Ground.mat", workflow)
+        self.assertIn("Packages/packages-lock.json", workflow)
+        self.assertIn("mapfile -t candidates", workflow)
+        self.assertIn('! -name "*.so"', workflow)
+        self.assertIn("test -s Packages/packages-lock.json", workflow)
 
     def test_sandbox_player_and_hostiles_cannot_write_campaign_save(self):
         actor = source("Assets/Scripts/Characters/FieldActor.cs")
