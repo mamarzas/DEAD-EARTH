@@ -61,6 +61,7 @@ namespace DeadEarth.Characters
         LineRenderer tracer;
         EnemyHitZone enemyHitZone;
         ActorEmbodiment embodiment;
+        WeaponHandlingRig weaponHandlingRig;
         ActorEnvironmentProbe environmentProbe;
         float tracerOff;
         bool actorInitialized;
@@ -300,6 +301,11 @@ namespace DeadEarth.Characters
                 embodiment.SetNarrativeTone(0.16f, 0.82f);
             Probe=gameObject.AddComponent<InteractionProbe>();Probe.SetView(view);
             Weapon=gameObject.AddComponent<WeaponController>();
+            weaponHandlingRig = gameObject.GetComponent<WeaponHandlingRig>();
+            if (!weaponHandlingRig) weaponHandlingRig = gameObject.AddComponent<WeaponHandlingRig>();
+            ActorAnatomyRig handlingAnatomy = ActorAnatomyRig.Build(
+                skeletonRoot, animatorRig, actorSpecies, modelName);
+            weaponHandlingRig.Initialize(animatorRig, handlingAnatomy, embodiment);
             RefreshNeuroBodyInputs();
             gameObject.AddComponent<PlayerCheckpointController>();
             if(save.hasLoadout)
@@ -398,6 +404,7 @@ namespace DeadEarth.Characters
             if(primary)Weapon.Equip(primaryWeapon,view,save.rifleClip,save.rifleReserve);
             else Weapon.Equip(sidearm,view,save.pistolClip,save.pistolReserve);
             Weapon.BindVisuals(primary ? ar.transform : handgun.transform, tracer);
+            Weapon.PlayEquipAnimation();
             RefreshNeuroBodyInputs();
         }
 

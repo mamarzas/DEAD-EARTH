@@ -318,6 +318,8 @@ def main():
                     "URP must remain an explicit project dependency.")
             require("com.unity.test-framework" in dependencies,
                     "Unity Test Framework must remain an explicit project dependency.")
+            require(dependencies.get("com.unity.animation.rigging") == "6.7.0",
+                    "Runtime weapon IK must use the Unity 6 released Animation Rigging 6.7.0 package.")
         except (json.JSONDecodeError, OSError) as exc:
             errors.append(f"Invalid package manifest: {exc}")
 
@@ -327,6 +329,9 @@ def main():
         "Assets/Resources/Landing.json",
         "Assets/Scripts/Story/QuietLanding.cs",
         "Assets/Scripts/World/FieldModels.cs",
+        "Assets/Scripts/Combat/WeaponHandlingMath.cs",
+        "Assets/Scripts/Combat/WeaponMechanicalAnimator.cs",
+        "Assets/Scripts/Characters/WeaponHandlingRig.cs",
         "Assets/Scripts/Save/AdventureSaveSystem.cs",
         "Assets/Editor/FieldBuild.cs",
         "Assets/Tests/PlayMode/LandingIntegration.cs",
@@ -405,6 +410,54 @@ def main():
         valid_glb = model_path.is_file() and model_path.read_bytes()[:4] == b"glTF"
         require(valid_glb,
                 f"{weapon_id} visual resource is missing or is not a GLB 2.0 payload: {model_path.relative_to(ROOT)}")
+
+    # Read source geometry once for the animation-profile contract below. The full
+    # provenance validator later in this function repeats strict schema/license checks.
+    try:
+        handling_manifest = json.loads(read_text("Documentation/Production/WEAPON_ASSET_IMPORT_MANIFEST.json"))
+        manifest_assets = {asset["id"]: asset for asset in handling_manifest.get("assets", [])}
+    except (json.JSONDecodeError, KeyError, TypeError, OSError):
+        manifest_assets = {}
+
+    # P1 weapon handling: guard actual runtime wiring and the six imported node profiles.
+    handling_math = read_text("Assets/Scripts/Combat/WeaponHandlingMath.cs")
+    mechanical_animator = read_text("Assets/Scripts/Combat/WeaponMechanicalAnimator.cs")
+    handling_rig = read_text("Assets/Scripts/Characters/WeaponHandlingRig.cs")
+    weapon_controller = read_text("Assets/Scripts/Combat/WeaponController.cs")
+    field_actor = read_text("Assets/Scripts/Characters/FieldActor.cs")
+    actor_embodiment = read_text("Assets/Scripts/Characters/ActorEmbodiment.cs")
+    require("StepSecondOrder" in handling_math and "ClampTwoBoneTarget" in handling_math and
+            "QuantizeCentisecond" in handling_math,
+            "Weapon handling math must include stable spring, reachable-annulus and 10 ms event timing.")
+    require("TwoBoneIKConstraint" in handling_rig and "RigBuilder" in handling_rig and
+            "SetWeaponPoseOwned" in handling_rig,
+            "Weapon support arm must use Animation Rigging TwoBoneIK and own its procedural pose phase.")
+    require("CommitReloadAmmo" in weapon_controller and "SetReloadProgress" in weapon_controller and
+            "UpdateCameraMotion" in weapon_controller and "StepSecondOrder" in weapon_controller,
+            "WeaponController must use phase-driven reload, physical recoil and camera inertia.")
+    require("Weapon.PlayEquipAnimation()" in field_actor and
+            "handlingAnatomy" in field_actor,
+            "FieldActor must initialize the anatomical IK rig and trigger equip presentation.")
+    require("if (!weaponPoseOwned)" in actor_embodiment,
+            "ActorEmbodiment arm pose channels must not overwrite the IK animation job.")
+    profile_ids = ("K9", "AR4", "SentinelAR", "ViperSMG", "Breach12", "Longwatch")
+    for weapon_id in profile_ids:
+        require('case "' + weapon_id + '"' in mechanical_animator,
+                f"{weapon_id} requires an explicit mechanical animation calibration.")
+    expected_action_nodes = {
+        "K9": "slide",
+        "AR4": "bolt",
+        "SentinelAR": "bolt",
+        "ViperSMG": "bolt",
+        "Breach12": "bolt",
+        "Longwatch": "bolt",
+    }
+    for weapon_id, node_name in expected_action_nodes.items():
+        node_names = manifest_assets[weapon_id].get("geometry", {}).get("nodeNames", [])
+        require(node_name in node_names and "trigger" in node_names,
+                f"{weapon_id} imported geometry lacks the calibrated action/trigger mesh nodes.")
+    require(dependencies.get("com.unity.animation.rigging") == "6.7.0",
+            "Animation Rigging dependency is not pinned to the validated Unity 6 package version.")
 
     expected_combat_items = ("CombatKnife", "FragGrenade", "SmokeGrenade", "FlashGrenade")
     for item_id in expected_combat_items:
