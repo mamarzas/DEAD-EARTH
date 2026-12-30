@@ -13,17 +13,20 @@ def read(relative: str) -> str:
 
 
 class QuarantineDocksNextGenScenarioContracts(unittest.TestCase):
-    def test_scenario_resource_has_versioned_two_wave_encounter(self):
+    def test_scenario_resource_has_versioned_three_wave_encounter(self):
         path = ROOT / "Assets/Resources/Encounters/QuarantineDocksEncounterLab.json"
         self.assertTrue(path.is_file(), "The canonical encounter must be authored as a checked-in Resource.")
         data = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(1, data["schemaVersion"])
-        self.assertEqual("qd-encounter-lab-v2", data["scenarioId"])
+        self.assertEqual(2, data["schemaVersion"])
+        self.assertEqual("qd-encounter-lab-v3", data["scenarioId"])
         waves = data["waves"]
-        self.assertGreaterEqual(len(waves), 2)
+        self.assertGreaterEqual(len(waves), 3)
         triggers = [wave["trigger"] for wave in waves]
         self.assertIn("on_start", triggers)
         self.assertIn("detainee_released", triggers)
+        self.assertIn("high_alert", triggers)
+        self.assertEqual(66.0, data["highAlertThreshold"])
+        self.assertEqual(3.0, data["highAlertHoldSeconds"])
 
     def test_all_wave_spawns_have_unique_patrol_and_profile_ids(self):
         data = json.loads(read("Assets/Resources/Encounters/QuarantineDocksEncounterLab.json"))
