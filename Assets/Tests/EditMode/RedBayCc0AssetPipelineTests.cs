@@ -106,6 +106,10 @@ namespace DeadEarth.Tests
         [Test]
         public void WorldInstallIsIdempotentAndRejectsAnOrphanedStagingRootWithoutLosingTheCurrentMap()
         {
+            Scene previousScene = SceneManager.GetActiveScene();
+            Scene testScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            SceneManager.SetActiveScene(testScene);
+
             GameObject world = new GameObject("CC0 | EditMode Transaction Test");
             TerrainData data = new TerrainData
             {
@@ -158,19 +162,24 @@ namespace DeadEarth.Tests
             }
             finally
             {
-                if (orphanStaging)
-                    UnityEngine.Object.DestroyImmediate(orphanStaging);
+                if (previousScene.IsValid() && previousScene.isLoaded)
+                    SceneManager.SetActiveScene(previousScene);
                 if (world)
                     UnityEngine.Object.DestroyImmediate(world);
                 if (data)
                     UnityEngine.Object.DestroyImmediate(data);
-                EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+                if (testScene.IsValid() && testScene.isLoaded)
+                    EditorSceneManager.CloseScene(testScene, true);
             }
         }
 
         [Test]
         public void StagingFailureFromAnUnexpectedColliderPreservesTheExistingCanonicalRoot()
         {
+            Scene previousScene = SceneManager.GetActiveScene();
+            Scene testScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            SceneManager.SetActiveScene(testScene);
+
             GameObject world = new GameObject("CC0 | EditMode Rollback Test");
             TerrainData data = new TerrainData
             {
@@ -216,14 +225,19 @@ namespace DeadEarth.Tests
             {
                 if (contentsLoaded && prefabContents)
                     PrefabUtility.UnloadPrefabContents(prefabContents);
-                if (world)
-                    UnityEngine.Object.DestroyImmediate(world);
-                if (data)
-                    UnityEngine.Object.DestroyImmediate(data);
 
                 // Restore the canonical generated prefab from immutable, verified GLB sources.
                 RedBayCC0AssetPipeline.EnsurePrefabsBuilt();
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+                if (previousScene.IsValid() && previousScene.isLoaded)
+                    SceneManager.SetActiveScene(previousScene);
+                if (world)
+                    UnityEngine.Object.DestroyImmediate(world);
+                if (data)
+                    UnityEngine.Object.DestroyImmediate(data);
+                if (testScene.IsValid() && testScene.isLoaded)
+                    EditorSceneManager.CloseScene(testScene, true);
             }
         }
     }
