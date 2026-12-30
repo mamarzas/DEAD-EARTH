@@ -30,6 +30,7 @@ namespace DeadEarth.Combat
     /// Per-weapon procedural animation on imported independent GLB mesh nodes.
     /// Action, reload, aim, equip and idle channels are isolated below the recoil pivot.
     /// </summary>
+    [DefaultExecutionOrder(-200)]
     [DisallowMultipleComponent]
     public sealed class WeaponMechanicalAnimator : MonoBehaviour
     {

@@ -5,7 +5,7 @@ using DeadEarth.Combat;
 namespace DeadEarth.Characters
 {
     /// <summary>Runtime support-hand IK based on Unity Animation Rigging TwoBoneIK animation jobs.</summary>
-    [DefaultExecutionOrder(-1000)]
+    [DefaultExecutionOrder(-100)]
     [DisallowMultipleComponent]
     public sealed class WeaponHandlingRig : MonoBehaviour
     {

@@ -24,6 +24,14 @@ The support-hand rig requires an Animator with a runtime controller and a connec
 
 The right hand continues to own the existing weapon mount. The left arm uses Unity Animation Rigging 6.7.0 TwoBoneIKConstraint, with a weapon-local target and a pole-vector elbow hint. WeaponHandlingRig runs before RigBuilder's Update synchronization. ActorEmbodiment relinquishes its upper/lower-arm procedural channels while the IK constraint owns the weapon pose; this prevents its late procedural pass from overwriting the animation-job result. Finger flexion remains in the existing physiology/grip layer.
 
+Update order is explicit so target transforms stay in phase with the Animation Rigging graph:
+- WeaponMechanicalAnimator: execution order -200 (updates weapon/action pivot and grip marker).
+- WeaponHandlingRig: execution order -100 (reads the current grip marker, constrains reach and updates the elbow pole).
+- RigBuilder: default Update order 0 (synchronizes scene targets and constraint data before Animator evaluates the graph).
+- ActorEmbodiment: execution order 10000 (runs after animation; arm channels are relinquished while IK owns the grip).
+
+When IK first takes ownership, ActorEmbodiment removes any previously applied procedural arm offsets before it stops writing those channels. Rebinding and component disable reset ownership safely.
+
 The target is clamped to the limb's reachable annulus before it is passed to the IK job:
 
 - d_min = |L_upper - L_lower| + epsilon

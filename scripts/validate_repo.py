@@ -430,8 +430,11 @@ def main():
             "QuantizeCentisecond" in handling_math,
             "Weapon handling math must include stable spring, reachable-annulus and 10 ms event timing.")
     require("TwoBoneIKConstraint" in handling_rig and "RigBuilder" in handling_rig and
-            "SetWeaponPoseOwned" in handling_rig,
-            "Weapon support arm must use Animation Rigging TwoBoneIK and own its procedural pose phase.")
+            "SetWeaponPoseOwned" in handling_rig and "DefaultExecutionOrder(-100)" in handling_rig,
+            "Weapon support arm must use ordered Animation Rigging TwoBoneIK and own its procedural pose phase.")
+    require("[DefaultExecutionOrder(-200)]" in mechanical_animator and
+            "RestoreBoneChannel(ActorBone.LeftUpperArm)" in actor_embodiment,
+            "Mechanical targets must update before RigBuilder sync and clear stale procedural arm offsets.")
     require("CommitReloadAmmo" in weapon_controller and "SetReloadProgress" in weapon_controller and
             "UpdateCameraMotion" in weapon_controller and "StepSecondOrder" in weapon_controller,
             "WeaponController must use phase-driven reload, physical recoil and camera inertia.")

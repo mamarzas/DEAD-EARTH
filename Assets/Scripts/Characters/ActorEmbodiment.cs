@@ -222,7 +222,21 @@ namespace DeadEarth.Characters
         /// </summary>
         public void SetWeaponPoseOwned(bool owned)
         {
+            if (owned && !weaponPoseOwned && anatomy != null)
+            {
+                RestoreBoneChannel(ActorBone.LeftUpperArm);
+                RestoreBoneChannel(ActorBone.LeftLowerArm);
+                RestoreBoneChannel(ActorBone.RightUpperArm);
+                RestoreBoneChannel(ActorBone.RightLowerArm);
+            }
             weaponPoseOwned = owned;
+        }
+
+        private void RestoreBoneChannel(ActorBone bone)
+        {
+            if (anatomy == null || !boneChannels.TryGetValue(bone, out PoseChannel channel))
+                return;
+            channel.Restore(anatomy.Get(bone));
         }
 
         private void Awake()
@@ -279,6 +293,7 @@ namespace DeadEarth.Characters
                 string.IsNullOrEmpty(identity) ? visualRoot.name : identity);
 
             RestoreAllChannels();
+            weaponPoseOwned = false;
             anatomy = resolvedAnatomy;
             boneChannels.Clear();
             fingerChannels.Clear();

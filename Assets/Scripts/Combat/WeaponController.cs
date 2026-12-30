@@ -328,16 +328,17 @@ namespace DeadEarth.Combat
                 if (mechanicalAnimator)
                     mechanicalAnimator.SetReloadProgress(progress, shellCount);
 
-                if (shellByShell && shellsCommitted < shellCount)
+                if (shellByShell)
                 {
-                    float shellCommitPoint = (shellsCommitted + 1f) / (shellCount + 1f);
-                    if (progress >= shellCommitPoint)
+                    while (shellsCommitted < shellCount)
                     {
+                        float shellCommitPoint = (shellsCommitted + 1f) / (shellCount + 1f);
+                        if (progress < shellCommitPoint) break;
                         CommitReloadShell();
                         shellsCommitted++;
                     }
                 }
-                else if (!shellByShell && !ammunitionCommitted && progress >= commitPoint)
+                else if (!ammunitionCommitted && progress >= commitPoint)
                 {
                     CommitReloadAmmo();
                     ammunitionCommitted = true;

@@ -39,10 +39,20 @@ def test_actor_embodiment_yields_arm_channels_to_animation_jobs():
     embodiment = read("Assets/Scripts/Characters/ActorEmbodiment.cs")
     assert "SetWeaponPoseOwned(bool owned)" in embodiment
     assert "if (!weaponPoseOwned)" in embodiment
+    assert "RestoreBoneChannel(ActorBone.LeftUpperArm)" in embodiment
+    assert "weaponPoseOwned = false;" in embodiment
     actor = read("Assets/Scripts/Characters/FieldActor.cs")
     assert "ActorAnatomyRig.Build(" in actor
     assert "weaponHandlingRig.Initialize(" in actor
     assert "Weapon.PlayEquipAnimation()" in actor
+
+
+def test_weapon_targets_update_before_rigbuilder_animation_job_sync():
+    mechanical = read("Assets/Scripts/Combat/WeaponMechanicalAnimator.cs")
+    ik = read("Assets/Scripts/Characters/WeaponHandlingRig.cs")
+    assert "[DefaultExecutionOrder(-200)]" in mechanical
+    assert "[DefaultExecutionOrder(-100)]" in ik
+    assert "RigBuilder" in ik
 
 
 def test_all_six_weapon_profiles_match_source_glb_mesh_nodes():
