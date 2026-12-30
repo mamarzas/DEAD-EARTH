@@ -41,7 +41,7 @@ class WeaponHandlingContractTests(unittest.TestCase):
     def test_player_and_npc_share_support_arm_ik_and_weapon_profiles(self):
         actor = read("Assets/Scripts/Characters/FieldActor.cs")
         self.assertIn("weaponHandlingRig.Initialize(animatorRig, enemyAnatomy, embodiment)", actor)
-        self.assertIn("npcWeaponAnimator.Configure(ar.transform, rifle.Id)", actor)
+        self.assertIn("npcWeaponAnimator.Configure(ar.transform, rifle.Id, false)", actor)
         self.assertIn("npcWeaponAnimator.OnShot(rifle.RoundsPerMinute, rifle.Recoil)", actor)
         self.assertIn("weaponHandlingRig.BindWeapon(npcWeaponAnimator.ActionRoot, rifle.Id)", actor)
 
