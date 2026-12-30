@@ -14,16 +14,35 @@ namespace DeadEarth.Tests
         }
 
         [Test]
-        public void CanonicalScenarioHasTwoWavesAndOneSharedTacticalNetwork()
+        public void CanonicalScenarioHasThreeWavesAndOneSharedTacticalNetwork()
         {
             QuarantineDocksEncounterScenario scenario = LoadScenario();
             Assert.AreEqual(string.Empty, scenario.Validate());
-            Assert.AreEqual(2, scenario.waves.Length);
-            Assert.AreEqual("on_start", scenario.waves[0].trigger);
-            Assert.AreEqual("detainee_released", scenario.waves[1].trigger);
+            Assert.AreEqual(3, scenario.waves.Length);
+            Assert.AreEqual("on_start", scenario.FindWave("on_start").trigger);
+            Assert.AreEqual("detainee_released", scenario.FindWave("detainee_released").trigger);
+            Assert.AreEqual("high_alert", scenario.FindWave("high_alert").trigger);
+            Assert.AreEqual(66f, scenario.highAlertThreshold, 0.001f);
+            Assert.AreEqual(3f, scenario.highAlertHoldSeconds, 0.001f);
             Assert.AreEqual(1, System.Array.FindAll(scenario.profiles, profile => profile.isCommander).Length);
             Assert.AreEqual("qd-perimeter", scenario.profiles[0].squadId);
             Assert.AreEqual("quarantine-ops", scenario.profiles[0].commandGroupId);
+        }
+
+        [Test]
+        public void ScenarioRejectsHighAlertThresholdOutsideTheBoundedPercentDomain()
+        {
+            QuarantineDocksEncounterScenario scenario = LoadScenario();
+            scenario.highAlertThreshold = 96f;
+            StringAssert.Contains("highAlertThreshold", scenario.Validate());
+        }
+
+        [Test]
+        public void ScenarioRejectsAnUnboundedHighAlertHoldDuration()
+        {
+            QuarantineDocksEncounterScenario scenario = LoadScenario();
+            scenario.highAlertHoldSeconds = 10.01f;
+            StringAssert.Contains("highAlertHoldSeconds", scenario.Validate());
         }
 
         [Test]

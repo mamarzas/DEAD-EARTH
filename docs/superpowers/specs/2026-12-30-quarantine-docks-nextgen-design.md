@@ -23,8 +23,8 @@ Upgrade the existing Quarantine Docks Encounter Lab from a hard-coded smoke-test
 - Move spawn, patrol, objective, profile, squad and reinforcement-wave data into a versioned Resource scenario file.
 - Register every AI agent with a unique individual profile while grouping compatible agents under a shared squad and command group. Individual patrol-clear IDs remain unique.
 - Use the existing EnemyCombatBrain and EnemySquadCoordinator for FOV/perception, suspicion, delayed intel, command relay, cover reservation and tactical role allocation.
-- Add a controlled reinforcement wave, a bounded alert-response meter, and an objective state machine:
-  insertion → signal relay → detainee release → perimeter hold / reinforcement wave → extraction → complete.
+- Add a detainee-release reinforcement wave and a sustained high-alert interdiction wave. The high-alert director requires phase 2 plus alert ≥66/100 for 3.00 continuous unscaled seconds; dropping below threshold resets the hold. Wave spawn is transactional and retryable on failure. Keep the bounded alert-response meter and objective state machine:
+  insertion → signal relay → detainee release → perimeter hold / reserve response → sustained high-alert interdiction (conditional) → extraction → complete.
 - Validate NavMesh membership and complete paths for player, all wave spawn points, every patrol endpoint and every objective before enabling the encounter.
 - Record deterministic scenario identity/seed in diagnostics. Do not introduce global random state or change the campaign save.
 
@@ -67,10 +67,12 @@ Upgrade the existing Quarantine Docks Encounter Lab from a hard-coded smoke-test
 
 | ID | Criterion | Evidence |
 |---|---|---|
-| QD-01 | Scenario Resource is versioned, parses, and contains at least two triggerable waves | Python schema/contract test |
+| QD-01 | Scenario Resource is versioned, parses, and contains three triggerable waves: on_start, detainee_released and high_alert | Python schema/contract test |
 | QD-02 | Every spawned hostile resolves a real profile, shared squad and command group | Runtime source contract + EditMode tests |
 | QD-03 | All scenario spawns, patrol endpoints, objectives and critical routes are NavMesh-valid | Unity EditMode/PlayMode tests after Unity execution |
-| QD-04 | Wave transition, objective ordering, alert bounds and completion are deterministic | Pure policy tests + PlayMode |
+| QD-04 | Wave transition, objective ordering, alert bounds and completion are deterministic | Pure policy tests + PlayMode
+| QD-05 | High-alert wave requires phase 2 and a continuous 3.00-second threshold hold; threshold drop resets it | Alert director EditMode tests + PlayMode
+| QD-06 | Failed reinforcement spawn leaves no partial actors and does not consume the trigger | Transactional spawn source review + PlayMode failure injection |
 | CHAR-01 | Six LOD payloads and sidecars are present and runtime-resolvable | LFS-hydrated GLB audit + meta checks |
 | CHAR-02 | Every admitted Mobile pair preserves rig/hierarchy and animation clip/channel contracts | GLB pair audit |
 | CHAR-03 | Base-family and LOD-variant counts are reported separately | Character admission report |
@@ -83,7 +85,8 @@ Upgrade the existing Quarantine Docks Encounter Lab from a hard-coded smoke-test
 ## Architecture
 
 - QuarantineDocksEncounterLab: runtime bootstrap, scenario consumption, wave/phase orchestration, objective interactions, and tactical HUD.
-- QuarantineDocksEncounterScenario: serializable scenario schema and validation helpers; Resource JSON is the source of truth for coordinates and profiles.
+- QuarantineDocksEncounterScenario: serializable scenario schema and validation helpers; Resource JSON is the source of truth for coordinates, profiles and high-alert trigger parameters.
+- QuarantineDocksAlertDirector: allocation-free phase/threshold/hold gate; marks deployment only after wave spawn commits.
 - EnemyCharacterProfile / EnemySquadCoordinator: source of truth for per-agent identity, shared squad/command channel, role allocation, radio intel and cover claims.
 - MobileRuntimeBudgetGovernor: runtime FrameTiming/thermal sampling, hysteresis, reversible QualitySettings overrides and compact telemetry.
 - QuarantineDocksMobileBudgetAudit: static Editor report of render/texture complexity and Android import policy.

@@ -2,7 +2,7 @@
 
 **Project:** DEAD-EARTH / BLACKTIDE Coastal Quarantine Operation  
 **Unity:** 6000.7.1f1 / URP  
-**Scenario:** qd-encounter-lab-v2  
+**Scenario:** qd-encounter-lab-v3  
 **Status:** Source implementation and static contracts authored; Unity Editor/PlayMode and Android device gates remain unverified.
 
 ## Design direction
@@ -40,7 +40,18 @@ World-space points are authored in metres; the scenario parser rejects unsupport
 | Breakwater Reserve | Sentry | Measured reserve advance | qd-encounter-lab-05 |
 | River Gate | Sentry | Riverside defensive anchor | qd-encounter-lab-06 |
 
-Every hostile receives its own EnemyCharacterProfile, but all six profiles share squadId=qd-perimeter and commandGroupId=quarantine-ops. Only Dockwatch Lead is the commander. Patrol IDs remain unique so the existing patrol-clear bookkeeping is not conflated with squad identity; sandbox actors have campaign persistence disabled.
+### Wave 3 — sustained high-alert interdiction (2 actors)
+
+The additional wave is not a timer-only ambush. It is gated by a real tactical signal: the player must have released the detainee (phase 2), the alert meter must remain at or above 66/100 continuously for 3.00 seconds, and all scenario/NavMesh/profile checks must have passed. A drop below threshold resets the hold; disconnected spikes cannot accumulate. The timer uses unscaled time so pausing or slow-motion does not change the required 3-second real-time confirmation window.
+
+| Profile | Model | Tactical role | Patrol ID | Lateral entry |
+|---|---|---|---|---|
+| Dockside Interdiction | Sentry | High-risk west-lane flanker | qd-encounter-lab-07 | West outer approach |
+| Channel Breacher | Warden | Heavy east-channel denial | qd-encounter-lab-08 | East riverside approach |
+
+Both join the existing `qd-perimeter` / `quarantine-ops` tactical network; they do not create an alternate squad AI. The director uses the existing profile, perception, squad-intel, cover-claim and NavMeshAgent systems.
+
+Every hostile receives its own EnemyCharacterProfile, but all eight profiles share squadId=qd-perimeter and commandGroupId=quarantine-ops. Only Dockwatch Lead is the commander. Patrol IDs remain unique so the existing patrol-clear bookkeeping is not conflated with squad identity; sandbox actors have campaign persistence disabled.
 
 ## Encounter state machine
 

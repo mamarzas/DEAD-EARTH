@@ -48,6 +48,8 @@ namespace DeadEarth.Encounters
     {
         public int schemaVersion;
         public string scenarioId;
+        public float highAlertThreshold;
+        public float highAlertHoldSeconds;
         public QuarantineDocksEncounterPoint playerSpawn;
         public QuarantineDocksEncounterPoint signalRelay;
         public QuarantineDocksEncounterPoint detainee;
@@ -74,17 +76,21 @@ namespace DeadEarth.Encounters
 
         public string Validate()
         {
-            if (schemaVersion != 1)
-                return "Unsupported schemaVersion " + schemaVersion + "; expected 1.";
-            if (!string.Equals(scenarioId, "qd-encounter-lab-v2", StringComparison.Ordinal))
-                return "scenarioId must be qd-encounter-lab-v2.";
+            if (schemaVersion != 2)
+                return "Unsupported schemaVersion " + schemaVersion + "; expected 2.";
+            if (!string.Equals(scenarioId, "qd-encounter-lab-v3", StringComparison.Ordinal))
+                return "scenarioId must be qd-encounter-lab-v3.";
+            if (!IsFinite(highAlertThreshold) || highAlertThreshold < 50f || highAlertThreshold > 95f)
+                return "highAlertThreshold must be finite and between 50 and 95.";
+            if (!IsFinite(highAlertHoldSeconds) || highAlertHoldSeconds < 1f || highAlertHoldSeconds > 10f)
+                return "highAlertHoldSeconds must be finite and between 1 and 10 seconds."
             if (!IsValidPoint(playerSpawn) || !IsValidPoint(signalRelay) ||
                 !IsValidPoint(detainee) || !IsValidPoint(extraction))
                 return "Player spawn and all three objective points must contain finite coordinates.";
             if (profiles == null || profiles.Length < 2)
                 return "At least two tactical character profiles are required.";
-            if (waves == null || waves.Length < 2)
-                return "At least two encounter waves are required.";
+            if (waves == null || waves.Length < 3)
+                return "At least three encounter waves are required, including high-alert interdiction.";
 
             HashSet<string> profileIds = new HashSet<string>(StringComparer.Ordinal);
             string sharedSquadId = null;
@@ -128,6 +134,7 @@ namespace DeadEarth.Encounters
             HashSet<string> usedProfileIds = new HashSet<string>(StringComparer.Ordinal);
             bool hasStart = false;
             bool hasDetaineeRelease = false;
+            bool hasHighAlert = false;
 
             for (int i = 0; i < waves.Length; i++)
             {
@@ -142,7 +149,10 @@ namespace DeadEarth.Encounters
                     return "Duplicate wave trigger: " + wave.trigger + ".";
                 hasStart |= wave.trigger == "on_start";
                 hasDetaineeRelease |= wave.trigger == "detainee_released";
-                if (wave.trigger != "on_start" && wave.trigger != "detainee_released")
+                hasHighAlert |= wave.trigger == "high_alert";
+                if (wave.trigger != "on_start" &&
+                    wave.trigger != "detainee_released" &&
+                    wave.trigger != "high_alert")
                     return "Unsupported wave trigger: " + wave.trigger + ".";
 
                 for (int hostileIndex = 0; hostileIndex < wave.hostiles.Length; hostileIndex++)
@@ -164,8 +174,8 @@ namespace DeadEarth.Encounters
                 }
             }
 
-            if (!hasStart || !hasDetaineeRelease)
-                return "Scenario must contain both on_start and detainee_released waves.";
+            if (!hasStart || !hasDetaineeRelease || !hasHighAlert)
+                return "Scenario must contain on_start, detainee_released and high_alert waves.";
             if (commanderCount != 1)
                 return "The encounter squad must declare exactly one commander profile.";
             if (usedProfileIds.Count != profiles.Length)
@@ -202,7 +212,10 @@ namespace DeadEarth.Encounters
         private static bool IsValidPoint(QuarantineDocksEncounterPoint point) =>
             point != null && point.IsFinite;
 
+        private static bool IsFinite(float value) =>
+            !float.IsNaN(value) && !float.IsInfinity(value);
+
         private static bool IsFinite01(float value) =>
-            !float.IsNaN(value) && !float.IsInfinity(value) && value >= 0f && value <= 1f;
+            IsFinite(value) && value >= 0f && value <= 1f;
     }
 }

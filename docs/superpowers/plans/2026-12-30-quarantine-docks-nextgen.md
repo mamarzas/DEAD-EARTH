@@ -67,6 +67,9 @@
 - [x] Add the detainee-release reinforcement wave, exactly-once trigger guard, and phase progression through perimeter hold and extraction.
 - [x] Track callouts from the shared coordinator into a finite, decaying alert value and surface the state in the bilingual HUD.
 - [x] Add EditMode tests for invalid scenarios, profile-to-squad mapping, one-shot wave dispatch, objective ordering and alert clamping.
+- [x] Add pure AlertDirector tests for phase gating, uninterrupted hold, threshold reset, invalid samples, clock rewind and exactly-once deployment.
+- [x] Add a high-alert interdiction wave with two unique, bilingual, profile-backed BLACKTIDE actors and existing shared squad/command identities.
+- [x] Make wave spawn transactional: validate all entries first, then commit actor membership and wave ID only after all actors initialize.
 
 ### Task 3: GREEN — Admit the six real Mobile character tiers
 
@@ -135,13 +138,22 @@
 
 ## Execution ledger — 2026-12-30
 
-- [x] Versioned two-wave Resource scenario, bilingual per-agent profiles and shared tactical-network validation.
+- [x] Versioned three-wave Resource scenario, bilingual per-agent profiles and shared tactical-network validation.
 - [x] NavMesh preflight for objective legs, every wave spawn and each patrol route.
 - [x] Six original LFS-backed Mobile tiers adopted without re-encoding payloads or changing source GUIDs.
 - [x] FieldModels selects Mobile payloads on a mobile Performance preset and when the runtime governor requests a Mobile tier for subsequent spawns. Missing tiers fall back to full detail.
 - [x] Runtime governor has bounded timing buffers, CPU/GPU p50/p95/p99, Android API 29+ thermal status, hysteresis, reversible tier changes and telemetry.
 - [x] CI runs the binary character-pair admission audit after LFS hydration.
-- [ ] Unity 6000.7.1f1 semantic compilation, Editor/EditMode/PlayMode, generated NavMesh/scene inspection and actual AI/interaction/wave playback.
+- [ ] Unity 6000.7.1f1 semantic compilation, Editor/EditMode/PlayMode, generated NavMesh/scene inspection and actual AI/interaction/high-alert-wave playback.
 - [ ] Named-device Android Development/IL2CPP profiling on low-tier and target-tier hardware, including a 10-minute sustained encounter loop.
 
 **PR #167 remains Draft until both blocked evidence gates pass.**
+
+
+## Execution ledger — high-alert tactical director
+
+- [x] RED: CI discovered two failing Python contracts on commit 1fd03fba2bf581a0327f8286190b6a3e5b5daf85: scenario schemaVersion 1 vs 2 and six profiles vs eight.
+- [x] GREEN implementation authored: schema v2 / scenario v3, alert threshold 66.0, continuous hold 3.00 s, two additional profile-backed flanking actors, and the third high_alert wave.
+- [x] Transactional spawn path preflights every profile and NavMesh point; commits wave membership only after all actors initialize; destroys partial actors and leaves the trigger unconsumed on exception.
+- [ ] CI re-run and C# syntax gate for implementation commit.
+- [ ] Unity EditMode/PlayMode, actual NavMesh bake and in-game reinforcement sequence (blocked by Editor environment).

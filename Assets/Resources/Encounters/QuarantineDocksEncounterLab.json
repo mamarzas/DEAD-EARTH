@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 1,
-  "scenarioId": "qd-encounter-lab-v2",
+  "schemaVersion": 2,
+  "scenarioId": "qd-encounter-lab-v3",
   "playerSpawn": {
     "x": 0,
     "y": 0,
@@ -315,6 +315,104 @@
       "woundedFa": "نیروی دروازه رودخانه مجروح شد. مسیر را حفظ می‌کنم.",
       "lostEn": "Target disappeared into river-side cover.",
       "lostFa": "هدف پشت پوشش ساحلی ناپدید شد."
+    },
+    {
+      "id": "qd-profile-07",
+      "callSign": "Dockside Interdiction",
+      "displayNameEn": "Dockside Interdiction",
+      "displayNameFa": "نیروی رهگیری اسکله",
+      "biographyEn": "A BLACKTIDE flanking operator held outside the inner perimeter until sustained alarm confirms a breach of the dock security line.",
+      "biographyFa": "نیروی جناحی بلک‌تاید که تا تأیید هشدار پایدار در بیرون حلقهٔ داخلی اسکله نگه داشته می‌شود.",
+      "taskEn": "Close the western service approach and force the intruder away from the cargo lanes.",
+      "taskFa": "بستن مسیر خدماتی غربی و دور کردن مهاجم از مسیر کانتینرها.",
+      "behaviorStyle": "high-risk outer-perimeter interdiction flanker",
+      "portraitResource": "Sentry",
+      "archetypeId": "bt-05-flanker",
+      "squadId": "qd-perimeter",
+      "commandGroupId": "quarantine-ops",
+      "knowledgeTier": "unit",
+      "experienceBand": "veteran",
+      "routineStyle": "track",
+      "relationshipGroup": "blacktide-perimeter",
+      "isBoss": false,
+      "isCommander": false,
+      "healthScale": 0.98,
+      "damageScale": 1.02,
+      "speedScale": 1.12,
+      "sightScale": 1.05,
+      "hearingScale": 1.05,
+      "attackIntervalScale": 0.92,
+      "spreadScale": 0.95,
+      "coverBias": 0.34,
+      "flankBias": 0.92,
+      "advanceBias": 0.72,
+      "retreatBias": 0.22,
+      "vigilanceScale": 1.12,
+      "patienceScale": 0.84,
+      "memoryScale": 1.04,
+      "listeningScale": 1,
+      "communicationBias": 1.08,
+      "riskTolerance": 0.78,
+      "teamTrust": 0.84,
+      "routinePauseMin": 0.6,
+      "routinePauseMax": 1.4,
+      "suspiciousEn": "Unconfirmed movement on the outer western lane.",
+      "suspiciousFa": "حرکت تأییدنشده در مسیر بیرونی غرب.",
+      "contactEn": "Interdiction route is active. Closing the west approach.",
+      "contactFa": "مسیر رهگیری فعال شد. در حال بستن ورودی غربی.",
+      "woundedEn": "Interdiction operator hit. Maintaining the lateral block.",
+      "woundedFa": "نیروی رهگیری آسیب دید. انسداد جانبی را حفظ می‌کنم.",
+      "lostEn": "Intruder lost near the west service cover.",
+      "lostFa": "مهاجم نزدیک پوشش خدماتی غرب از دید خارج شد."
+    },
+    {
+      "id": "qd-profile-08",
+      "callSign": "Channel Breacher",
+      "displayNameEn": "Channel Breacher",
+      "displayNameFa": "نیروی نفوذ کانال",
+      "biographyEn": "A BLACKTIDE heavy operator deployed as the second arm of a high-alert clamp, denying the eastern riverside escape corridor.",
+      "biographyFa": "نیروی سنگین بلک‌تاید که به‌عنوان بازوی دوم محاصرهٔ هشدار بالا برای بستن راه فرار شرقی رودخانه اعزام می‌شود.",
+      "taskEn": "Anchor the eastern channel approach and deny the extraction-side route.",
+      "taskFa": "تثبیت مسیر شرقی کانال و مسدودکردن راه منتهی به تخلیه.",
+      "behaviorStyle": "heavy channel denial and measured advance",
+      "portraitResource": "Warden",
+      "archetypeId": "bt-18-heavy",
+      "squadId": "qd-perimeter",
+      "commandGroupId": "quarantine-ops",
+      "knowledgeTier": "unit",
+      "experienceBand": "elite",
+      "routineStyle": "listen",
+      "relationshipGroup": "blacktide-perimeter",
+      "isBoss": false,
+      "isCommander": false,
+      "healthScale": 1.14,
+      "damageScale": 1.08,
+      "speedScale": 0.9,
+      "sightScale": 1.1,
+      "hearingScale": 1.15,
+      "attackIntervalScale": 1,
+      "spreadScale": 0.88,
+      "coverBias": 0.72,
+      "flankBias": 0.18,
+      "advanceBias": 0.48,
+      "retreatBias": 0.46,
+      "vigilanceScale": 1.14,
+      "patienceScale": 1.12,
+      "memoryScale": 1.13,
+      "listeningScale": 1.22,
+      "communicationBias": 0.95,
+      "riskTolerance": 0.48,
+      "teamTrust": 0.86,
+      "routinePauseMin": 1.2,
+      "routinePauseMax": 2.5,
+      "suspiciousEn": "Heavy movement on the eastern channel approach.",
+      "suspiciousFa": "حرکت سنگین در مسیر شرقی کانال.",
+      "contactEn": "Channel breach team in position. Denying the riverside route.",
+      "contactFa": "تیم انسداد کانال مستقر شد. مسیر ساحلی مسدود است.",
+      "woundedEn": "Heavy operator wounded. Holding the channel position.",
+      "woundedFa": "نیروی سنگین مجروح شد. موقعیت کانال را حفظ می‌کنم.",
+      "lostEn": "Intruder lost beyond the eastern channel cover.",
+      "lostFa": "مهاجم پشت پوشش شرقی کانال از دید خارج شد."
     }
   ],
   "waves": [
@@ -419,6 +517,44 @@
           }
         }
       ]
+    },
+    {
+      "id": "wave-high-alert-interdiction",
+      "trigger": "high_alert",
+      "hostiles": [
+        {
+          "patrolId": "qd-encounter-lab-07",
+          "profileId": "qd-profile-07",
+          "model": "Sentry",
+          "spawn": {
+            "x": -68,
+            "y": 0,
+            "z": 45
+          },
+          "patrolEnd": {
+            "x": -80,
+            "y": 0,
+            "z": 58
+          }
+        },
+        {
+          "patrolId": "qd-encounter-lab-08",
+          "profileId": "qd-profile-08",
+          "model": "Warden",
+          "spawn": {
+            "x": 68,
+            "y": 0,
+            "z": 48
+          },
+          "patrolEnd": {
+            "x": 82,
+            "y": 0,
+            "z": 62
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "highAlertThreshold": 66,
+  "highAlertHoldSeconds": 3
 }
