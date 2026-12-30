@@ -92,9 +92,13 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build-assets
           npm run typecheck
-          npm run test:characters
+          # The upstream test:characters command is a separate website/browser E2E test:
+          # it requires a fully built dist/ site and hard-codes a macOS Chrome path.
+          # This job validates the generator and rigging pipeline itself on Ubuntu.
+          npm test
           npm run test:animations
           npm run test:rigger
+          npm run test:presets
           test -s public/assets/catalog.json
           test -s public/assets/base.pack
           test -s public/assets/targets.pack
