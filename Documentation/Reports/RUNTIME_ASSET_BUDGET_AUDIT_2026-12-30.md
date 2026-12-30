@@ -35,3 +35,15 @@ The Blender generator uses section-specific QEM reduction, boundary/UV/color/sha
 The repository audit does **not** prove Unity Editor import/semantic compilation, material/rig fidelity, scene traversal, PlayMode, Android IL2CPP, ASTC/ETC runtime allocations, CPU/GPU timings, overdraw, thermal throttling or resident memory. Those require licensed Unity 6000.7.1f1 and representative Android hardware.
 
 The production CI command writes a fresh machine-generated report to the ignored Unity `Library/DEAD-EARTH/Reports` directory and fails on a broken source contract. The report committed here is the documented scope/baseline, not a claim that the device gates have passed.
+
+
+## Adaptive governor evidence freshness
+
+The runtime governor now treats CPU and GPU timing as independent, bounded evidence streams. Each stream has a 2.50-second freshness window measured from the last newly received sample. Retained ring-buffer values remain useful for percentile diagnostics but cannot continue to trigger degradation or recovery after the timing provider stops delivering new frames. A monotonic clock rewind or invalid timestamp fails closed. Thermal-only evidence remains able to trigger the thermal response; recovery still requires fresh timing evidence and stable thermal state.
+
+The runtime JSON report records per-source freshness, sample age and the configured freshness window. The policy is tested directly through the CI-linked production C# policy source and the Unity EditMode suite. These changes do not constitute a real Android device profile; actual CPU/GPU frame-time and thermal acceptance still requires named-device execution.
+
+
+### Recovery after a timing-provider gap
+
+The governor now resets each timing source's ring buffer independently when a new CPU/GPU sample arrives more than 2.50 seconds after the previous sample, or after a monotonic clock rewind. This is stricter than merely marking the last timestamp fresh: one new sample can no longer make an old 120-frame percentile window eligible again. The first decision after provider recovery therefore uses only the newly accumulated samples for that source. The policy is linked to the dependency-free CI harness and has EditMode/source-contract regression coverage.

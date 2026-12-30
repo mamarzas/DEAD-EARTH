@@ -64,6 +64,25 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void StaleRetainedTimingSamplesCannotTriggerPressureOrRecovery()
+        {
+            Assert.IsTrue(MobileRuntimeBudgetPolicy.HasFreshSamples(true, 10f, 7.5f, 2.5f));
+            Assert.IsFalse(MobileRuntimeBudgetPolicy.HasFreshSamples(true, 10.01f, 7.5f, 2.5f));
+            Assert.IsFalse(MobileRuntimeBudgetPolicy.HasFreshSamples(true, 9f, 9.5f, 2.5f));
+            Assert.AreEqual(1.5f, MobileRuntimeBudgetPolicy.SampleAgeSeconds(10f, 8.5f));
+            Assert.AreEqual(-1f, MobileRuntimeBudgetPolicy.SampleAgeSeconds(9f, 9.5f));
+        }
+
+        [Test]
+        public void TimingProviderRecoveryStartsASeparatePercentileWindow()
+        {
+            Assert.IsTrue(MobileRuntimeBudgetPolicy.ShouldResetSampleWindow(true, 10.01f, 7.5f, 2.5f));
+            Assert.IsFalse(MobileRuntimeBudgetPolicy.ShouldResetSampleWindow(true, 10f, 7.5f, 2.5f));
+            Assert.IsFalse(MobileRuntimeBudgetPolicy.ShouldResetSampleWindow(false, 10f, -1f, 2.5f));
+            Assert.IsTrue(MobileRuntimeBudgetPolicy.ShouldResetSampleWindow(true, 9f, 9.5f, 2.5f));
+        }
+
+        [Test]
         public void MissingOrCorruptTimingEvidenceFailsClosed()
         {
             Assert.IsFalse(MobileRuntimeBudgetPolicy.CanEvaluateBudget(false, false, false));

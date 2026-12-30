@@ -52,6 +52,7 @@ namespace DeadEarth.Performance
         private const int TimingBatchCapacity = 32;
         private const int ThermalNotAvailable = -1;
         private const float FrameTimingReadInterval = 0.50f;
+        private const float TimingSampleFreshnessSeconds = 2.50f;
         private const float ThermalPollInterval = 10f;
         private const float EvaluationInterval = 5f;
 
@@ -78,6 +79,8 @@ namespace DeadEarth.Performance
         private int gpuSampleCount;
         private int currentTier;
         private int thermalStatus = ThermalNotAvailable;
+        private float lastCpuSampleAt = -1f;
+        private float lastGpuSampleAt = -1f;
         private double lastFrameStartTimestamp = -1d;
         private float nextTimingReadAt;
         private float nextThermalPollAt;
@@ -222,16 +225,36 @@ namespace DeadEarth.Performance
 
         private void AddCpuSample(float sample)
         {
+            float now = Time.unscaledTime;
+            if (MobileRuntimeBudgetPolicy.ShouldResetSampleWindow(
+                    cpuSampleCount > 0, now, lastCpuSampleAt, TimingSampleFreshnessSeconds))
+            {
+                // A new sample must not make an old percentile window appear fresh again.
+                cpuWriteIndex = 0;
+                cpuSampleCount = 0;
+            }
+
             cpuSamples[cpuWriteIndex] = sample;
             cpuWriteIndex = (cpuWriteIndex + 1) % SampleCapacity;
             cpuSampleCount = Mathf.Min(SampleCapacity, cpuSampleCount + 1);
+            lastCpuSampleAt = now;
         }
 
         private void AddGpuSample(float sample)
         {
+            float now = Time.unscaledTime;
+            if (MobileRuntimeBudgetPolicy.ShouldResetSampleWindow(
+                    gpuSampleCount > 0, now, lastGpuSampleAt, TimingSampleFreshnessSeconds))
+            {
+                // Keep CPU/GPU sample ages independent; one source may recover before the other.
+                gpuWriteIndex = 0;
+                gpuSampleCount = 0;
+            }
+
             gpuSamples[gpuWriteIndex] = sample;
             gpuWriteIndex = (gpuWriteIndex + 1) % SampleCapacity;
             gpuSampleCount = Mathf.Min(SampleCapacity, gpuSampleCount + 1);
+            lastGpuSampleAt = now;
         }
 
         private static float Percentile(float[] samples, int count, float percentile, float[] scratch)
@@ -284,12 +307,24 @@ namespace DeadEarth.Performance
             if (!baselineCaptured)
                 return;
 
-            bool enoughCpu = cpuSampleCount >= Mathf.Max(8, minimumSamplesForDecision);
-            bool enoughGpu = gpuSampleCount >= Mathf.Max(8, minimumSamplesForDecision / 2);
+            float now = Time.unscaledTime;
+            bool enoughCpu = cpuSampleCount >= Mathf.Max(8, minimumSamplesForDecision) &&
+                MobileRuntimeBudgetPolicy.HasFreshSamples(
+                    true, now, lastCpuSampleAt, TimingSampleFreshnessSeconds);
+            bool enoughGpu = gpuSampleCount >= Mathf.Max(8, minimumSamplesForDecision / 2) &&
+                MobileRuntimeBudgetPolicy.HasFreshSamples(
+                    true, now, lastGpuSampleAt, TimingSampleFreshnessSeconds);
             bool thermalAvailable = thermalStatus != ThermalNotAvailable;
             if (!MobileRuntimeBudgetPolicy.CanEvaluateBudget(
                     enoughCpu, enoughGpu, thermalAvailable))
+            {
+                // A telemetry gap is not evidence that pressure or recovery is continuing.
+                // Reset both hold clocks so stale elapsed time cannot trigger an instant tier change
+                // when the provider resumes delivering fresh samples.
+                pressureSince = -1f;
+                stableSince = -1f;
                 return;
+            }
 
             float budget = TargetFrameBudgetMilliseconds;
             float cpu95 = enoughCpu ? CpuP95Milliseconds : -1f;
@@ -303,7 +338,6 @@ namespace DeadEarth.Performance
             bool stableFrameTime = MobileRuntimeBudgetPolicy.HasStableFrameTime(
                 enoughCpu, cpu95, enoughGpu, gpu95, budget, recoveryThreshold);
             bool stableThermal = thermalStatus == ThermalNotAvailable || thermalStatus <= 1;
-            float now = Time.unscaledTime;
 
             if (sustainedPressure)
             {
@@ -394,6 +428,17 @@ namespace DeadEarth.Performance
                     frameTimingAvailable = frameTimingAvailable,
                     cpuSampleCount = cpuSampleCount,
                     gpuSampleCount = gpuSampleCount,
+                    cpuSamplesFresh = MobileRuntimeBudgetPolicy.HasFreshSamples(
+                        cpuSampleCount >= Mathf.Max(8, minimumSamplesForDecision),
+                        Time.unscaledTime, lastCpuSampleAt, TimingSampleFreshnessSeconds),
+                    gpuSamplesFresh = MobileRuntimeBudgetPolicy.HasFreshSamples(
+                        gpuSampleCount >= Mathf.Max(8, minimumSamplesForDecision / 2),
+                        Time.unscaledTime, lastGpuSampleAt, TimingSampleFreshnessSeconds),
+                    cpuSampleAgeSeconds = MobileRuntimeBudgetPolicy.SampleAgeSeconds(
+                        Time.unscaledTime, lastCpuSampleAt),
+                    gpuSampleAgeSeconds = MobileRuntimeBudgetPolicy.SampleAgeSeconds(
+                        Time.unscaledTime, lastGpuSampleAt),
+                    sampleFreshnessWindowSeconds = TimingSampleFreshnessSeconds,
                     cpuP50Milliseconds = CpuP50Milliseconds,
                     cpuP95Milliseconds = CpuP95Milliseconds,
                     cpuP99Milliseconds = CpuP99Milliseconds,
@@ -405,7 +450,7 @@ namespace DeadEarth.Performance
                     adaptiveTier = currentTier,
                     userGraphicsPreset = baselineGraphicsPreset.ToString(),
                     userTargetFrameRate = baselineTargetFrameRate,
-                    limitations = "Runtime device telemetry. Frame timing and thermal values remain unavailable when the platform does not expose them; this report is not a GPU memory-residency or overdraw profiler."
+                    limitations = "Runtime device telemetry. Retained CPU/GPU samples are excluded from adaptive decisions after the 2.50-second freshness window; unsupported timing/thermal APIs remain NOT_AVAILABLE. This report is not a GPU memory-residency or overdraw profiler."
                 };
 
                 string destination = ReportPath;
@@ -504,6 +549,11 @@ namespace DeadEarth.Performance
             public bool frameTimingAvailable;
             public int cpuSampleCount;
             public int gpuSampleCount;
+            public bool cpuSamplesFresh;
+            public bool gpuSamplesFresh;
+            public float cpuSampleAgeSeconds;
+            public float gpuSampleAgeSeconds;
+            public float sampleFreshnessWindowSeconds;
             public float cpuP50Milliseconds;
             public float cpuP95Milliseconds;
             public float cpuP99Milliseconds;

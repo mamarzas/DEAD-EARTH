@@ -17,6 +17,39 @@ class MobileRuntimeBudgetIntegrationContracts(unittest.TestCase):
             "CPU sample availability must not suppress valid GPU-only timing evidence.",
         )
 
+    def test_governor_uses_a_bounded_freshness_window_for_each_timing_source(self):
+        source = (ROOT / "Assets/Scripts/Performance/MobileRuntimeBudgetGovernor.cs").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("TimingSampleFreshnessSeconds = 2.50f", source)
+        self.assertIn("lastCpuSampleAt = now", source)
+        self.assertIn("lastGpuSampleAt = now", source)
+        self.assertIn("MobileRuntimeBudgetPolicy.HasFreshSamples", source)
+        self.assertIn("cpuSamplesFresh", source)
+        self.assertIn("gpuSamplesFresh", source)
+        policy = (ROOT / "Assets/Scripts/Performance/MobileRuntimeBudgetPolicy.cs").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("age >= 0f && age <= maximumAgeSeconds", policy)
+        self.assertIn("SampleAgeSeconds", policy)
+        self.assertIn("ShouldResetSampleWindow", policy)
+        self.assertGreaterEqual(
+            source.count("MobileRuntimeBudgetPolicy.ShouldResetSampleWindow("), 2
+        )
+        self.assertIn("cpuSampleCount = 0", source)
+        self.assertIn("gpuSampleCount = 0", source)
+        no_evidence = source.index("if (!MobileRuntimeBudgetPolicy.CanEvaluateBudget(")
+        reset_pressure = source.index("pressureSince = -1f;", no_evidence)
+        reset_recovery = source.index("stableSince = -1f;", reset_pressure)
+        early_return = source.index("return;", reset_recovery)
+        self.assertLess(no_evidence, reset_pressure)
+        self.assertLess(reset_pressure, reset_recovery)
+        self.assertLess(reset_recovery, early_return)
+        harness = (ROOT / "Tools/MobileRuntimeBudgetPolicyTests/Program.cs").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("StaleTimingSamplesAreExcludedFromAdaptiveDecisions", harness)
+
     def test_platform_independent_policy_is_linked_by_the_ci_harness(self):
         project = (
             ROOT / "Tools/MobileRuntimeBudgetPolicyTests/MobileRuntimeBudgetPolicyTests.csproj"

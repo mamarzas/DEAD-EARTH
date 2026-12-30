@@ -103,7 +103,10 @@ class QuarantineDocksNextGenScenarioContracts(unittest.TestCase):
 
     def test_encounter_is_not_added_to_campaign_or_build_settings(self):
         builder = read("Assets/Editor/QuarantineDocksEncounterLabBuilder.cs")
-        self.assertNotIn("EditorBuildSettings.scenes", builder)
+        # The builder may inspect scene settings to assert isolation; it must not write them.
+        self.assertIn("IsSceneListedInBuildSettings", builder)
+        self.assertIn("GetBuildSettingsSignature", builder)
+        self.assertNotIn("EditorBuildSettings.scenes =", builder)
         self.assertNotIn("CampaignMissionSceneCatalog", builder)
         self.assertIn("Chapter02_QuarantineDocks_Blockout.unity", builder)
         self.assertIn("Chapter02_QuarantineDocks_EncounterLab.unity", builder)
