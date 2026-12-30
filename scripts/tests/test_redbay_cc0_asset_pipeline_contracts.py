@@ -64,6 +64,9 @@ class RedBayCc0AssetPipelineContracts(unittest.TestCase):
         method = self.pipeline[start:end]
         for invariant in (
             'candidate.license.spdx != "CC0-1.0"',
+            "candidate.license.evidenceUrl",
+            "candidate.sourcePage",
+            'candidate.sourceIntegrity.version != "v1"',
             "candidate.runtimePromotionAllowed",
             "candidate.imported",
             "IsSafeSourceTarget(candidate.integrationTarget)",
