@@ -50,8 +50,14 @@ class WeaponHandlingContractTests(unittest.TestCase):
     def test_weapon_targets_update_before_rigbuilder_scene_sync(self):
         mechanical = read("Assets/Scripts/Combat/WeaponMechanicalAnimator.cs")
         ik = read("Assets/Scripts/Characters/WeaponHandlingRig.cs")
+        controller = read("Assets/Scripts/Combat/WeaponController.cs")
+        input = read("Assets/Scripts/Input/MobileInputService.cs")
+        self.assertIn("[DefaultExecutionOrder(-400)]", input)
+        self.assertIn("[DefaultExecutionOrder(-300)]", controller)
         self.assertIn("[DefaultExecutionOrder(-200)]", mechanical)
         self.assertIn("[DefaultExecutionOrder(-100)]", ik)
+        self.assertIn("AdvanceReloadTimeline()", controller)
+        self.assertIn("AdvanceHandlingDynamics(dt)", controller)
         self.assertIn("RigBuilder", ik)
 
     def test_all_six_weapon_profiles_match_source_glb_mesh_nodes(self):

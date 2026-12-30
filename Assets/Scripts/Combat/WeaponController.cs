@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using UnityEngine;
 using DeadEarth.Input;
 using DeadEarth.Characters;
@@ -7,6 +6,7 @@ using DeadEarth.Audio;
 
 namespace DeadEarth.Combat
 {
+    [DefaultExecutionOrder(-300)]
     [DisallowMultipleComponent]
     public sealed class WeaponController : MonoBehaviour
     {
@@ -38,7 +38,13 @@ namespace DeadEarth.Combat
         private bool triggerWasHeld;
         private float survivalFatigue;
         private bool reloading;
-        private Coroutine reloadRoutine;
+        private float reloadStartedAt;
+        private float reloadDuration;
+        private float reloadCommitPoint;
+        private bool reloadShellByShell;
+        private bool reloadAmmoCommitted;
+        private int reloadShellCount;
+        private int reloadShellsCommitted;
         private Quaternion recoilBaseRotation;
         private Vector3 recoilBasePosition;
         private Vector3 recoilPositionOffset;
@@ -93,34 +99,48 @@ namespace DeadEarth.Combat
         private void Update()
         {
             if (Time.timeScale == 0f) return;
+            float dt = Time.deltaTime;
             MobileInputService input = MobileInputService.Instance;
-            if (!input || !weapon || !aimCamera) return;
-
-            IsAiming = input.AimHeld;
-            if (mechanicalAnimator)
+            if (input && weapon && aimCamera)
             {
-                mechanicalAnimator.SetAiming(IsAiming);
-                mechanicalAnimator.SetLocomotionSpeed(ownerEmbodiment ? ownerEmbodiment.GroundSpeed : 0f);
+                IsAiming = input.AimHeld;
+                if (mechanicalAnimator)
+                {
+                    mechanicalAnimator.SetAiming(IsAiming);
+                    mechanicalAnimator.SetLocomotionSpeed(ownerEmbodiment ? ownerEmbodiment.GroundSpeed : 0f);
+                }
+                UpdateCameraMotion(dt);
+                if (input.ConsumeReload()) BeginReload();
+
+                bool held = input.FireHeld;
+                if (held && (!triggerWasHeld || weapon.Mode == FireMode.Automatic))
+                    TryFire();
+                triggerWasHeld = held;
+
+                currentSpreadBloom = Mathf.SmoothDamp(currentSpreadBloom, 0f,
+                    ref spreadRecoveryVelocity, Mathf.Max(0.03f, weapon.SpreadRecoverySeconds));
             }
-            UpdateCameraMotion(Time.deltaTime);
-            if (input.ConsumeReload()) BeginReload();
+            else
+            {
+                IsAiming = false;
+                if (mechanicalAnimator)
+                {
+                    mechanicalAnimator.SetAiming(false);
+                    mechanicalAnimator.SetLocomotionSpeed(ownerEmbodiment ? ownerEmbodiment.GroundSpeed : 0f);
+                }
+                triggerWasHeld = false;
+                UpdateCameraMotion(dt);
+            }
 
-            bool held = input.FireHeld;
-            if (held && (!triggerWasHeld || weapon.Mode == FireMode.Automatic))
-                TryFire();
-            triggerWasHeld = held;
-
-            currentSpreadBloom = Mathf.SmoothDamp(currentSpreadBloom, 0f,
-                ref spreadRecoveryVelocity, Mathf.Max(0.03f, weapon.SpreadRecoverySeconds));
+            // All transform-driving channels update before MechanicalAnimator (-200),
+            // WeaponHandlingRig (-100), and RigBuilder's default Update synchronization.
+            AdvanceReloadTimeline();
+            AdvanceHandlingDynamics(dt);
         }
 
-        private void LateUpdate()
+        private void AdvanceHandlingDynamics(float dt)
         {
-            if (tracer && tracer.enabled && Time.time >= nextTracerHideTime)
-                tracer.enabled = false;
-
-            if (!recoilPivot || Time.deltaTime <= 0f) return;
-            float dt = Time.deltaTime;
+            if (!recoilPivot || dt <= 0f) return;
             recoilPositionOffset = WeaponHandlingMath.StepSecondOrder(
                 recoilPositionOffset, Vector3.zero, ref recoilPositionVelocity, 6.2f, 0.82f, dt);
             recoilRotationOffset = WeaponHandlingMath.StepSecondOrder(
@@ -139,6 +159,12 @@ namespace DeadEarth.Combat
             recoilPivot.localPosition = recoilBasePosition + recoilPositionOffset;
             recoilPivot.localRotation = recoilBaseRotation *
                 Quaternion.Euler(recoilRotationOffset + cameraMotionOffset);
+        }
+
+        private void LateUpdate()
+        {
+            if (tracer && tracer.enabled && Time.time >= nextTracerHideTime)
+                tracer.enabled = false;
         }
 
         private void UpdateCameraMotion(float dt)
@@ -175,9 +201,10 @@ namespace DeadEarth.Combat
 
         public void Configure(WeaponDefinition definition, Camera cameraOverride = null)
         {
-            if (reloadRoutine != null) StopCoroutine(reloadRoutine);
-            reloadRoutine = null;
             reloading = false;
+            reloadDuration = 0f;
+            reloadShellCount = reloadShellsCommitted = 0;
+            reloadShellByShell = reloadAmmoCommitted = false;
             if (mechanicalAnimator) mechanicalAnimator.CancelReload();
             weapon = definition;
             if (cameraOverride) aimCamera = cameraOverride;
@@ -284,12 +311,9 @@ namespace DeadEarth.Combat
 
         public void BeginReload()
         {
-            if (!weapon || reloading || magazineAmmo >= weapon.MagazineSize || reserveAmmo <= 0) return;
-            reloadRoutine = StartCoroutine(ReloadRoutine());
-        }
+            if (!weapon || reloading || magazineAmmo >= weapon.MagazineSize || reserveAmmo <= 0)
+                return;
 
-        private IEnumerator ReloadRoutine()
-        {
             reloading = true;
             LastReloadAudioHandled = RouteAudioSource(
                 reloadAudio, AudioBusId.PLAYER_FOLEY, AudioSoundProfile.Interaction, 22f,
@@ -300,73 +324,91 @@ namespace DeadEarth.Combat
                 LastReloadAudioHandled = true;
             }
             ReloadStarted?.Invoke();
+
             ActorPhysiologySnapshot bodyState = ownerEmbodiment
                 ? ownerEmbodiment.Physiology : default;
             float reloadPenalty = bodyState.RightArmInjury * 0.55f +
                 bodyState.LeftArmInjury * 0.28f + bodyState.MuscleFatigue * 0.14f +
                 survivalFatigue * 0.24f;
-            float duration = WeaponHandlingMath.QuantizeCentisecond(
+            reloadDuration = WeaponHandlingMath.QuantizeCentisecond(
                 Mathf.Max(0.10f, weapon.ReloadSeconds * (1f + reloadPenalty)));
-            if (!WeaponHandlingMath.IsFinite(duration) || duration <= 0f)
-                duration = Mathf.Max(0.10f, weapon.ReloadSeconds);
+            if (!WeaponHandlingMath.IsFinite(reloadDuration) || reloadDuration <= 0f)
+                reloadDuration = Mathf.Max(0.10f, weapon.ReloadSeconds);
 
-            bool shellByShell = mechanicalAnimator && mechanicalAnimator.Profile.ShellByShell;
-            int shellCount = shellByShell
+            reloadShellByShell = mechanicalAnimator && mechanicalAnimator.Profile.ShellByShell;
+            reloadShellCount = reloadShellByShell
                 ? Mathf.Min(weapon.MagazineSize - magazineAmmo, reserveAmmo) : 0;
-            if (mechanicalAnimator) mechanicalAnimator.BeginReload(shellCount);
-            float elapsed = 0f;
-            float commitPoint = mechanicalAnimator
+            reloadShellsCommitted = 0;
+            reloadAmmoCommitted = false;
+            reloadCommitPoint = mechanicalAnimator
                 ? mechanicalAnimator.Profile.MagazineCommitPoint : 0.82f;
-            bool ammunitionCommitted = false;
-            int shellsCommitted = 0;
+            reloadStartedAt = Time.time;
 
-            while (elapsed < duration)
-            {
-                elapsed = Mathf.Min(duration, elapsed + Time.deltaTime);
-                float eventTime = WeaponHandlingMath.QuantizeCentisecond(elapsed);
-                float progress = Mathf.Clamp01(eventTime / duration);
-                if (mechanicalAnimator)
-                    mechanicalAnimator.SetReloadProgress(progress, shellCount);
+            if (mechanicalAnimator) mechanicalAnimator.BeginReload(reloadShellCount);
+        }
 
-                if (shellByShell)
-                {
-                    while (shellsCommitted < shellCount)
-                    {
-                        float shellCommitPoint = (shellsCommitted + 1f) / (shellCount + 1f);
-                        if (progress < shellCommitPoint) break;
-                        CommitReloadShell();
-                        shellsCommitted++;
-                    }
-                }
-                else if (!ammunitionCommitted && progress >= commitPoint)
-                {
-                    CommitReloadAmmo();
-                    ammunitionCommitted = true;
-                }
-                yield return null;
-            }
-
+        /// <summary>
+        /// Advances reload state in WeaponController.Update so the mechanical animation,
+        /// hand IK target and ammo commit share the same frame and centisecond timeline.
+        /// This avoids coroutine scheduling after the Animation Rigging scene-sync phase.
+        /// </summary>
+        private void AdvanceReloadTimeline()
+        {
+            if (!reloading) return;
             if (!weapon)
             {
                 if (mechanicalAnimator) mechanicalAnimator.CancelReload();
                 reloading = false;
-                reloadRoutine = null;
-                yield break;
+                return;
             }
 
-            if (shellByShell)
+            float elapsed = Mathf.Clamp(Time.time - reloadStartedAt, 0f, reloadDuration);
+            float eventTime = WeaponHandlingMath.QuantizeCentisecond(elapsed);
+            float progress = Mathf.Clamp01(eventTime / Mathf.Max(0.01f, reloadDuration));
+            if (mechanicalAnimator)
+                mechanicalAnimator.SetReloadProgress(progress, reloadShellCount);
+
+            if (reloadShellByShell)
             {
-                // Commit any remaining shells once if a frame ends between timeline markers.
-                while (shellsCommitted < shellCount)
+                while (reloadShellsCommitted < reloadShellCount)
                 {
-                    CommitReloadShell();
-                    shellsCommitted++;
+                    float shellCommitPoint = (reloadShellsCommitted + 1f) /
+                        (reloadShellCount + 1f);
+                    if (progress < shellCommitPoint) break;
+                    if (!CommitReloadShell())
+                    {
+                        reloadShellsCommitted = reloadShellCount;
+                        break;
+                    }
+                    reloadShellsCommitted++;
                 }
             }
-            else if (!ammunitionCommitted) CommitReloadAmmo();
+            else if (!reloadAmmoCommitted && progress >= reloadCommitPoint)
+            {
+                CommitReloadAmmo();
+                reloadAmmoCommitted = true;
+            }
+
+            if (elapsed < reloadDuration) return;
+
+            if (reloadShellByShell)
+            {
+                // Final safety: a frame boundary may have crossed a centisecond marker.
+                while (reloadShellsCommitted < reloadShellCount)
+                {
+                    if (!CommitReloadShell()) break;
+                    reloadShellsCommitted++;
+                }
+            }
+            else if (!reloadAmmoCommitted)
+            {
+                CommitReloadAmmo();
+                reloadAmmoCommitted = true;
+            }
+
             if (mechanicalAnimator) mechanicalAnimator.EndReload();
             reloading = false;
-            reloadRoutine = null;
+            reloadStartedAt = reloadDuration = 0f;
             PublishAmmo();
             ReloadFinished?.Invoke();
         }
@@ -380,12 +422,13 @@ namespace DeadEarth.Combat
             PublishAmmo();
         }
 
-        private void CommitReloadShell()
+        private bool CommitReloadShell()
         {
-            if (!weapon || magazineAmmo >= weapon.MagazineSize || reserveAmmo <= 0) return;
+            if (!weapon || magazineAmmo >= weapon.MagazineSize || reserveAmmo <= 0) return false;
             magazineAmmo++;
             reserveAmmo--;
             PublishAmmo();
+            return true;
         }
 
         private void TryFire()
@@ -550,15 +593,17 @@ namespace DeadEarth.Combat
 
         private void OnDisable()
         {
-            if (reloadRoutine != null) StopCoroutine(reloadRoutine);
-            reloadRoutine = null;
             reloading = false;
+            reloadStartedAt = reloadDuration = 0f;
             triggerWasHeld = false;
             if (tracer) tracer.enabled = false;
             if (reloadAudio && reloadAudio.isPlaying) reloadAudio.Stop();
             if (mechanicalAnimator) mechanicalAnimator.CancelReload();
             if (recoilPivot)
             {
+                recoilPositionOffset = recoilPositionVelocity = Vector3.zero;
+                recoilRotationOffset = recoilRotationVelocity = Vector3.zero;
+                cameraMotionOffset = cameraMotionVelocity = cameraMotionTarget = Vector3.zero;
                 recoilPivot.localPosition = recoilBasePosition;
                 recoilPivot.localRotation = recoilBaseRotation;
             }

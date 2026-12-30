@@ -432,9 +432,18 @@ def main():
     require("TwoBoneIKConstraint" in handling_rig and "RigBuilder" in handling_rig and
             "SetWeaponPoseOwned" in handling_rig and "DefaultExecutionOrder(-100)" in handling_rig,
             "Weapon support arm must use ordered Animation Rigging TwoBoneIK and own its procedural pose phase.")
-    require("[DefaultExecutionOrder(-200)]" in mechanical_animator and
-            "RestoreBoneChannel(ActorBone.LeftUpperArm)" in actor_embodiment,
-            "Mechanical targets must update before RigBuilder sync and clear stale procedural arm offsets.")
+    input_service = read_text("Assets/Scripts/Input/MobileInputService.cs")
+    require("[DefaultExecutionOrder(-400)]" in input_service and
+            "[DefaultExecutionOrder(-300)]" in weapon_controller and
+            "[DefaultExecutionOrder(-200)]" in mechanical_animator and
+            "[DefaultExecutionOrder(-100)]" in handling_rig,
+            "Input, weapon state, mechanical animation and IK targets must update in deterministic pre-RigBuilder order.")
+    require("AdvanceReloadTimeline()" in weapon_controller and
+            "AdvanceHandlingDynamics(dt)" in weapon_controller and
+            "SetReloadProgress(progress" in weapon_controller,
+            "Reload and recoil transforms must advance in the same frame before Animation Rigging scene sync.")
+    require("RestoreBoneChannel(ActorBone.LeftUpperArm)" in actor_embodiment,
+            "Weapon IK ownership must clear stale procedural arm offsets.")
     require("CommitReloadAmmo" in weapon_controller and "SetReloadProgress" in weapon_controller and
             "UpdateCameraMotion" in weapon_controller and "StepSecondOrder" in weapon_controller,
             "WeaponController must use phase-driven reload, physical recoil and camera inertia.")

@@ -25,6 +25,8 @@ The support-hand rig requires an Animator with a runtime controller and a connec
 The right hand continues to own the existing weapon mount. The left arm uses Unity Animation Rigging 6.7.0 TwoBoneIKConstraint, with a weapon-local target and a pole-vector elbow hint. WeaponHandlingRig runs before RigBuilder's Update synchronization. ActorEmbodiment relinquishes its upper/lower-arm procedural channels while the IK constraint owns the weapon pose; this prevents its late procedural pass from overwriting the animation-job result. Finger flexion remains in the existing physiology/grip layer.
 
 Update order is explicit so target transforms stay in phase with the Animation Rigging graph:
+- MobileInputService: execution order -400 (samples desktop/touch input before weapon state).
+- WeaponController: execution order -300 (processes shot/reload state, commits ammo markers and advances recoil/camera springs).
 - WeaponMechanicalAnimator: execution order -200 (updates weapon/action pivot and grip marker).
 - WeaponHandlingRig: execution order -100 (reads the current grip marker, constrains reach and updates the elbow pole).
 - RigBuilder: default Update order 0 (synchronizes scene targets and constraint data before Animator evaluates the graph).
@@ -67,7 +69,7 @@ The second-order response solves, for a locally constant target:
 
 x'' + 2*zeta*omega*x' + omega^2*(x-target) = 0, where omega = 2*pi*f.
 
-The implementation uses the closed-form discrete solution for the critical and under-damped cases; it does not use explicit Euler integration. The reload timeline and event thresholds are quantized to a 10 ms grid. The reload duration remains based on WeaponDefinition.ReloadSeconds and the existing physiology/fatigue penalty. Magazine ammo is committed once at the profile's insertion threshold, then the coroutine completes without double-applying reserve ammunition.
+The implementation uses the closed-form discrete solution for the critical and under-damped cases; it does not use explicit Euler integration. The reload timeline and event thresholds are quantized to a 10 ms grid and advanced in WeaponController.Update rather than a coroutine. This keeps ammo commit, weapon mechanism pose, recoil root and IK target inside one deterministic pre-RigBuilder frame phase. The reload duration remains based on WeaponDefinition.ReloadSeconds and the existing physiology/fatigue penalty. Magazine ammo is committed once at the profile's insertion threshold; Breach12 commits each shell at its own marker.
 
 ## Validation and release limitations
 

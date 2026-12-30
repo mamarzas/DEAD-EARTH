@@ -190,7 +190,7 @@ namespace DeadEarth.Combat
 
         private void Update()
         {
-            if (!IsConfigured || !actionPivot) return;
+            if (!IsConfigured || !actionPivot || Time.timeScale == 0f) return;
             float dt = Mathf.Max(.0001f,Time.deltaTime);
             phase += dt * (1.1f + locomotionSpeed * 1.65f);
             equipWeight = Mathf.MoveTowards(equipWeight,equipTarget,dt/Mathf.Max(.05f,equipBlendSeconds));
