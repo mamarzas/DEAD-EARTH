@@ -45,6 +45,26 @@ static class Program
             "a CPU bottleneck must block recovery even when GPU is stable");
     }
 
+    private static void StaleTimingSamplesAreExcludedFromAdaptiveDecisions()
+    {
+        Check(MobileRuntimeBudgetPolicy.HasFreshSamples(true, 10f, 7.5f, 2.5f),
+            "a sample exactly on the maximum-age boundary remains fresh");
+        Check(!MobileRuntimeBudgetPolicy.HasFreshSamples(true, 10.001f, 7.5f, 2.5f),
+            "a sample older than the maximum-age boundary must be excluded");
+        Check(!MobileRuntimeBudgetPolicy.HasFreshSamples(false, 10f, 9.9f, 2.5f),
+            "a sample source below the minimum count must remain unavailable");
+        Check(!MobileRuntimeBudgetPolicy.HasFreshSamples(true, 9f, 9.5f, 2.5f),
+            "clock rewind must not turn a future timestamp into valid evidence");
+        Check(!MobileRuntimeBudgetPolicy.HasFreshSamples(true, float.NaN, 9f, 2.5f),
+            "a non-finite current time must fail closed");
+        Check(!MobileRuntimeBudgetPolicy.HasFreshSamples(true, 10f, 9f, float.PositiveInfinity),
+            "an unbounded freshness interval must fail closed");
+        Check(MobileRuntimeBudgetPolicy.SampleAgeSeconds(10f, 8.5f) == 1.5f,
+            "sample age must be measured from the latest received frame");
+        Check(MobileRuntimeBudgetPolicy.SampleAgeSeconds(9f, 9.5f) < 0f,
+            "sample age must report unavailable after clock rewind");
+    }
+
     private static void MissingOrInvalidEvidenceFailsClosed()
     {
         Check(!MobileRuntimeBudgetPolicy.CanEvaluateBudget(false, false, false),
@@ -71,6 +91,7 @@ static class Program
         CpuOnlyEvidenceRemainsSupported();
         BothAvailableSourcesMustBeStable();
         MissingOrInvalidEvidenceFailsClosed();
+        StaleTimingSamplesAreExcludedFromAdaptiveDecisions();
         Console.WriteLine("Mobile runtime budget policy tests: PASS (" + assertions +
             " assertions, production C# policy source linked directly).");
     }
