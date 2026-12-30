@@ -57,6 +57,8 @@ jobs:
         run: python scripts/audit_runtime_asset_budgets.py --report Library/DEAD-EARTH/Reports/RUNTIME_ASSET_BUDGET_AUDIT.md
       - name: Enforce quarantined asset promotion gates
         run: python scripts/validate_asset_promotion_gates.py --verify-lfs-pointers
+      - name: Validate Red Bay CC0 provenance, placement constraints and hydrated payload hashes
+        run: python scripts/validate_redbay_cc0_placements.py
       - name: Validate 29-package lore and map placement registry
         run: python scripts/validate_asset_lore_map_registry.py
       - name: Test route graph contracts
