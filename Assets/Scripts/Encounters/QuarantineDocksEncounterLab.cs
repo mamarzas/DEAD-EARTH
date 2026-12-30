@@ -587,10 +587,27 @@ namespace DeadEarth.Encounters
             }
             else if (phase == 1 && objective == detaineeObjective)
             {
+                // Commit the objective transition only after the transactional wave spawn succeeds.
+                // If actor initialization fails, SpawnWave rolls back every partial actor and this
+                // objective remains available so the player can retry instead of skipping the wave.
+                try
+                {
+                    SpawnWave("detainee_released");
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogWarning(
+                        "Detainee-release reinforcement wave failed. The objective remains active for retry.",
+                        this);
+                    Debug.LogException(exception, this);
+                    RefreshObjectiveState();
+                    RefreshHud();
+                    return;
+                }
+
                 phase = 2;
                 alertLevel = Mathf.Max(alertLevel, 42f);
                 detaineeObjective.gameObject.SetActive(false);
-                SpawnWave("detainee_released");
             }
             else if (phase == 3 && objective == extractionObjective)
             {
