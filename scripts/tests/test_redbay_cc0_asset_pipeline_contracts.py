@@ -1,7 +1,7 @@
 """Static architecture contracts for the Red Bay CC0 Unity Editor pipeline.
 
-These tests do not pretend to execute Unity. They protect destructive-operation
-ordering, source verification, deterministic placement guards and audit wiring.
+These tests protect source verification, deterministic placement guards,
+transactional scene replacement and the distinction between static and Editor evidence.
 """
 from pathlib import Path
 import unittest
@@ -42,6 +42,66 @@ class RedBayCc0AssetPipelineContracts(unittest.TestCase):
         method = self.pipeline[start:end]
         self.assertIn("PrefabUtility.SaveAsPrefabAsset(root, path)", method)
         self.assertNotIn("AssetDatabase.DeleteAsset(path)", method)
+
+    def test_metadata_preflight_does_not_import_or_mutate_the_scene(self):
+        start = self.pipeline.index("public static void PreflightSourcesMenu()")
+        end = self.pipeline.index('[MenuItem("DEAD-EARTH/Production/Verify + Build CC0 Asset Prefabs")]', start)
+        method = self.pipeline[start:end]
+        self.assertIn("ValidateCatalog(registry, placement)", method)
+        self.assertIn("VerifySourcePayload(candidate, source)", method)
+        self.assertNotIn("AssetDatabase.ImportAsset", method)
+        self.assertNotIn("AssetDatabase.CreateAsset", method)
+        self.assertNotIn("MarkSceneDirty", method)
+        self.assertNotIn("SaveAssets", method)
+
+    def test_catalog_is_fail_closed_on_rights_hashes_paths_and_runtime_state(self):
+        start = self.pipeline.index("private static HashSet<string> ValidateCatalog(")
+        end = self.pipeline.index("private static bool IsSafeId(", start)
+        method = self.pipeline[start:end]
+        for invariant in (
+            'candidate.license.spdx != "CC0-1.0"',
+            "candidate.runtimePromotionAllowed",
+            "candidate.imported",
+            "IsSafeSourceTarget(candidate.integrationTarget)",
+            "IsSha256(source.sha256)",
+            "requiredIds.SetEquals(candidateIds)",
+            "spec.expectedWorldInstances",
+        ):
+            self.assertIn(invariant, method)
+
+    def test_all_source_hashes_are_verified_before_any_glb_import_or_prefab_rewrite(self):
+        verify = self.pipeline.index("VerifySourcePayload(candidate, source);")
+        first_import = self.pipeline.index("ValidateAndImportSource(candidate);")
+        first_prefab = self.pipeline.index("BuildLodPrefab(candidate);")
+        self.assertLess(verify, first_import)
+        self.assertLess(first_import, first_prefab)
+        self.assertIn("CountUniqueTriangles(model)", self.pipeline)
+        self.assertIn("maximumTriangles", self.pipeline)
+
+    def test_scene_installation_uses_a_staged_transaction_and_restores_old_root(self):
+        start = self.pipeline.index("public static int InstallIntoWorld(")
+        end = self.pipeline.index("private static bool TryResolvePlacement(", start)
+        method = self.pipeline[start:end]
+        self.assertIn("ValidateDressingRoot(previousRoot, expected, \"existing\")", method)
+        self.assertIn("StagingRootName", method)
+        self.assertIn("RollbackRootName", method)
+        self.assertIn("ValidateDressingRoot(stagingRoot.transform, expected, \"staged\")", method)
+        self.assertIn("ValidateDressingRoot(stagingRoot.transform, expected, \"replacement\")", method)
+        self.assertIn("previousRoot.gameObject.SetActive(false)", method)
+        self.assertIn("previousRoot.gameObject.SetActive(true)", method)
+        self.assertGreater(method.index("ValidateDressingRoot(stagingRoot.transform, expected, \"replacement\")"),
+                           method.index("previousRoot.gameObject.SetActive(false)"))
+        self.assertGreater(method.index("DestroyImmediate(previousRoot.gameObject)"),
+                           method.index("ValidateDressingRoot(stagingRoot.transform, expected, \"replacement\")"))
+
+    def test_install_refuses_orphaned_rollback_or_staging_roots(self):
+        start = self.pipeline.index("public static int InstallIntoWorld(")
+        end = self.pipeline.index("private static bool TryResolvePlacement(", start)
+        method = self.pipeline[start:end]
+        guard = method.index("Transform unexpectedRollback")
+        stage = method.index("stagingRoot = new GameObject(StagingRootName)")
+        self.assertLess(guard, stage)
+        self.assertIn("unexpectedRollback || unexpectedStaging", method)
 
     def test_install_is_visual_only_and_fails_closed_on_clearance(self):
         self.assertIn("ComputeSha256(absolute)", self.pipeline)
