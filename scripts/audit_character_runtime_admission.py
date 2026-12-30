@@ -318,9 +318,8 @@ def validate_runtime_representation_contract(root: Path, manifest: dict[str, Any
         "go.AddComponent<MeshFilter>().sharedMesh = mesh;",
         "go.AddComponent<MeshRenderer>().sharedMaterial = Surface;",
         "root.AddComponent<Animation>()",
-        "clip.SetCurve(path, typeof(Transform), property + axis, curve)",
-        '"POSITION"',
-        '"COLOR_0"',
+        "clip.SetCurve(path, typeof(Transform), property + \"xyzw\"[axis], new AnimationCurve(keys))",
+        "public int POSITION, COLOR_0;",
     )
     for token in required_tokens:
         if token not in runtime:
