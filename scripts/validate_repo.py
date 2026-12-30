@@ -318,6 +318,8 @@ def main():
                     "URP must remain an explicit project dependency.")
             require("com.unity.test-framework" in dependencies,
                     "Unity Test Framework must remain an explicit project dependency.")
+            require(dependencies.get("com.unity.animation.rigging") == "6.7.0",
+                    "Runtime weapon IK must use the Unity 6 released Animation Rigging 6.7.0 package.")
         except (json.JSONDecodeError, OSError) as exc:
             errors.append(f"Invalid package manifest: {exc}")
 
@@ -327,6 +329,9 @@ def main():
         "Assets/Resources/Landing.json",
         "Assets/Scripts/Story/QuietLanding.cs",
         "Assets/Scripts/World/FieldModels.cs",
+        "Assets/Scripts/Combat/WeaponHandlingMath.cs",
+        "Assets/Scripts/Combat/WeaponMechanicalAnimator.cs",
+        "Assets/Scripts/Characters/WeaponHandlingRig.cs",
         "Assets/Scripts/Save/AdventureSaveSystem.cs",
         "Assets/Editor/FieldBuild.cs",
         "Assets/Tests/PlayMode/LandingIntegration.cs",
@@ -382,24 +387,126 @@ def main():
         errors.append(f"Invalid Landing.json model manifest: {exc}")
 
     expected_weapon_visuals = {
-        "ViperSMG": "q-guns50-submachinegun-1",
-        "Breach12": "q-guns50-shotgun-1",
-        "SentinelAR": "q-guns50-assaultrifle2-1",
-        "Longwatch": "q-guns50-sniperrifle-1",
+        "K9": "K9",
+        "AR4": "AR4",
+        "ViperSMG": "ViperSMG",
+        "Breach12": "Breach12",
+        "SentinelAR": "SentinelAR",
+        "Longwatch": "Longwatch",
     }
     weapon_visual_root = ROOT / "Assets/Resources/Models/Imported/Weapons"
+    combat_item_root = ROOT / "Assets/Resources/Models/Imported/CombatItems"
     field_models = read_text("Assets/Scripts/World/FieldModels.cs")
     require('Resources.Load<GameObject>("Models/Imported/Weapons/" + name)' in field_models,
-            "FieldModels must resolve approved imported weapon GLBs through Resources.")
+            "FieldModels must resolve imported weapon GLBs through Resources.")
+    require('Resources.Load<GameObject>("Models/Imported/CombatItems/" + name)' in field_models,
+            "FieldModels must resolve imported combat-item GLBs through Resources.")
     for weapon_id, model_key in expected_weapon_visuals.items():
         weapon_text = read_text(f"Assets/Resources/Weapons/{weapon_id}.asset")
         require(re.search(r"^\s*visualModelName:\s*" + re.escape(model_key) + r"\s*$",
                           weapon_text, re.MULTILINE) is not None,
-                f"{weapon_id} must retain its authored visual-model mapping to {model_key}.")
+                f"{weapon_id} must keep its stable visual-model mapping to {model_key}.")
         model_path = weapon_visual_root / f"{model_key}.glb"
         valid_glb = model_path.is_file() and model_path.read_bytes()[:4] == b"glTF"
         require(valid_glb,
                 f"{weapon_id} visual resource is missing or is not a GLB 2.0 payload: {model_path.relative_to(ROOT)}")
+
+    # Read source geometry once for the animation-profile contract below. The full
+    # provenance validator later in this function repeats strict schema/license checks.
+    try:
+        handling_manifest = json.loads(read_text("Documentation/Production/WEAPON_ASSET_IMPORT_MANIFEST.json"))
+        manifest_assets = {asset["id"]: asset for asset in handling_manifest.get("assets", [])}
+    except (json.JSONDecodeError, KeyError, TypeError, OSError):
+        manifest_assets = {}
+
+    # P1 weapon handling: guard actual runtime wiring and the six imported node profiles.
+    handling_math = read_text("Assets/Scripts/Combat/WeaponHandlingMath.cs")
+    mechanical_animator = read_text("Assets/Scripts/Combat/WeaponMechanicalAnimator.cs")
+    handling_rig = read_text("Assets/Scripts/Characters/WeaponHandlingRig.cs")
+    weapon_controller = read_text("Assets/Scripts/Combat/WeaponController.cs")
+    field_actor = read_text("Assets/Scripts/Characters/FieldActor.cs")
+    actor_embodiment = read_text("Assets/Scripts/Characters/ActorEmbodiment.cs")
+    require("StepSecondOrder" in handling_math and "ClampTwoBoneTarget" in handling_math and
+            "QuantizeCentisecond" in handling_math,
+            "Weapon handling math must include stable spring, reachable-annulus and 10 ms event timing.")
+    require("TwoBoneIKConstraint" in handling_rig and "RigBuilder" in handling_rig and
+            "SetWeaponPoseOwned" in handling_rig and "DefaultExecutionOrder(-100)" in handling_rig and
+            "supportArm.data=data; supportArm.weight=0f;" in handling_rig,
+            "Weapon support arm must use ordered Animation Rigging TwoBoneIK, remain inert until grip-bound, and own its procedural pose phase.")
+    input_service = read_text("Assets/Scripts/Input/MobileInputService.cs")
+    require("[DefaultExecutionOrder(-400)]" in input_service and
+            "[DefaultExecutionOrder(-300)]" in weapon_controller and
+            "[DefaultExecutionOrder(-200)]" in mechanical_animator and
+            "[DefaultExecutionOrder(-100)]" in handling_rig,
+            "Input, weapon state, mechanical animation and IK targets must update in deterministic pre-RigBuilder order.")
+    require("AdvanceReloadTimeline()" in weapon_controller and
+            "AdvanceHandlingDynamics(dt)" in weapon_controller and
+            "SetReloadProgress(progress" in weapon_controller and
+            "reloadShellsCommitted + 0.72f" in weapon_controller,
+            "Reload and recoil transforms must advance in the same frame before Animation Rigging scene sync.")
+    require("RestoreBoneChannel(ActorBone.LeftUpperArm)" in actor_embodiment,
+            "Weapon IK ownership must clear stale procedural arm offsets.")
+    require("CommitReloadAmmo" in weapon_controller and "SetReloadProgress" in weapon_controller and
+            "UpdateCameraMotion" in weapon_controller and "StepSecondOrder" in weapon_controller,
+            "WeaponController must use phase-driven reload, physical recoil and camera inertia.")
+    require("Weapon.PlayEquipAnimation()" in field_actor and
+            "handlingAnatomy" in field_actor,
+            "FieldActor must initialize the anatomical IK rig and trigger equip presentation.")
+    require("weaponHandlingRig.Initialize(animatorRig, enemyAnatomy, embodiment)" in field_actor and
+            "npcWeaponAnimator.OnShot(rifle.RoundsPerMinute, rifle.Recoil)" in field_actor,
+            "NPCs must use the shared weapon grip IK and animate mechanical nodes from actual brain shot events.")
+    require("if (!weaponPoseOwned)" in actor_embodiment,
+            "ActorEmbodiment arm pose channels must not overwrite the IK animation job.")
+    require("ExtendedBoltCycle" in mechanical_animator,
+            "Longwatch's longer bolt-mesh action must be represented explicitly, not mislabelled as hand-operated IK.")
+    profile_ids = ("K9", "AR4", "SentinelAR", "ViperSMG", "Breach12", "Longwatch")
+    for weapon_id in profile_ids:
+        require('case "' + weapon_id + '"' in mechanical_animator,
+                f"{weapon_id} requires an explicit mechanical animation calibration.")
+    expected_action_nodes = {
+        "K9": "slide",
+        "AR4": "bolt",
+        "SentinelAR": "bolt",
+        "ViperSMG": "bolt",
+        "Breach12": "bolt",
+        "Longwatch": "bolt",
+    }
+    for weapon_id, node_name in expected_action_nodes.items():
+        node_names = manifest_assets[weapon_id].get("geometry", {}).get("nodeNames", [])
+        require(node_name in node_names and "trigger" in node_names,
+                f"{weapon_id} imported geometry lacks the calibrated action/trigger mesh nodes.")
+    require(dependencies.get("com.unity.animation.rigging") == "6.7.0",
+            "Animation Rigging dependency is not pinned to the validated Unity 6 package version.")
+
+    expected_combat_items = ("CombatKnife", "FragGrenade", "SmokeGrenade", "FlashGrenade")
+    for item_id in expected_combat_items:
+        item_path = combat_item_root / f"{item_id}.glb"
+        require(item_path.is_file() and item_path.read_bytes()[:4] == b"glTF",
+                f"Combat-item visual is missing or is not GLB 2.0: {item_path.relative_to(ROOT)}")
+
+    try:
+        weapon_manifest = json.loads(read_text("Documentation/Production/WEAPON_ASSET_IMPORT_MANIFEST.json"))
+        required_ids = set(expected_weapon_visuals) | set(expected_combat_items)
+        manifest_assets = {asset["id"]: asset for asset in weapon_manifest.get("assets", [])}
+        require(set(manifest_assets) == required_ids,
+                "Weapon asset provenance manifest must cover all six firearms, knife and three grenades.")
+        require(weapon_manifest.get("upstreamCommit") == "7c5f6917fe050211ab05974baa646a0cf0bbe113",
+                "Weapon asset intake must remain pinned to the reviewed immutable upstream commit.")
+        require(weapon_manifest.get("sourceTextureResolution") == 4096 and
+                weapon_manifest.get("runtimeTextureResolution") == 2048,
+                "Weapon source masters must retain native 4K maps and Android runtime derivatives must be 2K.")
+        for asset_id, asset in manifest_assets.items():
+            require(asset.get("license") in ("CC BY 4.0", "CC0 1.0"),
+                    f"{asset_id} has no approved free asset license recorded.")
+            require(all(tuple(image.get("resolution", [])) == (2048, 2048)
+                        for image in asset.get("runtimeImages", [])) and
+                    len(asset.get("runtimeImages", [])) >= 3,
+                    f"{asset_id} runtime PBR maps must be complete 2K textures.")
+            if asset.get("kind") == "weapon":
+                require(asset.get("muzzleLocalPositionSourceAxisMinusZMetres") is not None,
+                        f"{asset_id} must record its geometry-derived muzzle marker.")
+    except (json.JSONDecodeError, KeyError, TypeError, OSError) as exc:
+        errors.append(f"Invalid weapon asset provenance manifest: {exc}")
 
     campaign_art_names = (
         "AjaxField", "CoastToForest", "Blacksite", "CypherRadio", "DispersalCore",

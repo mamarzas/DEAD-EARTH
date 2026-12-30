@@ -74,6 +74,7 @@ namespace DeadEarth.Characters
         private ThirdPersonExplorer playerMovement;
         private HealthComponent health;
         private ActorAnatomyRig anatomy;
+        private bool weaponPoseOwned;
 
         private ActorAction action = ActorAction.Idle;
         private ActorAction overrideAction = ActorAction.Idle;
@@ -215,6 +216,29 @@ namespace DeadEarth.Characters
         public float GroundSpeed => new Vector2(localPlanarVelocity.x, localPlanarVelocity.z).magnitude;
         public ActorPhysiologySnapshot Physiology => physiology.Snapshot;
 
+        /// <summary>
+        /// Prevents procedural locomotion/action offsets from overwriting the arm pose
+        /// after the Animator's Animation Rigging jobs have solved the weapon grip.
+        /// </summary>
+        public void SetWeaponPoseOwned(bool owned)
+        {
+            if (owned && !weaponPoseOwned && anatomy != null)
+            {
+                RestoreBoneChannel(ActorBone.LeftUpperArm);
+                RestoreBoneChannel(ActorBone.LeftLowerArm);
+                RestoreBoneChannel(ActorBone.RightUpperArm);
+                RestoreBoneChannel(ActorBone.RightLowerArm);
+            }
+            weaponPoseOwned = owned;
+        }
+
+        private void RestoreBoneChannel(ActorBone bone)
+        {
+            if (anatomy == null || !boneChannels.TryGetValue(bone, out PoseChannel channel))
+                return;
+            channel.Restore(anatomy.Get(bone));
+        }
+
         private void Awake()
         {
             if (autoBindOnAwake && !isBound)
@@ -269,6 +293,7 @@ namespace DeadEarth.Characters
                 string.IsNullOrEmpty(identity) ? visualRoot.name : identity);
 
             RestoreAllChannels();
+            weaponPoseOwned = false;
             anatomy = resolvedAnatomy;
             boneChannels.Clear();
             fingerChannels.Clear();
@@ -732,24 +757,27 @@ namespace DeadEarth.Characters
             float leftListen = listen * 13f;
             float rightInspect = inspect * 9f;
             float rightSignal = signal * 26f;
-            Apply(ActorBone.LeftUpperArm,
-                new Vector3(-gait * armSwing - interact * 0.45f - carry -
-                    airWeight * (3f + ascent * 8f) + descent * 3f -
-                    leftListen + inspect * 8f - reflect * 2f,
-                    0f, -carry * 0.35f - infectedHang + leftArmHit -
-                    listen * 7f + narrativeTension * 1.15f + coldShiver + leftArmInjury * 4f));
-            Apply(ActorBone.RightUpperArm,
-                new Vector3(gait * armSwing - interact - carry -
-                    airWeight * (3f + ascent * 8f) + descent * 3f -
-                    rightInspect - rightSignal - reflect * 2f,
-                    0f, carry * 0.35f + infectedHang + rightArmHit +
-                    signal * 9f + narrativeTension * 1.15f - coldShiver - rightArmInjury * 4f));
-            Apply(ActorBone.LeftLowerArm,
-                new Vector3(interactWeight * 18f + carryWeight * 20f +
-                    listen * 18f + inspect * 14f + narrativeTension * 1.6f + leftArmInjury * 13f, 0f, 0f));
-            Apply(ActorBone.RightLowerArm,
-                new Vector3(interactWeight * 26f + carryWeight * 20f +
-                    inspect * 16f - signal * 8f + narrativeTension * 1.6f + rightArmInjury * 13f, 0f, 0f));
+            if (!weaponPoseOwned)
+            {
+                Apply(ActorBone.LeftUpperArm,
+                    new Vector3(-gait * armSwing - interact * 0.45f - carry -
+                        airWeight * (3f + ascent * 8f) + descent * 3f -
+                        leftListen + inspect * 8f - reflect * 2f,
+                        0f, -carry * 0.35f - infectedHang + leftArmHit -
+                        listen * 7f + narrativeTension * 1.15f + coldShiver + leftArmInjury * 4f));
+                Apply(ActorBone.RightUpperArm,
+                    new Vector3(gait * armSwing - interact - carry -
+                        airWeight * (3f + ascent * 8f) + descent * 3f -
+                        rightInspect - rightSignal - reflect * 2f,
+                        0f, carry * 0.35f + infectedHang + rightArmHit +
+                        signal * 9f + narrativeTension * 1.15f - coldShiver - rightArmInjury * 4f));
+                Apply(ActorBone.LeftLowerArm,
+                    new Vector3(interactWeight * 18f + carryWeight * 20f +
+                        listen * 18f + inspect * 14f + narrativeTension * 1.6f + leftArmInjury * 13f, 0f, 0f));
+                Apply(ActorBone.RightLowerArm,
+                    new Vector3(interactWeight * 26f + carryWeight * 20f +
+                        inspect * 16f - signal * 8f + narrativeTension * 1.6f + rightArmInjury * 13f, 0f, 0f));
+            }
 
             float crouchLeg = crouch * crouchBend;
             float leftLeg = gait * legSwing * (1f - leftLegInjury * 0.34f);
@@ -953,6 +981,7 @@ namespace DeadEarth.Characters
 
         private void OnDisable()
         {
+            weaponPoseOwned = false;
             RestoreAllChannels();
         }
 

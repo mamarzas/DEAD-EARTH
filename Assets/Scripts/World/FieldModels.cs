@@ -129,6 +129,11 @@ namespace DeadEarth.World
                 // Editor ScriptedImporter. Keep these out of the legacy custom .bytes reader.
                 prefab = Resources.Load<GameObject>("Models/Imported/Weapons/" + name);
 
+                // First-class combat-item visuals (knife and throwable props) use the same
+                // glTFast prefab contract but remain separate from firearm definitions.
+                if (!prefab)
+                    prefab = Resources.Load<GameObject>("Models/Imported/CombatItems/" + name);
+
                 // Additive native character-prefab path. Existing .bytes assets remain untouched.
                 if (!prefab)
                     prefab = Resources.Load<GameObject>("Models/Imported/Characters/" + name);

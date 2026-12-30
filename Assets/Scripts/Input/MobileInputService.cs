@@ -5,7 +5,7 @@ using DeadEarth.Settings;
 namespace DeadEarth.Input
 {
     /// <summary>Single source of truth for touch UI, fallback touch and desktop input.</summary>
-    [DefaultExecutionOrder(-100)]
+    [DefaultExecutionOrder(-400)]
     [DisallowMultipleComponent]
     public sealed class MobileInputService : MonoBehaviour
     {

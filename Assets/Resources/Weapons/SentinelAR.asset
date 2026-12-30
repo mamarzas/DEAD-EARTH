@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SentinelAR
   m_EditorClassIdentifier:
   weaponId: SentinelAR
-  visualModelName: q-guns50-assaultrifle2-1
+  visualModelName: SentinelAR
   visualLocalPosition: {x: 0, y: 0, z: 0}
   visualLocalEuler: {x: 0, y: 0, z: 0}
   visualLocalScale: {x: 1, y: 1, z: 1}

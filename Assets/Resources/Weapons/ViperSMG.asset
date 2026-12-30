@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ViperSMG
   m_EditorClassIdentifier:
   weaponId: ViperSMG
-  visualModelName: q-guns50-submachinegun-1
+  visualModelName: ViperSMG
   visualLocalPosition: {x: 0, y: 0, z: 0}
   visualLocalEuler: {x: 0, y: 0, z: 0}
   visualLocalScale: {x: 1, y: 1, z: 1}
