@@ -22,8 +22,8 @@ class MobileRuntimeBudgetIntegrationContracts(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn("TimingSampleFreshnessSeconds = 2.50f", source)
-        self.assertIn("lastCpuSampleAt = Time.unscaledTime", source)
-        self.assertIn("lastGpuSampleAt = Time.unscaledTime", source)
+        self.assertIn("lastCpuSampleAt = now", source)
+        self.assertIn("lastGpuSampleAt = now", source)
         self.assertIn("MobileRuntimeBudgetPolicy.HasFreshSamples", source)
         self.assertIn("cpuSamplesFresh", source)
         self.assertIn("gpuSamplesFresh", source)
