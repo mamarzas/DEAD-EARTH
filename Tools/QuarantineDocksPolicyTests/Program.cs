@@ -58,12 +58,19 @@ static class Program
         QuarantineDocksAlertDirectorState state = QuarantineDocksAlertDirectorState.CreateInitial();
         Check(!QuarantineDocksAlertDirector.Tick(ref state, 2, float.NaN, Threshold, HoldSeconds, 1f),
             "NaN alert must not arm");
+        Check(!QuarantineDocksAlertDirector.Tick(ref state, 2, -0.01f, Threshold, HoldSeconds, 1.5f),
+            "alert below zero must fail closed");
+        Check(!QuarantineDocksAlertDirector.Tick(ref state, 2, 100.01f, Threshold, HoldSeconds, 1.75f),
+            "alert above 100 must fail closed");
         Check(!QuarantineDocksAlertDirector.Tick(ref state, 2, 90f, float.PositiveInfinity, HoldSeconds, 2f),
             "infinite threshold must not arm");
         Check(!QuarantineDocksAlertDirector.Tick(ref state, 2, 90f, Threshold, float.NaN, 3f),
             "NaN hold duration must not arm");
         Check(!QuarantineDocksAlertDirector.Tick(ref state, 2, 90f, Threshold, HoldSeconds, float.PositiveInfinity),
             "infinite clock must not arm");
+        state.HighAlertSince = float.NaN;
+        Check(!QuarantineDocksAlertDirector.Tick(ref state, 2, 90f, Threshold, HoldSeconds, 19.5f),
+            "corrupted internal hold timestamp must reset instead of dispatching");
         Check(!QuarantineDocksAlertDirector.Tick(ref state, 2, 90f, Threshold, HoldSeconds, 20f),
             "first valid sample after invalid data starts a fresh interval");
         Check(!QuarantineDocksAlertDirector.Tick(ref state, 2, 90f, Threshold, HoldSeconds, 19f),

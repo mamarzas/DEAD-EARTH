@@ -33,8 +33,9 @@ namespace DeadEarth.Encounters
             if (state.HighAlertDispatched)
                 return false;
 
-            if (phase != 2 || !IsFinite(alertLevel) || !IsFinite(threshold) ||
-                !IsFinite(holdSeconds) || !IsFinite(unscaledTime) ||
+            if (phase != 2 || !IsFinite(alertLevel) || alertLevel < 0f || alertLevel > 100f ||
+                !IsFinite(threshold) || !IsFinite(holdSeconds) || !IsFinite(unscaledTime) ||
+                !IsFinite(state.HighAlertSince) ||
                 threshold < 50f || threshold > 95f ||
                 holdSeconds < 1f || holdSeconds > 10f || unscaledTime < 0f)
             {

@@ -55,6 +55,13 @@ namespace DeadEarth.Tests
             Assert.IsFalse(QuarantineDocksAlertDirector.Tick(
                 ref state, 2, float.NaN, Threshold, HoldSeconds, 10f));
             Assert.IsFalse(QuarantineDocksAlertDirector.Tick(
+                ref state, 2, -0.01f, Threshold, HoldSeconds, 10.5f));
+            Assert.IsFalse(QuarantineDocksAlertDirector.Tick(
+                ref state, 2, 100.01f, Threshold, HoldSeconds, 10.75f));
+            state.HighAlertSince = float.NaN;
+            Assert.IsFalse(QuarantineDocksAlertDirector.Tick(
+                ref state, 2, 70f, Threshold, HoldSeconds, 10.875f));
+            Assert.IsFalse(QuarantineDocksAlertDirector.Tick(
                 ref state, 2, 70f, float.PositiveInfinity, HoldSeconds, 11f));
             Assert.IsFalse(QuarantineDocksAlertDirector.Tick(
                 ref state, 2, 70f, Threshold, HoldSeconds, float.NaN));
