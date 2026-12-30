@@ -204,8 +204,12 @@ def _validate_system_owners(root: Path, contract: dict[str, Any], errors: list[s
         errors.append("contract: 'systems' must be a non-empty array")
         return
 
-    source_root = root / "Assets/Scripts"
-    sources = sorted(source_root.rglob("*.cs")) if source_root.is_dir() else []
+    assets_root = root / "Assets"
+    source_root = assets_root / "Scripts"
+    sources = sorted(
+        path for path in assets_root.rglob("*.cs")
+        if not ({"test", "tests"} & {part.casefold() for part in path.relative_to(assets_root).parts})
+    ) if assets_root.is_dir() else []
     contents: dict[Path, str] = {}
     for path in sources:
         try:
@@ -248,16 +252,23 @@ def _validate_system_owners(root: Path, contract: dict[str, Any], errors: list[s
 
         declarations: list[tuple[Path, int, set[str]]] = []
         for path, source in contents.items():
+            namespaces = _declared_namespaces(source)
+            # Count the fully-qualified owner across all production assemblies,
+            # including Editor tooling, but not unrelated types with the same
+            # short name in another namespace or test-only fixtures.
+            namespace_matches = expected_namespace in namespaces if expected_namespace else not namespaces
+            if not namespace_matches:
+                continue
             count = _class_declarations(source, class_name)
             if count:
-                declarations.append((path, count, _declared_namespaces(source)))
+                declarations.append((path, count, namespaces))
         total = sum(count for _, count, _ in declarations)
         if total != 1:
             locations = ", ".join(
                 f"{path.relative_to(root).as_posix()} ({count})" for path, count, _ in declarations
             ) or "none"
             errors.append(
-                f"system '{system_id}' owner '{owner}' must be declared exactly once in runtime source; "
+                f"system '{system_id}' owner '{owner}' must be declared exactly once in production source; "
                 f"found {total}: {locations}"
             )
             continue
