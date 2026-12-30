@@ -724,13 +724,6 @@ namespace DeadEarth.EditorTools
                 report.AppendLine("| LODGroups | " + lods.Length + " |");
             }
 
-            report.AppendLine();
-            report.AppendLine("## Summary");
-            report.AppendLine();
-            report.AppendLine("- PASS: " + pass);
-            report.AppendLine("- WARN: " + warn);
-            report.AppendLine("- FAIL: " + fail);
-            report.AppendLine();
             // The CC0 install is audited separately from Terrain vegetation so legacy
             // tree/detail population thresholds and mission IDs remain untouched.
             int cc0PrefabFamilies = 0;
@@ -756,20 +749,91 @@ namespace DeadEarth.EditorTools
                 int cc0Instances = cc0Root.childCount;
                 LODGroup[] cc0LodGroups = cc0Root.GetComponentsInChildren<LODGroup>(true);
                 Collider[] cc0Colliders = cc0Root.GetComponentsInChildren<Collider>(true);
-                bool lodChainsValid = cc0LodGroups.Length == 35;
-                foreach (LODGroup group in cc0LodGroups)
+                bool lodChainsValid = cc0LodGroups.Length == 35 && cc0Instances == 35;
+                bool cc0RendererBindingsValid = true;
+                bool cc0BoundsValid = true;
+                bool cc0StaticFlagsValid = true;
+                foreach (Transform instance in cc0Root)
                 {
+                    LODGroup group = instance.GetComponent<LODGroup>();
+                    if (!group)
+                    {
+                        lodChainsValid = false;
+                        cc0RendererBindingsValid = false;
+                        cc0BoundsValid = false;
+                        cc0StaticFlagsValid = false;
+                        continue;
+                    }
+
+                    StaticEditorFlags flags = GameObjectUtility.GetStaticEditorFlags(instance.gameObject);
+                    cc0StaticFlagsValid &= (flags & StaticEditorFlags.OccludeeStatic) != 0;
+
                     LOD[] lods = group.GetLODs();
-                    lodChainsValid &= lods.Length == 4 &&
-                        lods[0].renderers != null && lods[0].renderers.Length > 0 &&
-                        lods[1].renderers != null && lods[1].renderers.Length > 0 &&
-                        lods[2].renderers != null && lods[2].renderers.Length > 0 &&
-                        lods[3].renderers != null && lods[3].renderers.Length == 0;
+                    if (lods == null || lods.Length != 4)
+                    {
+                        lodChainsValid = false;
+                        continue;
+                    }
+
+                    float previousThreshold = float.PositiveInfinity;
+                    for (int lodIndex = 0; lodIndex < 3; lodIndex++)
+                    {
+                        LOD lod = lods[lodIndex];
+                        bool hasRenderers = lod.renderers != null && lod.renderers.Length > 0;
+                        bool validThreshold = !float.IsNaN(lod.screenRelativeTransitionHeight) &&
+                            !float.IsInfinity(lod.screenRelativeTransitionHeight) &&
+                            lod.screenRelativeTransitionHeight > 0f &&
+                            lod.screenRelativeTransitionHeight < previousThreshold;
+                        lodChainsValid &= hasRenderers && validThreshold;
+                        previousThreshold = lod.screenRelativeTransitionHeight;
+
+                        if (lod.renderers == null) continue;
+                        foreach (Renderer renderer in lod.renderers)
+                        {
+                            if (!renderer)
+                            {
+                                cc0RendererBindingsValid = false;
+                                cc0BoundsValid = false;
+                                continue;
+                            }
+
+                            Material[] materials = renderer.sharedMaterials;
+                            if (materials == null || materials.Length == 0)
+                                cc0RendererBindingsValid = false;
+                            else
+                                foreach (Material material in materials)
+                                    if (!material || !material.shader)
+                                        cc0RendererBindingsValid = false;
+
+                            Bounds bounds = renderer.bounds;
+                            Vector3 size = bounds.size;
+                            cc0BoundsValid &= size.sqrMagnitude > 0.0001f &&
+                                !float.IsNaN(bounds.center.x) && !float.IsInfinity(bounds.center.x) &&
+                                !float.IsNaN(bounds.center.y) && !float.IsInfinity(bounds.center.y) &&
+                                !float.IsNaN(bounds.center.z) && !float.IsInfinity(bounds.center.z) &&
+                                !float.IsNaN(size.x) && !float.IsInfinity(size.x) &&
+                                !float.IsNaN(size.y) && !float.IsInfinity(size.y) &&
+                                !float.IsNaN(size.z) && !float.IsInfinity(size.z);
+                        }
+                    }
+
+                    lodChainsValid &= lods[3].renderers != null && lods[3].renderers.Length == 0 &&
+                        group.fadeMode == LODFadeMode.CrossFade && group.animateCrossFading;
                 }
+
                 Check("CC0 supplemental scene instances", cc0Instances == 35,
                     cc0Instances + "/35 authored visual-only source instances are installed.");
-                Check("CC0 three-LOD plus cull-tail groups", lodChainsValid,
-                    cc0LodGroups.Length + " LODGroups; each must contain LOD0/1/2 renderers and an empty cull tail.");
+                Check("CC0 three ordered LODs plus cull-tail groups", lodChainsValid,
+                    cc0LodGroups.Length + " LODGroups; each must contain three non-empty descending LODs and an empty cull tail with cross-fade enabled.");
+                Check("CC0 renderer and material bindings", cc0RendererBindingsValid,
+                    cc0RendererBindingsValid ? "Every LOD renderer has a live material and shader binding." :
+                        "At least one imported LOD renderer or material binding is missing.");
+                Check("CC0 finite non-zero renderer bounds", cc0BoundsValid,
+                    cc0BoundsValid ? "All generated LOD renderers have finite non-zero world bounds." :
+                        "At least one generated LOD renderer has invalid bounds.");
+                Check("CC0 static visibility flags", cc0StaticFlagsValid,
+                    cc0StaticFlagsValid ? "Every supplemental instance retains OccludeeStatic." :
+                        "At least one supplemental instance is missing the OccludeeStatic flag.");
                 Check("CC0 collision isolation", cc0Colliders.Length == 0,
                     cc0Colliders.Length + " colliders under the supplemental root; expected zero.");
             }
@@ -781,6 +845,13 @@ namespace DeadEarth.EditorTools
                 Check("CC0 collision isolation", false, "No supplemental root available for collider inspection.");
             }
 
+            report.AppendLine();
+            report.AppendLine("## Summary");
+            report.AppendLine();
+            report.AppendLine("- PASS: " + pass);
+            report.AppendLine("- WARN: " + warn);
+            report.AppendLine("- FAIL: " + fail);
+            report.AppendLine();
             report.AppendLine("## Required manual release gates");
             report.AppendLine();
             report.AppendLine("1. Open Chapter01 in Unity and inspect the coast, terrain joins, landmarks and route readability in Scene and Game views.");
