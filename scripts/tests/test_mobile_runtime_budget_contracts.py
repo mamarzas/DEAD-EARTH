@@ -32,6 +32,13 @@ class MobileRuntimeBudgetIntegrationContracts(unittest.TestCase):
         )
         self.assertIn("age >= 0f && age <= maximumAgeSeconds", policy)
         self.assertIn("SampleAgeSeconds", policy)
+        no_evidence = source.index("if (!MobileRuntimeBudgetPolicy.CanEvaluateBudget(")
+        reset_pressure = source.index("pressureSince = -1f;", no_evidence)
+        reset_recovery = source.index("stableSince = -1f;", reset_pressure)
+        early_return = source.index("return;", reset_recovery)
+        self.assertLess(no_evidence, reset_pressure)
+        self.assertLess(reset_pressure, reset_recovery)
+        self.assertLess(reset_recovery, early_return)
         harness = (ROOT / "Tools/MobileRuntimeBudgetPolicyTests/Program.cs").read_text(
             encoding="utf-8"
         )
