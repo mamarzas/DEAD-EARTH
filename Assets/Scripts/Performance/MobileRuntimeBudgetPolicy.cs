@@ -45,6 +45,21 @@ namespace DeadEarth.Performance
             return IsFinite(age) && age >= 0f ? age : -1f;
         }
 
+        /// <summary>
+        /// Discards an accumulated ring-buffer window after a provider gap or clock rewind.
+        /// This prevents old samples from remaining in a percentile after a single fresh
+        /// sample arrives and makes the source eligible again.
+        /// </summary>
+        public static bool ShouldResetSampleWindow(
+            bool hasPreviousSamples,
+            float nowSeconds,
+            float lastSampleAtSeconds,
+            float maximumAgeSeconds)
+        {
+            return hasPreviousSamples &&
+                   !HasFreshSamples(true, nowSeconds, lastSampleAtSeconds, maximumAgeSeconds);
+        }
+
         public static bool HasStableFrameTime(
             bool enoughCpuSamples,
             float cpuP95Milliseconds,
