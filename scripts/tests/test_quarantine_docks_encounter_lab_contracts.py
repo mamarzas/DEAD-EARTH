@@ -98,7 +98,7 @@ class QuarantineDocksEncounterLabContractTests(unittest.TestCase):
         self.assertIn("CI Encounter Lab generation is create-only", builder)
         self.assertIn("ValidateScenarioRoutes(navigation)", builder)
         self.assertIn("NavMeshPathStatus.PathComplete", builder)
-        self.assertIn("BuildSettingsUnchanged", builder)
+        self.assertIn("buildSettingsUnchanged", builder)
         workflow = source(".github/workflows/quarantine-docks-encounter-lab-generation.yml")
         self.assertIn("workflow_dispatch", workflow)
         self.assertIn("confirm_generation", workflow)
@@ -109,8 +109,8 @@ class QuarantineDocksEncounterLabContractTests(unittest.TestCase):
 
     def test_generated_encounter_scene_reference_audit_stages_only_referenced_unity_metas(self):
         audit = source("scripts/audit_encounter_scene_references.py")
-        self.assertIn("git ls-files", audit)
-        self.assertIn("git add", audit)
+        self.assertIn('"ls-files"', audit)
+        self.assertIn('"add"', audit)
         self.assertIn("AssetStaging", audit)
         self.assertNotIn("git add -A", audit)
 

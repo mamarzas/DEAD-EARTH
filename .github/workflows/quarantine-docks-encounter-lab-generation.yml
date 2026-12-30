@@ -92,6 +92,7 @@ jobs:
           projectPath: .
           unityVersion: 6000.7.1f1
           targetPlatform: StandaloneLinux64
+          manualExit: true
           buildMethod: DeadEarth.Editor.QuarantineDocksEncounterLabBuilder.GenerateForCIAndBuild
           customParameters: -deadEarthGenerateQuarantineDocksBlockout -deadEarthGenerateQuarantineDocksLab -deadEarthAllowDestructiveEditorOperations
           buildsPath: build
