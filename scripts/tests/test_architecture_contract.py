@@ -3,8 +3,10 @@ import tempfile
 import unittest
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import audit_architecture_contract as architecture_contract
 from audit_architecture_contract import audit_repository
 
 
@@ -12,6 +14,16 @@ class ArchitectureContractTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
+        self.required_assemblies_patch = patch.object(
+            architecture_contract, "REQUIRED_ASSEMBLY_NAMES",
+            frozenset({"DeadEarth.Runtime", "DeadEarth.Editor", "DeadEarth.EditTests", "DeadEarth.PlayTests"}),
+        )
+        self.required_systems_patch = patch.object(
+            architecture_contract, "REQUIRED_SYSTEM_IDS",
+            frozenset({"app-flow", "campaign", "save"}),
+        )
+        self.required_assemblies_patch.start()
+        self.required_systems_patch.start()
         for relative in (
             "Assets/Scripts",
             "Assets/Editor",
@@ -26,6 +38,8 @@ class ArchitectureContractTests(unittest.TestCase):
         self._write_contract()
 
     def tearDown(self):
+        self.required_assemblies_patch.stop()
+        self.required_systems_patch.stop()
         self.temp.cleanup()
 
     def _write_asmdefs(self):
@@ -145,6 +159,22 @@ class ArchitectureContractTests(unittest.TestCase):
         path.write_text(json.dumps(data), encoding="utf-8")
         errors = audit_repository(self.root)
         self.assertTrue(any("assembly name" in item.lower() for item in errors), errors)
+
+    def test_contract_cannot_drop_a_required_assembly_boundary(self):
+        path = self.root / "Documentation/Architecture/OWNERSHIP_CONTRACT.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["assemblies"] = [a for a in data["assemblies"] if a["name"] != "DeadEarth.PlayTests"]
+        path.write_text(json.dumps(data), encoding="utf-8")
+        errors = audit_repository(self.root)
+        self.assertTrue(any("missing required assembly contract" in item.lower() for item in errors), errors)
+
+    def test_contract_cannot_drop_a_required_system_owner(self):
+        path = self.root / "Documentation/Architecture/OWNERSHIP_CONTRACT.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["systems"] = [s for s in data["systems"] if s["id"] != "campaign"]
+        path.write_text(json.dumps(data), encoding="utf-8")
+        errors = audit_repository(self.root)
+        self.assertTrue(any("missing required system owner" in item.lower() for item in errors), errors)
 
 
 if __name__ == "__main__":
