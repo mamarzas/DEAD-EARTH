@@ -11,6 +11,7 @@ BUILDER = ROOT / "Assets/Editor/RedBayOpenWorldBuilder.cs"
 PIPELINE = ROOT / "Assets/Editor/RedBayCC0AssetPipeline.cs"
 AUDIT = ROOT / "Assets/Editor/RedBayOpenWorldAudit.cs"
 EDITOR_TESTS = ROOT / "Assets/Tests/EditMode/RedBayCc0AssetPipelineTests.cs"
+WORKFLOW = ROOT / ".github/workflows/unity-ci.yml"
 
 
 class RedBayCc0AssetPipelineContracts(unittest.TestCase):
@@ -20,6 +21,7 @@ class RedBayCc0AssetPipelineContracts(unittest.TestCase):
         cls.pipeline = PIPELINE.read_text(encoding="utf-8")
         cls.audit = AUDIT.read_text(encoding="utf-8")
         cls.editor_tests = EDITOR_TESTS.read_text(encoding="utf-8")
+        cls.workflow = WORKFLOW.read_text(encoding="utf-8")
 
     def test_hash_and_prefab_preflight_precedes_world_replacement(self):
         verify = self.builder.index("RedBayCC0AssetPipeline.EnsurePrefabsBuilt();")
@@ -123,6 +125,11 @@ class RedBayCc0AssetPipelineContracts(unittest.TestCase):
             "RedBayCC0AssetPipeline.EnsurePrefabsBuilt();",
         ):
             self.assertIn(contract, self.editor_tests)
+
+    def test_unity_validation_persists_generated_cc0_prefabs_and_import_metadata(self):
+        self.assertIn("Assets/Generated/RedBayCC0 \\", self.workflow)
+        self.assertIn("find Assets -type f -name '*.meta' -print0", self.workflow)
+        self.assertIn("Unity is the sole authority for GUID generation", self.workflow)
 
     def test_install_is_visual_only_and_fails_closed_on_clearance(self):
         self.assertIn("ComputeSha256(absolute)", self.pipeline)
