@@ -641,7 +641,76 @@ namespace DeadEarth.EditorTools
                     ", expected " + spec.expectedWorldInstances + ".");
             if (!requiredIds.SetEquals(modelIds))
                 throw new InvalidDataException("The placement/review registry must account for all nine GLB model families exactly once.");
+
+            ValidateAuthoredStaticPlacementGeometry(spec, registry.assets);
             return requiredIds;
+        }
+
+        private static void ValidateAuthoredStaticPlacementGeometry(
+            PlacementDocument spec, Candidate[] candidates)
+        {
+            var candidateById = new Dictionary<string, Candidate>(StringComparer.Ordinal);
+            foreach (Candidate candidate in candidates)
+                if (candidate.format == "GLB")
+                    candidateById.Add(candidate.id, candidate);
+
+            var accepted = new List<InstallPlan>(spec.expectedWorldInstances);
+            foreach (PlacementGroup group in spec.placementSets)
+            {
+                Candidate candidate;
+                if (!candidateById.TryGetValue(group.assetId, out candidate))
+                    throw new InvalidDataException("No verified GLB source exists for placement group " + group.assetId + ".");
+
+                foreach (Placement placement in group.placements)
+                {
+                    foreach (RouteExclusion route in spec.constraints.routes)
+                    {
+                        float distance = DistanceToPolyline(placement, route.points);
+                        if (distance + 0.0001f < route.clearanceM)
+                            throw new InvalidDataException(group.assetId + " violates authored route clearance " +
+                                route.id + " (" + distance.ToString("F2") + " m).");
+                    }
+
+                    foreach (PoiExclusion poi in spec.constraints.pointsOfInterest)
+                    {
+                        float clearance = Vector2.Distance(
+                            new Vector2(placement.x, placement.z),
+                            new Vector2(poi.x, poi.z)) - poi.radiusM;
+                        if (clearance + 0.0001f < group.minPoiClearanceM)
+                            throw new InvalidDataException(group.assetId + " violates authored POI clearance " +
+                                poi.id + " (" + clearance.ToString("F2") + " m).");
+                    }
+
+                    float riverDistance = Mathf.Abs(placement.x - RiverCenterX(placement.z));
+                    if (riverDistance + 0.0001f < group.minRiverDistanceM)
+                        throw new InvalidDataException(group.assetId + " violates the authored active-channel envelope (" +
+                            riverDistance.ToString("F2") + " m).");
+
+                    foreach (InstallPlan previous in accepted)
+                    {
+                        float centerDistance = Vector2.Distance(
+                            new Vector2(placement.x, placement.z),
+                            new Vector2(previous.placement.x, previous.placement.z));
+                        if (centerDistance + 0.0001f < spec.minimumSupplementalInstanceSpacingM)
+                            throw new InvalidDataException("Authored CC0 placements violate " +
+                                spec.minimumSupplementalInstanceSpacingM.ToString("F2") + " m peer spacing.");
+                        if (!HasFootprintClearance(candidate, placement,
+                            previous.candidate, previous.placement, MinimumFootprintClearanceM))
+                            throw new InvalidDataException("Authored CC0 footprint overlap or clearance violation: " +
+                                group.assetId + " / " + previous.group.assetId + ".");
+                    }
+
+                    accepted.Add(new InstallPlan
+                    {
+                        candidate = candidate,
+                        group = group,
+                        placement = placement
+                    });
+                }
+            }
+
+            if (accepted.Count != ExpectedWorldInstances)
+                throw new InvalidDataException("Static authored placement validation did not account for all 35 instances.");
         }
 
         private static bool IsSafeId(string value)
