@@ -14,6 +14,27 @@ from pathlib import Path
 from typing import Any
 
 CONTRACT_RELATIVE = Path("Documentation/Architecture/OWNERSHIP_CONTRACT.json")
+REQUIRED_ASSEMBLY_NAMES = frozenset({
+    "DeadEarth.Runtime",
+    "DeadEarth.Editor",
+    "DeadEarth.EditTests",
+    "DeadEarth.PlayTests",
+})
+REQUIRED_SYSTEM_IDS = frozenset({
+    "application-flow",
+    "settings-and-settings-persistence",
+    "input-routing",
+    "player-root-motion",
+    "actor-action-routing",
+    "actor-embodiment",
+    "weapon-combat",
+    "enemy-tactical-ai",
+    "campaign-progression",
+    "save-persistence",
+    "world-consequences",
+    "chapter01-world-streaming",
+    "audio-routing-and-pooling",
+})
 
 
 def _read_json(path: Path, label: str, errors: list[str]) -> dict[str, Any] | None:
@@ -82,6 +103,13 @@ def _validate_assemblies(root: Path, contract: dict[str, Any], errors: list[str]
     if not isinstance(assemblies, list) or not assemblies:
         errors.append("contract: 'assemblies' must be a non-empty array")
         return
+
+    contract_names = {
+        entry.get("name") for entry in assemblies
+        if isinstance(entry, dict) and isinstance(entry.get("name"), str)
+    }
+    for missing in sorted(REQUIRED_ASSEMBLY_NAMES - contract_names):
+        errors.append(f"contract: missing required assembly contract '{missing}'")
 
     declared_names: dict[str, str] = {}
     for index, entry in enumerate(assemblies):
@@ -246,6 +274,9 @@ def _validate_system_owners(root: Path, contract: dict[str, Any], errors: list[s
                 f"system '{system_id}' owner '{owner}' must declare namespace {expected_namespace!r}; "
                 f"found {sorted(namespaces)!r}"
             )
+
+    for missing in sorted(REQUIRED_SYSTEM_IDS - seen_ids):
+        errors.append(f"contract: missing required system owner '{missing}'")
 
 
 def audit_repository(root: Path) -> list[str]:
