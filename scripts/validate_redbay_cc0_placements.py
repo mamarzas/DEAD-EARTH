@@ -240,6 +240,11 @@ def _validate_candidate_registry(
 
         if set(lod_by_level) != EXPECTED_LOD_LEVELS or set(download_by_level) != EXPECTED_LOD_LEVELS:
             raise ValidationError(f"{asset_id}: LOD0, LOD1 and LOD2 must each appear exactly once.")
+        lod0, lod1, lod2 = (lod_by_level[level] for level in (0, 1, 2))
+        if not (lod0["triangles"] > lod1["triangles"] > lod2["triangles"]):
+            raise ValidationError(f"{asset_id}: source LOD triangle budgets must decrease monotonically.")
+        if not (lod0["bytes"] > lod1["bytes"] > lod2["bytes"]):
+            raise ValidationError(f"{asset_id}: source LOD payload bytes must decrease monotonically.")
 
         downloaded_files = asset.get("downloadedFiles")
         if not isinstance(downloaded_files, list) or len(downloaded_files) != 3:
