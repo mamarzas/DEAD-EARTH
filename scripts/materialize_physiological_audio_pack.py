@@ -288,6 +288,35 @@ def _validate_wav(data: bytes, clip: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+
+def _safe_resource_destination(project_root: Path, resource_path: str) -> Path:
+    """Resolve a whitelisted Resources path without following repository symlinks."""
+    if not isinstance(resource_path, str) or not resource_path or "\\" in resource_path:
+        _fail("Invalid physiological Resources destination path.")
+    relative = PurePosixPath(resource_path)
+    if relative.is_absolute() or any(part in ("", ".", "..") for part in relative.parts):
+        _fail(f"Unsafe physiological Resources destination: {resource_path!r}")
+
+    root = Path(project_root).resolve()
+    destination = root.joinpath(*relative.parts)
+    current = root
+    for part in relative.parts[:-1]:
+        current = current / part
+        if current.is_symlink():
+            _fail(f"Refusing a symlinked Resources directory: {current}")
+        if current.exists() and not current.is_dir():
+            _fail(f"Resources destination parent is not a directory: {current}")
+
+    if destination.is_symlink():
+        _fail(f"Refusing a symlinked physiological WAV destination: {destination}")
+
+    try:
+        destination.parent.resolve().relative_to(root)
+    except ValueError:
+        _fail(f"Physiological WAV destination escapes the project root: {destination}")
+    return destination
+
+
 def materialize_archive(*, archive_bytes: bytes, project_root: Path,
                         contract: dict[str, Any], installer_source: str,
                         runtime_source: str) -> dict[str, Any]:
@@ -354,12 +383,12 @@ def materialize_archive(*, archive_bytes: bytes, project_root: Path,
         pending: list[tuple[dict[str, Any], bytes, dict[str, Any]]] = []
         already_current: list[dict[str, Any]] = []
         for clip, payload, wav_info in validated:
-            destination = project_root / clip["resourcePath"]
+            destination = _safe_resource_destination(project_root, clip["resourcePath"])
             ogg = destination.with_suffix(".ogg")
-            if ogg.exists():
+            if ogg.is_symlink() or ogg.exists():
                 _fail(f"An OGG asset already uses this Resources key: {ogg}")
             if destination.exists():
-                if not destination.is_file():
+                if not destination.is_file() or destination.is_symlink():
                     _fail(f"Destination is not a regular file: {destination}")
                 if _sha256(destination.read_bytes()) != clip["sha256"]:
                     _fail(f"Refusing to overwrite unknown or artist-authored audio: {destination}")
@@ -373,8 +402,9 @@ def materialize_archive(*, archive_bytes: bytes, project_root: Path,
         try:
             staged: list[tuple[Path, Path, dict[str, Any], dict[str, Any]]] = []
             for clip, payload, wav_info in pending:
-                target = project_root / clip["resourcePath"]
+                target = _safe_resource_destination(project_root, clip["resourcePath"])
                 target.parent.mkdir(parents=True, exist_ok=True)
+                target = _safe_resource_destination(project_root, clip["resourcePath"])
                 stage = stage_root / (clip["name"] + ".wav")
                 stage.write_bytes(payload)
                 if _sha256(stage.read_bytes()) != clip["sha256"]:
@@ -382,8 +412,9 @@ def materialize_archive(*, archive_bytes: bytes, project_root: Path,
                 staged.append((stage, target, clip, wav_info))
 
             for stage, target, clip, wav_info in staged:
-                if target.exists():
-                    _fail(f"Target appeared during commit; refusing overwrite: {target}")
+                verified_target = _safe_resource_destination(project_root, clip["resourcePath"])
+                if verified_target != target or target.exists() or target.is_symlink():
+                    _fail(f"Target changed during commit; refusing overwrite: {target}")
                 os.replace(stage, target)
                 created.append(target)
         except Exception:
