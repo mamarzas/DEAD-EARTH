@@ -202,6 +202,18 @@ namespace DeadEarth.Tests
                 Transform canonicalBeforeFailure = world.transform.Find(DressingRootName);
                 Assert.That(canonicalBeforeFailure, Is.Not.Null);
 
+                // Detach the accepted snapshot from its source prefabs. Editing the
+                // generated prefab below must affect the staged replacement only,
+                // never retroactively invalidate the previously accepted scene root.
+                foreach (Transform acceptedInstance in canonicalBeforeFailure)
+                {
+                    PrefabUtility.UnpackPrefabInstance(
+                        acceptedInstance.gameObject,
+                        PrefabUnpackMode.Completely,
+                        InteractionMode.AutomatedAction);
+                    Assert.That(PrefabUtility.IsPartOfPrefabInstance(acceptedInstance.gameObject), Is.False);
+                }
+
                 prefabContents = PrefabUtility.LoadPrefabContents(damagedPrefabPath);
                 contentsLoaded = true;
                 prefabContents.AddComponent<BoxCollider>();
