@@ -29,6 +29,7 @@ namespace DeadEarth.EditorTools
         private const int ExpectedCandidateFamilies = 9;
         private const int ExpectedUndownloadedTextureCandidates = 2;
         private const int ExpectedWorldInstances = 35;
+        private const float MinimumFootprintClearanceM = 0.25f;
 
         [Serializable] private sealed class RegistryDocument { public int schemaVersion; public Candidate[] assets; }
         [Serializable] private sealed class Candidate
@@ -41,12 +42,14 @@ namespace DeadEarth.EditorTools
             public bool imported;
             public bool runtimePromotionAllowed;
             public string integrationTarget;
+            public DimensionsRecord dimensionsMeters;
             public string sourcePage;
             public LicenseRecord license;
             public LodRecord[] lods;
             public IntegrityRecord sourceIntegrity;
             public DownloadedFileRecord[] downloadedFiles;
         }
+        [Serializable] private sealed class DimensionsRecord { public float x, y, z; }
         [Serializable] private sealed class LicenseRecord { public string spdx; public string evidenceUrl; }
         [Serializable] private sealed class IntegrityRecord
         {
@@ -233,7 +236,7 @@ namespace DeadEarth.EditorTools
                 foreach (Placement sourcePlacement in group.placements)
                 {
                     Placement resolved;
-                    if (!TryResolvePlacement(spec.constraints, group, sourcePlacement, terrain,
+                    if (!TryResolvePlacement(spec.constraints, candidate, group, sourcePlacement, terrain,
                         plan, spec.minimumSupplementalInstanceSpacingM, out resolved))
                         throw new InvalidOperationException("No route/POI/channel/tree-clear location was found within 8 m of " +
                             group.assetId + " at (" + sourcePlacement.x.ToString("F1") + ", " +
@@ -374,14 +377,14 @@ namespace DeadEarth.EditorTools
         }
 
         private static bool TryResolvePlacement(
-            PlacementConstraints constraints, PlacementGroup group, Placement source,
+            PlacementConstraints constraints, Candidate candidate, PlacementGroup group, Placement source,
             Terrain terrain, List<InstallPlan> planned, float peerSpacing, out Placement resolved)
         {
             Placement exact = new Placement
             {
                 x = source.x, z = source.z, yaw = source.yaw, scale = source.scale
             };
-            if (IsCandidateValid(constraints, group, exact, terrain, planned, peerSpacing))
+            if (IsCandidateValid(constraints, candidate, group, exact, terrain, planned, peerSpacing))
             {
                 resolved = exact;
                 return true;
@@ -396,16 +399,16 @@ namespace DeadEarth.EditorTools
                 for (int sample = 0; sample < angularSamples; sample++)
                 {
                     float angle = sample * goldenAngle;
-                    Placement candidate = new Placement
+                    Placement candidatePlacement = new Placement
                     {
                         x = source.x + Mathf.Cos(angle) * radius,
                         z = source.z + Mathf.Sin(angle) * radius,
                         yaw = source.yaw,
                         scale = source.scale
                     };
-                    if (!IsCandidateValid(constraints, group, candidate, terrain, planned, peerSpacing))
+                    if (!IsCandidateValid(constraints, candidate, group, candidatePlacement, terrain, planned, peerSpacing))
                         continue;
-                    resolved = candidate;
+                    resolved = candidatePlacement;
                     return true;
                 }
             }
@@ -414,7 +417,7 @@ namespace DeadEarth.EditorTools
         }
 
         private static bool IsCandidateValid(
-            PlacementConstraints constraints, PlacementGroup group, Placement placement,
+            PlacementConstraints constraints, Candidate candidate, PlacementGroup group, Placement placement,
             Terrain terrain, List<InstallPlan> planned, float peerSpacing)
         {
             try
@@ -426,7 +429,9 @@ namespace DeadEarth.EditorTools
                     foreach (InstallPlan existing in planned)
                     {
                         Vector2 other = new Vector2(existing.placement.x, existing.placement.z);
-                        if (Vector2.Distance(point, other) < peerSpacing)
+                        if (Vector2.Distance(point, other) < peerSpacing ||
+                            !HasFootprintClearance(candidate, placement,
+                                existing.candidate, existing.placement, MinimumFootprintClearanceM))
                             return false;
                     }
                 }
@@ -499,6 +504,12 @@ namespace DeadEarth.EditorTools
                 if (candidate.format != "GLB" || candidate.status != "DOWNLOADED_SHA256_VERIFIED" ||
                     !candidate.downloaded)
                     throw new InvalidDataException("Unsupported or incorrectly-stated CC0 candidate format/lifecycle: " + candidate.id);
+                if (candidate.dimensionsMeters == null ||
+                    !IsFinite(candidate.dimensionsMeters.x) || !IsFinite(candidate.dimensionsMeters.y) ||
+                    !IsFinite(candidate.dimensionsMeters.z) ||
+                    candidate.dimensionsMeters.x <= 0f || candidate.dimensionsMeters.y <= 0f ||
+                    candidate.dimensionsMeters.z <= 0f)
+                    throw new InvalidDataException("Physical source dimensions must be finite and positive in metres: " + candidate.id);
                 if (!modelIds.Add(candidate.id))
                     throw new InvalidDataException("Duplicate CC0 model family: " + candidate.id);
                 if (candidate.lods == null || candidate.lods.Length != 3 ||
@@ -901,6 +912,61 @@ namespace DeadEarth.EditorTools
             {
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        private static bool HasFootprintClearance(
+            Candidate firstCandidate, Placement firstPlacement,
+            Candidate secondCandidate, Placement secondPlacement, float requiredClearance)
+        {
+            if (firstCandidate == null || secondCandidate == null ||
+                firstCandidate.dimensionsMeters == null || secondCandidate.dimensionsMeters == null)
+                return false;
+
+            Vector2 firstU, firstV, secondU, secondV;
+            GetFootprintAxes(firstPlacement.yaw, out firstU, out firstV);
+            GetFootprintAxes(secondPlacement.yaw, out secondU, out secondV);
+
+            float firstHalfX = firstCandidate.dimensionsMeters.x * firstPlacement.scale * 0.5f;
+            float firstHalfZ = firstCandidate.dimensionsMeters.z * firstPlacement.scale * 0.5f;
+            float secondHalfX = secondCandidate.dimensionsMeters.x * secondPlacement.scale * 0.5f;
+            float secondHalfZ = secondCandidate.dimensionsMeters.z * secondPlacement.scale * 0.5f;
+            Vector2 centerDelta = new Vector2(
+                secondPlacement.x - firstPlacement.x,
+                secondPlacement.z - firstPlacement.z);
+
+            // Separating-axis theorem for two rotated rectangles in the XZ footprint.
+            // Check both local axes of both assets, including a 25 cm non-overlap margin.
+            return IsFootprintSeparated(firstU, centerDelta, firstU, firstV, secondU, secondV,
+                       firstHalfX, firstHalfZ, secondHalfX, secondHalfZ, requiredClearance) ||
+                   IsFootprintSeparated(firstV, centerDelta, firstU, firstV, secondU, secondV,
+                       firstHalfX, firstHalfZ, secondHalfX, secondHalfZ, requiredClearance) ||
+                   IsFootprintSeparated(secondU, centerDelta, firstU, firstV, secondU, secondV,
+                       firstHalfX, firstHalfZ, secondHalfX, secondHalfZ, requiredClearance) ||
+                   IsFootprintSeparated(secondV, centerDelta, firstU, firstV, secondU, secondV,
+                       firstHalfX, firstHalfZ, secondHalfX, secondHalfZ, requiredClearance);
+        }
+
+        private static bool IsFootprintSeparated(
+            Vector2 axis, Vector2 centerDelta,
+            Vector2 firstU, Vector2 firstV, Vector2 secondU, Vector2 secondV,
+            float firstHalfX, float firstHalfZ, float secondHalfX, float secondHalfZ,
+            float requiredClearance)
+        {
+            float centerProjection = Mathf.Abs(Vector2.Dot(centerDelta, axis));
+            float firstRadius = firstHalfX * Mathf.Abs(Vector2.Dot(axis, firstU)) +
+                firstHalfZ * Mathf.Abs(Vector2.Dot(axis, firstV));
+            float secondRadius = secondHalfX * Mathf.Abs(Vector2.Dot(axis, secondU)) +
+                secondHalfZ * Mathf.Abs(Vector2.Dot(axis, secondV));
+            return centerProjection - firstRadius - secondRadius >= requiredClearance;
+        }
+
+        private static void GetFootprintAxes(float yawDegrees, out Vector2 axisX, out Vector2 axisZ)
+        {
+            float radians = yawDegrees * Mathf.Deg2Rad;
+            float cosine = Mathf.Cos(radians);
+            float sine = Mathf.Sin(radians);
+            axisX = new Vector2(cosine, sine);
+            axisZ = new Vector2(-sine, cosine);
         }
 
         private static void ValidatePlacement(
