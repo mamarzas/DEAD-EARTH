@@ -32,6 +32,12 @@ class MobileRuntimeBudgetIntegrationContracts(unittest.TestCase):
         )
         self.assertIn("age >= 0f && age <= maximumAgeSeconds", policy)
         self.assertIn("SampleAgeSeconds", policy)
+        self.assertIn("ShouldResetSampleWindow", policy)
+        self.assertGreaterEqual(
+            source.count("MobileRuntimeBudgetPolicy.ShouldResetSampleWindow("), 2
+        )
+        self.assertIn("cpuSampleCount = 0", source)
+        self.assertIn("gpuSampleCount = 0", source)
         no_evidence = source.index("if (!MobileRuntimeBudgetPolicy.CanEvaluateBudget(")
         reset_pressure = source.index("pressureSince = -1f;", no_evidence)
         reset_recovery = source.index("stableSince = -1f;", reset_pressure)
