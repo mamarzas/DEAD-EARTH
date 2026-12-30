@@ -227,6 +227,7 @@ jobs:
             Assets/Generated/RedBayPropPack \
             Assets/Generated/RedBayChapter01Source \
             Assets/Generated/RedBaySatellitePanelCandidate \
+            Assets/Generated/RedBayCC0 \
             Assets/Resources/World/RedBay \
             Assets/Scenes/Chapter01.unity \
             Assets/Settings/Rendering \
