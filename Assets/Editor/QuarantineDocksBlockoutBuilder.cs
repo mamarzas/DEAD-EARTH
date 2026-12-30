@@ -380,6 +380,13 @@ namespace DeadEarth.Editor
             item.transform.SetParent(parent, false);
             item.transform.localPosition = position;
             item.transform.localScale = Vector3.one * size;
+
+            // Route/objective markers are visual-only. Their default SphereCollider
+            // would create a NavMesh hole over insertion/objective/extraction points.
+            Collider markerCollider = item.GetComponent<Collider>();
+            if (markerCollider)
+                UnityEngine.Object.DestroyImmediate(markerCollider);
+
             var renderer = item.GetComponent<MeshRenderer>();
             if (renderer && material) renderer.sharedMaterial = material;
             return item;
