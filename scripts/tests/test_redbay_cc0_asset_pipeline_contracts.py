@@ -64,7 +64,7 @@ class RedBayCc0AssetPipelineContracts(unittest.TestCase):
             "candidate.imported",
             "IsSafeSourceTarget(candidate.integrationTarget)",
             "IsSha256(source.sha256)",
-            "requiredIds.SetEquals(candidateIds)",
+            "requiredIds.SetEquals(modelIds)",
             "spec.expectedWorldInstances",
         ):
             self.assertIn(invariant, method)
