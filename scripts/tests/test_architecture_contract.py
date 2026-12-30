@@ -176,6 +176,11 @@ class ArchitectureContractTests(unittest.TestCase):
         errors = audit_repository(self.root)
         self.assertTrue(any("missing required system owner" in item.lower() for item in errors), errors)
 
+    def test_rejects_owner_duplicate_in_editor_production_source(self):
+        self._write_owner("Assets/Editor/DuplicateFlowOwner.cs", "DeadEarth.App", "GameFlowController")
+        errors = audit_repository(self.root)
+        self.assertTrue(any("GameFlowController" in item and "exactly once" in item for item in errors), errors)
+
 
 if __name__ == "__main__":
     unittest.main()
