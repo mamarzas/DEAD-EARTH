@@ -595,6 +595,10 @@ namespace DeadEarth.Combat
         {
             reloading = false;
             reloadStartedAt = reloadDuration = 0f;
+            reloadShellByShell = false;
+            reloadAmmoCommitted = false;
+            reloadShellCount = reloadShellsCommitted = 0;
+            reloadCommitPoint = 0.82f;
             triggerWasHeld = false;
             if (tracer) tracer.enabled = false;
             if (reloadAudio && reloadAudio.isPlaying) reloadAudio.Stop();

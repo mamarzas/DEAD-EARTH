@@ -30,7 +30,7 @@ class WeaponHandlingContractTests(unittest.TestCase):
         source = read("Assets/Scripts/Combat/WeaponController.cs")
         self.assertIn("CommitReloadAmmo", source)
         self.assertIn("CommitReloadShell", source)
-        self.assertIn("SetReloadProgress(progress, shellCount)", source)
+        self.assertIn("SetReloadProgress(progress, reloadShellCount)", source)
         self.assertIn("WeaponHandlingMath.QuantizeCentisecond", source)
         self.assertIn("StepSecondOrder", source)
         self.assertIn("UpdateCameraMotion", source)
