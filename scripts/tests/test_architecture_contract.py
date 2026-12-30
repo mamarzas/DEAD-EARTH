@@ -60,10 +60,11 @@ class ArchitectureContractTests(unittest.TestCase):
     def _write_owner(self, relative, namespace, class_name):
         target = self.root / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(
-            f"namespace {namespace}\n{{\n    public sealed class {class_name} {{ }}\n}}\n",
-            encoding="utf-8",
+        source = (
+            f"namespace {namespace}\n{{\n    public sealed class {class_name} {{ }}\n}}\n"
+            if namespace else f"public sealed class {class_name} {{ }}\n"
         )
+        target.write_text(source, encoding="utf-8")
 
     def _write_contract(self):
         contract = {
