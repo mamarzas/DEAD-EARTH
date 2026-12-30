@@ -44,9 +44,17 @@ namespace DeadEarth.EditorTools
             public LicenseRecord license;
             public LodRecord[] lods;
             public IntegrityRecord sourceIntegrity;
+            public DownloadedFileRecord[] downloadedFiles;
         }
         [Serializable] private sealed class LicenseRecord { public string spdx; }
         [Serializable] private sealed class IntegrityRecord { public DownloadRecord[] downloadFiles; }
+        [Serializable] private sealed class DownloadedFileRecord
+        {
+            public string path;
+            public int bytes;
+            public string sha256;
+            public string state;
+        }
         [Serializable] private sealed class LodRecord { public int level; public int bytes; public int triangles; public string sha256; }
         [Serializable] private sealed class DownloadRecord { public int lod; public int bytes; public string sha256; public string url; }
 
@@ -520,10 +528,10 @@ namespace DeadEarth.EditorTools
                 {
                     LodRecord lod = Array.Find(candidate.lods, item => item != null && item.level == source.lod);
                     string expectedPath = candidate.integrationTarget.TrimEnd('/') + "/LOD" + source.lod + ".glb";
-                    // JsonUtility maps the downloadedFiles records into the same lightweight shape.
-                    DownloadRecord downloaded = Array.Find(candidate.downloadedFiles, item =>
-                        item != null && item.lod == source.lod);
+                    DownloadedFileRecord downloaded = Array.Find(candidate.downloadedFiles, item =>
+                        item != null && item.path == expectedPath);
                     if (downloaded == null || downloaded.bytes != source.bytes ||
+                        downloaded.state != "DOWNLOADED_VERIFIED" ||
                         !string.Equals(downloaded.sha256, source.sha256, StringComparison.Ordinal))
                         throw new InvalidDataException("Downloaded payload metadata mismatch: " + candidate.id + " LOD" + source.lod);
                 }
