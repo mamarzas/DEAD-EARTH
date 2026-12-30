@@ -536,6 +536,13 @@ namespace DeadEarth.EditorTools
                 if (lodLevels.Count != 3 || downloadLevels.Count != 3)
                     throw new InvalidDataException("Candidate does not contain LOD0/LOD1/LOD2: " + candidate.id);
 
+                LodRecord lod0 = Array.Find(candidate.lods, item => item.level == 0);
+                LodRecord lod1 = Array.Find(candidate.lods, item => item.level == 1);
+                LodRecord lod2 = Array.Find(candidate.lods, item => item.level == 2);
+                if (lod0.triangles <= lod1.triangles || lod1.triangles <= lod2.triangles ||
+                    lod0.bytes <= lod1.bytes || lod1.bytes <= lod2.bytes)
+                    throw new InvalidDataException("Source LOD triangle/byte budgets must decrease monotonically from LOD0 to LOD2: " + candidate.id);
+
                 if (candidate.downloadedFiles == null || candidate.downloadedFiles.Length != 3)
                     throw new InvalidDataException("Every model family requires three canonical downloadedFiles records: " + candidate.id);
                 foreach (DownloadRecord source in candidate.sourceIntegrity.downloadFiles)
@@ -688,6 +695,20 @@ namespace DeadEarth.EditorTools
                 Path.DirectorySeparatorChar;
             if (!absolute.StartsWith(targetPrefix, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Resolved CC0 source path escaped its approved target: " + relativePath);
+
+            // Refuse symbolic links and filesystem junctions in the source path.
+            // Repository CI performs the same fail-closed check before Unity starts;
+            // this keeps local Editor imports from silently following external targets.
+            string cursor = projectRoot;
+            foreach (string segment in relativePath.Split('/'))
+            {
+                cursor = Path.Combine(cursor, segment);
+                if (!File.Exists(cursor) && !Directory.Exists(cursor))
+                    continue;
+                FileAttributes attributes = File.GetAttributes(cursor);
+                if ((attributes & FileAttributes.ReparsePoint) != 0)
+                    throw new InvalidDataException("CC0 source path contains a symbolic link/reparse point: " + relativePath);
+            }
 
             var file = new FileInfo(absolute);
             if (!file.Exists || file.Length != source.bytes)
