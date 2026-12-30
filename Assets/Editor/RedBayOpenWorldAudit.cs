@@ -817,7 +817,7 @@ namespace DeadEarth.EditorTools
                         }
                     }
 
-                    lodChainsValid &= lods[3].renderers != null && lods[3].renderers.Length == 0 &&
+                    lodChainsValid &= (lods[3].renderers == null || lods[3].renderers.Length == 0) &&
                         group.fadeMode == LODFadeMode.CrossFade && group.animateCrossFading;
                 }
 
