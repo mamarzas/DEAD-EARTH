@@ -1,7 +1,7 @@
 # DEAD-EARTH — Quarantine Docks Encounter Lab, Character Content and Mobile Audit
 
 **Snapshot date:** 2026-12-30  
-**Baseline:** `main` at `b0d0e7da7491b0d43ae4bc63fde1cf26ef77abf4`  
+**Baseline:** canonical `main` at `00df983f08355bd7b76035ab4c043a57babb6287` (2026-12-30 01:39 UTC)  
 **Scope:** P1 playable blockout conversion, P2 character integration reality, and static mobile-content measurement.  
 **Status vocabulary:** Implemented in source / Requires Unity Editor execution / Device validation required / Blocked by source or licensing.
 
@@ -9,7 +9,7 @@
 
 | Priority | Deliverable | Evidence-backed state | Remaining gate |
 |---|---|---|---|
-| P1 | Quarantine Docks encounter-ready conversion | Separate Editor builder, baked NavMesh asset contract, runtime player/AI/objective/mobile-input bootstrap authored in this change | Run the builder in Unity 6000.7.1f1, inspect NavMesh/route pathing and execute the scene in Play Mode |
+| P1 | Quarantine Docks encounter-ready conversion | Scenario, transactional 3-wave orchestration, alert director and separate-scene builder are merged to main | The generated `.unity` Encounter Lab and baked NavMesh are not present in the repository; run the builder in Unity 6000.7.1f1, commit verified outputs, then run EditMode/PlayMode and route QA |
 | P2 | Increase genuinely integrated character model families | Correctly identified the main-branch baseline and attached the existing glTF/Humanoid acceptance pipeline to a measurable source gate; no new model is falsely counted | Actual source binary + license clearance + Unity import/Avatar/PlayMode + Android evidence are still required |
 | Mobile | Content-budget audit foundation | Current-scene Editor audit reports meshes, triangles, renderer/material slots, LODs, real Android texture overrides and actor renderer counts; Python report evaluator calculates exact mip storage | Capture Android CPU/GPU frame time, memory, thermals and overdraw on named target devices |
 
@@ -37,6 +37,10 @@ The new generator creates a separate scene and NavMesh asset:
 7. Run a small non-campaign objective sequence: disable the signal relay → release the detainee → eliminate the hostile squad → extract. Player death returns the actor to the insertion point.
 8. Keep the Encounter Lab out of the campaign mission catalog and Build Settings. The visual-only blockout asset is not replaced.
 
+
+
+**Generated-scene reality at this snapshot:** `Assets/Editor/QuarantineDocksEncounterLabBuilder.cs` and the complete scenario/runtime code are present, but `Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity` and `Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset` are absent from canonical `main`. The current CI run reports `Unity tests ready: no` and `Android build ready: no`; the Unity/Android job is skipped because the Unity-generated project state and licensed Editor/device execution are unavailable. The lab is therefore implemented in source, not yet delivered as an executable scene.
+
 ### Isolation / save safety
 
 The player uses a private in-memory `AdventureSaveData` for the test loadout. Campaign survival, inventory, checkpoint and patrol-clear commits are disabled for lab actors. This is intentionally a test harness rather than a new story mission; the canonical 02-02 narrative remains unchanged.
@@ -60,16 +64,38 @@ A character profile, an enemy spawn, an archetype role, an imported source mesh,
 - The production manifest targets 20 BLACKTIDE combat model families; with two current families, the family target gap is 18.
 - The first Scout candidate is not yet downloaded or imported, and its license state is `owner_confirmation_required`. It must not be used in a shipped build until that is cleared.
 
+### Forensic review of quarantined source packages — run #4
+
+The completed Asset Forensic Audit run [#52431329154](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52431329154) inspected the immutable `AssetStaging/SourceAssets` intake, not the Unity runtime:
+
+- 29 original source packages totaling 1,642,106,429 bytes; all 29 SHA-256 checksums passed.
+- 23 nested ZIP archives extracted within bounded rules; 382 extracted files inventoried; zero extraction/parse errors.
+- 15 model records received static GLB/USDZ geometry/material/UV/skin inspection; the preview pass rendered 29/29 supported model entries with zero unsupported/render failures.
+- Eight exact duplicate-hash groups were identified. These are primarily repeated material/channel maps; they are not automatically redundant assets and must not be deleted blindly.
+- None of these results establishes license rights, attribution, Humanoid compatibility, material fidelity, Unity import, collision or runtime approval. The contact sheet is a geometry triage aid; several previews use Assimp fallback and do not constitute material/look-dev sign-off.
+
+| Candidate | Static facts | Decision for character production |
+|---|---|---|
+| `combine_hazmat.glb` | 46,105 vertices; 64,961 triangles; 17 materials; 35 images; one skin with 117 joints; zero animation clips | Best rigged-source candidate in this intake for further review, but not a usable family yet. Verify creator/license/attribution, inspect skeleton naming and bind poses, retarget a complete locomotion/combat set, reduce materials/textures and build a tested Humanoid prefab before promotion |
+| `soldier_character.glb` | 16,165 vertices; 22,793 triangles; 5 materials; nine images; no skin; zero animation clips | Static mesh only. Requires valid rigging/weights/Avatar and full animation pipeline; not a runtime character |
+| `blacktail.zip` | 18,923 vertices; 24,503 triangles; one skin with 8 joints; zero animation clips | Eight-joint skeleton is not a production humanoid rig. Do not classify as a BLACKTIDE character without source-context and identity review |
+| Clone / PMC / Overwatch-named packages | Mixed FBX/OBJ packages; some high polygon/material counts; preview/technical records only | Hold in quarantine. Verify exact rights and attribution first; recognizable third-party franchise/character content must not enter the commercial game without explicit compatible rights |
+
+The intake README explicitly defines `AssetStaging/SourceAssets` as non-runtime source quarantine and requires provenance/license, DCC review, Unity import settings, stable .meta, prefab/runtime integration and target-device validation before promotion. The forensic tool does not verify copyright/license status. The 18 separately staged Poly Haven props are CC0-1.0, but their manifest still records `runtimeApprovedCount: 0`; they remain source/importer-prep content, not integrated scene props or character families.
+
+**P2 decision:** No candidate from the forensic intake is admitted as a new BLACKTIDE runtime family in this update. Do not copy one into `Assets/` or assign it to an enemy profile merely because a GLB/FBX parses or a preview renders.
+
+
 ### Existing work that is not yet accepted as production content
 
 | Work item | Current state | Why it does not yet increase the approved runtime count |
 |---|---|---|
-| Ajax GLB / animation integration PR #162 | Draft integration branch | The source is 291,194 triangles and 155,476 vertices; import is not the same as a Unity Humanoid Avatar, playable scene, Android-approved family |
-| Character LOD PR #140 | LOD derivatives authored | LODs are variants of a family, not new families; Unity and device validation still required |
+| Ajax GLB / animation integration PR #162 | Open, non-draft, based on an older main snapshot; not merged | The source is 291,194 triangles and 155,476 vertices; import is not the same as a Unity Humanoid Avatar, playable scene, Android-approved family. Reconcile/rebase before any merge |
+| Character LOD PR #140 | Open, non-draft, stale base and not mergeable; six Mobile payloads are already in main | Its six Mobile LOD payloads are already merged through PR #167. Do not merge this PR wholesale; only recover/review unique generator or audit changes separately |
 | Rocketbox/animation catalog PRs | Catalog/recipe work | Catalog entries and motion recipes do not supply a licensed, source-controlled, tested model family |
 | Blacktide Scout candidate | Not imported | License confirmation, binary source, import, LOD and runtime gates are incomplete |
 
-Six real Mobile LOD payloads (Blaze, Crow, Cypher, Marlowe, Medix and Shadow) were brought from the existing runtime-asset-quality PR #140 using their original Git blob/LFS pointer and .meta identities. Their measured source/target pair metadata reports 58.1% aggregate vertex reduction and 50.3% payload-byte reduction, with 18 clips / 216 animation channels preserved. These are six additional render tiers, not six new unique base families. FieldModels now selects them on mobile Performance or adaptive Mobile-tier requests for subsequent spawns; already spawned actors are not destructively hot-swapped. The connected Meshy and Creations3D accounts each reported zero available credits; no newly generated external model is claimed. Unity import, runtime playback and Android device certification remain outstanding.
+Six real Mobile LOD payloads (Blaze, Crow, Cypher, Marlowe, Medix and Shadow) were brought from the existing runtime-asset-quality PR #140 using their original Git blob/LFS pointer and .meta identities. Their measured source/target pair metadata reports 58.1% aggregate vertex reduction and 50.3% payload-byte reduction, with 18 clips / 216 animation channels preserved. These are six additional render tiers, not six new unique base families. FieldModels now selects them on mobile Performance or adaptive Mobile-tier requests for subsequent spawns; already spawned actors are not destructively hot-swapped. The connected Meshy and Creations3D accounts each reported zero available credits; no newly generated external model is claimed. Unity import, runtime playback and Android device certification remain outstanding. Main-branch CI after PR #173 also confirms 310 repository Python tests, Roslyn parsing of 192 C# files, 333 linked-source encounter assertions and 14 linked-source mobile-policy assertions. The gated Unity/Android job was skipped, not passed.
 
 ### Recommended character-production sequence
 
