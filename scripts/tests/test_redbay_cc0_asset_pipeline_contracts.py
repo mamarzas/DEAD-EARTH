@@ -102,6 +102,14 @@ class RedBayCc0AssetPipelineContracts(unittest.TestCase):
         self.assertIn("ValidateDressingRoot(stagingRoot.transform, expected, \"staged\")", method)
         self.assertIn("ValidateDressingRoot(stagingRoot.transform, expected, \"replacement\")", method)
         self.assertIn("previousRoot.gameObject.SetActive(false)", method)
+        validator_start = self.pipeline.index("private static void ValidateDressingRoot(")
+        validator_end = self.pipeline.index("private static void ValidateAndImportSource(", validator_start)
+        validator = self.pipeline[validator_start:validator_end]
+        self.assertIn("group.fadeMode != LODFadeMode.CrossFade", validator)
+        self.assertIn("group.animateCrossFading", validator)
+        self.assertIn("renderer.sharedMaterials", validator)
+        self.assertIn("renderer.bounds", validator)
+        self.assertIn("cullThreshold >= previousThreshold", validator)
         self.assertIn("previousRoot.gameObject.SetActive(true)", method)
         self.assertGreater(method.index("ValidateDressingRoot(stagingRoot.transform, expected, \"replacement\")"),
                            method.index("previousRoot.gameObject.SetActive(false)"))
