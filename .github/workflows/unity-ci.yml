@@ -43,6 +43,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Audit full/mobile character pairs against FieldModels runtime
+        run: python scripts/audit_character_runtime_admission.py --output Library/DEAD-EARTH/Reports/CharacterMobileTierAdmission.json
       - name: Validate causal world memory incident contract
         run: python Tools/CausalWorldMemory/cwm_reference.py Documentation/DesignData/red_bay_medical_incident.json
       - name: Test causal world memory reference model
@@ -101,6 +103,8 @@ jobs:
           dotnet-version: 8.0.x
       - name: Parse Unity and tooling C# sources
         run: dotnet run --configuration Release --project Tools/CSharpSyntaxGate/CSharpSyntaxGate.csproj -- .
+      - name: Execute dependency-free encounter alert policy tests
+        run: dotnet run --configuration Release --project Tools/QuarantineDocksPolicyTests/QuarantineDocksPolicyTests.csproj
 
   unity-validation:
     name: Gated Unity tests and Android build

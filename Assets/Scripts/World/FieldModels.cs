@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using DeadEarth.Settings;
+using DeadEarth.Performance;
 using Object = UnityEngine.Object;
 
 namespace DeadEarth.World
@@ -31,6 +33,7 @@ namespace DeadEarth.World
         readonly GameObject library = new GameObject("Mesh library");
         readonly Dictionary<string, GameObject> templates = new Dictionary<string, GameObject>();
         readonly Dictionary<string, Stack<GameObject>> instancePools = new Dictionary<string, Stack<GameObject>>();
+        readonly Dictionary<string, string> qualityVariantCache = new Dictionary<string, string>();
         const int MaxPooledInstancesPerModel = 32;
         readonly List<Object> owned = new List<Object>();
         readonly HashSet<string> warnedFallbacks = new HashSet<string>();
@@ -60,11 +63,57 @@ namespace DeadEarth.World
             }
         }
 
+        private string ResolveMobileVariant(string modelName)
+        {
+            if (string.IsNullOrWhiteSpace(modelName) ||
+                modelName.EndsWith("Mobile", StringComparison.Ordinal))
+                return modelName;
+
+            int qualityLevel = GameSettings.Current != null ? GameSettings.Current.qualityLevel : 1;
+            bool mobileTierRequested = Application.isMobilePlatform &&
+                (qualityLevel <= 0 || MobileRuntimeBudgetGovernor.PreferMobileCharacterTiers);
+            string cacheKey = modelName + "|mobile=" + mobileTierRequested.ToString();
+            if (qualityVariantCache.TryGetValue(cacheKey, out string cached))
+                return cached;
+            if (!mobileTierRequested)
+            {
+                qualityVariantCache[cacheKey] = modelName;
+                return modelName;
+            }
+
+            switch (modelName)
+            {
+                case "Airman":
+                case "Eldraski":
+                case "Sentry":
+                case "Warden":
+                case "Blaze":
+                case "Crow":
+                case "Cypher":
+                case "Marlowe":
+                case "Medix":
+                case "Shadow":
+                    break;
+                default:
+                    qualityVariantCache[cacheKey] = modelName;
+                    return modelName;
+            }
+
+            string mobileName = modelName + "Mobile";
+            string resolved = Resources.Load<GameObject>("Models/Imported/Characters/" + mobileName) ||
+                Resources.Load<TextAsset>("Models/" + mobileName) ? mobileName : modelName;
+            qualityVariantCache[cacheKey] = resolved;
+            return resolved;
+        }
+
         public GameObject Spawn(string name, Transform parent = null)
         {
             if (disposed)
                 throw new System.ObjectDisposedException(nameof(FieldModels),
                     "A disposed field-model library cannot create new instances.");
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException("A model Resource name is required.", nameof(name));
+            name = ResolveMobileVariant(name);
 
             if (instancePools.TryGetValue(name, out var pool) && pool.Count > 0)
             {
@@ -519,6 +568,7 @@ namespace DeadEarth.World
             }
             templates.Clear();
             instancePools.Clear();
+            qualityVariantCache.Clear();
             owned.Clear();
             warnedFallbacks.Clear();
         }

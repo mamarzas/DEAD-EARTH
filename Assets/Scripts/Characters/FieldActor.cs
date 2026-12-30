@@ -34,6 +34,41 @@ namespace DeadEarth.Characters
             if (!sidearm) sidearm = fallbackSidearm;
         }
 
+        /// <summary>Configures an isolated, in-memory loadout for a non-campaign encounter sandbox.</summary>
+        public void ConfigureEncounterSandbox(
+            WeaponDefinition primary, WeaponDefinition fallbackSidearm, string fallbackModelName = "Airman")
+        {
+            if (actorInitialized)
+                throw new InvalidOperationException("Encounter sandbox configuration must happen before Player().");
+            if (!primary || !fallbackSidearm)
+                throw new ArgumentNullException(!primary ? nameof(primary) : nameof(fallbackSidearm));
+
+            persistCampaignState = false;
+            runtimeSaveOverride = new AdventureSaveData
+            {
+                hasLoadout = true,
+                rifleEquipped = true,
+                vitality = 100f,
+                selectedPrimaryWeaponId = primary.Id,
+                unlockedWeaponIds = new[] { primary.Id, fallbackSidearm.Id },
+                rifleClip = primary.MagazineSize,
+                rifleReserve = 180,
+                pistolClip = fallbackSidearm.MagazineSize,
+                pistolReserve = 48,
+                inventoryItemIds = new[] { "field-medkit", "water-ration", "food-ration" },
+                inventoryQuantities = new[] { 2, 2, 2 }
+            };
+            ConfigureFallback(fallbackModelName, primary, fallbackSidearm);
+        }
+
+        /// <summary>Prevents a sandbox hostile from writing a campaign patrol-clear record.</summary>
+        public void ConfigureEncounterHostile()
+        {
+            if (actorInitialized)
+                throw new InvalidOperationException("Encounter hostile configuration must happen before Enemy().");
+            persistCampaignState = false;
+        }
+
         public void TriggerBodyAction(ActorAction action, float duration)
         {
             if (embodiment)
@@ -66,9 +101,12 @@ namespace DeadEarth.Characters
         bool actorInitialized;
         bool actorEventsSubscribed;
         bool isEnemyActor;
+        bool persistCampaignState = true;
+        AdventureSaveData runtimeSaveOverride;
         Collider enemyHitCollider;
         string enemyPatrolId = string.Empty;
-        AdventureSaveData save => AdventureSaveSystem.Instance.Current;
+        AdventureSaveData save => runtimeSaveOverride ??
+            (AdventureSaveSystem.Instance ? AdventureSaveSystem.Instance.Current : null);
 
         private void OnEnable()
         {
@@ -269,6 +307,8 @@ namespace DeadEarth.Characters
 
         public void Player(FieldModels models,FieldAudio sound,Camera camera)
         {
+            if (save == null)
+                throw new InvalidOperationException("Player actor requires an initialized save owner or a sandbox-local save payload.");
             view=camera;gameObject.tag="Player";gameObject.layer=8;
             primaryWeapon=WeaponProgression.GetSelectedPrimary(save,rifle);
             Rig(models,sound,primaryWeapon);
@@ -283,11 +323,14 @@ namespace DeadEarth.Characters
             Inventory.RegisterDefinition("painkillers", 6, 0.08f);
             Inventory.RegisterDefinition("energy-bar", 8, 0.09f);
             Inventory.Restore(save.inventoryItemIds, save.inventoryQuantities);
-            MigrateLegacyMedicalChoiceToPhysicalInventory();
-            Survival = gameObject.AddComponent<SurvivalSystem>();
-            Survival.Bind(this, Inventory, Health, embodiment);
-            InventoryPanel = gameObject.AddComponent<FieldInventoryPanel>();
-            InventoryPanel.Bind(this);
+            if (persistCampaignState)
+            {
+                MigrateLegacyMedicalChoiceToPhysicalInventory();
+                Survival = gameObject.AddComponent<SurvivalSystem>();
+                Survival.Bind(this, Inventory, Health, embodiment);
+                InventoryPanel = gameObject.AddComponent<FieldInventoryPanel>();
+                InventoryPanel.Bind(this);
+            }
 
             ar.SetActive(false);
             handgun=models.Spawn(VisualName(sidearm),mount);ApplyVisualCalibration(handgun,sidearm);handgun.SetActive(false);
@@ -301,7 +344,8 @@ namespace DeadEarth.Characters
             Probe=gameObject.AddComponent<InteractionProbe>();Probe.SetView(view);
             Weapon=gameObject.AddComponent<WeaponController>();
             RefreshNeuroBodyInputs();
-            gameObject.AddComponent<PlayerCheckpointController>();
+            if (persistCampaignState)
+                gameObject.AddComponent<PlayerCheckpointController>();
             if(save.hasLoadout)
             {
                 Equip(save.rifleEquipped && primaryWeapon != null);
@@ -331,7 +375,8 @@ namespace DeadEarth.Characters
                 save.rifleClip=save.rifleReserve=0;
                 Equip(false);
             }
-            AdventureSaveSystem.SaveCurrentImmediate();
+            if (persistCampaignState)
+                AdventureSaveSystem.SaveCurrentImmediate();
         }
 
         public void Switch()
@@ -383,7 +428,8 @@ namespace DeadEarth.Characters
                     save.rifleReserve=120;
                 }
                 Equip(true);
-                AdventureSaveSystem.SaveCurrentImmediate();
+                if (persistCampaignState)
+                    AdventureSaveSystem.SaveCurrentImmediate();
             }
             return primaryChanged ? selected : null;
         }
@@ -403,6 +449,9 @@ namespace DeadEarth.Characters
 
         void MigrateLegacyMedicalChoiceToPhysicalInventory()
         {
+            if (!persistCampaignState)
+                return;
+
             AdventureSaveSystem saveSystem = AdventureSaveSystem.Instance;
             if (!saveSystem ||
                 saveSystem.HasCompletedWorldAction("mission.0101.medkit_choice_committed") ||
@@ -444,7 +493,7 @@ namespace DeadEarth.Characters
 
         void PersistInventory()
         {
-            if (Inventory == null || AdventureSaveSystem.Instance == null)
+            if (!persistCampaignState || Inventory == null || AdventureSaveSystem.Instance == null)
                 return;
 
             // Inventory changes are a commit boundary: include the matching health,
@@ -468,11 +517,12 @@ namespace DeadEarth.Characters
 
         public void Snapshot()
         {
-            AdventureSaveSystem saveSystem = AdventureSaveSystem.Instance;
-            if (saveSystem == null || Health == null || !Health.IsAlive)
+            if ((!persistCampaignState && runtimeSaveOverride == null) || Health == null || !Health.IsAlive)
                 return;
 
-            AdventureSaveData data = saveSystem.Current;
+            AdventureSaveData data = save;
+            if (data == null)
+                return;
             data.vitality = Health.CurrentHealth;
             if (!data.hasLoadout || Weapon == null)
                 return;
@@ -638,6 +688,8 @@ namespace DeadEarth.Characters
         {
             if (enemyHitCollider) enemyHitCollider.enabled = false;
             if (agent) agent.enabled = false;
+            if (!persistCampaignState)
+                return;
 
             AdventureSaveSystem saveSystem = AdventureSaveSystem.Instance;
             if (!saveSystem || string.IsNullOrWhiteSpace(enemyPatrolId))
