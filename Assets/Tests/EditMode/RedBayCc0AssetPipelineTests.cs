@@ -70,6 +70,28 @@ namespace DeadEarth.Tests
         }
 
         [Test]
+        public void RebuildingNativeLodPrefabsPreservesEveryExistingAssetGuid()
+        {
+            var before = new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (string modelId in ModelIds)
+            {
+                string path = GeneratedPrefabRoot + "/" + modelId + "_LOD.prefab";
+                string guid = AssetDatabase.AssetPathToGUID(path);
+                Assert.That(guid, Is.Not.Empty, "Generated prefab GUID is missing: " + path);
+                before.Add(path, guid);
+            }
+
+            Assert.That(RedBayCC0AssetPipeline.EnsurePrefabsBuilt(), Is.EqualTo(9));
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+            foreach (var pair in before)
+            {
+                Assert.That(AssetDatabase.AssetPathToGUID(pair.Key), Is.EqualTo(pair.Value),
+                    "A deterministic rebuild must update prefab content in place without replacing its GUID: " + pair.Key);
+            }
+        }
+
+        [Test]
         public void EveryModelFamilyProducesThreeOrderedLodsAndAnEmptyCullTail()
         {
             foreach (string modelId in ModelIds)
