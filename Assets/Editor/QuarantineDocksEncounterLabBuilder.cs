@@ -84,15 +84,19 @@ namespace DeadEarth.Editor
 
             try
             {
-                if (!HasCommandLineFlag("-deadEarthGenerateQuarantineDocksLab") ||
+                if (!HasCommandLineFlag("-deadEarthGenerateQuarantineDocksBlockout") ||
+                    !HasCommandLineFlag("-deadEarthGenerateQuarantineDocksLab") ||
                     !HasCommandLineFlag("-deadEarthAllowDestructiveEditorOperations"))
                     throw new BuildFailedException(
-                        "Encounter Lab generation requires both explicit customParameters flags.");
+                        "Quarantine Docks generation requires the blockout, Encounter Lab and destructive-operation customParameters flags.");
 
-                // The operation is create-only: the workflow verifies that both outputs are absent.
-                // Set the shared safety guard only after the two workflow-specific flags were verified.
                 Environment.SetEnvironmentVariable(
                     "DEAD_EARTH_ALLOW_DESTRUCTIVE_EDITOR_OPERATIONS", "1");
+
+                // Create the canonical visual source scene only when it is absent. Existing
+                // authored/committed blockout data is never replaced by this workflow.
+                if (!File.Exists(BlockoutScenePath))
+                    QuarantineDocksBlockoutBuilder.GenerateForCI();
 
                 GenerateInternal(batchMode: true);
                 BuildStandaloneEncounterSmokePlayer();
