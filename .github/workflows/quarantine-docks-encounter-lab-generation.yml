@@ -13,20 +13,20 @@ permissions:
   contents: write
 
 concurrency:
-  group: quarantine-docks-encounter-lab-generation-\${{ github.ref }}
+  group: quarantine-docks-encounter-lab-generation-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   generate-and-smoke:
     name: Generate scene, bake NavMesh, and run headless runtime smoke
-    if: \${{ inputs.confirm_generation == true && github.ref != 'refs/heads/main' }}
+    if: ${{ inputs.confirm_generation == true && github.ref != 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      UNITY_LICENSE: \${{ secrets.UNITY_LICENSE }}
-      UNITY_SERIAL: \${{ secrets.UNITY_SERIAL }}
-      UNITY_EMAIL: \${{ secrets.UNITY_EMAIL }}
-      UNITY_PASSWORD: \${{ secrets.UNITY_PASSWORD }}
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
     steps:
       - name: Require licensed Unity 6000.7.1f1 credentials
         shell: bash
@@ -84,10 +84,10 @@ jobs:
       - name: Generate and route-validate Encounter Lab in Unity Editor
         uses: game-ci/unity-builder@v4
         env:
-          UNITY_LICENSE: \${{ secrets.UNITY_LICENSE }}
-          UNITY_SERIAL: \${{ secrets.UNITY_SERIAL }}
-          UNITY_EMAIL: \${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: \${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: .
           unityVersion: 6000.7.1f1
@@ -101,14 +101,14 @@ jobs:
       - name: Run Unity EditMode and PlayMode test assemblies
         uses: game-ci/unity-test-runner@v4
         env:
-          UNITY_LICENSE: \${{ secrets.UNITY_LICENSE }}
-          UNITY_SERIAL: \${{ secrets.UNITY_SERIAL }}
-          UNITY_EMAIL: \${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: \${{ secrets.UNITY_PASSWORD }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: .
           unityVersion: 6000.7.1f1
-          githubToken: \${{ secrets.GITHUB_TOKEN }}
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
           testMode: all
           containerRegistryImageVersion: "4"
 
@@ -155,7 +155,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: DEAD-EARTH-QuarantineDocks-EncounterLab-\${{ github.run_number }}
+          name: DEAD-EARTH-QuarantineDocks-EncounterLab-${{ github.run_number }}
           path: |
             Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity
             Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity.meta
