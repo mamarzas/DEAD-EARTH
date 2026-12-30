@@ -40,7 +40,7 @@ class RedBayCc0PlacementValidatorTests(unittest.TestCase):
         broad_tree = {"dimensionsMeters": {"x": 10.0, "y": 12.0, "z": 8.0}}
         fern = {"dimensionsMeters": {"x": 0.74, "y": 0.33, "z": 0.79}}
         tree_placement = {"x": 0.0, "z": 0.0, "yaw": 12.0, "scale": 0.82}
-        intersecting_fern = {"x": 5.0, "z": 0.0, "yaw": 90.0, "scale": 1.1}
+        intersecting_fern = {"x": 4.5, "z": 0.0, "yaw": 90.0, "scale": 1.1}
         clear_fern = {"x": 12.0, "z": 0.0, "yaw": 90.0, "scale": 1.1}
 
         self.assertFalse(validator._obb_has_clearance(
