@@ -87,22 +87,22 @@ The live 3D Jutsu authoring project was queried again after the water correction
 - The authoring scene contains **1,238 tree mesh objects** and **380 fern mesh objects**. Their object centres occupy **258 / 441** 50 m × 50 m audit cells (**58.5%** combined occupancy). This is an instance-centre distribution metric only: it is not a pixel-based vegetation coverage estimate and does not include the four large procedural canopy-fill meshes, fallen-log/root systems, all trail dressing or Terrain Detail layers.
 - The authoring project is a large editable source scene (about **153.9 MB** Blend and **104.8 MB** current GLB export). It is not the final Android runtime package.
 
-A second region-by-region center-occupancy pass used the canonical map's region bounds and the live scene's tree/fern object centres. At 50 m × 50 m cells, the result was:
+The earlier 50 m tree/fern-centre table above was a coarse first pass and is superseded by a second, more conservative audit of the live revision-64 scene. The revised pass uses 25 m × 25 m cells, separately records object bounding-box intersection and object-centre occupancy, and excludes terrain/water/route/system geometry. It still measures authoring-object distribution, not rasterized ground coverage or what the player camera actually sees.
 
-| Canonical region | Trees | Ferns | Cells with tree or fern centres |
-|---|---:|---:|---:|
-| Fog Forest | 517 | 135 | 32 / 32 (100%) |
-| Fisherman's Cove | 98 | 55 | 12 / 12 (100%) |
-| River Escape | 193 | 71 | 12 / 12 (100%) |
-| Flooded Valley | 27 | 87 | 21 / 28 (75%) |
-| North Ridge | 168 | 6 | 30 / 30 (100%) |
-| South Landing | 3 | 0 | 3 / 12 (25%) |
+| Canonical region | Area | BBox-intersection cell occupancy | Object-centre cell occupancy | Object centres / km² |
+|---|---:|---:|---:|---:|
+| Fog Forest | 64,000 m² | 100% | 97.66% | 18,750 |
+| Fisherman's Cove | 30,000 m² | 100% | 97.92% | 12,433 |
+| River Escape | 19,800 m² | 100% | 98.74% | 18,636 |
+| Flooded Valley | 65,600 m² | 100% | 64.79% | 4,436 |
+| North Ridge | 75,000 m² | 100% | 80.00% | 4,200 |
+| South Landing | 27,000 m² | 44.44% | 25.46% | 5,444 |
 
-These figures make the spatial pattern more meaningful than one whole-world occupancy percentage. The primary Fog Forest, cove, River Escape and north-ridge cells all have tree/fern object centres. The flooded valley is deliberately more open and fern-biased; the exposed southern landing remains comparatively clear, which is appropriate for the first-minute orientation and approach. The 50 m cell metric is still not an area-coverage/visibility metric and does not substitute for inspecting screenshots at player height.
+The density coefficient of variation across 25 m cells is 1.394 in Fog Forest, 2.338 in Fisherman's Cove, 0.901 in River Escape, 1.618 in Flooded Valley, 1.637 in North Ridge, and 3.629 on South Landing. High variation is not automatically a defect: the beach, river margins, crossing approaches and ridgeline need readable negative space. The result argues against indiscriminately placing trees or props into every empty-looking cell. Flooded Valley is the one broad region where further low-profile wetland detail is more appropriate than additional canopy or hero props; a separate constrained sedge proposal is tracked in PR #157. The 25 m grid ratios must not be described as pixel, terrain-surface or visible-coverage percentages.
 
 Four separately authored canopy-fill meshes add roughly **218,364 vertices / 131,280 faces** across the Fog Forest, North Valley, North Ridge and Fisherman's Cove. They occupy large spatial extents, supplementing the discrete tree-instance centres.
 
-A static geometry inventory also found **3,055 of 3,062 visible mesh objects with at least one UV layer** and **zero visible mesh objects with no material slots**. The seven no-UV meshes are terrain/water or procedural utility meshes that use generated/object-space approaches; this count is not evidence that every UV island or texel density is correct.
+A refreshed revision-64 inventory counted **3,115 visible mesh objects**, of which **47 have no UV layer** and **27 have no material slots**. The no-UV/no-material sets are dominated by collision proxies, trigger/route utility geometry, terrain/water surfaces and procedural ribbons. These exclusions should be validated by role rather than treated as automatic art defects. This corrects the earlier narrower 3,062-object query; neither count validates UV packing, texel density, tangents, or material appearance.
 
 This measurement gives a more precise material diagnosis: the source scene already has substantial procedural surface work, but its reusable image-texture set is only three 768 px atlases. Close camera-facing hero surfaces need a separate 1K–2K material/UV review (or detail decals and trim-sheet strategy); a blanket resolution increase across all terrain and foliage would be unjustified without Android memory and GPU measurements. The Unity world builder separately specifies five 512 px TerrainLayer sets and ten shared 1K building-surface families (after the 2026-12-29 coastal/river PBR source-code expansion; the three new texture sets still require Unity Editor generation and review); those Unity-generated assets are not proof that the 3D authoring project's 768 px atlases have already been replaced or imported into the runtime.
 
@@ -116,7 +116,7 @@ The source inventory currently declares:
 - 12 reusable LOD prop families with 28 authored placements;
 - a 500-placement sector-combined environmental dressing pass;
 - 2,800 target Terrain tree instances across 3 broadleaf prototypes;
-- 3 new instanced terrain-detail species.
+- 3 instanced terrain-detail species currently on main (grass / fern / reed); a fourth, low floodplain-sedge layer is proposed separately in draft PR #157 and has not been merged or generated by Unity.
 
 The 500-point dressing pass is a sparse story/environment-prop layer, not a substitute for biome vegetation. Its geometry is deliberately lightweight and some instances are built from primitive base meshes. It remains a quality gap for close-up hero views: the visible wreck, cove, outpost, annex, crossing, cave and ridge still require per-shot review for final bespoke asset fidelity, UV quality, wear/decal detail and contact.
 
@@ -124,15 +124,37 @@ Terrain diffuse/normal/mask maps remain 512 px per tile as the current mobile ba
 
 ## Files changed in the implementation branch
 
-- `Assets/Editor/RedBayOpenWorldBuilder.cs` — ecological grass/fern/reed density generation.
-- `Assets/Editor/RedBayOpenWorldAudit.cs` — measurable forest-floor coverage and riparian reed checks.
-- `scripts/tests/test_red_bay_world_builder.py` — source-contract and spatial sampling regression cases.
+- `Assets/Editor/RedBayOpenWorldBuilder.cs` — on main, ecological grass/fern/reed density generation (PR #148); draft PR #157 proposes the fourth floodplain-sedge layer.
+- `Assets/Editor/RedBayOpenWorldAudit.cs` — on main, measurable forest-floor coverage and riparian reed checks; draft PR #157 extends this with an outer-bank wetland coverage gate.
+- `scripts/tests/test_red_bay_world_builder.py` — source-contract and spatial sampling regression cases; draft PR #157 adds sedge-envelope and clearance contracts.
 - `Documentation/RED_BAY_OPEN_WORLD.md` — integration and acceptance contract.
 - `Documentation/RED_BAY_WORLD_PRODUCTION_SPEC.md` — ecology masks and density policy.
 - This report.
 
+## Review-camera frustum correction and visual inspection
+
+A first 480 × 270 diagnostic render revealed that the existing orthographic world camera used a 1,000 m far clip while the terrain's farthest corner was about 2,251 m from the camera. The render therefore clipped the north/east/west portions of the 1 km terrain and made the map appear incomplete. This was a review-camera error, not a missing terrain mesh.
+
+The scene was updated to revision **64**:
+
+| Camera | Near clip | Far clip | Farthest terrain-corner distance | Far-clip margin |
+|---|---:|---:|---:|---:|
+| World overview | 0.5 m | 2,600 m | 2,250.8 m | 1.155× |
+| Top-down layout | 0.5 m | 1,700 m | 1,508.2 m | 1.127× |
+| Story corridor | 0.5 m | 1,500 m | 1,309.2 m | 1.145× |
+
+The map review output was restored to a 4:3 1,280 × 960 working resolution. The final low-resolution overview render after this correction shows the full 1 km terrain extent, western water shelf and southern Caspian shelf inside the frame. This corrects the review framing; it is not a substitute for in-game camera screenshots at player height.
+
+A full 640 × 480 overview render attempt and the two earlier full hero-camera renders exceeded the 3D worker's 300-second operation limit. A separate 360 × 270 cave-hero preview was successfully rendered and published as an artifact, but its signed download could not be retrieved for image inspection in this audit session; therefore no cave hero-camera visual sign-off is claimed. The previously corrected low-resolution world-overview render remains the only overview framing evidence; it showed the complete terrain bounds and both sea shelves, not final in-game visual quality.
+
+A subsequent object-level inspection materially corrects the earlier gap classification: **River Cave and Eldraski Holding Annex source geometry are present in the 3D authoring scene**. The cave has a visible production source mesh, tunnel shell, entrance arch, ribs, floor, alcove, cable trays and portal details; the Annex has a production source mesh and a detailed modular replacement collection. The old `BLD_*` placeholder cubes are hidden blockouts, not the current source geometry. The authoring-scene cave source mesh has measured world bounds of approximately **10.78 m wide × 12.0 m deep × 7.25 m high** with 5,892 evaluated vertices and 3,184 polygons. The source-model README describes ~22 m outer wings and a nominal 6.4 m clear span; the measured source-object AABB is narrower than that claimed outer span. That measurement discrepancy requires review of source-mesh bounds and intended rock-wing assembly; do not solve it by blindly scaling the whole cave mesh. Portal ray probes show an approximately 6.1–6.3 m clear span through most of the mid-height opening, narrowing toward the crown.
+
+The Communications Outpost has a substantial authored hero-architecture collection and a separate 30 m lattice communications tower; its canonical state correctly remains `modular_blockout_needs_visual_qa`. Fisherman's Cove and the Salt Wreck also have dedicated hero-dressing collections. The genuine remaining visual-quality priorities are per-POI shot review, final UV/texel-density validation, surface-wear/contact-detail review, approved collision and Unity prefab integration, not missing Cave/Annex meshes. The canonical map still flags Fisherman's Cove, Salt Wreck, River Crossing, Watchtower and Radar Station as procedural/blockout upgrades, which should be prioritized according to mission visibility and gameplay value rather than filled with random props.
+
 ## Validation boundary
 
-The mathematical sample regression is authored in the Python test suite. GitHub Actions must execute it against the branch before its result can be called passed. The Unity Editor audit has been expanded but has **not** been run in Unity 6000.7.1f1 in this operation. Terrain generation, serialized Scene output, NavMesh bake/connectivity, mission traversal, Play Mode, visual review and physical Android profiling remain release gates.
+For the merged three-layer baseline (PR #148), GitHub Actions run #1660 reported 239 Python tests passing, 6 route-graph tests passing and Roslyn syntax validation passing; the broader readiness gate still reported project-generation prerequisites and did not execute Unity/Android build validation. For the current draft sedge proposal head `172f4fef7614b833becbcf77ae25cd5064b3de57` (PR #157), Unity CI run **#1697** completed successfully for repository invariants/readiness, including **239 Python tests** (the sedge ecology regression passed) and **14 route/graph tests**; its Roslyn C# syntax job also completed successfully. Red Bay Map Slice Validation run **#8** completed successfully, including canonical route/anchor checks and the separate Roslyn pass. The gated Unity/Android job was explicitly **skipped**; this is static/source validation, not a Unity Editor build or device result.
+
+The Unity Editor audit has **not** been run in Unity 6000.7.1f1 in this operation. Generated TerrainData, serialized Scene output, actual prefab import, NavMesh bake/connectivity, mission traversal, Play Mode, final player-height visual review and physical Android profiling remain release gates.
 
 The separate 3D authoring-scene scale correction did execute successfully and produced revision 63 with the numerical bounds above. It is not a substitute for a Unity import or device validation.
