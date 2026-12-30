@@ -85,16 +85,16 @@ class ArchitectureContractTests(unittest.TestCase):
             "schemaVersion": 1,
             "assemblies": [
                 {"name": "DeadEarth.Runtime", "path": "Assets/Scripts/DeadEarth.Runtime.asmdef",
-                 "requiredReferences": [], "forbiddenReferences": ["DeadEarth.Editor", "DeadEarth.EditTests", "DeadEarth.PlayTests"],
+                 "requiredReferences": [], "allowedReferences": ["UnityEngine.UI"], "forbiddenReferences": ["DeadEarth.Editor", "DeadEarth.EditTests", "DeadEarth.PlayTests"],
                  "requiredIncludePlatforms": [], "requiredOptionalUnityReferences": [], "autoReferenced": True},
                 {"name": "DeadEarth.Editor", "path": "Assets/Editor/DeadEarth.Editor.asmdef",
-                 "requiredReferences": ["DeadEarth.Runtime"], "forbiddenReferences": ["DeadEarth.EditTests", "DeadEarth.PlayTests"],
+                 "requiredReferences": ["DeadEarth.Runtime"], "allowedReferences": ["DeadEarth.Runtime", "Unity.RenderPipelines.Universal.Runtime"], "forbiddenReferences": ["DeadEarth.EditTests", "DeadEarth.PlayTests"],
                  "requiredIncludePlatforms": ["Editor"], "requiredOptionalUnityReferences": [], "autoReferenced": True},
                 {"name": "DeadEarth.EditTests", "path": "Assets/Tests/EditMode/DeadEarth.EditTests.asmdef",
-                 "requiredReferences": ["DeadEarth.Runtime", "DeadEarth.Editor"], "forbiddenReferences": ["DeadEarth.PlayTests"],
+                 "requiredReferences": ["DeadEarth.Runtime", "DeadEarth.Editor"], "allowedReferences": ["DeadEarth.Runtime", "DeadEarth.Editor"], "forbiddenReferences": ["DeadEarth.PlayTests"],
                  "requiredIncludePlatforms": ["Editor"], "requiredOptionalUnityReferences": ["TestAssemblies"], "autoReferenced": False},
                 {"name": "DeadEarth.PlayTests", "path": "Assets/Tests/PlayMode/DeadEarth.PlayTests.asmdef",
-                 "requiredReferences": ["DeadEarth.Runtime"], "forbiddenReferences": ["DeadEarth.Editor", "DeadEarth.EditTests"],
+                 "requiredReferences": ["DeadEarth.Runtime"], "allowedReferences": ["DeadEarth.Runtime", "UnityEngine.UI"], "forbiddenReferences": ["DeadEarth.Editor", "DeadEarth.EditTests"],
                  "requiredIncludePlatforms": [], "requiredOptionalUnityReferences": ["TestAssemblies"], "autoReferenced": False},
             ],
             "systems": [
@@ -180,6 +180,14 @@ class ArchitectureContractTests(unittest.TestCase):
         self._write_owner("Assets/Editor/DuplicateFlowOwner.cs", "DeadEarth.App", "GameFlowController")
         errors = audit_repository(self.root)
         self.assertTrue(any("GameFlowController" in item and "exactly once" in item for item in errors), errors)
+
+    def test_rejects_an_unreviewed_dependency_reference(self):
+        path = self.root / "Assets/Scripts/DeadEarth.Runtime.asmdef"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["references"].append("VContainer")
+        path.write_text(json.dumps(data), encoding="utf-8")
+        errors = audit_repository(self.root)
+        self.assertTrue(any("unreviewed reference" in item.lower() and "VContainer" in item for item in errors), errors)
 
 
 if __name__ == "__main__":
