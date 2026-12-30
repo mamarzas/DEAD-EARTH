@@ -732,23 +732,52 @@ namespace DeadEarth.EditorTools
                     "/" + expected + " LODGroups.");
             foreach (Transform child in root)
             {
-                if (!child.GetComponent<LODGroup>())
+                LODGroup group = child.GetComponent<LODGroup>();
+                if (!group)
                     throw new InvalidOperationException("CC0 " + label + " instance has no root LODGroup: " + child.name);
-                if (child.GetComponentsInChildren<Renderer>(true).Length == 0)
-                    throw new InvalidOperationException("CC0 " + label + " instance has no renderers: " + child.name);
-                LOD[] lods = child.GetComponent<LODGroup>().GetLODs();
+                LOD[] lods = group.GetLODs();
                 if (lods == null || lods.Length != 4)
                     throw new InvalidOperationException("CC0 " + label + " instance must have three LODs and one cull tail: " + child.name);
+
+                float previousThreshold = float.PositiveInfinity;
                 for (int i = 0; i < 3; i++)
                 {
                     if (lods[i].renderers == null || lods[i].renderers.Length == 0 ||
                         !IsFinite(lods[i].screenRelativeTransitionHeight) ||
                         lods[i].screenRelativeTransitionHeight <= 0f ||
-                        (i > 0 && lods[i - 1].screenRelativeTransitionHeight <= lods[i].screenRelativeTransitionHeight))
+                        lods[i].screenRelativeTransitionHeight >= previousThreshold)
                         throw new InvalidOperationException("CC0 " + label + " instance has invalid LOD ordering: " + child.name);
+                    previousThreshold = lods[i].screenRelativeTransitionHeight;
                 }
-                if (lods[3].renderers != null && lods[3].renderers.Length != 0)
-                    throw new InvalidOperationException("CC0 " + label + " cull tail unexpectedly contains renderers: " + child.name);
+
+                float cullThreshold = lods[3].screenRelativeTransitionHeight;
+                if ((lods[3].renderers != null && lods[3].renderers.Length != 0) ||
+                    !IsFinite(cullThreshold) || cullThreshold <= 0f ||
+                    cullThreshold >= previousThreshold ||
+                    group.fadeMode != LODFadeMode.CrossFade || !group.animateCrossFading)
+                    throw new InvalidOperationException("CC0 " + label + " instance has an invalid cull tail or cross-fade configuration: " + child.name);
+
+                Renderer[] renderers = child.GetComponentsInChildren<Renderer>(true);
+                if (renderers.Length == 0)
+                    throw new InvalidOperationException("CC0 " + label + " instance has no renderers: " + child.name);
+                foreach (Renderer renderer in renderers)
+                {
+                    if (!renderer)
+                        throw new InvalidOperationException("CC0 " + label + " instance has a missing renderer: " + child.name);
+                    Material[] materials = renderer.sharedMaterials;
+                    if (materials == null || materials.Length == 0)
+                        throw new InvalidOperationException("CC0 " + label + " instance has a renderer without materials: " + child.name);
+                    foreach (Material material in materials)
+                        if (!material || !material.shader)
+                            throw new InvalidOperationException("CC0 " + label + " instance has an unresolved material or shader: " + child.name);
+
+                    Bounds bounds = renderer.bounds;
+                    Vector3 size = bounds.size;
+                    if (size.sqrMagnitude < 0.0001f ||
+                        !IsFinite(bounds.center.x) || !IsFinite(bounds.center.y) || !IsFinite(bounds.center.z) ||
+                        !IsFinite(size.x) || !IsFinite(size.y) || !IsFinite(size.z))
+                        throw new InvalidOperationException("CC0 " + label + " instance has invalid renderer bounds: " + child.name);
+                }
             }
         }
 
