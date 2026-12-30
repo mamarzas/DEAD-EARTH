@@ -1,7 +1,7 @@
 # DEAD-EARTH — Quarantine Docks Encounter Lab, Character Content and Mobile Audit
 
 **Snapshot date:** 2026-12-30  
-**Baseline:** canonical `main` at `00df983f08355bd7b76035ab4c043a57babb6287` (2026-12-30 01:39 UTC)  
+**Baseline:** canonical `main` at `80c4b0db8ba9a7e345a4ba24561c37d3b4123d8e` (PR #176 merge; 2026-12-30 01:52 UTC)  
 **Scope:** P1 playable blockout conversion, P2 character integration reality, and static mobile-content measurement.  
 **Status vocabulary:** Implemented in source / Requires Unity Editor execution / Device validation required / Blocked by source or licensing.
 
@@ -39,7 +39,9 @@ The new generator creates a separate scene and NavMesh asset:
 
 
 
-**Generated-scene reality at this snapshot:** `Assets/Editor/QuarantineDocksEncounterLabBuilder.cs` and the complete scenario/runtime code are present, but `Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity` and `Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset` are absent from canonical `main`. The current CI run reports `Unity tests ready: no` and `Android build ready: no`; the Unity/Android job is skipped because the Unity-generated project state and licensed Editor/device execution are unavailable. The lab is therefore implemented in source, not yet delivered as an executable scene.
+**Generated-scene reality at this snapshot:** `Assets/Editor/QuarantineDocksEncounterLabBuilder.cs` and the complete scenario/runtime code are present, but `Assets/Scenes/Chapter02_QuarantineDocks_EncounterLab.unity` and `Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset` are absent from canonical `main`. Main push CI [#52658158364](https://github.com/mamarzas/DEAD-EARTH/actions/runs/52658158364) is green for repository invariants, Roslyn and linked-source policy tests, but correctly reports `Unity tests ready: no` and `Android build ready: no`; the Unity/Android job is skipped because the licensed Editor/device gate is unavailable. The lab is therefore implemented in source, not yet delivered as an executable scene.
+
+The detainee-release transition was hardened in PR #175: the objective phase commits only after the transactional reinforcement wave successfully spawns. A failed actor initialization rolls back the wave and leaves the detainee objective visible/retryable instead of silently bypassing the wave.
 
 ### Isolation / save safety
 
@@ -56,7 +58,7 @@ The player uses a private in-memory `AdventureSaveData` for the test loadout. Ca
 
 A character profile, an enemy spawn, an archetype role, an imported source mesh, a prefab, and a device-approved runtime family are different production objects. Only a family at `runtime_approved` counts as integrated content.
 
-### Main-branch reality at the audit baseline
+### Main-branch reality at the audit baseline (rechecked after PR #176)
 
 - The canonical main branch had **2 active enemy combat runtime families**: Sentry and Warden. The expanded base-character inventory contains 10 model families across player/NPC/enemy roles; this does not change the BLACKTIDE combat-family approval count.
 - There are **50 enemy presences** across campaign layouts and 50 character/profile identities. Those are not 50 unique models.
@@ -90,12 +92,33 @@ The intake README explicitly defines `AssetStaging/SourceAssets` as non-runtime 
 
 | Work item | Current state | Why it does not yet increase the approved runtime count |
 |---|---|---|
-| Ajax GLB / animation integration PR #162 | Open, non-draft, based on an older main snapshot; not merged | The source is 291,194 triangles and 155,476 vertices; import is not the same as a Unity Humanoid Avatar, playable scene, Android-approved family. Reconcile/rebase before any merge |
-| Character LOD PR #140 | Open, non-draft, stale base and not mergeable; six Mobile payloads are already in main | Its six Mobile LOD payloads are already merged through PR #167. Do not merge this PR wholesale; only recover/review unique generator or audit changes separately |
+| Ajax GLB / animation integration PR #162 | Open, non-draft, **not mergeable**; 109 commits ahead and 151 behind current main | Contains useful candidate pipeline work but modifies shared FieldActor/ActorEmbodiment/WeaponController/runtime files. A selective rebase/replay is required; do not merge the stale branch wholesale. Its generated candidate still lacks Unity Avatar/PlayMode/Android proof |
+| Character LOD PR #140 | Closed as superseded after PR #176 | All six Mobile payloads entered main through #167; the Blender generator, measured reports and current-runtime auditor were recovered in #176. Its history remains available; no outstanding unique payload needs a merge |
 | Rocketbox/animation catalog PRs | Catalog/recipe work | Catalog entries and motion recipes do not supply a licensed, source-controlled, tested model family |
 | Blacktide Scout candidate | Not imported | License confirmation, binary source, import, LOD and runtime gates are incomplete |
 
-Six real Mobile LOD payloads (Blaze, Crow, Cypher, Marlowe, Medix and Shadow) were brought from the existing runtime-asset-quality PR #140 using their original Git blob/LFS pointer and .meta identities. Their measured source/target pair metadata reports 58.1% aggregate vertex reduction and 50.3% payload-byte reduction, with 18 clips / 216 animation channels preserved. These are six additional render tiers, not six new unique base families. FieldModels now selects them on mobile Performance or adaptive Mobile-tier requests for subsequent spawns; already spawned actors are not destructively hot-swapped. The connected Meshy and Creations3D accounts each reported zero available credits; no newly generated external model is claimed. Unity import, runtime playback and Android device certification remain outstanding. Main-branch CI after PR #173 also confirms 310 repository Python tests, Roslyn parsing of 192 C# files, 333 linked-source encounter assertions and 14 linked-source mobile-policy assertions. The gated Unity/Android job was skipped, not passed.
+Six real Mobile LOD payloads (Blaze, Crow, Cypher, Marlowe, Medix and Shadow) were brought from the existing runtime-asset-quality PR #140 using their original Git blob/LFS pointer and .meta identities. Their measured source/target pair metadata reports 58.1% aggregate vertex reduction and 50.3% payload-byte reduction, with 18 clips / 216 animation channels preserved. These are six additional render tiers, not six new unique base families. FieldModels now selects them on mobile Performance or adaptive Mobile-tier requests for subsequent spawns; already spawned actors are not destructively hot-swapped. The connected Meshy and Creations3D accounts each reported zero available credits; no newly generated external model is claimed. Unity import, runtime playback and Android device certification remain outstanding.
+
+**Current canonical asset audit (PR #176, main CI #52658158364):**
+- 47 GLB-derived `.bytes` payloads; 10 full/Mobile character pairs; 51 image sources. The runtime budget audit passes structurally and flags the missing Ajax runtime source/prefab.
+- Across the six generated pairs Blaze/Crow/Cypher/Marlowe/Medix/Shadow: 119,406 → 50,052 vertices (**58.08% reduction**); 6,095,880 → 3,030,888 bytes (**50.28% payload reduction**, 3,064,992 bytes saved). Historical generation metrics record 18 authored clips / 216 animation channels per family preserved.
+- The all-pairs measurements are recorded in `Documentation/Reports/CharacterMobileLOD2026-12-28/`; family reductions range from 40.8% (Marlowe) to 65.7% (Warden). These are reduced render tiers and smaller source payloads, not additional base-character families.
+- 51 image sources occupy 9.16 MiB on disk; the conservative uncompressed RGBA8 decoded estimate is **210.50 MiB** before compression/mips/runtime residency. This is not a GPU-memory measurement.
+- 17 Red Bay modular FBX sources cover 67 placements; 17/17 lack committed Unity `.meta` sidecars. Ten imported weapon GLBs total about 38.1 MiB and 10/10 lack committed `.meta` sidecars. Unity must generate and validate importer metadata; do not invent GUIDs.
+- Ajax remains the specific P2 blocker: the player prefab says `modelName: Ajax`, but neither `Assets/Resources/Models/Ajax.bytes` nor `Assets/Resources/Models/Imported/Characters/AjaxRigged.prefab` exists on main. The active runtime therefore still falls back instead of loading the approved rigged candidate.
+
+**Main CI #52658158364:** 321 repository Python tests + 24 tooling tests passed; the asset budget audit passed its source contracts; Roslyn parsed 192 C# files; linked-source encounter policy passed 333 assertions; mobile runtime budget policy passed 14 assertions. Unity and Android jobs were skipped, with `Unity tests ready: no` and `Android build ready: no`.
+
+
+
+### Reproducible asset-pipeline recovery — PR #176
+
+The stale PR #140 was closed as superseded, but its valuable source tools were recovered selectively and adapted to the current architecture:
+
+- `Tools/AssetOptimization/generate_mobile_lods.py` is the pinned Blender QEM source generator for the six existing Mobile tiers. It protects UV/material seams, boundary/sharp edges, colour deviation and bidirectional surface error while retaining hierarchy/animation payloads.
+- `scripts/audit_runtime_asset_budgets.py` validates the current ten-family Mobile allowlist, custom GLB payloads, source texture importer settings, Red Bay modular geometry/layout and weapon GLB importer state. It is now part of normal Unity CI repository-audit execution.
+- `.github/workflows/mobile-character-lod-generation.yml` is manual-dispatch only, requires explicit confirmation, pins Blender 4.5.16 and refuses to commit on `main`. It can regenerate only the six named Mobile payloads and metrics on a reviewed feature branch; Ajax, source master files, weapons and quarantined original source archives are excluded.
+- No LOD was regenerated during this integration. The committed binaries are the same already-present main-branch payloads; Unity-import metadata/PlayMode/device proof remains open.
 
 ### Recommended character-production sequence
 
@@ -107,7 +130,7 @@ Six real Mobile LOD payloads (Blaze, Crow, Cypher, Marlowe, Medix and Shadow) we
 
 ## Mobile — static measurements and engineering formulas
 
-The Editor audit reports scene-authored complexity, effective Android texture dimensions, explicit Android format and mipmap policy. A runtime MobileRuntimeBudgetGovernor now samples FrameTiming where supported and Android API 29+ thermal status, with bounded hysteresis and reversible quality overrides. Unsupported platform data remains explicitly unavailable; no static estimate is treated as a measured device-performance pass.
+The Editor audit reports scene-authored complexity, effective Android texture dimensions, explicit Android format and mipmap policy. A runtime MobileRuntimeBudgetGovernor now samples CPU/GPU FrameTiming where supported and Android API 29+ thermal status, with bounded hysteresis and reversible quality overrides. PR #172 fixed a GPU-only telemetry false-negative: valid GPU timing can now drive pressure/recovery when CPU timing or thermal status is unavailable, and recovery requires every available timing source to satisfy the threshold. Unsupported platform data remains explicitly unavailable; no static estimate is treated as a measured device-performance pass.
 
 ### Frame-time budget
 
