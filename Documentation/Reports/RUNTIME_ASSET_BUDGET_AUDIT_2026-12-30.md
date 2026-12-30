@@ -42,3 +42,8 @@ The production CI command writes a fresh machine-generated report to the ignored
 The runtime governor now treats CPU and GPU timing as independent, bounded evidence streams. Each stream has a 2.50-second freshness window measured from the last newly received sample. Retained ring-buffer values remain useful for percentile diagnostics but cannot continue to trigger degradation or recovery after the timing provider stops delivering new frames. A monotonic clock rewind or invalid timestamp fails closed. Thermal-only evidence remains able to trigger the thermal response; recovery still requires fresh timing evidence and stable thermal state.
 
 The runtime JSON report records per-source freshness, sample age and the configured freshness window. The policy is tested directly through the CI-linked production C# policy source and the Unity EditMode suite. These changes do not constitute a real Android device profile; actual CPU/GPU frame-time and thermal acceptance still requires named-device execution.
+
+
+### Recovery after a timing-provider gap
+
+The governor now resets each timing source's ring buffer independently when a new CPU/GPU sample arrives more than 2.50 seconds after the previous sample, or after a monotonic clock rewind. This is stricter than merely marking the last timestamp fresh: one new sample can no longer make an old 120-frame percentile window eligible again. The first decision after provider recovery therefore uses only the newly accumulated samples for that source. The policy is linked to the dependency-free CI harness and has EditMode/source-contract regression coverage.

@@ -22,8 +22,8 @@ class MobileRuntimeBudgetIntegrationContracts(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn("TimingSampleFreshnessSeconds = 2.50f", source)
-        self.assertIn("lastCpuSampleAt = Time.unscaledTime", source)
-        self.assertIn("lastGpuSampleAt = Time.unscaledTime", source)
+        self.assertIn("lastCpuSampleAt = now", source)
+        self.assertIn("lastGpuSampleAt = now", source)
         self.assertIn("MobileRuntimeBudgetPolicy.HasFreshSamples", source)
         self.assertIn("cpuSamplesFresh", source)
         self.assertIn("gpuSamplesFresh", source)
@@ -32,6 +32,12 @@ class MobileRuntimeBudgetIntegrationContracts(unittest.TestCase):
         )
         self.assertIn("age >= 0f && age <= maximumAgeSeconds", policy)
         self.assertIn("SampleAgeSeconds", policy)
+        self.assertIn("ShouldResetSampleWindow", policy)
+        self.assertGreaterEqual(
+            source.count("MobileRuntimeBudgetPolicy.ShouldResetSampleWindow("), 2
+        )
+        self.assertIn("cpuSampleCount = 0", source)
+        self.assertIn("gpuSampleCount = 0", source)
         no_evidence = source.index("if (!MobileRuntimeBudgetPolicy.CanEvaluateBudget(")
         reset_pressure = source.index("pressureSince = -1f;", no_evidence)
         reset_recovery = source.index("stableSince = -1f;", reset_pressure)
