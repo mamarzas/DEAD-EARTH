@@ -479,7 +479,8 @@ namespace DeadEarth.EditorTools
                 {
                     textureCandidates++;
                     if (candidate.status != "DISCOVERED_NOT_DOWNLOADED" || candidate.downloaded ||
-                        candidate.lods != null || candidate.sourceIntegrity != null)
+                        candidate.lods != null || candidate.sourceIntegrity != null ||
+                        candidate.downloadedFiles != null)
                         throw new InvalidOperationException(
                             "Undownloaded PBR texture candidates must remain catalog-only until a separate verified ingest: " + candidate.id);
                     continue;
@@ -526,7 +527,6 @@ namespace DeadEarth.EditorTools
                     throw new InvalidDataException("Every model family requires three canonical downloadedFiles records: " + candidate.id);
                 foreach (DownloadRecord source in candidate.sourceIntegrity.downloadFiles)
                 {
-                    LodRecord lod = Array.Find(candidate.lods, item => item != null && item.level == source.lod);
                     string expectedPath = candidate.integrationTarget.TrimEnd('/') + "/LOD" + source.lod + ".glb";
                     DownloadedFileRecord downloaded = Array.Find(candidate.downloadedFiles, item =>
                         item != null && item.path == expectedPath);
