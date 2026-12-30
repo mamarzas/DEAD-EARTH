@@ -126,6 +126,21 @@ class RedBayCc0AssetPipelineContracts(unittest.TestCase):
         ):
             self.assertIn(contract, self.editor_tests)
 
+    def test_final_world_audit_counts_cc0_checks_and_validates_lod_quality(self):
+        cc0_checks = self.audit.index('Check("CC0 supplemental scene instances"')
+        summary = self.audit.index('report.AppendLine("## Summary")')
+        self.assertGreater(summary, cc0_checks)
+        for contract in (
+            "lod.screenRelativeTransitionHeight",
+            "group.fadeMode == LODFadeMode.CrossFade",
+            "group.animateCrossFading",
+            'Check("CC0 renderer and material bindings"',
+            'Check("CC0 finite non-zero renderer bounds"',
+            'Check("CC0 static visibility flags"',
+            'Check("CC0 collision isolation"',
+        ):
+            self.assertIn(contract, self.audit)
+
     def test_unity_validation_persists_generated_cc0_prefabs_and_import_metadata(self):
         self.assertIn("Assets/Generated/RedBayCC0 \\", self.workflow)
         self.assertIn("find Assets -type f -name '*.meta' -print0", self.workflow)
