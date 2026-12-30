@@ -299,7 +299,14 @@ namespace DeadEarth.Performance
             bool thermalAvailable = thermalStatus != ThermalNotAvailable;
             if (!MobileRuntimeBudgetPolicy.CanEvaluateBudget(
                     enoughCpu, enoughGpu, thermalAvailable))
+            {
+                // A telemetry gap is not evidence that pressure or recovery is continuing.
+                // Reset both hold clocks so stale elapsed time cannot trigger an instant tier change
+                // when the provider resumes delivering fresh samples.
+                pressureSince = -1f;
+                stableSince = -1f;
                 return;
+            }
 
             float budget = TargetFrameBudgetMilliseconds;
             float cpu95 = enoughCpu ? CpuP95Milliseconds : -1f;
