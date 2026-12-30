@@ -43,3 +43,23 @@ Gameplay still uses the legacy `UnityEngine.Input` API and `StandaloneInputModul
 4. Use stable objective/choice/evidence IDs; never encode mission semantics as target-array indexes.
 5. Keep world model instantiation bounded; do not reintroduce eager creation of every prop.
 6. Treat source-level checks as static evidence only. Unity compile, tests, Android build and device profiling require actual Editor/runner/device logs.
+
+
+## Assembly boundaries and authoritative ownership
+
+The executable ownership map is maintained at [`Documentation/Architecture/OWNERSHIP_CONTRACT.json`](Architecture/OWNERSHIP_CONTRACT.json). It records the runtime, Editor, EditMode and PlayMode assembly dependency constraints plus the canonical source declaration/path for each high-level system owner. GitHub Actions enforces it with `python scripts/audit_architecture_contract.py`, while the related regression suite lives in `scripts/tests/test_architecture_contract.py`.
+
+The dependency direction is intentionally one-way:
+
+```text
+Unity packages / engine APIs
+          ↑
+DeadEarth.Runtime  ←  DeadEarth.Editor (Editor-only tooling)
+       ↑   ↑
+       │   └──────── DeadEarth.EditTests (Editor-only)
+       └──────────── DeadEarth.PlayTests (runtime-facing)
+```
+
+Runtime must not reference Editor or test assemblies. Editor tooling may reference Runtime and its rendering-tool dependencies, but test assemblies may not become production dependencies. EditMode tests can inspect Editor tooling; PlayMode tests remain runtime-facing. Both test assemblies are excluded from normal auto-reference discovery.
+
+This is a modular-monolith policy: keep the current deterministic C# runtime and focused MonoBehaviours, extract pure domain math behind testable seams, and retain ScriptableObjects for authored definitions. Do not introduce a second campaign, save, scene-flow, movement, audio or input owner. DOTS/Entities is an opt-in performance tool for a measured high-volume workload, not a wholesale replacement for actor, mission or save ownership.
