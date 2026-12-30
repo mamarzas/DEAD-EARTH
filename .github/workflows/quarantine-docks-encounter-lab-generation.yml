@@ -116,9 +116,28 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          PLAYER="build/QuarantineDocksEncounterLab/DEAD-EARTH-QuarantineDocks-EncounterLab"
+          PLAYER_BASE="build/QuarantineDocksEncounterLab/DEAD-EARTH-QuarantineDocks-EncounterLab"
           LOG="build/QuarantineDocksEncounterLab/runtime-smoke.log"
-          test -x "$PLAYER"
+          PLAYER=""
+          for candidate in "$PLAYER_BASE" "$PLAYER_BASE.x86_64" "$PLAYER_BASE.x86"; do
+            if [[ -x "$candidate" ]]; then
+              PLAYER="$candidate"
+              break
+            fi
+          done
+          if [[ -z "$PLAYER" ]]; then
+            mapfile -t candidates < <(
+              find build/QuarantineDocksEncounterLab -maxdepth 3 -type f -executable \
+                ! -name "*.so" ! -name "*.dll" ! -name "*.sh" | sort
+            )
+            if (( ${#candidates[@]} != 1 )); then
+              printf '::error::Expected one standalone Linux executable, found %s.\n' "${#candidates[@]}"
+              printf '%s\n' "${candidates[@]}"
+              exit 1
+            fi
+            PLAYER="${candidates[0]}"
+          fi
+          echo "Headless smoke executable: $PLAYER"
           set +e
           timeout --signal=TERM --kill-after=5s 20s "$PLAYER" -batchmode -nographics -logFile "$LOG"
           status=$?
@@ -168,6 +187,7 @@ jobs:
             Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset
             Assets/Scenes/QuarantineDocks_EncounterLab_NavMesh.asset.meta
             Library/DEAD-EARTH/Reports/QuarantineDocksEncounterLabGeneration.json
+            Packages/packages-lock.json
             build/QuarantineDocksEncounterLab
             artifacts
           if-no-files-found: warn

@@ -125,6 +125,9 @@ class QuarantineDocksEncounterLabContractTests(unittest.TestCase):
         self.assertIn("Chapter02_QuarantineDocks_Blockout.unity", workflow)
         self.assertIn("Blockout_Ground.mat", workflow)
         self.assertIn("Packages/packages-lock.json", workflow)
+        self.assertIn("mapfile -t candidates", workflow)
+        self.assertIn('! -name "*.so"', workflow)
+        self.assertIn("test -s Packages/packages-lock.json", workflow)
 
     def test_sandbox_player_and_hostiles_cannot_write_campaign_save(self):
         actor = source("Assets/Scripts/Characters/FieldActor.cs")
