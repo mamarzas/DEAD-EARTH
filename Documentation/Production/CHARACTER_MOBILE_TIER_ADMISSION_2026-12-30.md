@@ -34,3 +34,11 @@ This branch adds an independent GLB pair audit that re-reads the hydrated binary
 - Hierarchy/animation parity and measured reductions: checked by the new Python audit.
 - FieldModels Resource resolution: source contract checked.
 - Unity import, scene playback, animation visual QA and target-device GPU/thermal certification: still require Unity Editor/Android execution.
+
+## Runtime representation boundary
+
+The six `Resources/Models/<Family>Mobile.bytes` tiers use the project's custom GLB v2 subset, not a standard skinned-humanoid pipeline. `FieldModels.Read(byte[])` creates a `MeshFilter` + `MeshRenderer` for each rendered node, consumes only `POSITION` and `COLOR_0), and binds legacy `Animation` curves to node `Transform.localPosition`, `localRotation` and `localScale`. The current reader does not import JOINTS_0/WEIGHTS_0, inverse bind matrices, bind poses or `SkinnedMeshRenderer`.
+
+This is a valid, low-cost rigid-part transform-animated representation for the six existing Mobile render tiers. It must not be counted as a skinned human model, a Humanoid Avatar, or production-ready anatomical deformation. These tiers retain hierarchy/animation parity, but their vertex count and byte reduction are not proof of skeletal deformation quality.
+
+A future skinned candidate must enter as a separate native Unity character prefab. Acceptance requires a valid Humanoid Avatar, SkinnedMeshRenderer, bind-pose and bone-array parity, normalized maximum-four skin influences, verified weapon socket, required runtime state clips, four LOD levels, skin/SSS visual review, PlayMode deformation tests and Android device profiling. No current `.bytes` Mobile payload is silently promoted through that path.

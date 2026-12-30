@@ -186,3 +186,9 @@ Record device model, SoC/GPU, OS, screen resolution, API, graphics backend, Unit
 | New paid 3D generation | Blocked by zero credits | No paid generation submitted and no external model is falsely marked integrated |
 
 No package manifest or lockfile change is made by this work.
+
+## Character representation clarification — 2026-12-30
+
+The six Blaze/Crow/Cypher/Marlowe/Medix/Shadow Mobile payloads are **rigid hierarchy transform-animated render tiers**, not six skinned Humanoid models. `FieldModels.Read(byte[])` creates per-node MeshFilter/MeshRenderer geometry from POSITION and COLOR_0 and drives each node through legacy Animation transform curves. The current reader does not consume skin weights, joint indices, bind poses or a SkinnedMeshRenderer.
+
+They are useful lower-cost silhouettes and retain exact node/animation parity, but they do not prove anatomically correct skeletal deformation. Their 58.1% aggregate vertex reduction and 50.3% payload reduction are geometric/size metrics only. A future native skinned model must independently pass valid Unity Humanoid Avatar, four-influence skin weights, bind-pose validation, weapon socket, animation controller state coverage, LOD and real device profiling. This distinction is enforced by `audit_character_runtime_admission.py` so static Mobile-tier admission cannot be misreported as new skinned character integration.
