@@ -240,7 +240,8 @@ def _validate_system_owners(root: Path, contract: dict[str, Any], errors: list[s
                 f"system '{system_id}' owner '{owner}' must remain in {canonical.relative_to(root).as_posix()}; "
                 f"found in {actual_path.relative_to(root).as_posix()}"
             )
-        if expected_namespace not in namespaces:
+        namespace_matches = expected_namespace in namespaces if expected_namespace else not namespaces
+        if not namespace_matches:
             errors.append(
                 f"system '{system_id}' owner '{owner}' must declare namespace {expected_namespace!r}; "
                 f"found {sorted(namespaces)!r}"
