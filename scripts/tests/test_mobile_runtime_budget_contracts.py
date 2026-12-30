@@ -17,6 +17,26 @@ class MobileRuntimeBudgetIntegrationContracts(unittest.TestCase):
             "CPU sample availability must not suppress valid GPU-only timing evidence.",
         )
 
+    def test_governor_uses_a_bounded_freshness_window_for_each_timing_source(self):
+        source = (ROOT / "Assets/Scripts/Performance/MobileRuntimeBudgetGovernor.cs").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("TimingSampleFreshnessSeconds = 2.50f", source)
+        self.assertIn("lastCpuSampleAt = Time.unscaledTime", source)
+        self.assertIn("lastGpuSampleAt = Time.unscaledTime", source)
+        self.assertIn("MobileRuntimeBudgetPolicy.HasFreshSamples", source)
+        self.assertIn("cpuSamplesFresh", source)
+        self.assertIn("gpuSamplesFresh", source)
+        policy = (ROOT / "Assets/Scripts/Performance/MobileRuntimeBudgetPolicy.cs").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("age >= 0f && age <= maximumAgeSeconds", policy)
+        self.assertIn("SampleAgeSeconds", policy)
+        harness = (ROOT / "Tools/MobileRuntimeBudgetPolicyTests/Program.cs").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("StaleTimingSamplesAreExcludedFromAdaptiveDecisions", harness)
+
     def test_platform_independent_policy_is_linked_by_the_ci_harness(self):
         project = (
             ROOT / "Tools/MobileRuntimeBudgetPolicyTests/MobileRuntimeBudgetPolicyTests.csproj"

@@ -14,6 +14,37 @@ namespace DeadEarth.Performance
             return enoughCpuSamples || enoughGpuSamples || thermalStatusAvailable;
         }
 
+        /// <summary>
+        /// Rejects retained ring-buffer samples when the timing provider has stopped
+        /// delivering new frames. A sample is fresh only while its receive timestamp
+        /// is monotonic and no older than the configured maximum evidence age.
+        /// </summary>
+        public static bool HasFreshSamples(
+            bool enoughSamples, float nowSeconds, float lastSampleAtSeconds, float maximumAgeSeconds)
+        {
+            if (!enoughSamples ||
+                !IsFinite(nowSeconds) ||
+                !IsFinite(lastSampleAtSeconds) ||
+                !IsFinite(maximumAgeSeconds) ||
+                lastSampleAtSeconds < 0f ||
+                maximumAgeSeconds <= 0f)
+                return false;
+
+            float age = nowSeconds - lastSampleAtSeconds;
+            return IsFinite(age) && age >= 0f && age <= maximumAgeSeconds;
+        }
+
+        /// <summary>Returns -1 when no monotonic sample timestamp is available.</summary>
+        public static float SampleAgeSeconds(float nowSeconds, float lastSampleAtSeconds)
+        {
+            if (!IsFinite(nowSeconds) || !IsFinite(lastSampleAtSeconds) ||
+                lastSampleAtSeconds < 0f)
+                return -1f;
+
+            float age = nowSeconds - lastSampleAtSeconds;
+            return IsFinite(age) && age >= 0f ? age : -1f;
+        }
+
         public static bool HasStableFrameTime(
             bool enoughCpuSamples,
             float cpuP95Milliseconds,
