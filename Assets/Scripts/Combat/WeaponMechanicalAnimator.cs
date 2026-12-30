@@ -37,8 +37,10 @@ namespace DeadEarth.Combat
         private Transform presentationRoot, actionPivot, actionPart, secondaryActionPart;
         private Transform triggerPart, magazinePart, leftGripMarker;
         private WeaponMechanicalProfile profile;
-        private Vector3 pivotBasePosition, pivotVelocity, pivotEuler, pivotEulerVelocity;
+        private Vector3 pivotBasePosition, pivotPosition, pivotVelocity, pivotEuler, pivotEulerVelocity;
+        private Vector3 recoilPositionOffset, recoilPositionVelocity, recoilEulerOffset, recoilEulerVelocity;
         private Quaternion pivotBaseRotation;
+        private bool recoilExternallyDriven;
         private Vector3 actionBasePosition, secondaryBasePosition, magazineBasePosition, gripBasePosition;
         private Quaternion actionBaseRotation, secondaryBaseRotation, triggerBaseRotation;
         private Quaternion magazineBaseRotation, gripBaseRotation;
@@ -93,9 +95,10 @@ namespace DeadEarth.Combat
             }
         }
 
-        public void Configure(Transform root, string weaponId)
+        public void Configure(Transform root, string weaponId, bool externalRecoil = false)
         {
             ResetParts();
+            recoilExternallyDriven = externalRecoil;
             presentationRoot = root ? root : transform;
             profile = ProfileFor(weaponId);
             actionPivot = FindDirectChild(presentationRoot, "WeaponActionPivot");
@@ -111,8 +114,11 @@ namespace DeadEarth.Combat
             }
 
             pivotBasePosition = actionPivot.localPosition;
+            pivotPosition = actionPivot.localPosition;
             pivotBaseRotation = actionPivot.localRotation;
             pivotVelocity = pivotEuler = pivotEulerVelocity = Vector3.zero;
+            recoilPositionOffset = recoilPositionVelocity = Vector3.zero;
+            recoilEulerOffset = recoilEulerVelocity = Vector3.zero;
             actionPart = FindNode(actionPivot, profile.ActionNode);
             secondaryActionPart = FindNode(actionPivot, profile.SecondaryActionNode);
             triggerPart = FindNode(actionPivot, profile.TriggerNode);
@@ -152,14 +158,27 @@ namespace DeadEarth.Combat
             equipBlendSeconds = Mathf.Clamp(duration,.05f,1f);
         }
 
-        public void OnShot(float roundsPerMinute)
+        public void OnShot(float roundsPerMinute, float recoilDegrees = 0f)
         {
             if (!IsConfigured || !actionPart || reloadActive) return;
             actionElapsed = 0f;
             float cadence = 60f / Mathf.Clamp(roundsPerMinute,60f,1200f);
             actionDuration = profile.ManualBolt ? profile.ActionDuration :
                 Mathf.Clamp(Mathf.Min(profile.ActionDuration,cadence*.9f),.055f,.16f);
-            actionActive = true; triggerPulse = 1f;
+            actionActive = true;
+            triggerPulse = 1f;
+
+            // Player recoil is driven by WeaponController's presentation pivot.
+            // NPCs have no WeaponController, so this component applies the same
+            // damped physical response locally from the enemy shot event.
+            if (!recoilExternallyDriven)
+            {
+                float impulse = Mathf.Clamp(Mathf.Max(.25f,recoilDegrees),.25f,10f);
+                recoilEulerVelocity += new Vector3(-impulse*27f,
+                    Random.Range(-impulse,impulse)*1.8f,
+                    Random.Range(-impulse,impulse)*.25f);
+                recoilPositionVelocity += new Vector3(0f,impulse*.10f,-impulse*.82f);
+            }
         }
 
         public void BeginReload(int shellCount = 0)
@@ -202,11 +221,16 @@ namespace DeadEarth.Combat
                 Vector3.up*(breathing*.0015f) + Vector3.right*(Mathf.Sin(phase)*.0015f*moving);
             Vector3 targetEuler = new Vector3(Mathf.Lerp(-11f,-1.5f,aimWeight)+breathing,
                 Mathf.Sin(phase*.5f)*(.35f+moving*.65f),Mathf.Sin(phase)*moving*.8f);
-            actionPivot.localPosition = WeaponHandlingMath.StepSecondOrder(
-                actionPivot.localPosition,targetPosition,ref pivotVelocity,5.2f,.92f,dt);
+            pivotPosition = WeaponHandlingMath.StepSecondOrder(
+                pivotPosition,targetPosition,ref pivotVelocity,5.2f,.92f,dt);
             pivotEuler = WeaponHandlingMath.StepSecondOrder(
                 pivotEuler,targetEuler,ref pivotEulerVelocity,5.8f,.92f,dt);
-            actionPivot.localRotation = pivotBaseRotation*Quaternion.Euler(pivotEuler);
+            recoilPositionOffset = WeaponHandlingMath.StepSecondOrder(
+                recoilPositionOffset,Vector3.zero,ref recoilPositionVelocity,5.4f,.74f,dt);
+            recoilEulerOffset = WeaponHandlingMath.StepSecondOrder(
+                recoilEulerOffset,Vector3.zero,ref recoilEulerVelocity,5.2f,.72f,dt);
+            actionPivot.localPosition = pivotPosition + recoilPositionOffset;
+            actionPivot.localRotation = pivotBaseRotation*Quaternion.Euler(pivotEuler+recoilEulerOffset);
 
             if (actionActive && !reloadActive) UpdateActionCycle(dt);
             if (triggerPart) triggerPart.localRotation =
@@ -280,9 +304,22 @@ namespace DeadEarth.Combat
             if (triggerPart) triggerPart.localRotation=triggerBaseRotation;
         }
 
+        private void RestorePivot()
+        {
+            if (!actionPivot) return;
+            actionPivot.localPosition = pivotBasePosition;
+            actionPivot.localRotation = pivotBaseRotation;
+            pivotPosition = pivotBasePosition;
+            pivotVelocity = pivotEuler = pivotEulerVelocity = Vector3.zero;
+            recoilPositionOffset = recoilPositionVelocity = Vector3.zero;
+            recoilEulerOffset = recoilEulerVelocity = Vector3.zero;
+        }
+
         private void ResetParts()
         {
-            RestoreActionParts(); RestoreReloadParts();
+            RestorePivot();
+            RestoreActionParts();
+            RestoreReloadParts();
             actionActive=false; reloadActive=false; reloadShellCount=0; IsConfigured=false;
         }
 
@@ -309,9 +346,15 @@ namespace DeadEarth.Combat
 
         private void OnDisable()
         {
-            actionActive=false; reloadActive=false; reloadShellCount=0; RestoreReloadParts();
+            actionActive=false; reloadActive=false; reloadShellCount=0;
+            RestorePivot();
+            RestoreReloadParts();
         }
 
-        private void OnDestroy() { RestoreReloadParts(); }
+        private void OnDestroy()
+        {
+            RestorePivot();
+            RestoreReloadParts();
+        }
     }
 }

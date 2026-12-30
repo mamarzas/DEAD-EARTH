@@ -573,7 +573,7 @@ namespace DeadEarth.Characters
                 npcWeaponAnimator = ar.GetComponent<WeaponMechanicalAnimator>();
                 if (!npcWeaponAnimator)
                     npcWeaponAnimator = ar.AddComponent<WeaponMechanicalAnimator>();
-                npcWeaponAnimator.Configure(ar.transform, rifle.Id);
+                npcWeaponAnimator.Configure(ar.transform, rifle.Id, false);
                 weaponHandlingRig.BindWeapon(npcWeaponAnimator.ActionRoot, rifle.Id);
             }
 
@@ -659,7 +659,7 @@ namespace DeadEarth.Characters
         {
             Line(position);
             if (npcWeaponAnimator && rifle)
-                npcWeaponAnimator.OnShot(rifle.RoundsPerMinute);
+                npcWeaponAnimator.OnShot(rifle.RoundsPerMinute, rifle.Recoil);
             fireUntil = Time.time + .16f;
         }
 

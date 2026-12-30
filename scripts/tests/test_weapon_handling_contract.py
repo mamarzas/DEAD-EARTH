@@ -42,7 +42,7 @@ class WeaponHandlingContractTests(unittest.TestCase):
         actor = read("Assets/Scripts/Characters/FieldActor.cs")
         self.assertIn("weaponHandlingRig.Initialize(animatorRig, enemyAnatomy, embodiment)", actor)
         self.assertIn("npcWeaponAnimator.Configure(ar.transform, rifle.Id)", actor)
-        self.assertIn("npcWeaponAnimator.OnShot(rifle.RoundsPerMinute)", actor)
+        self.assertIn("npcWeaponAnimator.OnShot(rifle.RoundsPerMinute, rifle.Recoil)", actor)
         self.assertIn("weaponHandlingRig.BindWeapon(npcWeaponAnimator.ActionRoot, rifle.Id)", actor)
 
     def test_actor_embodiment_yields_arm_channels_to_animation_jobs(self):
@@ -95,6 +95,9 @@ class WeaponHandlingContractTests(unittest.TestCase):
         self.assertIn("upperLength + lowerLength - margin", source)
         self.assertIn("float.IsNaN", source)
         self.assertIn("Mathf.Floor", source)
+        mechanical = read("Assets/Scripts/Combat/WeaponMechanicalAnimator.cs")
+        self.assertIn("private void RestorePivot()", mechanical)
+        self.assertIn("RestorePivot();", mechanical)
 
 
 if __name__ == "__main__":

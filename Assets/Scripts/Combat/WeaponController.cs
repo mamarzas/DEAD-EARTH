@@ -260,7 +260,7 @@ namespace DeadEarth.Combat
             mechanicalAnimator = presentationPivot.GetComponent<WeaponMechanicalAnimator>();
             if (!mechanicalAnimator)
                 mechanicalAnimator = presentationPivot.gameObject.AddComponent<WeaponMechanicalAnimator>();
-            mechanicalAnimator.Configure(presentationPivot, weapon ? weapon.Id : string.Empty);
+            mechanicalAnimator.Configure(presentationPivot, weapon ? weapon.Id : string.Empty, true);
 
             WeaponHandlingRig handlingRig = GetComponent<WeaponHandlingRig>();
             if (handlingRig)
@@ -532,7 +532,7 @@ namespace DeadEarth.Combat
                 UnityEngine.Random.Range(-yaw, yaw) * 7f);
             recoilPositionVelocity += new Vector3(0f, pitch * 0.018f, -pitch * 0.095f);
             if (mechanicalAnimator)
-                mechanicalAnimator.OnShot(weapon.RoundsPerMinute);
+                mechanicalAnimator.OnShot(weapon.RoundsPerMinute, weapon.Recoil);
         }
 
         private void ShowTracer(Vector3 endPoint)
