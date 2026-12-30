@@ -25,6 +25,8 @@ class WeaponHandlingContractTests(unittest.TestCase):
         self.assertIn("ActorBone.LeftHand", source)
         self.assertIn("ClampTwoBoneTarget", source)
         self.assertIn("elbowHint.position", source)
+        self.assertIn("supportArm.data=data; supportArm.weight=0f;", source)
+        self.assertIn("if (supportArm) supportArm.weight=1f;", source)
 
     def test_weapon_controller_runs_phase_driven_reload_and_spring_recoil(self):
         source = read("Assets/Scripts/Combat/WeaponController.cs")

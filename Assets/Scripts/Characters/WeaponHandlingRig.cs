@@ -53,7 +53,9 @@ namespace DeadEarth.Characters
             data.target=gripTarget; data.hint=elbowHint;
             data.targetPositionWeight=1f; data.targetRotationWeight=1f; data.hintWeight=1f;
             data.maintainTargetPositionOffset=false; data.maintainTargetRotationOffset=false;
-            supportArm.data=data; supportArm.weight=1f; rig.weight=1f;
+            // No target is bound yet. Keep the constraint inert until a live weapon
+            // grip marker is assigned; otherwise the hand would solve toward world zero.
+            supportArm.data=data; supportArm.weight=0f; rig.weight=1f;
 
             rigBuilder=animator.GetComponent<RigBuilder>();
             if (!rigBuilder) { rigBuilder=animator.gameObject.AddComponent<RigBuilder>(); ownsRigBuilder=true; }

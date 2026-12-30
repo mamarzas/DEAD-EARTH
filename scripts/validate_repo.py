@@ -430,8 +430,9 @@ def main():
             "QuantizeCentisecond" in handling_math,
             "Weapon handling math must include stable spring, reachable-annulus and 10 ms event timing.")
     require("TwoBoneIKConstraint" in handling_rig and "RigBuilder" in handling_rig and
-            "SetWeaponPoseOwned" in handling_rig and "DefaultExecutionOrder(-100)" in handling_rig,
-            "Weapon support arm must use ordered Animation Rigging TwoBoneIK and own its procedural pose phase.")
+            "SetWeaponPoseOwned" in handling_rig and "DefaultExecutionOrder(-100)" in handling_rig and
+            "supportArm.data=data; supportArm.weight=0f;" in handling_rig,
+            "Weapon support arm must use ordered Animation Rigging TwoBoneIK, remain inert until grip-bound, and own its procedural pose phase.")
     input_service = read_text("Assets/Scripts/Input/MobileInputService.cs")
     require("[DefaultExecutionOrder(-400)]" in input_service and
             "[DefaultExecutionOrder(-300)]" in weapon_controller and
