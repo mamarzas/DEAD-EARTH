@@ -58,3 +58,27 @@ The runtime script sets the breathing and heartbeat AudioSources to looping beha
 The archive is publicly reachable and has been uploaded/confirmed. All 16 files were inspected programmatically for hashes, sample rate, channels, PCM24 subtype and duration; heartbeat loop edges were checked for exact zero-to-zero continuity. Loudness/true peak measurements were captured.
 
 Unity Editor compilation, import round-trip, actual Play Mode state transitions, subjective headphone/speaker listening, crossfade audibility, Android CPU/memory profiling and physical-device mix QA have **not** been executed here. These procedural assets are first-pass sound-design prototypes, not final actor-recorded or artist-approved recordings. Keep the PR in draft until the two Unity menu commands and gameplay listening QA pass.
+
+## Repository-side materialization and source safety
+
+A repository-side materializer is available at scripts/materialize_physiological_audio_pack.py. It reads the existing canonical contract JSON, verifies the embedded archive manifest against all sixteen checksum-pinned clips and the actual NeuroBodyAudio resource keys, validates the complete mono 48 kHz PCM24 RIFF/WAVE payloads, and only then stages and installs the sixteen exact Resources paths.
+
+The importer is fail-closed:
+
+- The archive is limited to 32 MiB; aggregate uncompressed data is limited to 32 MiB; each WAV is limited to 8 MiB.
+- ZIP paths, duplicate entries, encryption, symlinks, CRC, format, sample count, duration and exact boundary samples are checked before writes.
+- Heartbeat clips must contain twelve periods at their declared BPM; duration is checked against T = 12 × 60 / BPM at 48 kHz sample precision.
+- SHA-256 and embedded manifest metadata must match both the repository contract and Unity Editor installer hashes.
+- Existing WAVs are accepted only when their SHA-256 equals the canonical asset hash. Unknown/artist-authored WAVs, same-key OGGs and symlinked destination paths are rejected. The install is idempotent and removes newly-created files if a later commit step fails.
+- The materializer does not create Unity .meta files or claim AudioImporter configuration. Unity 6000.7.1f1 remains the sole authority for Unity import metadata.
+
+Run from the canonical repository root:
+
+~~~bash
+python scripts/materialize_physiological_audio_pack.py --project-root . --report .ci-artifacts/physiological-audio-materialization.json
+python scripts/validate_physiological_audio_pack.py
+~~~
+
+After materialization, open the repository root in Unity 6000.7.1f1 and run both menu commands described above. The Editor installer now applies its canonical AudioImporter configuration even when all sixteen WAVs were already materialized before the Editor opened.
+
+**Current integration boundary:** the source materializer, safety regression suite and importer reconfiguration are staged in a dedicated current-main draft PR. The sixteen binary WAV payloads are not yet claimed as installed in canonical main. Unity-generated .meta, actual AudioImporter round-trip, PlayMode state transitions, perceptual listening, Android mix/performance and device QA remain open.
