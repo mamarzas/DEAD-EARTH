@@ -35,7 +35,10 @@
       "animationClips": 18,
       "animationChannels": 216,
       "not_a_new_base_family": true,
-      "runtimeResolver": "Resources/Models/<Family>Mobile.bytes via FieldModels optional Mobile suffix"
+      "runtimeResolver": "Resources/Models/<Family>Mobile.bytes via FieldModels optional Mobile suffix",
+      "runtimeRepresentation": "rigid_hierarchy_transform_animated",
+      "vertexSkinning": false,
+      "skinnedMeshRenderer": false
     },
     {
       "model": "Crow",
@@ -51,7 +54,10 @@
       "animationClips": 18,
       "animationChannels": 216,
       "not_a_new_base_family": true,
-      "runtimeResolver": "Resources/Models/<Family>Mobile.bytes via FieldModels optional Mobile suffix"
+      "runtimeResolver": "Resources/Models/<Family>Mobile.bytes via FieldModels optional Mobile suffix",
+      "runtimeRepresentation": "rigid_hierarchy_transform_animated",
+      "vertexSkinning": false,
+      "skinnedMeshRenderer": false
     },
     {
       "model": "Cypher",
@@ -67,7 +73,10 @@
       "animationClips": 18,
       "animationChannels": 216,
       "not_a_new_base_family": true,
-      "runtimeResolver": "Resources/Models/<Family>Mobile.bytes via FieldModels optional Mobile suffix"
+      "runtimeResolver": "Resources/Models/<Family>Mobile.bytes via FieldModels optional Mobile suffix",
+      "runtimeRepresentation": "rigid_hierarchy_transform_animated",
+      "vertexSkinning": false,
+      "skinnedMeshRenderer": false
     },
     {
       "model": "Marlowe",
@@ -83,7 +92,10 @@
       "animationClips": 18,
       "animationChannels": 216,
       "not_a_new_base_family": true,
-      "runtimeResolver": "Resources/Models/<Family>Mobile.bytes via FieldModels optional Mobile suffix"
+      "runtimeResolver": "Resources/Models/<Family>Mobile.bytes via FieldModels optional Mobile suffix",
+      "runtimeRepresentation": "rigid_hierarchy_transform_animated",
+      "vertexSkinning": false,
+      "skinnedMeshRenderer": false
     },
     {
       "model": "Medix",
@@ -99,7 +111,10 @@
       "animationClips": 18,
       "animationChannels": 216,
       "not_a_new_base_family": true,
-      "runtimeResolver": "Resources/Models/<Family>Mobile.bytes via FieldModels optional Mobile suffix"
+      "runtimeResolver": "Resources/Models/<Family>Mobile.bytes via FieldModels optional Mobile suffix",
+      "runtimeRepresentation": "rigid_hierarchy_transform_animated",
+      "vertexSkinning": false,
+      "skinnedMeshRenderer": false
     },
     {
       "model": "Shadow",
@@ -115,7 +130,10 @@
       "animationClips": 18,
       "animationChannels": 216,
       "not_a_new_base_family": true,
-      "runtimeResolver": "Resources/Models/<Family>Mobile.bytes via FieldModels optional Mobile suffix"
+      "runtimeResolver": "Resources/Models/<Family>Mobile.bytes via FieldModels optional Mobile suffix",
+      "runtimeRepresentation": "rigid_hierarchy_transform_animated",
+      "vertexSkinning": false,
+      "skinnedMeshRenderer": false
     }
   ],
   "qualityGate": {
@@ -126,5 +144,30 @@
     "bidirectionalSurfaceP95HeightFractionMaximum": 0.0075,
     "maximumSurfaceDeviationHeightFractionMaximum": 0.0175,
     "provenance": "QEM collapse with source seam delimiters; Blender 4.5.16 LTS"
+  },
+  "runtimeRepresentationContract": {
+    "classification": "rigid_hierarchy_transform_animated",
+    "sourceFormat": "GLB v2 custom subset packed as Resources TextAsset .bytes",
+    "meshAttributes": [
+      "POSITION",
+      "COLOR_0"
+    ],
+    "primitiveTopology": "unindexed triangle list",
+    "geometryBinding": "One Unity MeshFilter + MeshRenderer pair per rendered node",
+    "vertexSkinning": "not_supported",
+    "skinnedMeshRenderer": false,
+    "humanoidAvatar": false,
+    "bindPoses": false,
+    "jointWeights": false,
+    "animationComponent": "UnityEngine.Animation (legacy)",
+    "animationChannels": [
+      "Transform.localPosition",
+      "Transform.localRotation",
+      "Transform.localScale"
+    ],
+    "materialBinding": "Shared FieldModels.Surface material with imported vertex colors",
+    "runtimeLoader": "FieldModels.Read(byte[])",
+    "productionMeaning": "Valid lightweight rigid-part transform-animated render tier. It is not a skinned humanoid model, Humanoid Avatar, or substitute for an anatomically deforming hero/enemy character.",
+    "upgradeGate": "Any future skinned/humanoid replacement requires a separate imported native prefab, verified Humanoid Avatar, bind poses, normalized <=4 bone influences, weapon socket, full animation controller, LODs, prefab audit, PlayMode and Android device evidence."
   }
 }

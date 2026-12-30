@@ -289,6 +289,83 @@ def compare_mobile_pair(full: ModelFacts, mobile: ModelFacts) -> dict[str, Any]:
     }
 
 
+def validate_runtime_representation_contract(root: Path, manifest: dict[str, Any]) -> dict[str, Any]:
+    """Prove that the six .bytes Mobile pairs are not mislabeled as skinned humanoids."""
+    contract = manifest.get("runtimeRepresentationContract")
+    if not isinstance(contract, dict):
+        raise CharacterAdmissionError("Admission manifest must declare runtimeRepresentationContract.")
+
+    expected = {
+        "classification": "rigid_hierarchy_transform_animated",
+        "sourceFormat": "GLB v2 custom subset packed as Resources TextAsset .bytes",
+        "vertexSkinning": "not_supported",
+        "skinnedMeshRenderer": False,
+        "humanoidAvatar": False,
+        "bindPoses": False,
+        "jointWeights": False,
+        "animationComponent": "UnityEngine.Animation (legacy)",
+        "runtimeLoader": "FieldModels.Read(byte[])",
+    }
+    for key, value in expected.items():
+        if contract.get(key) != value:
+            raise CharacterAdmissionError(
+                f"runtimeRepresentationContract.{key} must be {value!r}."
+            )
+
+    runtime = (root / "Assets/Scripts/World/FieldModels.cs").read_text(encoding="utf-8")
+    required_tokens = (
+        "GameObject Read(byte[] bytes)",
+        "go.AddComponent<MeshFilter>().sharedMesh = mesh;",
+        "go.AddComponent<MeshRenderer>().sharedMaterial = Surface;",
+        "root.AddComponent<Animation>()",
+        "clip.SetCurve(path, typeof(Transform), property + axis, curve)",
+        '"POSITION"',
+        '"COLOR_0"',
+    )
+    for token in required_tokens:
+        if token not in runtime:
+            raise CharacterAdmissionError(
+                "FieldModels custom .bytes runtime contract changed; expected token: " + token
+            )
+
+    forbidden_tokens = (
+        "SkinnedMeshRenderer",
+        "Mesh.bindposes",
+        "BoneWeight",
+        "JOINTS_0",
+        "WEIGHTS_0",
+    )
+    present = [token for token in forbidden_tokens if token in runtime]
+    if present:
+        raise CharacterAdmissionError(
+            "FieldModels custom .bytes reader unexpectedly contains skinning support; "
+            "review the representation contract before changing admission labels: " +
+            ", ".join(present)
+        )
+
+    mobile_records = list(manifest.get("mobileTiers") or [])
+    for record in mobile_records:
+        if record.get("runtimeRepresentation") != expected["classification"]:
+            raise CharacterAdmissionError(
+                f"{record.get('model', '(unknown)')}: mobile tier representation label is missing or incorrect."
+            )
+        if record.get("vertexSkinning") is not False or record.get("skinnedMeshRenderer") is not False:
+            raise CharacterAdmissionError(
+                f"{record.get('model', '(unknown)')}: a rigid transform tier cannot claim vertex skinning."
+            )
+
+    return {
+        "classification": expected["classification"],
+        "skinnedMeshRenderer": False,
+        "humanoidAvatar": False,
+        "vertexSkinning": False,
+        "meshBinding": "MeshFilter+MeshRenderer per rendered node",
+        "animation": "Legacy Animation using Transform local position/rotation/scale curves",
+        "sourceAttributes": ["POSITION", "COLOR_0"],
+        "validatedAgainst": "Assets/Scripts/World/FieldModels.cs",
+    }
+
+
 def run_audit(root: Path = ROOT, manifest_path: Path = DEFAULT_MANIFEST) -> dict[str, Any]:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     character_families = list(manifest.get("characterFamilies") or [])
@@ -303,6 +380,8 @@ def run_audit(root: Path = ROOT, manifest_path: Path = DEFAULT_MANIFEST) -> dict
     if len(family_payloads) != len(character_families):
         missing = sorted(set(character_families) - set(family_payloads))
         raise CharacterAdmissionError("Missing canonical full-detail character payload(s): " + ", ".join(missing))
+
+    runtime_representation = validate_runtime_representation_contract(root, manifest)
 
     resolver_source = (root / "Assets/Scripts/World/FieldModels.cs").read_text(encoding="utf-8")
     if (
@@ -376,8 +455,11 @@ def run_audit(root: Path = ROOT, manifest_path: Path = DEFAULT_MANIFEST) -> dict
         "newlyAdmittedMobileTierCount": len(pair_reports),
         "newUniqueBaseFamilyCount": 0,
         "not_a_new_base_family": True,
+        "runtimeRepresentation": runtime_representation,
         "mobilePairs": pair_reports,
         "limitations": [
+            "The six custom .bytes Mobile tiers are rigid node meshes animated by Transform curves; they have no SkinnedMeshRenderer, bind poses, joint weights or Humanoid Avatar.",
+            "These lightweight render tiers are not substitutes for skinned high-fidelity human hero/enemy models or realistic skeletal deformation.",
             "This audit verifies hydrated custom GLB structure and FieldModels resolution, not Unity Editor import or Avatar retargeting.",
             "It verifies animation buffer values; upstream bidirectional geometric surface-distance results are retained as source provenance.",
             "Target Android GPU, memory residency, thermal and sustained frame-time evidence is still required."
