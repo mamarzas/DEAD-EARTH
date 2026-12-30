@@ -13,7 +13,10 @@
       ],
       "requiredIncludePlatforms": [],
       "requiredOptionalUnityReferences": [],
-      "autoReferenced": true
+      "autoReferenced": true,
+      "allowedReferences": [
+        "UnityEngine.UI"
+      ]
     },
     {
       "name": "DeadEarth.Editor",
@@ -30,7 +33,11 @@
         "Editor"
       ],
       "requiredOptionalUnityReferences": [],
-      "autoReferenced": true
+      "autoReferenced": true,
+      "allowedReferences": [
+        "DeadEarth.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+      ]
     },
     {
       "name": "DeadEarth.EditTests",
@@ -48,7 +55,11 @@
       "requiredOptionalUnityReferences": [
         "TestAssemblies"
       ],
-      "autoReferenced": false
+      "autoReferenced": false,
+      "allowedReferences": [
+        "DeadEarth.Runtime",
+        "DeadEarth.Editor"
+      ]
     },
     {
       "name": "DeadEarth.PlayTests",
@@ -64,7 +75,11 @@
       "requiredOptionalUnityReferences": [
         "TestAssemblies"
       ],
-      "autoReferenced": false
+      "autoReferenced": false,
+      "allowedReferences": [
+        "DeadEarth.Runtime",
+        "UnityEngine.UI"
+      ]
     }
   ],
   "systems": [
