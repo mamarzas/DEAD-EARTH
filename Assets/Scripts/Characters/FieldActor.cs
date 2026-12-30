@@ -62,6 +62,7 @@ namespace DeadEarth.Characters
         EnemyHitZone enemyHitZone;
         ActorEmbodiment embodiment;
         WeaponHandlingRig weaponHandlingRig;
+        WeaponMechanicalAnimator npcWeaponAnimator;
         ActorEnvironmentProbe environmentProbe;
         float tracerOff;
         bool actorInitialized;
@@ -557,6 +558,25 @@ namespace DeadEarth.Characters
             transform.position=posts[0].position;
             agent=gameObject.AddComponent<NavMeshAgent>();agent.speed=1.63f;agent.stoppingDistance=.45f;agent.radius=.35f;
             embodiment.Bind(skeletonRoot,null,agent,null,Health,modelName,actorSpecies);
+
+            // NPCs use the same weapon-specific mechanical profiles and support-hand IK
+            // as the player. EnemyCombatBrain remains the authority for AI shot timing.
+            weaponHandlingRig = gameObject.GetComponent<WeaponHandlingRig>();
+            if (!weaponHandlingRig)
+                weaponHandlingRig = gameObject.AddComponent<WeaponHandlingRig>();
+            ActorAnatomyRig enemyAnatomy = ActorAnatomyRig.Build(
+                skeletonRoot, animatorRig, actorSpecies, modelName);
+            weaponHandlingRig.Initialize(animatorRig, enemyAnatomy, embodiment);
+
+            if (ar && rifle)
+            {
+                npcWeaponAnimator = ar.GetComponent<WeaponMechanicalAnimator>();
+                if (!npcWeaponAnimator)
+                    npcWeaponAnimator = ar.AddComponent<WeaponMechanicalAnimator>();
+                npcWeaponAnimator.Configure(ar.transform, rifle.Id);
+                weaponHandlingRig.BindWeapon(npcWeaponAnimator.ActionRoot, rifle.Id);
+            }
+
             embodiment.SetLookTarget(target);
             Brain=gameObject.AddComponent<EnemyCombatBrain>();
             var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
@@ -638,6 +658,8 @@ namespace DeadEarth.Characters
         void OnBrainShot(Vector3 position)
         {
             Line(position);
+            if (npcWeaponAnimator && rifle)
+                npcWeaponAnimator.OnShot(rifle.RoundsPerMinute);
             fireUntil = Time.time + .16f;
         }
 
@@ -674,6 +696,11 @@ namespace DeadEarth.Characters
             }
             string next="Idle";
             float speed=movement?movement.GroundSpeed:agent&&agent.enabled?agent.velocity.magnitude:0f;
+            if (npcWeaponAnimator)
+            {
+                npcWeaponAnimator.SetLocomotionSpeed(speed);
+                npcWeaponAnimator.SetAiming(Brain && Brain.Alerted);
+            }
             if(agent&&Brain&&Brain.enabled&&speed>.1f&&Brain.PlayerDistance<11f)
             {
                 stepDistance+=speed*Time.deltaTime;

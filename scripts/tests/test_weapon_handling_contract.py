@@ -38,6 +38,13 @@ class WeaponHandlingContractTests(unittest.TestCase):
         self.assertIn("UpdateCameraMotion", source)
         self.assertNotIn("WaitForSeconds(weapon.ReloadSeconds", source)
 
+    def test_player_and_npc_share_support_arm_ik_and_weapon_profiles(self):
+        actor = read("Assets/Scripts/Characters/FieldActor.cs")
+        self.assertIn("weaponHandlingRig.Initialize(animatorRig, enemyAnatomy, embodiment)", actor)
+        self.assertIn("npcWeaponAnimator.Configure(ar.transform, rifle.Id)", actor)
+        self.assertIn("npcWeaponAnimator.OnShot(rifle.RoundsPerMinute)", actor)
+        self.assertIn("weaponHandlingRig.BindWeapon(npcWeaponAnimator.ActionRoot, rifle.Id)", actor)
+
     def test_actor_embodiment_yields_arm_channels_to_animation_jobs(self):
         embodiment = read("Assets/Scripts/Characters/ActorEmbodiment.cs")
         self.assertIn("SetWeaponPoseOwned(bool owned)", embodiment)

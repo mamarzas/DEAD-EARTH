@@ -450,6 +450,9 @@ def main():
     require("Weapon.PlayEquipAnimation()" in field_actor and
             "handlingAnatomy" in field_actor,
             "FieldActor must initialize the anatomical IK rig and trigger equip presentation.")
+    require("weaponHandlingRig.Initialize(animatorRig, enemyAnatomy, embodiment)" in field_actor and
+            "npcWeaponAnimator.OnShot(rifle.RoundsPerMinute)" in field_actor,
+            "NPCs must use the shared weapon grip IK and animate mechanical nodes from actual brain shot events.")
     require("if (!weaponPoseOwned)" in actor_embodiment,
             "ActorEmbodiment arm pose channels must not overwrite the IK animation job.")
     profile_ids = ("K9", "AR4", "SentinelAR", "ViperSMG", "Breach12", "Longwatch")
