@@ -36,6 +36,29 @@ class RedBayCc0PlacementValidatorTests(unittest.TestCase):
         self.assertTrue(any("35 deterministic placements" in line for line in result))
         self.assertTrue(any("undownloaded PBR texture candidates" in line for line in result))
 
+    def test_rotated_scaled_footprints_use_the_separating_axis_theorem(self):
+        broad_tree = {"dimensionsMeters": {"x": 10.0, "y": 12.0, "z": 8.0}}
+        fern = {"dimensionsMeters": {"x": 0.74, "y": 0.33, "z": 0.79}}
+        tree_placement = {"x": 0.0, "z": 0.0, "yaw": 12.0, "scale": 0.82}
+        intersecting_fern = {"x": 5.0, "z": 0.0, "yaw": 90.0, "scale": 1.1}
+        clear_fern = {"x": 12.0, "z": 0.0, "yaw": 90.0, "scale": 1.1}
+
+        self.assertFalse(validator._obb_has_clearance(
+            broad_tree, tree_placement, fern, intersecting_fern, required_clearance=0.25
+        ))
+        self.assertTrue(validator._obb_has_clearance(
+            broad_tree, tree_placement, fern, clear_fern, required_clearance=0.25
+        ))
+
+    def test_missing_or_nonpositive_physical_dimensions_are_rejected(self):
+        def missing_dimensions(registry, _):
+            del registry["assets"][0]["dimensionsMeters"]
+        self.assert_contract_rejected(missing_dimensions)
+
+        def negative_width(registry, _):
+            registry["assets"][0]["dimensionsMeters"]["x"] = -0.5
+        self.assert_contract_rejected(negative_width)
+
     def test_two_unacquired_texture_sets_remain_catalog_only(self):
         def mutate(registry, _):
             candidate = next(x for x in registry["assets"] if x["format"] == "PBR texture set")
