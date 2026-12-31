@@ -155,7 +155,7 @@
       "metrics": {
         "reportedTriangles": 17914,
         "reportedHeightM": 1.82,
-        "evidence": "historical project notes only; not independently verified",
+        "evidence": "Current Creations3D get_model/export response; the actual GLB bytes have not yet been parsed locally.",
         "actualExportBytes": 364588,
         "actualExportTriangles": 17914,
         "actualHeightMeters": 1.82,
