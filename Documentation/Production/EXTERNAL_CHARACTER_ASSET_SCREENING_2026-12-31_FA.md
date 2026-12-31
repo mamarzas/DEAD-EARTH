@@ -370,8 +370,8 @@ Mint تعداد 48 مدل مردانه‌ی GLB را در کل مجموعه اع
 - **Meshy:** پلن متصل Free، اعتبار 0 و Download quota صفر؛ درخواست Download برای `dead_earth_soldier` با پیام Upgrade required رد شد. دو Task با Prompt و Bounds بسیار مشابه ثبت شده‌اند؛ آن‌ها را دو خانواده‌ی مدل نمی‌شماریم. Meshy metadata مجوز CC0 را گزارش می‌کند و rig-check تاریخی بایپد را پذیرفته، اما Rig واقعی تولید نشده و باینری/Avatar در Repository وجود ندارد.
 - **Hyper3D Scout:** دو فایل GLB در سند پروژه ثبت شده‌اند؛ فایل Rigged نامزد اصلی است، اما این نشست نتوانست باینری را materialize یا audit کند.
 - **Asset Store:** هیچ بسته‌ی پولی خریداری نشده است. خرید هرکدام نیازمند اجازه‌ی صریح است؛ بررسی 3.2GB/4.3GB پکیج بدون Sample/metadata و بودجه‌ی ذخیره‌سازی، به‌صرفه نیست.
-- **GitHub Actions (exact HEAD):** اجرای Unity CI شماره `52905184761` (Run `2418`) روی همان HEAD فعلی شاخه، یعنی `e8fad05427bfb1a5c2065398153a12ab744bce7c`، در `2026-12-31T04:59:23Z` آغاز و با نتیجه‌ی `success` تمام شد. Jobهای Roslyn syntax/policy و Repository invariants/readiness موفق شدند؛ تمام audit/testهای Python، Route، Campaign، Character، Audio، Mobile Budget، Promotion Gates و GUID/Unity-structure checks مرحله‌ی Repository موفق بودند. Job «Gated Unity tests and Android build» به‌صورت `skipped` پایان یافت. بنابراین این CI شاهد صحت قراردادها و تست‌های ایستا روی HEAD واقعی است، نه شاهد Unity Editor Import، EditMode/PlayMode، Android ARM64 IL2CPP یا Device QA.
-- **مرز Asset Intake:** 27 شناسه‌ی نامزد در JSON ثبت و یکتا هستند؛ `runtimeApproved = 0`. باینری‌های Tarin/Mint در محیط مهندسی فعلی materialize نشده‌اند؛ SHA-256، parse واقعی GLB، skin weights، bind poses، UV/PBR، DCC visual review و Unity import انجام نشده است. پس هیچ نامزدی به `source_imported` یا مرحله‌های بعد ارتقا داده نمی‌شود.
+- **GitHub Actions (latest exact HEAD at that checkpoint):** اجرای Unity CI شماره `52905184761` (Run `2418`) روی HEAD مستنداتی قبلی `e8fad05427bfb1a5c2065398153a12ab744bce7c` موفق شد. جزئیات نهایی اعتبارسنجی نسخه‌ی فعلی ابزار ممیزی در بخش 13 آمده است.
+- **مرز Asset Intake:** 27 شناسه‌ی نامزد در JSON ثبت و یکتا هستند؛ `runtimeApproved = 0`. باینری‌های Tarin/Mint در محیط مهندسی فعلی materialize نشده‌اند؛ SHA-256، parse واقعی GLBهای آن‌ها، مقادیر واقعی skin weights، bind-pose deformation، UV/PBR، DCC visual review و Unity import انجام نشده است. پس هیچ نامزدی به `source_imported` یا مرحله‌های بعد ارتقا داده نمی‌شود.
 - Unity Editor، Blender UI، PlayMode و Android Device QA در این محیط در دسترس نبودند؛ هیچ‌کدام اجرا نشده‌اند.
 
 **خروجی این مأموریت غربال:** رجیستری از 16 به 27 رکورد رسیده است. این کار Asset Intake/Selection Gate به‌همراه CI ایستای سبز است، نه پذیرش Runtime. هیچ مدل خارجی جدیدی در Runtime بازی نصب یا فعال نشده است.
@@ -391,3 +391,36 @@ Mint تعداد 48 مدل مردانه‌ی GLB را در کل مجموعه اع
 - [Night Stalkers — EarthAliveDesign](https://earthalivedesign.com/)
 
 - [Supercyan Zombie Survival — Unity Asset Store](https://assetstore.unity.com/packages/3d/characters/humanoids/character-pack-zombie-survival-118970)
+
+## 13. ارتقای GLB Structural Forensics و Regression Validation — 2026-12-31
+
+### اصلاحات ابزار
+
+ابزار موجود `Tools/AssetForensics/asset_forensic_audit.py` برای Intake کاراکترهای Skinned دقیق‌تر شد؛ این تغییر فقط در ابزار Offline/گزارش‌گیری است و به Runtime بازی متصل نشده است.
+
+- GLB 2.0 اکنون با تطبیق دقیق طول Header با اندازه‌ی فایل، هم‌ترازی چهار‌بایتی Chunk، مرز واقعی Chunkها، اجباری بودن JSON به‌عنوان Chunk اول، منع JSON تکراری و بررسی Root Object خوانده می‌شود. فایل ناقص/بدساخت به‌جای عبور خاموش به `PARSE_FAILED` می‌رود.
+- برای هر Skin، تعداد و شناسه‌ی Jointها، نام Nodeهای Joint، Skeleton Root و مشخصات Accessor مربوط به Inverse Bind Matrices ثبت می‌شود؛ مشخص می‌شود تعداد ماتریس‌ها با تعداد Jointها و نوع `MAT4` تطابق دارد یا خیر.
+- برای هر Primitive، وجود و تطابق جفت‌های `JOINTS_n` و `WEIGHTS_n` فهرست می‌شود تا مجموعه‌ی وزن/Joint ناقص پنهان نماند.
+- برای Animationها، Input/Output Accessor، Interpolation، Duration حاصل از بازه‌ی زمانی Sampler، تعداد Channelها و Target Node/Path ثبت می‌شود.
+- تعداد Morph Targetها به تفکیک Mesh ثبت می‌شود. Bounds موجود همچنان Accessor-local هستند و تبدیل World/Axis از روی Metadata حدس زده نمی‌شود.
+
+### مرز اعتبار نتایج Static
+
+این ارتقا **گواهی Skinning نهایی نیست**. ممیزی فعلی هنوز مقادیر باینری تک‌تک وزن‌های Vertex را Decode و جمع وزن‌ها، تعداد Influenceهای غیرصفر، خطای وزن نرمال‌شده، صحت Deformation در Bind Pose، انتقال شانه/آرنج/مچ/لگن/زانو یا Humanoid Avatar Unity را تأیید نمی‌کند. برای آن‌ها باینری واقعی، DCC review و Import/Test در Unity 6000.7.1f1 لازم است. Presence یک Attribute با Valid Weight Distribution یکسان نیست.
+
+### تست‌های افزوده‌شده
+
+فایل `scripts/tests/test_asset_forensic_audit.py` شامل ۸ Fixture/Regression تست مستقل است: GLB JSON+BIN، تطبیق طول اعلام‌شده با اندازه‌ی واقعی، Chunk خارج از مرز Container، الزام JSON-first، JSON تکراری، استخراج اطلاعات Skin/Bind-Matrix/Joint/Animation/Morph، ثبت شکست Parse، و جلوگیری از Path Traversal در Archive. این تست‌ها در Discovery موجود `scripts/tests` اجرا می‌شوند و به Workflow جدید یا Dependency ثالث وابسته نیستند.
+
+### نتیجه‌ی CI روی HEAD مهندسی‌شده
+
+GitHub Actions run `52905983321` (Run `2425`) روی Commit دقیق `1adc6e363f259da7ff81005f433d1c8b6a4812d6` در `2026-12-31T05:05:53Z` آغاز و با `success` پایان یافت:
+
+- `scripts/tests`: **338 تست موفق**؛ هر ۸ تست جدید Asset Forensics نیز `ok` بودند.
+- Causal World Memory tests: 13 موفق.
+- Route graph tests: 24 موفق.
+- Roslyn C# parsing و دو مجموعه‌ی Policy Tests: موفق.
+- Repository invariants/readiness، Runtime asset budgets، promotion gates، roster/manifest، campaign/audio/scene/route و Unity structure/GUID audits: موفق.
+- Job مربوط به Unity Editor/Android به‌صورت `skipped` ماند. Readiness log علت‌های فعلی را صریحاً اعلام کرد: `Packages/packages-lock.json` و `ProjectSettings/ProjectSettings.asset` در Repository موجود نیستند. در نتیجه Unity Editor Import، EditMode/PlayMode، Android ARM64 IL2CPP و Device QA اجرا نشده‌اند.
+
+در اولین اجرای تست جدید یک Fixture باینری اشتباهاً به‌صورت متن Escapeشده ساخته شده بود؛ شکست آن تست در Run `52905877705` شناسایی و Fixture به Byteهای واقعی GLB اصلاح شد. Run نهایی `52905983321` روی HEAD جدید تمام تست‌ها را با موفقیت گذراند.
