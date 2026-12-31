@@ -220,7 +220,7 @@ Clipهای الزامی:
 
 # الحاقیه‌ی اجرایی — غربال عمیق‌تر منابع و نامزدهای واقعی
 **به‌روزرسانی:** 2026-12-31  
-**وضعیت رجیستری:** 25 رکورد نامزد؛ هیچ‌کدام هنوز `runtime_approved` نیستند.
+**وضعیت رجیستری:** 27 رکورد نامزد؛ هیچ‌کدام هنوز `runtime_approved` نیستند.
 
 ## 9. یافته‌های جدید با ارزش بالاتر
 
@@ -289,6 +289,24 @@ Mint برای 48 مدل مردانه GLB با مجوز CC0 1.0، تعداد 18,6
 
 منبع: [Zombie Survival Pack — Unity Asset Store](https://assetstore.unity.com/packages/3d/characters/humanoids/zombie-survival-pack-mesh-rig-animations-props-environment-431518).
 
+
+### 9.9 منبع تکمیلی Animation برای INFECTED: Zombie Animation Pack Vol. 01
+
+این بسته 23 کلیپ Humanoid FBX اعلام می‌کند: 15 Loop و 8 One-shot، با شش کلیپ دارای Root Motion. گروه‌ها شامل حرکت‌های Walk/Jog/Drag/Injured Run/Crawl/Turn، چهار Idle، چهار Attack، دو Reaction و سه Action محیطی هستند. نسخه‌ی فهرست‌شده Unity 6000.3.23f1 و URP 17.3 است. بسته Mesh یا Rig ارائه نمی‌کند و فقط کتابخانه‌ی Animation است.
+
+**کاربرد واقعی:** می‌تواند کمبود Clipهای زامبی در یک Rig منتخب را پر کند؛ به‌خصوص Akuyzer که پنج زامبی Humanoid دارد ولی Animation ندارد. با این حال Clipهای Root Motion باید به مسیر Code-driven Movement پروژه تبدیل یا به‌صورت صریح مدیریت شوند. Clipهای Death و Stagger موردنیاز نیز باید جداگانه تأمین شوند، چون در فهرست 23 کلیپ نام Death به‌وضوح وجود ندارد.
+
+**تصمیم:** گزینه‌ی Animation-only برای مرحله‌ی Retarget؛ نه خانواده‌ی کاراکتر و نه جایگزین Animator Controller پروژه.
+
+منبع: [Zombie Animation Pack Vol. 01 — Unity Asset Store](https://assetstore.unity.com/packages/3d/animations/zombie-animation-pack-vol-01-431556).
+
+### 9.10 گزینه‌ی اقتصادی Crowd/Background: Supercyan Zombie Survival
+
+هشت کاراکتر Low-Poly با بیش از 310 Animation/Pose، حدود 1,800–2,600 Triangle، 28 Bone و چهار Skin Influence برای هر Vertex معرفی می‌کند. هر شخصیت دو Texture 1024 دارد. پکیج 116.2 MB، قیمت فهرست‌شده 19.90 دلار و نسخه‌ی اصلی Unity 2022.3.32f1 است؛ Shaderهای Built-in باید به URP تبدیل شوند. ناشر هشدار داده است که سازگاری Mecanim با Rigهای خارج از خانواده‌ی Supercyan تضمین‌شده نیست.
+
+**تصمیم:** فقط برای Crowd دوردست، Prototype یا مرجع انتقال State/Animation. 28 Bone و 2k Triangle به‌هیچ‌وجه جایگزین کیفیت نزدیک‌نمای بدن انسان، دست، صورت و تجهیزات DEAD-EARTH نیستند.
+
+
 ## 10. رتبه‌بندی نهایی بر اساس ارزش تولیدی
 
 | اولویت | بخش | نامزد | دلیل انتخاب | تصمیم فعلی |
@@ -329,7 +347,7 @@ Mint برای 48 مدل مردانه GLB با مجوز CC0 1.0، تعداد 18,6
 - **Hyper3D Scout:** دو فایل GLB در سند پروژه ثبت شده‌اند؛ فایل Rigged نامزد اصلی است، اما این نشست نتوانست باینری را materialize یا audit کند.
 - **Asset Store:** هیچ بسته‌ی پولی خریداری نشده است. خرید هرکدام نیازمند اجازه‌ی صریح است؛ بررسی 3.2GB/4.3GB پکیج بدون Sample/metadata و بودجه‌ی ذخیره‌سازی، به‌صرفه نیست.
 - **GitHub Actions:** اجرای Unity CI شماره `52904007895` برای Commit `4df74587f5e2dd85c4bd7e7dd2a86183fa5d5d92` موفق شد: Repository invariants/readiness، Roslyn syntax، Python asset audits، route/campaign validations، enemy roster، character expansion، mobile budget و linked-source policy checks همگی موفق بودند. Job مربوط به gated Unity tests و Android build به‌صورت `skipped` پایان یافت؛ این اجرا Unity Editor، PlayMode، Android IL2CPP یا Device QA را تأیید نمی‌کند.
-- **مرز CI دقیق:** پس از آن CI موفق، فقط همین دو فایل مستندات/JSON روی شاخه به‌روزرسانی شدند. برای آخرین HEAD فعلی `c1d351982f50424066d5d2a258fb0f0b676ddea3` اجرای جدید یا Combined Status ثبت نشده است؛ بنابراین CI موفق را به‌عنوان آزمون دقیق آخرین HEAD معرفی نمی‌کنیم. آخرین JSON روی همان HEAD مجدداً Parse و تمام 25 شناسه‌ی نامزد یکتا بررسی شده‌اند.
+- **مرز CI دقیق:** پس از آن CI موفق، فقط همین دو فایل مستندات/JSON روی شاخه به‌روزرسانی شدند. برای آخرین HEAD فعلی `c1d351982f50424066d5d2a258fb0f0b676ddea3` اجرای جدید یا Combined Status ثبت نشده است؛ بنابراین CI موفق را به‌عنوان آزمون دقیق آخرین HEAD معرفی نمی‌کنیم. آخرین JSON روی همان HEAD مجدداً Parse و تمام 27 شناسه‌ی نامزد یکتا بررسی شده‌اند.
 - Unity Editor، Blender UI، PlayMode و Android Device QA در این محیط در دسترس نبودند؛ هیچ‌کدام اجرا نشده‌اند.
 
 **خروجی این مأموریت غربال:** رجیستری از 16 به 25 رکورد رسیده است. این کار Asset Intake/Selection Gate به‌همراه CI ایستای سبز است، نه پذیرش Runtime. هیچ مدل خارجی جدیدی در Runtime بازی نصب یا فعال نشده است.
