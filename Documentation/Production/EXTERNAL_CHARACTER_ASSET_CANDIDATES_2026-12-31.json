@@ -814,7 +814,49 @@
           "GLB",
           "FBX for eligible Mint originals"
         ],
-        "license": "CC0-1.0"
+        "license": "CC0-1.0 reported for the specific model/texture and animation assets",
+        "overallMaleModels": 48,
+        "realisticMaleBaseMeshSubset": 11,
+        "fullMaleBaseMeshCollection": 14,
+        "realisticMan": {
+          "triangles": 19622,
+          "fileMB": 1.2,
+          "boundsMeters": {
+            "width": 0.706,
+            "height": 1.9,
+            "depth": 0.351
+          },
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "sourceState": "static GLB, no skeleton or motions"
+        },
+        "freeAnimatedDerivative": {
+          "variantsFreePerVisitor": 1,
+          "bones": 17,
+          "motions": 16,
+          "file": "separate animated GLB, not the same static mesh file",
+          "listedMotions": [
+            "walk",
+            "run",
+            "jump",
+            "fight",
+            "dance",
+            "other motions"
+          ]
+        },
+        "broaderPaidAnimatedLibrary": {
+          "characters": 317,
+          "motions": 171,
+          "skeletonBones": 17,
+          "priceUSD": 19
+        },
+        "animatedLibraryTextureMaps": [
+          "Color",
+          "Normal",
+          "Roughness"
+        ],
+        "animatedLibraryTextureResolution": 2048
       },
       "strengths": [
         "48 realistic male body/appearance source meshes in the same 18.6k–20k triangle band, useful for human body/face base diversity without paying per model.",
@@ -822,13 +864,14 @@
         "A separate free animated derivative is listed for one character and is described as 17 bones/16 motions; this is a possible minimal-rig test candidate, not an accepted production rig."
       ],
       "blockers": [
-        "The plain 48-model set is explicitly static; no skeleton/animation is present in the regular GLB.",
-        "Most models have generic casual clothing and are not finished BLACKTIDE/SURVIVOR wardrobe assets.",
-        "The animated derivative's 17-bone hierarchy, joint names, skin weights, clip names and Unity Humanoid mapping are unverified and likely minimal.",
-        "Texture maps are embedded but exact channel list/resolution is not given for every model.",
-        "No LOD package; project must generate and validate LOD1–3."
+        "The main 48-model free male library is mixed; only 11 models are listed specifically as realistic male base meshes, and 14 across the wider male base-mesh collection.",
+        "The standard Realistic Man GLB is static: one mesh/one material/three textures, but no skeleton or motion.",
+        "Its separate free animated derivative uses only a 17-bone skeleton and 16 motions; this is a lightweight canary, not assumed to be a full-quality production Humanoid Avatar.",
+        "The wider 317-character/171-motion library costs separately; do not assume it is included in the free 48-model pack.",
+        "Base bodies have everyday clothing and do not supply authored DEAD-EARTH uniforms, equipment, hairstyles or character-specific narrative details.",
+        "A 17-bone rig must be checked for shoulders, neck, hand, foot, bind-pose and Avatar mapping before any motion is reused."
       ],
-      "next": "Use one CC0 Realistic Man only as a DCC import/rigging canary or survivor body base; inspect the animated file first; do not use 48 static variants as 48 playable enemies. Evaluate body/clothing separation before any reskin/gear work.",
+      "next": "Acquire the static Realistic Man and its free animated counterpart locally, compare SHA-256/provenance, inspect both GLBs and test the 17-bone rig in Unity. Use the static 19,622-triangle model as a survivor body/art-direction canary; create a separate production rig/clothing layer rather than treating the 17-bone sample as final.",
       "profile": "civilian_humanoid",
       "runtimeApproved": false
     },
@@ -1052,7 +1095,43 @@
         "impactAnimClips": 4,
         "deathStateAnimClips": 3,
         "inputSystems": "package includes own gameplay/controller/AI systems; integration must isolate character content",
-        "listedAudio": "12 original demo sounds"
+        "listedAudio": "12 original demo sounds",
+        "currentDiscountedPriceUSD": 19.99,
+        "packageMaterialCount": 240,
+        "modelFbxFiles": 100,
+        "animationFbxFiles": 114,
+        "prefabCount": 140,
+        "animationBreakdown": {
+          "survivorFbx": 99,
+          "zombieFbx": 15,
+          "impactAnim": 4,
+          "deathStateAnim": 3,
+          "total": 121
+        },
+        "totalCharacterTextureFiles": 1029,
+        "textureDimensionDistribution": {
+          "256": 15,
+          "512": 95,
+          "1024": 671,
+          "2048": 247
+        },
+        "zombieBaseLodTriangles": [
+          9368,
+          4683,
+          2338
+        ],
+        "zombieOutfitLod0TrianglesApprox": [
+          7000,
+          10000
+        ],
+        "survivorLodTriangles": [
+          10928,
+          6629,
+          4567
+        ],
+        "sharedSkeleton": "one Humanoid skeleton shared by survivor and all zombies",
+        "providedCharacterLods": 3,
+        "requiredProjectCharacterLods": 4
       },
       "strengths": [
         "19 zombie prefabs include 13 male outfits, five female outfits and one legless crawler; all zombies and the survivor share one Humanoid skeleton.",
@@ -1063,14 +1142,15 @@
         "The 962.8 MB package is significantly smaller than Complete Zombie Kit and was listed at $19.99 after a 50% discount at the time of research."
       ],
       "blockers": [
-        "Only three character LOD levels are listed; DEAD-EARTH production profile requires four actual geometry LODs (LOD0–LOD3).",
-        "The pack contains 240 URP materials and 1,029 textures overall; per-character material/atlas usage and runtime residency still need measurement, consolidation and Android texture override review.",
+        "Only three character LOD levels are supplied; DEAD-EARTH requires four actual geometry LODs, so a validated LOD3 must be created.",
+        "The package has 240 materials and 1,029 textures overall; per-prefab renderer/material counts, shared atlases and runtime texture residency still need measurement.",
         "No independent source inspection of bone hierarchy, skin weights, UVs, per-character material count or texture channel packing has been performed.",
-        "The pack includes its own input, controller, AI, health/ammo, weapons, wave system, environment, NavMesh and scenes. These must be excluded from integration; only approved character meshes, animation clips and necessary material data can be extracted.",
-        "Exact import into the project's Unity 6000.7.1f1 + URP 17.7.0 and interaction with glTFast/native FBX ModelImporter have not been tested.",
-        "One-shot animation root motion, clip naming, foot contact and retarget behavior must be checked against the code-driven movement authority."
+        "The pack includes its own input, controller, AI, health/ammo, weapons, wave system, environment, NavMesh and scenes. These must be excluded from integration; only approved character meshes, animation clips and required materials can be extracted.",
+        "Exact import into project Unity 6000.7.1f1 + URP 17.7.0 and interaction with the existing ModelImporter/Animator path have not been tested.",
+        "One-shot animation root-motion behavior, clip naming, foot contact and retarget behavior must be checked against the code-driven movement authority.",
+        "Visual art-direction fit (human anatomical realism, skin response and clothing detail) still requires a direct sample review at the actual third-person camera distance."
       ],
-      "next": "This is now a high-value infected pilot candidate because of shared skeleton, very low LOD0 geometry, 121 clips and one package containing 19 zombie prefabs. If package access is approved, isolate only the 19 zombie prefab/model/animation assets; ignore the template's player/weapon/AI/wave/town runtime. Test 1 walker, 1 runner, 1 crawler and 1 female outfit; add a real LOD3; consolidate materials; capture residency and skinned-mesh cost before any Runtime promotion.",
+      "next": "Best current infected technical pilot if access is approved: isolate one male walker, one female variant, one runner and one crawler. Keep the shared Humanoid skeleton; map all clips; author a genuine LOD3; consolidate per-character materials; profile ASTC/mips and skinned bones; import to test prefabs that use the existing FieldActor/EnemyCombatBrain. Do not copy the full game template.",
       "profile": "infected_humanoid",
       "runtimeApproved": false
     },
