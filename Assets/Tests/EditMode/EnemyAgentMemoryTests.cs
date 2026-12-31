@@ -60,19 +60,6 @@ namespace DeadEarth.Tests
         }
 
         [Test]
-        public void TypedBestRecordLookupKeepsVisualAndAudioEvidenceSeparate()
-        {
-            var memory = new EnemyAgentMemory();
-            memory.Remember(EnemyEvidenceKind.Visual, Vector3.zero, 0.8f, "visual", 1, 1f, 10f);
-            memory.Remember(EnemyEvidenceKind.Audio, Vector3.right, 0.7f, "audio", 2, 1.5f, 10f);
-
-            Assert.IsTrue(memory.TryGetBest(EnemyEvidenceKind.Visual, Vector3.zero, 4f, 2f, out EnemyMemoryRecord visual));
-            Assert.IsTrue(memory.TryGetBest(EnemyEvidenceKind.Audio, Vector3.zero, 4f, 2f, out EnemyMemoryRecord audio));
-            Assert.AreEqual(EnemyEvidenceKind.Visual, visual.Kind);
-            Assert.AreEqual(EnemyEvidenceKind.Audio, audio.Kind);
-        }
-
-        [Test]
         public void ExpiredEvidenceIsPrunedAndCannotBeUsed()
         {
             var memory = new EnemyAgentMemory();

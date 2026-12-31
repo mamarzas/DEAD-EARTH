@@ -50,8 +50,6 @@ namespace DeadEarth.Combat
             public string CommandGroupId;
             public bool IsCommander;
             public EnemySquadRole Role;
-            public Vector3 ThreatDirection;
-            public bool HasThreatDirection;
         }
 
         private sealed class IntelMessage
@@ -89,7 +87,6 @@ namespace DeadEarth.Combat
         private readonly List<CoverClaim> coverClaims = new List<CoverClaim>(12);
 
         private float nextCalloutAt;
-        private float nextSquadThreatSampleAt;
         public event Action<EnemyCallout> CalloutRaised;
         public int MemberCount => members.Count;
         public int StoredIntelCount => messages.Count;
@@ -172,7 +169,6 @@ namespace DeadEarth.Combat
         public void Unregister(EnemyCombatBrain brain)
         {
             if (!brain) return;
-            brain.HandleSquadUnregistered();
 
             int id = brain.GetInstanceID();
             for (int i = members.Count - 1; i >= 0; i--)
@@ -189,19 +185,6 @@ namespace DeadEarth.Combat
             }
 
             ReleaseCover(brain);
-        }
-
-        private void OnDisable()
-        {
-            for (int i = 0; i < members.Count; i++)
-                if (members[i].Brain) members[i].Brain.HandleSquadCoordinatorDisabled();
-            coverClaims.Clear();
-            nextSquadThreatSampleAt = 0f;
-            for (int i = 0; i < members.Count; i++)
-            {
-                members[i].HasThreatDirection = false;
-                members[i].ThreatDirection = Vector3.zero;
-            }
         }
 
         public EnemySquadRole RoleFor(EnemyCombatBrain brain, bool isHeavy)
@@ -454,12 +437,9 @@ namespace DeadEarth.Combat
             return true;
         }
 
-        public bool TryReserveCover(EnemyCombatBrain owner, Vector3 position) =>
-            TryReserveTacticalPosition(owner, position);
-
-        public bool TryReserveTacticalPosition(EnemyCombatBrain owner, Vector3 position)
+        public bool TryReserveCover(EnemyCombatBrain owner, Vector3 position)
         {
-            if (!isActiveAndEnabled || !owner || !IsFinite(position)) return false;
+            if (!owner || !IsFinite(position)) return false;
             float now = Time.time;
 
             for (int i = coverClaims.Count - 1; i >= 0; i--)
@@ -490,67 +470,6 @@ namespace DeadEarth.Combat
                 ExpiresAt = now + coverClaimLifetime
             });
             return true;
-        }
-
-        public bool OwnsTacticalPosition(EnemyCombatBrain owner, Vector3 position)
-        {
-            if (!isActiveAndEnabled || !owner || !IsFinite(position)) return false;
-            for (int i = 0; i < coverClaims.Count; i++)
-            {
-                CoverClaim claim = coverClaims[i];
-                if (claim.Owner == owner && Time.time < claim.ExpiresAt &&
-                    (claim.Position - position).sqrMagnitude <= 0.25f * 0.25f) return true;
-            }
-            return false;
-        }
-
-        public bool HasCommittedFlanker(EnemyCombatBrain observer)
-        {
-            if (!isActiveAndEnabled || !observer) return false;
-            Member own = FindMember(observer);
-            if (own == null) return false;
-            for (int i = 0; i < members.Count; i++)
-            {
-                Member member = members[i];
-                if (member.Brain && member.GroupId == own.GroupId &&
-                    member.Brain.SquadRole == EnemySquadRole.Flanker && member.Brain.FlankCommitted) return true;
-            }
-            return false;
-        }
-
-        public bool TryGetSquadThreatDirection(EnemyCombatBrain observer, out Vector3 direction)
-        {
-            direction = Vector3.zero;
-            if (!isActiveAndEnabled || !observer) return false;
-            Member own = FindMember(observer);
-            if (own == null) return false;
-            if (Time.time >= nextSquadThreatSampleAt)
-            {
-                nextSquadThreatSampleAt = Time.time + 0.2f;
-                for (int i = 0; i < members.Count; i++)
-                {
-                    Member member = members[i];
-                    if (!member.Brain) { member.HasThreatDirection = false; continue; }
-                    Vector3 sumPositions = Vector3.zero;
-                    int count = 0;
-                    for (int j = 0; j < members.Count; j++)
-                    {
-                        Member source = members[j];
-                        if (!source.Brain || source.GroupId != member.GroupId ||
-                            !source.Brain.TryGetThreatObservation(out Vector3 position, out float confidence) ||
-                            confidence <= 0.35f) continue;
-                        sumPositions += position;
-                        count++;
-                    }
-                    Vector3 mean = count > 0 ? sumPositions / count : Vector3.zero;
-                    Vector3 delta = mean - member.Brain.transform.position;
-                    delta.y = 0f;
-                    member.HasThreatDirection = count > 0 && delta.sqrMagnitude > 0.001f;
-                    member.ThreatDirection = member.HasThreatDirection ? delta.normalized : Vector3.zero;
-                }
-            }
-            direction = own.ThreatDirection;
-            return own.HasThreatDirection;
         }
 
         public void ReleaseCover(EnemyCombatBrain owner)

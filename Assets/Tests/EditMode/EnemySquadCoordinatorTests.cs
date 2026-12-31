@@ -101,29 +101,6 @@ namespace DeadEarth.Tests
             Assert.AreEqual(1, coordinator.PendingIntelCountFor(peer));
         }
 
-        [Test]
-        public void SharedTacticalReservationIsReleasedWhenCoordinatorDisables()
-        {
-            EnemyCombatBrain owner = CreateBrain("reservation-disable");
-            coordinator.Register(owner, "reservation-squad", false);
-            Vector3 position = new Vector3(3f, 0f, 7f);
-            Assert.IsTrue(coordinator.TryReserveTacticalPosition(owner, position));
-            Assert.IsTrue(coordinator.OwnsTacticalPosition(owner, position));
-            coordinator.enabled = false;
-            Assert.IsFalse(coordinator.OwnsTacticalPosition(owner, position));
-        }
-
-        [Test]
-        public void UnregisterReleasesSharedTacticalReservation()
-        {
-            EnemyCombatBrain owner = CreateBrain("reservation-unregister");
-            coordinator.Register(owner, "reservation-squad", false);
-            Vector3 position = new Vector3(-4f, 0f, 2f);
-            Assert.IsTrue(coordinator.TryReserveTacticalPosition(owner, position));
-            coordinator.Unregister(owner);
-            Assert.IsFalse(coordinator.OwnsTacticalPosition(owner, position));
-        }
-
         private EnemyCombatBrain CreateBrain(string name)
         {
             var actor = new GameObject(name);

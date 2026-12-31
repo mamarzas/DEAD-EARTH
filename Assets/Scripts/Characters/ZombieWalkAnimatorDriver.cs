@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.AI;
-using DeadEarth.Combat;
 
 namespace DeadEarth.Characters
 {
@@ -22,7 +21,6 @@ namespace DeadEarth.Characters
         private int walkStateHash;
         private int walkShortHash;
         private bool wasMoving;
-        private EnemyCombatBrain combatBrain;
 
         private void Awake()
         {
@@ -46,8 +44,6 @@ namespace DeadEarth.Characters
 
         private void Update()
         {
-            if (!combatBrain) combatBrain = GetComponent<EnemyCombatBrain>();
-            if (combatBrain) return;
             if (!animator || !animator.runtimeAnimatorController)
                 return;
             if (walkStateHash == 0) ResolveWalkStateHash();
