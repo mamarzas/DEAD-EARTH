@@ -155,14 +155,35 @@
       "metrics": {
         "reportedTriangles": 17914,
         "reportedHeightM": 1.82,
-        "evidence": "historical project notes only; not independently verified"
+        "evidence": "historical project notes only; not independently verified",
+        "actualExportBytes": 364588,
+        "actualExportTriangles": 17914,
+        "actualHeightMeters": 1.82,
+        "reportedBoundsMeters": {
+          "x": 0.4536288341879845,
+          "y": 1.82,
+          "z": 1.5377235543727876
+        },
+        "generatedTaskStatus": "ready",
+        "requestedPose": "A-pose with arms slightly separated",
+        "requestedTextureSet": "single 1K PBR texture set",
+        "requestedTriangleTarget": 18000,
+        "sourcePromptSummary": "Grounded coastal quarantine tactical BLACKTIDE radio operator/scout; muted olive field jacket, low-profile plate carrier, charcoal trousers, radio/antenna, neutral A-pose, no weapon or real-world insignia.",
+        "creativeClawCopy": {
+          "workspaceAssetId": "2a634b80-cd88-4469-badd-ea77af3581bb",
+          "permanentUrl": "https://cdn.creativeclaw.co/u/8beccc2a/3d-models/3c6c5ba7-adb7-43aa-af05-4e66f2bb1c07.glb",
+          "name": "DEAD-EARTH_BT01_Tarin_Creations3D_Source",
+          "transferState": "uploaded_to_user_asset_library; not materialized in repository workspace"
+        }
       },
       "blockers": [
-        "Manifest explicitly says not downloaded/not imported",
-        "Commercial rights/creator ownership not cleared",
-        "Rig, skinning, materials, UVs and animations unverified"
+        "Creations3D reports the export is ready and gives 17,914 triangles / 364,588 bytes, but the actual bytes have not yet been materialized in the repository workspace and no GLB structural audit has run.",
+        "Bounds are X=0.454m, Y=1.82m, Z=1.538m. This large Z extent may represent the arm span with a non-standard forward axis; verify orientation/pivot before any transform change.",
+        "The prompt requests one 1K PBR set and an 18k triangle target, but neither PBR channel semantics nor actual material/texture counts have been independently inspected from bytes.",
+        "Owner/commercial rights confirmation remains required; a ready model/export does not clear provenance or redistribution rights.",
+        "Rig, skin weights, bind pose, UVs, actual texture dimensions, animations, deformation, LODs, collider/prefab and Android performance are unverified."
       ],
-      "next": "Confirm rights, obtain exact binary, compare with project-generated Scout",
+      "next": "The binary has been copied to the user's Creative Claw media workspace under the recorded permanent URL, but it is not in the repository or local runtime. Transfer the exact bytes into the authorized local project workspace, compute SHA-256, inspect GLB accessors/skins/images/materials, open in Blender, then import through glTFast 6.21.0.",
       "profile": "combat_humanoid",
       "runtimeApproved": false
     },
