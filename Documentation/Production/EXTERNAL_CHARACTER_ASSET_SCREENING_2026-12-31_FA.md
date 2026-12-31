@@ -104,19 +104,24 @@ Clipهای الزامی:
 
 | اولویت | نامزد | شواهد اصلی | استفاده‌ی مناسب | مانع اصلی |
 |---|---|---|---|---|
-| P0 | FREE Zombie Male AAB | رایگان؛ حدود ۱۳k Vertex / ۲۱٬۱۴۵ Triangle، پنج PBR Material، ۲۴ Texture با رده‌ی ۲K، Humanoid و Blendshape؛ URP سازگار اعلام شده | Pilot فنی برای Import و ساخت یک Infected نزدیک دوربین | Animation آماده ندارد؛ پنج Material باید به چهار یا کمتر برسد؛ چهار LOD لازم است |
-| P0 | Polyy.AI — 3D Zombies Pack | ۱۶ مدل، ۷٫۳k–۱۹٫۸k tris، Rig با ۵۲ Bone، پنج Clip (Idle/Shamble/Drag/Reach/Attack)، Material و Textureهای PBR ۱۰۲۴، مجوز CC0 | تنوع تعداد بالا برای Prototype، Crowd یا فاصله‌ی میانی/دور | صفحه آن را Low-Poly و AI-assisted معرفی می‌کند؛ تنها پنج Clip، کیفیت بصری باید با Art Direction نزدیک بررسی شود |
-| P1 | Realistic Zombie Character | Listing به Rigged Humanoid، سازگاری URP/Unity 6000.0 و مجموعه‌ی انیمیشن اشاره می‌کند؛ قیمت فهرست‌شده ۹٫۹۹ دلار | نامزد کم‌هزینه برای مقایسه‌ی کیفیت و انیمیشن | اطلاعات کافی درباره‌ی Triangle/Material/LOD و Clip map هنوز از باینری واقعی تأیید نشده |
-| P1 | Modular Zombie Male | پنج Head در هشت Skin، هشت Body Skin، لباس‌های قابل‌تغییر، Humanoid؛ حدود ۲۵k tris در حالت پوشیده، دو Mesh و ۱۲ Prefab | بیشترین ظرفیت تنوع ظاهری برای یک خانواده‌ی Infected | حدود ۱٫۱ GB و ۱۸۰ Texture؛ بدون Animation/LOD طبق Listing و حدود ۱۲۰ دلار |
-| HOLD | Zombie Firefighter | ۹ Mesh، ۷ Material، ۱۷ Texture set با رزولوشن ۴K، Humanoid؛ حدود ۵۱٬۰۷۷ Face در Listing | Silhouette تخصصی امدادگر/آتش‌نشان برای Infected خاص | URP در Listing سازگار اعلام نشده؛ Animation/LOD ندارد؛ حجم و Textureهای 4K برای موبایل پرریسک |
+| P0 | Zombie Survival Pack | ۱۹ Zombie Prefab، یک Skeleton مشترک Humanoid، ۱۲۱ کلیپ پکیج، سه LOD؛ Zombie LOD0 حدود ۷–۱۰k tris؛ ۹۶۲٫۸ MB | بهترین Pilot فنی اولیه برای بررسی چند نوع Infected روی Rig مشترک | LOD3 لازم است؛ per-prefab Material/Texture و Art Direction باید بررسی شوند؛ پکیج سیستم‌های بازی مستقل دارد |
+| P0 | Complete Zombie Kit | ۱۰۸ Human + ۲۵ Animal، چهار LOD، Humanoid، URP و Unity 6000.7.0f1؛ ۳٫۲ GB | گزینه‌ی برتر برای تنوع زیاد و Crowd/Encounter بزرگ | Triangle، Bone و Material هر مدل هنوز اندازه‌گیری نشده؛ Shader و Ragdoll API فروشنده باید ایزوله شود |
+| P0 | Crumbling Zombie 2 | سه Skinned character؛ Pale حدود ۴۰k، Rotten حدود ۳۷k و Soldier حدود ۷۳k tris؛ هفت Clip در هر کاراکتر | مقایسه‌ی نزدیک‌نمای چهره/بدن و Vertical Slice محدود | Soldier از سقف ۴۵k عبور می‌کند؛ ۸–۱۰ Material، Skin map 4K و LODهای واقعی نیازمند اصلاح‌اند |
+| P1 | Akuyzer Horror Monsters & Zombies | ۵ زامبی انسانی Mixamo-compatible با ۶۵ Bone و حدود ۱۴k tris؛ GLB/FBX/PBR | مسیر کم‌هزینه برای Rig/Retarget و پنج سیلوئت انسانی | Animation آماده ندارد؛ raw files قابل‌فروش/توزیع مجدد نیستند؛ LOD و Material هنوز بررسی نشده |
+| P1 | Polyy.AI — 3D Zombies Pack | ۱۶ مدل، ۷٫۳k–۱۹٫۸k tris، ۵۲ Bone، پنج Clip، یک PBR Material، ۱۰۲۴ px؛ CC0 اعلام‌شده | Crowd، دشمن دوربرد و Regression fixture | سبک Low-Poly/AI-assisted؛ پنج Clip کافی نیست و برخی اندازه‌ها زیر حداقل قد پروفایل‌اند |
+| P1 | FREE Zombie Male AAB | حدود ۱۳k Vertex / ۲۱٬۱۴۵ Triangle، پنج Material، ۲۴ Texture 2K، Humanoid و Blendshape؛ URP ذکر شده | Pilot جایگزین برای چهره/Blendshape در صورت نبود دسترسی به بسته‌های دیگر | بدون Animation؛ پنج Material و نبود LODها نیازمند اصلاح است |
+| P1 | Realistic Zombie Character | ۷۷٬۲۳۴ tris، سه Map 4K و ۳۰+ Animation در Listing؛ URP اعلام‌شده | مرجع مقایسه‌ی ظاهر نزدیک‌نما/Clip library | بیش از سقف ۴۵k و Texture 2K؛ LOD و Clip map واقعی نامعلوم |
+| P1 | Modular Zombie Male | پنج Head در هشت Skin، هشت Body Skin، حدود ۲۵k tris، دو Mesh و ۱۲ Prefab | تنوع ظاهری ماژولار برای یک خانواده‌ی Infected | حدود ۱٫۱ GB و ۱۸۰ Texture؛ Animation/LOD طبق Listing ندارد؛ قیمت بالا |
+| HOLD | Zombie Firefighter | ۹ Mesh، ۷ Material، ۱۷ Texture set با 4K، Humanoid؛ حدود ۵۱٬۰۷۷ Face | Silhouette تخصصی امدادگر/آتش‌نشان | URP/Animation/LOD ندارد؛ هزینه‌ی موبایل بالا |
 
-**توصیه:** FREE Zombie Male AAB و Polyy را در یک Pilot فنی/هنری مقایسه کنیم؛ هیچ‌کدام را از روی Listing وارد Runtime نکنیم. برای نزدیک‌نما، Modular Zombie Male و Realistic Zombie Character باید با فایل اصلی و نورپردازی Red Bay مقایسه شوند.
+**توصیه:** برای یک Pilot واقعاً قابل‌سنجش، Zombie Survival Pack را به‌عنوان پایه‌ی فنی اول بررسی کنیم؛ Complete Zombie Kit را برای تنوع حجیم با هزینه‌ی حافظه/شیدر بالاتر نگه داریم؛ Crumbling Zombie 2 را برای نزدیک‌نمای دو مدل Pale/Rotten مقایسه کنیم. هیچ‌کدام بدون دریافت مجاز پکیج و Unity Import در Runtime پذیرفته نمی‌شوند.
 
 ### C. SURVIVORS — منبع پایه
 
 | نامزد | وضعیت حقوقی/فنی گزارش‌شده | استفاده‌ی پیشنهادی | محدودیت |
 |---|---|---|---|
-| MakeHuman | کد نرم‌افزار AGPL؛ خروجی‌های گرافیکی/مدل طبق مجوز پروژه CC0 گزارش شده‌اند | ساخت Body Baseهای متنوع؛ لباس و تجهیزات DEAD-EARTH به‌صورت اختصاصی | خروجی پیش‌فرض محصول نهایی AAA نیست؛ Hair/Clothing/Face/PBR/Rig/LOD باید تکمیل شود؛ مجوز هر Add-on جدا بررسی شود |
+| Mint Realistic Man / Realistic Male Base Meshes | ۴۸ مدل مردانه در کل؛ ۱۱ مدل در زیرمجموعه‌ی Realistic Male Base Mesh؛ CC0. نمونه‌ی Realistic Man: 19,622 tris، 1 Mesh، 1 Material، 3 Texture و قد 1.90m | DCC/Base Mesh canary برای Survivor و تنوع بدن/صورت | GLB اصلی Static است؛ نسخه‌ی 17-Bone/16-Motion فایل جداگانه است و Avatar mapping آن بررسی نشده؛ لباس/مو/تجهیزات تولیدی ندارد |
+| MakeHuman | کد نرم‌افزار AGPL؛ خروجی گرافیکی/مدل با assetهای صرفاً داخلی طبق سیاست پروژه CC0 گزارش شده است | ساخت Body Base و تنوع اندام/صورت | خروجی پیش‌فرض محصول AAA نیست؛ Hair/Clothing/Face/PBR/Rig/LOD باید تکمیل شود؛ Add-on license جداگانه بررسی شود |
 | Quaternius Universal Base Characters | شش Base Character، حدود ۱۳k tris میانگین، ۲۰ Hair Style، Humanoid؛ CC0 | Greybox، Background NPC یا تست انیمیشن | سبک Stylized دارد و با کاراکتر واقع‌گرای نزدیک‌نما هم‌سطح نیست |
 
 ## 5. دارایی‌های موجود در Repository و قرنطینه
