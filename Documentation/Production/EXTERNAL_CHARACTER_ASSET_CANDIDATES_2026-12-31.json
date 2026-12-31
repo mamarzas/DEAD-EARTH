@@ -891,6 +891,62 @@
       "next": "Do not spend additional generation credits. Obtain owner-authorized export/download through an account plan or source handoff, then inspect one task binary and select one; do not duplicate both variants into the pipeline.",
       "profile": "combat_humanoid",
       "runtimeApproved": false
+    },
+    {
+      "id": "earthalive-night-stalkers-6",
+      "category": "INFECTED",
+      "name": "Night Stalkers — 6 rigged characters",
+      "url": "https://earthalivedesign.com/",
+      "status": "prototype_or_background_only",
+      "rights": "Publisher advertises a royalty-free commercial license with no redistribution of raw source files; exact license document and version must be archived before download/use.",
+      "metrics": {
+        "characters": 6,
+        "listedTrianglesLOD0": {
+          "Tallowman": 24998,
+          "Hollow": 24954,
+          "StaticNanny": 24999,
+          "Rootgrinner": 24998
+        },
+        "lodLevels": 3,
+        "boneCount": 65,
+        "maxSkinInfluences": 4,
+        "animationsPerCharacter": 10,
+        "textureResolution": "4K",
+        "maps": [
+          "BaseColor",
+          "Normal(OpenGL)",
+          "Roughness"
+        ],
+        "metallic": 0,
+        "aoMap": false,
+        "heightMeters": {
+          "Tallowman": 2,
+          "Hollow": 1.8,
+          "StaticNanny": 1.65,
+          "Rootgrinner": 1.8,
+          "ScoutSurvivor": 1.4,
+          "MechanicSurvivor": 1.45
+        },
+        "unitScale": "1m",
+        "sourceDccTest": "Blender 4.2; Unity not tested",
+        "style": "stylized horror"
+      },
+      "strengths": [
+        "65 bones and four skin influences meet the project's numerical skeleton/weight ceilings.",
+        "Three LODs and ten animation clips per character are advertised.",
+        "Four infected character LOD0 triangle counts are near 25k, comfortably below the 45k infected LOD0 ceiling."
+      ],
+      "blockers": [
+        "Four characters are stylized/AI-generated and likely do not meet DEAD-EARTH's close-up grounded biological realism.",
+        "Texture maps are 4K while runtime profile caps at 2K; no texture reduction approved.",
+        "Only BaseColor/Normal/Roughness are reported; AO map absent and metallic set to zero.",
+        "LOD count is three, whereas this project's production contract requires four actual geometry LODs.",
+        "Scout Survivor height 1.40m is below civilian 1.48m minimum; Mechanic Survivor 1.45m is slightly below it.",
+        "The listing reports Blender validation, not Unity 6000.7.1f1 Humanoid/URP/PlayMode."
+      ],
+      "next": "Prototype only if a distant/crowd infected tier is needed; verify the exact royalty-free license, skeleton, clip content, 4th LOD and 2K texture derivative before any Unity import.",
+      "profile": "infected_humanoid",
+      "runtimeApproved": false
     }
   ]
 }
