@@ -213,3 +213,110 @@ Clipهای الزامی:
 - [Existing 34-archetype production manifest](../../Assets/Resources/CharacterArchetypes/ProductionManifestV1.json)
 - [Enemy Character Asset Pipeline V1](../../docs/production/ENEMY_CHARACTER_ASSET_PIPELINE_V1_FA.md)
 - [Asset Promotion Seven-Gate Report](../Reports/ASSET_PROMOTION_GATE_REPORT_2026-12-29.md)
+
+
+
+---
+
+# الحاقیه‌ی اجرایی — غربال عمیق‌تر منابع و نامزدهای واقعی
+**به‌روزرسانی:** 2026-12-31  
+**وضعیت رجیستری:** 24 رکورد نامزد؛ هیچ‌کدام هنوز `runtime_approved` نیستند.
+
+## 9. یافته‌های جدید با ارزش بالاتر
+
+### 9.1 INFECTED — اولویت اول: Complete Zombie Kit
+
+صفحه‌ی ناشر 133 پیکربندی/کاراکتر زامبی را معرفی می‌کند: 108 انسانی و 25 حیوانی؛ این عدد را نباید 133 بدن انسانی مستقل یا 133 خانواده‌ی اسکلت تلقی کرد. پکیج 4 سطح LOD برای هر کاراکتر، Humanoid، بیش از 50 پارامتر ظاهر و 9 Preset دارد. نسخه‌ی فهرست‌شده Unity 6000.7.0f1 و URP است؛ برای پروژه‌ی ما که 6000.7.1f1 و URP 17.7.0 دارد نزدیک‌ترین تطبیق نسخه‌ای در گزینه‌های فعلی است. حجم بسته 3.2 GB و قیمت ثبت‌شده 19.99 دلار است.
+
+**تصمیم:** بهترین گزینه برای ارزیابی مقیاس‌پذیر تنوع INFECTED؛ نه تأیید خرید یا Import. قبل از هر ارتقا باید یک نمونه‌ی انسانی نزدیک‌نما و یک نمونه‌ی دوربرد، همه‌ی چهار LOD واقعی، Bone/Weights، Material slots، حافظه‌ی Texture، Shaderهای اختصاصی و رفتار Prefab بررسی شوند. API و سامانه‌های Zombie AI/Active Ragdoll خود پکیج نباید جایگزین `FieldActor`، `EnemyCombatBrain`، Health/Save ownership یا perception سیستم فعلی شوند. فقط لایه‌ی Mesh/Material/Animation/Presentation قابل‌اقتباس است، مگر یکپارچه‌سازی جداگانه با مالکیت واضح اثبات شود.
+
+### 9.2 INFECTED — بهترین Vertical Slice فنی: Crumbling Zombie 2
+
+این بسته سه کاراکتر Skinned دارد:
+- Pale: 40,020 Triangle
+- Rotten: 37,070 Triangle
+- Soldier: 73,079 Triangle
+
+دو مورد اول در سقف LOD0 پروفایل INFECTED یعنی 45,000 Triangle قرار می‌گیرند. Soldier از سقف 28,079 Triangle بیشتر است؛ نسبت به سقف پروژه:
+`(73,079 - 45,000) / 45,000 = 62.4%`
+بنابراین Soldier تا زمان Retopology/LOD و حفظ Silhouette قابل‌قبول نیست.
+
+هر کاراکتر 7 انیمیشن درون‌مکانی 30fps دارد: Idle، Walk، Run، Attack، Crawl، Hit و Death. Rig از نام‌گذاری استخوان‌های Humanoid یونیتی به‌همراه Jaw استفاده می‌کند و در Import به‌صورت Generic گزارش شده است؛ بنابراین صرف نام استخوان‌ها را نباید معادل Avatar معتبر Humanoid دانست. بسته 8 تا 10 Material در هر کاراکتر دارد (29 URP/Lit Material در کل بسته)، درحالی‌که سقف پروژه 4 Material است. Skin maps تا 4K و لباس/کفش تا 2K هستند؛ 77 PNG در کل گزارش شده‌اند.
+
+**تصمیم:** بهترین گزینه برای یک Vertical Slice سه‌کاراکتری با تمرکز روی دو مدل Pale و Rotten. باید Material Atlas/merge، چهار LOD واقعی، مشتق 2K با حفظ جزئیات پوست و بازنگری مستقل روی دفرمیشن شانه/آرنج/لگن/زانو انجام شود. سیستم dismemberment/health/AI اختصاصی فروشنده نباید به‌صورت موازی وارد Runtime شود؛ آسیب و hit authority در DEAD-EARTH باقی می‌ماند.
+
+### 9.3 INFECTED — گزینه‌ی رایگان/کم‌هزینه برای Rig و Retarget: Akuyzer
+
+بسته‌ی 13 مدلی شامل 10 مدل Rigged است. ناشر مشخص کرده پنج زامبی انسانی از Skeleton نام‌گذاری‌شده‌ی Mixamo با 65 Bone استفاده می‌کنند و حدود 14k Triangle برای هر مدل دارند. بقیه‌ی موجودات از Rigهای متمایز استفاده می‌کنند؛ یکی از موجودات فانتزی بسیار سنگین و حدود 1.9 میلیون Triangle است و باید کاملاً از موبایل کنار گذاشته شود. بسته GLB/FBX و PBR دارد اما Animation Clip آماده ندارد. ناشر استفاده‌ی تجاری را مجاز می‌داند، ولی فروش/توزیع مجدد فایل خام را ممنوع کرده است.
+
+**تصمیم:** اولین گزینه‌ی رایگان برای آزمایش پنج زامبی Mixamo-compatible، در صورتی که مجوز/Notice دقیق بایگانی و فایل اصلی واقعاً دریافت شود. هنوز باید همه‌ی Clips موردنیاز INFECTED، چهار LOD، Material cap، Scale، UV/PBR و Unity Avatar بررسی شوند.
+
+### 9.4 INFECTED — تنوع گسترده با ریسک هنری: Kit Harbor / Derrickfall
+
+بسته 35 کاراکتر Rigged را معرفی می‌کند: 30 خدمه‌ی آلوده، چهار Keeper و یک Diver. ناشر حدود 30k Triangle برای هر شخصیت و Textureهای 2048 را اعلام کرده و می‌گوید هر کاراکتر Skeleton مخصوص خودش را دارد. Clipهای Idle/Run/Attack/Hit/Death برای دشمنان معرفی شده‌اند. Full Rights License امکان استفاده تجاری، تغییر و حتی بازتوزیع را پس از دریافت بسته مجاز می‌داند؛ عدم استفاده برای آموزش مدل‌های ML و مجوز جداگانه‌ی اجزای Third-party همچنان باید رعایت شود.
+
+**مانع اصلی، فنی صرف نیست:** هویت هنری بسته حول Horror روی سکوی نفتی، Barnacle، Rust و Glowing Sap شکل گرفته است. این زبان تصویری ممکن است با آلودگی زیستی زمینی و واقع‌گرایانه‌ی DEAD-EARTH تعارض داشته باشد. 35 Skeleton جدا نیز هزینه‌ی Retarget/Avatar validation را بالا می‌برد.
+
+**تصمیم:** فقط 2–3 نمونه‌ی غیرماورایی/قابل‌تطبیق را در مرحله‌ی DCC ارزیابی کنیم؛ هیچ Glowing Sap یا موجودیت جدیدی بدون تأیید Canon وارد بازی نشود.
+
+### 9.5 SURVIVORS — منبع CC0 برای تنوع بدن و صورت: Mint
+
+Mint برای 48 مدل مردانه GLB با مجوز CC0 1.0، تعداد 18,648 تا 19,994 Triangle و اندازه‌ی 1.1 تا 2.3 MB اعلام کرده است. نمونه‌ی Realistic Man دارای 19,622 Triangle، یک Mesh، یک Material، سه Texture و قد فایل 1.9 متر است. فایل عادی آن Static است و Skin/Skeleton/Animation ندارد.
+
+همان صفحه یک مشتق Animated جداگانه برای یک مدل رایگان در هر بازدیدکننده معرفی می‌کند: Skeleton 17-Bone و 16 Motion. این فایل با 48 مدل Static یکی نیست و هنوز Bone names، Skin Weights، Bind Pose، Clip coverage و Unity Humanoid Avatar آن بررسی نشده است.
+
+**تصمیم:** برای SURVIVORS، یک Base Mesh از مجموعه‌ی 48تایی با لباس/تجهیزات اختصاصی و Rig مجزا می‌تواند منبع تنوع بدن/صورت باشد. برای BLACKTIDE نیز می‌تواند تنها پایه‌ی بدن باشد؛ ظاهر نهایی باید لباس ساحلی/تاکتیکی اختصاصی DEAD-EARTH داشته باشد. مدل‌های Static نباید مستقیماً به عنوان انمی متحرک شمارش شوند. مشتق 17-Bone را فقط به‌عنوان Rig canary بررسی کنیم، نه Rig رزمی تأییدشده.
+
+### 9.6 تست‌کیفیت Import — Soresa
+
+دو نمونه‌ی بسیار Stylized با 1,356 Triangle، یک Material، Skeleton سبک Mixamo و مجموع 21 Animation ارائه می‌کند و ناشر ادعا می‌کند در Unity 6 URP/Built-in آزمایش کرده است. این مدل‌ها از نظر Art Direction اصلاً جایگزین دشمن‌های واقع‌گرای DEAD-EARTH نیستند.
+
+**تصمیم:** فقط در صورت نیاز برای تست کم‌هزینه‌ی مسیر glTFast → Avatar → Animator → FieldActor → Resource resolution می‌توانند Fixture آزمایشی باشند. از Runtime release و فهرست مدل‌های هنری حذف بمانند.
+
+### 9.7 گزینه‌ی کم‌اولویت: Night Stalkers
+
+شش کاراکتر با 65 Bone، حداکثر چهار Skin Influence، سه LOD و ده Clip در هر کاراکتر معرفی شده‌اند. چهار مدل آلوده حدود 25k Triangle دارند؛ اما Textureهای 4K، فقدان AO، فقط سه LOD و سبک Stylized باعث می‌شوند با قرارداد فعلی پروژه هم‌خوان کامل نباشند. دو Survivor نیز به‌ترتیب 1.40m و 1.45m ارتفاع دارند و از حداقل پروفایل Civilian یعنی 1.48m کوتاه‌ترند.
+
+**تصمیم:** صرفاً Prototype/Background candidate؛ تا ایجاد LOD چهارم، مشتق 2K و بازبینی Art Direction هیچ ارتقای Production انجام نشود.
+
+## 10. رتبه‌بندی نهایی بر اساس ارزش تولیدی
+
+| اولویت | بخش | نامزد | دلیل انتخاب | تصمیم فعلی |
+|---|---|---|---|---|
+| P0 | INFECTED | Complete Zombie Kit | 108 Human + 25 Animal configuration، 4 LOD، Humanoid، Unity 6000.7.0f1 و URP | بهترین بسته برای بررسی تنوع؛ خرید/Import نیازمند مجوز |
+| P0 | INFECTED | Crumbling Zombie 2 | سه Skinned character با 7 Clip؛ دو Mesh در محدوده‌ی 45k | بهترین Vertical Slice نزدیک‌نما؛ مواد/Texture/LOD نیازمند اصلاح |
+| P0 | BLACKTIDE | Meshy dead_earth_soldier | مدل موجود در حساب پروژه، قد حدود 1.90m و CC0 اعلام‌شده | دریافت فایل مسدود به‌خاطر پلن Free؛ Rig واقعی و Unity نامعلوم |
+| P0 | BLACKTIDE | Creations3D Tarin / Hyper3D Scout | طراحی اختصاصی و هم‌خوان با Lore و هویت پروژه | GLB هنوز وارد Runtime نشده؛ باینری و حقوق/کیفیت باید تأیید شوند |
+| P1 | INFECTED | Akuyzer 5 Mixamo zombies | 65 Bone و حدود 14k Triangle؛ استفاده تجاری مجاز | مناسب Pilot رایگان پس از دریافت و ثبت License؛ بدون Clip |
+| P1 | SURVIVORS | Mint 48 CC0 male models | 48 Static body/appearance mesh در حدود 19k Triangle | مناسب تنوع پایه؛ Rig و لباس تولیدی نیاز دارد |
+| P1 | BLACKTIDE | Soldier-AAA-Pack.vol2 | 14 Prefab، 150+ gear parts، 18 Camo و Humanoid | بهترین گزینه Modular بازار؛ 4.3 GB و 119.99 USD؛ نیازمند اجازه‌ی خرید |
+| P1 | INFECTED | Kit Harbor 35 | 35 Rigged characters با 2K map و 30k Triangle حدودی | تنوع بالا، ولی Lore/Visual و skeletonهای مجزا ریسک جدی‌اند |
+| P2 | CROWD/QA | Polyy 16 + Soresa | هزینه‌ی هندسه/Material پایین و Clips/Rig پایه | Prototype/دوربرد/Regression fixture، نه Hero close-up |
+| HOLD | INFECTED | Realistic Zombie Character | ظاهر و 30+ animation تبلیغ‌شده | 77,234 tris، 4K maps و LOD نامعلوم؛ تا Optimization متوقف |
+
+این اولویت‌بندی **امتیاز تبلیغاتی نیست**؛ مبنای آن فاصله با بودجه‌ی واقعی پروژه، قابلیت استفاده از Rig/Animation، هزینه‌ی موبایل، حقوق و انطباق با Art Direction است. هیچ رتبه‌ای مجوز خودکار Import یا خرید ایجاد نمی‌کند.
+
+## 11. ماتریس پذیرش برای هر بسته
+
+قبل از انتخاب نهایی هر بسته، موارد زیر باید از خود باینری و در Unity اندازه‌گیری شود؛ اعداد صفحه‌ی فروشنده فقط فیلتر اولیه‌اند:
+
+1. **Identity / Silhouette:** نمای Front/Side/Back، تناسبات، لباس و تجهیزات در دوربین Third-Person؛ تطبیق با فصل و Lore.
+2. **Geometry:** Triangle count هر LOD، welded/unwelded vertices، degenerate faces، normals/tangents، UV overlap، topology نواحی مفصل، material submesh.
+3. **Rig:** تعداد Bone واقعی، Bone naming، root، bind pose، SkinWeight sum، maximum influences، missing/broken transform، T-pose/A-pose.
+4. **Animation:** Clip name/duration/FPS، in-place/root motion، pose coverage، foot skating، transitions، hand/finger contact، hit/death/crawl.
+5. **PBR:** اندازه/کانال BaseColor، Normal، MetallicRoughness، AO، packing و color-space؛ مقایسه‌ی تحت نور overcast/indoor RED BAY.
+6. **Mobile:** Texture residency/mips/ASTC، material count، renderer/submesh count، skinned bone count، CPU/GPU skinning، LOD transition/cross-fade، culling.
+7. **Integration:** glTFast native import، generated .meta توسط Unity، Prefab، Animator، ActorAnatomyRig، WeaponMount، collider/HitZone، NavMeshAgent، runtime Resource resolution.
+8. **QA:** EditMode/PlayMode در Encounter واقعی Chapter 01، Android ARM64 IL2CPP، P50/P95/P99 CPU/GPU frametime، memory، thermal و 10-minute repeated encounter loop.
+
+**ملاک Triangle و Texture از ProductionManifestV1 است.** برای مثال هر مدل با 19k Triangle می‌تواند در LOD0 از نظر هندسه مناسب باشد؛ اما بدون Rig، Animation، PBR، LODها، Prefab و تست Runtime هیچ ارزش تأییدشده‌ی بازی ندارد.
+
+## 12. محدودیت‌های واقعی و تصمیم مالی
+
+- Creations3D: اعتبار 0؛ Tarin موجود در حساب `ready` است و Export endpoint فایل GLB را با 364,588 bytes و 17,914 triangles گزارش می‌کند؛ انتقال باینری به محیط این نشست موفق نشد. پس هیچ Structural Binary Audit یا Import رخ نداده است.
+- Meshy: پلن متصل Free، اعتبار 0 و Download quota صفر؛ درخواست Download برای `dead_earth_soldier` با پیام Upgrade required رد شد. دو Task مشابه از یک Prompt/Bounds وجود دارد؛ آن‌ها را دو خانواده‌ی مدل نمی‌شماریم. Rig check تاریخی باینری را تأیید نمی‌کند و Rig واقعی تولید نشده است.
+- Hyper3D Scout: فایل اولیه و فایل دوم در سند پروژه ثبت شده‌اند؛ هیچ‌کدام از این نشست قابل‌دریافت/بازبینی ساختاری نبودند.
+- Asset Store: هیچ بسته‌ی پولی خریداری نشده است. خرید هر کدام نیازمند اجازه‌ی صریح و حساب هزینه‌ی جداست؛ خرید 4.3GB و 3.2GB پیش از دسترسی به Sample/metadata و بودجه‌ی Storage منطقی نیست.
+- Unity Editor، Blender UI، PlayMode و Android Device QA در این محیط در دسترس نبودند؛ هیچ‌کدام اجرا نشده‌اند.
+
+**خروجی این الحاقیه:** فهرست رجیستری از 16 به 24 رکورد گسترش یافت. این کار یک Asset Intake/Selection Gate است، نه پذیرش Runtime. هنوز هیچ مدل خارجی جدیدی در بازی نصب یا فعال نیست.
