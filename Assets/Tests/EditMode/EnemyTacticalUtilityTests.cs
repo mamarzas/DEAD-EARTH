@@ -185,6 +185,23 @@ namespace DeadEarth.Tests
 
 
         [Test]
+        public void CommittedFlankerAddsExactlyPointThreeFiveHoldBias()
+        {
+            var context = new EnemyTacticalContext
+            {
+                Role = EnemySquadRole.Anchor, Health01 = 0.9f,
+                DistanceToThreat = 11.5f, PreferredRange = 11.5f,
+                IntelConfidence = 0.8f, HasVisualContact = true
+            };
+            float baseline = EnemyTacticalUtility.Score(EnemyTacticalAction.HoldAndFire, context);
+            context.HoldFireBias = 0.35f;
+            Assert.AreEqual(baseline + 0.35f,
+                EnemyTacticalUtility.Score(EnemyTacticalAction.HoldAndFire, context), 0.0001f);
+            Assert.AreEqual(float.NegativeInfinity,
+                EnemyTacticalUtility.Score(EnemyTacticalAction.Flank, context));
+        }
+
+        [Test]
         public void RiskToleranceChangesFlankAndCoverPreferenceWithoutOverridingFeasibility()
         {
             var cautious = new EnemyTacticalContext

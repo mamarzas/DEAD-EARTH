@@ -129,6 +129,24 @@ namespace DeadEarth.Combat
         public float ConfidenceAt(Vector3 around, float now, float radius) =>
             TryGetBest(around, radius, now, out EnemyMemoryRecord best) ? best.ConfidenceAt(now) : 0f;
 
+        public bool TryGetBest(EnemyEvidenceKind kind, Vector3 around, float radius,
+            float now, out EnemyMemoryRecord bestRecord)
+        {
+            bestRecord = default;
+            if (!IsFinite(around) || !IsFinite(radius) || radius < 0f) return false;
+            float radiusSquared = radius * radius, bestConfidence = 0f;
+            bool found = false;
+            for (int i = 0; i < records.Count; i++)
+            {
+                EnemyMemoryRecord record = records[i];
+                if (record.Kind != kind || (record.Position - around).sqrMagnitude > radiusSquared) continue;
+                float confidence = record.ConfidenceAt(now);
+                if (confidence <= bestConfidence) continue;
+                bestConfidence = confidence; bestRecord = record; found = true;
+            }
+            return found;
+        }
+
         public int Prune(float now)
         {
             int removed = 0;

@@ -23,7 +23,7 @@ namespace DeadEarth.Combat
         public bool HasFlankOption;
         public bool HasRetreatOption;
         public bool IsHeavy;
-        public float CoverBias, FlankBias, AdvanceBias, RetreatBias;
+        public float CoverBias, FlankBias, AdvanceBias, RetreatBias, HoldFireBias;
         public float RiskTolerance;
     }
 
@@ -51,7 +51,8 @@ namespace DeadEarth.Combat
                            confidence * 0.25f +
                            (rangeError <= 3f ? 0.18f : -0.12f) -
                            (context.UnderFire ? 0.08f : 0f) -
-                           (context.Role == EnemySquadRole.Flanker ? 0.25f : 0f);
+                           (context.Role == EnemySquadRole.Flanker ? 0.25f : 0f) +
+                           Bias(context.HoldFireBias);
 
                 case EnemyTacticalAction.MoveToCover:
                     if (!context.HasCoverOption) return float.NegativeInfinity;
