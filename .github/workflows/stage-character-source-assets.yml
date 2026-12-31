@@ -67,6 +67,7 @@ jobs:
           intake_dir="AssetStaging/CharacterIntake"
           temp_dir="$(mktemp -d)"
           mkdir -p "$source_dir" "$derived_dir" "$intake_dir/ForensicReports"
+          : > "$intake_dir/STAGED_SHA256SUMS.txt"
 
           fetch_required() {
             local label="$1" url="$2" target="$3" expected="$4"
