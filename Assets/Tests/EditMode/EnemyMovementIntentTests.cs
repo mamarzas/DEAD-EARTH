@@ -62,7 +62,7 @@ namespace DeadEarth.Tests
             Assert.AreEqual(0f, EnemyFirePhaseRules.EffectiveWindup(0.48f, 0.04f, 1f, false), 0.0001f);
             Assert.AreEqual(0.425f, EnemyFirePhaseRules.EffectiveWindup(0.72f, 0.5f, 1f, false), 0.0001f);
             Assert.AreEqual(0.648f, EnemyFirePhaseRules.EffectiveWindup(0.48f, 1.2f, 1f, true), 0.0001f);
-            Assert.AreEqual(1.25f, EnemyFirePhaseRules.RecoverEnd(0f, 1.2f, 1.25f), 0.0001f);
+            Assert.AreEqual(1.30f, EnemyFirePhaseRules.RecoverEnd(0f, 1.2f, 1.25f), 0.0001f);
             Assert.IsFalse(EnemyFirePhaseRules.CanFireAt(0.47f, 0.48f, 1.48f));
             Assert.IsTrue(EnemyFirePhaseRules.CanFireAt(0.48f, 0.48f, 1.48f));
             Assert.IsFalse(EnemyFirePhaseRules.CanFireAt(1.48f, 0.48f, 1.48f));

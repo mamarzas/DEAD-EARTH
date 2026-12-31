@@ -112,6 +112,7 @@ namespace DeadEarth.Combat
         private Vector3 rejectedCoverPosition;
         private bool hasPreviousVisibleTargetYaw;
         private float previousVisibleTargetYaw, previousVisibleTargetDot, previousVisibleTargetYawAt = -1f;
+        private Vector3 previousFlankerDirection;
         private readonly Vector3[] pathCorners = new Vector3[64];
         private float lastIntentYaw;
         private bool hasIntentYaw;
@@ -1266,7 +1267,8 @@ namespace DeadEarth.Combat
                     if (baselineToEnemy.sqrMagnitude > 0.001f && baselineForward.sqrMagnitude > 0.001f)
                     {
                         previousVisibleTargetYaw = target.eulerAngles.y;
-                        previousVisibleTargetDot = Vector3.Dot(baselineForward.normalized, baselineToEnemy.normalized);
+                        previousFlankerDirection = baselineToEnemy.normalized;
+                        previousVisibleTargetDot = Vector3.Dot(baselineForward.normalized, previousFlankerDirection);
                         previousVisibleTargetYawAt = Time.time;
                     }
                     else hasPreviousVisibleTargetYaw = false;
@@ -1454,8 +1456,6 @@ namespace DeadEarth.Combat
                 EnemySuppressionRules.BlocksFlankAndStrafe(SuppressionIntensity) ||
                 (role != EnemySquadRole.Anchor && role != EnemySquadRole.Flanker))
             { postShotStepRequested = false; return; }
-            // Delay is anchored to the existing windup start. Measuring Anchor's 1.10s after
-            // muzzle fire would place it outside the default Recover window (1.00s).
             float windupStart = windupEndsAt - activeShotWindup;
             float roleDelay = role == EnemySquadRole.Flanker ? 0.35f : 1.10f;
             if (!EnemyFirePhaseRules.CanStartPostShotStrafe(
@@ -1749,13 +1749,15 @@ namespace DeadEarth.Combat
             toFlanker.Normalize();
             forward.Normalize();
             float yaw = target.eulerAngles.y;
-            float facingDot = Vector3.Dot(forward, toFlanker);
+            float facingDot = Vector3.Dot(forward, hasPreviousVisibleTargetYaw
+                ? previousFlankerDirection : toFlanker.normalized);
 
             if (!hasPreviousVisibleTargetYaw ||
                 Time.time - previousVisibleTargetYawAt > 0.4f)
             {
                 previousVisibleTargetYaw = yaw;
-                previousVisibleTargetDot = facingDot;
+                previousFlankerDirection = toFlanker.normalized;
+                previousVisibleTargetDot = Vector3.Dot(forward, previousFlankerDirection);
                 previousVisibleTargetYawAt = Time.time;
                 hasPreviousVisibleTargetYaw = true;
                 return;

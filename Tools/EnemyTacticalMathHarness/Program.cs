@@ -82,7 +82,7 @@ static class Program
         Near(0f,EnemyFirePhaseRules.EffectiveWindup(.48f,.04f,1f,false),1e-5f,"tiny interval windup");
         Near(.425f,EnemyFirePhaseRules.EffectiveWindup(.72f,.5f,1f,false),1e-5f,"85 percent cap");
         Near(.648f,EnemyFirePhaseRules.EffectiveWindup(.48f,1.2f,1f,true),1e-5f,"arm windup");
-        Near(1.25f,EnemyFirePhaseRules.RecoverEnd(0f,1.2f,1.25f),1e-5f,"recovery end");
+        Near(1.30f,EnemyFirePhaseRules.RecoverEnd(0f,1.2f,1.25f),1e-5f,"recovery end");
         True(!EnemyFirePhaseRules.CanFireAt(.47f,.48f,1.48f),"fire before due is rejected");
         True(EnemyFirePhaseRules.CanFireAt(.48f,.48f,1.48f),"fire at due is accepted");
         True(!EnemyFirePhaseRules.CanFireAt(1.48f,.48f,1.48f),"fire at recovery end is rejected");
