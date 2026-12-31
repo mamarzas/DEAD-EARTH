@@ -489,3 +489,21 @@ Unity CI Run `52907594717` روی همان commit `00329f465447ce87f16fd6c33c9dc
 ### تصمیم تولیدی
 
 این Derivative فقط مشکل WebP importer extension را حل می‌کند. Tarin همچنان یک Static Mesh است: 0 Skin، 0 Joint، 0 Animation و 0 Morph Target؛ پس نه `FieldActor` candidate قابل اجراست و نه Production Humanoid. مسیر بعدی: DCC inspection برای محور/pose/ظاهر، سپس rig/skin weights و authored locomotion/combat/death coverage، LOD0–LOD3، sockets/hit zones و تنها پس از Unity tests و Android/device QA مرحله‌ی Promotion بررسی می‌شود.
+
+## 16. بازبینی اولیه‌ی نقشه‌های رنگ و Normal برای Skin Quality — 2026-12-31
+
+این بازبینی صرفاً روی Texture Mapهای تعبیه‌شده در GLB و در سطح تصویر انجام شده است؛ به معنی DCC Render Review، تایید هندسه‌ی صورت یا تایید متریال نهایی در Unity نیست.
+
+### Tarin
+- اطلس BaseColor با 1024×1024 بیشتر از Islandهای پارچه‌ی تاکتیکی، زره، قطعات تجهیزات و لباس تشکیل شده است. هر سه Map در یک Material مشترک استفاده می‌شوند.
+- از این فایل، Skin Material مستقل، Skin/SSS Mask یا پوشش مستقل برای roughness و micro-normal قابل اثبات نیست. منافذ پوستی یا Skin Fidelity در سطح قهرمان AAA از روی این نقشه تایید نمی‌شود.
+- برای یک Scout پوشیده از تجهیزات می‌تواند کاندید Mesh/wardrobe باشد، اما اگر بخش‌هایی از صورت یا پوست قرار است دیده شود باید در DCC جدا و Mask شود و بعد با متریال پوست مختص بازی آزمون شود.
+
+### Mint Realistic Man
+- اطلس BaseColor با 2048×2048 بخش‌های پوست/صورت، لباس و سطوح تیره را در یک Material مشترک pack کرده است. به‌تنهایی اندازه‌ی 2048² اثبات جزئیات pore-scale نیست.
+- Normal Map مشاهده‌شده در سطح تصویر عمدتاً کم‌دامنه/آبی است و منبع فاقد TANGENT accessor است. glTF اجازه می‌دهد Importer در نبود Tangent آن را محاسبه کند، اما نتیجه‌ی MikkTSpace و جهت normal باید در Importer واقعی پروژه بررسی و با تست seam زیر نور grazing تایید شود.
+- فایل یک Skin Material یا Mask مستقل ندارد. اعمال یک Shader با SSS سراسری بر کل Material موجب اثر روی پیراهن/کفش/لباس نیز می‌شود؛ چنین کاری بدون جداکردن Skin region یا ساخت Mask/Material slot جدید پذیرفته نیست.
+
+### Production Gate برای Human Skin
+
+برای ورود به مسیر قهرمان یا NPC نزدیک دوربین، این دو مدل هنوز باید از نظر پوست/صورت به‌صورت مستقل ارتقا یابند: جداسازی Skin از Cloth/Equipment، ساخت Maskهای Skin/SSS و Roughness، تولید micro-normal/pores با مقیاس UV کنترل‌شده، variation قرمزی/رگ/لکه و imperfections طبیعی بدون روتوش، و سپس رندر در نور طبیعی و grazing؛ SSS باید فقط روی ناحیه‌ی پوست فعال شود. همه‌ی این موارد نیازمند DCC و Unity material validation هستند و در این مرحله اجرا نشده‌اند.
