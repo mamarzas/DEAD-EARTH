@@ -1,6 +1,6 @@
 # BLACKTIDE character model asset status
 
-**Status date:** 2026-12-24  
+**Status date:** 2026-12-31  
 **Scope:** source candidates for the 20 BLACKTIDE archetypes. This is an asset-intake record, not a production-ready claim.
 
 ## Current project state
@@ -27,9 +27,18 @@
 | Animation / deformation | Not verified |
 | LOD / collision / prefab | Not created or verified |
 | Repository binary | Not present |
+| Prompt / requested texture | A-pose; single 1K PBR set requested by generation prompt; actual maps not verified |
+| Prompt identity fit | Gear/role fit Scout; Tarin-specific facial traits are not encoded in the generated prompt and the face may be obscured by helmet/visor |
+| Workspace copy | Copied to Creative Claw storage; not materialized in repository workspace |
+| Creative Claw asset ID | 2a634b80-cd88-4469-badd-ea77af3581bb |
+| Creative Claw permanent URL | https://cdn.creativeclaw.co/u/8beccc2a/3d-models/3c6c5ba7-adb7-43aa-af05-4e66f2bb1c07.glb |
 | State | NEEDS WORK |
 
-The model export endpoint returned a temporary signed GLB link, but this session could not transfer the binary into the repository. Do not treat the model as integrated or runtime-ready.
+The current Creations3D get_model/export response confirms the model is ready and reports 364,588 bytes, 17,914 triangles and 1.82 m height. The generation prompt requested one 1K PBR texture set and an approximately 18k-triangle A-pose model; these are request settings, not binary validation. A permanent copy was made in the connected Creative Claw asset storage (ID and URL above) to prevent the source from being lost. The binary has **not** been materialized in the repository workspace, no SHA-256 was computed, and no GLB structural audit or Unity import has occurred.
+
+**Axis/bounds warning:** the reported bounds are X=0.4536 m, Y=1.82 m and Z=1.5377 m. The long Z extent may represent the arm span with a non-standard forward axis rather than body depth. Confirm the actual scene orientation, pelvis/root, facing direction and A-pose in a DCC viewer before changing rotation or scale. Do not apply a guessed 90-degree rotation.
+
+**Identity warning:** the generated prompt describes a low-profile helmet and dark visor but does not encode Tarin Vale's canonical face (narrow cheekbones, hooked nose, healed brow cut, close stubble and chipped incisor). Until the imported geometry is reviewed, do not claim this is a faithful Tarin model; it may be better classified as a generic BLACKTIDE Scout candidate.
 
 ## Candidate B — Shared humanoid base candidate (Meshy)
 
@@ -52,6 +61,8 @@ The model export endpoint returned a temporary signed GLB link, but this session
 The rig check confirms that Meshy's vision-based check considers this model suitable for a biped rig. It does not mean the model has been rigged, downloaded, retargeted, imported into Unity or accepted by FieldActor.
 
 The Meshy download request was rejected by the connected Free account with “Please upgrade plan to download models”. The connected Meshy balance is now 0. No further generation, remesh or rigging task can be started in this pass. Do not attempt another paid generation.
+
+A second Meshy task, `36d80fde-cb8e-4ac4-8faf-9e041046e25e`, was also found with the same model name/prompt and nearly identical dimensions. Do not count it as a second character family; select one revision only after a source binary becomes downloadable.
 
 ## Production acceptance gates
 
