@@ -76,7 +76,7 @@ jobs:
               print(f"{path.name}: GLB v{version}, {len(raw)} bytes, header length verified")
           PY
 
-          sha256sum "$root"/source/*.glb > "$root/SHA256SUMS.txt"
+          (cd "$root" && sha256sum source/*.glb > SHA256SUMS.txt)
 
       - name: Run repository GLB structural forensic audit
         run: |
