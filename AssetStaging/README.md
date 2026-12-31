@@ -5,7 +5,8 @@ This directory is the canonical, non-runtime source intake area for externally s
 ## Contents
 
 - `SourceAssets/`: 29 original source packages from the initial intake plus separately preserved character source GLBs added by the character intake phase.
-- `SHA256SUMS.txt`: expected SHA-256 for original packages and newly added character source GLBs.
+- `SHA256SUMS.txt`: canonical SHA-256 ledger for the original 29 source packages; its package-list parity is enforced by the asset-promotion gate.
+- `CharacterIntake/STAGED_SHA256SUMS.txt`: separate SHA-256 ledger for the newly staged character source GLBs and versioned derivatives.
 - `Derived/Characters/`: versioned compatibility derivatives; originals remain byte-identical in `SourceAssets/`.
 - `CharacterIntake/`: character source registry, DCC/runtime gates and forensic reports. This folder does not authorize Unity import.
 - `.gitattributes`: Git LFS tracking for all `SourceAssets/**` files; the repository root `.gitattributes` also tracks `.glb` files under `Derived/`.
