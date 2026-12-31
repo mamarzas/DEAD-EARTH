@@ -209,7 +209,8 @@ namespace DeadEarth.Combat
         {
             position = lastKnownPosition;
             confidence = CurrentMemoryConfidence();
-            return state != BrainState.Dead && IsFinite(position) && confidence > 0.35f;
+            return isActiveAndEnabled && state != BrainState.Dead &&
+                IsFinite(position) && confidence > 0.35f;
         }
 
         internal void HandleSquadCoordinatorDisabled()

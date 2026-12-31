@@ -99,7 +99,8 @@ namespace DeadEarth.Tests
             Assert.IsTrue(EnemySearchRules.TryGetDirectionalPoint(4, origin, velocity, 5.5f, out Vector3 p4));
             Assert.AreEqual(5.5f, p0.magnitude, 0.001f);
             Assert.Greater(p1.z, 0f); Assert.Less(p2.z, 0f);
-            Assert.Greater(p3.z, p1.z); Assert.Less(p4.z, p2.z);
+            Assert.Less(p3.z, p1.z); Assert.Greater(p4.z, p2.z);
+            Assert.Less(p3.x, 0f); Assert.Less(p4.x, 0f);
             Assert.IsFalse(EnemySearchRules.TryGetDirectionalPoint(0, origin, Vector3.zero, 5.5f, out _));
         }
 

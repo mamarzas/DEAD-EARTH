@@ -119,7 +119,7 @@ static class Program
         True(EnemySearchRules.TryGetDirectionalPoint(4,o,v,5.5f,out var p4),"minus 140 point");
         Near(5.5f,p0.magnitude,1e-5f,"search radius");
         True(p1.z>0f&&p2.z<0f,"left/right 70 ordering");
-        True(p3.z>p1.z&&p4.z<p2.z,"rear 140 ordering");
+        True(p3.z>0f&&p4.z<0f&&p3.z<p1.z&&p4.z>p2.z&&p3.x<0f&&p4.x<0f,"rear 140 ordering");
         True(!EnemySearchRules.TryGetDirectionalPoint(0,o,Vector3.zero,5.5f,out _),"zero velocity fallback");
         True(EnemySearchRules.RadiusScale(0f)>EnemySearchRules.RadiusScale(1f),"confidence narrows radius");
         True(EnemySearchRules.PauseScale(0f)<EnemySearchRules.PauseScale(1f),"confidence extends pause");
