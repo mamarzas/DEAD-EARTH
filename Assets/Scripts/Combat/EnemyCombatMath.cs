@@ -117,9 +117,9 @@ namespace DeadEarth.Combat
     public static class EnemyFlankRules
     {
         public static bool ShouldCancelOnTargetTurn(float previousYaw,float currentYaw,
-            float previousFacingDot,float currentFacingDot,bool targetCanSeeFlanker)
+            float previousFacingDot,float currentFacingDot,bool targetCanSeeFlanker,bool tactical=true)
         {
-            if(!targetCanSeeFlanker||!Finite(previousYaw)||!Finite(currentYaw)||
+            if(!tactical||!targetCanSeeFlanker||!Finite(previousYaw)||!Finite(currentYaw)||
                 !Finite(previousFacingDot)||!Finite(currentFacingDot))return false;
             return Mathf.Abs(Mathf.DeltaAngle(previousYaw,currentYaw))>35f &&
                 currentFacingDot>previousFacingDot &&

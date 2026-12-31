@@ -193,6 +193,7 @@ namespace DeadEarth.Tests
             Assert.IsFalse(EnemyFlankRules.ShouldCancelOnTargetTurn(0f, 45f, 0.8f, 0.1f, true));
             Assert.IsFalse(EnemyFlankRules.ShouldCancelOnTargetTurn(0f, 45f, 0.1f, 0.8f, false));
             Assert.IsFalse(EnemyFlankRules.ShouldCancelOnTargetTurn(0f, 45f, 0.1f, 0.4f, true));
+            Assert.IsFalse(EnemyFlankRules.ShouldCancelOnTargetTurn(0f, 45f, 0.1f, 0.8f, true, false));
         }
 
         [Test]

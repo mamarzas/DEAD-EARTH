@@ -74,6 +74,7 @@ static class Program
         True(!EnemyFlankRules.ShouldCancelOnTargetTurn(0f,45f,.8f,.1f,true),"turn away does not cancel");
         True(!EnemyFlankRules.ShouldCancelOnTargetTurn(0f,45f,.1f,.8f,false),"no target LOS means no cancellation");
         True(!EnemyFlankRules.ShouldCancelOnTargetTurn(0f,45f,.1f,.4f,true),"outside 100 degree cone does not cancel");
+        True(!EnemyFlankRules.ShouldCancelOnTargetTurn(0f,45f,.1f,.8f,true,false),"Story does not cancel flank on target turn");
     }
 
     static void VerifyFireTiming()

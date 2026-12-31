@@ -1258,7 +1258,7 @@ namespace DeadEarth.Combat
             if (action == EnemyTacticalAction.Flank)
             {
                 flankCanceledByTargetTurn = false;
-                hasPreviousVisibleTargetYaw = hasVisualContact && target != null;
+                hasPreviousVisibleTargetYaw = IsTacticalDifficulty && hasVisualContact && target != null;
                 if (hasPreviousVisibleTargetYaw)
                 {
                     Vector3 baselineToEnemy = transform.position - target.position;
@@ -1737,8 +1737,8 @@ namespace DeadEarth.Combat
         private void UpdateVisibleTargetFacing()
         {
             if (!hasVisualContact || !target) return;
-            if (activeAction != EnemyTacticalAction.Flank || !hasTacticalCommit ||
-                tacticalCommitPurpose != EnemyCommitPurpose.Tactical)
+            if (!IsTacticalDifficulty || activeAction != EnemyTacticalAction.Flank ||
+                !hasTacticalCommit || tacticalCommitPurpose != EnemyCommitPurpose.Tactical)
             {
                 hasPreviousVisibleTargetYaw = false;
                 return;
@@ -1768,7 +1768,7 @@ namespace DeadEarth.Combat
             }
 
             if (EnemyFlankRules.ShouldCancelOnTargetTurn(previousVisibleTargetYaw, yaw,
-                previousVisibleTargetDot, facingDot, CanTargetSeeFlanker()))
+                previousVisibleTargetDot, facingDot, CanTargetSeeFlanker(), IsTacticalDifficulty))
             {
                 flankCanceledByTargetTurn = true;
                 AbortTacticalMove(false);
