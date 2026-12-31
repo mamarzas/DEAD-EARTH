@@ -279,6 +279,16 @@ Mint برای 48 مدل مردانه GLB با مجوز CC0 1.0، تعداد 18,6
 
 **تصمیم:** صرفاً Prototype/Background candidate؛ تا ایجاد LOD چهارم، مشتق 2K و بازبینی Art Direction هیچ ارتقای Production انجام نشود.
 
+### 9.8 INFECTED — منبع تکمیلی برای لباس/جنسیت/انیمیشن: Zombie Survival Pack
+
+یک پکیج Unity 6 URP با 19 Zombie Prefab معرفی شده است: 13 لباس/ظاهر مردانه، پنج ظاهر زنانه و یک Crawler بدون پا. یک Survivor قابل‌بازی و 99 Clip نیز دارد. برای زامبی‌ها سه خانواده‌ی حرکتی Walker/Runner/Crawler و Clipهای Idle/Walk/Run/Attack/Claw/Hit/Turn/Death/Crawl اعلام شده‌اند؛ برای Survivor هم Blend Shapeهای Heavy/Muscular/Gaunt ذکر شده است. حجم حدود 962.8 MB و قیمت فهرست‌شده 39.99 دلار است. نسخه‌ی فهرست‌شده Unity 6000.6.3f1 با URP است.
+
+**نکته‌ی مهم:** این پکیج یک کیت بازی کامل است: Building، Vehicle، Weapon، Day/Night، Wave AI، Sight/Sound AI و NavMesh خودش را هم دارد. ما فقط می‌توانیم Mesh/Rig/Animationهای منتخب را ارزیابی کنیم؛ هیچ Player Controller، AI، Weapon System، Save owner یا Scene template نباید بدون جداسازی و بازبینی وارد DEAD-EARTH شود. صفحه‌ی Asset Store آن را با کلیدواژه‌ی Low Poly هم معرفی می‌کند؛ بنابراین پیش از هر هزینه باید یک نمونه‌ی Walker و یک Crawler در دوربین Third-Person بازبینی شوند. Triangles، Bone count، Material slots، LOD و Texture resolution تک‌تک کاراکترها هنوز در Listing قابل‌تأیید نبودند.
+
+**تصمیم:** Candidate مناسب برای مقایسه‌ی محتوا و Clip coverage، اما نه انتخاب نهایی Art Direction. در رتبه‌بندی پس از Complete Zombie Kit و Crumbling Zombie 2 قرار می‌گیرد تا وقتی یک مدل واقعی و تنظیمات Import آن دیده شوند.
+
+منبع: [Zombie Survival Pack — Unity Asset Store](https://assetstore.unity.com/packages/3d/characters/humanoids/zombie-survival-pack-mesh-rig-animations-props-environment-431518).
+
 ## 10. رتبه‌بندی نهایی بر اساس ارزش تولیدی
 
 | اولویت | بخش | نامزد | دلیل انتخاب | تصمیم فعلی |
@@ -313,22 +323,26 @@ Mint برای 48 مدل مردانه GLB با مجوز CC0 1.0، تعداد 18,6
 
 ## 12. محدودیت‌های واقعی و تصمیم مالی
 
-- Creations3D: اعتبار 0؛ Tarin موجود در حساب `ready` است و Export endpoint فایل GLB را با 364,588 bytes و 17,914 triangles گزارش می‌کند؛ انتقال باینری به محیط این نشست موفق نشد. پس هیچ Structural Binary Audit یا Import رخ نداده است.
-- Meshy: پلن متصل Free، اعتبار 0 و Download quota صفر؛ درخواست Download برای `dead_earth_soldier` با پیام Upgrade required رد شد. دو Task مشابه از یک Prompt/Bounds وجود دارد؛ آن‌ها را دو خانواده‌ی مدل نمی‌شماریم. Rig check تاریخی باینری را تأیید نمی‌کند و Rig واقعی تولید نشده است.
-- Hyper3D Scout: فایل اولیه و فایل دوم در سند پروژه ثبت شده‌اند؛ هیچ‌کدام از این نشست قابل‌دریافت/بازبینی ساختاری نبودند.
-- Asset Store: هیچ بسته‌ی پولی خریداری نشده است. خرید هر کدام نیازمند اجازه‌ی صریح و حساب هزینه‌ی جداست؛ خرید 4.3GB و 3.2GB پیش از دسترسی به Sample/metadata و بودجه‌ی Storage منطقی نیست.
+- **Creations3D / Tarin:** اعتبار حساب 0 است؛ مدل با ID `3ceebz4plbPjduTH5IrB` وضعیت `ready` دارد. Export metadata باینری را 364,588 bytes، 17,914 Triangle و قد 1.82m گزارش می‌کند. Prompt اصلی یک A-pose، یک PBR set با هدف 1K و حدود 18k Triangle درخواست کرده است. Bounds اعلام‌شده X=0.454m، Y=1.82m، Z=1.538m است؛ این نسبت غیرمعمول نیازمند بررسی Forward Axis/pose/bounds است و نباید بدون دیدن GLB چرخانده یا اصلاح شود.
+- برای جلوگیری از گم‌شدن فایل، Export به‌صورت مستقیم به فضای رسانه‌ای Creative Claw کاربر کپی شد: شناسه‌ی ذخیره `2a634b80-cd88-4469-badd-ea77af3581bb` و نام `DEAD-EARTH_BT01_Tarin_Creations3D_Source`. لینک دائمی ذخیره‌شده در رجیستری آمده است؛ با این حال باینری هنوز در Workspace محلی/Repository materialize نشده و هیچ Structural GLB audit یا Unity Import انجام نشده است. بنابراین وضعیت Manifest همچنان external candidate است، نه source_imported.
+- **Meshy:** پلن متصل Free، اعتبار 0 و Download quota صفر؛ درخواست Download برای `dead_earth_soldier` با پیام Upgrade required رد شد. دو Task با Prompt و Bounds بسیار مشابه ثبت شده‌اند؛ آن‌ها را دو خانواده‌ی مدل نمی‌شماریم. Meshy metadata مجوز CC0 را گزارش می‌کند و rig-check تاریخی بایپد را پذیرفته، اما Rig واقعی تولید نشده و باینری/Avatar در Repository وجود ندارد.
+- **Hyper3D Scout:** دو فایل GLB در سند پروژه ثبت شده‌اند؛ فایل Rigged نامزد اصلی است، اما این نشست نتوانست باینری را materialize یا audit کند.
+- **Asset Store:** هیچ بسته‌ی پولی خریداری نشده است. خرید هرکدام نیازمند اجازه‌ی صریح است؛ بررسی 3.2GB/4.3GB پکیج بدون Sample/metadata و بودجه‌ی ذخیره‌سازی، به‌صرفه نیست.
+- **GitHub Actions:** اجرای Unity CI شماره `52904007895` برای Commit `4df74587f5e2dd85c4bd7e7dd2a86183fa5d5d92` موفق شد: Repository invariants/readiness، Roslyn syntax، Python asset audits، route/campaign validations، enemy roster، character expansion، mobile budget و linked-source policy checks همگی موفق بودند. Job مربوط به gated Unity tests و Android build به‌صورت `skipped` پایان یافت؛ این اجرا Unity Editor، PlayMode، Android IL2CPP یا Device QA را تأیید نمی‌کند.
 - Unity Editor، Blender UI، PlayMode و Android Device QA در این محیط در دسترس نبودند؛ هیچ‌کدام اجرا نشده‌اند.
 
-**خروجی این الحاقیه:** فهرست رجیستری از 16 به 25 رکورد گسترش یافت. این کار یک Asset Intake/Selection Gate است، نه پذیرش Runtime. هنوز هیچ مدل خارجی جدیدی در بازی نصب یا فعال نیست.
+**خروجی این مأموریت غربال:** رجیستری از 16 به 25 رکورد رسیده است. این کار Asset Intake/Selection Gate به‌همراه CI ایستای سبز است، نه پذیرش Runtime. هیچ مدل خارجی جدیدی در Runtime بازی نصب یا فعال نشده است.
 
 
+## منابع تکمیلی بررسی‌شده در این به‌روزرسانی
 
-### 9.8 INFECTED — منبع تکمیلی برای لباس/جنسیت/انیمیشن: Zombie Survival Pack
-
-یک پکیج Unity 6 URP با 19 Zombie Prefab معرفی شده است: 13 لباس/ظاهر مردانه، پنج ظاهر زنانه و یک Crawler بدون پا. یک Survivor قابل‌بازی و 99 Clip نیز دارد. برای زامبی‌ها سه خانواده‌ی حرکتی Walker/Runner/Crawler و Clipهای Idle/Walk/Run/Attack/Claw/Hit/Turn/Death/Crawl اعلام شده‌اند؛ برای Survivor هم Blend Shapeهای Heavy/Muscular/Gaunt ذکر شده است. حجم حدود 962.8 MB و قیمت فهرست‌شده 39.99 دلار است. نسخه‌ی فهرست‌شده Unity 6000.6.3f1 با URP است.
-
-**نکته‌ی مهم:** این پکیج یک کیت بازی کامل است: Building، Vehicle، Weapon، Day/Night، Wave AI، Sight/Sound AI و NavMesh خودش را هم دارد. ما فقط می‌توانیم Mesh/Rig/Animationهای منتخب را ارزیابی کنیم؛ هیچ Player Controller، AI، Weapon System، Save owner یا Scene template نباید بدون جداسازی و بازبینی وارد DEAD-EARTH شود. صفحه‌ی Asset Store آن را با کلیدواژه‌ی Low Poly هم معرفی می‌کند؛ بنابراین پیش از هر هزینه باید یک نمونه‌ی Walker و یک Crawler در دوربین Third-Person بازبینی شوند. Triangles، Bone count، Material slots، LOD و Texture resolution تک‌تک کاراکترها هنوز در Listing قابل‌تأیید نبودند.
-
-**تصمیم:** Candidate مناسب برای مقایسه‌ی محتوا و Clip coverage، اما نه انتخاب نهایی Art Direction. در رتبه‌بندی پس از Complete Zombie Kit و Crumbling Zombie 2 قرار می‌گیرد تا وقتی یک مدل واقعی و تنظیمات Import آن دیده شوند.
-
-منبع: [Zombie Survival Pack — Unity Asset Store](https://assetstore.unity.com/packages/3d/characters/humanoids/zombie-survival-pack-mesh-rig-animations-props-environment-431518).
+- [Complete Zombie Kit — Unity Asset Store](https://assetstore.unity.com/packages/3d/characters/humanoids/complete-zombie-kit-435370)
+- [Crumbling Zombie 2 — Unity Asset Store](https://assetstore.unity.com/packages/3d/characters/creatures/crumbling-zombie-2-dismemberment-crumble-system-261052)
+- [Zombie Survival Pack — Unity Asset Store](https://assetstore.unity.com/packages/3d/characters/humanoids/zombie-survival-pack-mesh-rig-animations-props-environment-431518)
+- [Horror Monsters & Zombies — Akuyzer](https://akuyzer.itch.io/horror-monsters-zombies-pack)
+- [Derrickfall 35 Rigged Characters — Kit Harbor](https://kitharbor.itch.io/derrickfall-characters)
+- [Kit Harbor Full Rights License](https://kitharbor.com/license)
+- [Mint 48 CC0 Male Base Meshes](https://mint.gg/free-3d-man-models)
+- [Mint Realistic Man — exact mesh facts and separate animated file](https://mint.gg/free-3d-models/realistic-man)
+- [Soresa Survivor + Walker Zombie canary](https://soresa-assets.itch.io/free-stylized-city-characters)
+- [Night Stalkers — EarthAliveDesign](https://earthalivedesign.com/)
