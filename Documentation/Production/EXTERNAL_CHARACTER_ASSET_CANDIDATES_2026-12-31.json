@@ -264,6 +264,11 @@
           "runtimeApproved": false,
           "validationWorkflowRun": 52907589705,
           "artifactId": 18305712950
+        },
+        "preliminaryTextureMapReview": {
+          "scope": "manual inspection of embedded BaseColor atlas only; not a DCC rendered-model approval",
+          "finding": "The 1024x1024 atlas is dominated by tactical fabric, armor and gear islands. The single shared material does not provide a verified skin-specific material slot or subsurface mask; no pore-scale skin fidelity is established from this source map.",
+          "implication": "Do not assign hero-human skin quality or SSS approval. Any skin region separation requires a DCC-authored mask/material split and new QA."
         }
       },
       "blockers": [
@@ -272,7 +277,8 @@
         "One mesh/material at 17,914 triangles, with three 1024x1024 WebP maps, valid TEXCOORD_0, normals and tangents. No LOD1/2/3 geometry, collider, prefab or weapon socket is present.",
         "Effective node-transformed bounds are approximately X=0.454m, Y=1.820m, Z=1.538m. Z is unusually wide relative to X for a forward-facing human; confirm axis and pose in DCC/Unity before rotating or assigning canonical identity.",
         "Creations3D terms allow commercial use of generated results subject to third-party rights. Preserve account/model provenance and verify that all inputs and recognizable third-party elements are clear before redistribution or release.",
-        "The generation prompt does not encode Tarin Vale's authored facial identity (narrow cheekbones, hooked nose, healed brow cut, close stubble and chipped incisor). Do not assign canonical Tarin identity without art-direction review."
+        "The generation prompt does not encode Tarin Vale's authored facial identity (narrow cheekbones, hooked nose, healed brow cut, close stubble and chipped incisor). Do not assign canonical Tarin identity without art-direction review.",
+        "Texture map review shows a gear/fabric-dominant 1024² BaseColor atlas with one shared material. Skin-specific PBR/SSS regions are not independently addressable or approved; no pore-scale skin fidelity has been established."
       ],
       "next": "Keep original and compatibility derivative side by side. The derivative now passes the automated GLB/Pillow preflight and importer-extension cleanup, but still has no skeleton, weights, animation, LODs or Actor sockets. Next gate is DCC visual/orientation review, then author rig/weights, clip coverage and LODs before Unity import/runtime assessment.",
       "profile": "combat_humanoid",
@@ -1017,6 +1023,11 @@
           "parserErrors": 0,
           "artifactId": 18304873613,
           "artifactRetentionUntil": "2027-01-07T05:09:30Z"
+        },
+        "preliminaryTextureMapReview": {
+          "scope": "manual inspection of embedded 2048x2048 BaseColor and Normal maps only; not a DCC rendered-model approval",
+          "finding": "The albedo atlas packs face/skin and clothing regions into one shared material. The normal texture appears largely low-amplitude at map-view scale; there is no separate skin material or explicit skin/SSS mask in the inspected file.",
+          "implication": "A 2048² texture set alone does not prove pore-scale microdetail, natural roughness variation, or a production SSS response. Verify the source Normal interpretation and MikkTSpace tangent generation in Unity; create a skin-region mask/material split or a separately versioned enhanced texture set only after art direction and source-preservation review."
         }
       },
       "strengths": [
@@ -1029,7 +1040,8 @@
         "The primitive supplies POSITION, NORMAL and TEXCOORD_0 but no TANGENT accessor, despite a normal texture. glTF 2.0 says clients should calculate MikkTSpace tangents when absent; this still requires verification in the pinned Unity importer and a rendered normal-map seam check.",
         "One mesh/material, 19,622 triangles and three embedded 2048x2048 JPEG textures fit the civilian LOD0 triangle/material/texture-resolution envelope, but the package contains no LOD1/2/3, rig, animation clips, uniform, gear or character-specific identity.",
         "The separate 17-bone/16-motion animated Mint derivative is a different download; do not treat its rig or clips as belonging to this static GLB. Its hand/foot/shoulder/neck coverage and Humanoid mapping still need review.",
-        "Publisher's CC0 declaration applies to the listed Mint source asset/texture set; retain the source-page/license snapshot and verify no non-Mint third-party add-ons are included."
+        "Publisher's CC0 declaration applies to the listed Mint source asset/texture set; retain the source-page/license snapshot and verify no non-Mint third-party add-ons are included.",
+        "Manual map-only inspection does not establish AAA skin pores, micro-normal detail, natural roughness breakup or SSS. The file has one combined material and no authored skin-region mask; do not apply SSS globally to cloth and body."
       ],
       "next": "Use only as a possible DCC base mesh. Preserve exact source bytes; if continuing, retrieve the separately listed free animated derivative as a distinct asset, compare its geometry/UV/identity against this static GLB, and never transfer a rig by assumption. Confirm MikkTSpace tangent generation and then build required civilian LODs and narrative clothing/gear variants.",
       "profile": "civilian_humanoid",
@@ -1424,5 +1436,5 @@
       "runtimeApproved": false
     }
   ],
-  "lastUpdatedUtc": "2026-12-31T05:20:30Z"
+  "lastUpdatedUtc": "2026-12-31T05:22:00Z"
 }
