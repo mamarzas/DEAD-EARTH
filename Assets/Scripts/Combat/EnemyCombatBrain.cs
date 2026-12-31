@@ -868,7 +868,7 @@ namespace DeadEarth.Combat
                     Mathf.Abs(visual.ObservedAt - audio.ObservedAt));
                 evidence = Mathf.Max(evidence, fused);
             }
-            return Mathf.Min(legacy, evidence);
+            return Mathf.Clamp01(evidence);
         }
 
         private void UpdateInvestigation()
