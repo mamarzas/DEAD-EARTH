@@ -461,3 +461,31 @@ Workflow مستقل `External Character Source Preflight` در Run `52906385515`
 ### Current CI boundary
 
 After the source-preflight workflow was added, Unity CI run `52906391385` on exact head `15e5ca873ba8fa0797aba5ea349881fae803361b` completed successfully: repository/static audit and Roslyn/policy checks passed; gated Unity Editor/Android job was skipped. This validates repository/static contracts and the source-preflight job, not Unity rendering/import or runtime animation.
+
+## 15. WebP compatibility derivative و آزمون نهایی 11تایی — 2026-12-31
+
+### خروجی مشتق مستقل
+
+فایل اصلی Tarin دست‌نخورده باقی ماند. ابزار `Tools/AssetForensics/convert_gltf_webp_images.py` سه Texture داخلی WebP (BaseColor، ORM، NormalGL؛ هر سه 1024×1024) را Decode و به PNG بازنویسی کرد و GLB مستقل `Tarin_WebPCompat.glb` ساخت.
+
+- SHA-256 منبع: `3e18ee2482b2e1839680043610e51ae2005acc2714f7f78355b97396c30ee5fc`
+- SHA-256 مشتق: `e59420b1776464076a5183210c8eb9d99478089ccdb25a3875e02435e4f2eb5d`
+- اندازه‌ی منبع: `364,588` بایت؛ اندازه‌ی مشتق: `2,598,784` بایت. افزایش اندازه ناشی از Decode مجدد سه Texture از WebP فشرده به PNG است؛ از نظر import-compatible بودن بهتر است، اما هزینه‌ی Storage و دانلود را حدود 7.13 برابر می‌کند. منبع را نگه می‌داریم و نسخه‌ی مشتق را فقط در صورت تایید بودجه‌ی واقعی پروژه مصرف می‌کنیم.
+- `EXT_texture_webp` از `extensionsUsed` و `extensionsRequired` حذف شد؛ `EXT_meshopt_compression` و `KHR_mesh_quantization` حفظ شدند. Payload فشرده‌ی Meshopt در Prefix باینری عیناً حفظ شده، Meshes و Nodes بدون تغییرند، و هر سه PNG از نو Decode/Verify شدند.
+- تبدیل‌کننده در انتها همان GLB را مجدداً باز می‌کند، حدود BufferViewها و محدوده‌ی بایت‌های Meshopt را می‌سنجد، Source SHA را دوباره می‌خواند تا عدم تغییر فایل اصلی ثابت شود، و `runtimeApproved=false` برمی‌گرداند.
+
+### Regression اصلاح‌شده و نتیجه
+
+اولین اجرای مرحله‌ی صریح آزمون‌های Converter در Run `52907384230` با دو خطای Fixture شکست خورد: در دو نقطه از تست، Null byte باینری به‌صورت دو کاراکتر `\\0` وارد شده بود و چهار بایت Chunk Type واقعی `BIN\\0` ساخته نمی‌شد. این نقص مربوط به Test Fixture بود، نه به باینری اصلی Tarin. Fixture با `bytes((0,))` اصلاح شد.
+
+Run `52907589705` روی Commit دقیق `00329f465447ce87f16fd6c33c9dcfc9c29ea316` با نتیجه‌ی `success` پایان یافت. گام‌های نصب Pillow 12.3.0، اجرای `scripts.tests.test_asset_forensic_audit`، دریافت هر دو Source GLB، ساخت Derivative، ممیزی Source و بازبینی Fail-Closed همگی موفق شدند. آزمون اختصاصی شامل **11 تست موفق** بود: 8 تست ساختار GLB/Skin/Animation و 3 تست تبدیل WebP (حذف Extension، حفظ Geometry/Node/Source، رد overwrite منبع و منبع Texture مبهم).
+
+Artifact نهایی `18305712950` با حجم `4,161,891` بایت ذخیره شد؛ SHA-256 خود ZIP برابر `e3e2d8ac98069bf189e1332fbd823a6e5ae0738c9b10e1a2b36d0194709d32f2` و اعتبار آن تا `2027-01-07T05:19:09Z` است. Sourceها، Derivative، JSON/CSV/Markdown audit، گزارش Textureهای تبدیل‌شده و SHA manifest در این Artifact موجودند.
+
+### Unity CI
+
+Unity CI Run `52907594717` روی همان commit `00329f465447ce87f16fd6c33c9dcfc9c29ea316` با نتیجه‌ی `success` پایان یافت؛ Repository invariants/readiness و Roslyn/policy suites موفق شدند، اما `Gated Unity tests and Android build` به‌صورت `skipped` باقی ماند. این نتیجه Unity import/rendering، Humanoid Avatar، EditMode/PlayMode، Android ARM64 IL2CPP یا device profiling را ثابت نمی‌کند.
+
+### تصمیم تولیدی
+
+این Derivative فقط مشکل WebP importer extension را حل می‌کند. Tarin همچنان یک Static Mesh است: 0 Skin، 0 Joint، 0 Animation و 0 Morph Target؛ پس نه `FieldActor` candidate قابل اجراست و نه Production Humanoid. مسیر بعدی: DCC inspection برای محور/pose/ظاهر، سپس rig/skin weights و authored locomotion/combat/death coverage، LOD0–LOD3، sockets/hit zones و تنها پس از Unity tests و Android/device QA مرحله‌ی Promotion بررسی می‌شود.
