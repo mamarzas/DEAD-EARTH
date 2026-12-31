@@ -172,8 +172,8 @@ def inspect_gltf(path:Path, rel:str, hashes:dict, models:list) -> None:
         for mi,mesh in enumerate(meshes):
             for pi,prim in enumerate(mesh.get("primitives",[])):
                 attrs=prim.get("attributes",{})
-                joint_sets=sorted(k for k in attrs if re.fullmatch(r"JOINTS_\\d+",k))
-                weight_sets=sorted(k for k in attrs if re.fullmatch(r"WEIGHTS_\\d+",k))
+                joint_sets=sorted(k for k in attrs if re.fullmatch(r"JOINTS_\d+",k))
+                weight_sets=sorted(k for k in attrs if re.fullmatch(r"WEIGHTS_\d+",k))
                 joint_suffixes={k.split("_",1)[1] for k in joint_sets}
                 weight_suffixes={k.split("_",1)[1] for k in weight_sets}
                 paired=sorted(joint_suffixes & weight_suffixes)
