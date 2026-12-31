@@ -52,7 +52,7 @@
       "runtimeApproved": false
     },
     {
-      "path": "AssetStaging/SourceAssets/Character_Mint_RealisticHuman_Animated_CC0_Source.glb",
+      "path": "AssetStaging/SourceAssets/Character_Mint_RealisticHuman_CC0_StaticVariant.glb",
       "sha256": "7ea3a18461b761e5dbadf9eefe5ed2fa6e289427ac49cc53ba0f1928349aff09",
       "bytes": 1327104,
       "vertices": 13488,
@@ -67,8 +67,8 @@
       "skinJointCounts": [],
       "animationCount": 0,
       "animations": [],
-      "license": "Publisher declares CC0 1.0 for the separate Realistic Human model page; preserve this file as an independent source.",
-      "role": "SURVIVORS animated base candidate; distinct from Mint Realistic Man static GLB",
+      "license": "Publisher declares CC0 1.0 for the separate static Realistic Human model page and embedded textures.",
+      "role": "SURVIVORS static character variant; not animated",
       "productionState": "candidate_external_unreviewed",
       "sourceImported": false,
       "technicalApproved": false,
@@ -188,7 +188,8 @@
     "quarantinedPackages": 6,
     "sourceImported": 0,
     "technicalApproved": 0,
-    "runtimeApproved": 0
+    "runtimeApproved": 0,
+    "animatedSourceFilesStaged": 0
   },
   "policy": {
     "binaryOriginalsImmutable": true,
@@ -278,5 +279,16 @@
     "animationCount": 0,
     "runtimeApproved": false,
     "validation": "GLB container, bufferViews, PNG decode, meshopt ranges, source immutability, mesh and node preservation passed; Unity/DCC import not performed."
-  }
+  },
+  "animatedSourcePending": {
+    "sourceUrl": "https://mint.gg/api/moving-packs/free/realistic-human",
+    "license": "Publisher advertises the separate animated model as CC0 1.0; exact animated binary not yet retrieved or hashed.",
+    "role": "SURVIVORS animated base candidate; separately advertised 17-bone / 16-motion GLB",
+    "productionState": "deferred_animated_download_not_retrieved",
+    "reason": "The direct /download/realistic-human.glb file staged above is static (0 skins, 0 animations); it must not be conflated with the separate moving-pack download.",
+    "sourceImported": false,
+    "technicalApproved": false,
+    "runtimeApproved": false
+  },
+  "lastUpdatedUtc": "2026-12-31T05:40:00Z"
 }
