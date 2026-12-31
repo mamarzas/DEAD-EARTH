@@ -181,7 +181,8 @@
         "Bounds are X=0.454m, Y=1.82m, Z=1.538m. This large Z extent may represent the arm span with a non-standard forward axis; verify orientation/pivot before any transform change.",
         "The prompt requests one 1K PBR set and an 18k triangle target, but neither PBR channel semantics nor actual material/texture counts have been independently inspected from bytes.",
         "Owner/commercial rights confirmation remains required; a ready model/export does not clear provenance or redistribution rights.",
-        "Rig, skin weights, bind pose, UVs, actual texture dimensions, animations, deformation, LODs, collider/prefab and Android performance are unverified."
+        "Rig, skin weights, bind pose, UVs, actual texture dimensions, animations, deformation, LODs, collider/prefab and Android performance are unverified.",
+        "The generated prompt specifies a low-profile helmet and dark visor but does not encode Tarin Vale's authored facial identity (narrow cheekbones, hooked nose, healed brow cut, close stubble and chipped incisor). Confirm whether this is truly Tarin or only a generic BLACKTIDE scout before assigning the canonical character ID."
       ],
       "next": "The binary has been copied to the user's Creative Claw media workspace under the recorded permanent URL, but it is not in the repository or local runtime. Transfer the exact bytes into the authorized local project workspace, compute SHA-256, inspect GLB accessors/skins/images/materials, open in Blender, then import through glTFast 6.21.0.",
       "profile": "combat_humanoid",
