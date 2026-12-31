@@ -12,6 +12,10 @@ The active Unity project is rooted here. The repository also contains a separate
 
 The 2026-12-28 status file is a historical snapshot. The latest asset intake, production-gate and Red Bay coastal PBR work is recorded in [the 2026-12-29 gate report](Documentation/Reports/ASSET_PROMOTION_GATE_REPORT_2026-12-29.md); release claims remain limited to the exact CI and Editor/device evidence recorded there.
 
+## Architecture governance
+
+The runtime ownership map, assembly dependency rules, modern GitHub reference research and staged integration plan are maintained in [Documentation/Architecture/INTEGRATION_WAVE_01.md](Documentation/Architecture/INTEGRATION_WAVE_01.md). The machine-checked contract is [OWNERSHIP_CONTRACT.json](Documentation/Architecture/OWNERSHIP_CONTRACT.json); GitHub Actions validates it without replacing Unity Editor compilation or runtime acceptance.
+
 ## Recent repair baseline
 
 The core repair was merged to `main` in: https://github.com/mamarzas/DEAD-EARTH/pull/34

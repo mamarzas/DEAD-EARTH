@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "policy": "Canonical owners are authoritative runtime entry points. Domain helpers may exist, but duplicate ownership, reverse assembly references, and a second progression/save/scene-transition owner are prohibited.",
+  "assemblies": [
+    {
+      "name": "DeadEarth.Runtime",
+      "path": "Assets/Scripts/DeadEarth.Runtime.asmdef",
+      "requiredReferences": [],
+      "forbiddenReferences": [
+        "DeadEarth.Editor",
+        "DeadEarth.EditTests",
+        "DeadEarth.PlayTests"
+      ],
+      "requiredIncludePlatforms": [],
+      "requiredOptionalUnityReferences": [],
+      "autoReferenced": true,
+      "allowedReferences": [
+        "UnityEngine.UI"
+      ]
+    },
+    {
+      "name": "DeadEarth.Editor",
+      "path": "Assets/Editor/DeadEarth.Editor.asmdef",
+      "requiredReferences": [
+        "DeadEarth.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+      ],
+      "forbiddenReferences": [
+        "DeadEarth.EditTests",
+        "DeadEarth.PlayTests"
+      ],
+      "requiredIncludePlatforms": [
+        "Editor"
+      ],
+      "requiredOptionalUnityReferences": [],
+      "autoReferenced": true,
+      "allowedReferences": [
+        "DeadEarth.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+      ]
+    },
+    {
+      "name": "DeadEarth.EditTests",
+      "path": "Assets/Tests/EditMode/DeadEarth.EditTests.asmdef",
+      "requiredReferences": [
+        "DeadEarth.Runtime",
+        "DeadEarth.Editor"
+      ],
+      "forbiddenReferences": [
+        "DeadEarth.PlayTests"
+      ],
+      "requiredIncludePlatforms": [
+        "Editor"
+      ],
+      "requiredOptionalUnityReferences": [
+        "TestAssemblies"
+      ],
+      "autoReferenced": false,
+      "allowedReferences": [
+        "DeadEarth.Runtime",
+        "DeadEarth.Editor"
+      ]
+    },
+    {
+      "name": "DeadEarth.PlayTests",
+      "path": "Assets/Tests/PlayMode/DeadEarth.PlayTests.asmdef",
+      "requiredReferences": [
+        "DeadEarth.Runtime"
+      ],
+      "forbiddenReferences": [
+        "DeadEarth.Editor",
+        "DeadEarth.EditTests"
+      ],
+      "requiredIncludePlatforms": [],
+      "requiredOptionalUnityReferences": [
+        "TestAssemblies"
+      ],
+      "autoReferenced": false,
+      "allowedReferences": [
+        "DeadEarth.Runtime",
+        "UnityEngine.UI"
+      ]
+    }
+  ],
+  "systems": [
+    {
+      "id": "application-flow",
+      "owner": "DeadEarth.App.GameFlowController",
+      "path": "Assets/Scripts/App/GameFlowController.cs",
+      "responsibility": "Sole owner of high-level game state, pause/time scale and scene transitions."
+    },
+    {
+      "id": "settings-and-settings-persistence",
+      "owner": "DeadEarth.Settings.GameSettingsService",
+      "path": "Assets/Scripts/Settings/GameSettingsService.cs",
+      "responsibility": "Sole versioned owner for runtime settings and settings persistence."
+    },
+    {
+      "id": "input-routing",
+      "owner": "DeadEarth.Input.MobileInputService",
+      "path": "Assets/Scripts/Input/MobileInputService.cs",
+      "responsibility": "Canonical device-agnostic touch and desktop input router."
+    },
+    {
+      "id": "player-root-motion",
+      "owner": "ThirdPersonExplorer",
+      "path": "Assets/Scripts/Player/ThirdPersonExplorer.cs",
+      "responsibility": "Sole player gameplay root-translation owner through CharacterController movement."
+    },
+    {
+      "id": "actor-action-routing",
+      "owner": "DeadEarth.Characters.FieldActor",
+      "path": "Assets/Scripts/Characters/FieldActor.cs",
+      "responsibility": "Canonical actor action/state router and runtime adapter."
+    },
+    {
+      "id": "actor-embodiment",
+      "owner": "DeadEarth.Characters.ActorEmbodiment",
+      "path": "Assets/Scripts/Characters/ActorEmbodiment.cs",
+      "responsibility": "Procedural body response and embodiment layer over the authored animation."
+    },
+    {
+      "id": "weapon-combat",
+      "owner": "DeadEarth.Combat.WeaponController",
+      "path": "Assets/Scripts/Combat/WeaponController.cs",
+      "responsibility": "Canonical weapon fire, ammunition, reload and damage execution owner."
+    },
+    {
+      "id": "enemy-tactical-ai",
+      "owner": "DeadEarth.Combat.EnemyCombatBrain",
+      "path": "Assets/Scripts/Combat/EnemyCombatBrain.cs",
+      "responsibility": "Canonical per-enemy perception, tactical state machine and combat decision owner."
+    },
+    {
+      "id": "campaign-progression",
+      "owner": "DeadEarth.Story.CampaignDirector",
+      "path": "Assets/Scripts/Story/CampaignDirector.cs",
+      "responsibility": "Sole campaign progression, mission, objective, choice, evidence and ending owner."
+    },
+    {
+      "id": "save-persistence",
+      "owner": "AdventureSaveSystem",
+      "path": "Assets/Scripts/Save/AdventureSaveSystem.cs",
+      "responsibility": "Sole gameplay save/load, schema migration and local persistence owner."
+    },
+    {
+      "id": "world-consequences",
+      "owner": "DeadEarth.World.WorldConsequenceRuntime",
+      "path": "Assets/Scripts/World/WorldConsequenceRuntime.cs",
+      "responsibility": "Canonical runtime application of persisted and transient world consequences."
+    },
+    {
+      "id": "chapter01-world-streaming",
+      "owner": "DeadEarth.World.LandingIsland",
+      "path": "Assets/Scripts/World/LandingIsland.cs",
+      "responsibility": "Canonical Chapter 01 world assembly, collision/navigation source and bounded sector streaming owner."
+    },
+    {
+      "id": "audio-routing-and-pooling",
+      "owner": "DeadEarth.Audio.DeadEarthAudioDirector",
+      "path": "Assets/Scripts/Audio/DeadEarthAudioDirector.cs",
+      "responsibility": "Sole audio routing, semantic bus, spatial voice pool and DSP presentation owner."
+    }
+  ]
+}
