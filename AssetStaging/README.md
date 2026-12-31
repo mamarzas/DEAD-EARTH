@@ -4,9 +4,11 @@ This directory is the canonical, non-runtime source intake area for externally s
 
 ## Contents
 
-- `SourceAssets/`: 29 original source packages (ZIP, GLB and USDZ).
-- `SHA256SUMS.txt`: expected SHA-256 for each original package.
-- `.gitattributes`: Git LFS tracking for all files below `SourceAssets/`.
+- `SourceAssets/`: 29 original source packages from the initial intake plus separately preserved character source GLBs added by the character intake phase.
+- `SHA256SUMS.txt`: expected SHA-256 for original packages and newly added character source GLBs.
+- `Derived/Characters/`: versioned compatibility derivatives; originals remain byte-identical in `SourceAssets/`.
+- `CharacterIntake/`: character source registry, DCC/runtime gates and forensic reports. This folder does not authorize Unity import.
+- `.gitattributes`: Git LFS tracking for all `SourceAssets/**` files; the repository root `.gitattributes` also tracks `.glb` files under `Derived/`.
 
 Do not unpack over the source packages or rewrite these originals in place. Keep source package names and hashes stable; perform extraction and inspection into temporary or generated output directories.
 
@@ -43,7 +45,7 @@ Map coordinates in that registry refer only to existing canonical anchors; they 
 
 ## Promotion gate — mandatory
 
-Presence in this folder, checksum success, static parsing, archive extraction, or a rendered preview does **not** make an asset production-ready.
+Presence in this folder, checksum success, static parsing, archive extraction, or a rendered preview does **not** make an asset production-ready. Character files staged through `CharacterIntake/` remain non-runtime until their source rights, DCC, skin/rig, LOD, Unity and Android gates are explicitly passed.
 
 Before an asset is copied or imported into the active Unity project under `Assets/`, it must pass the relevant review gates:
 
