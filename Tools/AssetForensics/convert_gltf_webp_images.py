@@ -72,9 +72,15 @@ def _read_glb(path: Path) -> tuple[dict[str, Any], bytes]:
     if document is None or binary is None:
         raise ValueError("GLB requires one JSON and one BIN chunk")
     buffers = document.get("buffers", [])
-    if not buffers or int(buffers[0].get("byteLength", -1)) != len(binary):
-        raise ValueError("buffer[0].byteLength must equal the original BIN payload length")
-    return document, binary
+    if not buffers:
+        raise ValueError("GLB has no buffer[0]")
+    declared_buffer_length = int(buffers[0].get("byteLength", -1))
+    # GLB BIN chunks may include up to three padding bytes beyond buffers[0].byteLength.
+    if declared_buffer_length < 0 or len(binary) - declared_buffer_length not in (0, 1, 2, 3):
+        raise ValueError("buffer[0].byteLength does not match BIN payload (allowing only GLB padding)")
+    if any(binary[declared_buffer_length:]):
+        raise ValueError("non-zero bytes found in GLB BIN padding")
+    return document, binary[:declared_buffer_length]
 
 
 def _view_bytes(document: dict[str, Any], binary: bytes, image: dict[str, Any], index: int) -> bytes:
