@@ -347,10 +347,10 @@ Mint برای 48 مدل مردانه GLB با مجوز CC0 1.0، تعداد 18,6
 - **Hyper3D Scout:** دو فایل GLB در سند پروژه ثبت شده‌اند؛ فایل Rigged نامزد اصلی است، اما این نشست نتوانست باینری را materialize یا audit کند.
 - **Asset Store:** هیچ بسته‌ی پولی خریداری نشده است. خرید هرکدام نیازمند اجازه‌ی صریح است؛ بررسی 3.2GB/4.3GB پکیج بدون Sample/metadata و بودجه‌ی ذخیره‌سازی، به‌صرفه نیست.
 - **GitHub Actions:** اجرای Unity CI شماره `52904007895` برای Commit `4df74587f5e2dd85c4bd7e7dd2a86183fa5d5d92` موفق شد: Repository invariants/readiness، Roslyn syntax، Python asset audits، route/campaign validations، enemy roster، character expansion، mobile budget و linked-source policy checks همگی موفق بودند. Job مربوط به gated Unity tests و Android build به‌صورت `skipped` پایان یافت؛ این اجرا Unity Editor، PlayMode، Android IL2CPP یا Device QA را تأیید نمی‌کند.
-- **مرز CI دقیق:** پس از آن CI موفق، فقط همین دو فایل مستندات/JSON روی شاخه به‌روزرسانی شدند. برای آخرین HEAD فعلی `c1d351982f50424066d5d2a258fb0f0b676ddea3` اجرای جدید یا Combined Status ثبت نشده است؛ بنابراین CI موفق را به‌عنوان آزمون دقیق آخرین HEAD معرفی نمی‌کنیم. آخرین JSON روی همان HEAD مجدداً Parse و تمام 27 شناسه‌ی نامزد یکتا بررسی شده‌اند.
+- **مرز CI دقیق:** اجرای موفق `52904007895` روی ancestor یعنی `4df74587f5e2dd85c4bd7e7dd2a86183fa5d5d92` بود. پس از آن، سه فایل مستندات/JSON روی شاخه‌ی بازبینی تغییر کرده‌اند؛ هیچ کد Runtime یا Workflow تغییر نکرده است. آخرین HEAD بررسی‌شده `c8f3ca2092f67b473de317118874f781f34729b2` است و برای آن اجرای CI جدید یا Combined Status ثبت نشده؛ بنابراین CI موفق را به‌عنوان آزمون دقیق آخرین HEAD معرفی نمی‌کنیم. آخرین JSON روی شاخه‌ی فعلی مجدداً Parse شده و تمام 27 شناسه‌ی نامزد یکتا هستند.
 - Unity Editor، Blender UI، PlayMode و Android Device QA در این محیط در دسترس نبودند؛ هیچ‌کدام اجرا نشده‌اند.
 
-**خروجی این مأموریت غربال:** رجیستری از 16 به 25 رکورد رسیده است. این کار Asset Intake/Selection Gate به‌همراه CI ایستای سبز است، نه پذیرش Runtime. هیچ مدل خارجی جدیدی در Runtime بازی نصب یا فعال نشده است.
+**خروجی این مأموریت غربال:** رجیستری از 16 به 27 رکورد رسیده است. این کار Asset Intake/Selection Gate به‌همراه CI ایستای سبز است، نه پذیرش Runtime. هیچ مدل خارجی جدیدی در Runtime بازی نصب یا فعال نشده است.
 
 
 ## منابع تکمیلی بررسی‌شده در این به‌روزرسانی
