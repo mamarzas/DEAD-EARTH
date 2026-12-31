@@ -1017,23 +1017,60 @@
         ],
         "packageMB": 962.8,
         "priceUSD": 39.99,
-        "listedUnityCompatibility": "6000.6.3f1 URP",
-        "projectUnityVersion": "6000.7.1f1"
+        "listedUnityCompatibility": "6000.6.3f1 or later",
+        "projectUnityVersion": "6000.7.1f1",
+        "listedPriceUSD": 19.99,
+        "previousPriceUSD": 39.99,
+        "currentDiscount": "50% at retrieval",
+        "urpVersion": "17.6",
+        "characterModels": 100,
+        "characterPrefabs": 140,
+        "textures": 1029,
+        "textureDistribution": {
+          "256": 15,
+          "512": 95,
+          "1024": 671,
+          "2048": 247
+        },
+        "materialCount": 240,
+        "survivorTrianglesByLod": [
+          10928,
+          6629,
+          4567
+        ],
+        "zombieBaseTrianglesByLod": [
+          9368,
+          4683,
+          2338
+        ],
+        "zombieOutfitTriangles": "approximately 7000–10000 at LOD0",
+        "characterLodLevels": 3,
+        "sharedHumanoidSkeleton": "survivor and all zombies use one skeleton",
+        "animationClipTotal": 121,
+        "survivorAnimationFbxClips": 99,
+        "zombieAnimationFbxClips": 15,
+        "impactAnimClips": 4,
+        "deathStateAnimClips": 3,
+        "inputSystems": "package includes own gameplay/controller/AI systems; integration must isolate character content",
+        "listedAudio": "12 original demo sounds"
       },
       "strengths": [
-        "19 zombie prefabs already distinguish male/female outfits and a crawler; walker/runner/crawler animation sets cover a broad encounter mix.",
-        "99 animation clips for the included survivor create a potential source for common locomotion/weapon motion review.",
-        "Unity 6 URP compatibility is listed and package footprint (962.8 MB) is lower than the 3.2 GB Complete Zombie Kit.",
-        "A ready-made content source could provide multiple silhouette variants if its meshes and skeletons pass our own quality gates."
+        "19 zombie prefabs include 13 male outfits, five female outfits and one legless crawler; all zombies and the survivor share one Humanoid skeleton.",
+        "Animation coverage is unusually broad: 121 clips total (99 survivor, 15 zombie, 4 impact and 3 death-state); the zombie contract has Walker/Runner/Crawler state families.",
+        "Character geometry is very light: zombie base LOD0 9,368 tris with outfits about 7,000–10,000; survivor LOD0 10,928. This is comfortably within current mobile triangle caps.",
+        "Three actual LOD levels are provided for characters; a fourth lower tier is still needed for the project's four-LOD contract.",
+        "Texture set includes 1,029 textures at mixed 2048/1024/512/256 resolutions, and the package lists URP 17.6/Unity 6000.6.3f1+.",
+        "The 962.8 MB package is significantly smaller than Complete Zombie Kit and was listed at $19.99 after a 50% discount at the time of research."
       ],
       "blockers": [
-        "The Asset Store lists Unity 6000.6.3f1/URP, not the exact 6000.7.1f1 project patch.",
-        "The Asset Store tags the package Low Poly; this conflicts with DEAD-EARTH's near-camera realistic visual quality until a representative model is reviewed.",
-        "Per-character triangle, bone, material, texture-resolution and LOD measurements are not listed in the page metadata we could inspect.",
-        "Pack includes its own player controller, weapons, wave AI, NavMesh and town scene; do not merge those parallel game/runtime systems.",
-        "No package purchase or actual import has occurred."
+        "Only three character LOD levels are listed; DEAD-EARTH production profile requires four actual geometry LODs (LOD0–LOD3).",
+        "The pack contains 240 URP materials and 1,029 textures overall; per-character material/atlas usage and runtime residency still need measurement, consolidation and Android texture override review.",
+        "No independent source inspection of bone hierarchy, skin weights, UVs, per-character material count or texture channel packing has been performed.",
+        "The pack includes its own input, controller, AI, health/ammo, weapons, wave system, environment, NavMesh and scenes. These must be excluded from integration; only approved character meshes, animation clips and necessary material data can be extracted.",
+        "Exact import into the project's Unity 6000.7.1f1 + URP 17.7.0 and interaction with glTFast/native FBX ModelImporter have not been tested.",
+        "One-shot animation root motion, clip naming, foot contact and retarget behavior must be checked against the code-driven movement authority."
       ],
-      "next": "Only after purchase/access approval, isolate the character FBX/GLB and animation clips; ignore the template's gameplay/AI/weapon systems; profile one walker, one runner, one crawler and one female model; test real LOD/mesh/material budgets.",
+      "next": "This is now a high-value infected pilot candidate because of shared skeleton, very low LOD0 geometry, 121 clips and one package containing 19 zombie prefabs. If package access is approved, isolate only the 19 zombie prefab/model/animation assets; ignore the template's player/weapon/AI/wave/town runtime. Test 1 walker, 1 runner, 1 crawler and 1 female outfit; add a real LOD3; consolidate materials; capture residency and skinned-mesh cost before any Runtime promotion.",
       "profile": "infected_humanoid",
       "runtimeApproved": false
     },
