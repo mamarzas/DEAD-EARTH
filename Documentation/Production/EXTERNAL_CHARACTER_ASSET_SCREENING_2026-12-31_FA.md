@@ -281,11 +281,15 @@ Mint برای 48 مدل مردانه GLB با مجوز CC0 1.0، تعداد 18,6
 
 ### 9.8 INFECTED — منبع تکمیلی برای لباس/جنسیت/انیمیشن: Zombie Survival Pack
 
-یک پکیج Unity 6 URP با 19 Zombie Prefab معرفی شده است: 13 لباس/ظاهر مردانه، پنج ظاهر زنانه و یک Crawler بدون پا. یک Survivor قابل‌بازی و 99 Clip نیز دارد. برای زامبی‌ها سه خانواده‌ی حرکتی Walker/Runner/Crawler و Clipهای Idle/Walk/Run/Attack/Claw/Hit/Turn/Death/Crawl اعلام شده‌اند؛ برای Survivor هم Blend Shapeهای Heavy/Muscular/Gaunt ذکر شده است. حجم حدود 962.8 MB و قیمت فهرست‌شده 39.99 دلار است. نسخه‌ی فهرست‌شده Unity 6000.6.3f1 با URP است.
+این بسته 19 Zombie Prefab دارد: 13 ظاهر مردانه، پنج ظاهر زنانه و یک Crawler بدون پا؛ یک Survivor نیز دارد. همه‌ی زامبی‌ها و Survivor از یک Skeleton مشترک Humanoid استفاده می‌کنند. هندسه‌ی منتشرشده برای Zombie base برابر 9,368 / 4,683 / 2,338 Triangle در LOD0/1/2 است و لباس‌ها حدود 7,000–10,000 Triangle در LOD0 دارند؛ Survivor برابر 10,928 / 6,629 / 4,567 Triangle است. بنابراین هندسه در بودجه‌ی موبایل DEAD-EARTH جا می‌گیرد، اما بسته فقط سه LOD دارد و برای قرارداد چهارسطحی پروژه باید LOD3 واقعی اضافه شود.
 
-**نکته‌ی مهم:** این پکیج یک کیت بازی کامل است: Building، Vehicle، Weapon، Day/Night، Wave AI، Sight/Sound AI و NavMesh خودش را هم دارد. ما فقط می‌توانیم Mesh/Rig/Animationهای منتخب را ارزیابی کنیم؛ هیچ Player Controller، AI، Weapon System، Save owner یا Scene template نباید بدون جداسازی و بازبینی وارد DEAD-EARTH شود. صفحه‌ی Asset Store آن را با کلیدواژه‌ی Low Poly هم معرفی می‌کند؛ بنابراین پیش از هر هزینه باید یک نمونه‌ی Walker و یک Crawler در دوربین Third-Person بازبینی شوند. Triangles، Bone count، Material slots، LOD و Texture resolution تک‌تک کاراکترها هنوز در Listing قابل‌تأیید نبودند.
+تعداد انیمیشن‌ها دقیق‌تر از برآورد اولیه است: 121 کلیپ در کل پکیج شامل 99 کلیپ FBX برای Survivor، 15 کلیپ FBX برای زامبی‌ها و هفت کلیپ .anim برای Impact/Death. زامبی‌ها Blend Shapeهای Heavy/Muscular/Gaunt دارند. پکیج مجموعاً 100 مدل FBX، 114 فایل Animation FBX، 140 Prefab، 240 Material و 1,029 Texture دارد. ابعاد Textureها: 247 عدد 2048، 671 عدد 1024، 95 عدد 512 و 15 عدد 256. این آمار کلی پکیج است؛ به معنی 240 Material روی یک Character نیست. باید میزان Material/Texture واقعی هر Prefab و Atlas مشترک اندازه‌گیری شود.
 
-**تصمیم:** Candidate مناسب برای مقایسه‌ی محتوا و Clip coverage، اما نه انتخاب نهایی Art Direction. در رتبه‌بندی پس از Complete Zombie Kit و Crumbling Zombie 2 قرار می‌گیرد تا وقتی یک مدل واقعی و تنظیمات Import آن دیده شوند.
+حجم فایل 962.8 MB است؛ در زمان بررسی قیمت 19.99 دلار با تخفیف 50 درصدی از 39.99 دلار ثبت شده بود. پشتیبانی اعلام‌شده Unity 6000.6.3f1 یا بالاتر و URP 17.6 است؛ پروژه‌ی ما Unity 6000.7.1f1 و URP 17.7.0 دارد. این تطبیق نسخه‌ای امیدوارکننده است، اما جایگزین Import واقعی نیست.
+
+**نکته‌ی یکپارچه‌سازی:** این بسته یک کیت بازی کامل است و Building، Vehicle، Weapon، Day/Night، Wave AI، Sight/Sound AI و NavMesh خودش را دارد. ما فقط Mesh/Rig/Animationهای منتخب را ارزیابی می‌کنیم؛ هیچ Player Controller، AI، Weapon System، Save owner یا Scene template نباید وارد DEAD-EARTH شود. ظاهر مدل‌ها هنوز باید در نور و دوربین RED BAY بازبینی شود؛ مثلث کم به معنی تأیید هنری یا Photorealism نیست.
+
+**تصمیم:** این بسته اکنون بهترین **Pilot فنی اولیه‌ی INFECTED** از نظر اندازه‌ی هندسه، Skeleton مشترک، کلیپ‌های فراوان و هزینه/حجم دریافت است. با این حال پیش از خرید باید یک Walker، یک Runner، یک Crawler و یک مدل زنانه در تصاویر/نمونه‌ی واقعی بررسی شوند. شرط ارتقا: چهار LOD واقعی، تأیید Material/Texture، Import Humanoid واقعی و اتصال به FieldActor موجود.
 
 منبع: [Zombie Survival Pack — Unity Asset Store](https://assetstore.unity.com/packages/3d/characters/humanoids/zombie-survival-pack-mesh-rig-animations-props-environment-431518).
 
@@ -311,8 +315,9 @@ Mint برای 48 مدل مردانه GLB با مجوز CC0 1.0، تعداد 18,6
 
 | اولویت | بخش | نامزد | دلیل انتخاب | تصمیم فعلی |
 |---|---|---|---|---|
-| P0 | INFECTED | Complete Zombie Kit | 108 Human + 25 Animal configuration، 4 LOD، Humanoid، Unity 6000.7.0f1 و URP | بهترین بسته برای بررسی تنوع؛ خرید/Import نیازمند مجوز |
-| P0 | INFECTED | Crumbling Zombie 2 | سه Skinned character با 7 Clip؛ دو Mesh در محدوده‌ی 45k | بهترین Vertical Slice نزدیک‌نما؛ مواد/Texture/LOD نیازمند اصلاح |
+| P0 | INFECTED | Zombie Survival Pack | 19 Prefab زامبی، 1 Skeleton مشترک، 121 Clip در کل بسته، 3 LOD، Zombie LOD0 حدود 7k–10k، Unity 6000.6.3f1+/URP17.6 | بهترین Pilot فنی اولیه؛ LOD3 و Art Direction باید تأیید شوند؛ خرید نیازمند مجوز |
+| P0 | INFECTED | Complete Zombie Kit | 108 Human + 25 Animal، 4 LOD، Humanoid، Unity 6000.7.0f1 و URP | بهترین مسیر تنوع گسترده؛ Triangles/Materials واقعی هنوز نامعلوم؛ 3.2GB |
+| P0 | INFECTED | Crumbling Zombie 2 | سه Skinned character با 7 Clip؛ Pale و Rotten داخل سقف 45k | بهترین مقایسه‌ی نزدیک‌نمای چهره/بدن؛ مواد 8–10، Skin maps 4K و LODها نیازمند اصلاح |
 | P0 | BLACKTIDE | Meshy dead_earth_soldier | مدل موجود در حساب پروژه، قد حدود 1.90m و CC0 اعلام‌شده | دریافت فایل مسدود به‌خاطر پلن Free؛ Rig واقعی و Unity نامعلوم |
 | P0 | BLACKTIDE | Creations3D Tarin / Hyper3D Scout | طراحی اختصاصی و هم‌خوان با Lore و هویت پروژه | GLB هنوز وارد Runtime نشده؛ باینری و حقوق/کیفیت باید تأیید شوند |
 | P1 | INFECTED | Akuyzer 5 Mixamo zombies | 65 Bone و حدود 14k Triangle؛ استفاده تجاری مجاز | مناسب Pilot رایگان پس از دریافت و ثبت License؛ بدون Clip |
@@ -347,7 +352,7 @@ Mint برای 48 مدل مردانه GLB با مجوز CC0 1.0، تعداد 18,6
 - **Hyper3D Scout:** دو فایل GLB در سند پروژه ثبت شده‌اند؛ فایل Rigged نامزد اصلی است، اما این نشست نتوانست باینری را materialize یا audit کند.
 - **Asset Store:** هیچ بسته‌ی پولی خریداری نشده است. خرید هرکدام نیازمند اجازه‌ی صریح است؛ بررسی 3.2GB/4.3GB پکیج بدون Sample/metadata و بودجه‌ی ذخیره‌سازی، به‌صرفه نیست.
 - **GitHub Actions:** اجرای Unity CI شماره `52904007895` برای Commit `4df74587f5e2dd85c4bd7e7dd2a86183fa5d5d92` موفق شد: Repository invariants/readiness، Roslyn syntax، Python asset audits، route/campaign validations، enemy roster، character expansion، mobile budget و linked-source policy checks همگی موفق بودند. Job مربوط به gated Unity tests و Android build به‌صورت `skipped` پایان یافت؛ این اجرا Unity Editor، PlayMode، Android IL2CPP یا Device QA را تأیید نمی‌کند.
-- **مرز CI دقیق:** اجرای موفق `52904007895` روی ancestor یعنی `4df74587f5e2dd85c4bd7e7dd2a86183fa5d5d92` بود. پس از آن، سه فایل مستندات/JSON روی شاخه‌ی بازبینی تغییر کرده‌اند؛ هیچ کد Runtime یا Workflow تغییر نکرده است. آخرین HEAD بررسی‌شده `c8f3ca2092f67b473de317118874f781f34729b2` است و برای آن اجرای CI جدید یا Combined Status ثبت نشده؛ بنابراین CI موفق را به‌عنوان آزمون دقیق آخرین HEAD معرفی نمی‌کنیم. آخرین JSON روی شاخه‌ی فعلی مجدداً Parse شده و تمام 27 شناسه‌ی نامزد یکتا هستند.
+- **مرز CI دقیق:** اجرای موفق `52904007895` روی ancestor یعنی `4df74587f5e2dd85c4bd7e7dd2a86183fa5d5d92` بود. پس از آن، سه فایل مستندات/JSON روی شاخه‌ی بازبینی تغییر کرده‌اند؛ هیچ کد Runtime یا Workflow تغییر نکرده است. آخرین HEAD بررسی‌شده `dd8a9c3b743c6b559d2a654309becf4f8125d6c3` است و برای آن اجرای CI جدید یا Combined Status ثبت نشده؛ بنابراین CI موفق را به‌عنوان آزمون دقیق آخرین HEAD معرفی نمی‌کنیم. آخرین JSON روی شاخه‌ی فعلی مجدداً Parse شده و تمام 27 شناسه‌ی نامزد یکتا هستند.
 - Unity Editor، Blender UI، PlayMode و Android Device QA در این محیط در دسترس نبودند؛ هیچ‌کدام اجرا نشده‌اند.
 
 **خروجی این مأموریت غربال:** رجیستری از 16 به 27 رکورد رسیده است. این کار Asset Intake/Selection Gate به‌همراه CI ایستای سبز است، نه پذیرش Runtime. هیچ مدل خارجی جدیدی در Runtime بازی نصب یا فعال نشده است.
