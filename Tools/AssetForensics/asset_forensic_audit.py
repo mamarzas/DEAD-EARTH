@@ -43,21 +43,38 @@ def image_info(data: bytes | Path) -> dict[str,Any]:
     except Exception as e: return {"error":str(e)[:180]}
 
 def read_gltf(path: Path):
+    """Read glTF JSON or a structurally bounded GLB 2.0 container."""
     raw=path.read_bytes()
     if raw[:4]==b"glTF":
         if len(raw)<20: raise ValueError("truncated GLB header")
-        _,version,total=struct.unpack_from("<4sII",raw,0)
-        if version!=2 or total>len(raw): raise ValueError(f"unsupported GLB version/length: {version}/{total}")
-        offset=12; doc=None; binary=None
-        while offset+8<=total:
+        magic,version,total=struct.unpack_from("<4sII",raw,0)
+        if magic!=b"glTF" or version!=2: raise ValueError(f"unsupported GLB magic/version: {magic!r}/{version}")
+        if total!=len(raw): raise ValueError(f"GLB declared length {total} does not match file length {len(raw)}")
+        if total<20 or total%4: raise ValueError(f"invalid GLB total length/alignment: {total}")
+        offset=12; doc=None; binary=None; chunk_index=0
+        while offset<total:
+            if offset+8>total: raise ValueError("truncated GLB chunk header")
             size,kind=struct.unpack_from("<I4s",raw,offset); offset+=8
-            chunk=raw[offset:offset+size]; offset+=size
-            if len(chunk)!=size: raise ValueError("truncated GLB chunk")
-            if kind==b"JSON": doc=json.loads(chunk.decode("utf-8").rstrip(" \t\r\n\0"))
-            elif kind==b"BIN\0": binary=chunk
+            if size%4: raise ValueError(f"GLB chunk length is not 4-byte aligned: {size}")
+            end=offset+size
+            if end<offset or end>total: raise ValueError("GLB chunk exceeds declared container boundary")
+            chunk=raw[offset:end]; offset=end
+            if chunk_index==0 and kind!=b"JSON": raise ValueError("first GLB chunk must be JSON")
+            if kind==b"JSON":
+                if doc is not None: raise ValueError("GLB contains multiple JSON chunks")
+                try: doc=json.loads(chunk.decode("utf-8").rstrip(" \t\r\n\0"))
+                except (UnicodeDecodeError,json.JSONDecodeError) as exc: raise ValueError(f"invalid GLB JSON chunk: {exc}") from exc
+                if not isinstance(doc,dict): raise ValueError("GLB JSON root must be an object")
+            elif kind==b"BIN\0":
+                if binary is not None: raise ValueError("GLB contains multiple BIN chunks")
+                binary=chunk
+            chunk_index+=1
+        if offset!=total: raise ValueError("GLB chunk table does not end at declared file boundary")
         if doc is None: raise ValueError("GLB has no JSON chunk")
         return doc,binary
-    return json.loads(raw.decode("utf-8")),None
+    document=json.loads(raw.decode("utf-8"))
+    if not isinstance(document,dict): raise ValueError("glTF JSON root must be an object")
+    return document,None
 
 def accessor_stats(doc:dict, idx:int) -> dict[str,Any]:
     try:
@@ -133,18 +150,78 @@ def inspect_gltf(path:Path, rel:str, hashes:dict, models:list) -> None:
               "doubleSided":bool(m.get("doubleSided",False)),"metallicFactor":pbr.get("metallicFactor",1.0),
               "roughnessFactor":pbr.get("roughnessFactor",1.0),
               "maps":{k:teximg(v.get("index")) if v else None for k,v in maps.items()}})
-        skins=doc.get("skins",[]); joints=[len(s.get("joints",[])) for s in skins]
-        anims=[a.get("name") or f"animation_{i}" for i,a in enumerate(doc.get("animations",[]))]
+        nodes=doc.get("nodes",[])
+        skins=doc.get("skins",[])
+        joints=[len(s.get("joints",[])) for s in skins]
+        skin_details=[]
+        for si,skin in enumerate(skins):
+            joint_indices=skin.get("joints",[])
+            joint_names=[]
+            for ni in joint_indices:
+                joint_names.append(nodes[ni].get("name") if isinstance(ni,int) and 0<=ni<len(nodes) and isinstance(nodes[ni],dict) else None)
+            ibm=accessor_stats(doc,skin["inverseBindMatrices"]) if "inverseBindMatrices" in skin else None
+            skeleton_index=skin.get("skeleton")
+            skin_details.append({"index":si,"name":skin.get("name"),"jointCount":len(joint_indices),
+                "jointNodeIndices":joint_indices,"jointNodeNames":joint_names,
+                "skeletonNodeIndex":skeleton_index,
+                "skeletonNodeName":nodes[skeleton_index].get("name") if isinstance(skeleton_index,int) and 0<=skeleton_index<len(nodes) and isinstance(nodes[skeleton_index],dict) else None,
+                "inverseBindMatrices":ibm,
+                "inverseBindMatricesCountMatchesJoints":bool(ibm and ibm.get("count")==len(joint_indices) and ibm.get("type")=="MAT4")})
+        primitive_skin=[]
+        skinning_issues=[]
+        for mi,mesh in enumerate(meshes):
+            for pi,prim in enumerate(mesh.get("primitives",[])):
+                attrs=prim.get("attributes",{})
+                joint_sets=sorted(k for k in attrs if re.fullmatch(r"JOINTS_\d+",k))
+                weight_sets=sorted(k for k in attrs if re.fullmatch(r"WEIGHTS_\d+",k))
+                joint_suffixes={k.split("_",1)[1] for k in joint_sets}
+                weight_suffixes={k.split("_",1)[1] for k in weight_sets}
+                paired=sorted(joint_suffixes & weight_suffixes)
+                row={"meshIndex":mi,"meshName":mesh.get("name"),"primitiveIndex":pi,
+                     "jointAttributes":{k:accessor_stats(doc,attrs[k]) for k in joint_sets},
+                     "weightAttributes":{k:accessor_stats(doc,attrs[k]) for k in weight_sets},
+                     "pairedInfluenceSets":paired,
+                     "missingWeightSets":sorted(joint_suffixes-weight_suffixes),
+                     "missingJointSets":sorted(weight_suffixes-joint_suffixes)}
+                if row["missingWeightSets"] or row["missingJointSets"]:
+                    skinning_issues.append({"meshIndex":mi,"primitiveIndex":pi,
+                        "missingWeightSets":row["missingWeightSets"],"missingJointSets":row["missingJointSets"]})
+                primitive_skin.append(row)
+        animations=doc.get("animations",[])
+        anims=[a.get("name") or f"animation_{i}" for i,a in enumerate(animations)]
+        animation_details=[]
+        for ai,animation in enumerate(animations):
+            sampler_details=[]
+            for sampler in animation.get("samplers",[]):
+                input_stats=accessor_stats(doc,sampler["input"]) if isinstance(sampler.get("input"),int) else None
+                minimum=input_stats.get("min") if input_stats else None
+                maximum=input_stats.get("max") if input_stats else None
+                duration=(float(maximum[0])-float(minimum[0])) if isinstance(minimum,list) and isinstance(maximum,list) and minimum and maximum else None
+                sampler_details.append({"input":input_stats,"output":accessor_stats(doc,sampler["output"]) if isinstance(sampler.get("output"),int) else None,
+                    "interpolation":sampler.get("interpolation","LINEAR"),"durationSeconds":duration})
+            channel_details=[]
+            for channel in animation.get("channels",[]):
+                target=channel.get("target",{})
+                ni=target.get("node")
+                channel_details.append({"sampler":channel.get("sampler"),"nodeIndex":ni,
+                    "nodeName":nodes[ni].get("name") if isinstance(ni,int) and 0<=ni<len(nodes) and isinstance(nodes[ni],dict) else None,
+                    "path":target.get("path")})
+            animation_details.append({"index":ai,"name":anims[ai],"samplers":sampler_details,
+                "channels":channel_details,"channelCount":len(channel_details)})
+        morph_target_counts=[sum(len(prim.get("targets",[])) for prim in mesh.get("primitives",[])) for mesh in meshes]
         models.append({"path":rel,"format":"GLB" if path.suffix.lower()==".glb" else "glTF","sha256":sha256_file(path),
-          "bytes":path.stat().st_size,"sceneCount":len(doc.get("scenes",[])),"nodeCount":len(doc.get("nodes",[])),
+          "bytes":path.stat().st_size,"sceneCount":len(doc.get("scenes",[])),"nodeCount":len(nodes),
           "meshCount":len(meshes),"primitiveCount":len(primitives),"vertexCount":vertices,"triangleCount":triangles,
           "materialCount":len(mats),"materials":mats,"imageCount":len(imgs),"images":imgs,
           "uvSetPrimitiveCounts":dict(uv_sets),"uvIssues":bad_uv,"normalPrimitiveCount":normals,
           "tangentPrimitiveCount":tangents,"skinCount":len(skins),"skinJointCounts":joints,
-          "animationCount":len(anims),"animations":anims,"primitives":primitives,
+          "skinDetails":skin_details,"primitiveSkinAttributes":primitive_skin,"skinningIssues":skinning_issues,
+          "morphTargetCountsByMesh":morph_target_counts,
+          "animationCount":len(anims),"animations":anims,"animationDetails":animation_details,"primitives":primitives,
           "extensionsUsed":doc.get("extensionsUsed",[]),"extensionsRequired":doc.get("extensionsRequired",[]),
           "bufferBytes":sum(int(x.get("byteLength",0)) for x in doc.get("buffers",[])),
-          "boundsNote":"Accessor-local bounds only; node transforms/world scale require DCC/Unity review."})
+          "boundsNote":"Accessor-local POSITION bounds only; scene transforms, world-axis orientation, humanoid Avatar mapping and measured joint deformation require DCC/Unity review.",
+          "skinningValidationNote":"JOINTS_n/WEIGHTS_n presence and accessor declarations are inventoried; vertex-level weight normalization, maximum non-zero influences and bind-pose deformation are not numerically certified by this static audit."})
     except Exception as e:
         models.append({"path":rel,"format":path.suffix.upper().lstrip("."),"status":"PARSE_FAILED",
           "error":str(e)[:500],"bytes":path.stat().st_size})

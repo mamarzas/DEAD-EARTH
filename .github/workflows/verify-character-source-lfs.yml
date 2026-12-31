@@ -1,0 +1,116 @@
+name: Verify Character Source LFS
+
+on:
+  push:
+    branches:
+      - research/external-character-asset-screening-2026-12-31
+    paths:
+      - "AssetStaging/SourceAssets/Character_*.glb"
+      - "AssetStaging/Derived/Characters/**/*.glb"
+      - "AssetStaging/CharacterIntake/**"
+      - "AssetStaging/SHA256SUMS.txt"
+      - ".github/workflows/verify-character-source-lfs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-character-source-lfs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify_remote_lfs:
+    name: Fetch and hash-check staged character GLB objects
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact branch commit without LFS hydration
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: false
+          fetch-depth: 1
+
+      - name: Install Git LFS
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v git-lfs >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y git-lfs
+          fi
+          git lfs install --local
+          git lfs version
+
+      - name: Fetch only the staged character source and derivative objects
+        shell: bash
+        run: |
+          set -euo pipefail
+          include="AssetStaging/SourceAssets/Character_Tarin_Creations3D_Source.glb,AssetStaging/SourceAssets/Character_Mint_RealisticMan_CC0_Source.glb,AssetStaging/SourceAssets/Character_Mint_RealisticHuman_CC0_StaticVariant.glb,AssetStaging/Derived/Characters/BLACKTIDE/Tarin_WebPCompat.glb"
+          git lfs fetch origin "$GITHUB_SHA" --include="$include"
+          git lfs checkout
+
+      - name: Verify LFS bytes, SHA-256 ledger and admission states
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum -c AssetStaging/CharacterIntake/STAGED_SHA256SUMS.txt
+
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          manifest_path = Path("AssetStaging/CharacterIntake/CHARACTER_SOURCE_INVENTORY.v1.json")
+          data = json.loads(manifest_path.read_text(encoding="utf-8"))
+          expected = {
+              "AssetStaging/SourceAssets/Character_Tarin_Creations3D_Source.glb":
+                  "3e18ee2482b2e1839680043610e51ae2005acc2714f7f78355b97396c30ee5fc",
+              "AssetStaging/SourceAssets/Character_Mint_RealisticMan_CC0_Source.glb":
+                  "a5e57c33f8f0347a049c4a62cb50afa330f6b2b7f7a6adece90824422b8ed2ae",
+              "AssetStaging/SourceAssets/Character_Mint_RealisticHuman_CC0_StaticVariant.glb":
+                  "7ea3a18461b761e5dbadf9eefe5ed2fa6e289427ac49cc53ba0f1928349aff09",
+              "AssetStaging/Derived/Characters/BLACKTIDE/Tarin_WebPCompat.glb":
+                  "e59420b1776464076a5183210c8eb9d99478089ccdb25a3875e02435e4f2eb5d",
+          }
+          for relative, digest in expected.items():
+              path = Path(relative)
+              if not path.is_file():
+                  raise SystemExit(f"Missing hydrated LFS file: {relative}")
+              actual = hashlib.sha256(path.read_bytes()).hexdigest()
+              if actual != digest:
+                  raise SystemExit(f"SHA-256 mismatch for {relative}: {actual}")
+
+          source_rows = data.get("sourceFiles", [])
+          by_path = {row.get("path"): row for row in source_rows}
+          if set(by_path) != set(list(expected)[:3]):
+              raise SystemExit(f"Unexpected staged character source paths: {sorted(by_path)}")
+          if len(source_rows) != 3 or data.get("counts", {}).get("newSourceFilesStaged") != 3:
+              raise SystemExit("Expected exactly three newly staged source models")
+          if data.get("counts", {}).get("derivedFilesStaged") != 1:
+              raise SystemExit("Expected exactly one versioned compatibility derivative")
+          pending = data.get("animatedSourcePending", {})
+          if pending.get("productionState") != "deferred_animated_download_not_retrieved":
+              raise SystemExit("The separate animated Mint moving-pack source must remain explicitly pending")
+          if data.get("counts", {}).get("animatedSourceFilesStaged") != 0:
+              raise SystemExit("A static Mint GLB must not be counted as an animated source")
+          for row in source_rows + data.get("derivedFiles", []):
+              if row.get("runtimeApproved") is not False:
+                  raise SystemExit(f"Runtime admission must remain false: {row.get('path')}")
+          if any("Animated_CC0_Source" in (row.get("path") or "") for row in source_rows):
+              raise SystemExit("Misleading animated filename remains in the source registry")
+          print(json.dumps({
+              "sourceFiles": len(source_rows),
+              "derivedFiles": len(data.get("derivedFiles", [])),
+              "existingProjectCharacterAssets": data.get("counts", {}).get("existingProjectCharacterAssets"),
+              "quarantinedPackages": data.get("counts", {}).get("quarantinedPackages"),
+              "animatedSourcePending": pending.get("productionState"),
+              "sourceImported": data.get("counts", {}).get("sourceImported"),
+              "technicalApproved": data.get("counts", {}).get("technicalApproved"),
+              "runtimeApproved": data.get("counts", {}).get("runtimeApproved"),
+          }, indent=2))
+          print("Git LFS source hydration, SHA-256, registry and non-runtime admission checks passed.")
+          PY
+
+          git lfs ls-files --long | grep -E 'Character_(Tarin|Mint)|Tarin_WebPCompat'

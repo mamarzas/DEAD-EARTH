@@ -1,0 +1,214 @@
+name: External Character Source Preflight
+
+on:
+  push:
+    branches:
+      - research/external-character-asset-screening-2026-12-31
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: external-character-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-preflight:
+    name: Download and audit preserved character GLBs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository tools only
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned image decoding dependency
+        run: python -m pip install --disable-pip-version-check Pillow==12.3.0
+
+      - name: Run GLB forensic and WebP converter regression tests
+        run: python -m unittest scripts.tests.test_asset_forensic_audit
+
+      - name: Download the two previously preserved source GLBs
+        shell: bash
+        env:
+          TARIN_SOURCE_URL: https://cdn.creativeclaw.co/u/8beccc2a/3d-models/3c6c5ba7-adb7-43aa-af05-4e66f2bb1c07.glb
+          MINT_SOURCE_URL: https://cdn.creativeclaw.co/u/8beccc2a/3d-models/784d489c-895b-497f-b457-5c64197aad52.glb
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE/external-character-preflight"
+          mkdir -p "$root/source" "$root/report"
+
+          fetch_glb() {
+            local label="$1"
+            local url="$2"
+            local target="$root/source/$label.glb"
+            curl --fail --show-error --silent --location \
+              --retry 2 --retry-all-errors --connect-timeout 20 --max-time 180 \
+              --max-filesize 52428800 -o "$target" "$url"
+            local bytes
+            bytes="$(stat -c '%s' "$target")"
+            if (( bytes < 20 || bytes > 52428800 )); then
+              echo "::error::$label source size outside 20 B–50 MiB limit: $bytes"
+              exit 1
+            fi
+            printf '%s %s\n' "$label" "$bytes"
+          }
+
+          fetch_glb "Tarin" "$TARIN_SOURCE_URL"
+          fetch_glb "Mint" "$MINT_SOURCE_URL"
+
+          python - <<'PY'
+          from pathlib import Path
+          import struct
+          root = Path("external-character-preflight/source")
+          for path in sorted(root.glob("*.glb")):
+              raw = path.read_bytes()
+              if raw[:4] != b"glTF":
+                  raise SystemExit(f"{path.name}: not a GLB container")
+              magic, version, declared = struct.unpack_from("<4sII", raw, 0)
+              if magic != b"glTF" or version != 2 or declared != len(raw):
+                  raise SystemExit(
+                      f"{path.name}: invalid GLB header magic={magic!r} "
+                      f"version={version} declared={declared} actual={len(raw)}"
+                  )
+              print(f"{path.name}: GLB v{version}, {len(raw)} bytes, header length verified")
+          PY
+
+          (cd "$root" && sha256sum source/*.glb > SHA256SUMS.txt)
+          mkdir -p "$root/derived"
+
+      - name: Build a separate Tarin WebP-compatible GLB derivative
+        run: |
+          python Tools/AssetForensics/convert_gltf_webp_images.py \
+            --source external-character-preflight/source/Tarin.glb \
+            --output external-character-preflight/derived/Tarin_WebPCompat.glb \
+            --report external-character-preflight/report/Tarin_WebPCompat_report.json
+
+      - name: Run repository GLB structural forensic audit
+        run: |
+          python Tools/AssetForensics/asset_forensic_audit.py \
+            --source external-character-preflight/source \
+            --checksums external-character-preflight/SHA256SUMS.txt \
+            --out external-character-preflight/report
+
+      - name: Fail closed unless source and compatibility derivative pass
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("external-character-preflight")
+          report = json.loads((root / "report/asset_forensic_audit.json").read_text(encoding="utf-8"))
+          models = report.get("models", [])
+          expected = {"Tarin.glb", "Mint.glb"}
+          found = {Path(row.get("path", "")).name for row in models}
+          failures = []
+          if found != expected:
+              failures.append(f"expected exactly {sorted(expected)}, found {sorted(found)}")
+          for row in models:
+              if row.get("status") == "PARSE_FAILED":
+                  failures.append(f"{row.get('path')}: {row.get('error')}")
+              if row.get("format") != "GLB":
+                  failures.append(f"{row.get('path')}: unexpected format {row.get('format')}")
+              if len(row.get("sha256", "")) != 64:
+                  failures.append(f"{row.get('path')}: SHA-256 missing")
+              if int(row.get("triangleCount", 0)) <= 0:
+                  failures.append(f"{row.get('path')}: no measurable triangles")
+          summary = report.get("summary", {})
+          if summary.get("checksumPass") != 2 or summary.get("checksumFail") != 0:
+              failures.append(f"checksum result not 2/2 PASS: {summary}")
+          if summary.get("topLevelFileCount") != 2:
+              failures.append(f"unexpected source file count: {summary.get('topLevelFileCount')}")
+
+          derivative_path = root / "derived/Tarin_WebPCompat.glb"
+          derivative_report_path = root / "report/Tarin_WebPCompat_report.json"
+          if not derivative_path.is_file() or not derivative_report_path.is_file():
+              failures.append("Tarin WebP compatibility derivative or report is missing")
+              derivative_report = {}
+              derivative_sha = ""
+          else:
+              derivative_report = json.loads(derivative_report_path.read_text(encoding="utf-8"))
+              derivative_sha = hashlib.sha256(derivative_path.read_bytes()).hexdigest()
+          if derivative_sha != derivative_report.get("outputSha256"):
+              failures.append("Tarin derivative SHA-256 mismatch")
+          if not derivative_report.get("meshoptPayloadPrefixPreserved"):
+              failures.append("Tarin derivative did not preserve original compressed BIN prefix")
+          if not derivative_report.get("meshesAndNodesPreserved"):
+              failures.append("Tarin derivative changed mesh or node data")
+          if "EXT_texture_webp" in derivative_report.get("extensionsRequired", []):
+              failures.append("Tarin derivative still requires EXT_texture_webp")
+          if "EXT_meshopt_compression" not in derivative_report.get("extensionsRequired", []):
+              failures.append("Tarin derivative unexpectedly lost EXT_meshopt_compression")
+          if derivative_report.get("skinCount") != 0 or derivative_report.get("animationCount") != 0:
+              failures.append("Tarin derivative changed the source skin/animation inventory unexpectedly")
+
+          output = {
+              "schemaVersion": 1,
+              "scope": "source structure and image compatibility only; no DCC, license, visual, Unity or runtime approval",
+              "summary": summary,
+              "models": [
+                  {
+                      "file": Path(row.get("path", "")).name,
+                      "sha256": row.get("sha256"),
+                      "bytes": row.get("bytes"),
+                      "vertices": row.get("vertexCount"),
+                      "triangles": row.get("triangleCount"),
+                      "materials": row.get("materialCount"),
+                      "images": row.get("imageCount"),
+                      "skins": row.get("skinCount"),
+                      "skinJointCounts": row.get("skinJointCounts"),
+                      "animations": row.get("animations"),
+                      "skinDetails": row.get("skinDetails"),
+                      "primitiveSkinAttributes": row.get("primitiveSkinAttributes"),
+                      "skinningIssues": row.get("skinningIssues"),
+                      "animationDetails": row.get("animationDetails"),
+                      "morphTargetCountsByMesh": row.get("morphTargetCountsByMesh"),
+                      "uvIssues": row.get("uvIssues"),
+                  }
+                  for row in models
+              ],
+              "compatibilityDerivative": {
+                  "file": derivative_path.name,
+                  "sourceSha256": derivative_report.get("sourceSha256"),
+                  "outputSha256": derivative_sha,
+                  "bytes": derivative_path.stat().st_size if derivative_path.is_file() else 0,
+                  "extensionsRequired": derivative_report.get("extensionsRequired"),
+                  "meshoptPayloadPrefixPreserved": derivative_report.get("meshoptPayloadPrefixPreserved"),
+                  "meshesAndNodesPreserved": derivative_report.get("meshesAndNodesPreserved"),
+                  "runtimeApproved": False,
+              },
+              "failures": failures,
+              "approval": {
+                  "sourceImported": False,
+                  "technicalApproved": False,
+                  "runtimeApproved": False
+              }
+          }
+          (root / "preflight_summary.json").write_text(
+              json.dumps(output, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8"
+          )
+          print(json.dumps(output, indent=2, ensure_ascii=False))
+          if failures:
+              raise SystemExit("External character source preflight failed closed.")
+          PY
+
+      - name: Preserve source bytes and forensic reports as a short-lived audit artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEAD-EARTH-External-Character-Source-Preflight
+          path: external-character-preflight/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 0

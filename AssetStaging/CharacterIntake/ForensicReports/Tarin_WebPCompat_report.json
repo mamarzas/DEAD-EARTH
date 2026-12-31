@@ -1,0 +1,59 @@
+{
+  "sourceSha256": "3e18ee2482b2e1839680043610e51ae2005acc2714f7f78355b97396c30ee5fc",
+  "outputSha256": "e59420b1776464076a5183210c8eb9d99478089ccdb25a3875e02435e4f2eb5d",
+  "sourceBytes": 364588,
+  "outputBytes": 2598784,
+  "convertedImages": [
+    {
+      "imageIndex": 0,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "alpha": false,
+      "sourceBytes": 68824,
+      "pngBytes": 974626,
+      "sourceImageSha256": "89487579104d81a81796ee5232258b18608ba1fd252dded8e2edaaf0c2c7d45e",
+      "pngImageSha256": "257c53246ae3e14f5249529ead1c3ddefb6e22abc230e0cc676d08ad17818947",
+      "newBufferView": 8
+    },
+    {
+      "imageIndex": 1,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "alpha": false,
+      "sourceBytes": 58014,
+      "pngBytes": 842419,
+      "sourceImageSha256": "435ee8317e8a573a781193093287c0e23817925b90803c32beefa144eed11c38",
+      "pngImageSha256": "0c0ed7bd5dc190bf89ff8f23ebb9da0860ff480a1554ec142e6cb0179c906898",
+      "newBufferView": 9
+    },
+    {
+      "imageIndex": 2,
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "alpha": false,
+      "sourceBytes": 28572,
+      "pngBytes": 415972,
+      "sourceImageSha256": "800d48619bbc745e87065201a0978aaccf7f72cc29a26c6a720217f19553ebe6",
+      "pngImageSha256": "388766e3b9a3c602bf8c17da4f5a71bc625e09ef6e416f307fd002e99b1bdbcd",
+      "newBufferView": 10
+    }
+  ],
+  "extensionsUsed": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+  ],
+  "extensionsRequired": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+  ],
+  "meshoptPayloadPrefixPreserved": true,
+  "meshesAndNodesPreserved": true,
+  "sourceModified": false,
+  "skinCount": 0,
+  "animationCount": 0,
+  "runtimeApproved": false,
+  "validation": "GLB container, bufferViews, PNG decode, meshopt ranges, source immutability, mesh and node preservation passed; Unity/DCC import not performed."
+}

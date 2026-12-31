@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "createdAtUtc": "2026-12-31T00:32:13-05:00",
+  "purpose": "Non-runtime character source staging. This registry is not an import or production approval.",
+  "project": "DEAD-EARTH",
+  "stagingRoot": "AssetStaging/",
+  "sourceFiles": [
+    {
+      "path": "AssetStaging/SourceAssets/Character_Tarin_Creations3D_Source.glb",
+      "sha256": "3e18ee2482b2e1839680043610e51ae2005acc2714f7f78355b97396c30ee5fc",
+      "bytes": 364588,
+      "vertices": 11088,
+      "triangles": 17914,
+      "meshes": 1,
+      "materials": 1,
+      "images": 3,
+      "uvSetPrimitiveCounts": {
+        "TEXCOORD_0": 1
+      },
+      "skinCount": 0,
+      "skinJointCounts": [],
+      "animationCount": 0,
+      "animations": [],
+      "license": "Creations3D generated output; commercial use is subject to third-party rights and source-input provenance review.",
+      "role": "BLACKTIDE static visual candidate",
+      "productionState": "candidate_external_unreviewed",
+      "sourceImported": false,
+      "technicalApproved": false,
+      "runtimeApproved": false
+    },
+    {
+      "path": "AssetStaging/SourceAssets/Character_Mint_RealisticMan_CC0_Source.glb",
+      "sha256": "a5e57c33f8f0347a049c4a62cb50afa330f6b2b7f7a6adece90824422b8ed2ae",
+      "bytes": 1170180,
+      "vertices": 12804,
+      "triangles": 19622,
+      "meshes": 1,
+      "materials": 1,
+      "images": 3,
+      "uvSetPrimitiveCounts": {
+        "TEXCOORD_0": 1
+      },
+      "skinCount": 0,
+      "skinJointCounts": [],
+      "animationCount": 0,
+      "animations": [],
+      "license": "Publisher declares CC0 1.0 for this specific static model and its embedded textures.",
+      "role": "SURVIVORS static base-mesh candidate",
+      "productionState": "candidate_external_unreviewed",
+      "sourceImported": false,
+      "technicalApproved": false,
+      "runtimeApproved": false
+    },
+    {
+      "path": "AssetStaging/SourceAssets/Character_Mint_RealisticHuman_CC0_StaticVariant.glb",
+      "sha256": "7ea3a18461b761e5dbadf9eefe5ed2fa6e289427ac49cc53ba0f1928349aff09",
+      "bytes": 1327104,
+      "vertices": 13488,
+      "triangles": 19602,
+      "meshes": 1,
+      "materials": 1,
+      "images": 3,
+      "uvSetPrimitiveCounts": {
+        "TEXCOORD_0": 1
+      },
+      "skinCount": 0,
+      "skinJointCounts": [],
+      "animationCount": 0,
+      "animations": [],
+      "license": "Publisher declares CC0 1.0 for the separate static Realistic Human model page and embedded textures.",
+      "role": "SURVIVORS static character variant; not animated",
+      "productionState": "candidate_external_unreviewed",
+      "sourceImported": false,
+      "technicalApproved": false,
+      "runtimeApproved": false
+    }
+  ],
+  "derivedFiles": [
+    {
+      "path": "AssetStaging/Derived/Characters/BLACKTIDE/Tarin_WebPCompat.glb",
+      "sourceSha256": "3e18ee2482b2e1839680043610e51ae2005acc2714f7f78355b97396c30ee5fc",
+      "sha256": "e59420b1776464076a5183210c8eb9d99478089ccdb25a3875e02435e4f2eb5d",
+      "bytes": 2598784,
+      "convertedImages": [
+        {
+          "imageIndex": 0,
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGB",
+          "alpha": false,
+          "sourceBytes": 68824,
+          "pngBytes": 974626,
+          "sourceImageSha256": "89487579104d81a81796ee5232258b18608ba1fd252dded8e2edaaf0c2c7d45e",
+          "pngImageSha256": "257c53246ae3e14f5249529ead1c3ddefb6e22abc230e0cc676d08ad17818947",
+          "newBufferView": 8
+        },
+        {
+          "imageIndex": 1,
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGB",
+          "alpha": false,
+          "sourceBytes": 58014,
+          "pngBytes": 842419,
+          "sourceImageSha256": "435ee8317e8a573a781193093287c0e23817925b90803c32beefa144eed11c38",
+          "pngImageSha256": "0c0ed7bd5dc190bf89ff8f23ebb9da0860ff480a1554ec142e6cb0179c906898",
+          "newBufferView": 9
+        },
+        {
+          "imageIndex": 2,
+          "width": 1024,
+          "height": 1024,
+          "mode": "RGB",
+          "alpha": false,
+          "sourceBytes": 28572,
+          "pngBytes": 415972,
+          "sourceImageSha256": "800d48619bbc745e87065201a0978aaccf7f72cc29a26c6a720217f19553ebe6",
+          "pngImageSha256": "388766e3b9a3c602bf8c17da4f5a71bc625e09ef6e416f307fd002e99b1bdbcd",
+          "newBufferView": 10
+        }
+      ],
+      "extensionsRequired": [
+        "EXT_meshopt_compression",
+        "KHR_mesh_quantization"
+      ],
+      "meshoptPayloadPrefixPreserved": true,
+      "meshesAndNodesPreserved": true,
+      "sourceModified": false,
+      "runtimeApproved": false
+    }
+  ],
+  "existingProjectCharacterAssets": [
+    {
+      "id": "ajax-reference",
+      "path": "ArtSource/Ajax/Models/AjaxReference.glb",
+      "state": "existing_project_source",
+      "note": "Existing Ajax reference model; preserve original path and identifiers."
+    },
+    {
+      "id": "ajax-rigged",
+      "path": "ArtSource/Ajax/Models/AjaxRigged.glb",
+      "state": "existing_project_candidate",
+      "note": "Existing Ajax rigged model; separate production validation remains authoritative."
+    },
+    {
+      "id": "army-character-1",
+      "path": "Assets/ArtSource/Characters/ExternalUnreviewed/ArmyCharacter1/army_character_1.glb",
+      "state": "existing_external_unreviewed",
+      "note": "Existing model already in the repository; not moved, imported or approved by this staging step."
+    },
+    {
+      "id": "soldier-character",
+      "path": "AssetStaging/SourceAssets/soldier_character.glb",
+      "state": "existing_static_reference_only",
+      "note": "Existing quarantined source asset; static reference only until rights and art review."
+    }
+  ],
+  "existingQuarantinedCharacterPackages": [
+    {
+      "file": "blacktail.zip",
+      "decision": "QUARANTINE_THIRD_PARTY_IP"
+    },
+    {
+      "file": "blue-archive-kaiser-pmc-military-robots.zip",
+      "decision": "QUARANTINE_THIRD_PARTY_IP"
+    },
+    {
+      "file": "clone-vulcanic-shock-trooper-phase-ii.zip",
+      "decision": "QUARANTINE_THIRD_PARTY_IP"
+    },
+    {
+      "file": "combine_hazmat.glb",
+      "decision": "QUARANTINE_THIRD_PARTY_IP_AND_STYLE"
+    },
+    {
+      "file": "girl-cartoon-cyber-by-oscar-creativo.zip",
+      "decision": "QUARANTINE_CONFLICTING_TERMS_AND_ART_DIRECTION"
+    },
+    {
+      "file": "Stormtrooper_Imperial_Helmet_Oscar_creativo.usdz",
+      "decision": "QUARANTINE_THIRD_PARTY_IP"
+    }
+  ],
+  "counts": {
+    "newSourceFilesStaged": 3,
+    "derivedFilesStaged": 1,
+    "existingProjectCharacterAssets": 4,
+    "quarantinedPackages": 6,
+    "sourceImported": 0,
+    "technicalApproved": 0,
+    "runtimeApproved": 0,
+    "animatedSourceFilesStaged": 0
+  },
+  "policy": {
+    "binaryOriginalsImmutable": true,
+    "gitLfsRequired": true,
+    "unityAssetsFolderWrites": false,
+    "metaGuidGeneration": false,
+    "runtimeManifestsChanged": false,
+    "scenePrefabChanges": false,
+    "unlicensedOrThirdPartyQuarantinedSourcesPromoted": false
+  },
+  "forensicSummary": {
+    "topLevelFileCount": 3,
+    "topLevelBytes": 2861872,
+    "topLevelFormats": {
+      ".glb": 3
+    },
+    "extractedFileCount": 0,
+    "extractedFormats": {},
+    "zipCount": 0,
+    "zipStatusCounts": {},
+    "modelCount": 3,
+    "modelFormatCounts": {
+      "GLB": 3
+    },
+    "exactDuplicateHashGroups": 0,
+    "checksumPass": 3,
+    "checksumFail": 0,
+    "checksumMissing": 0,
+    "errors": 0,
+    "usdCoreAvailable": false
+  },
+  "derivativeValidation": {
+    "sourceSha256": "3e18ee2482b2e1839680043610e51ae2005acc2714f7f78355b97396c30ee5fc",
+    "outputSha256": "e59420b1776464076a5183210c8eb9d99478089ccdb25a3875e02435e4f2eb5d",
+    "sourceBytes": 364588,
+    "outputBytes": 2598784,
+    "convertedImages": [
+      {
+        "imageIndex": 0,
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "alpha": false,
+        "sourceBytes": 68824,
+        "pngBytes": 974626,
+        "sourceImageSha256": "89487579104d81a81796ee5232258b18608ba1fd252dded8e2edaaf0c2c7d45e",
+        "pngImageSha256": "257c53246ae3e14f5249529ead1c3ddefb6e22abc230e0cc676d08ad17818947",
+        "newBufferView": 8
+      },
+      {
+        "imageIndex": 1,
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "alpha": false,
+        "sourceBytes": 58014,
+        "pngBytes": 842419,
+        "sourceImageSha256": "435ee8317e8a573a781193093287c0e23817925b90803c32beefa144eed11c38",
+        "pngImageSha256": "0c0ed7bd5dc190bf89ff8f23ebb9da0860ff480a1554ec142e6cb0179c906898",
+        "newBufferView": 9
+      },
+      {
+        "imageIndex": 2,
+        "width": 1024,
+        "height": 1024,
+        "mode": "RGB",
+        "alpha": false,
+        "sourceBytes": 28572,
+        "pngBytes": 415972,
+        "sourceImageSha256": "800d48619bbc745e87065201a0978aaccf7f72cc29a26c6a720217f19553ebe6",
+        "pngImageSha256": "388766e3b9a3c602bf8c17da4f5a71bc625e09ef6e416f307fd002e99b1bdbcd",
+        "newBufferView": 10
+      }
+    ],
+    "extensionsUsed": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "extensionsRequired": [
+      "EXT_meshopt_compression",
+      "KHR_mesh_quantization"
+    ],
+    "meshoptPayloadPrefixPreserved": true,
+    "meshesAndNodesPreserved": true,
+    "sourceModified": false,
+    "skinCount": 0,
+    "animationCount": 0,
+    "runtimeApproved": false,
+    "validation": "GLB container, bufferViews, PNG decode, meshopt ranges, source immutability, mesh and node preservation passed; Unity/DCC import not performed."
+  },
+  "animatedSourcePending": {
+    "sourceUrl": "https://mint.gg/api/moving-packs/free/realistic-human",
+    "license": "Publisher advertises the separate animated model as CC0 1.0; exact animated binary not yet retrieved or hashed.",
+    "role": "SURVIVORS animated base candidate; separately advertised 17-bone / 16-motion GLB",
+    "productionState": "deferred_animated_download_not_retrieved",
+    "reason": "The direct /download/realistic-human.glb file staged above is static (0 skins, 0 animations); it must not be conflated with the separate moving-pack download.",
+    "sourceImported": false,
+    "technicalApproved": false,
+    "runtimeApproved": false
+  },
+  "lastUpdatedUtc": "2026-12-31T05:40:00Z"
+}

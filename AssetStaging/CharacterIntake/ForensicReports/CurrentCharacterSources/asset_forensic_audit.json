@@ -1,0 +1,561 @@
+{
+  "schemaVersion": 1,
+  "scope": "source-package forensic inventory; not Unity approval",
+  "summary": {
+    "topLevelFileCount": 3,
+    "topLevelBytes": 2861872,
+    "topLevelFormats": {
+      ".glb": 3
+    },
+    "extractedFileCount": 0,
+    "extractedFormats": {},
+    "zipCount": 0,
+    "zipStatusCounts": {},
+    "modelCount": 3,
+    "modelFormatCounts": {
+      "GLB": 3
+    },
+    "exactDuplicateHashGroups": 0,
+    "checksumPass": 3,
+    "checksumFail": 0,
+    "checksumMissing": 0,
+    "errors": 0,
+    "usdCoreAvailable": false
+  },
+  "topLevelFiles": [
+    {
+      "path": "audit-source/MintAnimated.glb",
+      "bytes": 1327104,
+      "sha256": "7ea3a18461b761e5dbadf9eefe5ed2fa6e289427ac49cc53ba0f1928349aff09",
+      "expectedSha256": "7ea3a18461b761e5dbadf9eefe5ed2fa6e289427ac49cc53ba0f1928349aff09",
+      "checksum": "PASS",
+      "format": ".glb"
+    },
+    {
+      "path": "audit-source/MintStatic.glb",
+      "bytes": 1170180,
+      "sha256": "a5e57c33f8f0347a049c4a62cb50afa330f6b2b7f7a6adece90824422b8ed2ae",
+      "expectedSha256": "a5e57c33f8f0347a049c4a62cb50afa330f6b2b7f7a6adece90824422b8ed2ae",
+      "checksum": "PASS",
+      "format": ".glb"
+    },
+    {
+      "path": "audit-source/Tarin.glb",
+      "bytes": 364588,
+      "sha256": "3e18ee2482b2e1839680043610e51ae2005acc2714f7f78355b97396c30ee5fc",
+      "expectedSha256": "3e18ee2482b2e1839680043610e51ae2005acc2714f7f78355b97396c30ee5fc",
+      "checksum": "PASS",
+      "format": ".glb"
+    }
+  ],
+  "archives": [],
+  "files": [],
+  "models": [
+    {
+      "path": "audit-source/MintAnimated.glb",
+      "format": "GLB",
+      "sha256": "7ea3a18461b761e5dbadf9eefe5ed2fa6e289427ac49cc53ba0f1928349aff09",
+      "bytes": 1327104,
+      "sceneCount": 1,
+      "nodeCount": 1,
+      "meshCount": 1,
+      "primitiveCount": 1,
+      "vertexCount": 13488,
+      "triangleCount": 19602,
+      "materialCount": 1,
+      "materials": [
+        {
+          "index": 0,
+          "name": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": false,
+          "metallicFactor": 1.0,
+          "roughnessFactor": 1.0,
+          "maps": {
+            "baseColor": {
+              "textureIndex": 0,
+              "imageIndex": 0,
+              "image": {
+                "index": 0,
+                "name": "diffuse",
+                "mimeType": "image/jpeg",
+                "source": "bufferView",
+                "resolution": {
+                  "width": 2048,
+                  "height": 2048,
+                  "format": "JPEG",
+                  "mode": "RGB"
+                }
+              }
+            },
+            "metallicRoughness": {
+              "textureIndex": 1,
+              "imageIndex": 1,
+              "image": {
+                "index": 1,
+                "name": "orm",
+                "mimeType": "image/jpeg",
+                "source": "bufferView",
+                "resolution": {
+                  "width": 2048,
+                  "height": 2048,
+                  "format": "JPEG",
+                  "mode": "RGB"
+                }
+              }
+            },
+            "normal": {
+              "textureIndex": 2,
+              "imageIndex": 2,
+              "image": {
+                "index": 2,
+                "name": "normal",
+                "mimeType": "image/jpeg",
+                "source": "bufferView",
+                "resolution": {
+                  "width": 2048,
+                  "height": 2048,
+                  "format": "JPEG",
+                  "mode": "RGB"
+                }
+              }
+            },
+            "occlusion": null,
+            "emissive": null
+          }
+        }
+      ],
+      "imageCount": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "diffuse",
+          "mimeType": "image/jpeg",
+          "source": "bufferView",
+          "resolution": {
+            "width": 2048,
+            "height": 2048,
+            "format": "JPEG",
+            "mode": "RGB"
+          }
+        },
+        {
+          "index": 1,
+          "name": "orm",
+          "mimeType": "image/jpeg",
+          "source": "bufferView",
+          "resolution": {
+            "width": 2048,
+            "height": 2048,
+            "format": "JPEG",
+            "mode": "RGB"
+          }
+        },
+        {
+          "index": 2,
+          "name": "normal",
+          "mimeType": "image/jpeg",
+          "source": "bufferView",
+          "resolution": {
+            "width": 2048,
+            "height": 2048,
+            "format": "JPEG",
+            "mode": "RGB"
+          }
+        }
+      ],
+      "uvSetPrimitiveCounts": {
+        "TEXCOORD_0": 1
+      },
+      "uvIssues": [],
+      "normalPrimitiveCount": 1,
+      "tangentPrimitiveCount": 0,
+      "skinCount": 0,
+      "skinJointCounts": [],
+      "skinDetails": [],
+      "primitiveSkinAttributes": [
+        {
+          "meshIndex": 0,
+          "meshName": null,
+          "primitiveIndex": 0,
+          "jointAttributes": {},
+          "weightAttributes": {},
+          "pairedInfluenceSets": [],
+          "missingWeightSets": [],
+          "missingJointSets": []
+        }
+      ],
+      "skinningIssues": [],
+      "morphTargetCountsByMesh": [
+        0
+      ],
+      "animationCount": 0,
+      "animations": [],
+      "animationDetails": [],
+      "primitives": [
+        {
+          "meshIndex": 0,
+          "meshName": null,
+          "primitiveIndex": 0,
+          "vertices": 13488,
+          "triangles": 19602,
+          "mode": 4,
+          "indices": 58806,
+          "materialIndex": 0,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ],
+          "positionMin": [
+            -0.3602072298526764,
+            -0.9486512541770935,
+            -0.18463203310966492
+          ],
+          "positionMax": [
+            0.3613181412220001,
+            0.952071487903595,
+            0.18423330783843994
+          ]
+        }
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "bufferBytes": 1325180,
+      "boundsNote": "Accessor-local POSITION bounds only; scene transforms, world-axis orientation, humanoid Avatar mapping and measured joint deformation require DCC/Unity review.",
+      "skinningValidationNote": "JOINTS_n/WEIGHTS_n presence and accessor declarations are inventoried; vertex-level weight normalization, maximum non-zero influences and bind-pose deformation are not numerically certified by this static audit."
+    },
+    {
+      "path": "audit-source/MintStatic.glb",
+      "format": "GLB",
+      "sha256": "a5e57c33f8f0347a049c4a62cb50afa330f6b2b7f7a6adece90824422b8ed2ae",
+      "bytes": 1170180,
+      "sceneCount": 1,
+      "nodeCount": 1,
+      "meshCount": 1,
+      "primitiveCount": 1,
+      "vertexCount": 12804,
+      "triangleCount": 19622,
+      "materialCount": 1,
+      "materials": [
+        {
+          "index": 0,
+          "name": null,
+          "alphaMode": "OPAQUE",
+          "doubleSided": false,
+          "metallicFactor": 1.0,
+          "roughnessFactor": 1.0,
+          "maps": {
+            "baseColor": {
+              "textureIndex": 0,
+              "imageIndex": 0,
+              "image": {
+                "index": 0,
+                "name": "diffuse",
+                "mimeType": "image/jpeg",
+                "source": "bufferView",
+                "resolution": {
+                  "width": 2048,
+                  "height": 2048,
+                  "format": "JPEG",
+                  "mode": "RGB"
+                }
+              }
+            },
+            "metallicRoughness": {
+              "textureIndex": 1,
+              "imageIndex": 1,
+              "image": {
+                "index": 1,
+                "name": "orm",
+                "mimeType": "image/jpeg",
+                "source": "bufferView",
+                "resolution": {
+                  "width": 2048,
+                  "height": 2048,
+                  "format": "JPEG",
+                  "mode": "RGB"
+                }
+              }
+            },
+            "normal": {
+              "textureIndex": 2,
+              "imageIndex": 2,
+              "image": {
+                "index": 2,
+                "name": "normal",
+                "mimeType": "image/jpeg",
+                "source": "bufferView",
+                "resolution": {
+                  "width": 2048,
+                  "height": 2048,
+                  "format": "JPEG",
+                  "mode": "RGB"
+                }
+              }
+            },
+            "occlusion": null,
+            "emissive": null
+          }
+        }
+      ],
+      "imageCount": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "diffuse",
+          "mimeType": "image/jpeg",
+          "source": "bufferView",
+          "resolution": {
+            "width": 2048,
+            "height": 2048,
+            "format": "JPEG",
+            "mode": "RGB"
+          }
+        },
+        {
+          "index": 1,
+          "name": "orm",
+          "mimeType": "image/jpeg",
+          "source": "bufferView",
+          "resolution": {
+            "width": 2048,
+            "height": 2048,
+            "format": "JPEG",
+            "mode": "RGB"
+          }
+        },
+        {
+          "index": 2,
+          "name": "normal",
+          "mimeType": "image/jpeg",
+          "source": "bufferView",
+          "resolution": {
+            "width": 2048,
+            "height": 2048,
+            "format": "JPEG",
+            "mode": "RGB"
+          }
+        }
+      ],
+      "uvSetPrimitiveCounts": {
+        "TEXCOORD_0": 1
+      },
+      "uvIssues": [],
+      "normalPrimitiveCount": 1,
+      "tangentPrimitiveCount": 0,
+      "skinCount": 0,
+      "skinJointCounts": [],
+      "skinDetails": [],
+      "primitiveSkinAttributes": [
+        {
+          "meshIndex": 0,
+          "meshName": null,
+          "primitiveIndex": 0,
+          "jointAttributes": {},
+          "weightAttributes": {},
+          "pairedInfluenceSets": [],
+          "missingWeightSets": [],
+          "missingJointSets": []
+        }
+      ],
+      "skinningIssues": [],
+      "morphTargetCountsByMesh": [
+        0
+      ],
+      "animationCount": 0,
+      "animations": [],
+      "animationDetails": [],
+      "primitives": [
+        {
+          "meshIndex": 0,
+          "meshName": null,
+          "primitiveIndex": 0,
+          "vertices": 12804,
+          "triangles": 19622,
+          "mode": 4,
+          "indices": 58866,
+          "materialIndex": 0,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0"
+          ],
+          "positionMin": [
+            -0.3529075086116791,
+            -0.9465909004211426,
+            -0.1783943623304367
+          ],
+          "positionMax": [
+            0.3529820144176483,
+            0.9576828479766846,
+            0.17291231453418732
+          ]
+        }
+      ],
+      "extensionsUsed": [],
+      "extensionsRequired": [],
+      "bufferBytes": 1168256,
+      "boundsNote": "Accessor-local POSITION bounds only; scene transforms, world-axis orientation, humanoid Avatar mapping and measured joint deformation require DCC/Unity review.",
+      "skinningValidationNote": "JOINTS_n/WEIGHTS_n presence and accessor declarations are inventoried; vertex-level weight normalization, maximum non-zero influences and bind-pose deformation are not numerically certified by this static audit."
+    },
+    {
+      "path": "audit-source/Tarin.glb",
+      "format": "GLB",
+      "sha256": "3e18ee2482b2e1839680043610e51ae2005acc2714f7f78355b97396c30ee5fc",
+      "bytes": 364588,
+      "sceneCount": 1,
+      "nodeCount": 3,
+      "meshCount": 1,
+      "primitiveCount": 1,
+      "vertexCount": 11088,
+      "triangleCount": 17914,
+      "materialCount": 1,
+      "materials": [
+        {
+          "index": 0,
+          "name": "tripo_material_43e5f7a0-4216-4c49-afff-38c3e9ee79a7",
+          "alphaMode": "OPAQUE",
+          "doubleSided": false,
+          "metallicFactor": 1.0,
+          "roughnessFactor": 1.0,
+          "maps": {
+            "baseColor": {
+              "textureIndex": 0,
+              "imageIndex": null,
+              "image": null
+            },
+            "metallicRoughness": {
+              "textureIndex": 2,
+              "imageIndex": null,
+              "image": null
+            },
+            "normal": {
+              "textureIndex": 1,
+              "imageIndex": null,
+              "image": null
+            },
+            "occlusion": null,
+            "emissive": null
+          }
+        }
+      ],
+      "imageCount": 3,
+      "images": [
+        {
+          "index": 0,
+          "name": "Color_43e5f7a0-4216-4c49-afff-38c3e9ee79a7",
+          "mimeType": "image/webp",
+          "source": "bufferView",
+          "resolution": {
+            "width": 1024,
+            "height": 1024,
+            "format": "WEBP",
+            "mode": "RGB"
+          }
+        },
+        {
+          "index": 1,
+          "name": "ORM_43e5f7a0-4216-4c49-afff-38c3e9ee79a7",
+          "mimeType": "image/webp",
+          "source": "bufferView",
+          "resolution": {
+            "width": 1024,
+            "height": 1024,
+            "format": "WEBP",
+            "mode": "RGB"
+          }
+        },
+        {
+          "index": 2,
+          "name": "NormalGL_43e5f7a0-4216-4c49-afff-38c3e9ee79a7",
+          "mimeType": "image/webp",
+          "source": "bufferView",
+          "resolution": {
+            "width": 1024,
+            "height": 1024,
+            "format": "WEBP",
+            "mode": "RGB"
+          }
+        }
+      ],
+      "uvSetPrimitiveCounts": {
+        "TEXCOORD_0": 1
+      },
+      "uvIssues": [],
+      "normalPrimitiveCount": 1,
+      "tangentPrimitiveCount": 1,
+      "skinCount": 0,
+      "skinJointCounts": [],
+      "skinDetails": [],
+      "primitiveSkinAttributes": [
+        {
+          "meshIndex": 0,
+          "meshName": "tripo_mesh_43e5f7a0-4216-4c49-afff-38c3e9ee79a7",
+          "primitiveIndex": 0,
+          "jointAttributes": {},
+          "weightAttributes": {},
+          "pairedInfluenceSets": [],
+          "missingWeightSets": [],
+          "missingJointSets": []
+        }
+      ],
+      "skinningIssues": [],
+      "morphTargetCountsByMesh": [
+        0
+      ],
+      "animationCount": 0,
+      "animations": [],
+      "animationDetails": [],
+      "primitives": [
+        {
+          "meshIndex": 0,
+          "meshName": "tripo_mesh_43e5f7a0-4216-4c49-afff-38c3e9ee79a7",
+          "primitiveIndex": 0,
+          "vertices": 11088,
+          "triangles": 17914,
+          "mode": 4,
+          "indices": 53742,
+          "materialIndex": 0,
+          "attributes": [
+            "NORMAL",
+            "POSITION",
+            "TANGENT",
+            "TEXCOORD_0"
+          ],
+          "positionMin": [
+            -8168,
+            -32767,
+            -27687
+          ],
+          "positionMax": [
+            8168,
+            32767,
+            27687
+          ]
+        }
+      ],
+      "extensionsUsed": [
+        "EXT_meshopt_compression",
+        "EXT_texture_webp",
+        "KHR_mesh_quantization"
+      ],
+      "extensionsRequired": [
+        "EXT_meshopt_compression",
+        "EXT_texture_webp",
+        "KHR_mesh_quantization"
+      ],
+      "bufferBytes": 734704,
+      "boundsNote": "Accessor-local POSITION bounds only; scene transforms, world-axis orientation, humanoid Avatar mapping and measured joint deformation require DCC/Unity review.",
+      "skinningValidationNote": "JOINTS_n/WEIGHTS_n presence and accessor declarations are inventoried; vertex-level weight normalization, maximum non-zero influences and bind-pose deformation are not numerically certified by this static audit."
+    }
+  ],
+  "exactDuplicates": {},
+  "errors": [],
+  "limitations": [
+    "No files were executed.",
+    "ZIP extraction and CRC validation were attempted for safe, bounded members only.",
+    "Skipped members and failed parses are not approvals.",
+    "Visual realism, animation/deformation, Unity import, collision, runtime and Android performance require separate review."
+  ]
+}
