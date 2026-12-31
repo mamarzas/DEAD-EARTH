@@ -241,6 +241,29 @@
           "parserErrors": 0,
           "artifactId": 18304873613,
           "artifactRetentionUntil": "2027-01-07T05:09:30Z"
+        },
+        "compatibilityDerivative": {
+          "fileName": "Tarin_WebPCompat.glb",
+          "sourceSha256": "3e18ee2482b2e1839680043610e51ae2005acc2714f7f78355b97396c30ee5fc",
+          "outputSha256": "e59420b1776464076a5183210c8eb9d99478089ccdb25a3875e02435e4f2eb5d",
+          "bytes": 2598784,
+          "imageFormat": "PNG",
+          "imageDimensions": [
+            1024,
+            1024
+          ],
+          "convertedImageCount": 3,
+          "extensionsRequired": [
+            "EXT_meshopt_compression",
+            "KHR_mesh_quantization"
+          ],
+          "removedExtension": "EXT_texture_webp",
+          "meshoptPayloadPrefixPreserved": true,
+          "meshesAndNodesPreserved": true,
+          "sourceModified": false,
+          "runtimeApproved": false,
+          "validationWorkflowRun": 52907589705,
+          "artifactId": 18305712950
         }
       },
       "blockers": [
@@ -251,7 +274,7 @@
         "Creations3D terms allow commercial use of generated results subject to third-party rights. Preserve account/model provenance and verify that all inputs and recognizable third-party elements are clear before redistribution or release.",
         "The generation prompt does not encode Tarin Vale's authored facial identity (narrow cheekbones, hooked nose, healed brow cut, close stubble and chipped incisor). Do not assign canonical Tarin identity without art-direction review."
       ],
-      "next": "Preserve the original bytes. Create a separately versioned derivative that replaces WebP textures with supported PNG/JPEG images, validate the resulting GLB and hashes, then review in DCC and Unity. Only after pose/orientation approval should a real Humanoid skeleton, skin weights, required BLACKTIDE clips, LOD0-LOD3 and actor sockets be authored.",
+      "next": "Keep original and compatibility derivative side by side. The derivative now passes the automated GLB/Pillow preflight and importer-extension cleanup, but still has no skeleton, weights, animation, LODs or Actor sockets. Next gate is DCC visual/orientation review, then author rig/weights, clip coverage and LODs before Unity import/runtime assessment.",
       "profile": "combat_humanoid",
       "runtimeApproved": false
     },
@@ -1401,5 +1424,5 @@
       "runtimeApproved": false
     }
   ],
-  "lastUpdatedUtc": "2026-12-31T05:10:00Z"
+  "lastUpdatedUtc": "2026-12-31T05:20:30Z"
 }
