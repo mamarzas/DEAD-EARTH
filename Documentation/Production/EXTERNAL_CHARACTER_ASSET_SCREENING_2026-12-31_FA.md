@@ -220,7 +220,7 @@ Clipهای الزامی:
 
 # الحاقیه‌ی اجرایی — غربال عمیق‌تر منابع و نامزدهای واقعی
 **به‌روزرسانی:** 2026-12-31  
-**وضعیت رجیستری:** 24 رکورد نامزد؛ هیچ‌کدام هنوز `runtime_approved` نیستند.
+**وضعیت رجیستری:** 25 رکورد نامزد؛ هیچ‌کدام هنوز `runtime_approved` نیستند.
 
 ## 9. یافته‌های جدید با ارزش بالاتر
 
@@ -319,4 +319,16 @@ Mint برای 48 مدل مردانه GLB با مجوز CC0 1.0، تعداد 18,6
 - Asset Store: هیچ بسته‌ی پولی خریداری نشده است. خرید هر کدام نیازمند اجازه‌ی صریح و حساب هزینه‌ی جداست؛ خرید 4.3GB و 3.2GB پیش از دسترسی به Sample/metadata و بودجه‌ی Storage منطقی نیست.
 - Unity Editor، Blender UI، PlayMode و Android Device QA در این محیط در دسترس نبودند؛ هیچ‌کدام اجرا نشده‌اند.
 
-**خروجی این الحاقیه:** فهرست رجیستری از 16 به 24 رکورد گسترش یافت. این کار یک Asset Intake/Selection Gate است، نه پذیرش Runtime. هنوز هیچ مدل خارجی جدیدی در بازی نصب یا فعال نیست.
+**خروجی این الحاقیه:** فهرست رجیستری از 16 به 25 رکورد گسترش یافت. این کار یک Asset Intake/Selection Gate است، نه پذیرش Runtime. هنوز هیچ مدل خارجی جدیدی در بازی نصب یا فعال نیست.
+
+
+
+### 9.8 INFECTED — منبع تکمیلی برای لباس/جنسیت/انیمیشن: Zombie Survival Pack
+
+یک پکیج Unity 6 URP با 19 Zombie Prefab معرفی شده است: 13 لباس/ظاهر مردانه، پنج ظاهر زنانه و یک Crawler بدون پا. یک Survivor قابل‌بازی و 99 Clip نیز دارد. برای زامبی‌ها سه خانواده‌ی حرکتی Walker/Runner/Crawler و Clipهای Idle/Walk/Run/Attack/Claw/Hit/Turn/Death/Crawl اعلام شده‌اند؛ برای Survivor هم Blend Shapeهای Heavy/Muscular/Gaunt ذکر شده است. حجم حدود 962.8 MB و قیمت فهرست‌شده 39.99 دلار است. نسخه‌ی فهرست‌شده Unity 6000.6.3f1 با URP است.
+
+**نکته‌ی مهم:** این پکیج یک کیت بازی کامل است: Building، Vehicle، Weapon، Day/Night، Wave AI، Sight/Sound AI و NavMesh خودش را هم دارد. ما فقط می‌توانیم Mesh/Rig/Animationهای منتخب را ارزیابی کنیم؛ هیچ Player Controller، AI، Weapon System، Save owner یا Scene template نباید بدون جداسازی و بازبینی وارد DEAD-EARTH شود. صفحه‌ی Asset Store آن را با کلیدواژه‌ی Low Poly هم معرفی می‌کند؛ بنابراین پیش از هر هزینه باید یک نمونه‌ی Walker و یک Crawler در دوربین Third-Person بازبینی شوند. Triangles، Bone count، Material slots، LOD و Texture resolution تک‌تک کاراکترها هنوز در Listing قابل‌تأیید نبودند.
+
+**تصمیم:** Candidate مناسب برای مقایسه‌ی محتوا و Clip coverage، اما نه انتخاب نهایی Art Direction. در رتبه‌بندی پس از Complete Zombie Kit و Crumbling Zombie 2 قرار می‌گیرد تا وقتی یک مدل واقعی و تنظیمات Import آن دیده شوند.
+
+منبع: [Zombie Survival Pack — Unity Asset Store](https://assetstore.unity.com/packages/3d/characters/humanoids/zombie-survival-pack-mesh-rig-animations-props-environment-431518).
