@@ -1,0 +1,166 @@
+name: External Character Source Preflight
+
+on:
+  push:
+    branches:
+      - research/external-character-asset-screening-2026-12-31
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: external-character-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-preflight:
+    name: Download and audit preserved character GLBs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository tools only
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download the two previously preserved source GLBs
+        shell: bash
+        env:
+          TARIN_SOURCE_URL: https://cdn.creativeclaw.co/u/8beccc2a/3d-models/3c6c5ba7-adb7-43aa-af05-4e66f2bb1c07.glb
+          MINT_SOURCE_URL: https://cdn.creativeclaw.co/u/8beccc2a/3d-models/784d489c-895b-497f-b457-5c64197aad52.glb
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE/external-character-preflight"
+          mkdir -p "$root/source" "$root/report"
+
+          fetch_glb() {
+            local label="$1"
+            local url="$2"
+            local target="$root/source/$label.glb"
+            curl --fail --show-error --silent --location \
+              --retry 2 --retry-all-errors --connect-timeout 20 --max-time 180 \
+              --max-filesize 52428800 -o "$target" "$url"
+            local bytes
+            bytes="$(stat -c '%s' "$target")"
+            if (( bytes < 20 || bytes > 52428800 )); then
+              echo "::error::$label source size outside 20 B–50 MiB limit: $bytes"
+              exit 1
+            fi
+            printf '%s %s\n' "$label" "$bytes"
+          }
+
+          fetch_glb "Tarin" "$TARIN_SOURCE_URL"
+          fetch_glb "Mint" "$MINT_SOURCE_URL"
+
+          python - <<'PY'
+          from pathlib import Path
+          import struct
+          root = Path("external-character-preflight/source")
+          for path in sorted(root.glob("*.glb")):
+              raw = path.read_bytes()
+              if raw[:4] != b"glTF":
+                  raise SystemExit(f"{path.name}: not a GLB container")
+              magic, version, declared = struct.unpack_from("<4sII", raw, 0)
+              if magic != b"glTF" or version != 2 or declared != len(raw):
+                  raise SystemExit(
+                      f"{path.name}: invalid GLB header magic={magic!r} "
+                      f"version={version} declared={declared} actual={len(raw)}"
+                  )
+              print(f"{path.name}: GLB v{version}, {len(raw)} bytes, header length verified")
+          PY
+
+          sha256sum "$root"/source/*.glb > "$root/SHA256SUMS.txt"
+
+      - name: Run repository GLB structural forensic audit
+        run: |
+          python Tools/AssetForensics/asset_forensic_audit.py \
+            --source external-character-preflight/source \
+            --checksums external-character-preflight/SHA256SUMS.txt \
+            --out external-character-preflight/report
+
+      - name: Fail closed unless both source GLBs pass structural intake
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("external-character-preflight")
+          report = json.loads((root / "report/asset_forensic_audit.json").read_text(encoding="utf-8"))
+          models = report.get("models", [])
+          expected = {"Tarin.glb", "Mint.glb"}
+          found = {Path(row.get("path", "")).name for row in models}
+          failures = []
+          if found != expected:
+              failures.append(f"expected exactly {sorted(expected)}, found {sorted(found)}")
+          for row in models:
+              if row.get("status") == "PARSE_FAILED":
+                  failures.append(f"{row.get('path')}: {row.get('error')}")
+              if row.get("format") != "GLB":
+                  failures.append(f"{row.get('path')}: unexpected format {row.get('format')}")
+              if len(row.get("sha256", "")) != 64:
+                  failures.append(f"{row.get('path')}: SHA-256 missing")
+              if int(row.get("triangleCount", 0)) <= 0:
+                  failures.append(f"{row.get('path')}: no measurable triangles")
+          summary = report.get("summary", {})
+          if summary.get("checksumPass") != 2 or summary.get("checksumFail") != 0:
+              failures.append(f"checksum result not 2/2 PASS: {summary}")
+          if summary.get("topLevelFileCount") != 2:
+              failures.append(f"unexpected source file count: {summary.get('topLevelFileCount')}")
+          output = {
+              "schemaVersion": 1,
+              "scope": "external-source structural preflight only; no license, visual, Unity or runtime approval",
+              "summary": summary,
+              "models": [
+                  {
+                      "file": Path(row.get("path", "")).name,
+                      "sha256": row.get("sha256"),
+                      "bytes": row.get("bytes"),
+                      "vertices": row.get("vertexCount"),
+                      "triangles": row.get("triangleCount"),
+                      "materials": row.get("materialCount"),
+                      "images": row.get("imageCount"),
+                      "skins": row.get("skinCount"),
+                      "skinJointCounts": row.get("skinJointCounts"),
+                      "animations": row.get("animations"),
+                      "skinDetails": row.get("skinDetails"),
+                      "primitiveSkinAttributes": row.get("primitiveSkinAttributes"),
+                      "skinningIssues": row.get("skinningIssues"),
+                      "animationDetails": row.get("animationDetails"),
+                      "morphTargetCountsByMesh": row.get("morphTargetCountsByMesh"),
+                      "uvIssues": row.get("uvIssues"),
+                  }
+                  for row in models
+              ],
+              "failures": failures,
+              "approval": {
+                  "sourceImported": False,
+                  "technicalApproved": False,
+                  "runtimeApproved": False
+              }
+          }
+          (root / "preflight_summary.json").write_text(
+              json.dumps(output, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8"
+          )
+          print(json.dumps(output, indent=2, ensure_ascii=False))
+          if failures:
+              raise SystemExit("External character source preflight failed closed.")
+          PY
+
+      - name: Preserve source bytes and forensic reports as a short-lived audit artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEAD-EARTH-External-Character-Source-Preflight
+          path: external-character-preflight/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 0
