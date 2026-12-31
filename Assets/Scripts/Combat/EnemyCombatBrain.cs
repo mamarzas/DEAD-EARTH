@@ -1357,7 +1357,10 @@ namespace DeadEarth.Combat
                 if (coverMoveTargetIsPeek) coverPeekEndAt = Time.time + Random.Range(0.62f, 0.95f);
                 else nextCoverPeekAt = Time.time + Random.Range(0.85f, 1.45f);
             }
-            ClearTacticalCommit(action != EnemyTacticalAction.MoveToCover);
+            // Successful cover/flank positions remain reserved while the actor occupies them.
+            bool keepReservation = action == EnemyTacticalAction.MoveToCover ||
+                action == EnemyTacticalAction.Flank;
+            ClearTacticalCommit(!keepReservation);
             activeAction = EnemyTacticalAction.HoldAndFire;
             if (agent && agent.enabled && agent.isOnNavMesh) agent.isStopped = true;
             nextAttack = Mathf.Min(nextAttack, Time.time + 0.2f);

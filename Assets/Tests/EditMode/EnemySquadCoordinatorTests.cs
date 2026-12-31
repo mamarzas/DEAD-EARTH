@@ -101,6 +101,45 @@ namespace DeadEarth.Tests
             Assert.AreEqual(1, coordinator.PendingIntelCountFor(peer));
         }
 
+        [Test]
+        public void ExistingOwnerCannotMoveItsClaimIntoAnotherOwnersReservedRadius()
+        {
+            var first = CreateBrain();
+            var second = CreateBrain();
+            coordinator.Register(first);
+            coordinator.Register(second);
+            Vector3 firstPosition = Vector3.zero;
+            Vector3 secondPosition = new Vector3(5f, 0f, 0f);
+
+            Assert.IsTrue(coordinator.TryReserveTacticalPosition(second, secondPosition));
+            Assert.IsTrue(coordinator.TryReserveTacticalPosition(first, firstPosition));
+            Assert.IsFalse(coordinator.TryReserveTacticalPosition(first, secondPosition));
+            Assert.IsTrue(coordinator.OwnsTacticalPosition(first, firstPosition));
+        }
+
+        [Test]
+        public void SharedTacticalReservationIsReleasedWhenCoordinatorDisables()
+        {
+            EnemyCombatBrain owner = CreateBrain("reservation-disable");
+            coordinator.Register(owner, "reservation-squad", false);
+            Vector3 position = new Vector3(3f, 0f, 7f);
+            Assert.IsTrue(coordinator.TryReserveTacticalPosition(owner, position));
+            Assert.IsTrue(coordinator.OwnsTacticalPosition(owner, position));
+            coordinator.enabled = false;
+            Assert.IsFalse(coordinator.OwnsTacticalPosition(owner, position));
+        }
+
+        [Test]
+        public void UnregisterReleasesSharedTacticalReservation()
+        {
+            EnemyCombatBrain owner = CreateBrain("reservation-unregister");
+            coordinator.Register(owner, "reservation-squad", false);
+            Vector3 position = new Vector3(-4f, 0f, 2f);
+            Assert.IsTrue(coordinator.TryReserveTacticalPosition(owner, position));
+            coordinator.Unregister(owner);
+            Assert.IsFalse(coordinator.OwnsTacticalPosition(owner, position));
+        }
+
         private EnemyCombatBrain CreateBrain(string name)
         {
             var actor = new GameObject(name);
