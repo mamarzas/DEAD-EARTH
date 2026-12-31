@@ -155,7 +155,7 @@
       "metrics": {
         "reportedTriangles": 17914,
         "reportedHeightM": 1.82,
-        "evidence": "Current Creations3D get_model/export response; the actual GLB bytes have not yet been parsed locally.",
+        "evidence": "Original source GLB bytes fetched by GitHub Actions source-preflight run 52906385515, parsed by repository forensic auditor, then downloaded and SHA-256 rechecked locally.",
         "actualExportBytes": 364588,
         "actualExportTriangles": 17914,
         "actualHeightMeters": 1.82,
@@ -173,18 +173,85 @@
           "workspaceAssetId": "2a634b80-cd88-4469-badd-ea77af3581bb",
           "permanentUrl": "https://cdn.creativeclaw.co/u/8beccc2a/3d-models/3c6c5ba7-adb7-43aa-af05-4e66f2bb1c07.glb",
           "name": "DEAD-EARTH_BT01_Tarin_Creations3D_Source",
-          "transferState": "uploaded_to_user_asset_library; not materialized in repository workspace"
+          "transferState": "original bytes retrieved and structurally audited through CI artifact; no source binary committed to Git"
+        },
+        "sourceHashSha256": "3e18ee2482b2e1839680043610e51ae2005acc2714f7f78355b97396c30ee5fc",
+        "sourceMeshCount": 1,
+        "sourcePrimitiveCount": 1,
+        "sourceVertexCount": 11088,
+        "sourceTriangleCount": 17914,
+        "sourceMaterialCount": 1,
+        "sourceImageCount": 3,
+        "sourceTextureSet": [
+          {
+            "role": "baseColor",
+            "mimeType": "image/webp",
+            "resolution": [
+              1024,
+              1024
+            ],
+            "decodedLocally": true
+          },
+          {
+            "role": "ORM",
+            "mimeType": "image/webp",
+            "resolution": [
+              1024,
+              1024
+            ],
+            "decodedLocally": true
+          },
+          {
+            "role": "normalGL",
+            "mimeType": "image/webp",
+            "resolution": [
+              1024,
+              1024
+            ],
+            "decodedLocally": true
+          }
+        ],
+        "sourceUvSetPrimitiveCounts": {
+          "TEXCOORD_0": 1
+        },
+        "sourceUvIssues": 0,
+        "sourceNormalsPresent": true,
+        "sourceTangentsPresent": true,
+        "sourceSkinCount": 0,
+        "sourceAnimationCount": 0,
+        "sourceMorphTargets": 0,
+        "requiredExtensions": [
+          "EXT_meshopt_compression",
+          "EXT_texture_webp",
+          "KHR_mesh_quantization"
+        ],
+        "projectExtensionStatus": {
+          "EXT_meshopt_compression": "Dependency present: com.unity.meshopt.decompress 0.3.0-exp.1",
+          "KHR_mesh_quantization": "Supported by glTFast 6.21.0",
+          "EXT_texture_webp": "Not supported by stock glTFast 6.21.0; requires a separately validated texture-converted derivative or a custom WebP importer"
+        },
+        "sourcePreflight": {
+          "workflowRunId": 52906385515,
+          "workflowRunNumber": 2,
+          "headSha": "15e5ca873ba8fa0797aba5ea349881fae803361b",
+          "conclusion": "success",
+          "checksumPass": 2,
+          "checksumFail": 0,
+          "checksumMissing": 0,
+          "parserErrors": 0,
+          "artifactId": 18304873613,
+          "artifactRetentionUntil": "2027-01-07T05:09:30Z"
         }
       },
       "blockers": [
-        "Creations3D reports the export is ready and gives 17,914 triangles / 364,588 bytes, but the actual bytes have not yet been materialized in the repository workspace and no GLB structural audit has run.",
-        "Bounds are X=0.454m, Y=1.82m, Z=1.538m. This large Z extent may represent the arm span with a non-standard forward axis; verify orientation/pivot before any transform change.",
-        "The prompt requests one 1K PBR set and an 18k triangle target, but neither PBR channel semantics nor actual material/texture counts have been independently inspected from bytes.",
-        "Owner/commercial rights confirmation remains required; a ready model/export does not clear provenance or redistribution rights.",
-        "Rig, skin weights, bind pose, UVs, actual texture dimensions, animations, deformation, LODs, collider/prefab and Android performance are unverified.",
-        "The generated prompt specifies a low-profile helmet and dark visor but does not encode Tarin Vale's authored facial identity (narrow cheekbones, hooked nose, healed brow cut, close stubble and chipped incisor). Confirm whether this is truly Tarin or only a generic BLACKTIDE scout before assigning the canonical character ID."
+        "The exact source GLB passed structural preflight and SHA-256 checks, but contains no skin, joints or animation; it cannot enter the Humanoid/FieldActor path without rigging and animation authoring.",
+        "The original GLB requires EXT_texture_webp. Stock glTFast 6.21.0 does not support that extension. The project's manifest already includes com.unity.meshopt.decompress 0.3.0-exp.1 for EXT_meshopt_compression, and KHR_mesh_quantization is supported; WebP is the remaining importer extension blocker.",
+        "One mesh/material at 17,914 triangles, with three 1024x1024 WebP maps, valid TEXCOORD_0, normals and tangents. No LOD1/2/3 geometry, collider, prefab or weapon socket is present.",
+        "Effective node-transformed bounds are approximately X=0.454m, Y=1.820m, Z=1.538m. Z is unusually wide relative to X for a forward-facing human; confirm axis and pose in DCC/Unity before rotating or assigning canonical identity.",
+        "Creations3D terms allow commercial use of generated results subject to third-party rights. Preserve account/model provenance and verify that all inputs and recognizable third-party elements are clear before redistribution or release.",
+        "The generation prompt does not encode Tarin Vale's authored facial identity (narrow cheekbones, hooked nose, healed brow cut, close stubble and chipped incisor). Do not assign canonical Tarin identity without art-direction review."
       ],
-      "next": "The binary has been copied to the user's Creative Claw media workspace under the recorded permanent URL, but it is not in the repository or local runtime. Transfer the exact bytes into the authorized local project workspace, compute SHA-256, inspect GLB accessors/skins/images/materials, open in Blender, then import through glTFast 6.21.0.",
+      "next": "Preserve the original bytes. Create a separately versioned derivative that replaces WebP textures with supported PNG/JPEG images, validate the resulting GLB and hashes, then review in DCC and Unity. Only after pose/orientation approval should a real Humanoid skeleton, skin weights, required BLACKTIDE clips, LOD0-LOD3 and actor sockets be authored.",
       "profile": "combat_humanoid",
       "runtimeApproved": false
     },
@@ -861,8 +928,72 @@
           "workspaceAssetId": "f611ce03-f816-477a-9be2-92ec08fc71cb",
           "permanentUrl": "https://cdn.creativeclaw.co/u/8beccc2a/3d-models/784d489c-895b-497f-b457-5c64197aad52.glb",
           "name": "DEAD-EARTH_Survivor_CC0_Mint_RealisticMan_Source",
-          "transferState": "uploaded_to_user_asset_library; not materialized in repository workspace",
+          "transferState": "original bytes retrieved and structurally audited through CI artifact; no source binary committed to Git",
           "originalSourceUrl": "https://mint.gg/free-3d-models/download/realistic-man.glb"
+        },
+        "evidence": "Original source GLB fetched by GitHub Actions source-preflight run 52906385515, parsed by repository forensic auditor, then downloaded and SHA-256 rechecked locally.",
+        "sourceHashSha256": "a5e57c33f8f0347a049c4a62cb50afa330f6b2b7f7a6adece90824422b8ed2ae",
+        "sourceBytes": 1170180,
+        "sourceVertices": 12804,
+        "sourceTriangles": 19622,
+        "sourceMeshCount": 1,
+        "sourcePrimitiveCount": 1,
+        "sourceMaterialCount": 1,
+        "sourceImageCount": 3,
+        "sourceTextureSet": [
+          {
+            "role": "baseColor",
+            "mimeType": "image/jpeg",
+            "resolution": [
+              2048,
+              2048
+            ],
+            "decodedLocally": true
+          },
+          {
+            "role": "ORM",
+            "mimeType": "image/jpeg",
+            "resolution": [
+              2048,
+              2048
+            ],
+            "decodedLocally": true
+          },
+          {
+            "role": "normal",
+            "mimeType": "image/jpeg",
+            "resolution": [
+              2048,
+              2048
+            ],
+            "decodedLocally": true
+          }
+        ],
+        "sourceUvSetPrimitiveCounts": {
+          "TEXCOORD_0": 1
+        },
+        "sourceUvIssues": 0,
+        "sourceNormalsPresent": true,
+        "sourceTangentsPresent": false,
+        "sourceSkinCount": 0,
+        "sourceAnimationCount": 0,
+        "sourceMorphTargets": 0,
+        "sourceBoundsMeters": {
+          "x": 0.705889522,
+          "y": 1.904273748,
+          "z": 0.351306677
+        },
+        "sourcePreflight": {
+          "workflowRunId": 52906385515,
+          "workflowRunNumber": 2,
+          "headSha": "15e5ca873ba8fa0797aba5ea349881fae803361b",
+          "conclusion": "success",
+          "checksumPass": 2,
+          "checksumFail": 0,
+          "checksumMissing": 0,
+          "parserErrors": 0,
+          "artifactId": 18304873613,
+          "artifactRetentionUntil": "2027-01-07T05:09:30Z"
         }
       },
       "strengths": [
@@ -871,14 +1002,13 @@
         "A separate free animated derivative is listed for one character and is described as 17 bones/16 motions; this is a possible minimal-rig test candidate, not an accepted production rig."
       ],
       "blockers": [
-        "The main 48-model free male library is mixed; only 11 models are listed specifically as realistic male base meshes, and 14 across the wider male base-mesh collection.",
-        "The standard Realistic Man GLB is static: one mesh/one material/three textures, but no skeleton or motion.",
-        "Its separate free animated derivative uses only a 17-bone skeleton and 16 motions; this is a lightweight canary, not assumed to be a full-quality production Humanoid Avatar.",
-        "The wider 317-character/171-motion library costs separately; do not assume it is included in the free 48-model pack.",
-        "Base bodies have everyday clothing and do not supply authored DEAD-EARTH uniforms, equipment, hairstyles or character-specific narrative details.",
-        "A 17-bone rig must be checked for shoulders, neck, hand, foot, bind-pose and Avatar mapping before any motion is reused."
+        "The main Realistic Man GLB has no skin, skeleton or animation; it is a static body/appearance base only and is not a playable Survivor asset.",
+        "The primitive supplies POSITION, NORMAL and TEXCOORD_0 but no TANGENT accessor, despite a normal texture. glTF 2.0 says clients should calculate MikkTSpace tangents when absent; this still requires verification in the pinned Unity importer and a rendered normal-map seam check.",
+        "One mesh/material, 19,622 triangles and three embedded 2048x2048 JPEG textures fit the civilian LOD0 triangle/material/texture-resolution envelope, but the package contains no LOD1/2/3, rig, animation clips, uniform, gear or character-specific identity.",
+        "The separate 17-bone/16-motion animated Mint derivative is a different download; do not treat its rig or clips as belonging to this static GLB. Its hand/foot/shoulder/neck coverage and Humanoid mapping still need review.",
+        "Publisher's CC0 declaration applies to the listed Mint source asset/texture set; retain the source-page/license snapshot and verify no non-Mint third-party add-ons are included."
       ],
-      "next": "A permanent source copy is preserved in the user's Creative Claw storage. For the project pipeline, transfer the exact original bytes to the authorized local workspace, record SHA-256 and CC0 page snapshot, parse actual GLB structure, then assess whether to use the static body as a DCC base or obtain the separate 17-bone animated derivative. Do not count this as an approved Survivor prefab.",
+      "next": "Use only as a possible DCC base mesh. Preserve exact source bytes; if continuing, retrieve the separately listed free animated derivative as a distinct asset, compare its geometry/UV/identity against this static GLB, and never transfer a rig by assumption. Confirm MikkTSpace tangent generation and then build required civilian LODs and narrative clothing/gear variants.",
       "profile": "civilian_humanoid",
       "runtimeApproved": false
     },
@@ -1270,5 +1400,6 @@
       "profile": "infected_humanoid",
       "runtimeApproved": false
     }
-  ]
+  ],
+  "lastUpdatedUtc": "2026-12-31T05:10:00Z"
 }
