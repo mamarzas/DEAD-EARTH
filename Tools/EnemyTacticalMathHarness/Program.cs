@@ -9,6 +9,8 @@ static class Program
     {
         VerifyGaitAndModifiers();
         VerifySuppression();
+        VerifyEvidenceFusion();
+        VerifyFlankTurn();
         VerifyFireTiming();
         VerifyBallistics();
         VerifyDirectionalSearch();
@@ -33,6 +35,7 @@ static class Program
         Near(.70f,m.TurnScale,1e-5f,"leg turn");
         True(!m.AutoBraking,"advance braking disabled");
         True(!m.StrafeAllowed,"injury/suppression forbids strafe");
+        True(!EnemyLocomotionRules.Resolve(EnemyGait.Walk,false,false,true).StrafeAllowed,"heavy role forbids strafe");
         Near(5.5f,EnemyLocomotionRules.BaseAcceleration(true),1e-5f,"heavy acceleration");
         Near(260f,EnemyLocomotionRules.BaseAngularSpeed(true),1e-5f,"heavy turn");
     }
@@ -57,6 +60,22 @@ static class Program
         Near(0f,EnemySuppressionRules.CoverBias(.9f,false),1e-5f,"no unavailable cover bias");
     }
 
+    static void VerifyEvidenceFusion()
+    {
+        Near(.83f,EnemyEvidenceFusion.FuseVisualAudio(.8f,.6f,4f,2f),1e-5f,"visual/audio fused confidence");
+        Near(.8f,EnemyEvidenceFusion.FuseVisualAudio(.8f,.6f,4.01f,1f),1e-5f,"distance gate");
+        Near(.8f,EnemyEvidenceFusion.FuseVisualAudio(.8f,.6f,1f,2.01f),1e-5f,"time gate");
+    }
+
+    static void VerifyFlankTurn()
+    {
+        True(EnemyFlankRules.ShouldCancelOnTargetTurn(0f,40f,.1f,.8f,true),"visible target turn cancels flank");
+        True(!EnemyFlankRules.ShouldCancelOnTargetTurn(0f,34.9f,.1f,.8f,true),"turn threshold is strict");
+        True(!EnemyFlankRules.ShouldCancelOnTargetTurn(0f,45f,.8f,.1f,true),"turn away does not cancel");
+        True(!EnemyFlankRules.ShouldCancelOnTargetTurn(0f,45f,.1f,.8f,false),"no target LOS means no cancellation");
+        True(!EnemyFlankRules.ShouldCancelOnTargetTurn(0f,45f,.1f,.4f,true),"outside 100 degree cone does not cancel");
+    }
+
     static void VerifyFireTiming()
     {
         True(!EnemyFirePhaseRules.CanSchedule(.049f),"tiny interval rejected");
@@ -64,6 +83,13 @@ static class Program
         Near(.425f,EnemyFirePhaseRules.EffectiveWindup(.72f,.5f,1f,false),1e-5f,"85 percent cap");
         Near(.648f,EnemyFirePhaseRules.EffectiveWindup(.48f,1.2f,1f,true),1e-5f,"arm windup");
         Near(1.25f,EnemyFirePhaseRules.RecoverEnd(0f,1.2f,1.25f),1e-5f,"recovery end");
+        True(!EnemyFirePhaseRules.CanFireAt(.47f,.48f,1.48f),"fire before due is rejected");
+        True(EnemyFirePhaseRules.CanFireAt(.48f,.48f,1.48f),"fire at due is accepted");
+        True(!EnemyFirePhaseRules.CanFireAt(1.48f,.48f,1.48f),"fire at recovery end is rejected");
+        True(!EnemyFirePhaseRules.CanStartPostShotStrafe(1.09f,0f,1.10f,1.48f),"anchor delay not yet elapsed");
+        True(EnemyFirePhaseRules.CanStartPostShotStrafe(1.10f,0f,1.10f,1.48f),"anchor delay becomes eligible inside recover");
+        True(EnemyFirePhaseRules.CanStartPostShotStrafe(.48f,0f,.35f,1.48f),"flanker eligible on fire frame");
+        True(!EnemyFirePhaseRules.CanStartPostShotStrafe(1.48f,0f,1.10f,1.48f),"strafe window closes at recover end");
     }
 
     static void VerifyBallistics()
@@ -106,6 +132,8 @@ static class Program
         Equal(EnemyCombatRangeBand.Effective,EnemyCombatGeometry.ClassifyBand(5.175f,11.5f,19f,.35f),"effective");
         Equal(EnemyCombatRangeBand.Extended,EnemyCombatGeometry.ClassifyBand(14.375f,11.5f,19f,.35f),"extended");
         Equal(EnemyCombatRangeBand.Beyond,EnemyCombatGeometry.ClassifyBand(19f,11.5f,19f,.35f),"beyond");
+        Equal(EnemyCombatRangeBand.Beyond,EnemyCombatGeometry.ClassifyBand(10.5f,11.5f,10f,.35f),"attack range hard cap");
+        Equal(EnemyCombatRangeBand.Effective,EnemyCombatGeometry.ClassifyBand(9.9f,11.5f,10f,.35f),"effective band capped by attack range");
         var observer=new Transform();
         Near(90f,EnemyCombatGeometry.RelativeYawDegrees(observer,new Vector3(1f,0f,0f)),1e-4f,"relative yaw");
     }
@@ -128,6 +156,8 @@ static class Program
         var commit=new TacticalCommit(EnemyTacticalAction.Flank,Vector3.zero,2f,7.5f,18f);
         True(!commit.IsExpired(7.49f),"commit alive before deadline");
         True(commit.IsExpired(7.5f),"commit expires at deadline");
+        var invalid=new TacticalCommit(EnemyTacticalAction.Flank,Vector3.zero,1f,float.NaN,5f);
+        True(invalid.IsExpired(1.1f),"nonfinite deadline fails closed");
     }
 
     static void Near(float expected,float actual,float tolerance,string label)

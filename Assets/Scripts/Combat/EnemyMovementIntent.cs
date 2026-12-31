@@ -69,7 +69,7 @@ namespace DeadEarth.Combat
             float accel=(legInjured?0.55f:1f)*(suppressionAboveHalf?0.65f:1f);
             float turn=legInjured?0.70f:1f;
             bool braking=gait!=EnemyGait.Advance&&gait!=EnemyGait.Flank;
-            return new EnemyLocomotionModifiers(speed,accel,turn,braking,!legInjured&&!suppressionAboveHalf);
+            return new EnemyLocomotionModifiers(speed,accel,turn,braking,!isHeavy&&!legInjured&&!suppressionAboveHalf);
         }
         public static float BaseAcceleration(bool heavy)=>heavy?5.5f:7f;
         public static float BaseAngularSpeed(bool heavy)=>heavy?260f:320f;

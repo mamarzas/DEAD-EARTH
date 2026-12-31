@@ -11,8 +11,16 @@ namespace DeadEarth.Combat
         public readonly Vector3 Destination;
         public readonly float StartedAt, Deadline, MaxPathLength;
         public TacticalCommit(EnemyTacticalAction action,Vector3 destination,float startedAt,float deadline,float maxPathLength)
-        { Action=action; Destination=destination; StartedAt=startedAt; Deadline=deadline; MaxPathLength=Mathf.Max(0f,maxPathLength); }
-        public bool IsExpired(float now)=>float.IsNaN(now)||float.IsInfinity(now)||now>=Deadline;
+        {
+            Action=action;
+            Destination=Finite(destination)?destination:Vector3.zero;
+            StartedAt=Finite(startedAt)?startedAt:0f;
+            Deadline=Finite(deadline)?deadline:StartedAt;
+            MaxPathLength=Finite(maxPathLength)?Mathf.Max(0f,maxPathLength):0f;
+        }
+        public bool IsExpired(float now)=>!Finite(now)||!Finite(Deadline)||Deadline<StartedAt||now>=Deadline;
+        private static bool Finite(Vector3 v)=>Finite(v.x)&&Finite(v.y)&&Finite(v.z);
+        private static bool Finite(float v)=>!float.IsNaN(v)&&!float.IsInfinity(v);
     }
 
     public static class EnemyCombatGeometry
@@ -21,22 +29,23 @@ namespace DeadEarth.Combat
         {
             if(!Finite(distance)||distance<0f)return EnemyCombatRangeBand.Critical;
             float ideal=Mathf.Max(0.1f,Finite(idealRange)?idealRange:0.1f);
-            float attack=Mathf.Max(ideal,Finite(attackRange)?attackRange:ideal);
+            float attack=Mathf.Max(0.1f,Finite(attackRange)?attackRange:ideal);
             float critical=Mathf.Max(2.5f,Mathf.Max(0f,Finite(agentRadius)?agentRadius:0f)*4f);
             if(distance<critical)return EnemyCombatRangeBand.Critical;
-            if(distance<ideal*0.45f)return EnemyCombatRangeBand.Close;
-            if(distance<ideal*1.25f)return EnemyCombatRangeBand.Effective;
-            if(distance<attack)return EnemyCombatRangeBand.Extended;
-            return EnemyCombatRangeBand.Beyond;
+            if(distance>=attack)return EnemyCombatRangeBand.Beyond;
+            if(distance<Mathf.Min(ideal*0.45f,attack))return EnemyCombatRangeBand.Close;
+            if(distance<Mathf.Min(ideal*1.25f,attack))return EnemyCombatRangeBand.Effective;
+            return EnemyCombatRangeBand.Extended;
         }
         public static float RelativeYawDegrees(Transform observer,Vector3 point)
         {
-            if(!observer)return 0f;
+            if(!observer||!Finite(point)||!Finite(observer.position))return 0f;
             Vector3 d=point-observer.position; d.y=0f;
             if(d.sqrMagnitude<0.001f)return 0f;
             Vector3 local=observer.InverseTransformDirection(d.normalized);
             return Mathf.Clamp(Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg,-180f,180f);
         }
+        private static bool Finite(Vector3 v)=>Finite(v.x)&&Finite(v.y)&&Finite(v.z);
         private static bool Finite(float v)=>!float.IsNaN(v)&&!float.IsInfinity(v);
     }
 
@@ -45,6 +54,7 @@ namespace DeadEarth.Combat
         public static Vector3 LeadPoint(Vector3 targetPosition,Vector3 targetVelocity,Vector3 origin,
             bool enabled,float maxLeadSeconds=0.28f,float projectileSpeed=120f)
         {
+            if(!Finite(targetPosition))return Finite(origin)?origin:Vector3.zero;
             Vector3 point=targetPosition+Vector3.up*1.1f;
             if(!enabled||!Finite(targetVelocity)||!Finite(origin))return point;
             float speed=Mathf.Max(0.01f,Finite(projectileSpeed)?projectileSpeed:120f);
@@ -95,7 +105,41 @@ namespace DeadEarth.Combat
         }
         public static float RecoverEnd(float start,float interval,float effectiveWindup)=>
             start+Mathf.Max(interval,effectiveWindup+0.05f);
+        public static bool CanFireAt(float now,float fireAt,float recoverEnd)=>
+            Finite(now)&&Finite(fireAt)&&Finite(recoverEnd)&&now>=fireAt&&now<recoverEnd;
+        public static bool CanStartPostShotStrafe(float now,float windupStart,float roleDelay,float recoverEnd)=>
+            Finite(now)&&Finite(windupStart)&&Finite(roleDelay)&&Finite(recoverEnd)&&
+            now>=windupStart+Mathf.Max(0f,roleDelay)&&now<recoverEnd;
         private static bool Finite(float v)=>!float.IsNaN(v)&&!float.IsInfinity(v);
+    }
+
+    public static class EnemyFlankRules
+    {
+        public static bool ShouldCancelOnTargetTurn(float previousYaw,float currentYaw,
+            float previousFacingDot,float currentFacingDot,bool targetCanSeeFlanker)
+        {
+            if(!targetCanSeeFlanker||!Finite(previousYaw)||!Finite(currentYaw)||
+                !Finite(previousFacingDot)||!Finite(currentFacingDot))return false;
+            return Mathf.Abs(Mathf.DeltaAngle(previousYaw,currentYaw))>35f &&
+                currentFacingDot>previousFacingDot &&
+                currentFacingDot>=Mathf.Cos(50f*Mathf.Deg2Rad);
+        }
+        private static bool Finite(float value)=>!float.IsNaN(value)&&!float.IsInfinity(value);
+    }
+
+    public static class EnemyEvidenceFusion
+    {
+        public static float FuseVisualAudio(float visualConfidence,float audioConfidence,
+            float positionDistance,float observationAgeDifference)
+        {
+            float visual=Finite(visualConfidence)?Mathf.Clamp01(visualConfidence):0f;
+            float audio=Finite(audioConfidence)?Mathf.Clamp01(audioConfidence):0f;
+            float best=Mathf.Max(visual,audio);
+            if(!Finite(positionDistance)||!Finite(observationAgeDifference)||
+                positionDistance>4f||observationAgeDifference>2f) return best;
+            return Mathf.Clamp01(best+0.15f*(1f-best));
+        }
+        private static bool Finite(float value)=>!float.IsNaN(value)&&!float.IsInfinity(value);
     }
 
     public static class EnemySearchRules

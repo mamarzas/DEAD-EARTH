@@ -172,6 +172,7 @@ namespace DeadEarth.Combat
         public void Unregister(EnemyCombatBrain brain)
         {
             if (!brain) return;
+            brain.HandleSquadUnregistered();
 
             int id = brain.GetInstanceID();
             for (int i = members.Count - 1; i >= 0; i--)
@@ -192,6 +193,8 @@ namespace DeadEarth.Combat
 
         private void OnDisable()
         {
+            for (int i = 0; i < members.Count; i++)
+                if (members[i].Brain) members[i].Brain.HandleSquadCoordinatorDisabled();
             coverClaims.Clear();
             nextSquadThreatSampleAt = 0f;
             for (int i = 0; i < members.Count; i++)
@@ -510,7 +513,7 @@ namespace DeadEarth.Combat
             {
                 Member member = members[i];
                 if (member.Brain && member.GroupId == own.GroupId &&
-                    member.Role == EnemySquadRole.Flanker && member.Brain.FlankCommitted) return true;
+                    member.Brain.SquadRole == EnemySquadRole.Flanker && member.Brain.FlankCommitted) return true;
             }
             return false;
         }

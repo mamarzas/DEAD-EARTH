@@ -15,18 +15,18 @@ namespace DeadEarth.Combat
         private const uint Speed=1u<<0, Direction=1u<<1, AimYaw=1u<<2, Crouch=1u<<3,
             Fire=1u<<4, Dead=1u<<5, TurnRate=1u<<6, HitX=1u<<7, HitY=1u<<8,
             Suppression=1u<<9, InjuryLeg=1u<<10, InjuryArm=1u<<11;
-        private static readonly int SpeedHash=SpeedHash;
-        private static readonly int DirectionHash=DirectionHash;
-        private static readonly int AimYawHash=AimYawHash;
-        private static readonly int CrouchHash=CrouchHash;
-        private static readonly int FireHash=FireHash;
-        private static readonly int DeadHash=DeadHash;
-        private static readonly int TurnRateHash=TurnRateHash;
-        private static readonly int HitXHash=HitXHash;
-        private static readonly int HitYHash=HitYHash;
-        private static readonly int SuppressionHash=SuppressionHash;
-        private static readonly int InjuryLegHash=InjuryLegHash;
-        private static readonly int InjuryArmHash=InjuryArmHash;
+        private static readonly int SpeedHash=Animator.StringToHash("Speed");
+        private static readonly int DirectionHash=Animator.StringToHash("Direction");
+        private static readonly int AimYawHash=Animator.StringToHash("AimYaw");
+        private static readonly int CrouchHash=Animator.StringToHash("Crouch");
+        private static readonly int FireHash=Animator.StringToHash("Fire");
+        private static readonly int DeadHash=Animator.StringToHash("Dead");
+        private static readonly int TurnRateHash=Animator.StringToHash("TurnRate");
+        private static readonly int HitXHash=Animator.StringToHash("HitX");
+        private static readonly int HitYHash=Animator.StringToHash("HitY");
+        private static readonly int SuppressionHash=Animator.StringToHash("Suppression");
+        private static readonly int InjuryLegHash=Animator.StringToHash("InjuryLeg");
+        private static readonly int InjuryArmHash=Animator.StringToHash("InjuryArm");
 
         private const uint Look=1u<<0, Walk=1u<<1, Aim=1u<<2, Listen=1u<<3, Search=1u<<4,
             Stalk=1u<<5, Low=1u<<6, Hit=1u<<7, Fall=1u<<8, FireState=1u<<9,

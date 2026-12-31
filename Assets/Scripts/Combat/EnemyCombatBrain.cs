@@ -92,13 +92,10 @@ namespace DeadEarth.Combat
         private float baseAgentAngularSpeed = 320f;
         private float legInjuryUntil;
         private float armInjuryUntil;
-        private float hitUntil;
         private Vector3 lastHitDirection;
         private float suppressionInitial;
         private float suppressionStartedAt;
         private float activeShotWindup;
-        private float windupStartedAt;
-        private float lastShotAt;
         private int lastShotFrame = -1;
         private bool shotRecoveryActive;
         private bool hasTacticalCommit;
@@ -115,7 +112,7 @@ namespace DeadEarth.Combat
         private Vector3 rejectedCoverPosition;
         private bool hasPreviousVisibleTargetYaw;
         private float previousVisibleTargetYaw, previousVisibleTargetDot, previousVisibleTargetYawAt = -1f;
-        private readonly Vector3[] pathCorners = new Vector3[32];
+        private readonly Vector3[] pathCorners = new Vector3[64];
         private float lastIntentYaw;
         private bool hasIntentYaw;
 
@@ -179,7 +176,8 @@ namespace DeadEarth.Combat
         }
         public float SuppressionIntensity =>
             EnemySuppressionRules.Intensity(suppressionInitial, Time.time - suppressionStartedAt);
-        public bool FlankCommitted => activeAction == EnemyTacticalAction.Flank && MovingTactically;
+        public bool FlankCommitted => role == EnemySquadRole.Flanker &&
+            activeAction == EnemyTacticalAction.Flank && MovingTactically;
         public bool Suppressed => Time.time < suppressedUntil;
         public bool Wounded => health && health.Normalized < 0.65f;
         public string RoutineAnimation
@@ -211,6 +209,23 @@ namespace DeadEarth.Combat
             position = lastKnownPosition;
             confidence = CurrentMemoryConfidence();
             return state != BrainState.Dead && IsFinite(position) && confidence > 0.35f;
+        }
+
+        internal void HandleSquadCoordinatorDisabled()
+        {
+            ClearTacticalCommit(false);
+            CancelWindup();
+            postShotStepRequested = postShotStepActive = false;
+            coverMode = peeking = false;
+            activeAction = EnemyTacticalAction.HoldAndFire;
+            if (agent && agent.enabled && agent.isOnNavMesh)
+            { agent.ResetPath(); agent.isStopped = true; }
+        }
+
+        internal void HandleSquadUnregistered()
+        {
+            HandleSquadCoordinatorDisabled();
+            squad = null;
         }
 
         private void OnEnable()
@@ -740,9 +755,6 @@ namespace DeadEarth.Combat
             suppressionInitial = EnemySuppressionRules.Combine(SuppressionIntensity,
                 EnemySuppressionRules.InitialForRegion(region));
             suppressionStartedAt = Time.time;
-            hitUntil = Time.time + (region == EnemyHitRegion.Head ? 0.38f :
-                region == EnemyHitRegion.Leg ? 0.31f :
-                region == EnemyHitRegion.Arm ? 0.27f : 0.22f);
             lastHitDirection = IsFinite(info.Direction) ? -info.Direction.normalized : Vector3.zero;
             if (hitZone)
             {
@@ -847,12 +859,13 @@ namespace DeadEarth.Combat
                 6f, Time.time, out EnemyMemoryRecord visual);
             bool hasAudio = agentMemory.TryGetBest(EnemyEvidenceKind.Audio, lastKnownPosition,
                 6f, Time.time, out EnemyMemoryRecord audio);
-            if (hasVisual && hasAudio &&
-                (visual.Position - audio.Position).sqrMagnitude <= 16f &&
-                Mathf.Abs(visual.ObservedAt - audio.ObservedAt) <= 2f)
+            if (hasVisual && hasAudio)
             {
-                float best = Mathf.Max(visual.ConfidenceAt(Time.time), audio.ConfidenceAt(Time.time));
-                evidence = Mathf.Max(evidence, Mathf.Clamp01(best + 0.15f * (1f - best)));
+                float fused = EnemyEvidenceFusion.FuseVisualAudio(
+                    visual.ConfidenceAt(Time.time), audio.ConfidenceAt(Time.time),
+                    Vector3.Distance(visual.Position, audio.Position),
+                    Mathf.Abs(visual.ObservedAt - audio.ObservedAt));
+                evidence = Mathf.Max(evidence, fused);
             }
             return Mathf.Min(legacy, evidence);
         }
@@ -907,8 +920,16 @@ namespace DeadEarth.Combat
                     return;
                 }
                 if (agent.hasPath && agent.remainingDistance > agent.stoppingDistance + 0.25f) return;
+                if (Vector3.Distance(transform.position, tacticalCommit.Destination) >
+                    agent.stoppingDistance + 0.25f)
+                {
+                    ClearTacticalCommit(false);
+                    if (!SetSearchDestination()) ReturnToPatrol();
+                    return;
+                }
                 ClearTacticalCommit(false);
                 agent.isStopped = true;
+                searchPauseSeconds = 0.45f * EnemySearchRules.PauseScale(CurrentMemoryConfidence());
                 searchPauseUntil = Time.time + searchPauseSeconds;
                 return;
             }
@@ -1096,12 +1117,15 @@ namespace DeadEarth.Combat
             {
                 if (Time.time >= windupEndsAt)
                 {
+                    float recoverEnd = EnemyFirePhaseRules.RecoverEnd(
+                        windupEndsAt - activeShotWindup, attackInterval, activeShotWindup);
+                    if (!EnemyFirePhaseRules.CanFireAt(Time.time, windupEndsAt, recoverEnd))
+                    { CancelWindup(); return; }
                     windingUp = false;
                     if (CanSeeTarget(out _) && PlayerDistance <= attackRange)
                     {
                         FireAtTarget();
-                        if (lastShotFrame == Time.frameCount)
-                            nextAttack = EnemyFirePhaseRules.RecoverEnd(windupStartedAt, attackInterval, activeShotWindup);
+                        if (lastShotFrame == Time.frameCount) nextAttack = recoverEnd;
                         else CancelWindup();
                     }
                     else CancelWindup();
@@ -1115,8 +1139,7 @@ namespace DeadEarth.Combat
                     role == EnemySquadRole.Reserve ? 1.15f : 1f;
                 activeShotWindup = EnemyFirePhaseRules.EffectiveWindup(
                     shotWindup, attackInterval, roleScale, Time.time < armInjuryUntil);
-                windupStartedAt = Time.time;
-                windupEndsAt = windupStartedAt + activeShotWindup;
+                windupEndsAt = Time.time + activeShotWindup;
                 windingUp = true;
                 shotRecoveryActive = false;
                 if (attackChargeEffect) attackChargeEffect.Play();
@@ -1230,7 +1253,25 @@ namespace DeadEarth.Combat
                 action == EnemyTacticalAction.Flank ? 5.5f : 4f;
             tacticalCommit = new TacticalCommit(action, sample.position, Time.time, Time.time + deadline, maxPath);
             tacticalCommitPurpose = EnemyCommitPurpose.Tactical; hasTacticalCommit = true;
-            if (action == EnemyTacticalAction.Flank) flankCanceledByTargetTurn = false;
+            if (action == EnemyTacticalAction.Flank)
+            {
+                flankCanceledByTargetTurn = false;
+                hasPreviousVisibleTargetYaw = hasVisualContact && target != null;
+                if (hasPreviousVisibleTargetYaw)
+                {
+                    Vector3 baselineToEnemy = transform.position - target.position;
+                    baselineToEnemy.y = 0f;
+                    Vector3 baselineForward = target.forward;
+                    baselineForward.y = 0f;
+                    if (baselineToEnemy.sqrMagnitude > 0.001f && baselineForward.sqrMagnitude > 0.001f)
+                    {
+                        previousVisibleTargetYaw = target.eulerAngles.y;
+                        previousVisibleTargetDot = Vector3.Dot(baselineForward.normalized, baselineToEnemy.normalized);
+                        previousVisibleTargetYawAt = Time.time;
+                    }
+                    else hasPreviousVisibleTargetYaw = false;
+                }
+            }
             agent.isStopped = false;
             if (!agent.SetDestination(sample.position)) { AbortTacticalMove(false); return false; }
             nextRepath = Time.time + repathInterval;
@@ -1243,23 +1284,46 @@ namespace DeadEarth.Combat
             if (tacticalCommit.IsExpired(Time.time) || !IsCommitDestinationValid() ||
                 !agent || !agent.enabled || !agent.isOnNavMesh)
             { AbortTacticalMove(true); return; }
-            if (tacticalCommit.Action == EnemyTacticalAction.Flank &&
+
+            EnemyTacticalAction action = tacticalCommit.Action;
+            if (action == EnemyTacticalAction.Flank &&
                 (flankCanceledByTargetTurn ||
                  (IsTacticalDifficulty && EnemySuppressionRules.BlocksFlankAndStrafe(SuppressionIntensity))))
             { AbortTacticalMove(false); return; }
+
+            float distance = Vector3.Distance(transform.position, lastKnownPosition);
+            if (action == EnemyTacticalAction.Advance)
+            {
+                if (!hasVisualContact) { AbortTacticalMove(true); return; }
+                EnemyCombatRangeBand band = EnemyCombatGeometry.ClassifyBand(
+                    PlayerDistance, idealCombatRange, attackRange, agent.radius);
+                if (band == EnemyCombatRangeBand.Critical ||
+                    band == EnemyCombatRangeBand.Close ||
+                    band == EnemyCombatRangeBand.Effective)
+                { CompleteTacticalCommit(action); return; }
+            }
+            else if (action == EnemyTacticalAction.Retreat &&
+                (distance > idealCombatRange ||
+                 !IsClearShotFrom(transform.position + Vector3.up * eyeHeight,
+                    lastKnownPosition + Vector3.up * 1.05f)))
+            {
+                CompleteTacticalCommit(action);
+                return;
+            }
+
             if (agent.pathPending) return;
             if (agent.pathStatus != NavMeshPathStatus.PathComplete)
             { AbortTacticalMove(true); return; }
-            if (agent.hasPath && agent.remainingDistance > agent.stoppingDistance + 0.35f) return;
+            if (agent.hasPath && agent.remainingDistance > agent.stoppingDistance + 0.35f)
+                return;
 
-            EnemyTacticalAction action = tacticalCommit.Action;
-            float distance = Vector3.Distance(transform.position, lastKnownPosition);
             bool success = false;
             switch (action)
             {
                 case EnemyTacticalAction.MoveToCover:
                     success = (!squad || squad.OwnsTacticalPosition(this, coverPosition)) &&
-                        !IsClearShotFrom(coverPosition + Vector3.up * eyeHeight, lastKnownPosition + Vector3.up * 1.05f);
+                        !IsClearShotFrom(coverPosition + Vector3.up * eyeHeight,
+                            lastKnownPosition + Vector3.up * 1.05f);
                     break;
                 case EnemyTacticalAction.Flank:
                     if (squad && !squad.OwnsTacticalPosition(this, activeDestination))
@@ -1268,15 +1332,23 @@ namespace DeadEarth.Combat
                     success = IsPointOutsideTargetViewCone(transform.position);
                     break;
                 case EnemyTacticalAction.Advance:
-                    if (!hasVisualContact) { AbortTacticalMove(true); return; }
-                    success = distance <= idealCombatRange * 1.25f;
+                    EnemyCombatRangeBand band = EnemyCombatGeometry.ClassifyBand(
+                        PlayerDistance, idealCombatRange, attackRange, agent.radius);
+                    success = band == EnemyCombatRangeBand.Critical ||
+                        band == EnemyCombatRangeBand.Close || band == EnemyCombatRangeBand.Effective;
                     break;
                 case EnemyTacticalAction.Retreat:
                     success = distance > idealCombatRange ||
-                        !IsClearShotFrom(transform.position + Vector3.up * eyeHeight, lastKnownPosition + Vector3.up * 1.05f);
+                        !IsClearShotFrom(transform.position + Vector3.up * eyeHeight,
+                            lastKnownPosition + Vector3.up * 1.05f);
                     break;
             }
             if (!success) { AbortTacticalMove(true); return; }
+            CompleteTacticalCommit(action);
+        }
+
+        private void CompleteTacticalCommit(EnemyTacticalAction action)
+        {
             if (action == EnemyTacticalAction.MoveToCover)
             {
                 if (coverMoveTargetIsPeek) coverPeekEndAt = Time.time + Random.Range(0.62f, 0.95f);
@@ -1284,7 +1356,7 @@ namespace DeadEarth.Combat
             }
             ClearTacticalCommit(action != EnemyTacticalAction.MoveToCover);
             activeAction = EnemyTacticalAction.HoldAndFire;
-            agent.isStopped = true;
+            if (agent && agent.enabled && agent.isOnNavMesh) agent.isStopped = true;
             nextAttack = Mathf.Min(nextAttack, Time.time + 0.2f);
             nextTacticalDecision = Time.time + 1.65f;
         }
@@ -1329,6 +1401,7 @@ namespace DeadEarth.Combat
         private float CalculatePathLength()
         {
             int count = tacticalPath.GetCornersNonAlloc(pathCorners);
+            if (count >= pathCorners.Length) return float.PositiveInfinity;
             float length = 0f;
             for (int i = 1; i < count; i++) length += Vector3.Distance(pathCorners[i - 1], pathCorners[i]);
             return length;
@@ -1381,7 +1454,12 @@ namespace DeadEarth.Combat
                 EnemySuppressionRules.BlocksFlankAndStrafe(SuppressionIntensity) ||
                 (role != EnemySquadRole.Anchor && role != EnemySquadRole.Flanker))
             { postShotStepRequested = false; return; }
-            if (Time.time - lastShotAt < (role == EnemySquadRole.Flanker ? 0.35f : 1.10f))
+            // Delay is anchored to the existing windup start. Measuring Anchor's 1.10s after
+            // muzzle fire would place it outside the default Recover window (1.00s).
+            float windupStart = windupEndsAt - activeShotWindup;
+            float roleDelay = role == EnemySquadRole.Flanker ? 0.35f : 1.10f;
+            if (!EnemyFirePhaseRules.CanStartPostShotStrafe(
+                Time.time, windupStart, roleDelay, nextAttack))
                 return;
             EnemyLocomotionModifiers modifiers = EnemyLocomotionRules.Resolve(
                 CurrentGait, false, false, isHeavy, peeking);
@@ -1597,7 +1675,7 @@ namespace DeadEarth.Combat
         private EnemyGait ResolveGait(float desiredSpeed)
         {
             bool moving = desiredSpeed > 0.12f;
-            if (Suppressed || Time.time < hitUntil) return Intent.Gait;
+            if (Suppressed) return Intent.Gait;
             if (coverMode && !peeking) return moving ? EnemyGait.Stalk : EnemyGait.Idle;
             if (peeking) return EnemyGait.Stalk;
             if (postShotStepActive) return EnemyGait.Walk;
@@ -1616,7 +1694,7 @@ namespace DeadEarth.Combat
             if (!agent || !agent.enabled) return;
             EnemyGait gait = ResolveGait(agent.desiredVelocity.magnitude);
             bool legInjured = Time.time < legInjuryUntil;
-            bool suppressionActive = Suppressed || Time.time < hitUntil ||
+            bool suppressionActive = Suppressed ||
                 (IsTacticalDifficulty && SuppressionIntensity > 0.50f);
             EnemyLocomotionModifiers modifiers = EnemyLocomotionRules.Resolve(
                 gait, legInjured, suppressionActive, isHeavy, peeking);
@@ -1646,7 +1724,7 @@ namespace DeadEarth.Combat
                     ? EnemyCombatGeometry.RelativeYawDegrees(transform, lastKnownPosition) : 0f;
             Vector3 hitLocal3 = transform.InverseTransformDirection(lastHitDirection);
             Intent = new EnemyMovementIntent(gait, planar, speed01, turnRate, aimYaw,
-                FirePhase, Mathf.Max(0f, hitUntil - Time.time),
+                FirePhase, Mathf.Max(0f, suppressedUntil - Time.time),
                 new Vector2(hitLocal3.x, hitLocal3.z),
                 Time.time < armInjuryUntil, Time.time < legInjuryUntil,
                 coverMode, peeking, Suppressed);
@@ -1655,28 +1733,41 @@ namespace DeadEarth.Combat
         private void UpdateVisibleTargetFacing()
         {
             if (!hasVisualContact || !target) return;
-            Vector3 toFlanker = transform.position - target.position; toFlanker.y = 0f;
-            if (toFlanker.sqrMagnitude < 0.001f) return;
+            if (activeAction != EnemyTacticalAction.Flank || !hasTacticalCommit ||
+                tacticalCommitPurpose != EnemyCommitPurpose.Tactical)
+            {
+                hasPreviousVisibleTargetYaw = false;
+                return;
+            }
+
+            Vector3 toFlanker = transform.position - target.position;
+            toFlanker.y = 0f;
+            Vector3 forward = target.forward;
+            forward.y = 0f;
+            if (toFlanker.sqrMagnitude < 0.001f || forward.sqrMagnitude < 0.001f)
+                return;
             toFlanker.Normalize();
-            Vector3 forward = target.forward; forward.y = 0f;
-            if (forward.sqrMagnitude < 0.001f) return;
             forward.Normalize();
             float yaw = target.eulerAngles.y;
-            float dot = Vector3.Dot(forward, toFlanker);
-            if (IsTacticalDifficulty && activeAction == EnemyTacticalAction.Flank &&
-                hasTacticalCommit && tacticalCommitPurpose == EnemyCommitPurpose.Tactical &&
-                hasPreviousVisibleTargetYaw && Time.time - previousVisibleTargetYawAt <= 0.4f &&
-                Mathf.Abs(Mathf.DeltaAngle(previousVisibleTargetYaw, yaw)) > 35f &&
-                dot > previousVisibleTargetDot && dot >= Mathf.Cos(50f * Mathf.Deg2Rad) &&
-                CanTargetSeeFlanker())
+            float facingDot = Vector3.Dot(forward, toFlanker);
+
+            if (!hasPreviousVisibleTargetYaw ||
+                Time.time - previousVisibleTargetYawAt > 0.4f)
+            {
+                previousVisibleTargetYaw = yaw;
+                previousVisibleTargetDot = facingDot;
+                previousVisibleTargetYawAt = Time.time;
+                hasPreviousVisibleTargetYaw = true;
+                return;
+            }
+
+            if (EnemyFlankRules.ShouldCancelOnTargetTurn(previousVisibleTargetYaw, yaw,
+                previousVisibleTargetDot, facingDot, CanTargetSeeFlanker()))
             {
                 flankCanceledByTargetTurn = true;
                 AbortTacticalMove(false);
+                hasPreviousVisibleTargetYaw = false;
             }
-            previousVisibleTargetYaw = yaw;
-            previousVisibleTargetDot = dot;
-            previousVisibleTargetYawAt = Time.time;
-            hasPreviousVisibleTargetYaw = true;
         }
 
         private bool IsPointOutsideTargetViewCone(Vector3 point)
@@ -1767,7 +1858,6 @@ namespace DeadEarth.Combat
                         damageable.ApplyDamage(new DamageInfo(damage, hit.point, direction, gameObject));
                 }
             }
-            lastShotAt = Time.time;
             lastShotFrame = Time.frameCount;
             shotRecoveryActive = true;
             postShotStepRequested = IsTacticalDifficulty &&
@@ -1835,7 +1925,6 @@ namespace DeadEarth.Combat
                 suppressedUntil = 0f;
                 suppressionInitial = 0f;
                 suppressionStartedAt = Time.time;
-                hitUntil = 0f;
                 routinePaused = false;
             }
             EnemyCampaignTuning campaign = EnemyCampaignScaling.ForStage(missionStage, profile != null && profile.isBoss);

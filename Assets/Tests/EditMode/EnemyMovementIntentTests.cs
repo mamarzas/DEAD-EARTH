@@ -27,6 +27,7 @@ namespace DeadEarth.Tests
             Assert.AreEqual(0.70f, m.TurnScale, 0.0001f);
             Assert.IsFalse(m.AutoBraking);
             Assert.IsFalse(m.StrafeAllowed);
+            Assert.IsFalse(EnemyLocomotionRules.Resolve(EnemyGait.Walk, false, false, true).StrafeAllowed);
             Assert.AreEqual(5.5f, EnemyLocomotionRules.BaseAcceleration(true), 0.0001f);
             Assert.AreEqual(260f, EnemyLocomotionRules.BaseAngularSpeed(true), 0.0001f);
         }
@@ -62,6 +63,13 @@ namespace DeadEarth.Tests
             Assert.AreEqual(0.425f, EnemyFirePhaseRules.EffectiveWindup(0.72f, 0.5f, 1f, false), 0.0001f);
             Assert.AreEqual(0.648f, EnemyFirePhaseRules.EffectiveWindup(0.48f, 1.2f, 1f, true), 0.0001f);
             Assert.AreEqual(1.25f, EnemyFirePhaseRules.RecoverEnd(0f, 1.2f, 1.25f), 0.0001f);
+            Assert.IsFalse(EnemyFirePhaseRules.CanFireAt(0.47f, 0.48f, 1.48f));
+            Assert.IsTrue(EnemyFirePhaseRules.CanFireAt(0.48f, 0.48f, 1.48f));
+            Assert.IsFalse(EnemyFirePhaseRules.CanFireAt(1.48f, 0.48f, 1.48f));
+            Assert.IsFalse(EnemyFirePhaseRules.CanStartPostShotStrafe(1.09f, 0f, 1.10f, 1.48f));
+            Assert.IsTrue(EnemyFirePhaseRules.CanStartPostShotStrafe(1.10f, 0f, 1.10f, 1.48f));
+            Assert.IsTrue(EnemyFirePhaseRules.CanStartPostShotStrafe(0.48f, 0f, 0.35f, 1.48f));
+            Assert.IsFalse(EnemyFirePhaseRules.CanStartPostShotStrafe(1.48f, 0f, 1.10f, 1.48f));
         }
 
         [Test]
@@ -155,6 +163,9 @@ namespace DeadEarth.Tests
                 Vector3.one, 2f, 7.5f, 18f);
             Assert.IsFalse(commit.IsExpired(7.49f));
             Assert.IsTrue(commit.IsExpired(7.5f));
+            TacticalCommit invalid = new TacticalCommit(EnemyTacticalAction.Flank,
+                Vector3.one, 1f, float.NaN, 5f);
+            Assert.IsTrue(invalid.IsExpired(1.1f));
         }
 
         [Test]
@@ -171,6 +182,16 @@ namespace DeadEarth.Tests
             Assert.AreEqual(-90f, intent.AimYawDegrees, 0.0001f);
             Assert.AreEqual(0f, intent.HitSecondsRemaining, 0.0001f);
             Assert.AreEqual(Vector2.zero, intent.HitDirectionLocal);
+        }
+
+        [Test]
+        public void FlankCancellationRequiresVisibleTargetTurnOverThirtyFiveDegreesTowardActor()
+        {
+            Assert.IsTrue(EnemyFlankRules.ShouldCancelOnTargetTurn(0f, 40f, 0.1f, 0.8f, true));
+            Assert.IsFalse(EnemyFlankRules.ShouldCancelOnTargetTurn(0f, 34.9f, 0.1f, 0.8f, true));
+            Assert.IsFalse(EnemyFlankRules.ShouldCancelOnTargetTurn(0f, 45f, 0.8f, 0.1f, true));
+            Assert.IsFalse(EnemyFlankRules.ShouldCancelOnTargetTurn(0f, 45f, 0.1f, 0.8f, false));
+            Assert.IsFalse(EnemyFlankRules.ShouldCancelOnTargetTurn(0f, 45f, 0.1f, 0.4f, true));
         }
 
         [Test]
@@ -191,6 +212,8 @@ namespace DeadEarth.Tests
             Assert.AreEqual(EnemyCombatRangeBand.Effective, EnemyCombatGeometry.ClassifyBand(5.175f, 11.5f, 19f, 0.35f));
             Assert.AreEqual(EnemyCombatRangeBand.Extended, EnemyCombatGeometry.ClassifyBand(14.375f, 11.5f, 19f, 0.35f));
             Assert.AreEqual(EnemyCombatRangeBand.Beyond, EnemyCombatGeometry.ClassifyBand(19f, 11.5f, 19f, 0.35f));
+            Assert.AreEqual(EnemyCombatRangeBand.Beyond, EnemyCombatGeometry.ClassifyBand(10.5f, 11.5f, 10f, 0.35f));
+            Assert.AreEqual(EnemyCombatRangeBand.Effective, EnemyCombatGeometry.ClassifyBand(9.9f, 11.5f, 10f, 0.35f));
         }
     }
 }
