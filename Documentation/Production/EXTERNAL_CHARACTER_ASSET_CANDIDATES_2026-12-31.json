@@ -1036,6 +1036,115 @@
       "next": "Only after purchase/access approval, isolate the character FBX/GLB and animation clips; ignore the template's gameplay/AI/weapon systems; profile one walker, one runner, one crawler and one female model; test real LOD/mesh/material budgets.",
       "profile": "infected_humanoid",
       "runtimeApproved": false
+    },
+    {
+      "id": "zombie-animation-pack-vol01",
+      "category": "ANIMATION_LIBRARY",
+      "name": "Zombie Animation Pack Vol. 01 — 23 Humanoid FBX clips",
+      "url": "https://assetstore.unity.com/packages/3d/animations/zombie-animation-pack-vol-01-431556",
+      "status": "first_pass_priority",
+      "rights": "Paid Unity Asset Store Extension Asset; Standard Unity Asset Store EULA. No purchase authorized or made.",
+      "metrics": {
+        "animationClips": 23,
+        "loops": 15,
+        "oneShots": 8,
+        "rootMotionClips": 6,
+        "clipGroups": {
+          "locomotion": [
+            "Walk arms front",
+            "Fast jog",
+            "Jog",
+            "Slow drag walk",
+            "Injured run",
+            "Crawl",
+            "Turn left",
+            "Turn right"
+          ],
+          "idle": [
+            "Subtle 01",
+            "Subtle 02",
+            "Looking around",
+            "Aggressive twitch"
+          ],
+          "attacks": [
+            "Heavy slam",
+            "Left claw swipe",
+            "Standing bite"
+          ],
+          "reactions": [
+            "Stagger",
+            "Hit Recovery 01",
+            "Hit Recovery 02"
+          ],
+          "actions": [
+            "Wall scratch",
+            "Door banging",
+            "Eating corpse"
+          ]
+        },
+        "rig": "Humanoid FBX clips",
+        "unityCompatibility": "6000.3.23f1",
+        "urpVersion": "17.3",
+        "aiOrScripts": false,
+        "meshesIncluded": false,
+        "motionCaptureDisclosure": "publisher says clips are mocap recorded; AI only assisted setup/docs"
+      },
+      "strengths": [
+        "23 dedicated zombie movement/combat/reaction clips could fill the gap in the 8-clip INFECTED animation contract.",
+        "Humanoid FBX clip format can be retargeted to a compatible 65-bone Mixamo skeleton or approved Unity Humanoid Avatar.",
+        "15 loops and 8 one-shots are clearly enumerated; no parallel AI or character controller is included.",
+        "Unity 6 and URP 17.3 are listed."
+      ],
+      "blockers": [
+        "Animation-only pack: supplies no model, rigged mesh, avatar, materials or LOD.",
+        "Six clips use root motion; movement ownership must be explicitly normalized to DEAD-EARTH's code-driven locomotion.",
+        "Clip naming and transition timing must be retargeted/re-authored to the exact Animator contract; not all required semantic states are necessarily present (for example death is not listed).",
+        "Exact package price and per-clip source details must be reviewed from the authorized listing before acquisition."
+      ],
+      "next": "Compare the 23 clips against the infected contract; purchase only if it fills measured gaps on the selected rig. Retarget one clip set to a selected Akuyzer/Polyy/Minty test Avatar, verify foot contact and root-motion displacement at 30fps.",
+      "profile": "infected_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "supercyan-zombie-survival-8",
+      "category": "INFECTED",
+      "name": "Character Pack: Zombie Survival — Supercyan",
+      "url": "https://assetstore.unity.com/packages/3d/characters/humanoids/character-pack-zombie-survival-118970",
+      "status": "prototype_or_background_only",
+      "rights": "Paid Unity Asset Store Extension Asset; Standard Unity Asset Store EULA. No purchase authorized or made.",
+      "metrics": {
+        "characters": 8,
+        "animationPoses": "310+",
+        "trianglesPerCharacter": [
+          1800,
+          2600
+        ],
+        "bones": 28,
+        "skinInfluences": 4,
+        "texturesPerCharacter": 2,
+        "textureResolution": "1024x1024",
+        "rig": "Mecanim Humanoid (publisher notes interoperability outside own Supercyan packs is not guaranteed)",
+        "shaders": "Built-in; URP conversion required",
+        "originalUnity": "2022.3.32f1",
+        "packageMB": 116.2,
+        "priceUSD": 19.9,
+        "latestVersion": "5.0.0",
+        "releaseDate": "2024-10-01"
+      },
+      "strengths": [
+        "Eight existing low-cost character variants and more than 310 authored animation/pose clips.",
+        "Very small mesh/texture footprint may serve a distant crowd test or legacy low-cost device tier.",
+        "Publisher supplies prefabs and a test scene for quickly evaluating state-machine transitions."
+      ],
+      "blockers": [
+        "1.8k–2.6k triangles and 28-bone rigs are too limited for DEAD-EARTH close-up character fidelity and detailed human anatomy.",
+        "Publisher warns that retargeting outside Supercyan character packs is not guaranteed.",
+        "Built-in shaders require URP material conversion.",
+        "Art direction is colorful low-poly and conflicts with grounded survival realism."
+      ],
+      "next": "Only use as a distant/crowd prototype or animation transition reference; do not promote as a near-camera model family. Verify 28-bone Avatar mapping before any integration.",
+      "profile": "infected_humanoid",
+      "runtimeApproved": false
     }
   ]
 }
