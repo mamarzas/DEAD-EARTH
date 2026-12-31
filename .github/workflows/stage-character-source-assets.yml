@@ -112,7 +112,7 @@ jobs:
           }
 
           fetch_required "Tarin" "$TARIN_URL"             "$source_dir/Character_Tarin_Creations3D_Source.glb"             "3e18ee2482b2e1839680043610e51ae2005acc2714f7f78355b97396c30ee5fc"
-          fetch_required "MintRealisticMan" "$MINT_STATIC_URL"             "$source_dir/Character_Mint_RealisticMan_CC0_Source.glb"             "a5e57c33f8f0347a049c4a62cb50afa330f6b2b7f7a6adece908ec  "
+          fetch_required "MintRealisticMan" "$MINT_STATIC_URL"             "$source_dir/Character_Mint_RealisticMan_CC0_Source.glb"             "a5e57c33f8f0347a049c4a62cb50afa330f6b2b7f7a6adece90824422b8ed2ae"
 
           # The direct Realistic Human GLB URL is a separate STATIC variant.
           # It is not the separately advertised 17-bone / 16-motion animated moving-pack file.
