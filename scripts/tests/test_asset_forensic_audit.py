@@ -26,7 +26,7 @@ def make_glb(document: dict, *, binary: bytes | None = None, chunks: list[tuple[
         json_bytes = json.dumps(document, separators=(",", ":")).encode("utf-8")
         chunks = [(b"JSON", json_bytes)]
         if binary is not None:
-            chunks.append((b"BIN\\0", binary))
+            chunks.append((b"BIN" + bytes([0]), binary))
     body = b"".join(_chunk(kind, payload) for kind, payload in chunks)
     total = 12 + len(body)
     return struct.pack("<4sII", b"glTF", 2, total) + body
@@ -79,7 +79,7 @@ def make_skinned_document() -> dict:
 class AssetForensicAuditTests(unittest.TestCase):
     def test_glb_v2_json_and_binary_chunks_are_returned(self):
         document = {"asset": {"version": "2.0"}}
-        binary = b"\\x01\\x02\\x03\\x04"
+        binary = bytes([1, 2, 3, 4])
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "source.glb"
             path.write_bytes(make_glb(document, binary=binary))
@@ -107,7 +107,7 @@ class AssetForensicAuditTests(unittest.TestCase):
 
     def test_glb_json_chunk_must_be_first(self):
         data = make_glb({"asset": {"version": "2.0"}}, chunks=[
-            (b"BIN\\0", b"\\x00\\x00\\x00\\x00"),
+            (b"BIN" + bytes([0]), bytes([0, 0, 0, 0])),
             (b"JSON", b'{"asset":{"version":"2.0"}}'),
         ])
         with tempfile.TemporaryDirectory() as temporary:
