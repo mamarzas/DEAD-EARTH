@@ -1,0 +1,437 @@
+name: Stage Character Source Assets
+
+on:
+  push:
+    branches:
+      - research/external-character-asset-screening-2026-12-31
+    paths:
+      - ".github/workflows/stage-character-source-assets.yml"
+      - "AssetStaging/CharacterIntake/**"
+      - "Tools/AssetForensics/asset_forensic_audit.py"
+      - "Tools/AssetForensics/convert_gltf_webp_images.py"
+      - "Documentation/Production/EXTERNAL_CHARACTER_ASSET_CANDIDATES_2026-12-31.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dead-earth-character-source-stage-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    name: Materialize authorized character sources into Git LFS staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      staged_commit: ${{ steps.commit.outputs.commit_sha }}
+      animated_mint: ${{ steps.stage_assets.outputs.animated_mint }}
+    steps:
+      - name: Checkout the intake branch without hydrating unrelated LFS packages
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          lfs: false
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deterministic image decoder
+        run: python -m pip install --disable-pip-version-check Pillow==12.3.0
+
+      - name: Ensure Git LFS is available
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v git-lfs >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y git-lfs
+          fi
+          git lfs version
+          git lfs install --local
+
+      - name: Download and stage approved source files without modifying originals
+        id: stage_assets
+        shell: bash
+        env:
+          TARIN_URL: https://cdn.creativeclaw.co/u/8beccc2a/3d-models/3c6c5ba7-adb7-43aa-af05-4e66f2bb1c07.glb
+          MINT_STATIC_URL: https://cdn.creativeclaw.co/u/8beccc2a/3d-models/784d489c-895b-497f-b457-5c64197aad52.glb
+          MINT_ANIMATED_URL: https://mint.gg/free-3d-models/download/realistic-human.glb
+        run: |
+          set -euo pipefail
+          source_dir="AssetStaging/SourceAssets"
+          derived_dir="AssetStaging/Derived/Characters/BLACKTIDE"
+          intake_dir="AssetStaging/CharacterIntake"
+          temp_dir="$(mktemp -d)"
+          mkdir -p "$source_dir" "$derived_dir" "$intake_dir/ForensicReports"
+
+          fetch_required() {
+            local label="$1" url="$2" target="$3" expected="$4"
+            curl --fail --show-error --silent --location \
+              --retry 3 --retry-all-errors --connect-timeout 20 --max-time 180 \
+              --max-filesize 52428800 -o "$temp_dir/$label.glb" "$url"
+            local digest
+            digest="$(sha256sum "$temp_dir/$label.glb" | awk '{print $1}')"
+            if [[ "$digest" != "$expected" ]]; then
+              echo "::error::$label SHA-256 mismatch: expected $expected got $digest"
+              exit 1
+            fi
+            if [[ "$(head -c 4 "$temp_dir/$label.glb")" != "glTF" ]]; then
+              echo "::error::$label is not a GLB container"
+              exit 1
+            fi
+            if [[ -e "$target" ]]; then
+              local current
+              current="$(sha256sum "$target" | awk '{print $1}')"
+              if [[ "$current" != "$expected" ]]; then
+                echo "::error::Existing staged $target has a different hash; refusing overwrite"
+                exit 1
+              fi
+            else
+              cp "$temp_dir/$label.glb" "$target"
+            fi
+            printf '%s  %s\n' "$digest" "${target#AssetStaging/}" >> "$temp_dir/new_source_hashes.txt"
+            printf '%s  %s\n' "$digest" "$target" >> "$intake_dir/STAGED_SHA256SUMS.txt"
+          }
+
+          : > "$temp_dir/new_source_hashes.txt"
+          fetch_required "Tarin" "$TARIN_URL" \
+            "$source_dir/Character_Tarin_Creations3D_Source.glb" \
+            "3e18ee2482b2e1839680043610e51ae2005acc2714f7f78355b97396c30ee5fc"
+          fetch_required "MintStatic" "$MINT_STATIC_URL" \
+            "$source_dir/Character_Mint_RealisticMan_CC0_Source.glb" \
+            "a5e57c33f8f0347a049c4a62cb50afa330f6b2b7f7a6adece90824422b8ed2ae"
+
+          # Mint advertises a separate one-per-visitor free CC0 animated GLB.
+          # It is a distinct asset; never infer its geometry or rig from the static Realistic Man file.
+          animated_status="not_retrieved"
+          animated_target="$source_dir/Character_Mint_RealisticHuman_Animated_CC0_Source.glb"
+          if curl --fail --show-error --silent --location \
+              --retry 1 --connect-timeout 20 --max-time 180 --max-filesize 52428800 \
+              -o "$temp_dir/MintAnimated.glb" "$MINT_ANIMATED_URL"; then
+            if [[ "$(head -c 4 "$temp_dir/MintAnimated.glb")" == "glTF" ]]; then
+              if [[ -e "$animated_target" ]]; then
+                old_hash="$(sha256sum "$animated_target" | awk '{print $1}')"
+                new_hash="$(sha256sum "$temp_dir/MintAnimated.glb" | awk '{print $1}')"
+                if [[ "$old_hash" != "$new_hash" ]]; then
+                  echo "::error::Existing animated Mint source differs from the newly published file; refusing overwrite"
+                  exit 1
+                fi
+              else
+                cp "$temp_dir/MintAnimated.glb" "$animated_target"
+              fi
+              animated_hash="$(sha256sum "$animated_target" | awk '{print $1}')"
+              printf '%s  %s\n' "$animated_hash" "$animated_target" >> "$intake_dir/STAGED_SHA256SUMS.txt"
+              printf '%s  %s\n' "$animated_hash" "${animated_target#AssetStaging/}" >> "$temp_dir/new_source_hashes.txt"
+              animated_status="retrieved"
+            else
+              echo "::warning::Mint animated endpoint returned a non-GLB response; file not staged"
+              rm -f "$temp_dir/MintAnimated.glb"
+            fi
+          else
+            echo "::warning::Mint animated public endpoint could not be retrieved in this run; static sources will still be staged"
+          fi
+          echo "animated_mint=$animated_status" >> "$GITHUB_OUTPUT"
+
+          # Preserve the three original source files separately from the compatibility derivative.
+          python Tools/AssetForensics/convert_gltf_webp_images.py \
+            --source "$source_dir/Character_Tarin_Creations3D_Source.glb" \
+            --output "$derived_dir/Tarin_WebPCompat.glb" \
+            --report "$intake_dir/ForensicReports/Tarin_WebPCompat_report.json"
+
+          derivative_hash="$(sha256sum "$derived_dir/Tarin_WebPCompat.glb" | awk '{print $1}')"
+          expected_derivative="e59420b1776464076a5183210c8eb9d99478089ccdb25a3875e02435e4f2eb5d"
+          if [[ "$derivative_hash" != "$expected_derivative" ]]; then
+            echo "::error::Tarin derivative changed unexpectedly: $derivative_hash"
+            exit 1
+          fi
+          printf '%s  %s\n' "$derivative_hash" "$derived_dir/Tarin_WebPCompat.glb" >> "$intake_dir/STAGED_SHA256SUMS.txt"
+
+          # Append verified originals to the canonical AssetStaging checksum ledger.
+          while read -r digest relpath; do
+            full="AssetStaging/$relpath"
+            if ! grep -Fq "  $relpath" AssetStaging/SHA256SUMS.txt; then
+              printf '%s  %s\n' "$digest" "$relpath" >> AssetStaging/SHA256SUMS.txt
+            fi
+          done < "$temp_dir/new_source_hashes.txt"
+
+          # Run the existing forensic parser against the exact newly acquired source bytes.
+          mkdir -p "$temp_dir/audit-source"
+          cp "$source_dir/Character_Tarin_Creations3D_Source.glb" "$temp_dir/audit-source/Tarin.glb"
+          cp "$source_dir/Character_Mint_RealisticMan_CC0_Source.glb" "$temp_dir/audit-source/MintStatic.glb"
+          if [[ "$animated_status" == "retrieved" ]]; then
+            cp "$animated_target" "$temp_dir/audit-source/MintAnimated.glb"
+          fi
+          (
+            cd "$temp_dir"
+            sha256sum audit-source/*.glb > audit-checksums.txt
+          )
+          python Tools/AssetForensics/asset_forensic_audit.py \
+            --source "$temp_dir/audit-source" \
+            --checksums "$temp_dir/audit-checksums.txt" \
+            --out "$intake_dir/ForensicReports/CurrentCharacterSources"
+
+          python - "$intake_dir/ForensicReports/CurrentCharacterSources/asset_forensic_audit.json" \
+              "$intake_dir/ForensicReports/Tarin_WebPCompat_report.json" \
+              "$intake_dir/CHARACTER_SOURCE_INVENTORY.v1.json" "$animated_status" <<'PY'
+          import json, sys
+          from pathlib import Path
+          audit_path, derivative_path, manifest_path, animated_status = sys.argv[1:]
+          report = json.loads(Path(audit_path).read_text(encoding="utf-8"))
+          derivative = json.loads(Path(derivative_path).read_text(encoding="utf-8"))
+          models = {Path(row.get("path", "")).name: row for row in report.get("models", [])}
+          required = ["Tarin.glb", "MintStatic.glb"]
+          for name in required:
+              if name not in models or models[name].get("status") == "PARSE_FAILED":
+                  raise SystemExit(f"Required source did not parse: {name}")
+          if report.get("summary", {}).get("checksumFail") != 0:
+              raise SystemExit("Required source checksum failure in forensic audit")
+          if models["Tarin.glb"].get("triangleCount") != 17914:
+              raise SystemExit("Tarin triangle count drifted from verified baseline")
+          if models["MintStatic.glb"].get("triangleCount") != 19622:
+              raise SystemExit("Mint static triangle count drifted from verified baseline")
+          if models["Tarin.glb"].get("skinCount") != 0 or models["MintStatic.glb"].get("skinCount") != 0:
+              raise SystemExit("Unexpected skin inventory change in preserved static sources")
+          if not derivative.get("meshoptPayloadPrefixPreserved") or not derivative.get("meshesAndNodesPreserved"):
+              raise SystemExit("Tarin derivative did not preserve source geometry/node payload")
+          if derivative.get("sourceModified"):
+              raise SystemExit("Tarin source bytes were modified")
+          animated = models.get("MintAnimated.glb")
+          existing = [
+            {
+              "id": "ajax-reference",
+              "path": "ArtSource/Ajax/Models/AjaxReference.glb",
+              "state": "existing_project_source",
+              "note": "Existing Ajax reference model; preserve original path and identifiers."
+            },
+            {
+              "id": "ajax-rigged",
+              "path": "ArtSource/Ajax/Models/AjaxRigged.glb",
+              "state": "existing_project_candidate",
+              "note": "Existing Ajax rigged model; separate production validation remains authoritative."
+            },
+            {
+              "id": "army-character-1",
+              "path": "Assets/ArtSource/Characters/ExternalUnreviewed/ArmyCharacter1/army_character_1.glb",
+              "state": "existing_external_unreviewed",
+              "note": "Existing model already in the repository; not moved, imported or approved by this staging step."
+            },
+            {
+              "id": "soldier-character",
+              "path": "AssetStaging/SourceAssets/soldier_character.glb",
+              "state": "existing_static_reference_only",
+              "note": "Existing quarantined source asset; static reference only until rights and art review."
+            }
+          ]
+          quarantined = [
+            {"file":"blacktail.zip","decision":"QUARANTINE_THIRD_PARTY_IP"},
+            {"file":"blue-archive-kaiser-pmc-military-robots.zip","decision":"QUARANTINE_THIRD_PARTY_IP"},
+            {"file":"clone-vulcanic-shock-trooper-phase-ii.zip","decision":"QUARANTINE_THIRD_PARTY_IP"},
+            {"file":"combine_hazmat.glb","decision":"QUARANTINE_THIRD_PARTY_IP_AND_STYLE"},
+            {"file":"girl-cartoon-cyber-by-oscar-creativo.zip","decision":"QUARANTINE_CONFLICTING_TERMS_AND_ART_DIRECTION"},
+            {"file":"Stormtrooper_Imperial_Helmet_Oscar_creativo.usdz","decision":"QUARANTINE_THIRD_PARTY_IP"}
+          ]
+          def compact(row, path, license_text, role, stage_state):
+            return {
+              "path":path,
+              "sha256":row.get("sha256"),
+              "bytes":row.get("bytes"),
+              "vertices":row.get("vertexCount"),
+              "triangles":row.get("triangleCount"),
+              "meshes":row.get("meshCount"),
+              "materials":row.get("materialCount"),
+              "images":row.get("imageCount"),
+              "uvSetPrimitiveCounts":row.get("uvSetPrimitiveCounts"),
+              "skinCount":row.get("skinCount"),
+              "skinJointCounts":row.get("skinJointCounts"),
+              "animationCount":row.get("animationCount"),
+              "animations":row.get("animations"),
+              "license":license_text,
+              "role":role,
+              "productionState":stage_state,
+              "sourceImported":False,
+              "technicalApproved":False,
+              "runtimeApproved":False
+            }
+          staged = [
+            compact(
+              models["Tarin.glb"],
+              "AssetStaging/SourceAssets/Character_Tarin_Creations3D_Source.glb",
+              "Creations3D generated output; commercial use is subject to third-party rights and source-input provenance review.",
+              "BLACKTIDE static visual candidate",
+              "candidate_external_unreviewed"
+            ),
+            compact(
+              models["MintStatic.glb"],
+              "AssetStaging/SourceAssets/Character_Mint_RealisticMan_CC0_Source.glb",
+              "Publisher declares CC0 1.0 for this specific static model and its embedded textures.",
+              "SURVIVORS static base-mesh candidate",
+              "candidate_external_unreviewed"
+            )
+          ]
+          if animated_status == "retrieved" and animated:
+            staged.append(compact(
+              animated,
+              "AssetStaging/SourceAssets/Character_Mint_RealisticHuman_Animated_CC0_Source.glb",
+              "Publisher declares CC0 1.0 for the separate Realistic Human model page; preserve this file as an independent source.",
+              "SURVIVORS animated base candidate; distinct from Mint Realistic Man static GLB",
+              "candidate_external_unreviewed"
+            ))
+          else:
+            staged.append({
+              "path":None,
+              "sourceUrl":"https://mint.gg/free-3d-models/download/realistic-human.glb",
+              "license":"CC0 1.0 as declared on the publisher page",
+              "role":"SURVIVORS animated base candidate",
+              "productionState":"deferred_download_endpoint_unavailable",
+              "sourceImported":False,
+              "technicalApproved":False,
+              "runtimeApproved":False
+            })
+          derivative_record = {
+            "path":"AssetStaging/Derived/Characters/BLACKTIDE/Tarin_WebPCompat.glb",
+            "sourceSha256":derivative.get("sourceSha256"),
+            "sha256":derivative.get("outputSha256"),
+            "bytes":derivative.get("outputBytes"),
+            "convertedImages":derivative.get("convertedImages"),
+            "extensionsRequired":derivative.get("extensionsRequired"),
+            "meshoptPayloadPrefixPreserved":derivative.get("meshoptPayloadPrefixPreserved"),
+            "meshesAndNodesPreserved":derivative.get("meshesAndNodesPreserved"),
+            "sourceModified":derivative.get("sourceModified"),
+            "runtimeApproved":False
+          }
+          payload = {
+            "schemaVersion":1,
+            "createdAtUtc":"${{ github.event.head_commit.timestamp }}",
+            "purpose":"Non-runtime character source staging. This registry is not an import or production approval.",
+            "project":"DEAD-EARTH",
+            "stagingRoot":"AssetStaging/",
+            "sourceFiles":staged,
+            "derivedFiles":[derivative_record],
+            "existingProjectCharacterAssets":existing,
+            "existingQuarantinedCharacterPackages":quarantined,
+            "counts":{
+              "newSourceFilesStaged":len([x for x in staged if x.get("path")]),
+              "derivedFilesStaged":1,
+              "existingProjectCharacterAssets":len(existing),
+              "quarantinedPackages":len(quarantined),
+              "sourceImported":0,
+              "technicalApproved":0,
+              "runtimeApproved":0
+            },
+            "policy":{
+              "binaryOriginalsImmutable":True,
+              "gitLfsRequired":True,
+              "unityAssetsFolderWrites":False,
+              "metaGuidGeneration":False,
+              "runtimeManifestsChanged":False,
+              "scenePrefabChanges":False,
+              "unlicensedOrThirdPartyQuarantinedSourcesPromoted":False
+            },
+            "forensicSummary":report.get("summary"),
+            "derivativeValidation":derivative
+          }
+          Path(manifest_path).write_text(json.dumps(payload,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+          PY
+
+          # Validate every GLB that will be committed is tracked by Git LFS.
+          files=(
+            "$source_dir/Character_Tarin_Creations3D_Source.glb"
+            "$source_dir/Character_Mint_RealisticMan_CC0_Source.glb"
+            "$derived_dir/Tarin_WebPCompat.glb"
+          )
+          if [[ "$animated_status" == "retrieved" ]]; then
+            files+=("$animated_target")
+          fi
+          for file in "${files[@]}"; do
+            attr="$(git check-attr filter -- "$file" | awk -F': ' '{print $3}')"
+            if [[ "$attr" != "lfs" ]]; then
+              echo "::error::Git LFS filter missing for $file (got: $attr)"
+              exit 1
+            fi
+          done
+
+          # Commit only the new staged binaries, checksum ledger, and intake reports.
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add AssetStaging/SHA256SUMS.txt AssetStaging/CharacterIntake AssetStaging/Derived/Characters "$source_dir"/Character_*.glb
+          for file in "${files[@]}"; do
+            pointer="$(git show ":$file" | head -n 1)"
+            if [[ "$pointer" != "version https://git-lfs.github.com/spec/v1" ]]; then
+              echo "::error::$file is not stored as a Git LFS pointer"
+              exit 1
+            fi
+          done
+          if git diff --cached --quiet; then
+            echo "No character asset changes required; source hashes already match."
+          else
+            git commit -m "assets(characters): stage preserved source models in Git LFS"
+            git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+          fi
+          echo "staged_commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "animated_mint=$animated_status"
+
+      - name: Upload text-only staging report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DEAD-EARTH-Character-Source-Staging-Report
+          path: AssetStaging/CharacterIntake/ForensicReports/
+          if-no-files-found: warn
+          retention-days: 7
+
+  verify_remote_lfs:
+    name: Verify the remote Git LFS objects from a clean checkout
+    needs: stage
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout the exact committed asset revision without LFS hydration
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.stage.outputs.staged_commit }}
+          lfs: false
+          fetch-depth: 1
+
+      - name: Ensure Git LFS is available
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v git-lfs >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y git-lfs
+          fi
+          git lfs install --local
+
+      - name: Fetch only the newly staged character LFS objects from GitHub
+        shell: bash
+        run: |
+          set -euo pipefail
+          include="AssetStaging/SourceAssets/Character_Tarin_Creations3D_Source.glb,AssetStaging/SourceAssets/Character_Mint_RealisticMan_CC0_Source.glb,AssetStaging/Derived/Characters/BLACKTIDE/Tarin_WebPCompat.glb"
+          if grep -q "Character_Mint_RealisticHuman_Animated_CC0_Source.glb" AssetStaging/CharacterIntake/CHARACTER_SOURCE_INVENTORY.v1.json; then
+            include="$include,AssetStaging/SourceAssets/Character_Mint_RealisticHuman_Animated_CC0_Source.glb"
+          fi
+          git lfs fetch origin "${{ needs.stage.outputs.staged_commit }}" --include="$include"
+          git lfs checkout
+
+      - name: Verify downloaded bytes against the committed SHA-256 registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum -c AssetStaging/CharacterIntake/STAGED_SHA256SUMS.txt
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest=Path("AssetStaging/CharacterIntake/CHARACTER_SOURCE_INVENTORY.v1.json")
+          data=json.loads(manifest.read_text(encoding="utf-8"))
+          assert data["counts"]["sourceImported"] == 0
+          assert data["counts"]["technicalApproved"] == 0
+          assert data["counts"]["runtimeApproved"] == 0
+          assert all(not x.get("runtimeApproved", False) for x in data.get("sourceFiles", []))
+          assert all(not x.get("runtimeApproved", False) for x in data.get("derivedFiles", []))
+          print(json.dumps(data["counts"],indent=2))
+          print("Remote LFS download, SHA-256 verification and non-runtime admission flags passed.")
+          PY
