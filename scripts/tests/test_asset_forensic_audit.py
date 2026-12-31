@@ -186,11 +186,11 @@ def make_webp_glb():
     }
     json_bytes = json.dumps(document, separators=(",", ":")).encode("utf-8")
     json_bytes += b" " * ((-len(json_bytes)) % 4)
-    binary = webp + b"\\0" * ((-len(webp)) % 4)
+    binary = webp + bytes((0,)) * ((-len(webp)) % 4)
     total = 12 + 8 + len(json_bytes) + 8 + len(binary)
     payload = struct.pack("<4sII", b"glTF", 2, total)
     payload += struct.pack("<I4s", len(json_bytes), b"JSON") + json_bytes
-    payload += struct.pack("<I4s", len(binary), b"BIN\\0") + binary
+    payload += struct.pack("<I4s", len(binary), b"BIN" + bytes((0,))) + binary
     return document, webp, payload
 
 
@@ -240,7 +240,7 @@ class GLBWebPCompatibilityTests(unittest.TestCase):
         total = 12 + 8 + len(json_bytes) + 8 + len(bin_chunk)
         malformed = struct.pack("<4sII", b"glTF", 2, total)
         malformed += struct.pack("<I4s", len(json_bytes), b"JSON") + json_bytes
-        malformed += struct.pack("<I4s", len(bin_chunk), b"BIN\\0") + bin_chunk
+        malformed += struct.pack("<I4s", len(bin_chunk), b"BIN" + bytes((0,))) + bin_chunk
         with tempfile.TemporaryDirectory() as temporary:
             source = Path(temporary) / "ambiguous.glb"
             output = Path(temporary) / "output.glb"
