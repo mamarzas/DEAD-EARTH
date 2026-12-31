@@ -424,3 +424,40 @@ GitHub Actions run `52905983321` (Run `2425`) روی Commit دقیق `1adc6e363f
 - Job مربوط به Unity Editor/Android به‌صورت `skipped` ماند. Readiness log علت‌های فعلی را صریحاً اعلام کرد: `Packages/packages-lock.json` و `ProjectSettings/ProjectSettings.asset` در Repository موجود نیستند. در نتیجه Unity Editor Import، EditMode/PlayMode، Android ARM64 IL2CPP و Device QA اجرا نشده‌اند.
 
 در اولین اجرای تست جدید یک Fixture باینری اشتباهاً به‌صورت متن Escapeشده ساخته شده بود؛ شکست آن تست در Run `52905877705` شناسایی و Fixture به Byteهای واقعی GLB اصلاح شد. Run نهایی `52905983321` روی HEAD جدید تمام تست‌ها را با موفقیت گذراند.
+
+## 14. دریافت واقعی Source GLB و تصمیم Technical Intake — 2026-12-31
+
+### نتیجه‌ی Preflight واقعی
+
+Workflow مستقل `External Character Source Preflight` در Run `52906385515` روی HEAD `15e5ca873ba8fa0797aba5ea349881fae803361b` با نتیجه‌ی `success` اجرا شد. دو فایل اصلی از URLهای ثبت‌شده دانلود شدند؛ گزارش ممیزی `checksumPass=2`, `checksumFail=0`, `checksumMissing=0`, `errors=0` را گزارش می‌کند. فایل‌های اصلی به‌صورت Artifact شماره‌ی `18304873613` ذخیره شدند و پس از دانلود در محیط مهندسی SHA-256 آن‌ها دوباره محاسبه و با Manifest تطبیق داده شد. این Artifact هفت روز نگهداری می‌شود؛ باینری‌ها در Git commit نشده‌اند.
+
+| Candidate | SHA-256 | Bytes | Vertices | Triangles | Mesh / Material | Textures | UV / Skin / Animation |
+|---|---|---:|---:|---:|---|---|---|
+| Tarin | `3e18ee2482b2e1839680043610e51ae2005acc2714f7f78355b97396c30ee5fc` | 364,588 | 11,088 | 17,914 | 1 / 1 | 3× WebP 1024² | UV0 valid; normals+tangents; 0 skins; 0 clips; 0 morphs |
+| Mint Realistic Man | `a5e57c33f8f0347a049c4a62cb50afa330f6b2b7f7a6adece90824422b8ed2ae` | 1,170,180 | 12,804 | 19,622 | 1 / 1 | 3× JPEG 2048² | UV0 valid; normals; no tangent accessor; 0 skins; 0 clips; 0 morphs |
+
+### Tarin — BLACKTIDE visual candidate
+
+- GLB contains one triangle primitive, one mesh/material and three embedded 1024×1024 WebP images assigned to Base Color, ORM and OpenGL Normal. UV0 has no accessor-bound issue; POSITION/NORMAL/TANGENT attributes are present.
+- The node transform chain is non-trivial: net scale is `0.5 × 1.82 = 0.91` and Y translation is `+0.91m`. POSITION accessors are normalized signed 16-bit values. Applying the complete node chain to the normalized bounds yields about `0.4536 × 1.8200 × 1.5377m`; this reconciles the earlier dimensions, but the character facing axis still requires DCC inspection.
+- `extensionsRequired` includes `EXT_meshopt_compression`, `EXT_texture_webp` and `KHR_mesh_quantization`. The project already declares `com.unity.meshopt.decompress 0.3.0-exp.1`; glTFast 6.21.0 documents meshopt and quantization support. The stock glTFast feature table does not support `EXT_texture_webp`; keep the original immutable and create a separate WebP→PNG/JPEG derivative before the Unity importer gate. References: Unity glTFast feature table and WebP issue: https://github.com/Unity-Technologies/com.unity.cloud.gltfast/blob/main/Packages/com.unity.cloud.gltfast/Documentation~/features.md ; https://github.com/atteneder/glTFast/issues/716 .
+- No `skins`, no joint nodes, no `JOINTS_n`/`WEIGHTS_n`, no animation and no morph targets exist. Therefore this is not a skinned humanoid and cannot be connected to `FieldActor` as a production character yet. Its 17,914 triangles fit the combat LOD0 cap (40,000), but the LOD1–LOD3 meshes are absent.
+- Creations3D current terms state generated results may be used commercially subject to third-party rights and that the service does not claim ownership of generated assets. Retain the model/account/inputs evidence and assess third-party elements before any redistribution/release. Terms: https://creations3d.com/terms .
+
+### Mint Realistic Man — SURVIVORS base-mesh candidate
+
+- Standard GLB is 12,804 vertices / 19,622 triangles, one mesh/material, 3 embedded 2048×2048 JPEGs (diffuse, ORM, normal), one valid UV0 set and no parse/UV issue. POSITION bounds are approximately `0.70589 × 1.90427 × 0.35131m` (X/Y/Z, Y-up).
+- Source primitive has POSITION, NORMAL and TEXCOORD_0 but no TANGENT. The glTF 2.0 specification recommends clients calculate MikkTSpace tangents when tangents are absent; that is not proof that this specific glTFast importer/build produces the expected result. Validate tangent generation and normal-map seams in Unity with the actual material. Specification: https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html .
+- It meets the civilian LOD0 ceiling (32,000 triangles), four-material maximum and 2048 texture-resolution cap, but has no skeleton, skin weights, clips or geometric LODs. The normal map makes tangent-space verification necessary. The model’s published page explicitly declares CC0 1.0 for this model and its three textures, permits commercial use, editing and redistribution without attribution: https://mint.gg/free-3d-models/realistic-man .
+- The separately listed animated Mint GLB is a different download. Its stated 17-bone/16-motion rig must not be attributed to this static file unless the exact animated derivative is separately downloaded, hashed and audited. A 17-bone skeleton is not presumed to meet DEAD-EARTH's 90-bone humanoid ceiling or full hand/foot/weapon-grip requirements.
+
+### Engineering decision
+
+1. Both source GLBs remain at `candidate_external_unreviewed`; `sourceImported=false`, `technicalApproved=false`, `runtimeApproved=false`. No character prefab is created from the static meshes.
+2. Tarin’s next derived operation is texture compatibility only: keep original bytes unchanged, convert only its three WebP maps into a supported image format in a new versioned GLB, remove only the WebP extension declarations and set the standard glTF texture `source` indices. Keep meshopt compression and quantization intact; validate every rebuilt GLB chunk, offsets, image hashes, node matrices and source/derivative provenance.
+3. Mint’s next operation is independent acquisition of the separately published free animated derivative (if needed), followed by hash comparison, skeleton/clip inspection and a measured body-mesh correspondence check. Do not guess that the two GLBs are vertex-compatible or share identical UV layout.
+4. Neither candidate is promoted until Unity 6000.7.1f1 Editor import succeeds with the actual project manifest, DCC visual review is signed off, rig/weights/clip coverage and LOD0–LOD3 are complete, actor sockets/hit zones are verified, and EditMode/PlayMode plus Android ARM64 IL2CPP/device QA pass.
+
+### Current CI boundary
+
+After the source-preflight workflow was added, Unity CI run `52906391385` on exact head `15e5ca873ba8fa0797aba5ea349881fae803361b` completed successfully: repository/static audit and Roslyn/policy checks passed; gated Unity Editor/Android job was skipped. This validates repository/static contracts and the source-preflight job, not Unity rendering/import or runtime animation.
