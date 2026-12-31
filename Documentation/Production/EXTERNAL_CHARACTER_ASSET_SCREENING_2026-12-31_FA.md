@@ -177,22 +177,27 @@ Clipهای الزامی:
 9. ساخت Prefab از Hierarchy واردشده، WeaponMount، Collider/Hit Zones، Animator و اتصال به FieldActor/EnemyCombatBrain.
 10. اجرای EditMode/PlayMode در Encounter واقعی Chapter 01، سپس Android IL2CPP و اندازه‌گیری CPU/GPU/Memory/Thermal.
 
-## 8. تصمیم‌های مرحله‌ی ۱
+## 8. تصمیم‌های مرحله‌ی ۱ و ترتیب اجرای مرحله‌ی ۲
 
-**اولویت‌های پیشنهادی برای مرحله‌ی ۲:**
-- **BLACKTIDE Pilot:** بررسی Rigged Scout تولیدشده برای DEAD-EARTH؛ در صورت شکست، ارزیابی یک نمونه از Soldier-AAA-Pack.vol2 فقط پس از اجازه‌ی خرید/دسترسی به Package.
-- **INFECTED Pilot:** دریافت FREE Zombie Male AAB و Polyy؛ مقایسه‌ی کیفیت/ریگ/انیمیشن/Material/LOD. برای Close-up، یک نمونه‌ی Realistic Zombie Character یا Modular Zombie Male را هم بررسی کنیم.
-- **SURVIVORS Pilot:** فقط یک Base Character از MakeHuman با لباس و متریال اختصاصی؛ Quaternius صرفاً به‌عنوان مرجع Prototype.
-- **Workflow:** `acquire-enemy-assets.yml` تا زمان اصلاح فهرست و License Gate اجرا نشود.
-- **Repository:** هیچ Binary، Meta GUID، Prefab، Manifest Runtime یا فایل Ajax در این PR تغییر نکرده است.
+**ترتیب اجرایی پیشنهادی، بر اساس شواهد جدیدتر:**
+1. **BLACKTIDE / Tarin:** ابتدا باینری مدل آماده‌ی Creations3D را از Creative Claw storage به Workspace مهندسی منتقل کنیم؛ سپس SHA-256، GLB parser، Mesh/UV/PBR/Axis/BBox و Humanoid/Skin audit. تا زمان تأیید چهره‌ی Canonical Tarin، آن را generic Scout نگه داریم. Hyper3D Scout را به‌عنوان نامزد دوم برای مقایسه‌ی چهره/لباس/تراکم بررسی کنیم.
+2. **INFECTED / technical pilot:** اگر پکیج مجاز تهیه شد، اول Zombie Survival Pack را بررسی کنیم؛ به‌خاطر اسکلت Humanoid مشترک، هندسه‌ی LOD0 حدود 7k–10k، 121 کلیپ در سطح پکیج و حجم حدود 963 MB. برای قرارداد پروژه باید LOD3 ساخته شود و 240 Material/1,029 Texture کلی پکیج به هزینه‌ی per-prefab تقلیل داده و اندازه‌گیری شود.
+3. **INFECTED / broad variant pilot:** Complete Zombie Kit را به‌عنوان مسیر مقیاس‌پذیر 108 Human + 25 Animal و چهار LOD بررسی کنیم؛ اما تا مشاهده‌ی نمونه و اندازه‌گیری Triangle/Material/Memory خرید نکنیم.
+4. **INFECTED / close-up quality control:** Crumbling Zombie 2 را برای دو مدل Pale/Rotten در یک شاخه‌ی آزمایشی مقایسه کنیم؛ Soldier با 73,079 Triangle خارج از سقف LOD0 است. Material/4K skin/LODها نیازمند اصلاح‌اند.
+5. **INFECTED / free rig fallback:** Akuyzer پنج Rig انسانی Mixamo-compatible دارد اما Clip آماده ندارد؛ Zombie Animation Pack Vol. 01 مکمل بالقوه است، ولی پولی است و انتقال Root Motion باید کنترل شود. Polyy CC0 گزینه‌ی Crowd/دوربرد/Prototype است؛ مجوز و شرط عدم فروش خام باید رعایت شود.
+6. **SURVIVORS:** Mint Realistic Man را به‌عنوان Base/DCC canary نگه داریم، نه کاراکتر Runtime. نسخه‌ی Static فقط Mesh/Material/Texture دارد؛ نسخه‌ی 17-Bone Animated جداست و Avatar mapping آن بررسی نشده است.
 
-### محدودیت‌های اجرایی ثبت‌شده
+- **Workflow:** `acquire-enemy-assets.yml` فعلی تا بازطراحی allowlist، visual-art filter و provenance gate اجرا نشود.
+- **Runtime:** هیچ نامزد جدیدی تا پایان Rig/Animation/LOD/Prefab/PlayMode/Android gates در `ProductionManifestV1` به `runtime_approved` تغییر نکند.
 
-- موجودی فعلی Creations3D: صفر Credit.
-- موجودی فعلی Meshy: صفر Credit؛ حساب Free و Download quota صفر.
-- بنابراین در این مرحله هیچ مدل تازه‌ای از این دو سرویس Generate نشده است.
-- این بررسی از طریق GitHub Connector و تحلیل ساختاری فایل GLB موجود انجام شد. Unity Editor، Blender UI، PlayMode، Android Build و Device Profiling در این نشست در دسترس نبودند و اجرا نشده‌اند.
-- گزارش، کشف و غربال مرحله‌ی اول است؛ **ماموریت تولید/ادغام دشمن تمام نشده است**.
+### وضعیت واقعی منابع/ابزارها و محدودیت اجرایی
+
+- Creations3D: موجودی 0 Credit؛ Tarin با وضعیت `ready` و Export metadata معتبر در اختیار حساب قرار دارد. خروجی به Creative Claw storage کپی شده، اما هنوز به Workspace محلی/Repository منتقل نشده است.
+- Meshy: پلن Free، موجودی 0 Credit و Download quota صفر؛ درخواست Download رد شد. دو Task مشابه را یک خانواده تلقی می‌کنیم، نه دو کاراکتر.
+- Mint CC0 Realistic Man: فایل Static GLB عمومی به Creative Claw storage کپی شده است؛ فایل هنوز محلی/Repository نشده و SHA-256/ساختار GLB بررسی نشده است.
+- هیچ بسته‌ی Asset Store پولی خریداری نشده است؛ تصمیم مالی به تأیید جداگانه نیاز دارد.
+- GitHub CI روی ancestor commit مشخص در این گزارش موفق بوده؛ Unity Editor، Blender UI، PlayMode، Android IL2CPP و Device Profiling اجرا نشده‌اند.
+- این خروجی یک **Stage-1 screening + source-preservation handoff** است؛ نه تولید، Import، Prefab integration یا Runtime acceptance.
 
 ---
 
