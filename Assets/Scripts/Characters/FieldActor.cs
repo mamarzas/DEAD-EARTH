@@ -80,6 +80,11 @@ namespace DeadEarth.Characters
         Animator animatorRig;
         Transform skeletonRoot;
         string playing;
+        EnemyAnimatorRig enemyAnimatorRig;
+        RuntimeAnimatorController cachedEnemyController;
+        AnimatorCullingMode originalEnemyCullingMode = AnimatorCullingMode.AlwaysAnimate;
+        bool enemyCullingCaptured;
+        float nextEnemyAnimatorLodAt;
         float useUntil,hitUntil,landUntil,swapUntil,fireUntil,stepDistance,interactionUntil;
         bool interactionIsPickup;
         float footstepPan=.15f;
@@ -113,11 +118,17 @@ namespace DeadEarth.Characters
         private void OnEnable()
         {
             SubscribeRuntimeEvents();
+            if (Brain)
+            {
+                Brain.Shot -= OnEnemyShot;
+                Brain.Shot += OnEnemyShot;
+            }
         }
 
         private void OnDisable()
         {
             UnsubscribeRuntimeEvents();
+            if (Brain) Brain.Shot -= OnEnemyShot;
         }
 
         private void OnDestroy()
@@ -270,23 +281,43 @@ namespace DeadEarth.Characters
             return mount;
         }
 
+        void EnsureEnemyAnimatorBinding()
+        {
+            if (!animatorRig) return;
+            if (cachedEnemyController == animatorRig.runtimeAnimatorController &&
+                enemyAnimatorRig.Animator == animatorRig) return;
+            enemyAnimatorRig = EnemyAnimatorBinding.Cache(animatorRig);
+            cachedEnemyController = animatorRig.runtimeAnimatorController;
+            if (!enemyCullingCaptured)
+            {
+                originalEnemyCullingMode = enemyAnimatorRig.OriginalCullingMode;
+                enemyCullingCaptured = true;
+            }
+        }
+
         string ResolveAnimatorState(string requested)
         {
-            if (!animatorRig || !animatorRig.runtimeAnimatorController) return null;
-            string[] candidates = requested switch
+            EnsureEnemyAnimatorBinding();
+            return EnemyAnimatorBinding.ResolveState(enemyAnimatorRig.StateMask, requested);
+        }
+
+        void OnEnemyShot(Vector3 endpoint)
+        {
+            EnsureEnemyAnimatorBinding();
+            EnemyAnimatorBinding.TriggerFire(ref enemyAnimatorRig);
+        }
+
+        void UpdateEnemyAnimatorLod()
+        {
+            if (!Brain || !animatorRig || Time.time < nextEnemyAnimatorLodAt) return;
+            nextEnemyAnimatorLodAt = Time.time + 0.2f;
+            if (!enemyCullingCaptured)
             {
-                "Run" or "Stalk" or "Strafe" => new[] { "Run", "Walk", "Idle" },
-                "Pickup" => new[] { "Pickup", "Use", "Interact", "Idle" },
-                "Listen" or "Search" => new[] { "Listen", "Search", "Idle", "Walk" },
-                "Swap" or "Land" => new[] { "Land", "Idle" },
-                "Fire" => new[] { "Fire", "Aim", "Idle" },
-                "Reload" => new[] { "Reload", "Idle" },
-                "Low" => new[] { "Crouch", "Low", "Idle" },
-                _ => new[] { requested, "Idle", "Walk" }
-            };
-            foreach (string candidate in candidates)
-                if (animatorRig.HasState(0, Animator.StringToHash(candidate))) return candidate;
-            return null;
+                originalEnemyCullingMode = animatorRig.cullingMode;
+                enemyCullingCaptured = true;
+            }
+            animatorRig.cullingMode = Brain.PlayerDistance > 28f
+                ? AnimatorCullingMode.CullUpdateTransforms : originalEnemyCullingMode;
         }
 
         static string VisualName(WeaponDefinition definition) =>
@@ -631,6 +662,9 @@ namespace DeadEarth.Characters
             Brain=gameObject.AddComponent<EnemyCombatBrain>();
             var barrel=new GameObject("Barrel").transform;barrel.SetParent(transform,false);barrel.localPosition=new Vector3(.21f,1.39f,.62f);
             Brain.Configure(target,posts,barrel,modelName=="Warden",squad,setup.id,profile,missionStage);
+            EnsureEnemyAnimatorBinding();
+            Brain.Shot -= OnEnemyShot;
+            Brain.Shot += OnEnemyShot;
             actorInitialized = true;
             SubscribeRuntimeEvents();
         }
@@ -738,6 +772,13 @@ namespace DeadEarth.Characters
         {
             if ((!rig && !animatorRig) || Time.timeScale==0) return;
             if (tracer.enabled&&Time.time>tracerOff)tracer.enabled=false;
+            if (Brain && animatorRig && animatorRig.runtimeAnimatorController)
+            {
+                EnsureEnemyAnimatorBinding();
+                EnemyAnimatorBinding.Apply(ref enemyAnimatorRig, Brain.Intent,
+                    !Health || !Health.IsAlive, Brain.SuppressionIntensity);
+                UpdateEnemyAnimatorLod();
+            }
             if (Brain && embodiment)
             {
                 float threat = Brain.Alerted ? 0.86f :
@@ -789,6 +830,15 @@ namespace DeadEarth.Characters
                 else next=Brain.InCover&&!Brain.Peeking?(speed>.12f?"Stalk":"Low"):
                     Brain.Alerted?(Brain.MovingTactically||speed>.12f?"Walk":"Aim"):
                     speed>.03f?"Walk":"Look";
+            }
+
+            if (Brain && !body && animatorRig && animatorRig.runtimeAnimatorController)
+            {
+                EnsureEnemyAnimatorBinding();
+                next = EnemyAnimatorBinding.ResolveAnimationName(enemyAnimatorRig.StateMask,
+                    enemyAnimatorRig.ParameterMask, Brain.Intent, !Health || !Health.IsAlive, Brain.Suppressed,
+                    Brain.Searching, Brain.Suspicious, Brain.Investigating,
+                    Brain.InCover, Brain.Peeking, Brain.RoutinePaused, Brain.RoutineAnimation);
             }
 
             if(embodiment)
