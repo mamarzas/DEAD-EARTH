@@ -10,7 +10,8 @@ This phase gathers all character source files that are currently held by the pro
 
 - `SourceAssets/Character_Tarin_Creations3D_Source.glb` — preserved BLACKTIDE visual candidate. Its source bytes are immutable.
 - `SourceAssets/Character_Mint_RealisticMan_CC0_Source.glb` — static CC0 SURVIVORS base-mesh candidate.
-- `SourceAssets/Character_Mint_RealisticHuman_Animated_CC0_Source.glb` — separate free CC0 animated model, staged only when the publisher's direct public download returns an actual GLB. This is not the same file as Realistic Man.
+- `SourceAssets/Character_Mint_RealisticHuman_CC0_StaticVariant.glb` — separate free CC0 **static** model variant (13,488 vertices / 19,602 triangles; 0 skins / 0 clips), distinct from Realistic Man.
+- The separately advertised 17-bone / 16-motion animated moving-pack file is **not staged yet**; its exact binary download, hash and rig audit remain pending.
 - `Derived/Characters/BLACKTIDE/Tarin_WebPCompat.glb` — separate PNG-texture compatibility derivative for importer evaluation. Never overwrite the original Tarin file.
 
 The machine-readable current state is `CHARACTER_SOURCE_INVENTORY.v1.json`. Every binary's exact SHA-256, byte length, mesh statistics, skin/animation inventory, license declaration and admission flags are recorded there. `STAGED_SHA256SUMS.txt` is the integrity ledger for newly staged source and derived binaries.
@@ -54,7 +55,7 @@ No Unity `.meta` files or GUIDs are created here. Unity must generate those only
 
 1. Confirm source provenance and redistribution terms.
 2. Open the model in the pinned DCC tool and inspect front/side/back, orientation, proportions, topology, normals, UVs and embedded textures.
-3. For animated sources, verify skin joint hierarchy, bind matrices, per-vertex weights, clip names, durations and root-motion semantics; do not infer Humanoid compatibility from the existence of a skin.
+3. For the separately advertised Mint animated source, obtain the true moving-pack binary first, then verify skin joint hierarchy, bind matrices, per-vertex weights, clip names, durations and root-motion semantics; do not infer Humanoid compatibility from a static GLB or from a bone-count marketing claim.
 4. Resolve skin/cloth material separation, skin-region masks and SSS coverage before hero/NPC skin-quality sign-off.
 5. Produce project-owned LOD0–LOD3, colliders, hit zones, weapon sockets and animation coverage where required.
 6. Only then import through the existing character pipeline, preserve Unity-generated GUIDs, and run Editor, PlayMode, Android IL2CPP and target-device QA.
