@@ -947,6 +947,73 @@
       "next": "Prototype only if a distant/crowd infected tier is needed; verify the exact royalty-free license, skeleton, clip content, 4th LOD and 2K texture derivative before any Unity import.",
       "profile": "infected_humanoid",
       "runtimeApproved": false
+    },
+    {
+      "id": "zombie-survival-pack-19",
+      "category": "INFECTED",
+      "name": "Zombie Survival Pack — 19 zombies + survivor + 99 animation clips",
+      "url": "https://assetstore.unity.com/packages/3d/characters/humanoids/zombie-survival-pack-mesh-rig-animations-props-environment-431518",
+      "status": "first_pass_priority",
+      "rights": "Paid Unity Asset Store Extension Asset; Single Entity Standard Unity Asset Store EULA. No purchase authorized or made.",
+      "metrics": {
+        "zombiePrefabs": 19,
+        "zombieBreakdown": {
+          "maleOutfits": 13,
+          "femaleOutfits": 5,
+          "leglessCrawler": 1
+        },
+        "survivorCharacters": 1,
+        "survivorAnimationClips": 99,
+        "zombieAnimationSets": [
+          "Walker",
+          "Runner",
+          "Crawler"
+        ],
+        "listedZombieClips": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Attack",
+          "Claw",
+          "Hit",
+          "Turn",
+          "Death",
+          "Crawl"
+        ],
+        "bodyShapeBlendShapes": [
+          "Heavy",
+          "Muscular",
+          "Gaunt"
+        ],
+        "ownAI": "sight/sound hunting, baked NavMesh and wave escalation included",
+        "ownGameContent": [
+          "15 enterable buildings",
+          "vehicles",
+          "guns",
+          "melee",
+          "day/night"
+        ],
+        "packageMB": 962.8,
+        "priceUSD": 39.99,
+        "listedUnityCompatibility": "6000.6.3f1 URP",
+        "projectUnityVersion": "6000.7.1f1"
+      },
+      "strengths": [
+        "19 zombie prefabs already distinguish male/female outfits and a crawler; walker/runner/crawler animation sets cover a broad encounter mix.",
+        "99 animation clips for the included survivor create a potential source for common locomotion/weapon motion review.",
+        "Unity 6 URP compatibility is listed and package footprint (962.8 MB) is lower than the 3.2 GB Complete Zombie Kit.",
+        "A ready-made content source could provide multiple silhouette variants if its meshes and skeletons pass our own quality gates."
+      ],
+      "blockers": [
+        "The Asset Store lists Unity 6000.6.3f1/URP, not the exact 6000.7.1f1 project patch.",
+        "The Asset Store tags the package Low Poly; this conflicts with DEAD-EARTH's near-camera realistic visual quality until a representative model is reviewed.",
+        "Per-character triangle, bone, material, texture-resolution and LOD measurements are not listed in the page metadata we could inspect.",
+        "Pack includes its own player controller, weapons, wave AI, NavMesh and town scene; do not merge those parallel game/runtime systems.",
+        "No package purchase or actual import has occurred."
+      ],
+      "next": "Only after purchase/access approval, isolate the character FBX/GLB and animation clips; ignore the template's gameplay/AI/weapon systems; profile one walker, one runner, one crawler and one female model; test real LOD/mesh/material budgets.",
+      "profile": "infected_humanoid",
+      "runtimeApproved": false
     }
   ]
 }
