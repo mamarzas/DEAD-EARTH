@@ -1,0 +1,25 @@
+{
+  "summary": {
+    "topLevelFileCount": 3,
+    "topLevelBytes": 2861872,
+    "topLevelFormats": {
+      ".glb": 3
+    },
+    "extractedFileCount": 0,
+    "extractedFormats": {},
+    "zipCount": 0,
+    "zipStatusCounts": {},
+    "modelCount": 3,
+    "modelFormatCounts": {
+      "GLB": 3
+    },
+    "exactDuplicateHashGroups": 0,
+    "checksumPass": 3,
+    "checksumFail": 0,
+    "checksumMissing": 0,
+    "errors": 0,
+    "usdCoreAvailable": false
+  },
+  "files": [],
+  "archives": []
+}
