@@ -181,12 +181,22 @@
         "packageGB": 4.3,
         "priceUSD": 119.99,
         "textureRange": "1K–4K",
-        "rig": "Humanoid/Mecanim"
+        "rig": "Humanoid/Mecanim",
+        "testedUnityVersions": [
+          "6000.4.2f1",
+          "6000.4.3f1",
+          "6000.3.10f1",
+          "2021.3.4f1"
+        ],
+        "projectUnityVersion": "6000.7.1f1",
+        "packAggregateTriangles": 340228,
+        "exactPerPrefabTriangleCounts": "not published in the listing"
       },
       "blockers": [
-        "Exact project Editor version 6000.7.1f1 not explicitly in supported versions",
-        "Large package footprint",
-        "Need inspect LODs, animation set, material count and assembly workflow"
+        "Listing compatibility explicitly names Unity 6000.4.2f1/6000.4.3f1 but not 6000.7.1f1; a real import check is mandatory.",
+        "4.3 GB source package; do not commit raw purchased files to the public repository.",
+        "The 340,228 triangle figure is the aggregate across the pack, not a per-character budget.",
+        "Per-character LOD presence, material counts, animation clip names and exact bone mapping are not published."
       ],
       "next": "Only after purchase/access approval, perform controlled import test and keep raw package out of public repo",
       "profile": "combat_humanoid",
@@ -334,12 +344,18 @@
         "urpCompatibleListed": true,
         "unityCompatibility": "6000.0.40f1",
         "rig": "Humanoid/Unreal mannequin described",
-        "animationTypesAdvertised": "30+"
+        "animationTypesAdvertised": "30+",
+        "listedTriangleCount": 77234,
+        "listedTextureMaps": 3,
+        "listedTextureResolution": "4K",
+        "listedAnimationTypes": "30+",
+        "compatibilityListed": "Unity 6000.0.40f1; Built-in/URP/HDRP"
       },
       "blockers": [
-        "Triangle/material/texture/LOD/bone metrics not yet verified",
-        "Exact clip names and root-motion behavior unknown",
-        "6000.7.1f1 import still needs testing"
+        "77,234 triangles exceed the project's 45,000-triangle infected LOD0 ceiling by 32,234 (71.6%).",
+        "Three 4K maps exceed the 2K runtime texture cap; no approved derivative exists.",
+        "Exact bone hierarchy, clip names, material count, LODs, bounds and root-motion behavior still need package inspection.",
+        "6000.7.1f1 import and URP 17.7 material behavior remain untested."
       ],
       "next": "Inspect actual package and sample scene before selection",
       "profile": "infected_humanoid",
@@ -552,6 +568,327 @@
         "Rights/source unresolved"
       ],
       "next": "Do not promote to BLACKTIDE humanoid roster",
+      "profile": "combat_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "complete-zombie-kit-133",
+      "category": "INFECTED",
+      "name": "Complete Zombie Kit — 108 human + 25 animal zombie configurations",
+      "url": "https://assetstore.unity.com/packages/3d/characters/humanoids/complete-zombie-kit-435370",
+      "status": "first_pass_priority",
+      "rights": "Paid Unity Asset Store Extension Asset; Single Entity Standard Unity Asset Store EULA. No purchase authorized or made.",
+      "metrics": {
+        "humanCharacterConfigurations": 108,
+        "animalConfigurations": 25,
+        "totalConfiguredZombieVariants": 133,
+        "configurableAppearanceSettings": "50+",
+        "presets": 9,
+        "lodLevelsPerCharacter": 4,
+        "rig": "Humanoid for human variants",
+        "urp": true,
+        "listedUnityCompatibility": "6000.7.0f1",
+        "projectUnityVersion": "6000.7.1f1",
+        "packageGB": 3.2,
+        "priceUSD": 19.99,
+        "latestRelease": "2026-12-16",
+        "version": "1.0.1",
+        "vendorSystems": [
+          "ZombieCharacter API",
+          "ZombieSettings API",
+          "active ragdoll",
+          "wound/bite shader",
+          "blood/drying effects",
+          "distance-based AI update"
+        ]
+      },
+      "strengths": [
+        "Closest direct Unity/URP version match discovered for the infected branch; publisher lists Unity 6000.7.0f1 and URP.",
+        "108 human zombie configurations with 4 LOD levels per character and Humanoid animation reuse.",
+        "Large controlled appearance variation without requiring a second human base mesh for every look.",
+        "Can potentially supply infected presentation while retaining DEAD-EARTH's authoritative EnemyCombatBrain/FieldActor ownership."
+      ],
+      "blockers": [
+        "133 means 108 humans plus 25 animals/configurations, not 133 proven unique humanoid base meshes.",
+        "Per-character triangles, bone counts, skin weights, material slots and texture dimensions are not enumerated in the listing.",
+        "3.2 GB download and custom shaders/API require a controlled import and architecture review.",
+        "The asset's own endless-shooter AI, ragdoll and combat logic must not replace DEAD-EARTH AI/health/save owners.",
+        "Unity 6000.7.1f1 is one patch later than the explicitly listed 6000.7.0f1; exact import/build test is still required."
+      ],
+      "next": "Obtain authorized package access only after budget approval; import in an isolated feature branch; profile representative human variants, all four LOD meshes, shaders and material memory; bridge only visual/animation data to existing actor runtime.",
+      "profile": "infected_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "crumbling-zombie-2",
+      "category": "INFECTED",
+      "name": "Crumbling Zombie 2 — Pale, Rotten and Soldier",
+      "url": "https://assetstore.unity.com/packages/3d/characters/creatures/crumbling-zombie-2-dismemberment-crumble-system-261052",
+      "status": "first_pass_priority",
+      "rights": "Paid Unity Asset Store Extension Asset; Standard Unity Asset Store EULA; no purchase authorized or made.",
+      "metrics": {
+        "uniqueSkinnedCharacters": 3,
+        "triangles": {
+          "Pale": 40020,
+          "Rotten": 37070,
+          "Soldier": 73079
+        },
+        "materialsPerCharacter": [
+          8,
+          10
+        ],
+        "packURPLitMaterials": 29,
+        "textureFiles": 77,
+        "skinTextureResolution": "4K",
+        "clothingTextureResolution": "2K",
+        "detailTextureResolution": "512",
+        "rig": "Generic import with Unity Humanoid bone names and jaw bone",
+        "animationsPerCharacter": 7,
+        "animationNames": [
+          "Idle",
+          "Walk",
+          "Run",
+          "Attack",
+          "Crawl",
+          "Hit",
+          "Death"
+        ],
+        "animationFPS": 30,
+        "rootMotion": "in-place",
+        "unityMinimum": "6000.3.25f1+",
+        "urpMinimum": "17.3+"
+      },
+      "strengths": [
+        "Pale and Rotten meshes are within the current infected LOD0 cap of 45,000 triangles.",
+        "Seven authored in-place clips cover a useful minimum locomotion/combat/reaction set.",
+        "Three distinct infected appearances and detailed faces/teeth/eyes; suitable for a focused close-encounter vertical slice.",
+        "Unity 6 and URP 17.3+ are listed, which is within the project's package generation family."
+      ],
+      "blockers": [
+        "Soldier has 73,079 triangles, 28,079 above the infected LOD0 limit (62.4% over).",
+        "8–10 materials per character exceed the project maximum of four; 29 URP/Lit materials are listed across the pack.",
+        "4K skin maps exceed the 2K runtime texture cap; retain source maps and create reviewed 2K derivatives only after visual comparison.",
+        "No LOD set is recorded in the source listing; LOD1–3 generation/validation is still needed.",
+        "Vendor's crumble/dismemberment, health zones, controller and AI are separate systems; reuse only approved presentation/mesh/animation pieces and preserve DEAD-EARTH runtime authority."
+      ],
+      "next": "Best next paid infected pilot after approval: compare Pale and Rotten first; measure topology/material grouping; create 2K/ASTC-safe textures, four real LODs and an adapter to existing HitZone/FieldActor; test exact clips and hand/foot deformation.",
+      "profile": "infected_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "kitharbor-derrickfall-35",
+      "category": "INFECTED",
+      "name": "Derrickfall — 35 Rigged Characters (30 infected crew, 4 keepers, 1 diver)",
+      "url": "https://kitharbor.itch.io/derrickfall-characters",
+      "status": "candidate_with_unknowns",
+      "rights": "Kit Harbor Full Rights License: commercial use, modification, redistribution and no credit are permitted after obtaining the pack; the license excludes ML training rights and third-party components keep their own licenses. Free/name-your-price listing. No download performed.",
+      "metrics": {
+        "totalCharacters": 35,
+        "infectedCrew": 30,
+        "keeperBosses": 4,
+        "diverSurvivor": 1,
+        "trianglesPerCharacterApprox": 30000,
+        "textureResolution": "2048x2048 PNG",
+        "format": "one GLB per figure with mesh/skeleton/weights/PBR texture",
+        "animationNames": [
+          "Idle",
+          "Run",
+          "Attack",
+          "Hit",
+          "Death"
+        ],
+        "skeletonPolicy": "each character has its own skeleton",
+        "visualStyle": "stormy oil-rig horror; barnacles, rust and glowing sap",
+        "packSizeMB": 765,
+        "licenseName": "Full Rights License"
+      },
+      "strengths": [
+        "A genuine multi-character collection with separate rigged models rather than one mesh recolored 35 times.",
+        "Reported ~30k triangles and 2K textures are close to the infected profile budget.",
+        "Full Rights License allows modification and broad redistribution after acquiring the pack."
+      ],
+      "blockers": [
+        "Visual language is supernatural/organic oil-rig horror (glowing sap, barnacles and corrosion) and may conflict with the grounded biological/costal-collapse canon.",
+        "Per-character skeletons mean a shared retarget contract and Avatar validation are required; identical skeleton compatibility is not established.",
+        "The animation file delivery format and embedded GLB clip availability must be confirmed from the actual archive; never infer Unity clip availability from a marketing description.",
+        "Exact per-character triangle/material/weight counts and LODs are not measured from binary.",
+        "The AI-made disclosure and non-exclusive rights should be retained; this does not create exclusive ownership."
+      ],
+      "next": "Free source may be downloaded only into isolated local quarantine after license/third-party notice snapshot; inspect 2–3 representative human-like infected variants, skeleton names, GLB animation tracks, LOD potential and whether glowing sap can be removed without destructive edits.",
+      "profile": "infected_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "akuyzer-horror-zombies-13",
+      "category": "INFECTED",
+      "name": "Horror Monsters & Zombies — 13 Models (10 rigged)",
+      "url": "https://akuyzer.itch.io/horror-monsters-zombies-pack",
+      "status": "first_pass_priority",
+      "rights": "Publisher permits personal and commercial use but prohibits raw-file resale/redistribution. Free/name-your-price. AI-assisted Tripo output; preserve the license page and do not place source binaries in the public repo.",
+      "metrics": {
+        "totalModels": 13,
+        "riggedModels": 10,
+        "riggedHumanoidZombies": 5,
+        "humanoidSkeleton": "Mixamo-compatible 65-bone skeleton",
+        "creatureSkeleton": "78 bones for non-humanoid creatures",
+        "approximateTrianglesPerModel": 14000,
+        "formats": [
+          "GLB",
+          "FBX"
+        ],
+        "pbrMaps": [
+          "Base Color",
+          "Normal",
+          "Metallic/Roughness"
+        ],
+        "animationsIncluded": 0,
+        "textureDelivery": "embedded PBR textures",
+        "packageMB": 133,
+        "aiAssisted": true
+      },
+      "strengths": [
+        "Five humanoid zombies reportedly share standard Mixamo bone naming with 65 bones, a promising retarget target.",
+        "Approximate 14k triangles sit below the infected LOD0 cap; multiple humanoid appearances are available.",
+        "PBR maps are included, and the publisher explicitly permits commercial game use."
+      ],
+      "blockers": [
+        "No animation clips are included; the complete infected clip contract must be sourced/retargeted and validated.",
+        "No LOD set or per-character Material/texture resolution inventory is published.",
+        "Some other creature assets have distinct 78-bone rigs; not all 10 rigged models are Humanoid.",
+        "One stylized fantasy creature is approximately 1.9 million triangles and must be excluded from mobile intake.",
+        "Raw files may not be redistributed; keep the asset-store source under controlled local license, not a public Git commit."
+      ],
+      "next": "Download the ZIP locally only after retaining the exact license; inspect one of the five 65-bone zombie GLBs, validate Mixamo retarget to project's Animator, then compare against Polyy and Crumbling Zombie 2 at target camera distance.",
+      "profile": "infected_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "mint-cc0-realistic-human-bases",
+      "category": "SURVIVORS",
+      "name": "Mint — 48 Free CC0 Realistic Male Base Meshes",
+      "url": "https://mint.gg/free-3d-man-models",
+      "status": "candidate_with_unknowns",
+      "rights": "Publisher declares CC0 1.0 for the 48 GLB models and embedded textures, commercial use/edit/redistribution with no attribution. This applies to the specific listed Mint assets, not third-party add-ons.",
+      "metrics": {
+        "modelCount": 48,
+        "triangleRange": [
+          18648,
+          19994
+        ],
+        "fileSizeMB": [
+          1.1,
+          2.3
+        ],
+        "exemplar": "Realistic Man",
+        "exemplarTriangles": 19622,
+        "exemplarHeightM": 1.9,
+        "exemplarMaterials": 1,
+        "exemplarEmbeddedTextures": 3,
+        "exemplarBytes": 1170180,
+        "exemplarSkinning": false,
+        "exemplarAnimations": false,
+        "otherAvailableAnimatedDerivative": "one free per visitor; specific Realistic Man animated GLB has 17 bones and 16 motions (separate file)",
+        "formats": [
+          "GLB",
+          "FBX for eligible Mint originals"
+        ],
+        "license": "CC0-1.0"
+      },
+      "strengths": [
+        "48 realistic male body/appearance source meshes in the same 18.6k–20k triangle band, useful for human body/face base diversity without paying per model.",
+        "The Realistic Man example has one mesh, one material and three embedded textures, with near-life-size 1.9 m bounds.",
+        "A separate free animated derivative is listed for one character and is described as 17 bones/16 motions; this is a possible minimal-rig test candidate, not an accepted production rig."
+      ],
+      "blockers": [
+        "The plain 48-model set is explicitly static; no skeleton/animation is present in the regular GLB.",
+        "Most models have generic casual clothing and are not finished BLACKTIDE/SURVIVOR wardrobe assets.",
+        "The animated derivative's 17-bone hierarchy, joint names, skin weights, clip names and Unity Humanoid mapping are unverified and likely minimal.",
+        "Texture maps are embedded but exact channel list/resolution is not given for every model.",
+        "No LOD package; project must generate and validate LOD1–3."
+      ],
+      "next": "Use one CC0 Realistic Man only as a DCC import/rigging canary or survivor body base; inspect the animated file first; do not use 48 static variants as 48 playable enemies. Evaluate body/clothing separation before any reskin/gear work.",
+      "profile": "civilian_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "soresa-free-survivor-walker-canary",
+      "category": "INFECTED",
+      "name": "Soresa — Free Stylized City Characters (Survivor + Walker Zombie canary)",
+      "url": "https://soresa-assets.itch.io/free-stylized-city-characters",
+      "status": "prototype_or_background_only",
+      "rights": "Publisher states free commercial-use rights for the sample; retain its license/readme, do not infer CC0 without the file's exact license text.",
+      "metrics": {
+        "characters": 2,
+        "trianglesEach": 1356,
+        "heightM": 1.8,
+        "materials": 1,
+        "animationsTotal": 21,
+        "animationSets": {
+          "Survivor": 12,
+          "Zombie": 9
+        },
+        "rig": "Mixamo-style Humanoid",
+        "formats": [
+          "FBX for Unity",
+          "GLB"
+        ],
+        "rootMotion": "in-place",
+        "unityImportTests": "publisher reports fresh Unity 6 URP/Built-in tests",
+        "style": "stylized low-poly"
+      },
+      "strengths": [
+        "Extremely small, pre-rigged, pre-animated sample can act as an inexpensive automated importer/retarget/resource-resolution canary.",
+        "Publisher reports successful Unity 6 Humanoid import and weapon socket support."
+      ],
+      "blockers": [
+        "Stylized 1,356-triangle art is not acceptable as final close-up DEAD-EARTH content.",
+        "Use only in isolated test fixtures/prototype; it must not be added as a release-quality visual family.",
+        "Publisher compatibility is not our own Unity 6000.7.1f1 import/PlayMode evidence."
+      ],
+      "next": "Use only if a lightweight open-source test fixture is needed to validate glTFast/Avatar/Animator/FieldActor adapters without spending resources; do not ship it.",
+      "profile": "infected_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "blacktide-soldier-meshy-cc0-existing-user-task",
+      "category": "BLACKTIDE",
+      "name": "dead_earth_soldier — existing Meshy 7.5 generated model",
+      "url": "https://www.meshy.ai/",
+      "status": "candidate_with_unknowns",
+      "rights": "Meshy task metadata reports CC0. Treat as provider-reported until source/task license snapshot and exact user terms are archived.",
+      "metrics": {
+        "taskId": "01a29541-ce1a-76f8-90bd-0706b21cdcf8",
+        "duplicateOrSecondTaskId": "36d80fde-cb8e-4ac4-8faf-9e041046e25e",
+        "reportedDimensionsM": [
+          0.7244347631931305,
+          1.900741696357727,
+          0.45346745848655784
+        ],
+        "secondTaskDimensionsM": [
+          0.7234689891338348,
+          1.9010449647903442,
+          0.45267198979854584
+        ],
+        "geometryResolution": "4K",
+        "topology": "triangle",
+        "textured": true,
+        "aiModel": "meshy-7.5",
+        "historicalRigCheck": "SUCCEEDED / biped / riggable / animatable",
+        "actualRigGenerated": false,
+        "sourceBinaryInRepository": false
+      },
+      "strengths": [
+        "Already created for DEAD-EARTH and close to the project's required 1.5–2.08 m combat-human height range.",
+        "Provider's historical rig-check result indicated it could be rigged as a biped.",
+        "Two task records appear to be the same prompt and similar bounds; they should be treated as candidate revisions, not two distinct base models."
+      ],
+      "blockers": [
+        "The connected Meshy Free account has zero credits and zero remaining downloads; direct download was rejected with an upgrade requirement.",
+        "No actual GLB is present in the repository or current local runtime, so triangles/materials/bones/skin/UV/PBR/clip count are not independently validated.",
+        "Historical rig-check does not mean a rig was generated; actual rig and Humanoid Avatar mapping remain absent.",
+        "No Unity import, LOD, prefab, runtime consumer or Android evidence exists."
+      ],
+      "next": "Do not spend additional generation credits. Obtain owner-authorized export/download through an account plan or source handoff, then inspect one task binary and select one; do not duplicate both variants into the pipeline.",
       "profile": "combat_humanoid",
       "runtimeApproved": false
     }
