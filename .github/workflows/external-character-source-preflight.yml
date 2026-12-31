@@ -33,6 +33,9 @@ jobs:
       - name: Install pinned image decoding dependency
         run: python -m pip install --disable-pip-version-check Pillow==12.3.0
 
+      - name: Run GLB forensic and WebP converter regression tests
+        run: python -m unittest scripts.tests.test_asset_forensic_audit
+
       - name: Download the two previously preserved source GLBs
         shell: bash
         env:
