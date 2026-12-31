@@ -96,7 +96,7 @@ class AssetForensicAuditTests(unittest.TestCase):
                 read_gltf(path)
 
     def test_glb_chunk_must_fit_inside_declared_container(self):
-        json_payload = b"{} "
+        json_payload = b"{}  "
         body = struct.pack("<I4s", 256, b"JSON") + json_payload
         data = struct.pack("<4sII", b"glTF", 2, 12 + len(body)) + body
         with tempfile.TemporaryDirectory() as temporary:
