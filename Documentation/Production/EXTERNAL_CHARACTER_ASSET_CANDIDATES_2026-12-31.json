@@ -856,7 +856,14 @@
           "Normal",
           "Roughness"
         ],
-        "animatedLibraryTextureResolution": 2048
+        "animatedLibraryTextureResolution": 2048,
+        "creativeClawCopy": {
+          "workspaceAssetId": "f611ce03-f816-477a-9be2-92ec08fc71cb",
+          "permanentUrl": "https://cdn.creativeclaw.co/u/8beccc2a/3d-models/784d489c-895b-497f-b457-5c64197aad52.glb",
+          "name": "DEAD-EARTH_Survivor_CC0_Mint_RealisticMan_Source",
+          "transferState": "uploaded_to_user_asset_library; not materialized in repository workspace",
+          "originalSourceUrl": "https://mint.gg/free-3d-models/download/realistic-man.glb"
+        }
       },
       "strengths": [
         "48 realistic male body/appearance source meshes in the same 18.6k–20k triangle band, useful for human body/face base diversity without paying per model.",
@@ -871,7 +878,7 @@
         "Base bodies have everyday clothing and do not supply authored DEAD-EARTH uniforms, equipment, hairstyles or character-specific narrative details.",
         "A 17-bone rig must be checked for shoulders, neck, hand, foot, bind-pose and Avatar mapping before any motion is reused."
       ],
-      "next": "Acquire the static Realistic Man and its free animated counterpart locally, compare SHA-256/provenance, inspect both GLBs and test the 17-bone rig in Unity. Use the static 19,622-triangle model as a survivor body/art-direction canary; create a separate production rig/clothing layer rather than treating the 17-bone sample as final.",
+      "next": "A permanent source copy is preserved in the user's Creative Claw storage. For the project pipeline, transfer the exact original bytes to the authorized local workspace, record SHA-256 and CC0 page snapshot, parse actual GLB structure, then assess whether to use the static body as a DCC base or obtain the separate 17-bone animated derivative. Do not count this as an approved Survivor prefab.",
       "profile": "civilian_humanoid",
       "runtimeApproved": false
     },
