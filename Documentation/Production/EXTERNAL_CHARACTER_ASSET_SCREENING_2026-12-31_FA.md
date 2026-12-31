@@ -261,11 +261,18 @@ Clipهای الزامی:
 
 ### 9.5 SURVIVORS — منبع CC0 برای تنوع بدن و صورت: Mint
 
-Mint برای 48 مدل مردانه GLB با مجوز CC0 1.0، تعداد 18,648 تا 19,994 Triangle و اندازه‌ی 1.1 تا 2.3 MB اعلام کرده است. نمونه‌ی Realistic Man دارای 19,622 Triangle، یک Mesh، یک Material، سه Texture و قد فایل 1.9 متر است. فایل عادی آن Static است و Skin/Skeleton/Animation ندارد.
+Mint تعداد 48 مدل مردانه‌ی GLB را در کل مجموعه اعلام می‌کند؛ اما همه‌ی 48 مورد به معنی 48 مدل واقع‌گرایانه‌ی base-body نیستند. در مجموعه‌ی تخصصی Realistic Male Base Mesh تعداد 11 مدل با 18,626 تا 19,940 Triangle وجود دارد؛ کل مجموعه‌ی Male Base Mesh چهارده مدل دارد. مدل نمونه‌ی Realistic Man دقیقاً 19,622 Triangle، یک Mesh، یک Material، سه Texture، ابعاد 0.706 × 1.90 × 0.351 متر و فایل 1.17 MB دارد. GLB اصلی Static است و Skeleton/Animation ندارد. صفحه، مدل و Textureهای آن را CC0 1.0 می‌داند و صریحاً استفاده‌ی تجاری/ویرایش/توزیع را مجاز می‌کند.
 
-همان صفحه یک مشتق Animated جداگانه برای یک مدل رایگان در هر بازدیدکننده معرفی می‌کند: Skeleton 17-Bone و 16 Motion. این فایل با 48 مدل Static یکی نیست و هنوز Bone names، Skin Weights، Bind Pose، Clip coverage و Unity Humanoid Avatar آن بررسی نشده است.
+یک مشتق Animated مجزا برای یک مدل در هر بازدیدکننده رایگان است: GLB جداگانه با 17 Bone و 16 Motion. این فایل را نباید با GLB Static یکی فرض کرد. کتابخانه‌ی بزرگ‌تر 317 کاراکتر با 171 Motion به‌صورت جداگانه با قیمت فهرست‌شده‌ی 19 دلار ارائه شده است؛ این محتوا جزو 48 مدل رایگان نیست. مشخصات 17 Bone و 16 Motion به‌خودی‌خود اثبات‌کننده‌ی Humanoid Avatar معتبر یا پوشش کامل بدن نیست.
 
-**تصمیم:** برای SURVIVORS، یک Base Mesh از مجموعه‌ی 48تایی با لباس/تجهیزات اختصاصی و Rig مجزا می‌تواند منبع تنوع بدن/صورت باشد. برای BLACKTIDE نیز می‌تواند تنها پایه‌ی بدن باشد؛ ظاهر نهایی باید لباس ساحلی/تاکتیکی اختصاصی DEAD-EARTH داشته باشد. مدل‌های Static نباید مستقیماً به عنوان انمی متحرک شمارش شوند. مشتق 17-Bone را فقط به‌عنوان Rig canary بررسی کنیم، نه Rig رزمی تأییدشده.
+برای جلوگیری از گم‌شدن منبع، GLB اصلی Realistic Man به فضای رسانه‌ای Creative Claw کاربر کپی شد:
+- Asset ID: `f611ce03-f816-477a-9be2-92ec08fc71cb`
+- Name: `DEAD-EARTH_Survivor_CC0_Mint_RealisticMan_Source`
+- Permanent URL: `https://cdn.creativeclaw.co/u/8beccc2a/3d-models/784d489c-895b-497f-b457-5c64197aad52.glb`
+
+این کپی هنوز در Workspace محلی/Repository materialize نشده و SHA-256 یا ساختار باینری آن در این نشست بررسی نشده است.
+
+**تصمیم:** برای SURVIVORS، این یک منبع مناسب برای تنوع بدن/صورت یا DCC canary است، نه کاراکتر نهایی. لباس، مو، تجهیزات، rig، skinning و LOD اختصاصی DEAD-EARTH لازم است. برای BLACKTIDE فقط می‌تواند Body Base باشد، نه یونیفرم تاکتیکی آماده. مدل Static نباید به‌عنوان دشمن متحرک یا Prefab Runtime شمارش شود. مشتق 17-Bone فقط پس از بررسی دقیق Bone mapping و وزن‌ها قابل استفاده به‌عنوان canary است، نه Rig رزمی تأییدشده.
 
 ### 9.6 تست‌کیفیت Import — Soresa
 
@@ -352,7 +359,7 @@ Mint برای 48 مدل مردانه GLB با مجوز CC0 1.0، تعداد 18,6
 - **Hyper3D Scout:** دو فایل GLB در سند پروژه ثبت شده‌اند؛ فایل Rigged نامزد اصلی است، اما این نشست نتوانست باینری را materialize یا audit کند.
 - **Asset Store:** هیچ بسته‌ی پولی خریداری نشده است. خرید هرکدام نیازمند اجازه‌ی صریح است؛ بررسی 3.2GB/4.3GB پکیج بدون Sample/metadata و بودجه‌ی ذخیره‌سازی، به‌صرفه نیست.
 - **GitHub Actions:** اجرای Unity CI شماره `52904007895` برای Commit `4df74587f5e2dd85c4bd7e7dd2a86183fa5d5d92` موفق شد: Repository invariants/readiness، Roslyn syntax، Python asset audits، route/campaign validations، enemy roster، character expansion، mobile budget و linked-source policy checks همگی موفق بودند. Job مربوط به gated Unity tests و Android build به‌صورت `skipped` پایان یافت؛ این اجرا Unity Editor، PlayMode، Android IL2CPP یا Device QA را تأیید نمی‌کند.
-- **مرز CI دقیق:** اجرای موفق `52904007895` روی ancestor یعنی `4df74587f5e2dd85c4bd7e7dd2a86183fa5d5d92` بود. پس از آن، سه فایل مستندات/JSON روی شاخه‌ی بازبینی تغییر کرده‌اند؛ هیچ کد Runtime یا Workflow تغییر نکرده است. آخرین HEAD بررسی‌شده `dd8a9c3b743c6b559d2a654309becf4f8125d6c3` است و برای آن اجرای CI جدید یا Combined Status ثبت نشده؛ بنابراین CI موفق را به‌عنوان آزمون دقیق آخرین HEAD معرفی نمی‌کنیم. آخرین JSON روی شاخه‌ی فعلی مجدداً Parse شده و تمام 27 شناسه‌ی نامزد یکتا هستند.
+- **مرز CI دقیق:** اجرای موفق `52904007895` روی ancestor یعنی `4df74587f5e2dd85c4bd7e7dd2a86183fa5d5d92` بود. پس از آن، سه فایل مستندات/JSON روی شاخه‌ی بازبینی تغییر کرده‌اند؛ هیچ کد Runtime یا Workflow تغییر نکرده است. آخرین HEAD بررسی‌شده `d0fb2743d36c87a43102458a45d2995fff0d961c` است و برای آن اجرای CI جدید یا Combined Status ثبت نشده؛ بنابراین CI موفق را به‌عنوان آزمون دقیق آخرین HEAD معرفی نمی‌کنیم. آخرین JSON روی شاخه‌ی فعلی مجدداً Parse شده و تمام 27 شناسه‌ی نامزد یکتا هستند.
 - Unity Editor، Blender UI، PlayMode و Android Device QA در این محیط در دسترس نبودند؛ هیچ‌کدام اجرا نشده‌اند.
 
 **خروجی این مأموریت غربال:** رجیستری از 16 به 27 رکورد رسیده است. این کار Asset Intake/Selection Gate به‌همراه CI ایستای سبز است، نه پذیرش Runtime. هیچ مدل خارجی جدیدی در Runtime بازی نصب یا فعال نشده است.
