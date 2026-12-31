@@ -1,0 +1,559 @@
+{
+  "schemaVersion": 1,
+  "screeningDateUtc": "2026-12-31",
+  "repository": "mamarzas/DEAD-EARTH",
+  "inspectedMainCommit": "d299a6e760ac80e01b74ca818140bb921bf7688c",
+  "unityVersion": "6000.7.1f1",
+  "renderPipeline": "URP 17.7.0",
+  "gltfImporter": "com.unity.cloud.gltfast 6.21.0",
+  "repositoryBaseline": {
+    "enemyRuntimeFamilies": 2,
+    "enemyModelKeys": [
+      "Sentry",
+      "Warden"
+    ],
+    "chapter01EnemyPresences": 50,
+    "chapter01Profiles": 50,
+    "archetypes": {
+      "total": 34,
+      "BLACKTIDE": 20,
+      "SURVIVORS": 7,
+      "INFECTED": 7
+    },
+    "manifestStages": {
+      "candidate_external_unreviewed": 1,
+      "design_only": 33,
+      "source_imported": 0,
+      "prefab_built": 0,
+      "technical_approved": 0,
+      "runtime_approved": 0
+    }
+  },
+  "technicalProfiles": {
+    "combat_humanoid": {
+      "heightMeters": [
+        1.5,
+        2.08
+      ],
+      "maxBones": 90,
+      "maxSkinInfluences": 4,
+      "lodTriangles": [
+        40000,
+        18000,
+        7000,
+        2000
+      ],
+      "maxMaterials": 4,
+      "maxRuntimeTextureResolution": 2048,
+      "requiredClips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Look",
+        "Listen",
+        "Investigate",
+        "HitReact",
+        "Death",
+        "Aim",
+        "Fire",
+        "Reload",
+        "RadioCall",
+        "Crouch"
+      ]
+    },
+    "civilian_humanoid": {
+      "heightMeters": [
+        1.48,
+        2.08
+      ],
+      "maxBones": 90,
+      "maxSkinInfluences": 4,
+      "lodTriangles": [
+        32000,
+        14000,
+        6000,
+        1800
+      ],
+      "maxMaterials": 4,
+      "maxRuntimeTextureResolution": 2048,
+      "requiredClips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Look",
+        "Listen",
+        "Investigate",
+        "HitReact",
+        "Death",
+        "Talk",
+        "Interact",
+        "Flinch",
+        "Carry"
+      ]
+    },
+    "infected_humanoid": {
+      "heightMeters": [
+        1.45,
+        2.2
+      ],
+      "maxBones": 100,
+      "maxSkinInfluences": 4,
+      "lodTriangles": [
+        45000,
+        19000,
+        7500,
+        2200
+      ],
+      "maxMaterials": 4,
+      "maxRuntimeTextureResolution": 2048,
+      "requiredClips": [
+        "Idle",
+        "Walk",
+        "Run",
+        "Investigate",
+        "Attack",
+        "HitReact",
+        "Death",
+        "Stagger"
+      ]
+    }
+  },
+  "licenseHardGate": true,
+  "candidates": [
+    {
+      "id": "blacktide-scout-hyper3d-generated",
+      "category": "BLACKTIDE",
+      "name": "DEAD-EARTH BLACKTIDE Scout — Hyper3D candidate",
+      "url": "https://cdn.creativeclaw.co/u/a2a2aea8/3d-models/b15698e8-aab9-4ddc-b6a9-7f7cc1306b61.glb",
+      "status": "first_pass_priority",
+      "rights": "Provider output/commercial rights not evidenced yet",
+      "metrics": {
+        "bytes": 4873584,
+        "requestedFaces": 10000,
+        "requestedRig": "Human",
+        "requestedPBR": true,
+        "requestedTextureTier": "4K",
+        "requestedHeightM": 1.78
+      },
+      "blockers": [
+        "Binary not structurally inspected or opened in Blender/Unity",
+        "Skin weights, bones, bind pose, UVs, PBR channels, scale and axis unverified",
+        "Prompt settings are not proof of actual model properties",
+        "Confirm provider commercial-use and derivative rights"
+      ],
+      "next": "Retrieve binary and terms; SHA-256; GLB audit; Blender deformation review; glTFast import",
+      "profile": "combat_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "blacktide-scout-tarin-creations3d",
+      "category": "BLACKTIDE",
+      "name": "Tarin Vale — Creations3D candidate",
+      "url": "https://creations3d.com/models/3ceebz4plbPjduTH5IrB",
+      "status": "candidate_with_unknowns",
+      "rights": "owner_confirmation_required",
+      "metrics": {
+        "reportedTriangles": 17914,
+        "reportedHeightM": 1.82,
+        "evidence": "historical project notes only; not independently verified"
+      },
+      "blockers": [
+        "Manifest explicitly says not downloaded/not imported",
+        "Commercial rights/creator ownership not cleared",
+        "Rig, skinning, materials, UVs and animations unverified"
+      ],
+      "next": "Confirm rights, obtain exact binary, compare with project-generated Scout",
+      "profile": "combat_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "soldier-aaa-pack-vol2",
+      "category": "BLACKTIDE",
+      "name": "Soldier-AAA-Pack.vol2",
+      "url": "https://assetstore.unity.com/packages/3d/characters/soldier-aaa-pack-vol2-326560",
+      "status": "first_pass_priority",
+      "rights": "Paid Unity Asset Store Standard EULA; raw files cannot be committed to public repository",
+      "metrics": {
+        "prefabs": 14,
+        "modularGearParts": "150+",
+        "camoStyles": 18,
+        "heads": 3,
+        "packageGB": 4.3,
+        "priceUSD": 119.99,
+        "textureRange": "1K–4K",
+        "rig": "Humanoid/Mecanim"
+      },
+      "blockers": [
+        "Exact project Editor version 6000.7.1f1 not explicitly in supported versions",
+        "Large package footprint",
+        "Need inspect LODs, animation set, material count and assembly workflow"
+      ],
+      "next": "Only after purchase/access approval, perform controlled import test and keep raw package out of public repo",
+      "profile": "combat_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "male-tactical-operator",
+      "category": "BLACKTIDE",
+      "name": "Male Tactical Operator",
+      "url": "https://assetstore.unity.com/packages/3d/characters/humanoids/male-tactical-operator-264248",
+      "status": "candidate_with_unknowns",
+      "rights": "Paid Unity Asset Store license",
+      "metrics": {
+        "polygons": 37038,
+        "vertices": 19262,
+        "materials": 19,
+        "textures": 34,
+        "prefabs": 21,
+        "rig": "Humanoid",
+        "animations": 0,
+        "lods": 0,
+        "packageMB": 517.2,
+        "priceUSD": 14.99
+      },
+      "blockers": [
+        "19 materials vs project maximum 4",
+        "No animations or LODs listed",
+        "PBR maps, source topology and URP materials need package inspection"
+      ],
+      "next": "Source review; only proceed if safe material merge and real LOD generation are feasible",
+      "profile": "combat_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "us-soldier-04",
+      "category": "BLACKTIDE",
+      "name": "US Soldier 04",
+      "url": "https://assetstore-fallback.unity.com/packages/3d/characters/humanoids/humans/us-soldier-04-345718",
+      "status": "hold",
+      "rights": "Paid Unity Asset Store license",
+      "metrics": {
+        "prefabs": 4,
+        "camouflagePatterns": 5,
+        "polygonRange": [
+          60943,
+          79020
+        ],
+        "materials": 58,
+        "textures": 112,
+        "textureResolution": "2K",
+        "rig": "Humanoid",
+        "blendshapes": "ARKit",
+        "priceUSD": 24.99
+      },
+      "blockers": [
+        "58 materials and 61k–79k polygons far exceed project limits",
+        "Major atlas/LOD/texture optimization needed",
+        "Exact URP and Editor compatibility untested"
+      ],
+      "next": "Do not prioritize before an import benchmark shows material/geometry reduction can preserve quality",
+      "profile": "combat_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "free-zombie-male-aab",
+      "category": "INFECTED",
+      "name": "FREE Zombie Male AAB",
+      "url": "https://assetstore.unity.com/packages/3d/characters/humanoids/free-zombie-male-aab-336744",
+      "status": "first_pass_priority",
+      "rights": "Free Asset Store listing; package EULA and included third-party notices still need review",
+      "metrics": {
+        "vertices": 13000,
+        "triangles": 21145,
+        "materials": 5,
+        "textures": 24,
+        "textureResolution": "2K",
+        "rig": "Humanoid/Mecanim",
+        "blendshapes": true,
+        "animations": 0,
+        "urpCompatibleListed": true
+      },
+      "blockers": [
+        "Five materials vs project maximum 4",
+        "No animation clips",
+        "Bone count, weights, height, UVs and PBR channel semantics unverified"
+      ],
+      "next": "Retrieve package; audit; merge materials; add required clips; generate LOD1–3",
+      "profile": "infected_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "polyy-ai-3d-zombies-pack",
+      "category": "INFECTED",
+      "name": "Polyy.AI — 3D Zombies Pack",
+      "url": "https://polyyai.itch.io/3d-zombies-pack",
+      "status": "prototype_or_background_only",
+      "rights": "CC0 1.0 reported by publisher; preserve license snapshot and notices",
+      "metrics": {
+        "models": 16,
+        "triangleRange": [
+          7300,
+          19800
+        ],
+        "averageTriangles": 11000,
+        "bones": 52,
+        "clips": [
+          "Idle",
+          "Shamble",
+          "Drag",
+          "Reach",
+          "Attack"
+        ],
+        "materialsPerCharacter": 1,
+        "textureResolution": "1024",
+        "heightRangeM": [
+          1.25,
+          1.95
+        ],
+        "updated": "2026-12-27",
+        "aiAssisted": true,
+        "styleTags": [
+          "low-poly"
+        ]
+      },
+      "blockers": [
+        "Low-poly/AI-assisted visual direction may not meet close-up realism",
+        "Some heights below 1.45 m infected profile minimum",
+        "Five clips do not satisfy required infected animation set",
+        "1024 maps may not satisfy close-camera detail"
+      ],
+      "next": "Review representative variants at gameplay camera range; use only for crowd/distant role if visual art review passes",
+      "profile": "infected_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "realistic-zombie-character",
+      "category": "INFECTED",
+      "name": "Realistic Zombie Character",
+      "url": "https://assetstore.unity.com/packages/3d/characters/creatures/realistic-zombie-character-329585",
+      "status": "candidate_with_unknowns",
+      "rights": "Paid Unity Asset Store license",
+      "metrics": {
+        "priceUSD": 9.99,
+        "packageMB": 198.4,
+        "urpCompatibleListed": true,
+        "unityCompatibility": "6000.0.40f1",
+        "rig": "Humanoid/Unreal mannequin described",
+        "animationTypesAdvertised": "30+"
+      },
+      "blockers": [
+        "Triangle/material/texture/LOD/bone metrics not yet verified",
+        "Exact clip names and root-motion behavior unknown",
+        "6000.7.1f1 import still needs testing"
+      ],
+      "next": "Inspect actual package and sample scene before selection",
+      "profile": "infected_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "modular-zombie-male",
+      "category": "INFECTED",
+      "name": "Modular Zombie Male",
+      "url": "https://assetstore.unity.com/packages/3d/characters/humanoids/modular-zombie-male-271100",
+      "status": "candidate_with_unknowns",
+      "rights": "Paid Unity Asset Store license",
+      "metrics": {
+        "priceUSD": 120,
+        "packageGB": 1.1,
+        "heads": 5,
+        "headSkinsPerHead": 8,
+        "bodySkins": 8,
+        "dressedTrianglesApprox": 25000,
+        "meshes": 2,
+        "prefabs": 12,
+        "textures": 180,
+        "textureResolution": "2K",
+        "rig": "Humanoid",
+        "animations": 0,
+        "lods": 0
+      },
+      "blockers": [
+        "No animation or LOD listed",
+        "Large package and texture catalogue",
+        "Material count, modular assembly, PBR and exact skin weights unknown"
+      ],
+      "next": "Consider only for one close-up infected family after sample package proves strong visual advantage",
+      "profile": "infected_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "zombie-firefighter",
+      "category": "INFECTED",
+      "name": "Zombie Firefighter",
+      "url": "https://assetstore.unity.com/packages/3d/characters/humanoids/zombie-firefighter-438164",
+      "status": "hold",
+      "rights": "Paid Unity Asset Store license",
+      "metrics": {
+        "priceUSD": 29.99,
+        "packageMB": 364.5,
+        "faces": 51077,
+        "textureSets": 17,
+        "textureResolution": "4K",
+        "meshes": 9,
+        "materials": 7,
+        "rig": "Humanoid",
+        "animations": 0,
+        "lods": 0,
+        "urpCompatibleListed": false,
+        "releaseDate": "2026-12-14"
+      },
+      "blockers": [
+        "URP compatibility not listed",
+        "7 materials; 4K texture sets; no LOD/animation",
+        "Face count cannot be assumed equal to triangle count"
+      ],
+      "next": "Hold unless URP materials and optimized sample are supplied",
+      "profile": "infected_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "makehuman-cc0-exports",
+      "category": "SURVIVORS",
+      "name": "MakeHuman CC0 Export Pipeline",
+      "url": "https://github.com/Makehuman-2/MH2_Asset_Repository_CCO",
+      "status": "candidate_with_unknowns",
+      "rights": "Application code AGPL; exported model/graphics CC0 reported; review add-on licenses individually",
+      "metrics": {
+        "role": "base human generator",
+        "codeLicense": "AGPL",
+        "exportedContentLicense": "CC0-reported"
+      },
+      "blockers": [
+        "Base bodies are not finished AAA characters",
+        "Clothing/hair/skin/PBR/rig/LOD need custom production work",
+        "Do not ship AGPL application code in proprietary game runtime"
+      ],
+      "next": "Build one isolated DCC prototype; verify exact export/add-on license",
+      "profile": "civilian_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "quaternius-universal-base-characters",
+      "category": "SURVIVORS",
+      "name": "Quaternius Universal Base Characters",
+      "url": "https://quaternius.com/packs/universalbasecharacters.html",
+      "status": "prototype_or_background_only",
+      "rights": "CC0 reported by publisher; preserve included license file",
+      "metrics": {
+        "characters": 6,
+        "averageTriangles": 13000,
+        "hairstyles": 20,
+        "rig": "Humanoid",
+        "formats": [
+          "GLB",
+          "FBX"
+        ],
+        "style": "stylized"
+      },
+      "blockers": [
+        "Stylized appearance conflicts with grounded close-up realism"
+      ],
+      "next": "Use for greybox, background NPC or animation-system prototype only",
+      "profile": "civilian_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "army-character-1-existing-repo",
+      "category": "BLACKTIDE",
+      "name": "Army Character 1 — existing ExternalUnreviewed source",
+      "url": "https://sketchfab.com/3d-models/army-character-1-88220551ef284e69a96327a11c29502c",
+      "localPath": "Assets/ArtSource/Characters/ExternalUnreviewed/ArmyCharacter1/army_character_1.glb",
+      "status": "reject_for_current_role",
+      "rights": "CC-BY-4.0 embedded declaration; confirm creator ownership and attribution",
+      "metrics": {
+        "bytes": 2435692,
+        "glbVersion": 2,
+        "nodes": 9,
+        "meshes": 7,
+        "primitives": 7,
+        "approxVertices": 9878,
+        "triangles": 9761,
+        "materials": 7,
+        "images": 7,
+        "skins": 0,
+        "animations": 0,
+        "normalMap": false,
+        "metallicRoughnessMap": false,
+        "occlusionMap": false
+      },
+      "blockers": [
+        "Static mesh: no skin, skeleton, weights or animation",
+        "7 materials vs maximum 4; PBR maps incomplete",
+        "No DCC visual review performed"
+      ],
+      "next": "Keep quarantined; do not promote as moving humanoid enemy",
+      "profile": "combat_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "combine-hazmat-quarantine",
+      "category": "INFECTED",
+      "name": "combine_hazmat.glb — legacy AssetStaging intake",
+      "projectRecord": "Documentation/Production/CHARACTER_INTEGRATION_GAP_2026-12-30.md",
+      "status": "hold",
+      "rights": "Unresolved; quarantined",
+      "metrics": {
+        "vertices": 46105,
+        "triangles": 64961,
+        "joints": 117,
+        "materials": 17,
+        "images": 35,
+        "animations": 0
+      },
+      "blockers": [
+        "117 joints exceed infected max 100",
+        "64,961 triangles exceed 45k LOD0 ceiling",
+        "17 materials, no animation, rights unresolved"
+      ],
+      "next": "Do not promote unless exact rights clear and measured reductions preserve deformation",
+      "profile": "infected_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "soldier-character-static-quarantine",
+      "category": "BLACKTIDE",
+      "name": "soldier_character.glb — legacy AssetStaging intake",
+      "projectRecord": "Documentation/Production/CHARACTER_INTEGRATION_GAP_2026-12-30.md",
+      "status": "hold",
+      "rights": "Unresolved; quarantined",
+      "metrics": {
+        "vertices": 16165,
+        "triangles": 22793,
+        "materials": 5,
+        "images": 9,
+        "skins": 0,
+        "animations": 0
+      },
+      "blockers": [
+        "No skin or animation",
+        "5 materials exceed limit",
+        "Provenance/license not cleared"
+      ],
+      "next": "Do not promote as humanoid enemy",
+      "profile": "combat_humanoid",
+      "runtimeApproved": false
+    },
+    {
+      "id": "blacktail-low-joint-quarantine",
+      "category": "BLACKTIDE",
+      "name": "blacktail.zip — legacy AssetStaging intake",
+      "projectRecord": "Documentation/Production/CHARACTER_INTEGRATION_GAP_2026-12-30.md",
+      "status": "reject_for_current_role",
+      "rights": "Unresolved; quarantined",
+      "metrics": {
+        "vertices": 18923,
+        "triangles": 24503,
+        "joints": 8,
+        "animations": 0
+      },
+      "blockers": [
+        "8 joints are not a production humanoid skeleton",
+        "No animation clips",
+        "Rights/source unresolved"
+      ],
+      "next": "Do not promote to BLACKTIDE humanoid roster",
+      "profile": "combat_humanoid",
+      "runtimeApproved": false
+    }
+  ]
+}
