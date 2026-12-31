@@ -365,3 +365,5 @@ Mint برای 48 مدل مردانه GLB با مجوز CC0 1.0، تعداد 18,6
 - [Mint Realistic Man — exact mesh facts and separate animated file](https://mint.gg/free-3d-models/realistic-man)
 - [Soresa Survivor + Walker Zombie canary](https://soresa-assets.itch.io/free-stylized-city-characters)
 - [Night Stalkers — EarthAliveDesign](https://earthalivedesign.com/)
+
+- [Supercyan Zombie Survival — Unity Asset Store](https://assetstore.unity.com/packages/3d/characters/humanoids/character-pack-zombie-survival-118970)
